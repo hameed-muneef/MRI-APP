@@ -36,6 +36,12 @@ const PAGE_SIZE=20;
 const NOTIFICATION_TTL_MS=30*60*1000;
 const isExpired=(row:NotificationRow,nowMs:number)=>!row.read_at&&(nowMs-Date.parse(row.created_at)>NOTIFICATION_TTL_MS);
 
+const categories:[NotificationCategory|'all',string][] = [
+  ['all','الكل'],
+  ['reminder','الصلاة والتذكيرات'],
+  ['system','النظام'],
+];
+
 const viewLabels:Record<string,string>={
   home:'الرئيسية',day:'حياتي مع الله',tasks:'مركز المهام',week:'أسبوعي مع الله',month:'شهري مع الله',
   goals:'المؤمن القوي',reflect:'محاسبة النفس',wird:'زكِّ نفسك',profile:'حسابي',settings:'الإعدادات',
@@ -69,6 +75,8 @@ export default function NotificationCenter({user,profile,onNavigate}:Props){
   const [open,setOpen]=useState(false);
   const [items,setItems]=useState<NotificationRow[]>([]);
   const [unread,setUnread]=useState(0);
+  const [category,setCategory]=useState<NotificationCategory|'all'>('all');
+  const [unreadOnly,setUnreadOnly]=useState(false);
   const [loading,setLoading]=useState(false);
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState('');
@@ -130,13 +138,16 @@ export default function NotificationCenter({user,profile,onNavigate}:Props){
     setLoading(true);setError('');
     try{
       const {data,error:listError}=await authClient.rpc('list_notifications',{
-        p_limit:PAGE_SIZE,p_offset:0,p_category:null,p_unread_only:false,
+        p_limit:PAGE_SIZE,p_offset:0,p_category:category==='all'?null:category,p_unread_only:unreadOnly,
       });
       if(listError){
-        await legacyFallback();
-        const {data:count}=await authClient.rpc('unread_notification_count');
-        setUnread(Number(count??0));
-        return;
+        if(category==='all'&&!unreadOnly){
+          await legacyFallback();
+          const {data:count}=await authClient.rpc('unread_notification_count');
+          setUnread(Number(count??0));
+          return;
+        }
+        throw listError;
       }
       setLegacy(false);
       setItems((data??[]) as NotificationRow[]);
@@ -146,14 +157,14 @@ export default function NotificationCenter({user,profile,onNavigate}:Props){
     }catch(caught){
       setError(caught instanceof Error?caught.message:'تعذر تحميل الإشعارات.');
     }finally{setLoading(false)}
-  },[localMode,loadLocal,user,preferencesOff,legacy,legacyFallback]);
+  },[localMode,loadLocal,user,preferencesOff,category,unreadOnly,legacy,legacyFallback]);
 
   const loadMore=useCallback(async()=>{
     if(localMode||!authClient||loading||legacy)return;
     setLoading(true);setError('');
     try{
       const {data,error:listError}=await authClient.rpc('list_notifications',{
-        p_limit:PAGE_SIZE,p_offset:items.length,p_category:null,p_unread_only:false,
+        p_limit:PAGE_SIZE,p_offset:items.length,p_category:category==='all'?null:category,p_unread_only:unreadOnly,
       });
       if(listError)throw listError;
       const next=(data??[]) as NotificationRow[];
@@ -161,7 +172,7 @@ export default function NotificationCenter({user,profile,onNavigate}:Props){
       setHasMore(next.length===PAGE_SIZE);
     }catch(caught){setError(caught instanceof Error?caught.message:'تعذر تحميل المزيد.')}
     finally{setLoading(false)}
-  },[localMode,items.length,loading,legacy]);
+  },[localMode,category,unreadOnly,items.length,loading,legacy]);
 
   useEffect(()=>{void loadFirst()},[loadFirst]);
 
@@ -227,10 +238,25 @@ export default function NotificationCenter({user,profile,onNavigate}:Props){
     return()=>{document.removeEventListener('mousedown',onPointer);document.removeEventListener('keydown',onKey)};
   },[open]);
 
-  const visibleItems=useMemo(
-    ()=>items.map(row=>isExpired(row,nowMs)?{...row,read_at:row.read_at??new Date(nowMs).toISOString()}:row),
-    [items,nowMs],
-  );
+  const visibleItems=useMemo(()=>{
+    if(!legacy)return items.map(row=>isExpired(row,nowMs)?{...row,read_at:row.read_at??new Date(nowMs).toISOString()}:row);
+    return items.filter(row=>
+      (category==='all'||(row.notification_category??categoryOf(row.notification_kind))===category)
+      &&(!unreadOnly||!row.read_at)
+    );
+  },[items,legacy,category,unreadOnly,nowMs]);
+
+  const pickCategory=(next:NotificationCategory|'all')=>{
+    if(next===category)return;
+    setError('');
+    if(!legacy){setItems([]);setHasMore(false)}
+    setCategory(next);
+  };
+  const toggleUnreadOnly=(next:boolean)=>{
+    setError('');
+    if(!legacy){setItems([]);setHasMore(false)}
+    setUnreadOnly(next);
+  };
 
   const enableDeviceNotifications=async()=>{
     setPermHint('');
@@ -348,9 +374,13 @@ export default function NotificationCenter({user,profile,onNavigate}:Props){
           </div>
         </div>
       )}
+      <div className="notif-filters" role="tablist" aria-label="تصنيفات الإشعارات">
+        {categories.map(([id,label])=><button key={id} type="button" role="tab" aria-selected={category===id} className={category===id?'active':''} onClick={()=>pickCategory(id)}>{label}</button>)}
+      </div>
+      <label className="notif-unread-toggle"><input type="checkbox" checked={unreadOnly} onChange={event=>toggleUnreadOnly(event.target.checked)}/> عرض غير المقروء فقط</label>
       {error&&<p className="notif-error" role="alert">{error} <button type="button" className="soft-btn" onClick={()=>void loadFirst()}><RefreshCw size={14}/> إعادة المحاولة</button></p>}
       {loading&&items.length===0?<p className="notif-state" role="status"><LoaderCircle size={17} className="spin"/> جارٍ تحميل الإشعارات…</p>
-        :visibleItems.length===0?<p className="notif-state"><Inbox size={18}/> لا إشعارات بعد.</p>
+        :visibleItems.length===0?<p className="notif-state"><Inbox size={18}/> {unreadOnly?'لا إشعارات غير مقروءة في هذا التصنيف.':'لا إشعارات في هذا التصنيف بعد.'}</p>
         :<ul className="notif-list">
           {visibleItems.map(row=>{
             const categoryValue=row.notification_category??categoryOf(row.notification_kind);
