@@ -5,8 +5,8 @@ import {Send, Square} from 'lucide-react';
 import {loadPrefs, savePrefs} from '../../notifications/prefs-store';
 import {testAlertMessage} from '../../notifications/test-alert-copy';
 import {STOP_HINT_TEXT} from '../../notifications/stop-hint-copy';
-import {DEFAULT_NOTIFICATION_PREFERENCE, type NotificationChannel, type NotificationPreference} from '../../notifications/types';
-import {channelLabel, SoundSelectField} from './SoundPanel';
+import {DEFAULT_NOTIFICATION_PREFERENCE, type NotificationPreference} from '../../notifications/types';
+import {SoundSelectField} from './SoundPanel';
 import {NOTIFICATIONS_CHANGED_EVENT, isNativePlatform, notifyNativePrefsChanged} from '../../notifications/native-prayer-scheduler';
 import {
   deliverNotification,
@@ -121,12 +121,6 @@ export default function GeneralNotifications({notify}: {notify: (message: string
         )}
         <details className="settings-inner-details"><summary>خيارات إضافية للتنبيهات</summary>
         <div className="form-grid">
-          <label>مكان ظهور التذكير
-            <select value={prefs.reminder_settings.default_channel} onChange={event => change({reminder_settings: {...prefs.reminder_settings, default_channel: event.target.value as NotificationChannel}})}>
-              {(['system', 'both'] as NotificationChannel[]).map(key => <option key={key} value={key}>{channelLabel(key)}</option>)}
-            </select>
-
-          </label>
           <label>صوت التذكيرات الافتراضي
             <SoundSelectField value={prefs.reminder_settings.default_sound_id} onChange={sound => change({reminder_settings: {...prefs.reminder_settings, default_sound_id: sound}})}/>
           </label>
