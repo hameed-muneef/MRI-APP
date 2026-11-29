@@ -1,8 +1,8 @@
 {
   "version": 1,
   "dataDate": "2026-11-22",
-  "attribution": "© مساهمو OpenStreetMap — قد تكون البيانات غير مكتملة",
-  "totalCount": 384180,
+  "attribution": "© مساهمو OpenStreetMap (ODbL) • ويكي بيانات (CC0) • Overture Maps / Meta (CDLA-Permissive-2.0) — قد تكون البيانات غير مكتملة",
+  "totalCount": 435709,
   "fields": [
     "id",
     "name",
@@ -158,10 +158,10 @@
     "EG": {
       "code": "EG",
       "nameAr": "مصر",
-      "count": 10358,
+      "count": 61887,
       "file": "eg.json",
-      "rawBytes": 1394835,
-      "gzipBytes": 416078,
+      "rawBytes": 4765764,
+      "gzipBytes": 1289622,
       "bbox": [
         22.004,
         -75.469,
