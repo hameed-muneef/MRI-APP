@@ -137,7 +137,7 @@ export function useNearbyMosques(options: UseNearbyMosquesOptions = {}) {
       // طلب GPS صريح من المستخدم عبر المخزن المركزي (مُدمَج مع بقية الأجزاء).
       const { refreshDeviceLocation, clearManualLocation } = await import('../lib/location-store');
       clearManualLocation();
-      const res = await refreshDeviceLocation({ timeout: 15000, maximumAge: 0 });
+      const res = await refreshDeviceLocation({ timeout: 20000, maximumAge: 0, highAccuracy: true });
       if (!mountedRef.current) return;
       if (res.ok) {
         setCountryOverride('');
