@@ -2,7 +2,7 @@
   "version": 1,
   "dataDate": "2026-11-22",
   "attribution": "© مساهمو OpenStreetMap (ODbL) • ويكي بيانات (CC0) • Overture Maps / Meta (CDLA-Permissive-2.0) — قد تكون البيانات غير مكتملة",
-  "totalCount": 516140,
+  "totalCount": 516399,
   "fields": [
     "id",
     "name",
@@ -1310,15 +1310,15 @@
     "BE": {
       "code": "BE",
       "nameAr": "بلجيكا",
-      "count": 224,
+      "count": 402,
       "file": "be.json",
-      "rawBytes": 27568,
-      "gzipBytes": 9981,
+      "rawBytes": 38627,
+      "gzipBytes": 14965,
       "bbox": [
-        49.687,
-        2.903,
-        51.321,
-        5.876
+        49.56986,
+        2.90255,
+        51.3222,
+        6.03069
       ],
       "center": [
         50.50432,
@@ -1382,15 +1382,15 @@
     "CH": {
       "code": "CH",
       "nameAr": "سويسرا",
-      "count": 181,
+      "count": 262,
       "file": "ch.json",
-      "rawBytes": 24942,
-      "gzipBytes": 8688,
+      "rawBytes": 31009,
+      "gzipBytes": 11631,
       "bbox": [
-        45.836,
-        6.11,
-        47.687,
-        9.635
+        45.83614,
+        6.11043,
+        47.70927,
+        9.63539
       ],
       "center": [
         46.761735,
