@@ -2,7 +2,7 @@
   "version": 1,
   "dataDate": "2026-11-22",
   "attribution": "© مساهمو OpenStreetMap (ODbL) • ويكي بيانات (CC0) • Overture Maps / Meta (CDLA-Permissive-2.0) — قد تكون البيانات غير مكتملة",
-  "totalCount": 513075,
+  "totalCount": 515089,
   "fields": [
     "id",
     "name",
@@ -788,15 +788,15 @@
     "BA": {
       "code": "BA",
       "nameAr": "البوسنة والهرسك",
-      "count": 827,
+      "count": 1802,
       "file": "ba.json",
-      "rawBytes": 92628,
-      "gzipBytes": 26449,
+      "rawBytes": 139987,
+      "gzipBytes": 45775,
       "bbox": [
-        42.877,
-        15.781,
-        45.194,
-        19.517
+        42.67436,
+        15.78122,
+        45.2191,
+        19.53374
       ],
       "center": [
         44.03546,
@@ -1112,15 +1112,15 @@
     "MK": {
       "code": "MK",
       "nameAr": "مقدونيا الشمالية",
-      "count": 358,
+      "count": 678,
       "file": "mk.json",
-      "rawBytes": 35940,
-      "gzipBytes": 11420,
+      "rawBytes": 52261,
+      "gzipBytes": 18417,
       "bbox": [
-        41.018,
-        20.545,
-        42.237,
-        22.881
+        40.88806,
+        20.48278,
+        42.23727,
+        22.89016
       ],
       "center": [
         41.627745000000004,
@@ -1526,15 +1526,15 @@
     "AL": {
       "code": "AL",
       "nameAr": "ألبانيا",
-      "count": 120,
+      "count": 731,
       "file": "al.json",
-      "rawBytes": 11072,
-      "gzipBytes": 4056,
+      "rawBytes": 37679,
+      "gzipBytes": 14702,
       "bbox": [
-        39.661,
-        19.446,
-        42.432,
-        20.972
+        39.65995,
+        19.35777,
+        42.4316,
+        21.01247
       ],
       "center": [
         41.046375,
@@ -1760,15 +1760,15 @@
     "ME": {
       "code": "ME",
       "nameAr": "الجبل الأسود",
-      "count": 72,
+      "count": 180,
       "file": "me.json",
-      "rawBytes": 6912,
-      "gzipBytes": 2495,
+      "rawBytes": 12716,
+      "gzipBytes": 4812,
       "bbox": [
-        41.931,
-        18.592,
-        43.359,
-        20.352
+        41.90236,
+        18.52725,
+        43.47214,
+        20.35178
       ],
       "center": [
         42.644965,
