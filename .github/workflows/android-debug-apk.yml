@@ -7,7 +7,7 @@ name: Android debug APK
 on:
   workflow_dispatch:
   push:
-    branches: [feature/smart-coach-enhancement, feat/mosques-osm-import-arab-europe]
+    branches: [feature/smart-coach-enhancement]
     paths:
       - '.github/workflows/android-debug-apk.yml'
 
