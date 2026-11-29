@@ -88,8 +88,8 @@
       "nameAr": "السعودية",
       "count": 67790,
       "file": "sa.json",
-      "rawBytes": 4888080,
-      "gzipBytes": 1479002,
+      "rawBytes": 4834085,
+      "gzipBytes": 1467738,
       "bbox": [
         16.4075,
         34.7417,
@@ -106,8 +106,8 @@
       "nameAr": "المغرب",
       "count": 29104,
       "file": "ma.json",
-      "rawBytes": 2297248,
-      "gzipBytes": 752998,
+      "rawBytes": 2287247,
+      "gzipBytes": 750851,
       "bbox": [
         21.36633,
         -16.96126,
@@ -160,8 +160,8 @@
       "nameAr": "مصر",
       "count": 61255,
       "file": "eg.json",
-      "rawBytes": 4845556,
-      "gzipBytes": 1325840,
+      "rawBytes": 4845546,
+      "gzipBytes": 1325839,
       "bbox": [
         22.00397,
         25.05476,
@@ -232,8 +232,8 @@
       "nameAr": "اليمن",
       "count": 25169,
       "file": "ye.json",
-      "rawBytes": 1682709,
-      "gzipBytes": 478353,
+      "rawBytes": 1668110,
+      "gzipBytes": 475326,
       "bbox": [
         12.18559,
         42.56044,
