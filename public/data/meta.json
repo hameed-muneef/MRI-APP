@@ -2,7 +2,7 @@
   "version": 1,
   "dataDate": "2026-11-22",
   "attribution": "© مساهمو OpenStreetMap (ODbL) • ويكي بيانات (CC0) • Overture Maps / Meta (CDLA-Permissive-2.0) — قد تكون البيانات غير مكتملة",
-  "totalCount": 550549,
+  "totalCount": 551815,
   "fields": [
     "id",
     "name",
@@ -572,15 +572,15 @@
     "DE": {
       "code": "DE",
       "nameAr": "ألمانيا",
-      "count": 1409,
+      "count": 2675,
       "file": "de.json",
-      "rawBytes": 189399,
-      "gzipBytes": 63589,
+      "rawBytes": 275073,
+      "gzipBytes": 100133,
       "bbox": [
-        47.492,
-        6.072,
-        54.787,
-        14.809
+        47.49229,
+        6.07154,
+        54.79853,
+        14.97378
       ],
       "center": [
         51.139624999999995,
