@@ -1,5 +1,6 @@
 // زر إيقاف الصوت داخل التطبيق: يظهر فقط أثناء تشغيل تنبيه أو أذان، ويوقفه بضغطة واحدة.
 import {useEffect, useState} from 'react';
+import {createPortal} from 'react-dom';
 import {Square} from 'lucide-react';
 import {getAudioElement, stopAudio} from './audio';
 
@@ -22,10 +23,12 @@ export default function SoundStopButton() {
     sync();
     return () => { for (const ev of events) el.removeEventListener(ev, sync); };
   }, []);
-  if (!active) return null;
-  return (
+  if (!active || typeof document === 'undefined') return null;
+  // يُرسم داخل body: أي أب له backdrop-filter (الشريط العلوي) كان يجعل الزر الثابت يخرج من الشاشة.
+  return createPortal(
     <button type="button" className="live-sound-stop" onClick={() => { stopAudio(); setActive(false); }}>
       <Square size={16} aria-hidden="true"/> إيقاف الصوت
-    </button>
+    </button>,
+    document.body,
   );
 }
