@@ -2,7 +2,7 @@
   "version": 1,
   "dataDate": "2026-11-22",
   "attribution": "© مساهمو OpenStreetMap (ODbL) • ويكي بيانات (CC0) • Overture Maps / Meta (CDLA-Permissive-2.0) — قد تكون البيانات غير مكتملة",
-  "totalCount": 516846,
+  "totalCount": 516914,
   "fields": [
     "id",
     "name",
@@ -1796,15 +1796,15 @@
     "DK": {
       "code": "DK",
       "nameAr": "الدانمرك",
-      "count": 67,
+      "count": 135,
       "file": "dk.json",
-      "rawBytes": 7913,
-      "gzipBytes": 3148,
+      "rawBytes": 13089,
+      "gzipBytes": 5675,
       "bbox": [
-        54.769,
-        8.46,
-        56.553,
-        12.586
+        54.76872,
+        8.45822,
+        57.44875,
+        12.6078
       ],
       "center": [
         55.660955,
