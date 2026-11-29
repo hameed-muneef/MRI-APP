@@ -2,7 +2,7 @@
   "version": 1,
   "dataDate": "2026-11-22",
   "attribution": "© مساهمو OpenStreetMap (ODbL) • ويكي بيانات (CC0) • Overture Maps / Meta (CDLA-Permissive-2.0) — قد تكون البيانات غير مكتملة",
-  "totalCount": 501538,
+  "totalCount": 513075,
   "fields": [
     "id",
     "name",
@@ -50,15 +50,15 @@
     "DZ": {
       "code": "DZ",
       "nameAr": "الجزائر",
-      "count": 30692,
+      "count": 30860,
       "file": "dz.json",
-      "rawBytes": 2407372,
-      "gzipBytes": 684136,
+      "rawBytes": 2421980,
+      "gzipBytes": 693386,
       "bbox": [
-        18.432,
-        -8.556,
-        37.988,
-        87.404
+        18.43168,
+        -8.55553,
+        37.98815,
+        87.40395
       ],
       "center": [
         28.0339,
@@ -104,15 +104,15 @@
     "MA": {
       "code": "MA",
       "nameAr": "المغرب",
-      "count": 17812,
+      "count": 29116,
       "file": "ma.json",
-      "rawBytes": 1582991,
-      "gzipBytes": 528373,
+      "rawBytes": 2298846,
+      "gzipBytes": 753938,
       "bbox": [
-        21.366,
-        -16.961,
-        35.916,
-        72.464
+        21.36633,
+        -16.96126,
+        35.91734,
+        72.46429
       ],
       "center": [
         31.7917,
@@ -266,15 +266,15 @@
     "TN": {
       "code": "TN",
       "nameAr": "تونس",
-      "count": 5342,
+      "count": 5378,
       "file": "tn.json",
-      "rawBytes": 378050,
-      "gzipBytes": 128642,
+      "rawBytes": 380713,
+      "gzipBytes": 131088,
       "bbox": [
-        32.008,
-        5.034,
-        37.319,
-        11.303
+        32.00837,
+        5.03393,
+        37.3185,
+        11.30268
       ],
       "center": [
         33.8869,
@@ -284,15 +284,15 @@
     "SD": {
       "code": "SD",
       "nameAr": "السودان",
-      "count": 5313,
+      "count": 5342,
       "file": "sd.json",
-      "rawBytes": 293371,
-      "gzipBytes": 98067,
+      "rawBytes": 295048,
+      "gzipBytes": 100172,
       "bbox": [
-        -7.587,
-        21.414,
-        28.591,
-        110.742
+        -7.58737,
+        21.41402,
+        28.59134,
+        110.74205
       ],
       "center": [
         12.8628,
