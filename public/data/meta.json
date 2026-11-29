@@ -2,7 +2,7 @@
   "version": 1,
   "dataDate": "2026-11-22",
   "attribution": "© مساهمو OpenStreetMap (ODbL) • ويكي بيانات (CC0) • Overture Maps / Meta (CDLA-Permissive-2.0) — قد تكون البيانات غير مكتملة",
-  "totalCount": 516399,
+  "totalCount": 516585,
   "fields": [
     "id",
     "name",
@@ -1436,15 +1436,15 @@
     "AT": {
       "code": "AT",
       "nameAr": "النمسا",
-      "count": 151,
+      "count": 337,
       "file": "at.json",
-      "rawBytes": 19768,
-      "gzipBytes": 6945,
+      "rawBytes": 33151,
+      "gzipBytes": 12987,
       "bbox": [
-        46.63,
-        9.591,
-        48.789,
-        16.847
+        46.60589,
+        9.59133,
+        48.78925,
+        16.94054
       ],
       "center": [
         47.709770000000006,
