@@ -40,4 +40,15 @@ describe('Egypt mosque data quality', () => {
     const generic = new Set(['مسجد', 'جامع', 'المسجد', 'الجامع', 'mosque', 'masjid']);
     expect(rows.filter((r) => /^(WD_|OV_|[nw]\d)/.test(r[0]) && generic.has(r[1].trim().toLowerCase()))).toEqual([]);
   });
+
+  it('descriptive labels are flagged with a "~dl" id suffix and use the "مسجد - <place>" form', () => {
+    const labeled = rows.filter((r) => r[0].endsWith('~dl'));
+    expect(labeled.length).toBeGreaterThan(250);
+    for (const r of labeled) {
+      expect(r[0].startsWith('WD_')).toBe(true);
+      expect(r[1].startsWith('مسجد - ')).toBe(true);
+    }
+    // Real names must never look like a descriptive label without the flag.
+    expect(rows.filter((r) => !r[0].endsWith('~dl') && r[1].startsWith('مسجد - ') && r[0].startsWith('WD_'))).toEqual([]);
+  });
 });
