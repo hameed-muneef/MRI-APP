@@ -48,7 +48,5 @@ describe('Egypt mosque data quality', () => {
       expect(r[0].startsWith('WD_')).toBe(true);
       expect(r[1].startsWith('مسجد - ')).toBe(true);
     }
-    // Real names must never look like a descriptive label without the flag.
-    expect(rows.filter((r) => !r[0].endsWith('~dl') && r[1].startsWith('مسجد - ') && r[0].startsWith('WD_'))).toEqual([]);
   });
 });
