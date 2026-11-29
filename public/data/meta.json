@@ -2,7 +2,7 @@
   "version": 1,
   "dataDate": "2026-11-22",
   "attribution": "© مساهمو OpenStreetMap (ODbL) • ويكي بيانات (CC0) • Overture Maps / Meta (CDLA-Permissive-2.0) — قد تكون البيانات غير مكتملة",
-  "totalCount": 549889,
+  "totalCount": 550549,
   "fields": [
     "id",
     "name",
@@ -644,15 +644,15 @@
     "FR": {
       "code": "FR",
       "nameAr": "فرنسا",
-      "count": 1204,
+      "count": 1864,
       "file": "fr.json",
-      "rawBytes": 158155,
-      "gzipBytes": 54025,
+      "rawBytes": 199669,
+      "gzipBytes": 72481,
       "bbox": [
-        -21.327,
-        -93.329,
-        51.021,
-        55.513
+        -21.32657,
+        -93.32915,
+        51.03322,
+        55.51269
       ],
       "center": [
         14.84728,
