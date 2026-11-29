@@ -24,6 +24,7 @@
 [data-theme="dark"] .quran-passage-index{background:var(--dark-surface)}
 [data-theme="dark"] .quran-progress-track{background:var(--dark-surface)}
 [data-theme="dark"] .quran-separation-columns div{background:var(--dark-surface-raised)}
+[data-theme="dark"] .quran-separation-columns small{color:#CBD5E1}
 [data-theme="dark"] .quran-reflection-list li{background:var(--dark-surface-raised)}
 [data-theme="dark"] .quran-private{background:var(--dark-surface)}
 [data-theme="dark"] .quran-today-list li{background:var(--dark-surface-raised)}
@@ -670,7 +671,8 @@
 [data-theme="dark"] #root .app .goal-period-item small,
 [data-theme="dark"] #root .app .goal-history-heading p,
 [data-theme="dark"] #root .app .goal-history-note,
-[data-theme="dark"] #root .app .goal-history-list small{color:#C8D6DF}
+[data-theme="dark"] #root .app .goal-history-list small,
+[data-theme="dark"] #root .app .goal-empty p{color:#C8D6DF}
 [data-theme="dark"] #root .app .goal-step-number{background:#233853;border-color:#4A688C;color:#DCE7F5}
 [data-theme="dark"] #root .app .goal-create,
 [data-theme="dark"] #root .app .goal-plan-card,

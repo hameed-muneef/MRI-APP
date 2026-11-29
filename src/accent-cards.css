@@ -40,7 +40,7 @@ html:root:root:root[data-theme="dark"] #root .app.app main.main .feature-card[da
 html:root:root:root[data-theme="dark"] #root .app.app main.main .feature-card[data-view="qibla"] { --ac:#8FB0DA; --ac-ink:#8FB0DA; --ac-bg:#345476; }
 html:root:root:root[data-theme="dark"] #root .app.app main.main .home-achievement-entry,
 html:root:root:root[data-theme="dark"] #root .app.app main.main .wide-card[data-section="haramain"] { --ac:#E2C06E; --ac-ink:#E2C06E; --ac-bg:#425765; }
-html:root:root:root[data-theme="dark"] #root .app.app main.main .wide-card[data-section="accountability"] { --ac:#C9A0D0; --ac-ink:#C9A0D0; --ac-bg:#3E5274; }
+html:root:root:root[data-theme="dark"] #root .app.app main.main .wide-card[data-section="accountability"] { --ac:#7EC8E3; --ac-ink:#7EC8E3; --ac-bg:#2E526E; }
 html[data-theme="dark"]:root:root:root #root .app.app main.main .home-next-card-prayer,
 html[data-theme="dark"]:root:root:root #root .app.app main.main .feature-card[data-view="week"],
 html[data-theme="dark"]:root:root:root #root .app.app main.main .wide-card[data-section="quran"],

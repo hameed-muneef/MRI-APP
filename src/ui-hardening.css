@@ -49,18 +49,20 @@ img, video { height: auto; }
   color: var(--text-muted, var(--color-muted));
   transition: border-color .16s ease, box-shadow .16s ease, background-color .16s ease;
 }
-:is(.country-selector-control, .country-selector-search, .quran-search label, .quran-hadith-search label, .azkar-search, .goal-search, .admin-users-search > div):focus-within {
+:is(.country-selector-control, .country-selector-search, .quran-search label, .quran-hadith-search label, .azkar-search, .goal-search, .reciters-search-box, .admin-users-search > div):focus-within {
   border-color: var(--primary, var(--color-primary));
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary, var(--color-primary)) 18%, transparent);
 }
-:is(.quran-search, .quran-hadith-search, .azkar-search, .goal-search, .admin-users-search) :is(input, textarea) {
+:is(.quran-search, .quran-hadith-search, .azkar-search, .goal-search, .reciters-search-box, .admin-users-search) :is(input, textarea) {
   border: 0 !important; background: transparent !important; box-shadow: none !important;
   color: var(--text, var(--color-ink)); min-width: 0; min-height: 0; padding: 0; border-radius: 0;
 }
-:is(.quran-search, .quran-hadith-search, .azkar-search, .goal-search, .admin-users-search) input::placeholder { color: var(--text-muted, var(--color-muted)); opacity: 1; }
+:is(.quran-search, .quran-hadith-search, .azkar-search, .goal-search, .reciters-search-box, .admin-users-search) input::placeholder { color: var(--text-muted, var(--color-muted)); opacity: 1; }
 
 #root .app :is(.panel, .feature-card, .wide-card, .wird-card, .goal-plan-card, .goal-period-card, .journey-library-card, .home-next-card, .home-today-entry) { min-width: 0; }
 #root .app :is(.feature-grid, .large-grid, .home-dashboard, .goal-period-grid, .goal-cards, .quran-section-grid) > * { min-width: 0; }
+html[data-theme="light"] #root .app .wird-card .count-row span { color: #46607A; }
+html[data-theme="dark"] #root .app .quran-separation-columns small { color: #CBD5E1; }
 
 @media (max-width: 750px) {
   #root .app input:not([type=checkbox]):not([type=radio]),
@@ -2216,17 +2218,17 @@ body:has(.ios-install-backdrop) #root .app .scroll-top-fab {
 [data-theme="dark"] #root .app .wide-card[data-section="haramain"] .inline-link { color: #ECCB79 !important; }
 
 #root .app .wide-card[data-section="accountability"] {
-  background: #F8EFF5;
-  border-color: #D7B2CA;
+  background: #EEF6FA;
+  border-color: #B5D5E4;
 }
-#root .app .wide-card[data-section="accountability"] .wide-icon { background: #ECD5E4; color: #753860; border-color: #CE9EBD; }
-#root .app .wide-card[data-section="accountability"] .inline-link { color: #753860; }
+#root .app .wide-card[data-section="accountability"] .wide-icon { background: #D9EDF6; color: #1D5A78; border-color: #9CC7DC; }
+#root .app .wide-card[data-section="accountability"] .inline-link { color: #1D5A78; }
 [data-theme="dark"] #root .app .wide-card[data-section="accountability"] {
-  background: linear-gradient(155deg, #2D2030 0%, #211724 100%) !important;
-  border-color: #754969 !important;
+  background: linear-gradient(155deg, #1B2E3C 0%, #14222D 100%) !important;
+  border-color: #477591 !important;
 }
-[data-theme="dark"] #root .app .wide-card[data-section="accountability"] .wide-icon { background: #432D47 !important; color: #E0A3CA !important; border-color: #845477 !important; }
-[data-theme="dark"] #root .app .wide-card[data-section="accountability"] .inline-link { color: #E0A3CA !important; }
+[data-theme="dark"] #root .app .wide-card[data-section="accountability"] .wide-icon { background: #234154 !important; color: #7EC8E3 !important; border-color: #4E819F !important; }
+[data-theme="dark"] #root .app .wide-card[data-section="accountability"] .inline-link { color: #7EC8E3 !important; }
 
 [data-theme="dark"] #root .app .feature-card[data-view],
 [data-theme="dark"] #root .app .wide-card[data-section] {
@@ -2394,8 +2396,8 @@ html:not([data-theme="dark"]) #root .app .home-upcoming-row {
 #root .app .wird-grid .wird-card:nth-child(4n+2) .wird-flower { background: #F4E3B8; color: #825A12; }
 #root .app .wird-grid .wird-card:nth-child(4n+3) { background: #EEF4FA; border-color: #B2CBE2; }
 #root .app .wird-grid .wird-card:nth-child(4n+3) .wird-flower { background: #D5E5F5; color: #1F5780; }
-#root .app .wird-grid .wird-card:nth-child(4n) { background: #F7EFF6; border-color: #D5B2CE; }
-#root .app .wird-grid .wird-card:nth-child(4n) .wird-flower { background: #EAD4E6; color: #703966; }
+#root .app .wird-grid .wird-card:nth-child(4n) { background: #FBF2EB; border-color: #DFBEA6; }
+#root .app .wird-grid .wird-card:nth-child(4n) .wird-flower { background: #F3DEC9; color: #874723; }
 
 [data-theme="dark"] #root .app .wird-grid .wird-card:nth-child(4n+1) { background: #16312B !important; border-color: #367260 !important; }
 [data-theme="dark"] #root .app .wird-grid .wird-card:nth-child(4n+1) .wird-flower { background: #1E483E !important; color: #85DDBA !important; }
@@ -2403,8 +2405,8 @@ html:not([data-theme="dark"]) #root .app .home-upcoming-row {
 [data-theme="dark"] #root .app .wird-grid .wird-card:nth-child(4n+2) .wird-flower { background: #40341D !important; color: #ECCB79 !important; }
 [data-theme="dark"] #root .app .wird-grid .wird-card:nth-child(4n+3) { background: #172B3E !important; border-color: #39688E !important; }
 [data-theme="dark"] #root .app .wird-grid .wird-card:nth-child(4n+3) .wird-flower { background: #203F5B !important; color: #8AC6ED !important; }
-[data-theme="dark"] #root .app .wird-grid .wird-card:nth-child(4n) { background: #2B1F2E !important; border-color: #704868 !important; }
-[data-theme="dark"] #root .app .wird-grid .wird-card:nth-child(4n) .wird-flower { background: #412C46 !important; color: #E0A3CA !important; }
+[data-theme="dark"] #root .app .wird-grid .wird-card:nth-child(4n) { background: #2F231B !important; border-color: #7C5339 !important; }
+[data-theme="dark"] #root .app .wird-grid .wird-card:nth-child(4n) .wird-flower { background: #463326 !important; color: #E9A98A !important; }
 
 /* Prayer Grid: distinct subtle time-of-day tones (Fajr, Sunrise, Dhuhr, Asr, Maghrib, Isha) */
 #root .app .day-plan-content .prayer-grid .prayer:nth-child(1) { background: #EEF4FA; border-color: #B5CBE0; }
@@ -2434,9 +2436,9 @@ html:not([data-theme="dark"]) #root .app .home-upcoming-row {
 [data-theme="dark"] #root .app .goal-period-card-yearly .goal-period-icon { background: #253861 !important; color: #9CB6F5 !important; }
 [data-theme="dark"] #root .app .goal-period-card-yearly .goal-period-count { color: #9CB6F5 !important; }
 
-[data-theme="dark"] #root .app .goal-period-card-custom { background: #2C1F2E !important; border-color: #70496A !important; }
-[data-theme="dark"] #root .app .goal-period-card-custom .goal-period-icon { background: #412C45 !important; color: #E0A3CA !important; }
-[data-theme="dark"] #root .app .goal-period-card-custom .goal-period-count { color: #E0A3CA !important; }
+[data-theme="dark"] #root .app .goal-period-card-custom { background: #2F231B !important; border-color: #7C5339 !important; }
+[data-theme="dark"] #root .app .goal-period-card-custom .goal-period-icon { background: #463326 !important; color: #E9A98A !important; }
+[data-theme="dark"] #root .app .goal-period-card-custom .goal-period-count { color: #E9A98A !important; }
 
 #root .app .wird-head-actions {
   display: inline-flex;
@@ -2556,7 +2558,7 @@ html[data-theme="light"] #root .app main[data-section="quran"] [data-quran-tab="
 html[data-theme="light"] #root .app main[data-section="quran"] [data-quran-tab="translations"] { --qtab-bg: #EDF5FB; --qtab-border: #A9CBE2; --qtab-icon-bg: #D1E5F5; --qtab-icon-fg: #1F5A82; --qtab-active-bg: #DCEBF7; }
 html[data-theme="light"] #root .app main[data-section="quran"] [data-quran-tab="reciters"]     { --qtab-bg: #EBF7F4; --qtab-border: #9FCFC3; --qtab-icon-bg: #CBEAE1; --qtab-icon-fg: #13594B; --qtab-active-bg: #D7EFE9; }
 html[data-theme="light"] #root .app main[data-section="quran"] [data-quran-tab="hifz"]         { --qtab-bg: #EFF1FA; --qtab-border: #B3BBE2; --qtab-icon-bg: #D7DDF5; --qtab-icon-fg: #34478A; --qtab-active-bg: #E0E5F7; }
-html[data-theme="light"] #root .app main[data-section="quran"] [data-quran-tab="revision"]     { --qtab-bg: #F8EFF5; --qtab-border: #D7B2CA; --qtab-icon-bg: #ECD5E4; --qtab-icon-fg: #753860; --qtab-active-bg: #F2DFEC; }
+html[data-theme="light"] #root .app main[data-section="quran"] [data-quran-tab="revision"]     { --qtab-bg: #EDF6F8; --qtab-border: #A8CED9; --qtab-icon-bg: #D0EAEF; --qtab-icon-fg: #185D6E; --qtab-active-bg: #DCEFF3; }
 html[data-theme="light"] #root .app main[data-section="quran"] [data-quran-tab="bukhari"]      { --qtab-bg: #FBF1EB; --qtab-border: #DFBBA8; --qtab-icon-bg: #F2DACE; --qtab-icon-fg: #874525; --qtab-active-bg: #F6E2D7; }
 html[data-theme="light"] #root .app main[data-section="quran"] [data-quran-tab="muslim"]       { --qtab-bg: #FAEDF0; --qtab-border: #DDB1BA; --qtab-icon-bg: #F2D2D9; --qtab-icon-fg: #842E3F; --qtab-active-bg: #F5DCE2; }
 html[data-theme="light"] #root .app main[data-section="quran"] [data-quran-tab="sunnah"]       { --qtab-bg: #F2F6EA; --qtab-border: #BFCFA3; --qtab-icon-bg: #DCE7C8; --qtab-icon-fg: #445E21; --qtab-active-bg: #E6EED6; }
@@ -2570,7 +2572,7 @@ html[data-theme="dark"] #root .app main[data-section="quran"] [data-quran-tab="t
 html[data-theme="dark"] #root .app main[data-section="quran"] [data-quran-tab="translations"] { --qtab-bg: #162C3D; --qtab-border: #39698C; --qtab-icon-bg: #20405A; --qtab-icon-fg: #8BC7EE; --qtab-active-bg: #1D3B53; }
 html[data-theme="dark"] #root .app main[data-section="quran"] [data-quran-tab="reciters"]     { --qtab-bg: #14322F; --qtab-border: #34776E; --qtab-icon-bg: #1B4A45; --qtab-icon-fg: #84DFD2; --qtab-active-bg: #1A4641; }
 html[data-theme="dark"] #root .app main[data-section="quran"] [data-quran-tab="hifz"]         { --qtab-bg: #1D2642; --qtab-border: #475A94; --qtab-icon-bg: #293761; --qtab-icon-fg: #A4B7F5; --qtab-active-bg: #27345C; }
-html[data-theme="dark"] #root .app main[data-section="quran"] [data-quran-tab="revision"]     { --qtab-bg: #2D2030; --qtab-border: #754969; --qtab-icon-bg: #432D47; --qtab-icon-fg: #E0A3CA; --qtab-active-bg: #3F2B44; }
+html[data-theme="dark"] #root .app main[data-section="quran"] [data-quran-tab="revision"]     { --qtab-bg: #15303A; --qtab-border: #387282; --qtab-icon-bg: #1D4654; --qtab-icon-fg: #7EC8E3; --qtab-active-bg: #1C424F; }
 html[data-theme="dark"] #root .app main[data-section="quran"] [data-quran-tab="bukhari"]      { --qtab-bg: #31221C; --qtab-border: #80503B; --qtab-icon-bg: #493127; --qtab-icon-fg: #E9A889; --qtab-active-bg: #442E24; }
 html[data-theme="dark"] #root .app main[data-section="quran"] [data-quran-tab="muslim"]       { --qtab-bg: #311E24; --qtab-border: #7F4452; --qtab-icon-bg: #482A33; --qtab-icon-fg: #EA98A8; --qtab-active-bg: #442830; }
 html[data-theme="dark"] #root .app main[data-section="quran"] [data-quran-tab="sunnah"]       { --qtab-bg: #212E1D; --qtab-border: #557140; --qtab-icon-bg: #304328; --qtab-icon-fg: #B3D18C; --qtab-active-bg: #2D4025; }
@@ -2648,12 +2650,12 @@ html[data-theme="dark"] #root .app main[data-section="quran"] .quran-journey  { 
 html[data-theme="light"] #root .app main[data-section="quran"] .quran-journey-stats > div:nth-child(1) { background: #EDF7F2 !important; border-color: #AED3C2 !important; }
 html[data-theme="light"] #root .app main[data-section="quran"] .quran-journey-stats > div:nth-child(2) { background: #FCF6E6 !important; border-color: #DFC586 !important; }
 html[data-theme="light"] #root .app main[data-section="quran"] .quran-journey-stats > div:nth-child(3) { background: #EFF1FA !important; border-color: #B3BBE2 !important; }
-html[data-theme="light"] #root .app main[data-section="quran"] .quran-journey-stats > div:nth-child(4) { background: #F8EFF5 !important; border-color: #D7B2CA !important; }
+html[data-theme="light"] #root .app main[data-section="quran"] .quran-journey-stats > div:nth-child(4) { background: #FBF2EB !important; border-color: #DFBEA6 !important; }
 
 html[data-theme="dark"] #root .app main[data-section="quran"] .quran-journey-stats > div:nth-child(1)  { background: #16332D !important; border-color: #357662 !important; }
 html[data-theme="dark"] #root .app main[data-section="quran"] .quran-journey-stats > div:nth-child(2)  { background: #2C2617 !important; border-color: #7A6332 !important; }
 html[data-theme="dark"] #root .app main[data-section="quran"] .quran-journey-stats > div:nth-child(3)  { background: #1D2642 !important; border-color: #475A94 !important; }
-html[data-theme="dark"] #root .app main[data-section="quran"] .quran-journey-stats > div:nth-child(4)  { background: #2D2030 !important; border-color: #754969 !important; }
+html[data-theme="dark"] #root .app main[data-section="quran"] .quran-journey-stats > div:nth-child(4)  { background: #2F231B !important; border-color: #7C5339 !important; }
 
 /* Revision Stat Cards (4 Distinct Cards) */
 html[data-theme="light"] #root .app main[data-section="quran"] .rev-stat-grid .rev-stat-card:nth-child(1) { background: #EDF7F2 !important; border-color: #AED3C2 !important; }
@@ -2662,8 +2664,8 @@ html[data-theme="light"] #root .app main[data-section="quran"] .rev-stat-grid .r
 html[data-theme="light"] #root .app main[data-section="quran"] .rev-stat-grid .rev-stat-card:nth-child(2)::before { background: #9C7018 !important; }
 html[data-theme="light"] #root .app main[data-section="quran"] .rev-stat-grid .rev-stat-card:nth-child(3) { background: #EDF5FB !important; border-color: #A9CBE2 !important; }
 html[data-theme="light"] #root .app main[data-section="quran"] .rev-stat-grid .rev-stat-card:nth-child(3)::before { background: #22638E !important; }
-html[data-theme="light"] #root .app main[data-section="quran"] .rev-stat-grid .rev-stat-card:nth-child(4) { background: #F8EFF5 !important; border-color: #D7B2CA !important; }
-html[data-theme="light"] #root .app main[data-section="quran"] .rev-stat-grid .rev-stat-card:nth-child(4)::before { background: #82406B !important; }
+html[data-theme="light"] #root .app main[data-section="quran"] .rev-stat-grid .rev-stat-card:nth-child(4) { background: #FBF2EB !important; border-color: #DFBEA6 !important; }
+html[data-theme="light"] #root .app main[data-section="quran"] .rev-stat-grid .rev-stat-card:nth-child(4)::before { background: #874723 !important; }
 
 html[data-theme="dark"] #root .app main[data-section="quran"] .rev-stat-grid .rev-stat-card:nth-child(1)  { background: #16332D !important; border-color: #357662 !important; }
 html[data-theme="dark"] #root .app main[data-section="quran"] .rev-stat-grid .rev-stat-card:nth-child(1)::before { background: #74D1AF !important; }
@@ -2671,19 +2673,19 @@ html[data-theme="dark"] #root .app main[data-section="quran"] .rev-stat-grid .re
 html[data-theme="dark"] #root .app main[data-section="quran"] .rev-stat-grid .rev-stat-card:nth-child(2)::before { background: #E8C673 !important; }
 html[data-theme="dark"] #root .app main[data-section="quran"] .rev-stat-grid .rev-stat-card:nth-child(3)  { background: #162C3D !important; border-color: #39698C !important; }
 html[data-theme="dark"] #root .app main[data-section="quran"] .rev-stat-grid .rev-stat-card:nth-child(3)::before { background: #84C0EB !important; }
-html[data-theme="dark"] #root .app main[data-section="quran"] .rev-stat-grid .rev-stat-card:nth-child(4)  { background: #2D2030 !important; border-color: #754969 !important; }
-html[data-theme="dark"] #root .app main[data-section="quran"] .rev-stat-grid .rev-stat-card:nth-child(4)::before { background: #DC9DC5 !important; }
+html[data-theme="dark"] #root .app main[data-section="quran"] .rev-stat-grid .rev-stat-card:nth-child(4)  { background: #2F231B !important; border-color: #7C5339 !important; }
+html[data-theme="dark"] #root .app main[data-section="quran"] .rev-stat-grid .rev-stat-card:nth-child(4)::before { background: #E9A98A !important; }
 
 /* Progress Stat Cards & Separation Columns */
 html[data-theme="light"] #root .app main[data-section="quran"] .quran-stat-grid > .panel:nth-child(1) { background: #EDF7F2 !important; border-color: #AED3C2 !important; }
 html[data-theme="light"] #root .app main[data-section="quran"] .quran-stat-grid > .panel:nth-child(2) { background: #FCF6E6 !important; border-color: #DFC586 !important; }
 html[data-theme="light"] #root .app main[data-section="quran"] .quran-stat-grid > .panel:nth-child(3) { background: #EDF5FB !important; border-color: #A9CBE2 !important; }
-html[data-theme="light"] #root .app main[data-section="quran"] .quran-stat-grid > .panel:nth-child(4) { background: #F8EFF5 !important; border-color: #D7B2CA !important; }
+html[data-theme="light"] #root .app main[data-section="quran"] .quran-stat-grid > .panel:nth-child(4) { background: #FBF2EB !important; border-color: #DFBEA6 !important; }
 
 html[data-theme="dark"] #root .app main[data-section="quran"] .quran-stat-grid > .panel:nth-child(1)  { background: #16332D !important; border-color: #357662 !important; }
 html[data-theme="dark"] #root .app main[data-section="quran"] .quran-stat-grid > .panel:nth-child(2)  { background: #2C2617 !important; border-color: #7A6332 !important; }
 html[data-theme="dark"] #root .app main[data-section="quran"] .quran-stat-grid > .panel:nth-child(3)  { background: #162C3D !important; border-color: #39698C !important; }
-html[data-theme="dark"] #root .app main[data-section="quran"] .quran-stat-grid > .panel:nth-child(4)  { background: #2D2030 !important; border-color: #754969 !important; }
+html[data-theme="dark"] #root .app main[data-section="quran"] .quran-stat-grid > .panel:nth-child(4)  { background: #2F231B !important; border-color: #7C5339 !important; }
 
 html[data-theme="light"] #root .app main[data-section="quran"] .quran-separation-columns > div:nth-child(1) { background: #EDF7F2 !important; border-color: #AED3C2 !important; }
 html[data-theme="light"] #root .app main[data-section="quran"] .quran-separation-columns > div:nth-child(2) { background: #FCF6E6 !important; border-color: #DFC586 !important; }

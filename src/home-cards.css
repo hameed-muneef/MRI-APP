@@ -598,6 +598,7 @@ html[data-theme="dark"] #root .hf-sheet .hf-speeds button,html[data-theme="dark"
 html[data-theme="dark"] #root .hf-list-group{background:var(--hm-border)}
 html[data-theme="dark"] #root .hf-list-row[aria-current="true"]{background:var(--hm-border)!important}
 html[data-theme="dark"] #root .hf-strip,html[data-theme="dark"] #root .hf-tip{background:var(--hm-surface-2);color:#F3EFE4}
+html[data-theme="dark"] #root .hf-tip h3{color:#7AD6B8}
 html[data-theme="dark"] #root .hf-tip i{background:var(--hm-surface-2)}
 html[data-theme="dark"] #root .hf-tip p{color:#F3EFE4}
 html[data-theme="dark"] #root .hf-step{background:var(--hm-surface);color:#F3EFE4;border-color:var(--hm-border)}

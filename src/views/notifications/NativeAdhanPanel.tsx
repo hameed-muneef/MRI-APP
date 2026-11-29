@@ -1,7 +1,7 @@
 // src/views/notifications/NativeAdhanPanel.tsx
 import { resolveSchedulingLocation } from '../../notifications/scheduling-location';
 import { useCallback, useEffect, useState } from 'react';
-import { loadPrefs, loadReminders } from '../../notifications/prefs-store';
+import { loadPrefs, loadReminders, savePrefs } from '../../notifications/prefs-store';
 import { type PrayerLocation } from '../../prayer-location';
 import {
   addAppResumeListener,
@@ -28,6 +28,7 @@ import {
   scheduleNativePersonalReminders,
   buildNativeAdhanAlarmInputs,
   DEFAULT_SCHEDULE_DAYS,
+  notifyNativePrefsChanged,
   cancelAllPrayerNotifications,
   getActiveAdhanChannelInfo,
   isNativePlatform,
@@ -48,7 +49,7 @@ export default function NativeAdhanPanel({ prayerLocation, onNotify }: Props) {
   const [supported] = useState(isNativePlatform());
   const [explainerOpen, setExplainerOpen] = useState(false);
   const [recompute, setRecompute] = useState<NativeRecomputeState | null>(null);
-  const [health, setHealth] = useState<{ hasLocation: boolean; upcoming: number; until: string; globalOff: boolean; dnd: boolean } | null>(null);
+  const [health, setHealth] = useState<{ hasLocation: boolean; upcoming: number; inAppOnly: string[]; until: string; globalOff: boolean; dnd: boolean } | null>(null);
 
   const refresh = useCallback(async () => {
     // حالة الجدولة تُحسب محليًا ولا تتوقف على استجابة إضافات النظام.
@@ -59,7 +60,9 @@ export default function NativeAdhanPanel({ prayerLocation, onNotify }: Props) {
       const upcoming = alarms.length;
       const last = alarms.length ? new Date(alarms[alarms.length - 1].triggerAtMs) : null;
       const until = last ? last.toLocaleDateString('ar', { day: 'numeric', month: 'long' }) : '';
-      setHealth({ hasLocation: !!loc, upcoming, until, globalOff: prefs.global_enabled === false, dnd: prefs.dnd_enabled === true });
+      const inAppOnly = (Object.keys(prefs.prayer_settings) as Array<keyof typeof prefs.prayer_settings>)
+        .filter((n) => prefs.prayer_settings[n].enabled && prefs.prayer_settings[n].channel === 'in_app');
+      setHealth({ hasLocation: !!loc, upcoming, inAppOnly, until, globalOff: prefs.global_enabled === false, dnd: prefs.dnd_enabled === true });
     } catch { /* ignore */ }
     try {
       const [p, ch, env] = await Promise.all([
@@ -194,6 +197,27 @@ export default function NativeAdhanPanel({ prayerLocation, onNotify }: Props) {
   };
 
   // خيار صريح من المستخدم فقط: لا يُغيَّر أي إعداد محفوظ تلقائيًا.
+  const enableInAppOnlyPrayers = async () => {
+    if (!health || health.inAppOnly.length === 0) return;
+    setBusy(true);
+    try {
+      const { prefs } = await loadPrefs();
+      const next = { ...prefs, prayer_settings: { ...prefs.prayer_settings } };
+      for (const name of health.inAppOnly) {
+        const key = name as keyof typeof next.prayer_settings;
+        if (next.prayer_settings[key]?.channel === 'in_app') {
+          next.prayer_settings[key] = { ...next.prayer_settings[key], channel: 'both' };
+        }
+      }
+      await savePrefs(next);
+      notifyNativePrefsChanged();
+      await refresh();
+      onNotify(`تم تفعيل الأذان في الخلفية: ${health.inAppOnly.join('، ')}`);
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const handleStopAdhan = async () => {
     await stopNativeAdhan();
     await refresh();
@@ -278,6 +302,16 @@ export default function NativeAdhanPanel({ prayerLocation, onNotify }: Props) {
       {health && !health.hasLocation && (
         <div className="qibla-banner warn" role="alert">
           لا يوجد موقع لحساب المواقيت، لذلك لا أذان مجدول. اختر مدينتك من شاشة المواقيت أو اسمح بالموقع ثم اضغط «إعادة جدولة».
+        </div>
+      )}
+      {health && health.hasLocation && health.inAppOnly.length > 0 && (
+        <div className="qibla-banner warn" role="alert">
+          صلوات مضبوطة «داخل التطبيق فقط» ولن يصلك أذانها والتطبيق مغلق: {health.inAppOnly.join('، ')}. غيّرها من إعدادات الصلاة، أو فعّلها هنا بضغطة واحدة.
+          <div style={{ marginTop: 8 }}>
+            <button className="soft-btn" disabled={busy} onClick={() => void enableInAppOnlyPrayers()}>
+              تفعيل الأذان في الخلفية لـ: {health.inAppOnly.join('، ')}
+            </button>
+          </div>
         </div>
       )}
       {health && health.hasLocation && perm.display === 'granted' && (

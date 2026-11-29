@@ -9,11 +9,12 @@ import {
   DEFAULT_PRAYER_PREFERENCES,
   PRAYER_ADHAN_LABELS,
   PRAYER_NAMES,
+  type NotificationChannel,
   type NotificationPreference,
   type PrayerAdhanType,
   type PrayerName,
 } from '../../notifications/types';
-import {SoundSelectField} from './SoundPanel';
+import {channelLabel, SoundSelectField} from './SoundPanel';
 import PrayerLocationPicker from '../../PrayerLocationPicker';
 import {sanitizePrayerLocation, type PrayerLocation} from '../../prayer-location';
 import NativeAdhanPanel from './NativeAdhanPanel';
@@ -304,6 +305,17 @@ export default function PrayerNotifications({notify, prayerLocation, onPrayerLoc
                         >
                           {(Object.keys(PRAYER_ADHAN_LABELS) as PrayerAdhanType[]).map(key => (
                             <option key={key} value={key}>{PRAYER_ADHAN_LABELS[key]}</option>
+                          ))}
+                        </select>
+                      </label>
+                      <label htmlFor={`${id}-channel`}>طريقة وصول التنبيه
+                        <select
+                          id={`${id}-channel`}
+                          value={setting.channel}
+                          onChange={event => update(prayer, {channel: event.target.value as NotificationChannel})}
+                        >
+                          {(['system', 'both'] as NotificationChannel[]).map(key => (
+                            <option key={key} value={key}>{channelLabel(key)}</option>
                           ))}
                         </select>
                       </label>

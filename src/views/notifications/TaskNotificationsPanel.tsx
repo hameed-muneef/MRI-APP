@@ -20,10 +20,11 @@ import {
   DEFAULT_NOTIFICATION_PREFERENCE,
   getTaskNotificationSettings,
   type AudioResource,
+  type NotificationChannel,
   type NotificationPreference,
   type TaskNotificationSettings,
 } from '../../notifications/types';
-import {SoundSelectField} from './SoundPanel';
+import {channelDescription, channelLabel, SoundSelectField} from './SoundPanel';
 
 const LEAD_PRESETS = [
   {minutes: 0, label: 'عند الموعد فقط'},
@@ -245,6 +246,18 @@ export default function TaskNotificationsPanel({notify, taskContext}: Props) {
                 });
               }}
             />
+          </label>
+          <label>
+            طريقة وصول التنبيه
+            <select
+              value={taskSettings.channel}
+              onChange={event => updateTaskSettings({channel: event.target.value as NotificationChannel})}
+            >
+              {(['both', 'system'] as NotificationChannel[]).map(key => (
+                <option key={key} value={key}>{channelLabel(key)}</option>
+              ))}
+            </select>
+            <small className="task-channel-hint">{channelDescription(taskSettings.channel)}</small>
           </label>
           <label>
             صوت تنبيه المهام

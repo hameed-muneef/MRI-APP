@@ -147,7 +147,7 @@ html #root .app.app .mobile-nav button.active { color: var(--hm-active) !importa
 html #root .app.app .mobile-nav button.active svg, html #root .app.app .mobile-nav button.active span { color: var(--hm-active) !important; }
 html #root .app.app .section-title h2 { color: var(--hm-text) !important; }
 html:root #root .app.app, html:root body, html:root #root .app.app main.main { background-color: var(--hm-bg) !important; background-image: none !important; }
-html:root #root .app.app header, html:root #root .app.app .topbar { background-color: var(--hm-bg) !important; border-bottom: 1px solid var(--hm-border) !important; }
+html:root #root .app.app .main > header, html:root #root .app.app .topbar { background-color: var(--hm-bg) !important; border-bottom: 1px solid var(--hm-border) !important; }
 html:root:root #root .topbar, html:root:root .topbar { background: var(--hm-bg) !important; border-bottom: 1px solid var(--hm-border) !important; box-shadow: none !important; }
 html:root:root #root .app.app .mobile-nav, html:root:root .mobile-nav { background: var(--hm-nav-bg) !important; border-top: 1px solid var(--hm-border) !important; }
 html[data-theme]:root:root #root .app.app .topbar, html[data-theme]:root:root #root .app.app main.main .topbar, html[data-theme]:root:root #root .app.app > .topbar { background: var(--hm-bg) !important; border-bottom-color: var(--hm-border) !important; }

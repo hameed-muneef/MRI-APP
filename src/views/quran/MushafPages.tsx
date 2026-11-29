@@ -408,29 +408,22 @@ export default function MushafPages({asset, state, onState, notify, autoPlayToke
     if(!currentMoshaf||moshafCategory(currentMoshaf.name)!=='hafs'){notify('هذه الرواية للاستماع فقط في المكتبة، وليست متوافقة مع النص المعروض.');return;}
     setAyahLoading(true);
     const requestedReciter=reciterId;
-    let url = await resolveSingleAyahUrl(reciterId, currentMoshaf?.name, verse.s, verse.a);
-    let usedFallback = false;
-    if (!url && requestedReciter === reciterIdRef.current) {
-      // معظم القراء لا يوفرون تلاوة آية بآية؛ نشغّل الآية بصوت العفاسي بدل الصمت، ونوضح ذلك.
-      url = await resolveSingleAyahUrl(DEFAULT_MP3QURAN_RECITER_ID, undefined, verse.s, verse.a);
-      usedFallback = Boolean(url);
-    }
+    const url = await resolveSingleAyahUrl(reciterId, currentMoshaf?.name, verse.s, verse.a);
     setAyahLoading(false);
     if(requestedReciter!==reciterIdRef.current)return;
     if (!url) {
-      notify('تعذّر تحميل تلاوة هذه الآية الآن. تأكد من الاتصال وحاول مرة أخرى.');
+      notify('التلاوة آية بآية غير متوفرة لهذا القارئ؛ استخدم زر «تشغيل» للاستماع للسورة كاملة بصوته.');
       return;
     }
-    if (usedFallback) notify('هذا القارئ لا يوفّر تلاوة آية بآية، فتُشغَّل الآية بصوت مشاري العفاسي. للسورة كاملة بصوته استخدم «تشغيل» في الأعلى.');
     const surahName = surahInfo(asset, verse.s)?.name ?? `سورة ${verse.s}`;
-    const reciterName = usedFallback ? 'مشاري العفاسي' : (currentReciter?.name ?? 'القرآن الكريم');
+    const reciterName = currentReciter?.name ?? 'القرآن الكريم';
     await backgroundAudio.playSingle({
-      id: `quran:ayah:${usedFallback ? DEFAULT_MP3QURAN_RECITER_ID : reciterId}:${targetKey}`,
+      id: `quran:ayah:${reciterId}:${targetKey}`,
       title: `${surahName} · آية ${toArabicNumber(verse.a)}`,
       subtitle: reciterName,
       url,
       category: 'quran',
-      meta: {mode: 'ayah', key: targetKey, surah: verse.s, ayah: verse.a, reciterId: usedFallback ? DEFAULT_MP3QURAN_RECITER_ID : reciterId},
+      meta: {mode: 'ayah', key: targetKey, surah: verse.s, ayah: verse.a, reciterId},
     });
   };
 

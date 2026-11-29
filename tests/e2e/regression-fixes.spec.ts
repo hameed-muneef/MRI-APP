@@ -64,8 +64,6 @@ test.describe('task reminder toggle before the task is scheduled', () => {
     await page.goto('/');
     await page.locator('.mobile-nav').getByRole('button', {name: 'حياتي'}).click();
     await page.getByRole('button', {name: 'مهام اليوم'}).first().click();
-    // the notify toggle now lives in the collapsed edit panel: open it first
-    await page.getByRole('button', {name: /^تعديل /}).first().click();
     await page.getByRole('button', {name: /^إيقاف التنبيه لـ/}).first().click();
     await expect(page.getByText(/عند حفظ موعده/).first()).toBeVisible();
   });

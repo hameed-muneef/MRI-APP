@@ -28,14 +28,16 @@ import {
 import {BUNDLED_ADHAN_SOUNDS, EID_TAKBEERAT_SOUND} from '../../sounds/adhan-catalog';
 
 const MAX_SIZE = 10 * 1024 * 1024;
-const CHANNEL_LABELS: Partial<Record<NotificationChannel, string>> = {
+const CHANNEL_LABELS: Record<NotificationChannel, string> = {
+  in_app: 'داخل التطبيق فقط',
   system: 'إشعار على الجهاز فقط',
   both: 'داخل التطبيق + إشعار على الجهاز',
 };
 
-const CHANNEL_DESCRIPTIONS: Partial<Record<NotificationChannel, string>> = {
+const CHANNEL_DESCRIPTIONS: Record<NotificationChannel, string> = {
   both: 'يظهر في جرس الإشعارات داخل التطبيق، ويصلك إشعار على الهاتف أو المتصفح.',
   system: 'يصلك إشعار على الهاتف أو المتصفح خارج التطبيق، دون إضافته لجرس الإشعارات بالداخل.',
+  in_app: 'يظهر في جرس الإشعارات داخل التطبيق فقط أثناء فتحه (دون إشعار خارجي على الجهاز).',
 };
 
 export const SOUND_CATEGORY_LABELS: Record<CustomSoundCategory, string> = {
@@ -56,11 +58,11 @@ type CustomLibraryEntry = {
 };
 
 export function channelLabel(channel: NotificationChannel): string {
-  return CHANNEL_LABELS[channel] ?? CHANNEL_LABELS.both ?? channel;
+  return CHANNEL_LABELS[channel] ?? channel;
 }
 
 export function channelDescription(channel: NotificationChannel): string {
-  return CHANNEL_DESCRIPTIONS[channel] ?? CHANNEL_DESCRIPTIONS.both ?? '';
+  return CHANNEL_DESCRIPTIONS[channel] ?? '';
 }
 
 let cloudSounds: AudioResource[] = [];

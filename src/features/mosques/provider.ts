@@ -1,6 +1,6 @@
 import { buildGridIndex, rankCountriesByCoordinates, searchGridIndex, type GridIndex } from './grid-index';
 import type { WorkerRequest, WorkerResponse } from './mosques.worker';
-import type { FindNearbyResult, MosqueMeta, MosqueTuple, NearbyMosque } from './types';
+import type { FindNearbyResult, MosqueMeta, MosqueTuple } from './types';
 
 type DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;
 type WorkerRequestPayload = DistributiveOmit<WorkerRequest, 'id'>;
@@ -16,9 +16,6 @@ export interface MosqueProvider {
   ): Promise<FindNearbyResult>;
   dispose(): void;
 }
-
-/** If the primary country's nearest mosque is farther than this, also check neighbouring countries. */
-const BORDER_CHECK_MIN_NEAREST_METERS = 3000;
 
 export class LocalFileProvider implements MosqueProvider {
   private readonly basePath: string;
@@ -197,56 +194,30 @@ export class LocalFileProvider implements MosqueProvider {
       limit,
     );
 
-    if (countryOverride) return primaryResult;
+    if (primaryResult.mosques.length > 0 || countryOverride) {
+      return primaryResult;
+    }
 
-    // Dense, well-covered case: the nearest mosque is close, so the primary country is right.
-    // Keep that path unchanged (no extra country files are loaded).
-    const nearest = primaryResult.mosques[0]?.distanceMeters ?? Infinity;
-    if (nearest <= BORDER_CHECK_MIN_NEAREST_METERS) return primaryResult;
-
-    // Border / overlapping-bbox zone: also query the next candidates and merge by distance.
+    // If coordinates fall in an overlapping bounding box or border zone, check adjacent candidate(s).
     const borderMarginMeters = Math.max(radiusMeters, 15_000);
-    const results: FindNearbyResult[] = [primaryResult];
     for (const candidate of candidates.slice(1, 3)) {
       if (candidate.edgeDistMeters > borderMarginMeters) break;
       const alt = candidate.country;
-      results.push(
-        await this.queryCountry(
-          alt.code,
-          alt.nameAr,
-          `${this.basePath}/${alt.file}`,
-          lat,
-          lng,
-          radiusMeters,
-          limit,
-        ),
+      const altResult = await this.queryCountry(
+        alt.code,
+        alt.nameAr,
+        `${this.basePath}/${alt.file}`,
+        lat,
+        lng,
+        radiusMeters,
+        limit,
       );
-    }
-    if (results.length === 1) return primaryResult;
-
-    const seen = new Set<string>();
-    const merged: NearbyMosque[] = [];
-    for (const r of results) {
-      for (const m of r.mosques) {
-        const key = `${m.id}|${m.lat}|${m.lng}`;
-        if (seen.has(key)) continue;
-        seen.add(key);
-        merged.push(m);
+      if (altResult.mosques.length > 0) {
+        return altResult;
       }
     }
-    merged.sort((x, y) => x.distanceMeters - y.distanceMeters);
-    const top = merged.slice(0, limit);
-    if (!top.length) return primaryResult;
-    const owner = results.find((r) => r.mosques[0] && r.mosques[0].id === top[0].id) ?? primaryResult;
-    return {
-      ...primaryResult,
-      mosques: top,
-      countryCode: owner.countryCode,
-      countryNameAr: owner.countryNameAr,
-      widenedBeyondRadius: results.every((r) => r.widenedBeyondRadius),
-      parseMs: results.reduce((n, r) => n + r.parseMs, 0),
-      searchMs: results.reduce((n, r) => n + r.searchMs, 0),
-    };
+
+    return primaryResult;
   }
 
   dispose(): void {

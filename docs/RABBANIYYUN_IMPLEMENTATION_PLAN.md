@@ -189,3 +189,11 @@
   - توحيد ترميز أصوات الأذان (`.ogg` صوت بشري أحادي `16 kHz` جودة متوازنة عبر `libvorbis`) في كلٍّ من `public/sounds/adhan` (من ١٢ إلى ٦.١ ميجابايت) و`android/app/src/main/res/raw` (من ١١ إلى ٦.٠ ميجابايت) لتوفير ~١١ ميجابايت إضافية مع الحفاظ على جميع المؤذنين ووضوح الصوت.
 - **الملفات**: `vite.config.ts`, `scripts/build-android.mjs`, `public/backgrounds/*`, `public/sounds/adhan/*`, `android/app/src/main/res/raw/*`, `docs/RABBANIYYUN_IMPLEMENTATION_PLAN.md`.
 - **التحقق**: اجتياز `tsc --noEmit` (`lint_applet`), `vite build` (`compile_applet`), `npm run test:unit`, و`npm test`.
+
+### REPO-SYNC-AND-HARMONY-POLISH — مزامنة آخر تحديثات المستودع وتبديل اللون الوردي في بطاقة «حاسب نفسك» وإصلاحات التباين (2026-11-29)
+- **التحديث**:
+  - مزامنة آخر التحديثات والـ commits من فرع `main` (`ec70a94`, شاملاً PR #18 لتحسين بيانات المساجد، واللوحة النهارية البيضاء والزرقاء، وتحسينات مركز الإشعارات والتخطيط اليومي، وتقليص حجم الحزمة وحذف مجلد `public/books` وملفات المساجد المدمجة).
+  - استبدال اللون الوردي/الموف في قسم وبطاقة **«حاسب نفسك»** (`src/accent-cards.css`, `src/section-theme.ts`, `src/ui-hardening.css`) وألوان البطاقات الرابعة ذات الطابع الوردي في الأوراد والأهداف ومراجعة القرآن بلون **أزرق سماوي/تيل هادئ (`#7EC8E3` / `#3A6F7D`) ونحاسي دافئ** منسجم مع بقية ألوان التطبيق في الوضعين النهاري والليلي.
+  - استبقاء وإعادة تطبيق إصلاحات التباين وواجهة البحث: تباين `.goal-empty p` و`.quran-separation-columns small` و`.hf-tip h3` في الوضع الليلي، وتباين `.wird-card .count-row span` في الوضع النهاري، وإزالة الإطار الداخلي المكرر عن `.reciters-search-box`، وحصر محدِّد `header` في `home-premium.css` على `.main > header`.
+- **الملفات**: `src/accent-cards.css`, `src/section-theme.ts`, `src/ui-hardening.css`, `src/dark-auto-sweep.css`, `src/home-cards.css`, `src/home-premium.css`, `docs/RABBANIYYUN_IMPLEMENTATION_PLAN.md`.
+
