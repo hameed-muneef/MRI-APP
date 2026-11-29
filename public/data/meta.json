@@ -2,7 +2,7 @@
   "version": 1,
   "dataDate": "2026-11-22",
   "attribution": "© مساهمو OpenStreetMap (ODbL) • ويكي بيانات (CC0) • Overture Maps / Meta (CDLA-Permissive-2.0) — قد تكون البيانات غير مكتملة",
-  "totalCount": 552213,
+  "totalCount": 552545,
   "fields": [
     "id",
     "name",
@@ -1256,15 +1256,15 @@
     "NL": {
       "code": "NL",
       "nameAr": "هولندا",
-      "count": 241,
+      "count": 573,
       "file": "nl.json",
-      "rawBytes": 31748,
-      "gzipBytes": 11421,
+      "rawBytes": 51354,
+      "gzipBytes": 20232,
       "bbox": [
-        12.157,
-        -68.268,
-        53.318,
-        7.047
+        12.15729,
+        -68.26783,
+        53.33358,
+        7.04717
       ],
       "center": [
         32.73779,
