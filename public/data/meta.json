@@ -2,7 +2,7 @@
   "version": 1,
   "dataDate": "2026-11-22",
   "attribution": "© مساهمو OpenStreetMap (ODbL) • ويكي بيانات (CC0) • Overture Maps / Meta (CDLA-Permissive-2.0) — قد تكون البيانات غير مكتملة",
-  "totalCount": 516585,
+  "totalCount": 516846,
   "fields": [
     "id",
     "name",
@@ -2390,15 +2390,15 @@
     "GR": {
       "code": "GR",
       "nameAr": "اليونان",
-      "count": 17,
+      "count": 200,
       "file": "gr.json",
-      "rawBytes": 1983,
-      "gzipBytes": 1042,
+      "rawBytes": 13202,
+      "gzipBytes": 6173,
       "bbox": [
-        35.367,
-        22.629,
-        41.489,
-        28.228
+        35.00556,
+        20.74647,
+        41.48893,
+        28.22807
       ],
       "center": [
         38.427875,
@@ -3056,15 +3056,15 @@
     "CY": {
       "code": "CY",
       "nameAr": "قبرص",
-      "count": 3,
+      "count": 81,
       "file": "cy.json",
-      "rawBytes": 332,
-      "gzipBytes": 252,
+      "rawBytes": 3674,
+      "gzipBytes": 1507,
       "bbox": [
-        34.672,
-        33.038,
-        35.176,
-        33.61
+        34.66635,
+        32.38148,
+        35.17623,
+        33.63779
       ],
       "center": [
         34.92422,
