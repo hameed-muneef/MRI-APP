@@ -2,7 +2,7 @@
   "version": 1,
   "dataDate": "2026-11-22",
   "attribution": "© مساهمو OpenStreetMap (ODbL) • ويكي بيانات (CC0) • Overture Maps / Meta (CDLA-Permissive-2.0) — قد تكون البيانات غير مكتملة",
-  "totalCount": 552545,
+  "totalCount": 552548,
   "fields": [
     "id",
     "name",
@@ -374,10 +374,10 @@
     "GB": {
       "code": "GB",
       "nameAr": "المملكة المتحدة",
-      "count": 4065,
+      "count": 4068,
       "file": "gb.json",
-      "rawBytes": 455177,
-      "gzipBytes": 172037,
+      "rawBytes": 455345,
+      "gzipBytes": 172112,
       "bbox": [
         -8.55161,
         -7.32456,
