@@ -2,7 +2,7 @@
   "version": 1,
   "dataDate": "2026-11-22",
   "attribution": "© مساهمو OpenStreetMap (ODbL) • ويكي بيانات (CC0) • Overture Maps / Meta (CDLA-Permissive-2.0) — قد تكون البيانات غير مكتملة",
-  "totalCount": 551954,
+  "totalCount": 552213,
   "fields": [
     "id",
     "name",
@@ -1058,15 +1058,15 @@
     "ES": {
       "code": "ES",
       "nameAr": "إسبانيا",
-      "count": 373,
+      "count": 632,
       "file": "es.json",
-      "rawBytes": 52000,
-      "gzipBytes": 18629,
+      "rawBytes": 69383,
+      "gzipBytes": 26740,
       "bbox": [
-        38.008,
-        -8.993,
-        43.6,
-        4.265
+        36.11672,
+        -8.99295,
+        43.60039,
+        4.26459
       ],
       "center": [
         40.804035,
