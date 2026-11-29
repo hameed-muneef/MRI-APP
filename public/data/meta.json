@@ -2,7 +2,7 @@
   "version": 1,
   "dataDate": "2026-11-22",
   "attribution": "© مساهمو OpenStreetMap (ODbL) • ويكي بيانات (CC0) • Overture Maps / Meta (CDLA-Permissive-2.0) — قد تكون البيانات غير مكتملة",
-  "totalCount": 551815,
+  "totalCount": 551954,
   "fields": [
     "id",
     "name",
@@ -860,15 +860,15 @@
     "IT": {
       "code": "IT",
       "nameAr": "إيطاليا",
-      "count": 636,
+      "count": 775,
       "file": "it.json",
-      "rawBytes": 83655,
-      "gzipBytes": 30120,
+      "rawBytes": 93599,
+      "gzipBytes": 34882,
       "bbox": [
-        36.828,
-        7.147,
-        46.674,
-        18.304
+        36.78665,
+        7.14654,
+        46.70781,
+        18.30446
       ],
       "center": [
         41.750745,
