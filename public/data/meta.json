@@ -2,7 +2,7 @@
   "version": 1,
   "dataDate": "2026-11-22",
   "attribution": "© مساهمو OpenStreetMap (ODbL) • ويكي بيانات (CC0) • Overture Maps / Meta (CDLA-Permissive-2.0) — قد تكون البيانات غير مكتملة",
-  "totalCount": 552548,
+  "totalCount": 552640,
   "fields": [
     "id",
     "name",
@@ -1454,15 +1454,15 @@
     "SE": {
       "code": "SE",
       "nameAr": "السويد",
-      "count": 130,
+      "count": 222,
       "file": "se.json",
-      "rawBytes": 15749,
-      "gzipBytes": 5970,
+      "rawBytes": 22230,
+      "gzipBytes": 9169,
       "bbox": [
-        55.372,
-        11.927,
-        64.751,
-        20.955
+        55.37207,
+        11.88841,
+        65.59203,
+        22.18989
       ],
       "center": [
         60.06147,
