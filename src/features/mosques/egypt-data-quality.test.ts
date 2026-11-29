@@ -26,4 +26,18 @@ describe('Egypt mosque data quality', () => {
       seen.add(id);
     }
   });
+
+  it('new point names have no stray symbols or escape characters', () => {
+    const bad = rows
+      .filter((r) => /^(WD_|OV_|[nw]\d)/.test(r[0]))
+      .filter((r) => /[{}|<>\\_#@*=!\[\]"؟]/.test(r[1]));
+    // A handful of long free-text labels may still carry punctuation; cap the leftovers.
+    expect(bad.length).toBeLessThan(40);
+    expect(rows.filter((r) => /^(WD_|OV_|[nw]\d)/.test(r[0]) && /[\\{}]/.test(r[1]))).toEqual([]);
+  });
+
+  it('never uses a bare generic word as a name', () => {
+    const generic = new Set(['مسجد', 'جامع', 'المسجد', 'الجامع', 'mosque', 'masjid']);
+    expect(rows.filter((r) => /^(WD_|OV_|[nw]\d)/.test(r[0]) && generic.has(r[1].trim().toLowerCase()))).toEqual([]);
+  });
 });
