@@ -237,6 +237,8 @@ function applyResult(res: LocationResult): LocationResult {
 export interface EnsureLocationOptions {
   timeout?: number;
   maximumAge?: number;
+  /** GPS دقيق (للمساجد القريبة والقبلة). */
+  highAccuracy?: boolean;
   /** أعد استخدام إحداثيات الجهاز المخزنة إن لم يمضِ عليها أكثر من هذه المدة. */
   freshWithinMs?: number;
   /** تجاهل التخزين المؤقت وأعد طلب المستشعر. */
@@ -272,7 +274,7 @@ export async function ensureCentralLocation(options: EnsureLocationOptions = {})
   }
   if (inFlight) return inFlight;
   patch({ status: 'locating', error: null });
-  inFlight = requestDeviceLocation({ timeout: options.timeout ?? 15000, maximumAge: options.maximumAge ?? 0 })
+  inFlight = requestDeviceLocation({ timeout: options.timeout ?? 15000, maximumAge: options.maximumAge ?? 0, highAccuracy: options.highAccuracy })
     .then((res) => applyResult(res))
     .finally(() => {
       inFlight = null;

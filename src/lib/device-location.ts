@@ -108,7 +108,7 @@ export async function requestLocationPermission(): Promise<LocationPermissionSta
     markLocationAsked();
     try {
       const { Geolocation } = await import('@capacitor/geolocation');
-      const s = await Geolocation.requestPermissions({ permissions: ['coarseLocation'] });
+      const s = await Geolocation.requestPermissions({ permissions: ['location', 'coarseLocation'] });
       if (s.coarseLocation === 'granted' || s.location === 'granted') return 'granted';
       return 'denied';
     } catch {
@@ -118,7 +118,23 @@ export async function requestLocationPermission(): Promise<LocationPermissionSta
   return checkLocationPermission();
 }
 
-export async function requestDeviceLocation(options?: { timeout?: number; maximumAge?: number }): Promise<LocationResult> {
+const FINE_ASKED_KEY = 'rabbani-fine-location-asked-v1';
+
+/** يطلب الدقة العالية (GPS) مرة واحدة فقط إن كان الإذن الدقيق غير ممنوح، دون إزعاج المستخدم في كل مرة. */
+async function ensurePreciseLocationPermission(): Promise<void> {
+  try {
+    if (typeof localStorage !== 'undefined' && localStorage.getItem(FINE_ASKED_KEY)) return;
+    const { Geolocation } = await import('@capacitor/geolocation');
+    const s = await Geolocation.checkPermissions();
+    if (s.location === 'granted') return;
+    if (typeof localStorage !== 'undefined') localStorage.setItem(FINE_ASKED_KEY, '1');
+    await Geolocation.requestPermissions({ permissions: ['location'] });
+  } catch {
+    /* نكمل بالموقع التقريبي */
+  }
+}
+
+export async function requestDeviceLocation(options?: { timeout?: number; maximumAge?: number; highAccuracy?: boolean }): Promise<LocationResult> {
   const timeout = options?.timeout ?? 15000;
   const maximumAge = options?.maximumAge ?? 0;
 
@@ -138,6 +154,7 @@ export async function requestDeviceLocation(options?: { timeout?: number; maximu
         };
       }
     }
+    if (options?.highAccuracy) await ensurePreciseLocationPermission();
     try {
       const { Geolocation } = await import('@capacitor/geolocation');
       // حارس صلب: لا يبقى الزر «جارٍ التحديد» إلى الأبد إن لم يردّ المستشعر.
@@ -149,7 +166,7 @@ export async function requestDeviceLocation(options?: { timeout?: number; maximu
         withGuard(Geolocation.getCurrentPosition(opts), opts.timeout + 4000);
       let pos;
       try {
-        pos = await readOnce({ enableHighAccuracy: false, timeout, maximumAge });
+        pos = await readOnce({ enableHighAccuracy: Boolean(options?.highAccuracy), timeout, maximumAge });
       } catch (first) {
         // محاولة ثانية تقبل آخر موقع معروف (حتى 10 دقائق) ثم موقعًا أدق، قبل إعلان الفشل.
         try {
@@ -209,7 +226,7 @@ export async function requestDeviceLocation(options?: { timeout?: number; maximu
           resolve({ ok: false, reason: 'timeout', message: 'انتهت مهلة تحديد الموقع. أعد المحاولة.' });
         }
       },
-      { enableHighAccuracy: false, timeout, maximumAge },
+      { enableHighAccuracy: Boolean(options?.highAccuracy), timeout, maximumAge },
     );
   });
 }
