@@ -2,7 +2,7 @@
   "version": 1,
   "dataDate": "2026-11-22",
   "attribution": "© مساهمو OpenStreetMap (ODbL) • ويكي بيانات (CC0) • Overture Maps / Meta (CDLA-Permissive-2.0) — قد تكون البيانات غير مكتملة",
-  "totalCount": 515739,
+  "totalCount": 516140,
   "fields": [
     "id",
     "name",
@@ -1274,15 +1274,15 @@
     "BG": {
       "code": "BG",
       "nameAr": "بلغاريا",
-      "count": 239,
+      "count": 503,
       "file": "bg.json",
-      "rawBytes": 28192,
-      "gzipBytes": 10074,
+      "rawBytes": 41500,
+      "gzipBytes": 15702,
       "bbox": [
-        41.373,
-        23.269,
-        44.117,
-        28.342
+        41.33156,
+        22.67997,
+        44.11656,
+        28.34231
       ],
       "center": [
         42.744789999999995,
@@ -1472,15 +1472,15 @@
     "RS": {
       "code": "RS",
       "nameAr": "صربيا",
-      "count": 128,
+      "count": 265,
       "file": "rs.json",
-      "rawBytes": 12781,
-      "gzipBytes": 5160,
+      "rawBytes": 19223,
+      "gzipBytes": 7812,
       "bbox": [
-        42.256,
-        19.103,
-        46.104,
-        22.096
+        42.2557,
+        19.10269,
+        46.10411,
+        22.09593
       ],
       "center": [
         44.179905,
