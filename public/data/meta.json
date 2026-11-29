@@ -2,7 +2,7 @@
   "version": 1,
   "dataDate": "2026-11-22",
   "attribution": "© مساهمو OpenStreetMap (ODbL) • ويكي بيانات (CC0) • Overture Maps / Meta (CDLA-Permissive-2.0) — قد تكون البيانات غير مكتملة",
-  "totalCount": 515089,
+  "totalCount": 515739,
   "fields": [
     "id",
     "name",
@@ -3717,6 +3717,24 @@
       "center": [
         -8.52244,
         179.19728
+      ]
+    },
+    "XK": {
+      "code": "XK",
+      "nameAr": "كوسوفو",
+      "count": 650,
+      "file": "xk.json",
+      "rawBytes": 30341,
+      "gzipBytes": 12389,
+      "bbox": [
+        41.94381,
+        20.12076,
+        43.18493,
+        21.73042
+      ],
+      "center": [
+        42.4595,
+        20.9466
       ]
     }
   }
