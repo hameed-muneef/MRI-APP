@@ -2,7 +2,7 @@
   "version": 1,
   "dataDate": "2026-11-22",
   "attribution": "© مساهمو OpenStreetMap (ODbL) • ويكي بيانات (CC0) • Overture Maps / Meta (CDLA-Permissive-2.0) — قد تكون البيانات غير مكتملة",
-  "totalCount": 516914,
+  "totalCount": 548942,
   "fields": [
     "id",
     "name",
@@ -68,15 +68,15 @@
     "TR": {
       "code": "TR",
       "nameAr": "تركيا",
-      "count": 28814,
+      "count": 60842,
       "file": "tr.json",
-      "rawBytes": 3717072,
-      "gzipBytes": 1223275,
+      "rawBytes": 5270933,
+      "gzipBytes": 1801805,
       "bbox": [
-        36.041,
-        25.708,
-        42.048,
-        44.622
+        35.85879,
+        25.7076,
+        42.08538,
+        44.75567
       ],
       "center": [
         39.044709999999995,
