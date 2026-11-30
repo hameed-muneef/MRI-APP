@@ -7,12 +7,14 @@ import {goalPaceText} from './coach/CoachPanel';
 import {coachOn,goalPace} from './coach/engine';
 import SuggestionLine from './coach/SuggestionLine';
 import {useBackHandler} from './navigation/useBackHandler';
+import SubscriptionPrompt from './subscription/SubscriptionPrompt';
 
 import type {CoachSettings} from './coach/types';
 
-type Props={goals:Goal[];coachSettings?:CoachSettings;onGoals:(goals:Goal[])=>void};
+type Props={goals:Goal[];coachSettings?:CoachSettings;onGoals:(goals:Goal[])=>void;/** مسموح بإنشاء هدف جديد؟ (الاشتراك) */canCreate?:boolean;hiddenCount?:number};
 const periodLabel:Record<GoalPeriod,string>={daily:'يوميًا',weekly:'أسبوعيًا',monthly:'شهريًا',yearly:'سنويًا',custom:'تاريخ مخصص'};
-export default function StrongGoals({goals,coachSettings,onGoals}:Props){
+export default function StrongGoals({goals,coachSettings,onGoals,canCreate=true,hiddenCount=0}:Props){
+  const [showPlans,setShowPlans]=useState(false);
   const [title,setTitle]=useState('');const [intention,setIntention]=useState('');const [targetDate,setTargetDate]=useState('');
   const [drafts,setDrafts]=useState<Record<string,string>>({});const [periods,setPeriods]=useState<Record<string,GoalPeriod>>({});
   const [editing,setEditing]=useState<string|null>(null);const [editTitle,setEditTitle]=useState('');const [editIntention,setEditIntention]=useState('');const [editTarget,setEditTarget]=useState('');
@@ -29,13 +31,15 @@ export default function StrongGoals({goals,coachSettings,onGoals}:Props){
   useBackHandler(()=>setConfirmDeleteGoalId(null),Boolean(confirmDeleteGoalId));
   useEffect(()=>{const check=()=>setToday(localGoalDate());const timer=window.setInterval(check,30000);window.addEventListener('focus',check);return ()=>{clearInterval(timer);window.removeEventListener('focus',check)}},[]);
   const update=(goalId:string,change:(goal:Goal)=>Goal)=>onGoals(goals.map(goal=>goal.id===goalId?change(goal):goal));
-  const create=(event:React.FormEvent)=>{event.preventDefault();if(!title.trim()||!intention.trim()||!targetDate||targetDate<today)return;const id=crypto.randomUUID();onGoals([...goals,{id,title:title.trim(),benefit:intention.trim(),targetDate,createdAt:today,steps:[]}]);setExpandedGoalId(id);setGoalError('');setGoalQuery('');setTitle('');setIntention('');setTargetDate('')};
+  const create=(event:React.FormEvent)=>{event.preventDefault();if(!canCreate){setShowPlans(true);return}if(!title.trim()||!intention.trim()||!targetDate||targetDate<today)return;const id=crypto.randomUUID();onGoals([...goals,{id,title:title.trim(),benefit:intention.trim(),targetDate,createdAt:today,steps:[]}]);setExpandedGoalId(id);setGoalError('');setGoalQuery('');setTitle('');setIntention('');setTargetDate('')};
   const visibleGoals=goals.filter(goal=>`${goal.title} ${goal.benefit}`.toLocaleLowerCase('ar').includes(goalQuery.trim().toLocaleLowerCase('ar')));
   return <div className="strong-goals"><div className="page-intro"><span className="eyebrow">حياتي مع الله · المؤمن القوي</span><h1>أهداف بنية واضحة وخطوات ثابتة</h1><p>حدّد ما تسعى إليه، ولماذا، ومتى تريد بلوغه؛ ثم ابنِ له خطة تتابعها على قدر استطاعتك.</p></div>
     <div className="strong-goals-layout">
     <div className="strong-goals-main">
     <section className="panel goal-create"><div className="goal-section-heading"><span className="goal-step-number">١</span><div><h2>حدّد هدفك</h2><p>ابدأ بالغاية والنية والمدة، ثم أضف خطوات التنفيذ.</p></div></div><form className="goal-create-form" onSubmit={create}><label>الهدف<input required maxLength={120} value={title} onChange={e=>setTitle(e.target.value)} placeholder="مثلًا: قراءة كتاب نافع"/></label><label>النية والمنفعة التي ترجوها<textarea required rows={2} maxLength={500} value={intention} onChange={e=>setIntention(e.target.value)} placeholder="مثلًا: تعلّم ما ينفعني والعمل به"/></label><label>أريد بلوغه بحلول<input required type="date" min={today} value={targetDate} onChange={e=>setTargetDate(e.target.value)}/></label><button className="primary"><Plus size={17}/> إضافة الهدف</button></form></section>
     <div className="goal-section-heading goal-list-heading"><span className="goal-step-number">٢</span><div><h2>أهدافك وخططها</h2><p>افتح هدفًا لإضافة خطواته أو تعديلها، وتابع التنفيذ في البطاقات المقابلة.</p></div></div>
+    {showPlans&&!canCreate&&<SubscriptionPrompt reason="goals" onClose={()=>setShowPlans(false)}/>}
+    {hiddenCount>0&&<p className="muted small" role="status">{hiddenCount.toLocaleString('ar-EG')} من أهدافك مخفية حتى يتجدد الاشتراك. لم يُحذف شيء.</p>}
     {goalError&&<p className="notif-error" role="alert">{goalError}</p>}
     {goals.length>0&&<label className="goal-search"><Search size={17}/><input type="search" value={goalQuery} onChange={event=>setGoalQuery(event.target.value)} placeholder="ابحث عن هدف" aria-label="ابحث عن هدف"/><span>{visibleGoals.length.toLocaleString('ar-EG')} من {goals.length.toLocaleString('ar-EG')}</span></label>}
     {goals.length===0&&<div className="goal-empty"><Target size={28}/><strong>لا توجد أهداف بعد</strong><p>ضع هدفًا واحدًا واضحًا، ثم أضف إليه خطوة صغيرة قابلة للمتابعة.</p></div>}

@@ -1,4 +1,5 @@
 import {useEffect, useRef, useState} from 'react';
+import {useVisibleGoals} from '../subscription/useEntitlement';
 import {
   AlarmClock,
   Clock3,
@@ -77,6 +78,8 @@ function tabForOpenSection(section: OpenSection | null): SettingsTab {
 }
 
 export default function SettingsView({state, onReplace, notify, onOpenProfile}: Props) {
+  // الأهداف المخفية بعد انتهاء الاشتراك لا تظهر في قوائم التذكيرات ولا في سياق المخطط.
+  const {goals: visibleGoals} = useVisibleGoals(state.goals);
   const [initialTarget] = useState<OpenSection | null>(() => consumeOpenSection());
   const [activeTab, setActiveTab] = useState<SettingsTab>(() => tabForOpenSection(initialTarget));
   // لوحتا الأذان وساعات الهدوء تحملان تعديلات لم تُحفظ بعد: بعد أول زيارة نُبقيهما مُحمَّلتين ومخفيتين
@@ -468,10 +471,10 @@ export default function SettingsView({state, onReplace, notify, onOpenProfile}: 
           notify={notify}
           prayerLocation={state.prayerLocation}
           onPrayerLocation={prayerLocation => onReplace({...state, prayerLocation})}
-          goals={state.goals.map(goal => ({id: String(goal.id), title: String((goal as {title?: string}).title ?? '')}))}
+          goals={visibleGoals.map(goal => ({id: String(goal.id), title: String((goal as {title?: string}).title ?? '')}))}
           taskContext={{
             tasks: state.tasks,
-            goals: state.goals,
+            goals: visibleGoals,
             taskSchedules: state.taskSchedules ?? {},
             dayPlan: state.dayPlan,
             prayers: mergedPrayers,

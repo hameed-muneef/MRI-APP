@@ -1,0 +1,5 @@
+.sub-prompt{display:grid;gap:10px;text-align:right}
+.sub-prompt h2{display:flex;align-items:center;gap:8px;margin:0;font-size:18px}
+.sub-prompt p{margin:0}
+.sub-plans,.sub-actions{display:flex;flex-wrap:wrap;gap:8px}
+.sub-plans button{flex:1 1 140px}

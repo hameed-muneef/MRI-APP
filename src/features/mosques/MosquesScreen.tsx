@@ -6,6 +6,9 @@ import { openAppSettings } from '../../lib/settings-opener';
 import { MAX_RADIUS_METERS, MIN_RADIUS_METERS, RADIUS_OPTIONS, radiusFromSlider, sliderFromRadius, useNearbyMosques } from '../../hooks/useNearbyMosques';
 import { useOnline } from '../../online';
 import { useBackHandler } from '../../navigation/useBackHandler';
+import { useEntitlement } from '../../subscription/useEntitlement';
+import { canChangeMosqueLocation, visibleMosques } from '../../subscription/gates';
+import SubscriptionPrompt from '../../subscription/SubscriptionPrompt';
 import type { QiblaCity } from '../../lib/qibla-cities';
 import MosqueCard from './MosqueCard';
 import { openMosqueDirections } from './maps-launcher';
@@ -48,7 +51,25 @@ export default function MosquesScreen({ notify }: MosquesScreenProps) {
     retrySearch,
   } = useNearbyMosques();
 
+  const entitlement = useEntitlement();
+  // بلا اشتراك: أقرب مسجد وحده، وتغيير الدولة أو المدينة يحتاج اشتراكًا.
+  const canChangeLocation = canChangeMosqueLocation(entitlement.premium, entitlement.enforced);
+  const [showPlans, setShowPlans] = useState(false);
   const [showManualPicker, setShowManualPicker] = useState(false);
+  const openManualPicker = () => {
+    if (!canChangeLocation) {
+      setShowPlans(true);
+      return;
+    }
+    setShowManualPicker(true);
+  };
+  const toggleManualPicker = () => {
+    if (!canChangeLocation) {
+      setShowPlans(true);
+      return;
+    }
+    setShowManualPicker((v) => !v);
+  };
   useBackHandler(() => setShowManualPicker(false), showManualPicker);
   const [cityQuery, setCityQuery] = useState('');
   const isNative = Capacitor.isNativePlatform();
@@ -103,7 +124,7 @@ export default function MosquesScreen({ notify }: MosquesScreenProps) {
       {stage === 'prompt-explain' && !coords && (
         <PermissionPromptCard
           onAllowLocation={requestGps}
-          onToggleManual={() => setShowManualPicker((v) => !v)}
+          onToggleManual={toggleManualPicker}
         />
       )}
 
@@ -113,7 +134,7 @@ export default function MosquesScreen({ notify }: MosquesScreenProps) {
           canOpenSettings={isNative}
           onOpenSettings={handleOpenSettings}
           onRetry={requestGps}
-          onToggleManual={() => setShowManualPicker((v) => !v)}
+          onToggleManual={toggleManualPicker}
         />
       )}
 
@@ -123,7 +144,7 @@ export default function MosquesScreen({ notify }: MosquesScreenProps) {
           canOpenSettings={false}
           onOpenSettings={handleOpenSettings}
           onRetry={requestGps}
-          onToggleManual={() => setShowManualPicker((v) => !v)}
+          onToggleManual={toggleManualPicker}
         />
       )}
 
@@ -131,6 +152,10 @@ export default function MosquesScreen({ notify }: MosquesScreenProps) {
         <section className="panel mosque-locating-card" role="status">
           <p className="muted">جارٍ تحديد موقعك من الجهاز…</p>
         </section>
+      )}
+
+      {!canChangeLocation && showPlans && (
+        <SubscriptionPrompt reason="mosques" onClose={() => setShowPlans(false)} />
       )}
 
       {showManualPicker && (
@@ -225,7 +250,7 @@ export default function MosquesScreen({ notify }: MosquesScreenProps) {
               <button
                 type="button"
                 className="soft-btn"
-                onClick={() => setShowManualPicker((v) => !v)}
+                onClick={toggleManualPicker}
               >
                 <SlidersHorizontal size={16} aria-hidden="true" />
                 <span>{showManualPicker ? 'إخفاء اختيار المنطقة' : 'تغيير الدولة / المدينة'}</span>
@@ -249,7 +274,7 @@ export default function MosquesScreen({ notify }: MosquesScreenProps) {
                       : 'موقعي (GPS)'}
                 </strong>
               </span>
-              {!loadingData && !outsideRegion && !dataError && (
+              {!loadingData && !outsideRegion && !dataError && canChangeLocation && (
                 <span>
                   {mosques.length > 0
                     ? `عُثر على ${mosques.length} مسجدًا ضمن ${formatArabicDistance(radiusMeters)} · الأبعد ${formatArabicDistance(Math.max(...mosques.map((m) => m.distanceMeters)))} (مسافة تقريبية في خط مستقيم)`
@@ -279,7 +304,7 @@ export default function MosquesScreen({ notify }: MosquesScreenProps) {
 
           {!loadingData && !dataError && outsideRegion && (
             <OutsideRegionCard
-              onToggleManual={() => setShowManualPicker(true)}
+              onToggleManual={openManualPicker}
               onRetryGps={requestGps}
             />
           )}
@@ -294,7 +319,7 @@ export default function MosquesScreen({ notify }: MosquesScreenProps) {
                     توسيع النطاق
                   </button>
                 )}
-                <button type="button" className="soft-btn" onClick={() => setShowManualPicker(true)}>
+                <button type="button" className="soft-btn" onClick={openManualPicker}>
                   اختيار مدينة أو دولة
                 </button>
               </div>
@@ -303,7 +328,7 @@ export default function MosquesScreen({ notify }: MosquesScreenProps) {
 
           {!loadingData && !dataError && !outsideRegion && mosques.length > 0 && (
             <section className="mosques-list" aria-label="قائمة المساجد الأقرب">
-              {mosques.slice(0, visibleCount).map((mosque) => (
+              {visibleMosques(mosques, entitlement.premium, entitlement.enforced).slice(0, visibleCount).map((mosque) => (
                 <MosqueCard
                   key={mosque.id}
                   mosque={mosque}
@@ -312,12 +337,16 @@ export default function MosquesScreen({ notify }: MosquesScreenProps) {
                   onOpenMaps={handleOpenMaps}
                 />
               ))}
-              {mosques.length > visibleCount && (
+              {canChangeLocation && mosques.length > visibleCount && (
                 <button type="button" className="soft-btn" onClick={() => setVisibleCount((n) => n + 20)}>
                   عرض المزيد ({mosques.length - visibleCount} مسجدًا متبقيًا)
                 </button>
               )}
             </section>
+          )}
+
+          {!showPlans && !canChangeLocation && !loadingData && !dataError && !outsideRegion && mosques.length > 0 && (
+            <SubscriptionPrompt reason="mosques" />
           )}
         </>
       )}
