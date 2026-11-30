@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState, useCallback } from 'react';
 import * as geomagnetism from 'geomagnetism';
 import { NativeCompass, isNativePlatform } from '../lib/native-compass';
+import { headingFromOrientation } from '../lib/compass-math';
 
 export type CompassStatus = 'idle' | 'loading' | 'ready' | 'unsupported' | 'needs-calibration' | 'weak';
 export interface CompassState {
@@ -19,20 +20,6 @@ function normalizeAngle(deg: number): number {
   let r = deg % 360;
   if (r < 0) r += 360;
   return r;
-}
-
-function headingFromOrientation(alpha: number, beta: number, gamma: number): number {
-  const d2r = Math.PI / 180;
-  const a = alpha * d2r;
-  const b = beta * d2r;
-  const g = gamma * d2r;
-  const cA = Math.cos(a), sA = Math.sin(a);
-  const sB = Math.sin(b);
-  const cG = Math.cos(g), sG = Math.sin(g);
-  const R00 = cA * cG - sA * sB * sG;
-  const R10 = sA * cG + cA * sB * sG;
-  const yaw = Math.atan2(R10, R00);
-  return normalizeAngle((yaw * 180) / Math.PI);
 }
 
 function magneticDeclination(lat: number, lon: number): number {

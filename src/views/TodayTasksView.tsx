@@ -655,6 +655,30 @@ export default function TodayTasksView({
             })}
           </ul>
         )}
+        {filter === 'today' && (() => {
+          const doneToday = tasks.filter(task => isTaskDone(task) && !task.plan && !task.hifz && !task.id.startsWith('quran:'));
+          if (doneToday.length === 0) return null;
+          return (
+            <details className="today-tasks-done">
+              <summary>المنجزة ({doneToday.length.toLocaleString('ar-EG')})</summary>
+              <ul>
+                {doneToday.map(task => (
+                  <li key={task.id}>
+                    <span>{task.title}</span>{' '}
+                    <button
+                      type="button"
+                      className="soft-btn"
+                      aria-label={`إلغاء إنجاز ${task.title}`}
+                      onClick={() => {onTasks(tasks.map(item => (item.id === task.id ? markTaskDone(item, false) : item))); notifyNativePrefsChanged();}}
+                    >
+                      إلغاء الإنجاز
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          );
+        })()}
         <div className="today-tasks-back">
           <button type="button" className="soft-btn" onClick={onBack}>العودة إلى يومي مع الله</button>
         </div>
