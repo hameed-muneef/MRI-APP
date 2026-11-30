@@ -10,6 +10,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(SettingsOpenerPlugin.class);
         registerPlugin(BackgroundAudioPlugin.class);
         registerPlugin(CompassPlugin.class);
+        registerPlugin(PlayBillingPlugin.class);
         super.onCreate(savedInstanceState);
     }
 }

@@ -1,6 +1,8 @@
 import {lazy,Suspense,useEffect,useRef,useState} from 'react';
 import HomeView from './views/HomeView';
 import AchievementView from './views/AchievementView';
+import {useEntitlement,useEntitlementRefresh,useVisibleGoals} from './subscription/useEntitlement';
+import {canCreateGoal,mergeGoalEdits,visibleGoals} from './subscription/gates';
 import {ACHIEVEMENT_LOG_EVENT,appendEntry,applyRemoteState,emitAchievement,makeEntry,type AchievementEntry} from './achievement/log';
 import {replacePeriodTasks,updateDayRecords} from './weekly-planning';
 import {slotClockTime} from './day-timing';
@@ -126,6 +128,10 @@ function Workspace({user,admin}:{user:User|null;admin:boolean}){
   const storageKey=user?`rabbani-v1-user-${user.id}`:'rabbani-v1';
   const [state,setState]=useState<State>(()=>load(storageKey));
   const [currentDate,setCurrentDate]=useState(today);
+  useEntitlementRefresh();
+  const entitlement=useEntitlement();
+  const visible=useVisibleGoals(state.goals);
+  const goals=visible.goals;
   const [view,setView]=useState<View>('home');
   const [quranSection,setQuranSection]=useState<QuranSection|undefined>(undefined);
   const [featureAccess,setFeatureAccess]=useState<FeatureAccess>({view:'home',status:'allowed',price_amount:null,currency_code:null,billing_interval:null});
@@ -214,12 +220,12 @@ function Workspace({user,admin}:{user:User|null;admin:boolean}){
       }
       return;
     }
-    const patterns=analyzePatterns({goals:state.goals,wirds:state.wirds,courseCoach:state.courseCoach,dayRecords:state.dayRecords,achievementLog:state.achievementLog,coachSettings:state.coachSettings,now});
-    const status=analyzeRecovery({goals:state.goals,wirds:state.wirds,courseCoach:state.courseCoach,dayRecords:state.dayRecords,achievementLog:state.achievementLog,coachSettings:state.coachSettings,normalCapacity:patterns.estimatedCapacity,now});
+    const patterns=analyzePatterns({goals,wirds:state.wirds,courseCoach:state.courseCoach,dayRecords:state.dayRecords,achievementLog:state.achievementLog,coachSettings:state.coachSettings,now});
+    const status=analyzeRecovery({goals,wirds:state.wirds,courseCoach:state.courseCoach,dayRecords:state.dayRecords,achievementLog:state.achievementLog,coachSettings:state.coachSettings,normalCapacity:patterns.estimatedCapacity,now});
     if(status.active&&(!rec?.startedAt||rec.completed)){
       setState(s=>s.coachSettings?{...s,coachSettings:{...s.coachSettings,recovery:{startedAt:todayKey}}}:s);
     }
-  },[state.coachSettings?.globalEnabled,state.coachSettings?.recovery?.startedAt,state.coachSettings?.recovery?.completed,state.goals,state.wirds,state.dayRecords,state.achievementLog,state.courseCoach]);
+  },[state.coachSettings?.globalEnabled,state.coachSettings?.recovery?.startedAt,state.coachSettings?.recovery?.completed,goals,state.wirds,state.dayRecords,state.achievementLog,state.courseCoach]);
   // خطة الحفظ الثابتة ← المهام: مقرر اليوم (يومي)، مراجعة الربط (أسبوعي)، مراجعة الشهر (شهري). معرّفات حتمية، وبلا تنبيهات جديدة.
   useEffect(()=>{
     if(!cloudReady)return;
@@ -379,14 +385,14 @@ function Workspace({user,admin}:{user:User|null;admin:boolean}){
   latestPassagesRef.current = state.quran?.passages ?? [];
   const latestTaskContextRef = useRef({
     tasks: state.tasks,
-    goals: state.goals,
+    goals,
     taskSchedules: state.taskSchedules ?? {},
     dayPlan: state.dayPlan,
     prayers: mergedTaskPrayers,
   });
   latestTaskContextRef.current = {
     tasks: state.tasks,
-    goals: state.goals,
+    goals,
     taskSchedules: state.taskSchedules ?? {},
     dayPlan: state.dayPlan,
     prayers: mergedTaskPrayers,
@@ -461,7 +467,7 @@ function Workspace({user,admin}:{user:User|null;admin:boolean}){
       window.clearInterval(rolloverCheck);
       cleanupResume?.();
     };
-  }, [state.prayerLocation, state.prayers, locatedPrayers.prayers, state.taskSchedules, state.tasks, state.goals, state.dayPlan, state.quran?.passages, user?.id]);
+  }, [state.prayerLocation, state.prayers, locatedPrayers.prayers, state.taskSchedules, state.tasks, goals, state.dayPlan, state.quran?.passages, user?.id]);
 
   // الأذونات المركزية عند الإقلاع: على الهاتف طلب واحد لإذن الإشعارات حتى تصل
   // المنبهات والتطبيق مغلق، وعلى الهاتف والويب معًا طلب واحد للموقع تشترك فيه
@@ -510,13 +516,13 @@ function Workspace({user,admin}:{user:User|null;admin:boolean}){
     {deniedFeature&&<section className="panel feature-access-required" dir="rtl"><h1>{featureAccess.title||'هذه الميزة مدفوعة'}</h1>{featureAccess.enabled===false?<p>هذه الميزة معطلة حاليًا من الإدارة. لا يمكن الاشتراك فيها حتى تُفعّل. تواصل مع إدارة المنصة.</p>:<><p>هذه الميزة غير مشمولة باستحقاق حسابك. {featureAccess.price_amount&&featureAccess.currency_code?`السعر: ${new Intl.NumberFormat('ar-EG',{style:'currency',currency:featureAccess.currency_code,maximumFractionDigits:3}).format(featureAccess.price_amount)} ${featureAccess.billing_interval==='monthly'?'شهريًا':featureAccess.billing_interval==='yearly'?'سنويًا':''}.`:''}</p><p>للوصول، اشترك عبر الدفع (الدفع (sandbox) حتى اعتماد المزود). تفعيل الوصول يتم بعد تحقق المزود (webhook)، وليس بمجرد إعادة التوجيه.</p></>}<div className="feature-access-actions"><button className="soft-btn" onClick={()=>navigate('home')}>العودة إلى الرئيسية</button>{featureAccess.enabled!==false&&requiredFeature&&<button className="primary" onClick={()=>{setPaymentFeature(requiredFeature);navigate('payment')}}>اشترك الآن</button>}{user&&<button className="soft-btn" onClick={()=>navigate('paymentHistory')}>سجل الدفع</button>}</div></section>}
     {featureCheckFailed&&<section className="panel feature-access-required" dir="rtl" role="alert"><h2>تعذّر التحقق من صلاحية الميزة</h2><p>لم نفتح القسم لأن خدمة الصلاحيات لم تُرجع نتيجة موثوقة. تحقق من الاتصال ثم أعد المحاولة.</p><button className="soft-btn" onClick={()=>setRetryFeatureAccess(value=>value+1)}>إعادة التحقق</button></section>}
     {canRenderView&&<ErrorBoundary key={`${view}:${viewRecovery}`} fallback={<section className="panel feature-access-required" dir="rtl" role="alert"><h2>{typeof navigator!=='undefined'&&!navigator.onLine?'هذا القسم غير متاح دون اتصال بالإنترنت':'تعذر فتح هذا القسم'}</h2><p>{typeof navigator!=='undefined'&&!navigator.onLine?'تحقق من اتصالك بالإنترنت ثم أعد المحاولة؛ بيانات حسابك محفوظة وبقية الأقسام المحلية تعمل بلا اتصال.':'حدث خلل أثناء عرض الصفحة. بيانات حسابك محفوظة؛ جرّب إعادة فتح القسم.'}</p><button className="soft-btn" onClick={()=>setViewRecovery(value=>value+1)}>إعادة المحاولة</button></section>}><Suspense fallback={loadingView}>
-    {view==='home'&&<HomeView navigate={navigate} admin={admin} prayers={mergedTaskPrayers} prayerLocation={state.prayerLocation} currentDate={currentDate} tasks={state.tasks} taskSchedules={state.taskSchedules??{}} dayPlan={state.dayPlan} dayRecords={state.dayRecords} goals={state.goals} wirds={state.wirds} courseCoach={state.courseCoach} coachSettings={state.coachSettings}/>}
-    {view==='tasks'&&<TodayTasksView onCompletePlanDay={completePlanDayTask} onOpenPlanTask={t=>{void openPlanTask(t)}} onOpenHifzTask={h=>{try{localStorage.setItem('rabbani-hifz-pending-task-v1',JSON.stringify(h))}catch{/* ignore */}setQuranSection('hifz');navigate('quran');setQuranSection('hifz')}} tasks={state.tasks} goals={state.goals} wirds={state.wirds} courseCoach={state.courseCoach} coachSettings={state.coachSettings} prayers={mergedTaskPrayers} dayPlan={state.dayPlan} dayRecords={state.dayRecords} achievementLog={state.achievementLog} quranPassages={state.quran?.passages??[]} onCourseCoach={courseCoach=>update(s=>({...s,courseCoach}))} onCoachSettings={coachSettings=>update(s=>({...s,coachSettings}))} onCompleteWird={id=>update(s=>{const before=normalizeWirds(s.wirds).find(w=>w.id===id);if(!before)return s;const delta=Math.max(1,before.target-before.count);const wirds=changeWirdCount(s.wirds,id,delta);const after=wirds.find(w=>w.id===id);const completed=!!after&&after.target>0&&before.count<before.target&&after.count>=after.target;return {...s,wirds,achievementLog:completed?appendEntry(s.achievementLog,makeEntry('wird_complete',id,today(),after.title)):s.achievementLog}})} onUpdateWird={nextWird=>update(s=>({...s,wirds:normalizeWirds(s.wirds.map(w=>w.id===nextWird.id?nextWird:w))}))} onOpenQuran={()=>{setQuranSection('hifz');navigate('quran')}} onOpenWirds={()=>navigate('wird')} taskSchedules={state.taskSchedules??{}} onTaskSchedules={taskSchedules=>update(s=>({...s,taskSchedules}))} onTasks={tasks=>update(s=>({...s,tasks}))} onGoals={goals=>update(s=>({...s,goals}))} onQuranTaskComplete={completeQuranTask} onBack={()=>navigate('day')} notify={notify} onOpenNotificationSettings={()=>{requestNotificationSection('tasks');navigate('settings')}}/>}
+    {view==='home'&&<HomeView navigate={navigate} admin={admin} prayers={mergedTaskPrayers} prayerLocation={state.prayerLocation} currentDate={currentDate} tasks={state.tasks} taskSchedules={state.taskSchedules??{}} dayPlan={state.dayPlan} dayRecords={state.dayRecords} goals={goals} wirds={state.wirds} courseCoach={state.courseCoach} coachSettings={state.coachSettings}/>}
+    {view==='tasks'&&<TodayTasksView onCompletePlanDay={completePlanDayTask} onOpenPlanTask={t=>{void openPlanTask(t)}} onOpenHifzTask={h=>{try{localStorage.setItem('rabbani-hifz-pending-task-v1',JSON.stringify(h))}catch{/* ignore */}setQuranSection('hifz');navigate('quran');setQuranSection('hifz')}} tasks={state.tasks} goals={goals} wirds={state.wirds} courseCoach={state.courseCoach} coachSettings={state.coachSettings} prayers={mergedTaskPrayers} dayPlan={state.dayPlan} dayRecords={state.dayRecords} achievementLog={state.achievementLog} quranPassages={state.quran?.passages??[]} onCourseCoach={courseCoach=>update(s=>({...s,courseCoach}))} onCoachSettings={coachSettings=>update(s=>({...s,coachSettings}))} onCompleteWird={id=>update(s=>{const before=normalizeWirds(s.wirds).find(w=>w.id===id);if(!before)return s;const delta=Math.max(1,before.target-before.count);const wirds=changeWirdCount(s.wirds,id,delta);const after=wirds.find(w=>w.id===id);const completed=!!after&&after.target>0&&before.count<before.target&&after.count>=after.target;return {...s,wirds,achievementLog:completed?appendEntry(s.achievementLog,makeEntry('wird_complete',id,today(),after.title)):s.achievementLog}})} onUpdateWird={nextWird=>update(s=>({...s,wirds:normalizeWirds(s.wirds.map(w=>w.id===nextWird.id?nextWird:w))}))} onOpenQuran={()=>{setQuranSection('hifz');navigate('quran')}} onOpenWirds={()=>navigate('wird')} taskSchedules={state.taskSchedules??{}} onTaskSchedules={taskSchedules=>update(s=>({...s,taskSchedules}))} onTasks={tasks=>update(s=>({...s,tasks}))} onGoals={next=>update(s=>({...s,goals:mergeGoalEdits(s.goals,visibleGoals(s.goals,entitlement.premium,entitlement.enforced),next)}))} onQuranTaskComplete={completeQuranTask} onBack={()=>navigate('day')} notify={notify} onOpenNotificationSettings={()=>{requestNotificationSection('tasks');navigate('settings')}}/>}
     {view==='day'&&<DayPlanner scheduledTasks={state.tasks.filter(task=>task.period==='weekly'||task.period==='monthly')} confirmedTasks={Object.entries(state.taskSchedules??{}).flatMap(([id,schedule])=>{const date=schedule.confirmedDate??schedule.initialDate;const time=schedule.confirmedTime??schedule.initialTime??slotClockTime(schedule.confirmedSlot??schedule.initialSlot,{...((profile?.prayer_settings?.times as Record<string,string>|undefined)??{}),...state.prayers});if(!date||!time)return [];return [{id,title:schedule.title,date,time,confirmed:Boolean(schedule.confirmedDate)}]})} onWeek={()=>navigate('week')} onMonth={()=>navigate('month')} records={state.dayRecords} dailyTasks={state.tasks.filter(task=>task.period==='daily')} onRecords={dayRecords=>update(s=>updateDayRecords(s,dayRecords))} plan={state.dayPlan} prayers={{...((profile?.prayer_settings?.times as Record<string,string>|undefined)??{}),...state.prayers}} onPlan={dayPlan=>update(s=>({...s,dayPlan}))} onPrayer={(name,time)=>update(s=>({...s,prayers:{...s.prayers,[name]:time}}))} prayerLocation={state.prayerLocation} onPrayerLocation={prayerLocation=>update(s=>({...s,prayerLocation}))} onReflect={()=>navigate('reflect')}/>}
     {view==='week'&&<WeeklyPlanner tasks={state.tasks.filter(t=>t.period==='weekly')} onTasks={tasks=>update(s=>replacePeriodTasks(s,'weekly',tasks))}/>}
     {view==='month'&&<MonthlyPlanner tasks={state.tasks.filter(t=>t.period==='monthly')} onTasks={tasks=>update(s=>replacePeriodTasks(s,'monthly',tasks))}/>}
-    {view==='goals'&&<StrongGoals goals={state.goals} coachSettings={state.coachSettings} onGoals={goals=>update(s=>({...s,goals}))}/>}
-    {view==='achievement'&&<AchievementView state={state} onQuran={quran=>update(s=>({...s,quran}))} notify={notify} onOpenQuranSection={section=>{setQuranSection(section);navigate('quran')}} onOpenView={target=>navigate(target)}/>}
+    {view==='goals'&&<StrongGoals goals={goals} hiddenCount={visible.hidden} canCreate={canCreateGoal(state.goals.length,entitlement.premium,entitlement.enforced)} coachSettings={state.coachSettings} onGoals={next=>update(s=>({...s,goals:mergeGoalEdits(s.goals,visibleGoals(s.goals,entitlement.premium,entitlement.enforced),next)}))}/>}
+    {view==='achievement'&&<AchievementView state={visible.hidden>0?{...state,goals}:state} onQuran={quran=>update(s=>({...s,quran}))} notify={notify} onOpenQuranSection={section=>{setQuranSection(section);navigate('quran')}} onOpenView={target=>navigate(target)}/>}
     {view==='quran'&&<QuranSunnahView state={state.quran} onState={quran=>update(s=>({...s,quran}))} tasks={state.tasks} onTasks={tasks=>update(s=>({...s,tasks}))} taskSchedules={state.taskSchedules??{}} onTaskSchedules={taskSchedules=>update(s=>({...s,taskSchedules}))} notify={notify} onOpenTasks={()=>navigate('tasks')} initialSection={quranSection} onBackToPrevious={navigateBack}/>}
     {view==='haramain'&&<HaramainLive/>}
 {view==='qibla'&&<QiblaScreen notify={notify}/>}

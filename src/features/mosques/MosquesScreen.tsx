@@ -1,4 +1,4 @@
-import { useState, type CSSProperties } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 import { Capacitor } from '@capacitor/core';
 import { Car, Footprints, LocateFixed, MapPin, RefreshCw, ShieldCheck, SlidersHorizontal, WifiOff } from 'lucide-react';
 import { formatArabicDistance } from '../../lib/geo';
@@ -6,6 +6,9 @@ import { openAppSettings } from '../../lib/settings-opener';
 import { MAX_RADIUS_METERS, MIN_RADIUS_METERS, RADIUS_OPTIONS, radiusFromSlider, sliderFromRadius, useNearbyMosques } from '../../hooks/useNearbyMosques';
 import { useOnline } from '../../online';
 import { useBackHandler } from '../../navigation/useBackHandler';
+import { useEntitlement } from '../../subscription/useEntitlement';
+import { isMosqueCountryLocked, registerFreeCountry } from '../../subscription/gates';
+import SubscriptionPrompt from '../../subscription/SubscriptionPrompt';
 import type { QiblaCity } from '../../lib/qibla-cities';
 import MosqueCard from './MosqueCard';
 import { openMosqueDirections } from './maps-launcher';
@@ -46,7 +49,21 @@ export default function MosquesScreen({ notify }: MosquesScreenProps) {
     selectManualLocation,
     selectCountryFallback,
     retrySearch,
+    countryCode,
   } = useNearbyMosques();
+
+  const entitlement = useEntitlement();
+  const [countryLocked, setCountryLocked] = useState(false);
+  // أول دولتين يفتحهما المستخدم تبقى مجانية. الدولة الثالثة تُقفل بعد انتهاء الاشتراك.
+  useEffect(() => {
+    if (!countryCode || !entitlement.enforced || entitlement.premium) {
+      setCountryLocked(false);
+      return;
+    }
+    const storage = typeof localStorage === 'undefined' ? null : localStorage;
+    const free = registerFreeCountry(storage, countryCode);
+    setCountryLocked(isMosqueCountryLocked(free, countryCode, entitlement.premium, entitlement.enforced));
+  }, [countryCode, entitlement.enforced, entitlement.premium]);
 
   const [showManualPicker, setShowManualPicker] = useState(false);
   useBackHandler(() => setShowManualPicker(false), showManualPicker);
@@ -249,7 +266,7 @@ export default function MosquesScreen({ notify }: MosquesScreenProps) {
                       : 'موقعي (GPS)'}
                 </strong>
               </span>
-              {!loadingData && !outsideRegion && !dataError && (
+              {!loadingData && !outsideRegion && !dataError && !countryLocked && (
                 <span>
                   {mosques.length > 0
                     ? `عُثر على ${mosques.length} مسجدًا ضمن ${formatArabicDistance(radiusMeters)} · الأبعد ${formatArabicDistance(Math.max(...mosques.map((m) => m.distanceMeters)))} (مسافة تقريبية في خط مستقيم)`
@@ -301,7 +318,11 @@ export default function MosquesScreen({ notify }: MosquesScreenProps) {
             </section>
           )}
 
-          {!loadingData && !dataError && !outsideRegion && mosques.length > 0 && (
+          {!loadingData && !dataError && !outsideRegion && countryLocked && (
+            <SubscriptionPrompt reason="mosques" />
+          )}
+
+          {!loadingData && !dataError && !outsideRegion && !countryLocked && mosques.length > 0 && (
             <section className="mosques-list" aria-label="قائمة المساجد الأقرب">
               {mosques.slice(0, visibleCount).map((mosque) => (
                 <MosqueCard
