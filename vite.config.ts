@@ -1,7 +1,19 @@
+import { rmSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import {VitePWA} from 'vite-plugin-pwa';
-export default defineConfig({plugins:[react(),VitePWA({
+
+// public/assets/aistudio holds raw upload files nothing references. Keep them in the repo but out of dist (web build and APK).
+const stripChatUploadsPlugin = {
+  name: 'strip-aistudio-uploads',
+  closeBundle() {
+    try {
+      rmSync(resolve(process.cwd(), 'dist', 'assets', 'aistudio'), { recursive: true, force: true });
+    } catch { /* ignore */ }
+  },
+};
+export default defineConfig({plugins:[react(),stripChatUploadsPlugin,VitePWA({
   registerType:'autoUpdate',
   // لاحقنة تسجيل تلقائية: التسجيل يدوي في src/sw-register.ts مع إعادة تحميل تلقائية
   // عند جاهزية النسخة الجديدة (controllerchange) بدل إجبار المستخدم على refresh يدوي.
@@ -17,6 +29,7 @@ export default defineConfig({plugins:[react(),VitePWA({
     runtimeCaching:[
       {urlPattern:({url})=>url.pathname.startsWith('/quran/'),handler:'StaleWhileRevalidate',options:{cacheName:'rabbani-quran-data',expiration:{maxEntries:8,maxAgeSeconds:60*60*24*30}}},
       {urlPattern:({url})=>url.pathname.startsWith('/hadith/'),handler:'StaleWhileRevalidate',options:{cacheName:'rabbani-hadith-data',expiration:{maxEntries:8,maxAgeSeconds:60*60*24*30}}},
+      {urlPattern:({url})=>url.pathname.startsWith('/data/'),handler:'StaleWhileRevalidate',options:{cacheName:'rabbani-mosque-data',expiration:{maxEntries:24,maxAgeSeconds:60*60*24*90}}},
       {urlPattern:({url})=>url.pathname.startsWith('/books/'),handler:'StaleWhileRevalidate',options:{cacheName:'rabbani-books-text',expiration:{maxEntries:16,maxAgeSeconds:60*60*24*30}}},
       {urlPattern:({url})=>url.pathname.startsWith('/sounds/adhan/'),handler:'CacheFirst',options:{cacheName:'rabbani-adhan-audio',expiration:{maxEntries:24,maxAgeSeconds:60*60*24*365}}},
       {urlPattern:/\.(?:ttf|woff2?|otf)$/i,handler:'CacheFirst',options:{cacheName:'rabbani-fonts',expiration:{maxEntries:8,maxAgeSeconds:60*60*24*365}}},
