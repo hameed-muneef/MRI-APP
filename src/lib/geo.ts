@@ -34,6 +34,28 @@ export function formatArabicDistance(meters: number): string {
   return `${formatted} كم`;
 }
 
+/** Straight-line distance for a card: no false precision (nearest 10 m under 1 km, "أقل من 50 م" very close). */
+export function formatCardDistance(meters: number): string {
+  if (!Number.isFinite(meters) || meters < 0) return 'أقل من 50 م';
+  if (meters < 50) return 'أقل من 50 م';
+  if (meters < 1000) return `${Math.min(990, Math.round(meters / 10) * 10)} م`;
+  return formatArabicDistance(meters);
+}
+
+/**
+ * Rough travel time label. Estimate only: walking 5 km/h on a route 1.3x the straight line,
+ * driving 35 km/h in town on a route 1.4x. Rounded to 5 minutes so it does not look exact.
+ */
+export function formatTravelEstimate(meters: number, mode: TravelMode): string {
+  const raw = mode === 'walking' ? (meters * 1.3) / (5000 / 60) : (meters * 1.4) / (35000 / 60);
+  if (!Number.isFinite(raw) || raw < 5) return 'أقل من 5 د';
+  const rounded = Math.round(raw / 5) * 5;
+  if (rounded < 60) return `${rounded} د`;
+  const h = Math.floor(rounded / 60);
+  const m = rounded % 60;
+  return m ? `${h} س ${m} د` : `${h} س`;
+}
+
 /** Return a new array sorted nearest-first by distanceMeters. */
 export function sortNearestFirst<T extends { distanceMeters: number }>(items: readonly T[]): T[] {
   return [...items].sort((a, b) => a.distanceMeters - b.distanceMeters);

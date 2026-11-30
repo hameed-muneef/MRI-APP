@@ -23,6 +23,7 @@ public class CompassPlugin extends Plugin implements SensorEventListener {
     private final float[] rotationMatrix = new float[9];
     private final float[] orientation = new float[3];
     private final float[] remapped = new float[9];
+    private boolean upright = false;
     private volatile int sensorAccuracy = SensorManager.SENSOR_STATUS_ACCURACY_HIGH;
 
     @Override
@@ -103,7 +104,10 @@ public class CompassPlugin extends Plugin implements SensorEventListener {
         // The azimuth above assumes the phone lies flat. Held upright (the usual way people hold it to find the qibla),
         // it is wrong by tens of degrees, so remap the axes so the heading follows where the back of the phone points.
         double rawPitch = Math.toDegrees(orientation[1]);
-        if (Math.abs(rawPitch) > 50.0) {
+        // Hysteresis (45/55 degrees) so the heading does not flip between the two modes near the threshold.
+        double absPitch = Math.abs(rawPitch);
+        if (upright) { if (absPitch < 45.0) upright = false; } else if (absPitch > 55.0) { upright = true; }
+        if (upright) {
             SensorManager.remapCoordinateSystem(rotationMatrix, SensorManager.AXIS_X, SensorManager.AXIS_Z, remapped);
             SensorManager.getOrientation(remapped, orientation);
         }
