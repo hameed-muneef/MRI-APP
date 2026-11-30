@@ -2,6 +2,7 @@
 // السحابة أولًا (Supabase RPC) والتخزين المحلي احتياطيًا عند غيابها — نفس النموذج يخدم
 // تطبيقات الجوال المستقبلية لأنه نفس سجلات قاعدة البيانات نفسها.
 
+import {nextHourSlot} from './default-reminder-time';
 import {useEffect, useMemo, useRef, useState} from 'react';
 import {
   AlarmClock,
@@ -99,11 +100,12 @@ function todayLocalYMD(now = new Date()): string {
 }
 
 function emptyDraft(): Draft {
+  const slot = nextHourSlot();
   return {
     title: '',
     description: '',
-    date: todayLocalYMD(),
-    time: '07:00',
+    date: slot.date,
+    time: slot.time,
     recurrence: 'none',
     days: [],
     intervalDays: 2,
