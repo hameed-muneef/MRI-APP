@@ -3,7 +3,6 @@
 
 export const ENTITLEMENT_KEY = 'rb.entitlement.v1';
 export const FREE_GOAL_LIMIT = 2;
-export const FREE_MOSQUE_COUNTRY_LIMIT = 2;
 /** مهلة الوصول بلا اتصال بعد آخر تحقق ناجح من Play (قابلة للتغيير). */
 export const OFFLINE_GRACE_MS = 3 * 24 * 60 * 60 * 1000;
 

@@ -8,7 +8,7 @@ const FALLBACK: Record<BasePlanId, string> = { monthly: '١٠٠ جنيه / شه�
 
 const REASON: Record<'goals' | 'mosques', string> = {
   goals: 'الهدفان الأولان مجانيان. للمزيد اشترك.',
-  mosques: 'أول دولتين مجانًا. للمساجد في دولة أخرى اشترك.',
+  mosques: 'أقرب مسجد مجاني. لعرض القائمة الكاملة وتغيير الموقع اشترك.',
 };
 
 const MESSAGE: Partial<Record<PurchaseOutcome, string>> = {

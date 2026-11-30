@@ -1,12 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  canCreateGoal,
-  isMosqueCountryLocked,
-  mergeGoalEdits,
-  readFreeCountries,
-  registerFreeCountry,
-  visibleGoals,
-} from './gates';
+import { canChangeMosqueLocation, canCreateGoal, mergeGoalEdits, visibleGoals, visibleMosques } from './gates';
 
 type Goal = { id: string; title: string };
 const goals: Goal[] = [
@@ -15,15 +8,6 @@ const goals: Goal[] = [
   { id: '3', title: 'ج' },
   { id: '4', title: 'د' },
 ];
-
-function memoryStorage() {
-  const map = new Map<string, string>();
-  return {
-    getItem: (k: string) => map.get(k) ?? null,
-    setItem: (k: string, v: string) => void map.set(k, v),
-    dump: () => Object.fromEntries(map),
-  };
-}
 
 describe('canCreateGoal', () => {
   it('blocks the third goal for a free user when enforced', () => {
@@ -93,34 +77,31 @@ describe('mergeGoalEdits', () => {
   });
 });
 
-describe('free mosque countries', () => {
-  it('remembers the first two distinct countries', () => {
-    const storage = memoryStorage();
-    expect(registerFreeCountry(storage, 'eg')).toEqual(['EG']);
-    expect(registerFreeCountry(storage, 'EG')).toEqual(['EG']);
-    expect(registerFreeCountry(storage, 'sa')).toEqual(['EG', 'SA']);
-    expect(registerFreeCountry(storage, 'ae')).toEqual(['EG', 'SA']);
-    expect(readFreeCountries(storage)).toEqual(['EG', 'SA']);
+describe('visibleMosques', () => {
+  const mosques = [{ id: 'm1' }, { id: 'm2' }, { id: 'm3' }];
+
+  it('shows only the nearest mosque for a free user when enforced', () => {
+    expect(visibleMosques(mosques, false, true).map((m) => m.id)).toEqual(['m1']);
   });
 
-  it('ignores codes that are not two letters', () => {
-    const storage = memoryStorage();
-    expect(registerFreeCountry(storage, '')).toEqual([]);
-    expect(registerFreeCountry(storage, 'EGY')).toEqual([]);
-    expect(registerFreeCountry(null, 'EG')).toEqual([]);
+  it('shows the whole list for premium and for an unenforced build', () => {
+    expect(visibleMosques(mosques, true, true)).toHaveLength(3);
+    expect(visibleMosques(mosques, false, false)).toHaveLength(3);
+    expect(visibleMosques(mosques, true, true)).toBe(mosques);
   });
 
-  it('locks a third country for a free user and nothing else', () => {
-    const free = ['EG', 'SA'];
-    expect(isMosqueCountryLocked(free, 'EG', false, true)).toBe(false);
-    expect(isMosqueCountryLocked(free, 'SA', false, true)).toBe(false);
-    expect(isMosqueCountryLocked(free, 'AE', false, true)).toBe(true);
-    expect(isMosqueCountryLocked(free, 'AE', true, true)).toBe(false);
-    expect(isMosqueCountryLocked(free, 'AE', false, false)).toBe(false);
+  it('handles an empty list', () => {
+    expect(visibleMosques([], false, true)).toEqual([]);
+  });
+});
+
+describe('canChangeMosqueLocation', () => {
+  it('requires a subscription when enforced', () => {
+    expect(canChangeMosqueLocation(false, true)).toBe(false);
+    expect(canChangeMosqueLocation(true, true)).toBe(true);
   });
 
-  it('does not lock anything while fewer than two countries are used', () => {
-    expect(isMosqueCountryLocked(['EG'], 'AE', false, true)).toBe(false);
-    expect(isMosqueCountryLocked([], 'AE', false, true)).toBe(false);
+  it('never blocks an unenforced build', () => {
+    expect(canChangeMosqueLocation(false, false)).toBe(true);
   });
 });

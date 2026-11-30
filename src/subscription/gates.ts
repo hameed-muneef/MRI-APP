@@ -1,4 +1,4 @@
-import { FREE_GOAL_LIMIT, FREE_MOSQUE_COUNTRY_LIMIT } from './entitlement';
+import { FREE_GOAL_LIMIT } from './entitlement';
 
 // قواعد الحدود المجانية. `enforced` = false تعني لا قيود (الويب، أو الاشتراك مغلق).
 // المواقيت والقبلة والقرآن والأذان الأساسي لا تمرّ من هنا أبدًا.
@@ -23,39 +23,16 @@ export function mergeGoalEdits<T extends { id: string }>(all: T[], visible: T[],
   return [...next, ...hidden.filter((g) => !kept.has(g.id))];
 }
 
-export const FREE_COUNTRIES_KEY = 'rb.mosque-free-countries.v1';
+/** المساجد المجانية: مسجد واحد فقط، الأقرب إلى موقع المستخدم. */
+export const FREE_MOSQUE_LIMIT = 1;
 
-type StorageLike = Pick<Storage, 'getItem' | 'setItem'>;
-
-export function readFreeCountries(storage: StorageLike | null): string[] {
-  try {
-    const raw = storage?.getItem(FREE_COUNTRIES_KEY);
-    const v = raw ? (JSON.parse(raw) as unknown) : [];
-    return Array.isArray(v)
-      ? v.filter((x): x is string => typeof x === 'string' && /^[A-Z]{2}$/.test(x)).slice(0, FREE_MOSQUE_COUNTRY_LIMIT)
-      : [];
-  } catch {
-    return [];
-  }
+/** المساجد الظاهرة: الأقرب وحده بلا اشتراك، والقائمة كاملة بالاشتراك. */
+export function visibleMosques<T>(mosques: T[], premium: boolean, enforced: boolean): T[] {
+  if (!enforced || premium) return mosques;
+  return mosques.slice(0, FREE_MOSQUE_LIMIT);
 }
 
-/** أول دولتين يفتح المستخدم مساجدهما تبقيان مجانيتين دائمًا. يسجّل الدولة إن بقي مكان. */
-export function registerFreeCountry(storage: StorageLike | null, code: string): string[] {
-  const cc = code.toUpperCase();
-  const list = readFreeCountries(storage);
-  if (!storage) return list;
-  if (!/^[A-Z]{2}$/.test(cc) || list.includes(cc) || list.length >= FREE_MOSQUE_COUNTRY_LIMIT) return list;
-  const next = [...list, cc];
-  try {
-    storage?.setItem(FREE_COUNTRIES_KEY, JSON.stringify(next));
-  } catch {
-    /* ignore */
-  }
-  return next;
-}
-
-export function isMosqueCountryLocked(freeCountries: string[], code: string, premium: boolean, enforced: boolean): boolean {
-  const cc = code.toUpperCase();
-  if (!enforced || premium || !/^[A-Z]{2}$/.test(cc)) return false;
-  return !freeCountries.includes(cc) && freeCountries.length >= FREE_MOSQUE_COUNTRY_LIMIT;
+/** تغيير الدولة أو المدينة ميزة مدفوعة. */
+export function canChangeMosqueLocation(premium: boolean, enforced: boolean): boolean {
+  return !enforced || premium;
 }
