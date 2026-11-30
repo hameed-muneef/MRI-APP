@@ -14,6 +14,8 @@ import {
 
 const PREFS_CACHE = 'rabbani-notif-prefs-v1';
 const REMINDERS_CACHE = 'rabbani-notif-reminders-v1';
+/** مفتاح تخزين التذكيرات، لتتبّع تغييراتها من تبويب آخر عبر حدث storage. */
+export const REMINDERS_STORAGE_KEY = REMINDERS_CACHE;
 
 function storage(): Storage | null {
   try {
@@ -111,6 +113,15 @@ function loadLocalReminders(): Reminder[] {
   } catch {
     return [];
   }
+}
+
+/**
+ * أحدث نسخة محفوظة من التذكيرات، أو null إن تعذّر التخزين.
+ * تُستعمل قبل كل تعديل حتى لا يكتب تبويب قديم فوق تغييرات تبويب آخر.
+ */
+export function readStoredReminders(): Reminder[] | null {
+  if (!storage()) return null;
+  return loadLocalReminders();
 }
 
 function saveLocalReminders(list: Reminder[]): void {
