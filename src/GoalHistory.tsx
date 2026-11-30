@@ -30,6 +30,6 @@ export default function GoalHistory({goals}:Props){
       <strong className="goal-history-selected">{keys[period]?goalPeriodLabel(period,keys[period]):'اختر فترة'}</strong>
     </div>}
     {filtered.length===0?<p className="goal-history-empty">{period==='all'?'لا توجد إنجازات مسجّلة بعد.':`لا توجد خطوات مُنجزة في ${keys[period]?goalPeriodLabel(period,keys[period]):'الفترة المختارة'}.`}</p>:<><ul className="goal-history-list">{filtered.slice(0,limit).map(entry=><li key={entry.id}><CheckCircle2 size={19}/><div><strong>{entry.stepTitle}</strong><small>هدف: {entry.goalTitle}</small></div><span>{goalPeriodLabel(entry.period,entry.key)}</span></li>)}</ul>{filtered.length>limit&&<button type="button" className="soft-btn goal-history-more" onClick={()=>setLimit(limit+12)}>عرض المزيد</button>}</>}
-    <p className="goal-history-note">يعرض اختيار اليوم إنجازات الخطوات اليومية، واختيار الأسبوع أو الشهر أو السنة إنجازات الخطوات التابعة لتلك الفترة. يسجل النظام الفترة، وليس ساعة الضغط على علامة الصح.</p>
+    
   </section>;
 }

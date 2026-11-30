@@ -79,7 +79,7 @@ export default function QuranPlansCard({asset, state, notify, onOpen, onOpenHifz
       <button type="button" className="qm-primary" onClick={openBilQuranToday}>ابدأ مقرر اليوم في مصحف الحفظ</button>
     </div> : <div className="qm-card">
       <h3>خطط الحفظ والمراجعة</h3>
-      <p>اختر خطة مناسبة لوقتك (للمبتدئين أو من البقرة أو من الناس) مع البدء من أي اتجاه داخل مصحف الحفظ والإتقان.</p>
+      
       <button type="button" className="qm-primary" onClick={onOpenHifz}>اختيار خطة في مصحف الحفظ</button>
     </div>}
     {last && <div className="qm-card"><h3>موضعي الحالي في الحفظ</h3><p>{referenceLabel(asset, last.surah, last.from, last.to)} · صفحة المقطع {toArabicNumber(last.page + 1)}</p><button type="button" className="primary" onClick={onOpenHifz}>استئناف</button></div>}

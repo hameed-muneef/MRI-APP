@@ -36,7 +36,7 @@ export default function QuranProgress({asset, state, onState, notify, rootMemori
 
   return <div className="quran-progress-view">
     <div className="quran-section-head">
-      <div><span className="eyebrow">سجل الإنجاز</span><h2>تقدمك في القرآن والسنة</h2><p>القراءة والحفظ مساران منفصلان: إتمام القراءة لا يُحتسب حفظًا، والحفظ لا يصبح إتقانًا إلا بمراجعة ناجحة متتابعة.</p></div>
+      <div><span className="eyebrow">سجل الإنجاز</span><h2>تقدمك في القرآن والسنة</h2></div>
     </div>
 
     <div className="quran-stat-grid">
@@ -47,7 +47,7 @@ export default function QuranProgress({asset, state, onState, notify, rootMemori
     </div>
 
     <section className="panel quran-separation">
-      <div><h3>الفرق بين القراءة والإتقان</h3><p>عدد الآيات المقروءة يُحسب من سجل القراءة الذي تسجّله بنفسك. أما «الراسخ» فلا يُمنح إلا بعد نجاح المراجعة عبر الفواصل ١ ثم ٣ ثم ٧ ثم ١٤ ثم ٣٠ يومًا. فتح السورة أو إنجاز مهمة قراءة لا يجعل أي آية محفوظة.</p></div>
+      <div><h3>الفرق بين القراءة والإتقان</h3><p>«الراسخ» = نجاح المراجعة بعد ١ و٣ و٧ و١٤ و٣٠ يومًا.</p></div>
       <div className="quran-separation-columns">
         <div><strong>قراءة</strong><span>{toArabicNumber(reading.verses)} آية</span><small>سجل قراءة شخصي</small></div>
         <div><strong>حفظ</strong><span>{toArabicNumber(memorization.memorizedVerses)} آية</span><small>مقاطع بدأت حفظها</small></div>

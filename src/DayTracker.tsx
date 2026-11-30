@@ -1,5 +1,5 @@
 import {useState} from 'react';
-import {CalendarDays,Check,Clock,Moon} from 'lucide-react';
+import {CalendarDays,Clock,Moon} from 'lucide-react';
 import {timeLabel} from './day-timing';
 import {setPrayerStatus,setTrackedStatus,prayerNames,prayerStatusLabels,type DayRecords,type PrayerStatus} from './day-tracking';
 import {hijriDate} from './hijri';
@@ -20,7 +20,7 @@ export default function DayTracker({records,date,today,onDate,onRecords,onPlan}:
   };
   const prayerLog=<section className="prayer-log" aria-label="حالة الصلوات">
     <h3><Moon size={17}/> حالة الصلوات</h3>
-    <p className="muted small">سجّل حالة كل صلاة لهذا اليوم إن شئت. ترك السجل يعني «غير معروف» ولا يدل على ترك الصلاة؛ والأعذار الشرعية محل اعتبار، وعدم التسجيل لا يُصنف تركًا.</p>
+    <p className="muted small">سجّل صلاتك إن شئت.</p>
     <div className="prayer-log-grid">{prayerNames.map(name=>{
       const current=statuses[name];
       return <div className="prayer-log-row" key={name}><span>{name}</span><div className="prayer-log-options" role="group" aria-label={`حالة صلاة ${name}`}>{(Object.keys(prayerStatusLabels) as PrayerStatus[]).map(status=><button key={status} type="button" className={`prayer-chip${current===status?' selected':''}`} aria-pressed={current===status} onClick={()=>logPrayer(name,current===status?undefined:status)}>{prayerStatusLabels[status]}</button>)}</div></div>;
@@ -34,7 +34,7 @@ export default function DayTracker({records,date,today,onDate,onRecords,onPlan}:
       <div className="tracking-progress"><div><strong>أنجزت {done.toLocaleString('ar-EG')} من {items.length.toLocaleString('ar-EG')} نشاطًا</strong><span>{deferred.toLocaleString('ar-EG')} مؤجل · {(items.length-done-deferred).toLocaleString('ar-EG')} متبقٍ</span></div><progress aria-label="تقدم أعمال اليوم" value={done} max={items.length||1}/><label><input type="checkbox" checked={hideDone} onChange={e=>setHideDone(e.target.checked)}/> إخفاء المكتمل</label></div>
       <ul className="tracking-list">{visible.map(item=><li key={item.id} className={`tracking-item tracking-${item.status}`}><label className="task-main"><input type="checkbox" aria-label={`تم: ${item.title}`} checked={item.status==='done'} onChange={e=>onRecords(setTrackedStatus(records,date,item.id,e.target.checked?'done':'pending'))}/><span><strong>{item.title}</strong><small>{item.period}</small></span></label><span className="tracking-status">{item.status==='done'?'مكتمل':item.status==='deferred'?'مؤجل':'لم يكتمل بعد'}</span><div className="tracking-item-footer"><span><Clock size={13}/>{item.start?`${timeLabel(item.start)} ${item.startDay} — ${timeLabel(item.end)} ${item.endDay}`:'دون موعد محدد'}{item.duration>0&&` · ${item.duration.toLocaleString('ar-EG')} دقيقة`}</span>{item.status!=='done' && <button className="icon-btn" aria-label={`${item.status==='deferred'?'إلغاء تأجيل':'تأجيل'} ${item.title}`} onClick={()=>onRecords(setTrackedStatus(records,date,item.id,item.status==='deferred'?'pending':'deferred'))}>{item.status==='deferred'?'إلغاء التأجيل':'تأجيل'}</button>}</div></li>)}</ul>
       {visible.length===0 && <p className="tracking-empty">{items.length===0?'لا توجد أعمال في هذه القائمة. أضف أعمالًا إلى خطتك ثم حدّث متابعة اليوم.':'أكملت جميع الأعمال المعروضة. يمكنك إظهار المكتمل لمراجعتها.'}</p>}
-      <p className="hint"><Check size={16}/> هذا تتبّع لأعمالك المختارة، وليس تقييمًا للعبادة. «مؤجل» يسجل الحالة لهذا اليوم ولا ينقل العمل إلى تاريخ آخر.</p>
+      
       <DayReview records={records} date={date} onRecords={onRecords}/>
     </>}
     <p className="muted small">السجل محفوظ في هذا المتصفح على هذا الجهاز. تعديل خطة اليوم لا يغيّر سجلات الأيام السابقة.</p>

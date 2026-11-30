@@ -275,7 +275,7 @@ export default function NativeAdhanPanel({ prayerLocation, onNotify }: Props) {
       )}
       <div className="notif-prayer-panel">
       <h3>تنبيهات الأذان</h3>
-      <p className="muted small">فعّل التنبيهات ليصلك الأذان والتذكيرات والمهام والمراجعة على مستوى الجهاز. أذونات الإشعارات والمنبهات والبطارية أدناه تسري على كل هذه التنبيهات.</p>
+      <p className="muted small">الأذونات أدناه تشمل كل التنبيهات.</p>
       <details className="settings-inner-details"><summary>حالة الأذونات والتشخيص</summary>
       <div className="form-grid">
         <div><strong>الإشعارات:</strong> {perm.display==='granted'?'مفعّلة':'تحتاج إذنًا'}</div>
@@ -296,7 +296,7 @@ export default function NativeAdhanPanel({ prayerLocation, onNotify }: Props) {
 
       {health && (health.globalOff || health.dnd) && (
         <div className="qibla-banner warn" role="alert" data-notif-blocker="global">
-          {health.globalOff ? 'مفتاح «تفعيل كل الإشعارات والمنبهات» مغلق، لذلك لا يُجدول أي تنبيه على الجهاز (الأذان والتذكيرات والمهام والمراجعة).' : 'وضع عدم الإزعاج داخل التطبيق مفعّل، لذلك لا يُجدول أي تنبيه على الجهاز (الأذان والتذكيرات والمهام والمراجعة).'}
+          {health.globalOff ? 'التنبيهات متوقفة: مفتاح التفعيل مغلق.' : 'التنبيهات متوقفة: وضع عدم الإزعاج مفعّل.'}
         </div>
       )}
       {health && !health.hasLocation && (
@@ -372,7 +372,7 @@ export default function NativeAdhanPanel({ prayerLocation, onNotify }: Props) {
           <li>Android 12+: صلاحية SCHEDULE_EXACT_ALARM (exact alarm) — توجيه المستخدم لإعدادات النظام، مع استمرار العمل بالمنبه التقريبي عند الرفض.</li>
           <li>استثناء توفير البطارية: Settings → Battery → Battery optimization → Al-Rabbaniyyun → Don't optimize.</li>
           <li>Xiaomi/Huawei/Oppo: فعّل "التشغيل التلقائي" (Auto-start) و"التشغيل في الخلفية" (Background activity) و"عرض الإشعارات على شاشة القفل".</li>
-          <li>إعادة تشغيل الجهاز وتحديث التطبيق وتغيير الوقت/المنطقة الزمنية ومنح إذن المنبهات الدقيقة: يستعيد النظام المنبهات المحفوظة تلقائيًا عبر مستقبل النظام، وتُحدّث الجدولة لـ 30 يومًا عند كل فتح للتطبيق.</li>
+          
         </ul>
       </details>
 
@@ -380,7 +380,7 @@ export default function NativeAdhanPanel({ prayerLocation, onNotify }: Props) {
         <summary><strong>معلومات تشغيل الأذان</strong></summary>
         <ol style={{ paddingInlineStart: 20, fontSize: 13 }}>
           <li>التطبيق يضم {BUNDLED_ADHAN_SOUNDS.length} تسجيلات أذان كاملة مدمجة محليًا في `res/raw/adhan_*.ogg` (تعمل دون إنترنت)، إضافة إلى ملف `takbeerat_eid.ogg` المستقل لتكبيرات العيد.</li>
-          <li>يُشغّل الأذان الكامل في الخلفية أو أثناء قفل الشاشة عبر خدمة `AdhanPlaybackService` (MediaPlayback Foreground Service) مع زر «إيقاف الأذان» وإغلاق تلقائي مضبوط، مع قناة إشعار مخصصة لكل مؤذن في Android 8+.</li>
+          
           <li>لتبديل صوت الأذان، اختر المؤذن من قسم «الأذان» أو من «إعدادات الأصوات» لكل صلاة، وستُحدّث قناة ومنبهات الأذان تلقائيًا.</li>
         </ol>
       </details>
