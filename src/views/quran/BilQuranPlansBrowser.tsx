@@ -140,7 +140,7 @@ export default function BilQuranPlansBrowser({asset, activePlan, onActivatePlan}
       <div className="hf-plans-hero">
         <span className="hf-plan-kicker">خطط الحفظ والمراجعة</span>
         <h2>اختر الخطة التي تناسب وقتك</h2>
-        <p>ثلاث مسارات متنوعة مع إمكانية البدء من أول المصحف أو من آخره. تُقسَّم الآيات والصفحات يوميًا وتُربط تراكميًا داخل المصحف.</p>
+        
       </div>
 
       <div className="hf-dir-box" role="group" aria-label="اختر اتجاه البداية">

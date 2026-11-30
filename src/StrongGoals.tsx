@@ -1,5 +1,5 @@
 import {useEffect,useState} from 'react';
-import {CalendarDays,Check,ChevronDown,Pencil,Plus,Search,Target,Trash2} from 'lucide-react';
+import {CalendarDays,ChevronDown,Pencil,Plus,Search,Target,Trash2} from 'lucide-react';
 import {daysToGoal,goalPeriodKey,goalStepCompleted,goalStepCompletionKey,goalSteps,isGoalDateInRange,localGoalDate,type Goal,type GoalPeriod} from './goal-plan';
 import GoalPeriodCards from './GoalPeriodCards';
 import GoalHistory from './GoalHistory';
@@ -52,7 +52,7 @@ export default function StrongGoals({goals,coachSettings,onGoals}:Props){
     <aside className="strong-goals-aside" aria-label="خطوات الأهداف حسب الفترة"><GoalPeriodCards goals={goals} onGoals={onGoals}/></aside>
     </div>
     <GoalHistory goals={goals}/>
-    <div className="hint"><Check size={17}/> التقدم هنا لتنظيم الخطوات التي اخترتها، ولا يقيّم النية أو العبادة. يبدأ تأشير الخطوات من جديد مع فترتها التالية، ويبقى سجل الفترات السابقة محفوظًا على هذا الجهاز.</div>
+    
   </div>
 }
 

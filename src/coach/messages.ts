@@ -107,12 +107,12 @@ export const COACH_MESSAGES = {
   wirdPaceUnknown: define({}, () => 'حدّد هدفًا عدديًا لهذا الورد ليظهر إيقاعه.'),
   // settings.* (Part A)
   settingsSuggestionsTitle: define({}, () => 'النظام الذكي'),
-  settingsSuggestionsAbout: define({}, () => 'اقتراحات ثابتة تظهر في شاشاتك وتعمل دون اتصال. هي اقتراحات فقط ولا تغيّر جدولك أو أهدافك دون موافقتك.'),
+  settingsSuggestionsAbout: define({}, () => 'اقتراحات فقط، لا يتغير شيء إلا بموافقتك.'),
   settingsSuggestionsOn: define({}, () => 'الاقتراحات مفعّلة'),
   settingsSuggestionsOff: define({}, () => 'الاقتراحات متوقفة'),
   // how-to note (static, shown once on first visit)
   howtoAboutTitle: define({}, () => 'عن الاقتراحات'),
-  howtoAboutBody: define({}, () => 'تظهر اقتراحات التطبيق داخل شاشاتك: اليوم والمهام والأهداف والأوراد. تعمل دون اتصال وبقواعد ثابتة، وهي اقتراحات فقط؛ لا يتغيّر جدول أو هدف إلا بضغطتك.'),
+  howtoAboutBody: define({}, () => 'تظهر الاقتراحات في اليوم والمهام والأهداف والأوراد، ولا يتغير شيء إلا بموافقتك.'),
   howtoPlanTitle: define({}, () => 'ترتيب اليوم بين الصلوات'),
   howtoPlanBody: define({}, () => 'يُرتّب التطبيق خطواتك حسب أولويتها وأوقات فراغك بين الصلوات، ويقدّر مدة كل خطوة بمدد افتراضية.'),
   howtoRecoveryTitle: define({}, () => 'عودة هادئة وتقرير أسبوعي'),

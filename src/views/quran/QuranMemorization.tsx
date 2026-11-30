@@ -100,7 +100,7 @@ export default function QuranMemorization({asset, state, onState, notify}: Props
 
   return <div className="quran-memorization">
     <div className="quran-section-head">
-      <div><span className="eyebrow">حفظ القرآن</span><h2>خطط الحفظ والتدريب</h2><p>خطة مرنة، تمارين إخفاء وإكمال وترتيب، ومراجعة متباعدة. لا تُمنح درجة الإتقان بمجرد القراءة.</p></div>
+      <div><span className="eyebrow">حفظ القرآن</span><h2>خطط الحفظ والتدريب</h2><p>خطط الحفظ والتدريب والمراجعة.</p></div>
       <button className="primary" onClick={() => setCreating(value => !value)}><Plus size={16}/> خطة حفظ جديدة</button>
     </div>
 
@@ -182,6 +182,6 @@ export default function QuranMemorization({asset, state, onState, notify}: Props
       <PassagePractice asset={asset} passage={passage} notify={notify} onMemorized={passage.state === 'new' || passage.state === 'learning' ? () => memorized(passage) : undefined}/>
     </section>}
 
-    <p className="muted small quran-footnote">الهدف اليومي يوزّع المقطع عند إنشاء الخطة. تغيير الجدول لا يمحو تقدم المقاطع السابقة؛ يمكنك إيقاف الخطة واستئنافها لاحقًا.</p>
+    
   </div>;
 }

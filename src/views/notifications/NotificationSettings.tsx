@@ -67,7 +67,7 @@ export function PermissionStatus() {
         <div className="task-push-permission-bar perm-denied">
           <div>
             <strong>إشعارات المتصفح:</strong>{' '}
-            <span role="status">محظورة في المتصفح؛ فعّل الإذن من إعدادات الموقع (رمز القفل بجانب الرابط) لتصلك خارج التطبيق.</span>
+            <span role="status">محظورة. فعّلها من إعدادات الموقع (رمز القفل).</span>
           </div>
         </div>
       );
@@ -87,7 +87,7 @@ export function PermissionStatus() {
             void requestBrowserPermission().then((next) => {
               setBrowserPerm(next);
               if (next !== 'granted') {
-                setEnableNote('لم يمنح المتصفح الإذن. افتح إعدادات الموقع من رمز القفل بجانب العنوان، وفعّل الإشعارات.');
+                setEnableNote('الإشعارات محظورة. فعّلها من إعدادات الموقع (رمز القفل).');
               }
             });
           }}
@@ -126,7 +126,7 @@ export function PermissionStatus() {
           if (result === 'granted') return;
           const opened = await openAppSettings();
           if (!opened.opened) {
-            setEnableNote('لم يُفتح إعدادات الهاتف من التطبيق. افتح إعدادات الجهاز ثم التطبيقات ثم الربانيون ثم الإشعارات وفعّلها.');
+            setEnableNote('الإشعارات محظورة. فعّلها من إعدادات الجهاز > التطبيقات > الربانيون.');
           }
         })()}
       >

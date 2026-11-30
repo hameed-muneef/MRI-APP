@@ -177,8 +177,7 @@ export function OutsideRegionCard({
       </div>
       <h2>موقعك خارج نطاق الدول المشمولة حاليًا</h2>
       <p>
-        البيانات المضمّنة تغطي الدول العربية فقط. يمكنك اختيار إحدى الدول أو المدن المشمولة يدويًا لاستعراض مساجدها.
-      </p>
+        اختر بلدك أو مدينتك لعرض مساجدها.</p>
       <div className="mosque-state-actions">
         <button type="button" className="primary" onClick={onToggleManual}>
           اختيار دولة أو مدينة

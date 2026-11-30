@@ -414,7 +414,7 @@ export default function SettingsView({state, onReplace, notify, onOpenProfile}: 
                 <div><strong>السجلات المحفوظة:</strong> {storageSummary.localKeysCount} سجلًا{storageSummary.usageBytes !== null ? ` · المساحة: ${formatStorageBytes(storageSummary.usageBytes)}` : ''}</div>
               </div>
             )}
-            <p className="muted">النسخة تشمل سجلات التعلم والملاحظات النصية. لا تشمل ملفات التسجيلات الصوتية أو حزم التلاوة والتفسير والترجمة المنزلة؛ تحتاج تنزيل الحزم مجددًا، والتسجيلات تبقى على جهازها الأصلي.</p>
+            <p className="muted">لا تشمل التسجيلات الصوتية ولا الحزم المنزّلة.</p>
             <div className="settings-backup-actions">
               <button type="button" className="primary" onClick={exportBackup}><Download size={16}/> تصدير نسخة احتياطية</button>
               <button type="button" className="soft-btn" onClick={() => backupFileRef.current?.click()}><Upload size={16}/> استيراد نسخة احتياطية</button>
@@ -453,8 +453,8 @@ export default function SettingsView({state, onReplace, notify, onOpenProfile}: 
           <details className="panel settings-collapsible">
             <summary><Lock size={18}/> الخصوصية ومصادر المحتوى</summary>
             <div className="settings-collapsible-body">
-              <p className="muted">اسمك وبلدك ملكك وحدك ولا يظهران لغيرك. محاسبة نفسك («حاسب نفسك») لا تُعرض على أحد ولا تدخل في أي إجمالي.</p>
-              <p className="muted">الموقع يُستخدم على جهازك فقط لحساب أوقات الصلاة والقبلة والمساجد القريبة، ولا يُرسل إلى أي خادم. سياسة الخصوصية الكاملة: <a href="https://alrabbaniyun.com/privacy.html" target="_blank" rel="noopener noreferrer">alrabbaniyun.com/privacy.html</a></p>
+              <p className="muted">بياناتك والموقع على جهازك فقط ولا يُرسلان إلى أي خادم. هذه أداة تنظيم شخصية وليست تقييمًا للعبادة.</p>
+              <p className="muted">سياسة الخصوصية: <a href="https://alrabbaniyun.com/privacy.html" target="_blank" rel="noopener noreferrer">alrabbaniyun.com/privacy.html</a></p>
               <p className="muted small">مصادر المحتوى: نص القرآن من مشروع Tanzil (CC BY 3.0)، والخط العثماني من مجمع الملك فهد لطباعة المصحف الشريف. التفاسير (ومنها التفسير الميسر) والترجمات عبر Quran.com API v4 (إصدار النص غير محدد من المزود). معاني الكلمات من مركز تفسير للدراسات القرآنية (tafsir.net) — بيانات مدمجة على الجهاز بترخيص CC BY 4.0 (creativecommons.org/licenses/by/4.0) مع تكييف التنسيق؛ وهي شروح عربية قد تتضمن ملاحظات نحوية وليست ترجمة آلية كلمة بكلمة. الأحاديث من مستودع fawazahmed0/hadith-api (The Unlicense / Public Domain).</p>
             </div>
           </details>

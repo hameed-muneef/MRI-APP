@@ -109,7 +109,7 @@ export default function PassagePractice({asset, passage, notify, onMemorized, on
       <div className="quran-exercise-tabs">{EXERCISES.map(item => <button key={item.value} className={exercise === item.value ? 'primary' : 'soft-btn'} onClick={() => reset(item.value)}>{item.label}</button>)}</div>
     </header>
 
-    <p className="muted small">التدريب على مستوى الكلمات مقيد حتى اعتماد بيانات حدود الكلمات. استخدم الجلسة الجديدة للإخفاء والاسترجاع.</p>
+    
     <div className="quran-practice-verses">
       {verses.map(verse => {
         const hidden = exercise === 'recall' ? !revealed.has(verse.a)
@@ -159,7 +159,7 @@ export default function PassagePractice({asset, passage, notify, onMemorized, on
     <div className="quran-audio-local panel">
       <div>
         <strong><Volume2 size={16}/> التلاوة الصوتية</strong>
-        <p className="muted small">لا تُعرض تلاوة حتى تُعتمد مصادر صوتية مرخصة. التسجيل أدناه لصوتك فقط، ويبقى على جهازك ولا يُرفع.</p>
+        <p className="muted small">التسجيل لصوتك فقط ويبقى على جهازك.</p>
       </div>
       <div className="quran-record-actions">
         {recording ? <button className="primary" onClick={stopRecording}><Square size={15}/> إيقاف التسجيل</button>

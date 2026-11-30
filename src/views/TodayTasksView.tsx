@@ -476,8 +476,8 @@ export default function TodayTasksView({
           >
             <p className="small">
               {confirmDone.plan?.kind === 'day'
-                ? 'اعتبار المقرر منجزًا؟ سيتقدّم مقرر الخطة ويُسجَّل الإنجاز، ولن تُجدول مراجعة لأن جلسة التسميع لم تُجرَ. لا يمكن التراجع عن هذا.'
-                : 'اعتبار هذه المهمة منجزة؟ ستُعلَّم منجزة فقط: لن تُسجَّل جلسة تسميع ولن تُجدول مراجعة، ولن تتغيّر خطة الحفظ.'}
+                ? 'تأكيد الإنجاز دون تسميع؟ لن تُجدول مراجعة، ولا يمكن التراجع.'
+                : 'تأكيد الإنجاز؟ لن تُسجَّل جلسة تسميع ولن تُجدول مراجعة.'}
             </p>
             <div className="notif-confirm-actions">
               <button type="button" ref={confirmButtonRef} className="primary" onClick={() => { void confirmComplete(confirmDone); }}>نعم، اعتبره منجزًا</button>

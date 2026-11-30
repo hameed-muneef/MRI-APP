@@ -67,7 +67,7 @@ export default function QuranRoutine({asset, state, onState, tasks, onTasks, not
 
   return <div className="quran-routine">
     <div className="quran-section-head">
-      <div><span className="eyebrow">وردي اليومي</span><h2>ورد القرآن والسنة</h2><p>اختر الأنشطة والأوقات المقترحة حول الصلوات. تُضاف تلقائيًا إلى مهام اليوم نفسها، دون محرك مهام منفصل.</p></div>
+      <div><span className="eyebrow">وردي اليومي</span><h2>ورد القرآن والسنة</h2><p>اختر أنشطتك وأوقاتها؛ تظهر في مهام اليوم.</p></div>
       <div className="quran-head-actions"><button className="primary" onClick={add}><Plus size={16}/> نشاط جديد</button><button className="soft-btn" onClick={onOpenTasks}><CalendarClock size={16}/> مركز المهام</button></div>
     </div>
 
@@ -84,7 +84,7 @@ export default function QuranRoutine({asset, state, onState, tasks, onTasks, not
           </li>;
         })}
       </ul>}
-      <p className="muted small">إنجاز نشاط قراءة لا يسجّل قراءة فعلية إلا إذا حددت السورة والمقطع. وإنجاز نشاط حفظ لا يمنح إتقانًا.</p>
+      
     </section>
 
     <section className="panel">
@@ -144,6 +144,6 @@ export default function QuranRoutine({asset, state, onState, tasks, onTasks, not
       </ul>}
     </section>
 
-    <p className="muted small quran-footnote">الأوقات المقترحة ليست إلزامًا: بعد الفجر للقراءة، وبعد العصر للحفظ الجديد، وبعد المغرب للمراجعة، وبعد العشاء للحديث. يمكنك تغييرها أو تعطيلها.</p>
+    
   </div>;
 }

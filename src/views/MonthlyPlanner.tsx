@@ -42,7 +42,7 @@ export default function MonthlyPlanner({tasks,onTasks}:Props){
         <label>اليوم (اختياري)<select aria-label="يوم المهمة" value={day} onChange={event=>setDay(event.target.value)}><option value="">خلال الشهر دون يوم محدد</option>{days.map(date=><option key={date} value={date}>{dateLabel(date)}</option>)}</select></label>
         <button className="primary"><Plus size={18}/> إضافة المهمة</button>
       </form>
-      <p className="muted small">عند تحديد يوم، تظهر المهمة وتنبيه بها في «تخطيط يومي» عند حلول ذلك التاريخ. عند النقل إلى شهر لا يحتوي اليوم المختار، تُحفظ المهمة دون يوم لتختار موعدًا جديدًا.</p>
+      
       {!visible.length&&<p className="muted">لا توجد مهام لهذا الشهر بعد.</p>}
       <div className="task-list">{visible.map(task=><div className="weekly-task" key={task.id}>
         <div className="task"><label className="task-main"><input type="checkbox" checked={isTaskDone(task)} onChange={()=>changeTask(markTaskDone(task,!isTaskDone(task)))}/><span className={isTaskDone(task)?'completed':''}>{task.title}</span></label><button className="icon-btn danger" aria-label={`حذف ${task.title}`} onClick={()=>onTasks(tasks.filter(item=>item.id!==task.id))}><Trash2 size={17}/></button></div>

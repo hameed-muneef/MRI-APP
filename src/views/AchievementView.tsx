@@ -143,7 +143,7 @@ export default function AchievementView({state, onQuran, notify, onOpenQuranSect
         <Block title={`الانتظام: ${win.plan.title}`} tone={dayTone} chip={unsure ? UNSURE : `الأيام: ${TONE_WORD[dayTone]}`}>
           <div className="ach-strip" role="list">{win.days.map(d => <span key={d.date} role="listitem" className="ach-day" data-kind={d.kind} data-sched={d.sched ? '1' : '0'} title={`${d.date} · ${DAY_LABEL[d.kind]}`} aria-label={`${weekdayFmt.format(new Date(`${d.date}T12:00:00`))} ${dayNum(d.date)}: ${DAY_LABEL[d.kind]}`}>{period === 'week' ? weekdayFmt.format(new Date(`${d.date}T12:00:00`)) : dayNum(d.date)}</span>)}</div>
           <p className="ach-legend"><i data-kind="done"/>أُنجز <i data-kind="partial"/>جزئي {win.noRecord > 0 && <><i data-kind="missed"/>لا سجل </>}<i data-kind="off"/>لا مقرر</p>
-          {win.noRecord > 0 && <p className="ach-note" role="note">«لا سجل» ليس تقصيرًا مؤكدًا: الحساب من سجلات هذا الجهاز وجدول الخطة الحالي. عمل أنجزته على جهاز آخر أو قبل تعديل الجدول قد لا يظهر هنا.</p>}
+          {win.noRecord > 0 && <p className="ach-note" role="note">«لا سجل»: لا توجد بيانات على هذا الجهاز لذلك اليوم.</p>}
           <Row k="أيام منجزة كاملة" v={`${ar(win.full)} من ${ar(win.assigned)} أيام مقررة`}/>
         </Block>
         <Block title={`الفجوة (${scope})`} tone={verseTone} chip={unsure ? `المسجل فقط: ${ar(win.doneVerses)} من ${ar(win.plannedVerses)}` : `الآيات: ${TONE_WORD[verseTone]}`}>
@@ -153,15 +153,15 @@ export default function AchievementView({state, onQuran, notify, onOpenQuranSect
           <Row k="المتبقي للّحاق" v={`${ar(Math.max(0, win.plannedVerses - win.doneVerses))} آية`}/>
         </Block>
         <details className="ach-help"><summary>كيف تُحسب الأرقام؟</summary>
-          <p>الأيام: يوم مقرر يُعدّ منجزًا إذا بلغ حفظك الجديد الورد اليومي. الآيات: مجموع آيات الحفظ الجديد المكتمل مقابل مجموع الورد للأيام المقررة حتى اليوم. قد يتأخر أحدهما عن الآخر.</p>
-          <p>اليوم الحالي لا يُحسب تقصيرًا قبل أن ينتهي. اللون الأخضر لا يظهر إلا عند بلوغ المقرر كاملًا، و«قريب» يعني ٨٠٪ فأكثر. أيام الراحة لا تُحسب. المخطط بخطوط: قبل بدء الخطة فلا بيانات. الجدول المعتمد هو جدول الخطة الحالي، وتعديلاتها السابقة لا تُحفظ نسخًا.</p>
+          <p>يوم منجز = بلغ حفظك الجديد ورد اليوم. «قريب» = ٨٠٪ فأكثر. أيام الراحة لا تُحسب.</p>
+          
         </details></> : <Block title="الخطة">
         {bilSum && bilSum.total ? <>
           <Row k="خطة الحفظ" v={`${ar(bilSum.done)} من ${ar(bilSum.total)} مقررًا`}/>
           <Bar ratio={bilSum.done / bilSum.total} tone="none" label="تقدم الخطة"/>
           <Row k={`أيام الإنجاز المسجلة ${scope}`} v={ar(bilSum.daysLogged)}/>
           <Row k={`مقررات مسجلة بتاريخها ${scope}`} v={ar(bilSum.stepsLogged)}/>
-          <p className="ach-note">هذه الخطة لا تحفظ تاريخ كل إتمام قبل الآن، فلا يظهر لها تقويم أو فجوة يومية. يبدأ تسجيل الأيام من تفعيل هذه الميزة.</p>
+          <p className="ach-note">التسجيل اليومي يبدأ من الآن.</p>
         </> : <p className="ach-note">لا خطة حفظ نشطة. ابدأ خطة من مصحف الحفظ ليظهر الانتظام والفجوة.</p>}
       </Block>}
       <Block title="مسار الحفظ (كل الوقت، بلا مقارنة بالهدف)">
@@ -190,7 +190,7 @@ export default function AchievementView({state, onQuran, notify, onOpenQuranSect
       <Block title={`خطوات الأهداف ${scope}`} tone={goalTone}>
         <Row k="المنجز" v={`${ar(goals.done)} من ${ar(goals.planned)} خطوة`}/>
         <Bar ratio={ratioOf(goals.done, goals.planned)} tone={goalTone} label="خطوات الأهداف"/>
-        <p className="ach-note">تُعدّ الخطوات اليومية والأسبوعية والشهرية والسنوية والمخصصة ضمن مدة كل هدف، حتى اليوم فقط.</p>
+        
       </Block>
       <div className="ach-actions"><button className="soft-btn" onClick={() => onOpenView('goals')}>افتح المؤمن القوي وسجله</button></div>
     </>}

@@ -1075,6 +1075,6 @@ const MushafPageList = function MushafPageList({asset, pages, surahStarts, sajda
         <div className="mf-page-foot">{toArabicNumber(block.page)}</div>
       </div>;
     })}
-    <p className="mf-source">النص العثماني من {asset.source} · رواية {asset.narration}. حدود الصفحات والأجزاء والأحزاب كما في مصدر المجمع. التلاوات المنزَّلة على الجهاز تعمل دون إنترنت، بينما البث المباشر والتلاوات غير المنزَّلة تحتاج اتصالًا.</p>
+    <p className="mf-source">النص العثماني من {asset.source} · رواية {asset.narration}. </p>
   </div>;
                                                  }

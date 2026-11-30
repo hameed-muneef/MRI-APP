@@ -629,8 +629,7 @@ export default function RemindersPanel({
             </select>
           </label>
           <p className="muted small">
-            نمط المنبه يرنّ على الهاتف نحو دقيقة، ويتوقف بزر الإيقاف أو التأجيل أو زر الشاشة. يمكنك تغيير النمط لكل صفّ.
-          </p>
+            يرنّ نحو دقيقة أو حتى تضغط إيقاف.</p>
           <ul className="notif-import-rows">
             {importPreview.map(item => (
               <li
@@ -852,7 +851,7 @@ export default function RemindersPanel({
             />
             <span>نمط منبه (رنين متكرر نحو دقيقة)</span>
           </label>
-          {draft.alarmMode && <p className="muted notif-alarm-mode-hint">على الهاتف يرنّ المنبه نحو دقيقة، ويتوقف بزر الإيقاف أو التأجيل أو بزر الشاشة. مغلق افتراضيًا.</p>}
+          {draft.alarmMode && <p className="muted notif-alarm-mode-hint">مغلق افتراضيًا.</p>}
 
           {goals.length > 0 && (
             <label>ربط بهدف (اختياري)
