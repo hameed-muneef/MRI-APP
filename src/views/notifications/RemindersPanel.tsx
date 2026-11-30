@@ -22,7 +22,7 @@ import {
 import {uid} from '../../id';
 import {effectiveNextDueDate, formatTimeHM, WEEK_DAYS} from '../../notifications/scheduler';
 import {createReminder, deleteReminder, snoozeReminder, toggleReminder, updateReminder} from '../../notifications/service';
-import {loadPrefs, loadReminders, storeLocalReminder} from '../../notifications/prefs-store';
+import {loadPrefs, loadReminders, readStoredReminders, REMINDERS_STORAGE_KEY, storeLocalReminder} from '../../notifications/prefs-store';
 import {testAlertMessage} from '../../notifications/test-alert-copy';
 import {endDateError, parseSpecificDates} from '../../notifications/reminder-date-input';
 import {formatRemaining} from '../../notifications/upcoming';
@@ -267,11 +267,16 @@ export default function RemindersPanel({
     sync();
     window.addEventListener(NOTIFICATIONS_CHANGED_EVENT, sync);
     window.addEventListener(NATIVE_SCHEDULE_UPDATED_EVENT, sync);
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === null || event.key === REMINDERS_STORAGE_KEY) sync();
+    };
+    window.addEventListener('storage', onStorage);
     const ticker = window.setInterval(() => setNow(new Date()), 30000);
     return () => {
       active = false;
       window.removeEventListener(NOTIFICATIONS_CHANGED_EVENT, sync);
       window.removeEventListener(NATIVE_SCHEDULE_UPDATED_EVENT, sync);
+      window.removeEventListener('storage', onStorage);
       window.clearInterval(ticker);
     };
   }, []);
@@ -292,7 +297,8 @@ export default function RemindersPanel({
   const pausedCount = reminders.length - activeCount;
 
   const commitReminders = (updater: (current: Reminder[]) => Reminder[]) => {
-    const next = storeLocalReminder(updater(reminders));
+    // اقرأ أحدث نسخة محفوظة قبل التعديل: تبويب آخر قد يكون أضاف تذكيرات بعد آخر قراءة هنا.
+    const next = storeLocalReminder(updater(readStoredReminders() ?? reminders));
     setReminders(next);
     setNow(new Date());
     notifyNativePrefsChanged();
