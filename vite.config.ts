@@ -1,7 +1,19 @@
+import { rmSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import {VitePWA} from 'vite-plugin-pwa';
-export default defineConfig({plugins:[react(),VitePWA({
+
+// public/assets/aistudio holds raw upload files nothing references. Keep them in the repo but out of dist (web build and APK).
+const stripChatUploadsPlugin = {
+  name: 'strip-aistudio-uploads',
+  closeBundle() {
+    try {
+      rmSync(resolve(process.cwd(), 'dist', 'assets', 'aistudio'), { recursive: true, force: true });
+    } catch { /* ignore */ }
+  },
+};
+export default defineConfig({plugins:[react(),stripChatUploadsPlugin,VitePWA({
   registerType:'autoUpdate',
   // لاحقنة تسجيل تلقائية: التسجيل يدوي في src/sw-register.ts مع إعادة تحميل تلقائية
   // عند جاهزية النسخة الجديدة (controllerchange) بدل إجبار المستخدم على refresh يدوي.
