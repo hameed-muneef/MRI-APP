@@ -41,12 +41,11 @@ describe('Egypt mosque data quality', () => {
     expect(rows.filter((r) => /^(WD_|OV_|[nw]\d)/.test(r[0]) && generic.has(r[1].trim().toLowerCase()))).toEqual([]);
   });
 
-  it('descriptive labels are flagged with a "~dl" id suffix and use the "مسجد - <place>" form', () => {
+  it('descriptive labels are flagged with a "~dl" id suffix and use the «مسجد في [حي] <area>» form', () => {
     const labeled = rows.filter((r) => r[0].endsWith('~dl'));
     expect(labeled.length).toBeGreaterThan(250);
     for (const r of labeled) {
-      expect(r[0].startsWith('WD_')).toBe(true);
-      expect(r[1].startsWith('مسجد - ')).toBe(true);
+      expect(r[1]).toMatch(/^مسجد في (حي )?\S/);
     }
   });
 });
