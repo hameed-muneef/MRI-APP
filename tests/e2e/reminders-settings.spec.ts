@@ -111,8 +111,10 @@ test.describe('Upcoming Reminders, Alarms & Settings Mobile Redesign', () => {
     await expect(page.locator('.notif-task-panel')).toBeVisible();
     await assertNoPageOverflow(page, 'alarms-tasks-subtab');
 
-    // 8. Tab 3: الأذان والصلوات — compact prayer card expands & saves
+    // 8. Tab 3: الأذان والصلوات — unified muezzin + collapsible per-prayer customization
     await page.locator('.settings-tabs button[role="tab"]', {hasText: 'الأذان'}).click();
+    await expect(page.locator('#unified-muezzin-select')).toBeVisible();
+    await page.locator('.notif-prayer-panel details.notif-extras > summary').click();
     await expect(page.locator('.notif-prayer-card').first()).toBeVisible();
     const fajrCard = page.locator('.notif-prayer-card').first();
     await fajrCard.locator('.notif-prayer-expand').click();

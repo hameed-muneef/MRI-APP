@@ -59,8 +59,21 @@ export default function GeneralNotifications({notify}: {notify: (message: string
     try {
       // يدمج حقول هذه اللوحة فقط في أحدث نسخة محفوظة كي لا يمحو إعدادات الصلاة
       const {prefs: fresh} = await loadPrefs();
-      const merged = {...fresh};
+      const merged: NotificationPreference = {...fresh};
       for (const key of GENERAL_KEYS) (merged as Record<string, unknown>)[key] = prefs[key];
+      const unifiedChannel: NotificationChannel = merged.reminder_settings?.default_channel === 'system' ? 'system' : 'both';
+      if (merged.reminder_settings?.task_notifications) {
+        merged.reminder_settings = {
+          ...merged.reminder_settings,
+          default_channel: unifiedChannel,
+          task_notifications: {...merged.reminder_settings.task_notifications, channel: unifiedChannel},
+        };
+      }
+      const syncedPrayers = {...merged.prayer_settings};
+      for (const prayer of Object.keys(syncedPrayers) as Array<keyof typeof syncedPrayers>) {
+        syncedPrayers[prayer] = {...syncedPrayers[prayer], channel: unifiedChannel};
+      }
+      merged.prayer_settings = syncedPrayers;
       const result = await savePrefs(merged);
       if (merged.global_enabled) {
         // إذن النظام يُطلب مركزيًا من هنا أيضًا كي تصل التنبيهات على الهاتف.
@@ -125,7 +138,7 @@ export default function GeneralNotifications({notify}: {notify: (message: string
             <select value={prefs.reminder_settings.default_channel} onChange={event => change({reminder_settings: {...prefs.reminder_settings, default_channel: event.target.value as NotificationChannel}})}>
               {(['system', 'both'] as NotificationChannel[]).map(key => <option key={key} value={key}>{channelLabel(key)}</option>)}
             </select>
-
+            <small className="muted">طريقة موحّدة على مستوى الجهاز كله (تشمل الأذان والمهام والمنبهات).</small>
           </label>
           <label>صوت التذكيرات الافتراضي
             <SoundSelectField value={prefs.reminder_settings.default_sound_id} onChange={sound => change({reminder_settings: {...prefs.reminder_settings, default_sound_id: sound}})}/>

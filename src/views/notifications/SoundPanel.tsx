@@ -136,8 +136,8 @@ function useLocalCustomLibrary(): {
   return {items, reload};
 }
 
-export function SoundSelectField({value, onChange, allowNone = true}:
-  {value: string | undefined; onChange: (id: string | undefined) => void; allowNone?: boolean}) {
+export function SoundSelectField({value, onChange, allowNone = true, defaultLabel = 'الافتراضي', hideTakbeer = false}:
+  {value: string | undefined; onChange: (id: string | undefined) => void; allowNone?: boolean; defaultLabel?: string; hideTakbeer?: boolean}) {
   const cloud = useCloudSounds();
   const {items: localCustom} = useLocalCustomLibrary();
   const customAlarmUrl = getCustomAlarmUrl();
@@ -149,15 +149,17 @@ export function SoundSelectField({value, onChange, allowNone = true}:
 
   return (
     <select value={value ?? ''} onChange={event => onChange(event.target.value || undefined)}>
-      {allowNone && <option value="">الافتراضي</option>}
+      {allowNone && <option value="">{defaultLabel}</option>}
       <optgroup label="أذان">
         {BUNDLED_ADHAN_SOUNDS.map(sound => <option key={sound.soundId} value={sound.soundId}>{sound.name}</option>)}
         {customAdhans.map(sound => <option key={sound.id} value={sound.id}>{sound.title} (مستورد)</option>)}
       </optgroup>
-      <optgroup label="تكبيرات">
-        {EID_TAKBEERAT_SOUNDS.map(sound => <option key={sound.soundId} value={sound.soundId}>{sound.name}</option>)}
-        {customTakbeers.map(sound => <option key={sound.id} value={sound.id}>{sound.title} (مستورد)</option>)}
-      </optgroup>
+      {!hideTakbeer && (
+        <optgroup label="تكبيرات">
+          {EID_TAKBEERAT_SOUNDS.map(sound => <option key={sound.soundId} value={sound.soundId}>{sound.name}</option>)}
+          {customTakbeers.map(sound => <option key={sound.id} value={sound.id}>{sound.title} (مستورد)</option>)}
+        </optgroup>
+      )}
       <optgroup label="نغمات عامة">
         {BUILTIN_SOUNDS.map(sound => <option key={sound.id} value={sound.id}>{sound.title}</option>)}
         {customGenerals.map(sound => <option key={sound.id} value={sound.id}>{sound.title} (مستورد)</option>)}

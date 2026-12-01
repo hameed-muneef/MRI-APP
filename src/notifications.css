@@ -73,9 +73,16 @@
 
 /* زر إيقاف الصوت أثناء الأذان أو التنبيه داخل التطبيق */
 .live-sound-stop{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(150px + env(safe-area-inset-bottom,0px));z-index:1200;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 22px;border-radius:999px;border:1px solid #b8975a;background:#d4b678;color:#1b2430;font:inherit;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.35)}
-.notif-extras{margin:10px 0;padding:8px 10px;border:1px solid rgba(0,0,0,.12);border-radius:10px}
-.notif-extras>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:6px;font-weight:600}
+.notif-extras{margin:10px 0;padding:10px 12px;border:1px solid var(--color-border,#d8d2c4);border-radius:12px}
+.notif-extras>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:6px;font-weight:700;min-height:44px}
 .notif-extras>summary::-webkit-details-marker{display:none}
+.notif-extras[open]>summary{margin-bottom:10px}
 .notif-extras[open]>summary svg{transform:rotate(180deg)}
-.notif-extras>summary svg{transition:transform .15s ease}
+.notif-extras>summary svg{transition:transform .15s ease;flex:none}
 .notif-extras-summary{margin:4px 2px 0;font-size:12.5px}
+.adhan-unified-box{display:grid;gap:10px;padding:12px 14px;border:1px solid var(--color-border,#d8d2c4);border-radius:12px;background:rgba(31,92,74,.035)}
+.adhan-unified-head{display:grid;gap:3px}
+.adhan-unified-head label{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:14.5px}
+.adhan-override-note{margin:0}
+[data-theme="dark"] .notif-extras{border-color:#365570}
+[data-theme="dark"] .adhan-unified-box{background:#1D3346;border-color:#365570}

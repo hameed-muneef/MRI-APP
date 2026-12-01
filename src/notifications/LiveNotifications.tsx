@@ -154,26 +154,27 @@ export default function LiveNotifications({prayers, prayerLocation, passages, ta
     } : null,
     (item: DueItem) => {
       const {prefs, library, nativeSystemActive} = state.current;
+      const unifiedChannel = prefs.reminder_settings?.default_channel === 'system' ? 'system' : 'both';
       if (item.kind === 'reminder') {
-        const channel = prefs.reminder_settings?.default_channel ?? 'both';
-        const handledNatively = nativeSystemActive && channel !== 'in_app';
+        const channel = unifiedChannel;
+        const handledNatively = nativeSystemActive;
         if (!handledNatively) {
           play(soundPlanForReminder(item.reminder.sound_id, prefs, library));
           void deliverReminder(item.reminder, channel);
         } else if (channel === 'both') {
           void recordNotification('reminder', item.reminder.title, item.reminder.description || 'تذكير مخصص', 'settings');
         }
-        if (channel === 'in_app' || channel === 'both') onToast(item.reminder.title);
+        if (channel === 'both') onToast(item.reminder.title);
         return;
       }
       if (item.kind === 'task') {
         if (!claimAudio(item.key)) return;
         const taskSettings = getTaskNotificationSettings(prefs);
-        const channel = taskSettings.channel ?? 'both';
-        const handledNatively = nativeSystemActive && channel !== 'in_app';
+        const channel = unifiedChannel;
+        const handledNatively = nativeSystemActive;
         if (!handledNatively) {
           play(soundPlanForTask(taskSettings.sound_id, prefs, library));
-          if ((channel === 'system' || channel === 'both') && isBrowserNotificationSupported()) {
+          if (isBrowserNotificationSupported()) {
             showBrowserNotification(item.event.title, {
               body: item.event.body,
               tag: item.key,
@@ -183,7 +184,7 @@ export default function LiveNotifications({prayers, prayerLocation, passages, ta
             });
           }
         }
-        if (channel === 'in_app' || channel === 'both') {
+        if (channel === 'both') {
           onToast(item.event.title);
           void recordNotification('task', item.event.title, item.event.body, 'tasks');
         }
@@ -195,11 +196,11 @@ export default function LiveNotifications({prayers, prayerLocation, passages, ta
         const ayahRange = passage.ayahStart && passage.ayahEnd ? ` (آية ${passage.ayahStart}–${passage.ayahEnd})` : '';
         const title = `مراجعة حفظ — ${surahName}${ayahRange}`;
         const body = 'حان وقت مراجعة مقطعك المحفوظ. «وَذَكِّرْ فَإِنَّ الذِّكْرَىٰ تَنفَعُ الْمُؤْمِنِينَ»';
-        const channel = prefs.reminder_settings?.default_channel ?? 'both';
-        const handledNatively = nativeSystemActive && channel !== 'in_app';
+        const channel = unifiedChannel;
+        const handledNatively = nativeSystemActive;
         if (!handledNatively) {
           play(soundPlanForReminder(prefs.reminder_settings?.default_sound_id, prefs, library));
-          if ((channel === 'system' || channel === 'both') && isBrowserNotificationSupported()) {
+          if (isBrowserNotificationSupported()) {
             showBrowserNotification(title, {
               body,
               tag: item.key,
@@ -208,7 +209,7 @@ export default function LiveNotifications({prayers, prayerLocation, passages, ta
             });
           }
         }
-        if (channel === 'in_app' || channel === 'both') {
+        if (channel === 'both') {
           onToast(title);
           void recordNotification('reminder', title, body, 'settings');
         }
@@ -216,10 +217,10 @@ export default function LiveNotifications({prayers, prayerLocation, passages, ta
       }
       const {event} = item;
       if (!claimAudio(item.key)) return;
-      const channel = prefs.prayer_settings?.[event.prayer]?.channel ?? 'both';
+      const channel = unifiedChannel;
       const setting = prefs.prayer_settings?.[event.prayer];
       const hasNativeSchedule = Boolean(resolveSchedulingLocation(prayerLocation));
-      const handledNatively = nativeSystemActive && hasNativeSchedule && channel !== 'in_app' && Boolean(setting?.enabled) && setting?.adhan_type !== 'silent';
+      const handledNatively = nativeSystemActive && hasNativeSchedule && Boolean(setting?.enabled) && setting?.adhan_type !== 'silent';
       if (!handledNatively) {
         let plan = soundPlanForPrayer(event, prefs, library);
         // Never substitute a short chime for the selected Adhan recording on prayer arrival.
@@ -228,7 +229,7 @@ export default function LiveNotifications({prayers, prayerLocation, passages, ta
           plan = {mode: 'file', id: adhan.soundId, url: adhan.url};
         }
         play(plan, event.kind === 'at' ? 'builtin:chime' : 'builtin:soft');
-        if ((channel === 'system' || channel === 'both') && isBrowserNotificationSupported()) {
+        if (isBrowserNotificationSupported()) {
           showBrowserNotification(event.title, {
             body: event.body,
             tag: event.key,
@@ -237,7 +238,7 @@ export default function LiveNotifications({prayers, prayerLocation, passages, ta
           });
         }
       }
-      if (channel === 'in_app' || channel === 'both') {
+      if (channel === 'both') {
         onToast(event.title);
         void recordNotification('prayer', event.title, event.body, 'settings');
       }

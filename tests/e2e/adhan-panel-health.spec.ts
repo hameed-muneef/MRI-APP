@@ -35,7 +35,7 @@ test('global kill switch is visible as a blocker for all notification categories
   await page.goto('/');
   await page.locator('button.topbar-settings').click();
   await page.locator('.settings-tabs button[role="tab"]',{hasText:'الأذان'}).click();
-  await expect(page.locator('[data-notif-blocker="global"]')).toContainText('لا يُجدول أي تنبيه');
+  await expect(page.locator('[data-notif-blocker="global"]')).toContainText('التنبيهات متوقفة: مفتاح التفعيل مغلق.');
 });
 
 for(const width of [320,390]){

@@ -61,12 +61,36 @@ const BUNDLED_ADHAN_URLS: Record<string, string> = {
   'aqsa': '/sounds/adhan/adhan_aqsa.ogg',
   'adhan:aqsa': '/sounds/adhan/adhan_aqsa.ogg',
   'adhan_aqsa': '/sounds/adhan/adhan_aqsa.ogg',
+  'nabawi': '/sounds/adhan/adhan_nabawi.ogg',
+  'adhan:nabawi': '/sounds/adhan/adhan_nabawi.ogg',
+  'adhan_nabawi': '/sounds/adhan/adhan_nabawi.ogg',
+  'fajr_malmo': '/sounds/adhan/adhan_fajr_malmo.ogg',
+  'adhan:fajr_malmo': '/sounds/adhan/adhan_fajr_malmo.ogg',
+  'adhan_fajr_malmo': '/sounds/adhan/adhan_fajr_malmo.ogg',
+  'istanbul': '/sounds/adhan/adhan_istanbul.ogg',
+  'adhan:istanbul': '/sounds/adhan/adhan_istanbul.ogg',
+  'adhan_istanbul': '/sounds/adhan/adhan_istanbul.ogg',
+  'shalqar': '/sounds/adhan/adhan_shalqar.ogg',
+  'adhan:shalqar': '/sounds/adhan/adhan_shalqar.ogg',
+  'adhan_shalqar': '/sounds/adhan/adhan_shalqar.ogg',
+  'classic': '/sounds/adhan/adhan_classic.ogg',
+  'adhan:classic': '/sounds/adhan/adhan_classic.ogg',
+  'adhan_classic': '/sounds/adhan/adhan_classic.ogg',
+  'ghana': '/sounds/adhan/adhan_ghana.ogg',
+  'adhan:ghana': '/sounds/adhan/adhan_ghana.ogg',
+  'adhan_ghana': '/sounds/adhan/adhan_ghana.ogg',
+  'casablanca': '/sounds/adhan/adhan_casablanca.ogg',
+  'adhan:casablanca': '/sounds/adhan/adhan_casablanca.ogg',
+  'adhan_casablanca': '/sounds/adhan/adhan_casablanca.ogg',
 };
 
 const BUNDLED_TAKBEER_URLS: Record<string, string> = {
   'eid': '/sounds/adhan/takbeerat_eid.ogg',
   'takbeer:eid': '/sounds/adhan/takbeerat_eid.ogg',
   'takbeerat_eid': '/sounds/adhan/takbeerat_eid.ogg',
+  'eid_malmo': '/sounds/adhan/takbeerat_malmo.ogg',
+  'takbeer:eid_malmo': '/sounds/adhan/takbeerat_malmo.ogg',
+  'takbeerat_malmo': '/sounds/adhan/takbeerat_malmo.ogg',
 };
 
 export type SoundPlan =

@@ -10,9 +10,7 @@ import {
   MapPin,
   MoonStar,
   Palette,
-  Play,
   RotateCcw,
-  Square,
   Upload,
   UserRound,
   Volume2,
@@ -37,27 +35,13 @@ import SoundPanel from './notifications/SoundPanel';
 import {AppearancePanel} from '../AppearanceToggle';
 import {InstallGuidePanel} from '../InstallApp';
 import {LOCAL_ONLY} from '../config';
-import {playBuiltInTone} from '../notifications/builtin-sounds';
-import {unlockAudioPlayback} from '../notifications/audio';
 import {notifyNativePrefsChanged} from '../notifications/native-prayer-scheduler';
 import {LOCAL_NOTIFICATIONS_EVENT} from '../notifications/local-inbox';
 import {applyTheme, readAppearance} from '../appearance';
-import {
-  ADHAN_SELECTION_STORAGE_KEY,
-  BUNDLED_ADHAN_SOUNDS,
-  getSelectedDefaultAdhanId,
-  resolvePrayerAdhan,
-} from '../sounds/adhan-catalog';
 import AdhanPlayer from './AdhanPlayer';
 import AudioDiagnostics from './AudioDiagnostics';
 import LocationPermissionPanel from './LocationPermissionPanel';
 import {useBackHandler} from '../navigation/useBackHandler';
-import {
-  isBundledWebAssetUrl,
-  isNativeCapacitorWebView,
-  loadLocalAudioObjectUrlForWebView,
-  resolveAudioUrlForWeb,
-} from '../audio/url-resolver';
 import {useCentralLocation} from '../hooks/useCentralLocation';
 import usePrayerTimes from '../usePrayerTimes';
 import {sanitizePrayerLocation} from '../prayer-location';
@@ -90,8 +74,6 @@ export default function SettingsView({state, onReplace, notify, onOpenProfile, o
     setKeptTabs(old => (old.has(activeTab) ? old : new Set(old).add(activeTab)));
   }, [activeTab]);
   const [focusTarget, setFocusTarget] = useState<OpenSection | null>(initialTarget);
-  const [defaultAdhanId, setDefaultAdhanId] = useState<string>(() => getSelectedDefaultAdhanId());
-  const [previewPlayingId, setPreviewPlayingId] = useState<string | null>(null);
   const [storageSummary, setStorageSummary] = useState<LocalStorageSummary | null>(null);
   const [confirmReset, setConfirmReset] = useState(false);
   const [showDiagnostics, setShowDiagnostics] = useState(false);
@@ -104,9 +86,6 @@ export default function SettingsView({state, onReplace, notify, onOpenProfile, o
   const mergedPrayers = {...locatedPrayers.prayers, ...state.prayers};
 
   const versionRef = useRef<HTMLSpanElement>(null);
-  const previewAudioRef = useRef<HTMLAudioElement | null>(null);
-  const previewBlobRevokeRef = useRef<(() => void) | null>(null);
-  const previewTokenRef = useRef(0);
   const backupFileRef = useRef<HTMLInputElement | null>(null);
 
   useBackHandler(() => setConfirmReset(false), confirmReset);
@@ -143,104 +122,6 @@ export default function SettingsView({state, onReplace, notify, onOpenProfile, o
       el.removeEventListener('mousedown', onHold);
     };
   }, []);
-
-  useEffect(() => () => {
-    previewTokenRef.current += 1;
-    previewAudioRef.current?.pause();
-    previewAudioRef.current = null;
-    if (previewBlobRevokeRef.current) {
-      try { previewBlobRevokeRef.current(); } catch { /* ignore */ }
-      previewBlobRevokeRef.current = null;
-    }
-  }, []);
-
-  const stopPreview = () => {
-    previewTokenRef.current += 1;
-    previewAudioRef.current?.pause();
-    previewAudioRef.current = null;
-    if (previewBlobRevokeRef.current) {
-      try { previewBlobRevokeRef.current(); } catch { /* ignore */ }
-      previewBlobRevokeRef.current = null;
-    }
-    setPreviewPlayingId(null);
-  };
-
-  const togglePreview = (idOrSoundId?: string) => {
-    unlockAudioPlayback();
-    const resolved = resolvePrayerAdhan(idOrSoundId, defaultAdhanId);
-    if (previewPlayingId === resolved.soundId) {
-      stopPreview();
-      return;
-    }
-    stopPreview();
-    const safeUrl = resolveAudioUrlForWeb(resolved.url);
-    if (!safeUrl) {
-      playBuiltInTone('builtin:chime');
-      return;
-    }
-    const token = ++previewTokenRef.current;
-    const audio = new Audio();
-    previewAudioRef.current = audio;
-    setPreviewPlayingId(resolved.soundId);
-    let handledError = false;
-    const onUnavailable = () => {
-      if (handledError || token !== previewTokenRef.current) return;
-      handledError = true;
-      setPreviewPlayingId(null);
-      previewAudioRef.current = null;
-      if (previewBlobRevokeRef.current) {
-        try { previewBlobRevokeRef.current(); } catch { /* ignore */ }
-        previewBlobRevokeRef.current = null;
-      }
-      playBuiltInTone('builtin:chime');
-      notify('ملف الأذان غير متوفر في هذه الحزمة؛ شُغِّلت نغمة تنبيه بديلة.');
-    };
-    audio.addEventListener('ended', () => {
-      if (token !== previewTokenRef.current) return;
-      setPreviewPlayingId(null);
-      previewAudioRef.current = null;
-      if (previewBlobRevokeRef.current) {
-        try { previewBlobRevokeRef.current(); } catch { /* ignore */ }
-        previewBlobRevokeRef.current = null;
-      }
-    }, {once: true});
-    audio.addEventListener('error', onUnavailable, {once: true});
-
-    if (isNativeCapacitorWebView() && isBundledWebAssetUrl(safeUrl)) {
-      void loadLocalAudioObjectUrlForWebView(safeUrl).then(localBlob => {
-        if (token !== previewTokenRef.current) {
-          localBlob?.revoke();
-          return;
-        }
-        if (localBlob) {
-          previewBlobRevokeRef.current = localBlob.revoke;
-          audio.src = localBlob.url;
-        } else {
-          audio.src = safeUrl;
-        }
-        void audio.play().catch(onUnavailable);
-      }).catch(() => {
-        if (token !== previewTokenRef.current) return;
-        audio.src = safeUrl;
-        void audio.play().catch(onUnavailable);
-      });
-      return;
-    }
-
-    audio.src = safeUrl;
-    void audio.play().catch(onUnavailable);
-  };
-
-  const handleDefaultAdhanChange = (nextId: string) => {
-    stopPreview();
-    setDefaultAdhanId(nextId);
-    try {
-      localStorage.setItem(ADHAN_SELECTION_STORAGE_KEY, nextId);
-    } catch { /* ignore */ }
-    notifyNativePrefsChanged();
-    const entry = resolvePrayerAdhan(undefined, nextId);
-    notify(`تم تعيين الأذان الافتراضي: ${entry.name}`);
-  };
 
   const exportBackup = () => {
     try {
@@ -299,38 +180,8 @@ export default function SettingsView({state, onReplace, notify, onOpenProfile, o
     notify('تمت إعادة ضبط البيانات المحلية');
   };
 
-  const defaultAdhan = resolvePrayerAdhan(undefined, defaultAdhanId);
-  const isDefaultPlaying = previewPlayingId === defaultAdhan.soundId;
-
   const adhanAudioPanel = (
     <div className="settings-section-stack">
-      <section className="panel adhan-player" dir="rtl" aria-labelledby="offline-adhan-select-title">
-        <h3 id="offline-adhan-select-title"><Volume2 size={18}/> أصوات الأذان والمؤذنين ({BUNDLED_ADHAN_SOUNDS.length} مؤذنًا بدون إنترنت)</h3>
-        <div className="adhan-row adhan-default-row">
-          <select
-            className="adhan-select"
-            aria-label="الأذان الافتراضي للصلوات"
-            value={defaultAdhanId}
-            onChange={event => handleDefaultAdhanChange(event.target.value)}
-          >
-            {BUNDLED_ADHAN_SOUNDS.map(sound => (
-              <option key={sound.id} value={sound.id}>{sound.name}</option>
-            ))}
-          </select>
-          <button
-            type="button"
-            className={isDefaultPlaying ? 'soft-btn selected' : 'primary'}
-            onClick={() => togglePreview(defaultAdhan.soundId)}
-            aria-pressed={isDefaultPlaying}
-          >
-            {isDefaultPlaying ? <Square size={16}/> : <Play size={16}/>} {isDefaultPlaying ? 'إيقاف' : 'معاينة'}
-          </button>
-        </div>
-        <p className="muted small adhan-credits-link">
-          <button type="button" className="link-btn" onClick={onOpenLicenses}>اعتمادات التسجيلات المرخّصة والتراخيص</button>
-        </p>
-
-      </section>
       <AdhanPlayer notify={notify}/>
     </div>
   );
@@ -488,6 +339,7 @@ export default function SettingsView({state, onReplace, notify, onOpenProfile, o
           prayerLocation={state.prayerLocation}
           onPrayerLocation={prayerLocation => onReplace({...state, prayerLocation})}
           extraAdhanContent={adhanAudioPanel}
+          onOpenLicenses={onOpenLicenses}
         />
         </div>
       )}

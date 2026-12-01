@@ -24,7 +24,7 @@ import {
   type NotificationPreference,
   type TaskNotificationSettings,
 } from '../../notifications/types';
-import {channelDescription, channelLabel, SoundSelectField} from './SoundPanel';
+import {SoundSelectField} from './SoundPanel';
 
 const LEAD_PRESETS = [
   {minutes: 0, label: 'عند الموعد فقط'},
@@ -105,7 +105,8 @@ export default function TaskNotificationsPanel({notify, taskContext}: Props) {
     setSaving(true);
     try {
       const {prefs: fresh} = await loadPrefs();
-      const nextTaskSettings = getTaskNotificationSettings(prefs);
+      const unifiedChannel: NotificationChannel = fresh.reminder_settings?.default_channel === 'system' ? 'system' : 'both';
+      const nextTaskSettings: TaskNotificationSettings = {...getTaskNotificationSettings(prefs), channel: unifiedChannel};
       const merged: NotificationPreference = {
         ...fresh,
         categories: {
@@ -246,18 +247,6 @@ export default function TaskNotificationsPanel({notify, taskContext}: Props) {
                 });
               }}
             />
-          </label>
-          <label>
-            طريقة وصول التنبيه
-            <select
-              value={taskSettings.channel}
-              onChange={event => updateTaskSettings({channel: event.target.value as NotificationChannel})}
-            >
-              {(['both', 'system'] as NotificationChannel[]).map(key => (
-                <option key={key} value={key}>{channelLabel(key)}</option>
-              ))}
-            </select>
-            <small className="task-channel-hint">{channelDescription(taskSettings.channel)}</small>
           </label>
           <label>
             صوت تنبيه المهام

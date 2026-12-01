@@ -45,13 +45,32 @@ test('bundled local Adhan IDs resolve offline to packaged /sounds/adhan/*.ogg fi
     id: 'adhan:madinah',
     url: '/sounds/adhan/adhan_madinah.ogg',
   });
-  for (const id of ['alafasy', 'qatami', 'hamathani', 'hadrawi', 'zubaidi', 'aqsa']) {
+  for (const id of [
+    'alafasy',
+    'qatami',
+    'hamathani',
+    'hadrawi',
+    'zubaidi',
+    'aqsa',
+    'nabawi',
+    'fajr_malmo',
+    'istanbul',
+    'shalqar',
+    'classic',
+    'ghana',
+    'casablanca',
+  ]) {
     assert.deepEqual(planSound(`adhan:${id}`, [], 'builtin:chime'), {
       mode: 'file',
       id: `adhan:${id}`,
       url: `/sounds/adhan/adhan_${id}.ogg`,
     });
   }
+  assert.deepEqual(planSound('takbeer:eid_malmo', [], 'builtin:chime'), {
+    mode: 'file',
+    id: 'takbeer:eid_malmo',
+    url: '/sounds/adhan/takbeerat_malmo.ogg',
+  });
   assert.deepEqual(soundPlanForPrayer({prayer: 'الفجر', kind: 'at'}, prefs('full', 'adhan:hadrawi'), []), {
     mode: 'file',
     id: 'adhan:hadrawi',

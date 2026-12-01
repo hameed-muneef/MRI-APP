@@ -65,9 +65,9 @@ test.describe('إيقاف الأذان أو المنبه', () => {
     });
 
     await openQuietTab(page);
+    await page.locator('details.settings-inner-details').filter({hasText: 'خيارات إضافية للتنبيهات'}).evaluate(el => el.setAttribute('open', ''));
     const select = page.locator('label', {hasText: 'صوت التذكيرات الافتراضي'}).locator('select');
     await select.scrollIntoViewIfNeeded();
-    await page.locator('details.settings-inner-details').filter({hasText: 'خيارات إضافية للتنبيهات'}).evaluate(el => el.setAttribute('open', ''));
     await expect(select).toHaveValue(ADHAN_SOUND_ID);
 
     const stopButton = page.locator('.live-sound-stop');
