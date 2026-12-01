@@ -45,6 +45,7 @@ import {applyTheme, readAppearance} from '../appearance';
 import {
   ADHAN_SELECTION_STORAGE_KEY,
   BUNDLED_ADHAN_SOUNDS,
+  EID_TAKBEERAT_SOUNDS,
   getSelectedDefaultAdhanId,
   resolvePrayerAdhan,
 } from '../sounds/adhan-catalog';
@@ -325,6 +326,16 @@ export default function SettingsView({state, onReplace, notify, onOpenProfile}: 
             {isDefaultPlaying ? <Square size={16}/> : <Play size={16}/>} {isDefaultPlaying ? 'إيقاف' : 'معاينة'}
           </button>
         </div>
+        <details className="adhan-credits">
+          <summary>اعتمادات التسجيلات المرخّصة</summary>
+          <ul>
+            {[...BUNDLED_ADHAN_SOUNDS, ...EID_TAKBEERAT_SOUNDS].filter(sound => sound.credit).map(sound => (
+              <li key={sound.soundId}>
+                <strong>{sound.name}</strong>: «{sound.credit!.title}» — {sound.credit!.author}، <a href={sound.credit!.licenseUrl} target="_blank" rel="noopener noreferrer">{sound.credit!.licenseName}</a>، <a href={sound.credit!.sourceUrl} target="_blank" rel="noopener noreferrer">المصدر</a>. {sound.credit!.changes}
+              </li>
+            ))}
+          </ul>
+        </details>
 
       </section>
       <AdhanPlayer notify={notify}/>

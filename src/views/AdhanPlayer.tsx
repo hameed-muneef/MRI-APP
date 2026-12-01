@@ -12,6 +12,7 @@ import {
 import {
   BUNDLED_ADHAN_SOUNDS,
   EID_TAKBEERAT_SOUND,
+  EID_TAKBEERAT_SOUNDS,
   getSelectedDefaultAdhanId,
 } from '../sounds/adhan-catalog';
 import {NOTIFICATIONS_CHANGED_EVENT} from '../notifications/native-prayer-scheduler';
@@ -101,7 +102,7 @@ export default function AdhanPlayer({notify}: {notify: (text: string) => void}) 
       ? (activeExternal?.url ?? null)
       : selected === 'default'
         ? defaultSound.url
-        : EID_TAKBEERAT_SOUND.url;
+        : (EID_TAKBEERAT_SOUNDS.find(e => e.id === selected) ?? EID_TAKBEERAT_SOUND).url;
 
   const stopPlayback = () => {
     playTokenRef.current += 1;
@@ -213,7 +214,7 @@ export default function AdhanPlayer({notify}: {notify: (text: string) => void}) 
           aria-label="ما الذي تريد تشغيله"
         >
           <option value="default">الأذان الافتراضي ({defaultSound.name})</option>
-          <option value={EID_TAKBEERAT_SOUND.id}>{EID_TAKBEERAT_SOUND.name}</option>
+          {EID_TAKBEERAT_SOUNDS.map(e => <option key={e.id} value={e.id}>{e.name}</option>)}
           <option value="external">أذان خارجي (ملفات من جهازك)</option>
         </select>
         <button type="button" className={playing ? 'soft-btn selected' : 'primary'} onClick={() => toggle()} aria-pressed={playing}>

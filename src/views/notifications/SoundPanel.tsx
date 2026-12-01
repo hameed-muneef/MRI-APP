@@ -25,7 +25,7 @@ import {
   type CustomSoundCategory,
   type SoundSlot,
 } from '../../sounds/custom-store';
-import {BUNDLED_ADHAN_SOUNDS, EID_TAKBEERAT_SOUND} from '../../sounds/adhan-catalog';
+import {BUNDLED_ADHAN_SOUNDS, EID_TAKBEERAT_SOUNDS} from '../../sounds/adhan-catalog';
 
 const MAX_SIZE = 10 * 1024 * 1024;
 const CHANNEL_LABELS: Record<NotificationChannel, string> = {
@@ -155,7 +155,7 @@ export function SoundSelectField({value, onChange, allowNone = true}:
         {customAdhans.map(sound => <option key={sound.id} value={sound.id}>{sound.title} (مستورد)</option>)}
       </optgroup>
       <optgroup label="تكبيرات">
-        <option value={EID_TAKBEERAT_SOUND.soundId}>{EID_TAKBEERAT_SOUND.name}</option>
+        {EID_TAKBEERAT_SOUNDS.map(sound => <option key={sound.soundId} value={sound.soundId}>{sound.name}</option>)}
         {customTakbeers.map(sound => <option key={sound.id} value={sound.id}>{sound.title} (مستورد)</option>)}
       </optgroup>
       <optgroup label="نغمات عامة">
@@ -390,22 +390,22 @@ export default function SoundPanel({notify}: {notify: (message: string) => void}
           </li>
         ))}
 
-        {showTakbeer && (
-          <li key={EID_TAKBEERAT_SOUND.soundId}>
+        {showTakbeer && EID_TAKBEERAT_SOUNDS.map(takbeer => (
+          <li key={takbeer.soundId}>
             <div className="notif-sound-main">
-              <strong>{EID_TAKBEERAT_SOUND.name}</strong>
+              <strong>{takbeer.name}</strong>
               <small>تكبيرات · مدمج</small>
             </div>
             <button
               type="button"
               className="soft-btn notif-play"
-              onClick={() => playing === EID_TAKBEERAT_SOUND.soundId ? stop() : play({id: EID_TAKBEERAT_SOUND.soundId, title: EID_TAKBEERAT_SOUND.name, kind: 'adhan', url: EID_TAKBEERAT_SOUND.url})}
-              aria-label={playing === EID_TAKBEERAT_SOUND.soundId ? `إيقاف ${EID_TAKBEERAT_SOUND.name}` : `تشغيل ${EID_TAKBEERAT_SOUND.name}`}
+              onClick={() => playing === takbeer.soundId ? stop() : play({id: takbeer.soundId, title: takbeer.name, kind: 'adhan', url: takbeer.url})}
+              aria-label={playing === takbeer.soundId ? `إيقاف ${takbeer.name}` : `تشغيل ${takbeer.name}`}
             >
-              {playing === EID_TAKBEERAT_SOUND.soundId ? <Square size={15}/> : <Play size={15}/>}
+              {playing === takbeer.soundId ? <Square size={15}/> : <Play size={15}/>}
             </button>
           </li>
-        )}
+        ))}
 
         {showGeneral && BUILTIN_SOUNDS.map(sound => (
           <li key={sound.id}>

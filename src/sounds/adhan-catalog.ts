@@ -2,6 +2,16 @@
 // Authoritative local catalog of bundled Adhan MP3 recordings from Azan/.
 // Eid Takbeerat is kept explicitly separate so it is never used as an ordinary prayer Adhan.
 
+export interface AdhanCredit {
+  author: string;
+  title: string;
+  licenseName: string;
+  licenseUrl: string;
+  sourceUrl: string;
+  /** Arabic note of any trim, fade or format change, as the licences require. */
+  changes: string;
+}
+
 export interface AdhanCatalogEntry {
   id: string;
   soundId: string;
@@ -10,6 +20,8 @@ export interface AdhanCatalogEntry {
   fileName: string;
   url: string;
   isEidTakbeer: boolean;
+  /** Present on the openly licensed recordings added after the original Azan/ set. */
+  credit?: AdhanCredit;
 }
 
 export const ADHAN_SELECTION_STORAGE_KEY = 'rabbani-adhan-id';
@@ -124,6 +136,125 @@ export const BUNDLED_ADHAN_SOUNDS: readonly AdhanCatalogEntry[] = [
     url: '/sounds/adhan/adhan_aqsa.ogg',
     isEidTakbeer: false,
   },
+  {
+    id: 'nabawi',
+    soundId: 'adhan:nabawi',
+    name: 'المدينة المنورة، المسجد النبوي',
+    rawName: 'adhan_nabawi',
+    fileName: 'adhan_nabawi.ogg',
+    url: '/sounds/adhan/adhan_nabawi.ogg',
+    isEidTakbeer: false,
+    credit: {
+      author: 'ejaz215',
+      title: 'Call to Prayer from the Prophet\'s Mosque',
+      licenseName: 'CC BY 3.0',
+      licenseUrl: 'https://creativecommons.org/licenses/by/3.0/',
+      sourceUrl: 'https://commons.wikimedia.org/wiki/File:33937_ejaz215_call-to-prayer-from-the-prophet-s-mo.ogg',
+      changes: 'حُوِّل إلى Ogg أحادي القناة.',
+    },
+  },
+  {
+    id: 'fajr_malmo',
+    soundId: 'adhan:fajr_malmo',
+    name: 'أذان الفجر، مسجد مالمو',
+    rawName: 'adhan_fajr_malmo',
+    fileName: 'adhan_fajr_malmo.ogg',
+    url: '/sounds/adhan/adhan_fajr_malmo.ogg',
+    isEidTakbeer: false,
+    credit: {
+      author: 'Islamic Center Malmö — المؤذن بسيم عازمي (Besim Azemi)',
+      title: 'Eid al-Fitr Fajr azan at Malmö Mosque - 19 August 2012',
+      licenseName: 'CC BY 3.0',
+      licenseUrl: 'https://creativecommons.org/licenses/by/3.0/',
+      sourceUrl: 'https://commons.wikimedia.org/wiki/File:Eid_al-Fitr_Fajr_azan_at_Malm%C3%B6_Mosque_-_19_August_2012.webm',
+      changes: 'استُخرج الصوت من الفيديو وحُوِّل إلى Ogg أحادي القناة.',
+    },
+  },
+  {
+    id: 'istanbul',
+    soundId: 'adhan:istanbul',
+    name: 'إسطنبول',
+    rawName: 'adhan_istanbul',
+    fileName: 'adhan_istanbul.ogg',
+    url: '/sounds/adhan/adhan_istanbul.ogg',
+    isEidTakbeer: false,
+    credit: {
+      author: 'Viceskeeni2',
+      title: 'Adhan in Istanbul',
+      licenseName: 'CC0 1.0',
+      licenseUrl: 'https://creativecommons.org/publicdomain/zero/1.0/',
+      sourceUrl: 'https://commons.wikimedia.org/wiki/File:Adhan_in_Istanbul.webm',
+      changes: 'استُخرج الصوت من الفيديو وحُوِّل إلى Ogg أحادي القناة.',
+    },
+  },
+  {
+    id: 'shalqar',
+    soundId: 'adhan:shalqar',
+    name: 'شالكار، كازاخستان',
+    rawName: 'adhan_shalqar',
+    fileName: 'adhan_shalqar.ogg',
+    url: '/sounds/adhan/adhan_shalqar.ogg',
+    isEidTakbeer: false,
+    credit: {
+      author: 'Esetok',
+      title: 'Adhan in Shalqar mosque',
+      licenseName: 'CC BY-SA 4.0',
+      licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
+      sourceUrl: 'https://commons.wikimedia.org/wiki/File:Adhan_in_Shalqar_mosque.webm',
+      changes: 'استُخرج الصوت من الفيديو وحُوِّل إلى Ogg أحادي القناة؛ الملف المعدَّل متاح بالرخصة نفسها (النص الكامل في LICENSE-CC-BY-SA-4.0.txt بجانب الصوت).',
+    },
+  },
+  {
+    id: 'classic',
+    soundId: 'adhan:classic',
+    name: 'الأذان الكلاسيكي',
+    rawName: 'adhan_classic',
+    fileName: 'adhan_classic.ogg',
+    url: '/sounds/adhan/adhan_classic.ogg',
+    isEidTakbeer: false,
+    credit: {
+      author: 'Andrewler',
+      title: 'Azan',
+      licenseName: 'CC BY-SA 4.0',
+      licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
+      sourceUrl: 'https://commons.wikimedia.org/wiki/File:Azan.ogg',
+      changes: 'حُوِّل إلى Ogg أحادي القناة؛ الملف المعدَّل متاح بالرخصة نفسها (النص الكامل في LICENSE-CC-BY-SA-4.0.txt بجانب الصوت).',
+    },
+  },
+  {
+    id: 'ghana',
+    soundId: 'adhan:ghana',
+    name: 'غانا',
+    rawName: 'adhan_ghana',
+    fileName: 'adhan_ghana.ogg',
+    url: '/sounds/adhan/adhan_ghana.ogg',
+    isEidTakbeer: false,
+    credit: {
+      author: 'daSupremo',
+      title: 'Athan during Ramadan 2',
+      licenseName: 'CC BY-SA 4.0',
+      licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
+      sourceUrl: 'https://commons.wikimedia.org/wiki/File:Athan_during_Ramadan_2.wav',
+      changes: 'حُوِّل إلى Ogg أحادي القناة؛ الملف المعدَّل متاح بالرخصة نفسها (النص الكامل في LICENSE-CC-BY-SA-4.0.txt بجانب الصوت).',
+    },
+  },
+  {
+    id: 'casablanca',
+    soundId: 'adhan:casablanca',
+    name: 'الدار البيضاء، مسجد الحسن الثاني',
+    rawName: 'adhan_casablanca',
+    fileName: 'adhan_casablanca.ogg',
+    url: '/sounds/adhan/adhan_casablanca.ogg',
+    isEidTakbeer: false,
+    credit: {
+      author: 'Fraguando',
+      title: 'Llamada a oración Mezquita Hassan II',
+      licenseName: 'CC BY-SA 4.0',
+      licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
+      sourceUrl: 'https://commons.wikimedia.org/wiki/File:Llamada_a_oraci%C3%B3n_Mezquita_Hassan_II.wav',
+      changes: 'حُوِّل إلى Ogg أحادي القناة؛ الملف المعدَّل متاح بالرخصة نفسها (النص الكامل في LICENSE-CC-BY-SA-4.0.txt بجانب الصوت). تسجيل ميداني بخلفية محيطية.',
+    },
+  },
 ];
 
 export const EID_TAKBEERAT_SOUND: AdhanCatalogEntry = {
@@ -136,13 +267,36 @@ export const EID_TAKBEERAT_SOUND: AdhanCatalogEntry = {
   isEidTakbeer: true,
 };
 
+export const MALMO_TAKBEERAT_SOUND: AdhanCatalogEntry = {
+  id: 'eid_malmo',
+  soundId: 'takbeer:eid_malmo',
+  name: 'تكبيرات العيد، مسجد مالمو',
+  rawName: 'takbeerat_malmo',
+  fileName: 'takbeerat_malmo.ogg',
+  url: '/sounds/adhan/takbeerat_malmo.ogg',
+  isEidTakbeer: true,
+  credit: {
+    author: 'Islamic Center Malmö — المؤذن بسيم عازمي (Besim Azemi)',
+    title: 'Eid al-Fitr Fajr azan at Malmö Mosque - 19 August 2012',
+    licenseName: 'CC BY 3.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by/3.0/',
+    sourceUrl: 'https://commons.wikimedia.org/wiki/File:Eid_al-Fitr_Fajr_azan_at_Malm%C3%B6_Mosque_-_19_August_2012.webm',
+    changes: 'قُصَّت الثواني الثماني الأولى من التسجيل مع تلاشٍ خفيف في النهاية وحُوِّلت إلى Ogg أحادي القناة.',
+  },
+};
+
+export const EID_TAKBEERAT_SOUNDS: readonly AdhanCatalogEntry[] = [
+  EID_TAKBEERAT_SOUND,
+  MALMO_TAKBEERAT_SOUND,
+];
+
 /**
  * Resolves only ordinary prayer Adhan recordings (explicitly excludes Eid Takbeerat).
  */
 export function findOrdinaryAdhan(idOrSoundId?: string): AdhanCatalogEntry | undefined {
   if (!idOrSoundId) return undefined;
   const trimmed = idOrSoundId.trim();
-  if (!trimmed || trimmed === 'eid' || trimmed === 'takbeer:eid' || trimmed === 'takbeerat_eid') {
+  if (EID_TAKBEERAT_SOUNDS.some((e) => trimmed === e.id || trimmed === e.soundId || trimmed === e.rawName)) {
     return undefined;
   }
   const normalized = trimmed.startsWith('adhan:') ? trimmed.slice('adhan:'.length) : trimmed;
