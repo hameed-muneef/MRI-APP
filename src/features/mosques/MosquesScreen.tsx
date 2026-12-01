@@ -23,9 +23,10 @@ import type { NearbyMosque } from './types';
 
 interface MosquesScreenProps {
   notify?: (message: string) => void;
+  onOpenLicenses?: () => void;
 }
 
-export default function MosquesScreen({ notify }: MosquesScreenProps) {
+export default function MosquesScreen({ notify, onOpenLicenses }: MosquesScreenProps) {
   const online = useOnline();
   const [visibleCount, setVisibleCount] = useState(20);
   const {
@@ -354,6 +355,9 @@ export default function MosquesScreen({ notify }: MosquesScreenProps) {
       <footer className="mosques-attribution">
         <span>{meta?.attribution ?? '© مساهمو OpenStreetMap — قد تكون البيانات غير مكتملة'}</span>
         {meta?.dataDate && <span>تاريخ البيانات: {meta.dataDate}</span>}
+        {onOpenLicenses && (
+          <button type="button" className="link-btn" onClick={onOpenLicenses}>التراخيص والمصادر</button>
+        )}
       </footer>
     </div>
   );
