@@ -20,12 +20,12 @@ android/app/src/main/assets/public/
 android/keystores/
 android/app/release.keystore
 
-# QA artifacts (generated, not to be committed)
-qa/shots/
-qa/results.json
-qa/scan-log.txt
-qa/login-state.json
-qa/run*.log
+# QA artifacts (generated, not to be committed) — السكربتات في tests/manual، والمخرجات هنا
+tests/manual/shots/
+tests/manual/results.json
+tests/manual/scan-log.txt
+tests/manual/login-state.json
+tests/manual/run*.log
 
 
 # Test artifacts
