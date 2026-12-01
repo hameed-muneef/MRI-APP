@@ -1,3 +1,5 @@
+// يجب أن يسبق أي استيراد آخر: يوقف JIT في Zod قبل بناء المخططات.
+import './zod-csp';
 import React from 'react';
 import {createRoot} from 'react-dom/client';
 import App from './App';
