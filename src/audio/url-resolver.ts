@@ -251,17 +251,52 @@ export async function loadLocalAudioObjectUrlForWebView(
 
   try {
     const res = await fetch(resolved, { signal, cache: 'force-cache' });
-    if (!res.ok) return null;
-    const blob = await res.blob();
-    if (!blob || blob.size === 0) return null;
-    const objectUrl = URL.createObjectURL(blob);
-    return {
-      url: objectUrl,
-      revoke: () => {
-        try { URL.revokeObjectURL(objectUrl); } catch { /* ignore */ }
-      },
-    };
+    if (res.ok) {
+      const blob = await res.blob();
+      if (blob && blob.size > 0) {
+        const objectUrl = URL.createObjectURL(blob);
+        return {
+          url: objectUrl,
+          revoke: () => {
+            try { URL.revokeObjectURL(objectUrl); } catch { /* ignore */ }
+          },
+        };
+      }
+    }
+  } catch { /* fall through to the raw-resource bridge */ }
+
+  // Bundled adhan audio ships once, in res/raw (the web-asset copy is stripped at build
+  // time). Bridge to the native raw resource when the web asset is absent.
+  const adhanMatch = /\/sounds\/adhan\/([a-z0-9_]+)\.ogg(?:$|[?#])/i.exec(resolved);
+  if (adhanMatch) {
+    try {
+      const { getNativeBackgroundAudioPlugin } = await import('./native-bridge');
+      const plugin = getNativeBackgroundAudioPlugin();
+      if (plugin?.getRawSound) {
+        const sound = await plugin.getRawSound({ name: adhanMatch[1] });
+        const bytes = base64ToBytes(sound.data);
+        if (bytes.length > 0) {
+          const objectUrl = URL.createObjectURL(new Blob([bytes], { type: sound.mime || 'audio/ogg' }));
+          return {
+            url: objectUrl,
+            revoke: () => {
+              try { URL.revokeObjectURL(objectUrl); } catch { /* ignore */ }
+            },
+          };
+        }
+      }
+    } catch { /* ignore */ }
+  }
+  return null;
+}
+
+function base64ToBytes(base64: string): Uint8Array {
+  try {
+    const binary = atob(base64);
+    const out = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) out[i] = binary.charCodeAt(i);
+    return out;
   } catch {
-    return null;
+    return new Uint8Array(0);
   }
 }

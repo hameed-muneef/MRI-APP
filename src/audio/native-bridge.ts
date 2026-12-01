@@ -51,6 +51,8 @@ export interface BackgroundAudioPluginInterface {
   testAdhanNotification(options?: { rawSound?: string; soundTitle?: string; full?: boolean; delayMs?: number }): Promise<{scheduled: boolean; channelId?: string}>;
   /** فتح إعدادات قناة الأذان (ACTION_CHANNEL_NOTIFICATION_SETTINGS). */
   openAdhanChannelSettings(options?: { rawSound?: string }): Promise<{opened: boolean; error?: string}>;
+  /** قراءة ملف صوت مدمج من res/raw (المصدر الوحيد لأصوات الأذان داخل الـ APK) كـ base64 لمعاينة الويب. */
+  getRawSound?(options: { name: string }): Promise<{ name: string; mime: string; data: string }>;
   downloadOfflineAudio?(options: {id: string; url: string}): Promise<{id: string; bytes: number; alreadyExists?: boolean}>;
   cancelOfflineDownloads?(): Promise<{cancelled: boolean}>;
   deleteOfflineAudio?(options: {id?: string; prefix?: string}): Promise<{deletedCount: number; freedBytes: number}>;
