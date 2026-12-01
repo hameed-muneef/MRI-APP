@@ -1,6 +1,7 @@
 import { Capacitor, registerPlugin } from '@capacitor/core';
 import { SUBSCRIPTIONS_ENABLED } from '../config';
 import { entitlementFromPurchases, readEntitlement, writeEntitlement, type Entitlement, type NativePurchase } from './entitlement';
+import { isAndroidNative, loadSecureDecision, type NativeDecision } from './secure-entitlement';
 
 // غلاف Google Play Billing. الاشتراك الواحد (premium_all) له خطتان أساسيتان: شهري وسنوي، وعرض تجربة ٧ أيام.
 // أسماء المنتج والخطط هنا يجب أن تطابق ما سيُنشأ في Play Console.
@@ -42,8 +43,35 @@ export interface BillingDeps {
 
 const defaults = (): BillingDeps => ({ plugin, now: () => Date.now() });
 
+/** يحوّل قرار الطبقة الأصلية إلى سجل للعرض فقط (لا يُكتب إلى localStorage كدليل على أندرويد). */
+export function decisionToEntitlement(d: NativeDecision): Entitlement {
+  const premium = d.premium;
+  return {
+    tier: premium ? 'premium' : 'free',
+    state: premium ? (d.state === 'canceled' ? 'canceled' : 'active') : d.state === 'pending' ? 'pending' : 'none',
+    productId: d.productId,
+    source: d.checkedAt ? 'play' : 'none',
+    lastCheckedAt: d.checkedAt,
+  };
+}
+
+/**
+ * على أندرويد: PlayBilling يسأل Play، يتحقق من التوقيع، ويخزّن القرار في المخزن المشفّر؛ ثم نقرأ القرار.
+ * عند فشل الشبكة يبقى القرار السابق (المهلة تُحسب في الطبقة الأصلية).
+ */
+async function refreshNative(deps: BillingDeps): Promise<Entitlement | null> {
+  try {
+    await deps.plugin.queryPurchases();
+  } catch {
+    return null;
+  }
+  const decision = await loadSecureDecision();
+  return decision ? decisionToEntitlement(decision) : null;
+}
+
 /** يحدّث السجل المحلي من Play. عند الفشل يبقى السجل كما هو (فلا يُسحب الوصول بسبب انقطاع الشبكة). */
 export async function refreshEntitlement(deps: BillingDeps = defaults()): Promise<Entitlement | null> {
+  if (isAndroidNative()) return refreshNative(deps);
   try {
     const { purchases } = await deps.plugin.queryPurchases();
     const next = entitlementFromPurchases(purchases, PLAY_PRODUCT_ID, deps.now());
@@ -65,7 +93,10 @@ export async function loadPlans(deps: BillingDeps = defaults()): Promise<Billing
 export async function startPurchase(basePlanId: BasePlanId, deps: BillingDeps = defaults()): Promise<PurchaseOutcome> {
   try {
     const res = await deps.plugin.purchase({ productId: PLAY_PRODUCT_ID, basePlanId });
-    if (res.purchases) {
+    if (res.outcome === 'purchased' && isAndroidNative()) {
+      // القرار يأتي من الطبقة الأصلية بعد التحقق، لا من نتيجة العملية في الواجهة.
+      void refreshEntitlement(deps);
+    } else if (res.purchases) {
       writeEntitlement(entitlementFromPurchases(res.purchases, PLAY_PRODUCT_ID, deps.now()), deps.storage);
     }
     return res.outcome;

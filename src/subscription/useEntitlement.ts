@@ -1,10 +1,15 @@
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { isSubscriptionEnforced, refreshEntitlement } from './billing';
 import { hasPremiumAccess, parseEntitlement, readEntitlementRaw, subscribeEntitlement } from './entitlement';
+import { getNativeDecision, isAndroidNative, loadSecureDecision, subscribeNativeDecision } from './secure-entitlement';
 import { visibleGoals } from './gates';
 
-/** حالة الصلاحية الحالية. تُعاد قراءتها عند أي تغيير وكل دقيقة (لانتهاء مهلة الاتصال). */
+/**
+ * حالة الصلاحية الحالية. على أندرويد المصدر هو قرار الطبقة الأصلية (متجر مشفّر + تحقق Play)،
+ * ولا يُقرأ localStorage كدليل. على الويب يبقى السلوك القديم.
+ */
 export function useEntitlement(): { enforced: boolean; premium: boolean } {
+  const native = useSyncExternalStore(subscribeNativeDecision, getNativeDecision, () => null);
   const raw = useSyncExternalStore(subscribeEntitlement, () => readEntitlementRaw(), () => '');
   const [tick, setTick] = useState(0);
   useEffect(() => {
@@ -12,16 +17,27 @@ export function useEntitlement(): { enforced: boolean; premium: boolean } {
     return () => window.clearInterval(id);
   }, []);
   const enforced = isSubscriptionEnforced();
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  const premium = useMemo(() => hasPremiumAccess(parseEntitlement(raw), Date.now()), [raw, tick]);
+  const premium = useMemo(() => {
+    if (!enforced) return false;
+    if (isAndroidNative()) return native?.premium === true;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    return hasPremiumAccess(parseEntitlement(raw), Date.now());
+  }, [enforced, native, raw, tick]);
   return { enforced, premium };
 }
 
-/** يسأل Play عند فتح التطبيق وعند الرجوع من الخلفية. لا يفعل شيئًا على الويب أو والميزة مغلقة. */
+/**
+ * يسأل Play عند فتح التطبيق وعند الرجوع من الخلفية. على أندرويد يقرأ القرار المخزّن أولًا
+ * (فيعمل بلا اتصال داخل المهلة)، ثم يحدّثه من Play.
+ */
 export function useEntitlementRefresh(): void {
   useEffect(() => {
     if (!isSubscriptionEnforced()) return;
-    void refreshEntitlement();
+    if (isAndroidNative()) {
+      void loadSecureDecision().then(() => refreshEntitlement());
+    } else {
+      void refreshEntitlement();
+    }
     const onVisible = () => {
       if (document.visibilityState === 'visible') void refreshEntitlement();
     };

@@ -10,11 +10,19 @@ android {
         versionCode 3
         versionName "1.0.2"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        // مفتاح Play العام (ليس سرًّا، لكنه يُحقن وقت البناء حتى لا يعيش في المستودع).
+        // غيابه = بناء بلا تحقق توقيع، ويظهر ذلك في القرار (configured.playKey).
+        resValue "string", "play_license_key", (System.getenv('PLAY_LICENSE_PUBLIC_KEY') ?: "")
+        // بصمة SHA-256 لشهادة التوقيع المتوقعة. غيابها = فحص توقيع الحزمة مغلق في هذا البناء.
+        buildConfigField "String", "EXPECTED_SIGNING_SHA256", "\"${System.getenv('EXPECTED_SIGNING_SHA256') ?: ''}\""
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
              // Default: https://android.googlesource.com/platform/frameworks/base/+/282e181b58cf72b6ca770dc7ca5f91f135444502/tools/aapt/AaptAssets.cpp#61
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
+    }
+    buildFeatures {
+        buildConfig true
     }
     testOptions {
         unitTests {
