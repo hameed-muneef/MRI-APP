@@ -129,6 +129,81 @@ export function clearLocalData(): string[] {
   return removed;
 }
 
+export type DeletionReport = {
+  storageKeys: string[];
+  databases: string[];
+  caches: string[];
+  failed: string[];
+};
+
+// قواعد IndexedDB التي يكتب فيها التطبيق. تُضاف إليها أي قاعدة أخرى تُعلن عن نفسها
+// عبر indexedDB.databases()، فلا تبقى قاعدة قديمة بعد إعادة التسمية.
+const KNOWN_DATABASES = ['rabbani-mastery-recordings-v1', 'rabbani-sounds'];
+
+async function knownDatabases(): Promise<string[]> {
+  const names = new Set(KNOWN_DATABASES);
+  try {
+    const factory = indexedDB as IDBFactory & {databases?: () => Promise<{name?: string}[]>};
+    if (typeof factory.databases === 'function') {
+      for (const info of await factory.databases()) {
+        if (info.name && info.name.startsWith('rabbani')) names.add(info.name);
+      }
+    }
+  } catch { /* غير مدعومة: نكتفي بالأسماء المعروفة */ }
+  return [...names];
+}
+
+function deleteDatabase(name: string): Promise<boolean> {
+  return new Promise(resolve => {
+    try {
+      const request = indexedDB.deleteDatabase(name);
+      request.onsuccess = () => resolve(true);
+      request.onerror = () => resolve(false);
+      request.onblocked = () => resolve(false);
+    } catch { resolve(false); }
+  });
+}
+
+async function deleteAppCaches(): Promise<{deleted: string[]; failed: string[]}> {
+  const deleted: string[] = [];
+  const failed: string[] = [];
+  if (typeof caches === 'undefined') return {deleted, failed};
+  try {
+    for (const name of await caches.keys()) {
+      if (!name.startsWith('rabbani')) continue;
+      if (await caches.delete(name)) deleted.push(name); else failed.push(`cache:${name}`);
+    }
+  } catch { failed.push('cache'); }
+  return {deleted, failed};
+}
+
+/**
+ * «حذف كل البيانات» في طبقة واحدة: مفاتيح localStorage، وقواعد IndexedDB (التسجيلات
+ * والأصوات المخصّصة)، وذاكرات Cache التي نزّلتها التلاوات. يعيد تقريرًا بما حُذف ليُعرض للمستخدم.
+ */
+export async function deleteAllLocalData(): Promise<DeletionReport> {
+  const report: DeletionReport = {storageKeys: [], databases: [], caches: [], failed: []};
+  try {
+    report.storageKeys = clearLocalData();
+  } catch {
+    report.failed.push('localstorage');
+  }
+  // clearLocalData يُبقي فهرس التلاوات المحمّلة عمدًا (المنبهات تحتاجه)، لكن ملفاته تُحذف هنا،
+  // فالفهرس بلا ملفات كذب على المستخدم.
+  try {
+    window.localStorage.removeItem('rabbani-quran-offline-audio-v1');
+    if (!report.storageKeys.includes('rabbani-quran-offline-audio-v1')) report.storageKeys.push('rabbani-quran-offline-audio-v1');
+  } catch { /* التخزين غير متاح */ }
+
+  for (const name of await knownDatabases()) {
+    if (await deleteDatabase(name)) report.databases.push(name); else report.failed.push(`indexeddb:${name}`);
+  }
+  const cachesReport = await deleteAppCaches();
+  report.caches = cachesReport.deleted;
+  report.failed.push(...cachesReport.failed);
+  return report;
+}
+
 export function importLocalBackup(rawJson: string, activeStateKey = 'rabbani-v1'): State | null {
   let parsed: Partial<LocalBackupPayload> | null;
   try {

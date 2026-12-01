@@ -18,7 +18,7 @@ import {
 import {type State, createSeed} from '../app-state';
 import CoachSettingsSection from '../coach/CoachSettingsSection';
 import {
-  clearLocalData,
+  deleteAllLocalData,
   exportLocalBackup,
   formatStorageBytes,
   getLocalStorageSummary,
@@ -162,10 +162,11 @@ export default function SettingsView({state, onReplace, notify, onOpenProfile, o
     else notify('التخزين المحلي يعمل على هذا الجهاز');
   };
 
-  const reset = () => {
-    // «حذف البيانات المحلية» يمسح كل ما تشمله النسخة الاحتياطية، لا حالة التطبيق وحدها.
+  const reset = async () => {
+    // «حذف البيانات المحلية» يمسح كل الطبقات: مفاتيح التخزين، وقواعد IndexedDB، وذاكرات التلاوات.
+    let report;
     try {
-      clearLocalData();
+      report = await deleteAllLocalData();
     } catch {
       setConfirmReset(false);
       notify('تعذر حذف كل البيانات المحلية. أعد المحاولة أو أعد تشغيل التطبيق.');
@@ -177,7 +178,12 @@ export default function SettingsView({state, onReplace, notify, onOpenProfile, o
     if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent(LOCAL_NOTIFICATIONS_EVENT));
     setConfirmReset(false);
     void getLocalStorageSummary().then(setStorageSummary);
-    notify('تمت إعادة ضبط البيانات المحلية');
+    if (report.failed.length > 0) {
+      notify(`حُذف معظم البيانات، وتعذر حذف ${report.failed.length} عنصرًا. أعد المحاولة بعد إغلاق التطبيق وفتحه.`);
+      return;
+    }
+    const parts = [`${report.storageKeys.length} مفتاحًا`, `${report.databases.length} قاعدة`, `${report.caches.length} ذاكرة`];
+    notify(`تم حذف البيانات: ${parts.join(' · ')}`);
   };
 
   const adhanAudioPanel = (
@@ -290,7 +296,7 @@ export default function SettingsView({state, onReplace, notify, onOpenProfile, o
               </button>
             ) : (
               <div className="notif-confirm" role="alertdialog" aria-label="تأكيد حذف البيانات المحلية">
-                <p className="small">سيُحذف كل ما حفظه التطبيق من بياناتك على هذا الجهاز. تبقى بيانات القرآن والتلاوات المحمّلة للقراءة دون اتصال. يُنصح بتصدير نسخة احتياطية أولًا. لا يمكن التراجع.</p>
+                <p className="small">سيُحذف كل ما حفظه التطبيق على هذا الجهاز: بياناتك وتسجيلاتك والتلاوات المنزّلة. لا يمكن التراجع.</p>
                 <div className="settings-confirm-actions">
                   <button type="button" className="outline-danger" onClick={reset}>تأكيد الحذف النهائي</button>
                   <button type="button" className="soft-btn" onClick={() => setConfirmReset(false)}>إلغاء</button>
