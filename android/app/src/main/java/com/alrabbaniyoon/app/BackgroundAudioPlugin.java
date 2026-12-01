@@ -25,6 +25,7 @@ import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.util.Locale;
+import android.util.Base64;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -59,6 +60,46 @@ public class BackgroundAudioPlugin extends Plugin {
             JSObject js = JSObject.fromJSONObject(state);
             notifyListeners("stateChange", js);
         } catch (JSONException ignored) {}
+    }
+
+    /**
+     * Reads a bundled res/raw sound (single source of truth for adhan audio in the APK)
+     * and returns it base64-encoded so the WebView can preview sounds whose web-asset
+     * copy was stripped from the synced assets to avoid duplication.
+     */
+    @PluginMethod
+    public void getRawSound(PluginCall call) {
+        String name = CustomSounds.sanitizeRawSound(call.getString("name"));
+        if (name.isEmpty()) {
+            call.reject("invalid raw sound name");
+            return;
+        }
+        Context ctx = getContext();
+        int resId = ctx.getResources().getIdentifier(name, "raw", ctx.getPackageName());
+        if (resId == 0) {
+            call.reject("raw sound not found: " + name);
+            return;
+        }
+        try (InputStream in = ctx.getResources().openRawResource(resId)) {
+            java.io.ByteArrayOutputStream buf = new java.io.ByteArrayOutputStream();
+            byte[] chunk = new byte[8192];
+            int n;
+            while ((n = in.read(chunk)) != -1) {
+                buf.write(chunk, 0, n);
+            }
+            byte[] bytes = buf.toByteArray();
+            if (!CustomSounds.isValidSize(bytes.length)) {
+                call.reject("raw sound size out of range: " + name);
+                return;
+            }
+            JSObject ret = new JSObject();
+            ret.put("name", name);
+            ret.put("mime", "audio/ogg");
+            ret.put("data", Base64.encodeToString(bytes, Base64.NO_WRAP));
+            call.resolve(ret);
+        } catch (IOException | RuntimeException ex) {
+            call.reject("failed reading raw sound: " + name, ex);
+        }
     }
 
     @PluginMethod
