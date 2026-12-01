@@ -35,7 +35,7 @@ jobs:
             target: google_apis
             profile: pixel_5
           - api: 34
-            target: google_apis
+            target: default
             profile: pixel_6
           - api: 35
             target: google_apis
