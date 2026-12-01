@@ -9,8 +9,13 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const SHOTS = path.join(HERE, 'shots');
 fs.mkdirSync(SHOTS, {recursive: true});
 
-const EMAIL = 'gui-audit-20261103@example.com';
-const PASSWORD = 'TestGui2026!';
+// بيانات الدخول من البيئة فقط: لا حساب ولا كلمة سر داخل المستودع.
+const EMAIL = process.env.QA_EMAIL;
+const PASSWORD = process.env.QA_PASSWORD;
+if (!EMAIL || !PASSWORD) {
+  console.error('QA_EMAIL وQA_PASSWORD مطلوبان لتشغيل الفحص البصري (راجع tests/manual/README.md).');
+  process.exit(1);
+}
 const BASE = process.env.QA_BASE ?? 'http://localhost:5173';
 
 const DEVICES = [

@@ -15,7 +15,7 @@
     "prebuild": "node scripts/generate-book-manifest.mjs",
     "test": "node --test --test-concurrency=1 \"tests/*.test.mjs\"",
     "test:unit": "vitest run src",
-    "test:ui": "node qa/scan.mjs",
+    "test:ui": "node tests/manual/scan.mjs",
     "test:e2e": "playwright test",
     "manifest": "node scripts/generate-book-manifest.mjs",
     "icons:generate": "node scripts/generate-app-icons.mjs",
@@ -29,7 +29,7 @@
     "cache:purge": "node scripts/purge-cloudflare-cache.mjs",
     "build:local": "node scripts/build-local.mjs",
     "dev:local": "node -e \"process.env.VITE_LOCAL_ONLY='true';require('child_process').spawn('npx', ['vite','--host','0.0.0.0'],{stdio:'inherit',shell:true,env:process.env})\"",
-    "qa:hifz":"node qa-hifz-multi.mjs","qa:scenarios": "node qa/scenarios.mjs"
+    "qa:hifz":"node tests/manual/qa-hifz-multi.mjs","qa:scenarios": "node tests/manual/scenarios.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^8.6.2",
