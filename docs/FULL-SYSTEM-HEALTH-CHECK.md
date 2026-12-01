@@ -1,5 +1,7 @@
 # Full System Health Check — الربانيون
 
+> **حالة الوثيقة: فحص تاريخي.** يصف خادم Supabase غير قائم في المسار الحي. راجع `docs/README.md`.
+
 ## 1. Architecture Overview
 - Frontend: React + Vite SPA (TypeScript strict).
 - Backend: Supabase (Postgres, Auth, RLS, RPCs).

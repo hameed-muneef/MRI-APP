@@ -1,5 +1,12 @@
 # تطبيق الأندرويد (Capacitor) — دليل البناء والنشر
 
+> آخر تحقق مقابل الكود: 853cdac — 2026-12-02.
+
+**الشبكة:** `android:usesCleartextTraffic` أُزيل، والسياسة في
+`android/app/src/main/res/xml/network_security_config.xml` ترفض النص الصريح بلا استثناء نطاق في الإصدار
+(نسخة debug وحدها تستثني localhost/10.0.2.2 للتطوير). أي رابط `http://` خارجي يُرفع إلى `https://` في
+`src/audio/url-resolver.ts` و`BackgroundAudioService`/`BackgroundAudioPlugin`.
+
 المشروع مُغَلِّف Capacitor حول نفس بناء Vite؛ كل الكود كما هو، والأيقونات وشاشة الإقلاع مولَّدة من `assets/logo.png` و `assets/splash.png`.
 
 ## البنية

@@ -1,5 +1,7 @@
 # Security Audit
 
+> **حالة الوثيقة: تقرير بتاريخ 2026-11-01.** تاريخي. بعده: الاستحقاق المحلي (PR-01)، منع النص الصريح (PR-03)، CSP فعلي (PR-04)، ميزانية منبهات واحدة (PR-07).
+
 **Date:** 2026-11-01  
 **Assessment:** Limited defensive review; not a penetration test or security certification.
 

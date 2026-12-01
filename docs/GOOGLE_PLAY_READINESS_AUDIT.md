@@ -1,5 +1,7 @@
 # Google Play Readiness Audit — Al-Rabbaniyyun (الربانيون)
 
+> **حالة الوثيقة: تقرير بتاريخ 2026-11-21.** أرقامه وحكمه يخصّان ذلك التاريخ. تغيّرت بعده: الاستحقاق صار محليًا (PR-01)، والنص الصريح مُنع (PR-03)، وأُضيفت CSP (PR-04)، وبيانات المساجد والحديث والأذان مرشّحة للخروج من الحزمة (PR-05).
+
 **Audit date:** 2026-11-21  
 **Auditor role:** Senior Android release engineer + Google Play policy reviewer (AI-assisted)  
 **Scope:** React 18 + Vite + TypeScript app wrapped with Capacitor 8 for Android, Supabase backend, LOCAL_ONLY native mode, Quran reader, prayer-time/adhan notifications, Qibla, nearby mosques (offline OSM dataset), background audio (hls.js/MediaPlayer), hosted on Cloudflare.
