@@ -96,8 +96,12 @@ export default function LicensesView() {
         items={[
           {
             title: 'الأحاديث',
-            body: 'الأحاديث: صحيح البخاري وصحيح مسلم من مستودع fawazahmed0/hadith-api، وحقوق النصوص والطبعة غير موثقة بشكل مستقل.',
-            links: [{label: 'مستودع hadith-api', url: 'https://github.com/fawazahmed0/hadith-api'}],
+            body: 'نصوص صحيح البخاري وصحيح مسلم من مستودع fawazahmed0/hadith-api المنشور برخصة Unlicense (ملك عام)، ونسخة البيانات على HuggingFace بطاقة رخصتها CC0 1.0. متن البخاري ومسلم نفسه ملك عام. أما الطبعة الرقمية المستخدمة وسلسلة مصدرها فغير موثقة: يذكر صاحب المستودع أن النص العربي مصدره موقع sunnah.com، ولم نحصل على إذن منه. رخصة المستودع قد لا تغطي كل ما في هذه الطبعة الرقمية.',
+            links: [
+              {label: 'مستودع hadith-api (Unlicense)', url: 'https://github.com/fawazahmed0/hadith-api'},
+              {label: 'بيانات HuggingFace (CC0)', url: 'https://huggingface.co/datasets/fawazahmed0/hadith-data'},
+              {label: 'sunnah.com (المصدر المذكور)', url: 'https://sunnah.com'},
+            ],
           },
           {
             title: 'الأذكار',
