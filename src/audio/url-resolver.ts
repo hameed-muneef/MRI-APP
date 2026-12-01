@@ -154,7 +154,8 @@ export function resolveAudioUrlForWeb(rawUrl: string | undefined | null): string
  *   - `/_capacitor_file_/data/...` -> real local file path `/data/...`
  *   - `/sounds/...` -> bundled APK asset path `/sounds/...`
  * - Unwraps `file:///android_asset/public/...` -> `/...`
- * - Upgrades `//...` -> `https://...` (keeps explicit `http://` allowed for native HttpURLConnection).
+ * - Upgrades `//...` and external `http://...` -> `https://...`: الإصدار يمنع النص الصريح
+ *   عبر `network_security_config`، فرابط http خارجي كان سيفشل عند التشغيل.
  */
 export function resolveAudioUrlForNative(rawUrl: string | undefined | null): string | null {
   if (!rawUrl) return null;
@@ -179,7 +180,14 @@ export function resolveAudioUrlForNative(rawUrl: string | undefined | null): str
     return encodeSpaces(`https:${trimmed}`);
   }
 
-  if (/^(?:https?|file|content):\/\//i.test(trimmed)) {
+  if (/^http:\/\//i.test(trimmed)) {
+    if (LOCALHOST_HTTP_RE.test(trimmed)) {
+      return encodeSpaces(trimmed);
+    }
+    return encodeSpaces(`https://${trimmed.slice('http://'.length)}`);
+  }
+
+  if (/^(?:https|file|content):\/\//i.test(trimmed)) {
     return encodeSpaces(trimmed);
   }
 
@@ -221,15 +229,7 @@ export function expandAudioFallbackUrls(
     }
   }
   addDerivedMirrors(resolvedPrimary);
-  if (target === 'native' && /^http:\/\//i.test(primaryUrl.trim()) && !LOCALHOST_HTTP_RE.test(primaryUrl.trim())) {
-    // Prefer HTTPS first when native supports it, then keep original HTTP as last resort if TLS fails.
-    const httpsVariant = `https://${primaryUrl.trim().slice('http://'.length)}`;
-    const nativeHttps = resolveFn(httpsVariant);
-    if (nativeHttps && !seen.has(nativeHttps)) {
-      return [nativeHttps, ...candidates];
-    }
-  }
-
+  // لا مسار http بديل: الطبقة الأصلية ترفع الروابط الخارجية إلى https (النص الصريح ممنوع).
   return candidates;
 }
 

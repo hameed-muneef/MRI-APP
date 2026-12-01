@@ -725,6 +725,15 @@ public class BackgroundAudioService extends Service {
             lower = rawUrl.toLowerCase(Locale.US);
         }
 
+        // الإصدار يمنع النص الصريح (network_security_config)، فرابط http خارجي يُرفع إلى TLS
+        // بدل أن يفشل الاتصال. localhost سبق تفكيكه أعلاه إلى مسار محلي.
+        if (lower.startsWith("http://")
+            && !lower.startsWith("http://localhost")
+            && !lower.startsWith("http://127.0.0.1")) {
+            rawUrl = "https://" + rawUrl.substring("http://".length());
+            lower = rawUrl.toLowerCase(Locale.US);
+        }
+
         boolean isHttp = lower.startsWith("http://") || lower.startsWith("https://");
         if (!isHttp) {
             String cleanPath = stripQueryAndFragment(rawUrl).replaceFirst("^(?:\\./)+", "");

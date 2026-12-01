@@ -57,6 +57,18 @@ describe('audio url-resolver', () => {
     );
   });
 
+  it('لا يترك مسارًا بنص صريح للطبقة الأصلية (network_security_config يمنع cleartext)', () => {
+    expect(resolveAudioUrlForNative('http://cdn.mp3quran.net/audio/afs/001.mp3')).toBe(
+      'https://cdn.mp3quran.net/audio/afs/001.mp3',
+    );
+    expect(resolveAudioUrlForNative('http://server8.mp3quran.net/afs/001.mp3')).toBe(
+      'https://server8.mp3quran.net/afs/001.mp3',
+    );
+    expect(expandAudioFallbackUrls('http://cdn.mp3quran.net/audio/afs/001.mp3', [], 'native')).toEqual([
+      'https://cdn.mp3quran.net/audio/afs/001.mp3',
+    ]);
+  });
+
   it('rejects dangerous schemes and non-audio data URIs', () => {
     expect(resolveAudioUrlForWeb('javascript:alert(1)')).toBeNull();
     expect(resolveAudioUrlForWeb('data:text/html,<script>alert(1)</script>')).toBeNull();
