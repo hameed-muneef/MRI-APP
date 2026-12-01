@@ -114,6 +114,8 @@ export default function QiblaScreen({ notify }: Props) {
         <div className={`qibla-status ${aligned ? 'aligned' : ''}`}>
           {aligned ? (
             <span className="qibla-aligned">أنت الآن باتجاه القبلة ✓</span>
+          ) : !compass.hasSensor ? (
+            <span>لا يوجد مستشعر بوصلة، فاتبع زاوية القبلة أدناه.</span>
           ) : compass.heading === null ? (
             <span>في انتظار اتجاه الجهاز…</span>
           ) : turn ? (
@@ -151,9 +153,9 @@ export default function QiblaScreen({ notify }: Props) {
       {compass.tooTilted && !digitalOnly && (
         <div className="qibla-banner warn">ضع الهاتف مسطحًا (أفقيًا) للحصول على دقة أفضل.</div>
       )}
-      {!compass.hasSensor && !digitalOnly && (
+      {!compass.hasSensor && (
         <div className="qibla-banner info">
-          لا يوجد مستشعر بوصلة في هذا الجهاز/المتصفح. تم تفعيل العرض الرقمي.
+          لا يوجد مستشعر بوصلة في هذا الجهاز أو المتصفح، فعُرضت زاوية القبلة رقميًا. وجّه الهاتف من الشمال بمقدار الزاوية أدناه.
         </div>
       )}
       {compass.status === 'needs-calibration' && (
