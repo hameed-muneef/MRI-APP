@@ -7,6 +7,7 @@ import {useEffect, useMemo, useRef, useState} from 'react';
 import {
   AlarmClock,
   Bell,
+  ChevronDown,
   CalendarClock,
   Clock3,
   Copy,
@@ -41,7 +42,8 @@ import {
   requestBrowserPermission,
 } from '../../notifications/delivery';
 import {playAudio, stopAudio, unlockAudioPlayback} from '../../notifications/audio';
-import {playBuiltInTone} from '../../notifications/builtin-sounds';
+import {BUILTIN_SOUNDS, playBuiltInTone} from '../../notifications/builtin-sounds';
+import {BUNDLED_ADHAN_SOUNDS, EID_TAKBEERAT_SOUNDS} from '../../sounds/adhan-catalog';
 import {soundPlanForReminder} from '../../notifications/sound-selection';
 import {
   decodeImportBytes,
@@ -118,6 +120,40 @@ function emptyDraft(): Draft {
   };
 }
 
+const dayMonthFmt = new Intl.DateTimeFormat('ar-EG', {day: 'numeric', month: 'long'});
+
+/** اسم عربي مختصر للصوت المختار يظهر في سطر ملخص الخيارات الإضافية. */
+function soundTitleOf(soundId: string | undefined): string {
+  if (!soundId) return '';
+  const adhan = BUNDLED_ADHAN_SOUNDS.find(sound => sound.soundId === soundId);
+  if (adhan) return `أذان ${adhan.name}`;
+  const takbeer = EID_TAKBEERAT_SOUNDS.find(sound => sound.soundId === soundId);
+  if (takbeer) return takbeer.name;
+  const builtin = BUILTIN_SOUNDS.find(sound => sound.id === soundId);
+  if (builtin) return builtin.title;
+  return 'صوت مخصص';
+}
+
+/** قيم الخيارات الإضافية غير الافتراضية — تظهر في سطر مختصر لما القسم يكون مطويًا. */
+function extrasSummaryParts(draft: Draft): string[] {
+  const parts: string[] = [];
+  if (draft.date && draft.date !== todayLocalYMD()) {
+    const at = new Date(`${draft.date}T12:00:00`);
+    if (!isNaN(at.getTime())) parts.push(dayMonthFmt.format(at));
+  }
+  if (draft.recurrence !== 'none') parts.push(RECURRENCE_LABELS[draft.recurrence]);
+  if (draft.category !== 'reminder' && CATEGORY_LABELS[draft.category]) parts.push(CATEGORY_LABELS[draft.category]);
+  const sound = soundTitleOf(draft.soundId);
+  if (sound) parts.push(sound);
+  if (draft.alarmMode) parts.push('نمط منبه');
+  if (draft.description.trim()) parts.push('ملاحظة');
+  return parts;
+}
+
+function isPastYMD(date: string): boolean {
+  return /^\d{4}-\d{2}-\d{2}$/.test(date) && date < todayLocalYMD();
+}
+
 function draftFromReminder(reminder: Reminder): Draft {
   const at = new Date(reminder.scheduled_at);
   const validAt = !isNaN(at.getTime());
@@ -143,7 +179,7 @@ function buildReminder(draft: Draft): Omit<Reminder, 'id' | 'user_id' | 'created
   const scheduled_at = `${draft.date}T${draft.time}:00`;
   const base = new Date(`${draft.date}T12:00:00`);
   return {
-    title: draft.title.trim().slice(0, 200),
+    title: draft.title.trim().slice(0, 200) || CATEGORY_LABELS[draft.category] || 'منبه',
     description: draft.description.trim().slice(0, 1000),
     scheduled_at,
     recurrence: draft.recurrence,
@@ -168,8 +204,8 @@ function buildReminder(draft: Draft): Omit<Reminder, 'id' | 'user_id' | 'created
 }
 
 function draftError(draft: Draft): string {
-  if (!draft.title.trim()) return 'اكتب عنوان المنبه.';
   if (!/^\d{4}-\d{2}-\d{2}$/.test(draft.date)) return 'اختر تاريخًا صحيحًا.';
+  if (draft.recurrence === 'none' && isPastYMD(draft.date)) return 'التاريخ المختار في الماضي؛ اختر اليوم أو تاريخًا قادمًا.';
   if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(draft.time)) return 'اختر وقتًا صحيحًا.';
   const endIssue = endDateError(draft.date, draft.endDate);
   if (endIssue) return endIssue;
@@ -240,6 +276,7 @@ export default function RemindersPanel({
   const [reminders, setReminders] = useState<Reminder[]>([]);
   const [draft, setDraft] = useState<Draft | null>(null);
   const [error, setError] = useState('');
+  const [extrasOpen, setExtrasOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [now, setNow] = useState(() => new Date());
@@ -307,6 +344,7 @@ export default function RemindersPanel({
   const openDraft = (nextDraft: Draft) => {
     setConfirmDeleteId(null);
     setError('');
+    setExtrasOpen(extrasSummaryParts(nextDraft).length > 0);
     setDraft(nextDraft);
     window.requestAnimationFrame(() => {
       rootRef.current?.scrollIntoView({behavior: 'smooth', block: 'start'});
@@ -713,7 +751,15 @@ export default function RemindersPanel({
             </button>
           </div>
 
-          <label>العنوان
+          <label>الوقت
+            <input
+              type="time"
+              dir="ltr"
+              value={draft.time}
+              onChange={event => setDraft({...draft, time: event.target.value})}
+            />
+          </label>
+          <label>العنوان (اختياري)
             <input
               type="text"
               value={draft.title}
@@ -722,6 +768,14 @@ export default function RemindersPanel({
               onChange={event => setDraft({...draft, title: event.target.value})}
             />
           </label>
+
+          <details
+            className="notif-extras"
+            open={extrasOpen}
+            onToggle={event => setExtrasOpen((event.target as HTMLDetailsElement).open)}
+          >
+            <summary><ChevronDown size={15}/> خيارات إضافية</summary>
+
           <label>ملاحظة أو وصف (اختياري)
             <input
               type="text"
@@ -732,23 +786,13 @@ export default function RemindersPanel({
             />
           </label>
 
-          <div className="form-grid">
-            <label>التاريخ
-              <input
-                type="date"
-                value={draft.date}
-                onChange={event => setDraft({...draft, date: event.target.value})}
-              />
-            </label>
-            <label>الوقت
-              <input
-                type="time"
-                dir="ltr"
-                value={draft.time}
-                onChange={event => setDraft({...draft, time: event.target.value})}
-              />
-            </label>
-          </div>
+          <label>التاريخ
+            <input
+              type="date"
+              value={draft.date}
+              onChange={event => setDraft({...draft, date: event.target.value})}
+            />
+          </label>
 
           <label>التكرار
             <select
@@ -863,6 +907,14 @@ export default function RemindersPanel({
                 {goals.map(goal => <option key={goal.id} value={goal.id}>{goal.title}</option>)}
               </select>
             </label>
+          )}
+          </details>
+
+          {!extrasOpen && extrasSummaryParts(draft).length > 0 && (
+            <p className="muted notif-extras-summary">{extrasSummaryParts(draft).join(' · ')}</p>
+          )}
+          {isPastYMD(draft.date) && (
+            <p role="alert" className="notif-error">انتبه: التاريخ المختار في الماضي. منبه «مرة واحدة» في تاريخ ماضٍ لن يرن.</p>
           )}
 
           {error && <p role="alert" className="notif-error">{error}</p>}
