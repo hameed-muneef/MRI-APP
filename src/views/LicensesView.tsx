@@ -120,7 +120,7 @@ export default function LicensesView() {
         items={[
           {
             title: 'مواقع المساجد',
-            body: 'بيانات المساجد من OpenStreetMap — © مساهمو OpenStreetMap (© OpenStreetMap contributors) — ومن ويكي بيانات (CC0)، ومن Overture Maps / Meta بموجب رخصة CDLA-Permissive-2.0. وقاعدة بيانات المساجد المستخرجة تُقدَّم تحت رخصة ODbL 1.0 وتُرفق مع كل إصدار. وقد تكون البيانات غير مكتملة.',
+            body: 'بيانات المساجد من OpenStreetMap — © مساهمو OpenStreetMap (© OpenStreetMap contributors) — ومن ويكي بيانات (CC0)، ومن Overture Maps / Meta بموجب رخصة CDLA-Permissive-2.0. الأجزاء المشتقة من OpenStreetMap في قاعدة بيانات المساجد متاحة تحت رخصة ODbL 1.0، والصفوف التي تبدأ بادئتها بـHF_ مصدرها غير موثق وغير مشمولة بأي ترخيص مفتوح. وقد تكون البيانات غير مكتملة.',
             links: [
               {label: 'OpenStreetMap', url: 'https://www.openstreetmap.org/copyright'},
               {label: 'رخصة ODbL 1.0', url: 'https://opendatacommons.org/licenses/odbl/'},
