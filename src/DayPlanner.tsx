@@ -49,6 +49,8 @@ export default function DayPlanner({scheduledTasks,confirmedTasks=[],onWeek,onMo
   const [automatic,setAutomatic]=useState(true);
   const locationTimes=usePrayerTimes(automatic && tab==='plan',sanitizePrayerLocation(prayerLocation));
   const prayers=automatic ? locationTimes.prayers : manualPrayers;
+  // لوحة المواقيت: تُفتح افتراضيًا حين لا يوجد فجر، وتبقى بعدها كما يتركها المستخدم.
+  const [settingsOpen,setSettingsOpen]=useState(!prayers['الفجر']);
   const prayerGroups=makePrayerGroups(prayers);
   const slots:HalfHourSlot[]=[...(prayers['الفجر']?[{...beforeFajr,start:offsetTime(prayers['الفجر'],-30),end:prayers['الفجر']}]:[]),...prayerGroups.flatMap(group=>group.slots)];
   const displayGroups:PrayerGroup[]=[...(prayers['الفجر']?[{id:'before-fajr',name:'قبل الفجر',next:'الفجر',time:offsetTime(prayers['الفجر'],-30),slots:[{...beforeFajr,start:offsetTime(prayers['الفجر'],-30),end:prayers['الفجر']}]}]:[]),...prayerGroups];
@@ -105,7 +107,7 @@ const clock24=(time?:string)=>{if(!time)return '';const [h,m]=time.split(':').ma
       <p>ابدأ يومك مستعينًا بالله. استحضر الإخلاص في عبادتك، والنية الصالحة في عملك ودراستك ورعايتك لأهلك، واحرص على حفظ لسانك وأداء حقوق الناس.</p>
 
     </section>
-    <details className="panel day-settings" open={!prayers['الفجر']}>
+    <details className="panel day-settings" open={settingsOpen} onToggle={event=>setSettingsOpen(event.currentTarget.open)}>
       <summary><Clock size={18}/> مواقيت يومك وتخصيصه</summary>
       <div className="prayer-location-controls"><label><input type="checkbox" checked={automatic} onChange={e=>setAutomatic(e.target.checked)}/> تحديد المواقيت تلقائيًا حسب موقعي</label>{automatic && <button type="button" className="soft-btn" disabled={locationTimes.loading} onClick={locationTimes.refresh}>تحديث الموقع والمواقيت</button>}</div>{automatic && <p role="status" className="muted small">{locationTimes.status}</p>}{automatic && <PrayerLocationPicker location={sanitizePrayerLocation(prayerLocation)} onChange={onPrayerLocation}/>}<div className="prayer-grid">{['الفجر','الشروق','الظهر','العصر','المغرب','العشاء'].map(n=>{const sunrise=n==='الشروق';return <label className={sunrise?'prayer prayer-sunrise':'prayer'} key={n}><span className="prayer-name">{n}</span>{sunrise&&<span className="prayer-tag">ليس صلاة</span>}<input type="time" dir="ltr" readOnly={automatic} aria-label={`وقت ${n}`} value={prayers[n]||''} onChange={e=>onPrayer(n,e.target.value)}/><span className="prayer-time-text">{clock24(prayers[n])}</span></label>})}</div>
       <div className="form-grid personal-times"><label>بداية العمل أو الدراسة<input type="time" dir="ltr" value={day.workStart} onChange={e=>onPlan({...day,workStart:e.target.value})}/></label><label>موعد النوم<input type="time" dir="ltr" value={day.sleep} onChange={e=>onPlan({...day,sleep:e.target.value})}/></label></div>

@@ -99,6 +99,18 @@ export default function MushafPages({asset, state, onState, notify, autoPlayToke
   const savedPage = state.readingPosition?.page;
   const [page, setPage] = useState<number>(() =>
     savedPage && savedPage >= 1 && savedPage <= pages.length ? savedPage : 1);
+  const pageRef = useRef(page);
+  useEffect(() => { pageRef.current = page; }, [page]);
+  // تثبيت موضع القراءة أثناء إعادة التخطيط (تغيير حجم الخط أو اكتمال تحميل الخط):
+  // نُثبّت الصفحة الحالية ونُعيد التمرير إليها مع كل تغيّر فعلي في التخطيط حتى
+  // يستقر (مراقب الحجم + انتهاء تحميل الخطوط)، لا لمدة زمنية مفترضة. أي نيّة
+  // تمرير من المستخدم (عجلة/لمس/مفاتيح تمرير/شريط التمرير) تُنهي التثبيت فورًا
+  // فيُستأنف التتبع من الموضع الذي اختاره.
+  const anchorPageRef = useRef<number | null>(null);
+  const anchorArmedAtRef = useRef(0);
+  const settleTimerRef = useRef<number | null>(null);
+  const programmaticScrollRef = useRef(false);
+  const programmaticTopRef = useRef(0);
   const [jumpKind, setJumpKind] = useState<'surah' | 'juz' | 'hizb' | 'page'>('surah');
   const [jumpValue, setJumpValue] = useState<string>('1');
   const [fontSize, setFontSize] = useState<number>(() => state.settings?.fontSize ?? 22);
@@ -221,20 +233,100 @@ export default function MushafPages({asset, state, onState, notify, autoPlayToke
     pageRefs.current[index] = el;
   }, []);
 
-  const scrollToPage = useCallback((target: number) => {
+  const releaseAnchor = useCallback(() => {
+    anchorPageRef.current = null;
+    if (settleTimerRef.current !== null) { window.clearTimeout(settleTimerRef.current); settleTimerRef.current = null; }
+  }, []);
+
+  // تمرير برمجي: يُعلَّم مع موضعه المقصود كي يميّزه مستمع التمرير من تمرير
+  // المستخدم. يُمسح العلم عند أول حدث تمرير: إن طابق الموضع المقصود فهو حدثنا
+  // ويُتجاهل، وإن خالفه فهو تمرير حقيقي تزامن مع تمريرنا فيُتتبَّع عاديًا.
+  const doScrollToPage = useCallback((target: number) => {
     const el = pageRefs.current[target - 1];
     if (!el) return;
-    const top = el.getBoundingClientRect().top + window.scrollY - TOOLBAR_OFFSET;
-    window.scrollTo({top: Math.max(0, top), behavior: 'auto'});
+    const top = Math.max(0, el.getBoundingClientRect().top + window.scrollY - TOOLBAR_OFFSET);
+    programmaticTopRef.current = top;
+    programmaticScrollRef.current = true;
+    window.scrollTo({top, behavior: 'auto'});
     setPage(target);
   }, []);
 
-  // استعادة موضع القراءة المحفوظ بعد أول رسم.
+  // الاستقرار = 250ms بلا أي تغيّر في التخطيط؛ عندها تصحيح أخير وتحرير التثبيت.
+  const settleAnchor = useCallback(() => {
+    if (settleTimerRef.current !== null) window.clearTimeout(settleTimerRef.current);
+    settleTimerRef.current = window.setTimeout(() => {
+      settleTimerRef.current = null;
+      const anchor = anchorPageRef.current;
+      if (anchor === null) return;
+      anchorPageRef.current = null;
+      doScrollToPage(anchor);
+    }, 250);
+  }, [doScrollToPage]);
+
+  const reanchor = useCallback(() => {
+    const anchor = anchorPageRef.current;
+    if (anchor === null) return;
+    if (performance.now() - anchorArmedAtRef.current > 5000) { releaseAnchor(); return; } // سقف أمان فقط
+    doScrollToPage(anchor);
+    settleAnchor();
+  }, [doScrollToPage, releaseAnchor, settleAnchor]);
+
+  const armAnchor = useCallback((target: number) => {
+    anchorPageRef.current = target;
+    anchorArmedAtRef.current = performance.now();
+    doScrollToPage(target);
+    settleAnchor();
+    try { void document.fonts?.ready?.then(() => reanchor()); } catch { /* تجاهل */ }
+  }, [doScrollToPage, reanchor, settleAnchor]);
+
+  // الانتقالات بطلب المستخدم (سورة/جزء/صفحة/آية) تُلغي أي تثبيت قائم.
+  const scrollToPage = useCallback((target: number) => {
+    releaseAnchor();
+    doScrollToPage(target);
+  }, [releaseAnchor, doScrollToPage]);
+
+  // أي تغيّر في حجم حاوية الصفحات (إعادة تدفّق الخط، content-visibility) يُعيد
+  // التمرير إلى الصفحة المثبّتة ويؤجّل الاستقرار حتى يهدأ التخطيط.
+  useEffect(() => {
+    const wrap = pageRefs.current.find(Boolean)?.parentElement;
+    if (!wrap || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(() => reanchor());
+    ro.observe(wrap);
+    return () => ro.disconnect();
+  }, [reanchor]);
+
+  useEffect(() => {
+    const fonts = document.fonts;
+    if (!fonts || typeof fonts.addEventListener !== 'function') return;
+    const onDone = () => reanchor();
+    fonts.addEventListener('loadingdone', onDone);
+    return () => fonts.removeEventListener('loadingdone', onDone);
+  }, [reanchor]);
+
+  // إنهاء التثبيت عند أي نيّة تمرير من المستخدم حتى لا يُفقد تمريره أثناء إعادة التخطيط.
+  useEffect(() => {
+    const SCROLL_KEYS = new Set(['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' ']);
+    const onAny = () => { if (anchorPageRef.current !== null) releaseAnchor(); };
+    const onKey = (e: KeyboardEvent) => { if (SCROLL_KEYS.has(e.key)) onAny(); };
+    window.addEventListener('wheel', onAny, {passive: true});
+    window.addEventListener('touchstart', onAny, {passive: true});
+    window.addEventListener('pointerdown', onAny, {passive: true});
+    window.addEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('wheel', onAny);
+      window.removeEventListener('touchstart', onAny);
+      window.removeEventListener('pointerdown', onAny);
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [releaseAnchor]);
+
+  // استعادة موضع القراءة المحفوظ بعد أول رسم: تثبيت حتى يستقر التخطيط والخط،
+  // فيصحّح أي انزياح سببته الخطوط المتأخرة قبل تحرير التتبع.
   useEffect(() => {
     const target = savedPage && savedPage >= 1 && savedPage <= pages.length ? savedPage : 1;
     if (target <= 1) return;
-    const timer = window.setTimeout(() => scrollToPage(target), 0);
-    return () => window.clearTimeout(timer);
+    const timer = window.setTimeout(() => armAnchor(target), 0);
+    return () => { window.clearTimeout(timer); releaseAnchor(); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -243,6 +335,12 @@ export default function MushafPages({asset, state, onState, notify, autoPlayToke
     let last = 0;
     const onScroll = () => {
       if (autoScrollingRef.current) return;
+      if (anchorPageRef.current !== null) return; // إزاحات التخطيط أثناء التثبيت ليست نيّة مستخدم
+      if (programmaticScrollRef.current) {
+        programmaticScrollRef.current = false;
+        if (Math.abs(window.scrollY - programmaticTopRef.current) < 8) return; // حدث من تمريرنا البرمجي
+        // وإلا فتمرير حقيقي تزامن مع تمرير برمجي لم يُحدث حدثًا: يُتتبَّع عاديًا.
+      }
       const now = performance.now();
       if (now - last < 200) return;
       last = now;
@@ -265,7 +363,9 @@ export default function MushafPages({asset, state, onState, notify, autoPlayToke
 
   // حفظ موضع القراءة على الجهاز بعد استقرار التمرير.
   useEffect(() => {
+    if (anchorPageRef.current !== null) return;
     const timer = window.setTimeout(() => {
+      if (anchorPageRef.current !== null) return;
       const first = pages[page - 1]?.verses[0];
       if (!first) return;
       const current = stateRef.current.readingPosition;
@@ -276,11 +376,14 @@ export default function MushafPages({asset, state, onState, notify, autoPlayToke
   }, [page, pages, patch]);
 
   // حفظ حجم الخط في حالة القرآن (ولا يُكتب عند أول رسم).
+  // تغيير الحجم يعيد تخطيط الصفحات، فيقرأ مستمع التمرير صفحة 1 ويكتبها فوق موضع
+  // القراءة. نُثبّت الصفحة الحالية حتى يستقر التخطيط والخط فعليًا (انظر armAnchor).
   const fontReady = useRef(false);
   useEffect(() => {
     if (!fontReady.current) { fontReady.current = true; return; }
+    if (!autoScrollingRef.current) armAnchor(pageRef.current);
     patch({settings: {...(stateRef.current.settings ?? {fontSize, theme: 'light'}), fontSize}});
-  }, [fontSize, patch]);
+  }, [fontSize, patch, armAnchor]);
 
   const bookmarks = state.bookmarks ?? [];
   const isBookmarked = (verse: QuranVerse) => bookmarks.some(item => item.surah === verse.s && item.ayah === verse.a);

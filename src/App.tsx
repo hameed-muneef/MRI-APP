@@ -6,7 +6,7 @@ import {canCreateGoal,mergeGoalEdits,visibleGoals} from './subscription/gates';
 import {ACHIEVEMENT_LOG_EVENT,appendEntry,applyRemoteState,emitAchievement,makeEntry,type AchievementEntry} from './achievement/log';
 import {replacePeriodTasks,updateDayRecords} from './weekly-planning';
 import {slotClockTime} from './day-timing';
-import {load,today,type State,type View} from './app-state';
+import {load,serializeState,today,type State,type View} from './app-state';
 import {sectionOfView} from './section-theme';
 import {displayName,fetchProfile,saveProfile,type Profile} from './user-profile';
 import {uid} from './id';
@@ -181,7 +181,7 @@ function Workspace({user,admin}:{user:User|null;admin:boolean}){
       });
     });
   },[]);
-  useEffect(()=>{try{localStorage.setItem(storageKey,JSON.stringify(state))}catch{setToast('تعذر حفظ البيانات على هذا الجهاز. صدّر بياناتك قبل إغلاق الصفحة.')}},[state,storageKey]);
+  useEffect(()=>{try{localStorage.setItem(storageKey,serializeState(state))}catch{setToast('تعذر حفظ البيانات على هذا الجهاز. صدّر بياناتك قبل إغلاق الصفحة.')}},[state,storageKey]);
   // Preload custom alarm & library sounds (if any) so notifications can use them.
   useEffect(()=>{void (async()=>{try{const {listAllCustomSounds,customSoundUrl}=await import('./sounds/custom-store');const {setCustomAlarmUrl,setCustomSoundUrl}=await import('./notifications/sound-selection');const all=await listAllCustomSounds();for(const rec of all){const url=customSoundUrl(rec);if(rec.slot==='alarm')setCustomAlarmUrl(url);setCustomSoundUrl(rec.slot,url);}}catch{/* ignore */}})()},[]);
   useEffect(()=>{
