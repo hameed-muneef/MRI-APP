@@ -70,7 +70,7 @@ export default function AlarmTonePlayer({notify}: {notify: (text: string) => voi
   return (
     <section className="panel adhan-player" dir="rtl">
       <h3><Bell size={18}/> نغمة التذكير (Alarm)</h3>
-      <p className="muted">اختر ملف صوتي من جهازك (MP3/OGG/WAV) ليُستخدم كنغمة للتنبيهات والتذكيرات.</p>
+      <p className="muted">الصيغ المدعومة: MP3/OGG/WAV.</p>
       <div className="adhan-row">
         {external ? (
           <>

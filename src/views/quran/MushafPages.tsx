@@ -700,7 +700,6 @@ export default function MushafPages({asset, state, onState, notify, autoPlayToke
     <div className="mf-toolbar" role="toolbar" aria-label="أدوات المصحف">
       <div className="mf-toolbar-head">
         <h1 className="mf-toolbar-title">المصحف الشريف</h1>
-        <p className="mf-toolbar-desc">تمرير رأسي متصل — قراءة على هدي الكتاب والسنة.</p>
       </div>
       <div className="mf-grid mf-grid-3">
         <section className="mf-section mf-sec-nav">

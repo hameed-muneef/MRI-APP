@@ -94,7 +94,7 @@ export default function ProfileView({user,notify,onProfileSaved}:Props){
   if(loading)return <p role="status">جارٍ تحميل حسابك…</p>;
   const name=displayName(profile,user.email);
   return <div className="profile-view">
-    <div className="page-intro"><span className="eyebrow">حسابي</span><h1>{name}</h1><p>ملفك الشخصي وإعدادات حسابك. هذه البيانات لك وحدك.</p></div>
+    <div className="page-intro"><span className="eyebrow">حسابي</span><h1>{name}</h1></div>
     {error&&<p className="muted" role="alert">{error}</p>}
 
     <section className="panel" aria-labelledby="identity-title">

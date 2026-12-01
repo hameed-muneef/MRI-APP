@@ -305,7 +305,6 @@ export default function SettingsView({state, onReplace, notify, onOpenProfile}: 
     <div className="settings-section-stack">
       <section className="panel adhan-player" dir="rtl" aria-labelledby="offline-adhan-select-title">
         <h3 id="offline-adhan-select-title"><Volume2 size={18}/> أصوات الأذان والمؤذنين ({BUNDLED_ADHAN_SOUNDS.length} مؤذنًا بدون إنترنت)</h3>
-        <p className="muted">اختر المؤذن الافتراضي للصلوات من {BUNDLED_ADHAN_SOUNDS.length} تسجيلات مدمجة.</p>
         <div className="adhan-row adhan-default-row">
           <select
             className="adhan-select"
@@ -337,11 +336,6 @@ export default function SettingsView({state, onReplace, notify, onOpenProfile}: 
       <div className="page-intro">
         <span className="eyebrow">التحكم والتنبيهات</span>
         <h1>الإعدادات والمنبهات</h1>
-        <p>
-          {LOCAL_ONLY
-            ? 'المنبهات، الأذان، المظهر، والنسخ الاحتياطي على جهازك.'
-            : 'المنبهات، الأذان، المظهر، والنسخ الاحتياطي، مع مزامنة الحساب عند الاتصال.'}
-        </p>
       </div>
 
       <nav className="settings-tabs" role="tablist" aria-label="أقسام الإعدادات">
@@ -389,7 +383,6 @@ export default function SettingsView({state, onReplace, notify, onOpenProfile}: 
           {!LOCAL_ONLY && onOpenProfile && (
             <section className="panel">
               <h3><UserRound size={18}/> الملف الشخصي وإعدادات الحساب</h3>
-              <p className="muted">اسمك وبلدك، والمنطقة الزمنية واللغة والمدينة ومواعيد اليوم، وتفضيلات الحساب.</p>
               <button type="button" className="primary" onClick={onOpenProfile}>
                 <Globe size={17}/> فتح حسابي
               </button>

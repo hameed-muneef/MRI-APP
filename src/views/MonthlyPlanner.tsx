@@ -23,7 +23,7 @@ export default function MonthlyPlanner({tasks,onTasks}:Props){
   const changeMonth=(start:string)=>{setMonthKey(start);setDay('')};
   const changeTask=(task:Task)=>onTasks(tasks.map(item=>item.id===task.id?task:item));
   return <div className="weekly-planner">
-    <div className="page-intro"><span className="eyebrow">حياتي مع الله</span><h1>شهري مع الله</h1><p>اختر الشهر، ثم وزّع مهامك على أيامه بما يناسبك.</p></div>
+    <div className="page-intro"><span className="eyebrow">حياتي مع الله</span><h1>شهري مع الله</h1></div>
     <section className="panel" aria-label="اختيار الشهر">
       <div className="panel-head"><CalendarDays size={22}/><h2>خطّة الشهر</h2></div>
       <div className="week-picker"><label>السنة<input aria-label="سنة الشهر" type="number" min="1970" max="9998" value={year} onChange={event=>{const value=Number(event.target.value);if(Number.isInteger(value)&&value>=1970&&value<=9998)changeMonth(String(value)+'-'+String(month).padStart(2,'0'))}}/></label>

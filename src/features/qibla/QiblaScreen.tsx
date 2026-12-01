@@ -91,7 +91,6 @@ export default function QiblaScreen({ notify }: Props) {
       )}
       <div className="qibla-header">
         <h1><Compass size={22} /> اتجاه القبلة</h1>
-        <p className="muted">وجّه هاتفك حتى يشير إلى الكعبة، ثم صلِّ.</p>
       </div>
 
       {showSteps && (

@@ -100,7 +100,7 @@ export default function QuranMemorization({asset, state, onState, notify}: Props
 
   return <div className="quran-memorization">
     <div className="quran-section-head">
-      <div><span className="eyebrow">حفظ القرآن</span><h2>خطط الحفظ والتدريب</h2><p>خطط الحفظ والتدريب والمراجعة.</p></div>
+      <div><span className="eyebrow">حفظ القرآن</span><h2>خطط الحفظ والتدريب</h2></div>
       <button className="primary" onClick={() => setCreating(value => !value)}><Plus size={16}/> خطة حفظ جديدة</button>
     </div>
 

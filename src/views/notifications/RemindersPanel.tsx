@@ -897,7 +897,6 @@ export default function RemindersPanel({
           <Bell size={20} aria-hidden="true"/>
           <div>
             <strong>لا توجد منبهات شخصية بعد</strong>
-            <p className="muted small">ابدأ من قالب جاهز أو أضف منبهًا جديدًا.</p>
           </div>
         </div>
       )}
