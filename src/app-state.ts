@@ -35,16 +35,32 @@ export function createSeed():State{
   ],reflections:[],lessonStep:0,prayers:{},quran:createQuranState()};
 }
 
+// الحقول العليا التي تعرفها هذه النسخة. أي حقل آخر في التخزين يُحفظ كما هو
+// ويُعاد كتابته مع الحالة، كي لا تفقد نسخة أقدم بيانات كتبتها نسخة أحدث.
+const STATE_KEYS = new Set(['coachSettings','courseCoach','dayPlan','dayRecords','taskSchedules','tasks','goals','wirds','reflections','lessonStep','prayers','prayerLocation','quran','achievementLog']);
+let unknownExtras: Record<string, unknown> = {};
+
+/** يحوّل الحالة إلى نص التخزين مع إبقاء الحقول التي لا تعرفها هذه النسخة. */
+export function serializeState(state: State): string {
+  return JSON.stringify({ ...unknownExtras, ...state });
+}
+
 export function load(storageKey='rabbani-v1'):State{
   try{return loadFromRaw(localStorage.getItem(storageKey))}catch{return createSeed()}
 }
 
 export function loadFromRaw(raw:string|null):State{
+  unknownExtras={};
   try{
     if(raw){
       const x=parseStoredState(raw);
+      try{
+        const stored=JSON.parse(raw) as Record<string,unknown>;
+        unknownExtras=Object.fromEntries(Object.entries(stored).filter(([key])=>!STATE_KEYS.has(key)));
+      }catch{unknownExtras={}}
       return {...createSeed(),...x,quran:{...createQuranState(),...(x.quran??{})},wirds:normalizeWirds(x.wirds||[])};
     }
   }catch{/* تجاهل: بيانات تالفة تعني البدء من الصفر */}
+  unknownExtras={};
   return createSeed();
 }
