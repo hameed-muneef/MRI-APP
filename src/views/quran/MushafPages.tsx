@@ -99,6 +99,10 @@ export default function MushafPages({asset, state, onState, notify, autoPlayToke
   const savedPage = state.readingPosition?.page;
   const [page, setPage] = useState<number>(() =>
     savedPage && savedPage >= 1 && savedPage <= pages.length ? savedPage : 1);
+  const pageRef = useRef(page);
+  // نافذة زمنية يُجمّد فيها تتبّع الصفحة بعد تغيير حجم الخط (انظر تأثير حجم الخط أدناه).
+  const fontGuardRef = useRef(0);
+  useEffect(() => { pageRef.current = page; }, [page]);
   const [jumpKind, setJumpKind] = useState<'surah' | 'juz' | 'hizb' | 'page'>('surah');
   const [jumpValue, setJumpValue] = useState<string>('1');
   const [fontSize, setFontSize] = useState<number>(() => state.settings?.fontSize ?? 22);
@@ -243,6 +247,7 @@ export default function MushafPages({asset, state, onState, notify, autoPlayToke
     let last = 0;
     const onScroll = () => {
       if (autoScrollingRef.current) return;
+      if (performance.now() < fontGuardRef.current) return;
       const now = performance.now();
       if (now - last < 200) return;
       last = now;
@@ -265,7 +270,9 @@ export default function MushafPages({asset, state, onState, notify, autoPlayToke
 
   // حفظ موضع القراءة على الجهاز بعد استقرار التمرير.
   useEffect(() => {
+    if (performance.now() < fontGuardRef.current) return;
     const timer = window.setTimeout(() => {
+      if (performance.now() < fontGuardRef.current) return;
       const first = pages[page - 1]?.verses[0];
       if (!first) return;
       const current = stateRef.current.readingPosition;
@@ -276,11 +283,18 @@ export default function MushafPages({asset, state, onState, notify, autoPlayToke
   }, [page, pages, patch]);
 
   // حفظ حجم الخط في حالة القرآن (ولا يُكتب عند أول رسم).
+  // تغيير الحجم يعيد تخطيط الصفحات، فيقرأ مستمع التمرير صفحة 1 ويكتبها فوق موضع
+  // القراءة. نُجمّد تتبّع الصفحة لحظة قصيرة ونعيد التمرير إلى الصفحة نفسها.
   const fontReady = useRef(false);
   useEffect(() => {
     if (!fontReady.current) { fontReady.current = true; return; }
+    const target = pageRef.current;
+    fontGuardRef.current = performance.now() + 1200;
     patch({settings: {...(stateRef.current.settings ?? {fontSize, theme: 'light'}), fontSize}});
-  }, [fontSize, patch]);
+    const restore = window.setTimeout(() => { scrollToPage(target); }, 60);
+    const release = window.setTimeout(() => { fontGuardRef.current = 0; }, 1200);
+    return () => { window.clearTimeout(restore); window.clearTimeout(release); fontGuardRef.current = 0; };
+  }, [fontSize, patch, scrollToPage]);
 
   const bookmarks = state.bookmarks ?? [];
   const isBookmarked = (verse: QuranVerse) => bookmarks.some(item => item.surah === verse.s && item.ayah === verse.a);
