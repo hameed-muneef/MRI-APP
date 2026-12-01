@@ -330,7 +330,15 @@ public class BackgroundAudioPlugin extends Plugin {
                     call.reject("cancelled");
                     return;
                 }
-                URL currentUrl = new URL(urlStr.replace(" ", "%20"));
+                // النص الصريح ممنوع في الإصدار: نرفع روابط التنزيل الخارجية إلى TLS.
+                String safeUrl = urlStr;
+                String lowerSafe = safeUrl.toLowerCase(Locale.US);
+                if (lowerSafe.startsWith("http://")
+                    && !lowerSafe.startsWith("http://localhost")
+                    && !lowerSafe.startsWith("http://127.0.0.1")) {
+                    safeUrl = "https://" + safeUrl.substring("http://".length());
+                }
+                URL currentUrl = new URL(safeUrl.replace(" ", "%20"));
                 for (int hop = 0; hop <= 6; hop++) {
                     if (gen != downloadGeneration.get()) {
                         call.reject("cancelled");
