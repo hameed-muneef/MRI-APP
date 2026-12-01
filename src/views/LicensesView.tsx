@@ -120,12 +120,13 @@ export default function LicensesView() {
         items={[
           {
             title: 'مواقع المساجد',
-            body: 'بيانات المساجد من مساهمي OpenStreetMap بموجب رخصة ODbL 1.0، ومن ويكي بيانات (CC0)، ومن Overture Maps / Meta بموجب رخصة CDLA-Permissive-2.0 — وقد تكون البيانات غير مكتملة.',
+            body: 'تتضمن بيانات المساجد بيانات من مصادر متعددة، منها OpenStreetMap (© مساهمو OpenStreetMap) وويكي بيانات (CC0) وOverture (CDLA-Permissive-2.0). الأجزاء المشتقة من OpenStreetMap متاحة تحت ODbL 1.0. قد تكون البيانات غير مكتملة.',
             links: [
               {label: 'OpenStreetMap', url: 'https://www.openstreetmap.org/copyright'},
               {label: 'رخصة ODbL 1.0', url: 'https://opendatacommons.org/licenses/odbl/'},
               {label: 'ويكي بيانات (CC0)', url: 'https://www.wikidata.org'},
               {label: 'رخصة CDLA-Permissive-2.0', url: 'https://cdla.dev/permissive-2-0/'},
+              {label: 'ملفات المساجد (ODbL)', url: 'https://github.com/hameed-muneef/MRI-APP/releases/tag/mosques-data-2026-12-01'},
             ],
           },
           {
