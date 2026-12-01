@@ -1,6 +1,8 @@
 package com.alrabbaniyoon.app;
 
 import android.app.Activity;
+import android.content.Context;
+import android.util.Base64;
 
 import com.android.billingclient.api.AcknowledgePurchaseParams;
 import com.android.billingclient.api.BillingClient;
@@ -20,6 +22,11 @@ import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
 
+import java.nio.charset.StandardCharsets;
+import java.security.KeyFactory;
+import java.security.MessageDigest;
+import java.security.PublicKey;
+import java.security.spec.X509EncodedKeySpec;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -28,7 +35,8 @@ import java.util.Map;
 
 /**
  * غلاف Google Play Billing. لا يعيد رمز الشراء إلى الواجهة أبدًا، ولا يخزّن أي بيانات دفع.
- * كل ما تعرفه الواجهة: الخطط وأسعارها، ونتيجة العملية، وحالة الاشتراك.
+ * كل ما تعرفه الواجهة: الخطط وأسعارها، ونتيجة العملية، وحالة الاشتراك، وبصمة الرمز (لا الرمز).
+ * بعد كل تحقق ناجح يخزّن القرار في EntitlementStore المشفّر؛ الواجهة تقرأ القرار ولا تكتبه.
  */
 @CapacitorPlugin(name = "PlayBilling")
 public class PlayBillingPlugin extends Plugin {
@@ -156,8 +164,8 @@ public class PlayBillingPlugin extends Plugin {
         return chosen == null || chosen.offerToken.isEmpty() ? null : chosen.offerToken;
     }
 
-    /** يرسل حالة الاشتراك فقط. رمز الشراء يبقى على الجهاز ولا يعبر إلى الواجهة. */
-    private static JSArray purchasesJson(List<Purchase> purchases) {
+    /** يرسل حالة الاشتراك فقط. رمز الشراء يبقى على الجهاز ولا يعبر إلى الواجهة (تُرسل بصمته). */
+    private JSArray purchasesJson(List<Purchase> purchases) {
         JSArray out = new JSArray();
         if (purchases == null) return out;
         for (Purchase purchase : purchases) {
@@ -168,9 +176,105 @@ public class PlayBillingPlugin extends Plugin {
             item.put("autoRenewing", purchase.isAutoRenewing());
             item.put("acknowledged", purchase.isAcknowledged());
             item.put("purchaseTimeMs", purchase.getPurchaseTime());
+            item.put("signatureVerified", isTrusted(getContext(), purchase));
+            item.put("tokenHash", shortHash(purchase.getPurchaseToken()));
+            item.put("orderId", purchase.getOrderId() == null ? "" : purchase.getOrderId());
             out.put(item);
         }
         return out;
+    }
+
+    /**
+     * مفتاح Play العام يُحقن وقت البناء (resValue play_license_key). غيابه يعني بناءً بلا تحقق توقيع،
+     * وهذا مسجَّل في القرار (configured.playKey) ولا يُخفي نفسه.
+     */
+    static boolean hasLicenseKey(Context context) {
+        try {
+            int id = context.getResources().getIdentifier("play_license_key", "string", context.getPackageName());
+            if (id == 0) return false;
+            String key = context.getString(id);
+            return key != null && !key.trim().isEmpty();
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    /** تحقق محلي من توقيع الشراء بمفتاح Play. صحيح فقط عند وجود المفتاح ومطابقة التوقيع. */
+    private static boolean verifySignature(Context context, String signedData, String signature) {
+        if (!hasLicenseKey(context) || signedData == null || signature == null || signature.isEmpty()) return false;
+        try {
+            int id = context.getResources().getIdentifier("play_license_key", "string", context.getPackageName());
+            String key = context.getString(id).replaceAll("\\s+", "");
+            byte[] decoded = Base64.decode(key, Base64.DEFAULT);
+            PublicKey publicKey = KeyFactory.getInstance("RSA").generatePublic(new X509EncodedKeySpec(decoded));
+            java.security.Signature verifier = java.security.Signature.getInstance("SHA1withRSA");
+            verifier.initVerify(publicKey);
+            verifier.update(signedData.getBytes(StandardCharsets.UTF_8));
+            return verifier.verify(Base64.decode(signature, Base64.DEFAULT));
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    /**
+     * هل يُعتمد الشراء؟ التوقيع إن كان المفتاح مهيّأً، أو ملكية Play وحدها إن لم يُهيَّأ المفتاح
+     * (حتى لا يُسقط بناءٌ بلا سرّ كل المشتركين). الحالة تُعلن في configured.playKey.
+     */
+    private static boolean isTrusted(Context context, Purchase purchase) {
+        if (purchase == null) return false;
+        if (verifySignature(context, purchase.getOriginalJson(), purchase.getSignature())) return true;
+        return !hasLicenseKey(context);
+    }
+
+    private static String shortHash(String value) {
+        if (value == null || value.isEmpty()) return "";
+        try {
+            byte[] digest = MessageDigest.getInstance("SHA-256").digest(value.getBytes(StandardCharsets.UTF_8));
+            StringBuilder out = new StringBuilder();
+            for (int i = 0; i < 8 && i < digest.length; i++) out.append(String.format("%02x", digest[i]));
+            return out.toString();
+        } catch (Exception e) {
+            return "";
+        }
+    }
+
+    /** يخزّن قرار الصلاحية بعد تحقق Play. الواجهة لا تكتب هذا السجل ولا تستطيع تعديله. */
+    private void persist(List<Purchase> purchases) {
+        Context context = getContext();
+        if (context == null) return;
+        String installId = EntitlementStore.installId(context);
+        long now = System.currentTimeMillis();
+        Purchase chosen = null;
+        if (purchases != null) {
+            for (Purchase purchase : purchases) {
+                if (purchase.getPurchaseState() != Purchase.PurchaseState.PURCHASED) continue;
+                if (isTrusted(context, purchase)) {
+                    chosen = purchase;
+                    break;
+                }
+            }
+        }
+        if (chosen != null) {
+            List<String> products = chosen.getProducts();
+            EntitlementStore.save(context, new EntitlementRecord(
+                chosen.isAutoRenewing() ? EntitlementRecord.STATE_ACTIVE : EntitlementRecord.STATE_CANCELED,
+                products.isEmpty() ? "" : products.get(0),
+                now,
+                installId,
+                shortHash(chosen.getPurchaseToken()),
+                chosen.getOrderId() == null ? "" : chosen.getOrderId(),
+                true));
+            return;
+        }
+        boolean pending = false;
+        if (purchases != null) {
+            for (Purchase purchase : purchases) {
+                if (purchase.getPurchaseState() == Purchase.PurchaseState.PENDING) pending = true;
+            }
+        }
+        EntitlementStore.save(context, new EntitlementRecord(
+            pending ? EntitlementRecord.STATE_PENDING : EntitlementRecord.STATE_NONE,
+            "", now, installId, "", "", false));
     }
 
     /** يؤكد أي شراء مكتمل لم يُؤكَّد بعد، وإلا رُفض تلقائيًا بعد ثلاثة أيام. */
@@ -272,6 +376,7 @@ public class PlayBillingPlugin extends Plugin {
                     return;
                 }
                 acknowledge(purchases);
+                persist(purchases);
                 JSObject out = new JSObject();
                 out.put("purchases", purchasesJson(purchases));
                 call.resolve(out);
@@ -285,6 +390,7 @@ public class PlayBillingPlugin extends Plugin {
         int code = result.getResponseCode();
         if (code == BillingClient.BillingResponseCode.OK && purchases != null && !purchases.isEmpty()) {
             acknowledge(purchases);
+            persist(purchases);
             boolean pending = false;
             for (Purchase purchase : purchases) {
                 if (purchase.getPurchaseState() == Purchase.PurchaseState.PENDING) pending = true;
@@ -301,6 +407,7 @@ public class PlayBillingPlugin extends Plugin {
                 QueryPurchasesParams.newBuilder().setProductType(BillingClient.ProductType.SUBS).build(),
                 (queryResult, owned) -> {
                     acknowledge(owned);
+                    persist(owned);
                     JSObject out = new JSObject();
                     out.put("outcome", "purchased");
                     out.put("purchases", purchasesJson(owned));
