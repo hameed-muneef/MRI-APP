@@ -184,7 +184,7 @@ export default function OfflineLibrary({kind, asset, notify}: Props) {
         المصدر: التفاسير (ومنها التفسير الميسر) والترجمات عبر Quran.com API v4 (Quran Foundation Content API)، إصدار النص غير محدد من المزود — النصوص تُنزَّل كما هي وتُحفظ على هذا الجهاز فقط للاستخدام الشخصي. راجع ترخيص كل طبعة قبل أي إعادة نشر.
       </p>
       {kind === 'tafsir' && (
-        <p>المصدر: {WORD_MEANINGS_ATTRIBUTION}، {WORD_MEANINGS_PROVIDER}. شروح عربية للكلمات قد تتضمن ملاحظات نحوية، وليست ترجمة آلية كلمة بكلمة.</p>
+        <p>المصدر: {WORD_MEANINGS_ATTRIBUTION}، {WORD_MEANINGS_PROVIDER}. شروح عربية للكلمات قد تتضمن ملاحظات نحوية، وليست ترجمة آلية كلمة بكلمة. <a href="https://tafsir.net" target="_blank" rel="noopener noreferrer">tafsir.net</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">رخصة CC BY 4.0</a></p>
       )}
     </div>
   </section>;

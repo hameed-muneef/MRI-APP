@@ -1,0 +1,194 @@
+import type {ReactNode} from 'react';
+import {BookOpen, FileText, Headphones, Landmark, MapPin, Scale} from 'lucide-react';
+import {BUNDLED_ADHAN_SOUNDS, EID_TAKBEERAT_SOUNDS} from '../sounds/adhan-catalog';
+
+type LicenseItem = {
+  title: string;
+  body: string;
+  links?: {label: string; url: string}[];
+};
+
+function LicenseSection({icon, title, items}: {icon: ReactNode; title: string; items: LicenseItem[]}) {
+  return (
+    <section className="panel license-section" dir="rtl">
+      <h2>{icon} {title}</h2>
+      {items.map(item => (
+        <div className="license-item" key={item.title}>
+          <h3>{item.title}</h3>
+          <p className="muted small">{item.body}</p>
+          {item.links && item.links.length > 0 && (
+            <p className="license-links small">
+              {item.links.map(link => (
+                <a key={link.url} href={link.url} target="_blank" rel="noopener noreferrer">{link.label}</a>
+              ))}
+            </p>
+          )}
+        </div>
+      ))}
+    </section>
+  );
+}
+
+export default function LicensesView() {
+  const recordings = [...BUNDLED_ADHAN_SOUNDS, ...EID_TAKBEERAT_SOUNDS].filter(sound => sound.credit);
+  return (
+    <div className="settings-hub licenses-view" dir="rtl">
+      <div className="page-intro">
+        <span className="eyebrow">الشفافية والمصادر</span>
+        <h1>التراخيص والمصادر</h1>
+        <p className="muted">المحتوى والبيانات والتسجيلات التي يعتمد عليها التطبيق، وتراخيصها ومصادرها.</p>
+      </div>
+
+      <LicenseSection
+        icon={<BookOpen size={18}/>}
+        title="القرآن الكريم"
+        items={[
+          {
+            title: 'نص المصحف',
+            body: 'نص المصحف: مجمع الملك فهد لطباعة المصحف الشريف (حفص عن عاصم، الرسم العثماني، الإصدار 3.0). تم التحقق منه بمقارنته بنص مشروع Tanzil (CC BY 3.0).',
+            links: [
+              {label: 'مجمع الملك فهد', url: 'https://qurancomplex.gov.sa'},
+              {label: 'tanzil.net', url: 'https://tanzil.net'},
+              {label: 'رخصة CC BY 3.0', url: 'https://creativecommons.org/licenses/by/3.0/'},
+            ],
+          },
+          {
+            title: 'الخط العثماني',
+            body: 'خط KFGQPC HAFS Uthmanic Script من مجمع الملك فهد لطباعة المصحف الشريف.',
+            links: [{label: 'مجمع الملك فهد', url: 'https://qurancomplex.gov.sa'}],
+          },
+          {
+            title: 'فواصل أسطر المصحف',
+            body: 'ترتيب الأسطر في صفحات المصحف من Quran.com API v4.',
+            links: [{label: 'Quran.com API', url: 'https://api-docs.quran.com'}],
+          },
+          {
+            title: 'التلاوات الصوتية',
+            body: 'تُبث التلاوات عبر الإنترنت من خوادم mp3quran.net، وحقوقها لقرّائها.',
+            links: [{label: 'mp3quran.net', url: 'https://mp3quran.net'}],
+          },
+        ]}
+      />
+
+      <LicenseSection
+        icon={<FileText size={18}/>}
+        title="التفاسير والترجمات ومعاني الكلمات"
+        items={[
+          {
+            title: 'التفاسير والترجمات',
+            body: 'التفاسير (ومنها التفسير الميسر) والترجمات عبر Quran.com API v4 (إصدار النص غير محدد من المزود).',
+            links: [{label: 'Quran.com API', url: 'https://api-docs.quran.com'}],
+          },
+          {
+            title: 'معاني الكلمات',
+            body: 'معاني الكلمات من مركز تفسير للدراسات القرآنية (tafsir.net) — بيانات مدمجة على الجهاز بترخيص CC BY 4.0 مع تكييف التنسيق؛ وهي شروح عربية قد تتضمن ملاحظات نحوية وليست ترجمة آلية كلمة بكلمة.',
+            links: [
+              {label: 'tafsir.net', url: 'https://tafsir.net'},
+              {label: 'رخصة CC BY 4.0', url: 'https://creativecommons.org/licenses/by/4.0/'},
+            ],
+          },
+        ]}
+      />
+
+      <LicenseSection
+        icon={<Landmark size={18}/>}
+        title="الأحاديث والأذكار"
+        items={[
+          {
+            title: 'الأحاديث',
+            body: 'الأحاديث: صحيح البخاري وصحيح مسلم من مستودع fawazahmed0/hadith-api، وحقوق النصوص والطبعة غير موثقة بشكل مستقل.',
+            links: [{label: 'مستودع hadith-api', url: 'https://github.com/fawazahmed0/hadith-api'}],
+          },
+          {
+            title: 'الأذكار',
+            body: 'حصن المسلم للشيخ سعيد القحطاني. البيانات المدمجة من مجموعة Islamic-Pro-azkar-API لـ Yousef I. M. Asalya بترخيص MIT، والأذكار نصوص دعاء وذكر وليست فتوى. الصوت بصوت حمد الدريهم ويُبث عبر الإنترنت من المستودع نفسه.',
+            links: [
+              {label: 'المستودع', url: 'https://github.com/YousefAsalya/Islamic-Pro-azkar-API'},
+              {label: 'رخصة MIT', url: 'https://raw.githubusercontent.com/YousefAsalya/Islamic-Pro-azkar-API/main/LICENSE'},
+            ],
+          },
+        ]}
+      />
+
+      <LicenseSection
+        icon={<MapPin size={18}/>}
+        title="بيانات المساجد والبث المباشر"
+        items={[
+          {
+            title: 'مواقع المساجد',
+            body: 'بيانات المساجد من مساهمي OpenStreetMap بموجب رخصة ODbL 1.0، ومن ويكي بيانات (CC0)، ومن Overture Maps / Meta بموجب رخصة CDLA-Permissive-2.0 — وقد تكون البيانات غير مكتملة.',
+            links: [
+              {label: 'OpenStreetMap', url: 'https://www.openstreetmap.org/copyright'},
+              {label: 'رخصة ODbL 1.0', url: 'https://opendatacommons.org/licenses/odbl/'},
+              {label: 'ويكي بيانات (CC0)', url: 'https://www.wikidata.org'},
+              {label: 'رخصة CDLA-Permissive-2.0', url: 'https://cdla.dev/permissive-2-0/'},
+            ],
+          },
+          {
+            title: 'البث المباشر من الحرمين',
+            body: 'قناتا القرآن الكريم والسنة النبوية من الهيئة السعودية للبث (منصة العولا)، وتُبثان عبر الإنترنت.',
+            links: [{label: 'aloula.sba.sa', url: 'https://aloula.sba.sa'}],
+          },
+        ]}
+      />
+
+      <LicenseSection
+        icon={<Scale size={18}/>}
+        title="الخطوط والأيقونات ومكتبات البرمجيات"
+        items={[
+          {
+            title: 'خطا Cairo وAmiri',
+            body: 'خط Cairo (حقوق مشروع Cairo، 2009) وخط Amiri (حقوق مشروع Amiri، 2010-2017) بترخيص SIL Open Font License 1.1. الملفات كما نُشرت دون تعديل، ونص الرخصة مرفق مع الخطوط.',
+            links: [
+              {label: 'مشروع Cairo', url: 'https://github.com/Gue3bara/Cairo'},
+              {label: 'مشروع Amiri', url: 'https://github.com/aliftype/amiri'},
+              {label: 'رخصة OFL 1.1', url: 'https://openfontlicense.org'},
+            ],
+          },
+          {
+            title: 'الأيقونات',
+            body: 'أيقونات الواجهة من مكتبة Lucide بترخيص ISC.',
+            links: [{label: 'lucide.dev', url: 'https://lucide.dev/license'}],
+          },
+          {
+            title: 'مكتبات مفتوحة المصدر',
+            body: 'React وCapacitor وSupabase JS وZod بترخيص MIT. hls.js وgeomagnetism بترخيص Apache-2.0.',
+            links: [
+              {label: 'MIT', url: 'https://opensource.org/license/mit'},
+              {label: 'Apache-2.0', url: 'https://www.apache.org/licenses/LICENSE-2.0'},
+              {label: 'ISC', url: 'https://opensource.org/license/isc-license-txt'},
+            ],
+          },
+        ]}
+      />
+
+      <LicenseSection
+        icon={<Scale size={18}/>}
+        title="الخلفيات والشعارات وأيقونات التطبيق"
+        items={[
+          {
+            title: 'من عمل صاحب التطبيق',
+            body: 'خلفيات التطبيق (ومنها خلفيات 2026 وخلفيات الثيم المدفوع) وشعارات التطبيق وأيقونات التطبيق من عمل صاحب التطبيق نفسه، وليست مأخوذة من مصدر خارجي.',
+          },
+        ]}
+      />
+
+      <section className="panel license-section" dir="rtl">
+        <h2><Headphones size={18}/> تسجيلات الأذان المرخّصة</h2>
+        <p className="muted small">
+          التسجيلات التالية من ويكيميديا كومنز برخص مفتوحة موثقة لكل تسجيل. النص الكامل للرخص مرفق داخل التطبيق بجانب ملفات الصوت.
+        </p>
+        <ul className="license-recordings">
+          {recordings.map(sound => (
+            <li key={sound.soundId}>
+              <strong>{sound.name}</strong>: «{sound.credit!.title}» — {sound.credit!.author}،{' '}
+              <a href={sound.credit!.licenseUrl} target="_blank" rel="noopener noreferrer">{sound.credit!.licenseName}</a>،{' '}
+              <a href={sound.credit!.sourceUrl} target="_blank" rel="noopener noreferrer">المصدر</a>. {sound.credit!.changes}
+            </li>
+          ))}
+        </ul>
+        <p className="muted small"><Scale size={13}/> تخضع التسجيلات المرخّصة برخصة CC BY-SA 4.0 لشرط المشاركة بالمثل، ونص الرخصة متاح من روابط الاعتماد أعلاه.</p>
+      </section>
+    </div>
+  );
+}

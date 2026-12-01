@@ -67,6 +67,7 @@ type Props = {
   onReplace: (state: State) => void;
   notify: (message: string) => void;
   onOpenProfile?: () => void;
+  onOpenLicenses?: () => void;
 };
 
 type SettingsTab = 'general' | 'alarms' | 'adhan' | 'quiet';
@@ -77,7 +78,7 @@ function tabForOpenSection(section: OpenSection | null): SettingsTab {
   return 'general';
 }
 
-export default function SettingsView({state, onReplace, notify, onOpenProfile}: Props) {
+export default function SettingsView({state, onReplace, notify, onOpenProfile, onOpenLicenses}: Props) {
   // الأهداف المخفية بعد انتهاء الاشتراك لا تظهر في قوائم التذكيرات ولا في سياق المخطط.
   const {goals: visibleGoals} = useVisibleGoals(state.goals);
   const [initialTarget] = useState<OpenSection | null>(() => consumeOpenSection());
@@ -325,6 +326,9 @@ export default function SettingsView({state, onReplace, notify, onOpenProfile}: 
             {isDefaultPlaying ? <Square size={16}/> : <Play size={16}/>} {isDefaultPlaying ? 'إيقاف' : 'معاينة'}
           </button>
         </div>
+        <p className="muted small adhan-credits-link">
+          <button type="button" className="link-btn" onClick={onOpenLicenses}>اعتمادات التسجيلات المرخّصة والتراخيص</button>
+        </p>
 
       </section>
       <AdhanPlayer notify={notify}/>
@@ -451,7 +455,7 @@ export default function SettingsView({state, onReplace, notify, onOpenProfile}: 
             <div className="settings-collapsible-body">
               <p className="muted">بياناتك والموقع على جهازك فقط ولا يُرسلان إلى أي خادم. هذه أداة تنظيم شخصية وليست تقييمًا للعبادة.</p>
               <p className="muted">سياسة الخصوصية: <a href="https://alrabbaniyun.com/privacy.html" target="_blank" rel="noopener noreferrer">alrabbaniyun.com/privacy.html</a></p>
-              <p className="muted small">مصادر المحتوى: نص القرآن من مشروع Tanzil (CC BY 3.0)، والخط العثماني من مجمع الملك فهد لطباعة المصحف الشريف. التفاسير (ومنها التفسير الميسر) والترجمات عبر Quran.com API v4 (إصدار النص غير محدد من المزود). معاني الكلمات من مركز تفسير للدراسات القرآنية (tafsir.net) — بيانات مدمجة على الجهاز بترخيص CC BY 4.0 (creativecommons.org/licenses/by/4.0) مع تكييف التنسيق؛ وهي شروح عربية قد تتضمن ملاحظات نحوية وليست ترجمة آلية كلمة بكلمة. الأحاديث من مستودع fawazahmed0/hadith-api (The Unlicense / Public Domain).</p>
+              <p className="muted small">مصادر المحتوى والتراخيص: <button type="button" className="link-btn" onClick={onOpenLicenses}>شاشة التراخيص والمصادر</button></p>
             </div>
           </details>
         </div>

@@ -62,6 +62,7 @@ const MonthlyPlanner=lazy(()=>import('./views/MonthlyPlanner'));
 const ReflectionView=lazy(()=>import('./views/ReflectionView'));
 const WirdsView=lazy(()=>import('./views/WirdsView'));
 const SettingsView=lazy(()=>import('./views/SettingsView'));
+const LicensesView=lazy(()=>import('./views/LicensesView'));
 const TodayTasksView=lazy(()=>import('./views/TodayTasksView'));
 const ProfileView=lazy(()=>import('./views/ProfileView'));
 const QuranSunnahView=lazy(()=>import('./views/QuranSunnahView'));
@@ -77,7 +78,7 @@ const featureByView:Partial<Record<View,string>>={day:'daily_planning',tasks:'da
 const retiredViews=new Set<string>(['circles','courses','study','shares','teacher']);
 type FeatureAccess={view:View;status:'checking'|'allowed'|'denied'|'error';title?:string;enabled?:boolean;price_amount:number|null;currency_code:string|null;billing_interval:string|null};
 
-const crumbs:Record<View,string>={achievement:'الإنجاز',home:'الرئيسية',day:'يومي مع الله',tasks:'مركز المهام',week:'أسبوعي مع الله',month:'شهري مع الله',goals:'المؤمن القوي',quran:'القرآن والسنة',haramain:'من الحرمين الشريفين',reflect:'محاسبة النفس',wird:'زكِّ نفسك',profile:'حسابي',settings:'الإعدادات',payment:'دفع الاشتراك',paymentHistory:'سجل الدفع',qibla:'اتجاه القبلة',mosques:'المساجد القريبة'};
+const crumbs:Record<View,string>={achievement:'الإنجاز',home:'الرئيسية',day:'يومي مع الله',tasks:'مركز المهام',week:'أسبوعي مع الله',month:'شهري مع الله',goals:'المؤمن القوي',quran:'القرآن والسنة',haramain:'من الحرمين الشريفين',reflect:'محاسبة النفس',wird:'زكِّ نفسك',profile:'حسابي',settings:'الإعدادات',licenses:'التراخيص والمصادر',payment:'دفع الاشتراك',paymentHistory:'سجل الدفع',qibla:'اتجاه القبلة',mosques:'المساجد القريبة'};
 const dailySuiteViews:Array<{id:View;label:string}>=[
   {id:'tasks',label:'مهام اليوم'},
   {id:'day',label:'يومي'},
@@ -526,12 +527,13 @@ function Workspace({user,admin}:{user:User|null;admin:boolean}){
     {view==='quran'&&<QuranSunnahView state={state.quran} onState={quran=>update(s=>({...s,quran}))} tasks={state.tasks} onTasks={tasks=>update(s=>({...s,tasks}))} taskSchedules={state.taskSchedules??{}} onTaskSchedules={taskSchedules=>update(s=>({...s,taskSchedules}))} notify={notify} onOpenTasks={()=>navigate('tasks')} initialSection={quranSection} onBackToPrevious={navigateBack}/>}
     {view==='haramain'&&<HaramainLive/>}
 {view==='qibla'&&<QiblaScreen notify={notify}/>}
-    {view==='mosques'&&<MosquesScreen notify={notify}/>}
+    {view==='mosques'&&<MosquesScreen notify={notify} onOpenLicenses={()=>navigate('licenses')}/>}
     {view==='reflect'&&<ReflectionView reflections={state.reflections} onAdd={text=>{update(s=>({...s,reflections:[newReflection(text),...s.reflections]}));notify('حُفظت المراجعة')}} onDelete={id=>update(s=>({...s,reflections:s.reflections.filter(x=>x.id!==id)}))} navigate={navigate}/>}
 
     {view==='wird'&&<WirdsView wirds={state.wirds} coachSettings={state.coachSettings} onCountChange={(id,delta)=>update(s=>{const before=normalizeWirds(s.wirds).find(w=>w.id===id);const wirds=changeWirdCount(s.wirds,id,delta);const after=wirds.find(w=>w.id===id);const completed=!!before&&!!after&&after.target>0&&before.count<before.target&&after.count>=after.target;return {...s,wirds,achievementLog:completed?appendEntry(s.achievementLog,makeEntry('wird_complete',id,today(),after.title)):s.achievementLog}})} onWirds={wirds=>update(s=>({...s,wirds:normalizeWirds(wirds)}))} notify={notify} navigate={navigate} onAddTask={(task,schedule)=>update(s=>({...s,tasks:[...s.tasks,task],taskSchedules:schedule?{...(s.taskSchedules??{}),[task.id]:schedule}:s.taskSchedules}))}/>}
     {!LOCAL_ONLY&&view==='profile'&&<ProfileView user={user!} notify={notify} onProfileSaved={()=>{}}/>}
-    {view==='settings'&&<SettingsView state={state} onReplace={setState} notify={notify} onOpenProfile={()=>navigate('profile')}/>}
+    {view==='settings'&&<SettingsView state={state} onReplace={setState} notify={notify} onOpenProfile={()=>navigate('profile')} onOpenLicenses={()=>navigate('licenses')}/>}
+    {view==='licenses'&&<LicensesView/>}
     {!LOCAL_ONLY&&view==='payment'&&<PaymentCheckout user={user!} featureKey={paymentFeature} onBack={()=>navigate('home')}/>}
     {!LOCAL_ONLY&&view==='paymentHistory'&&<PaymentHistory user={user!} onBack={()=>navigate('home')} onNotify={notify}/>}
     </Suspense></ErrorBoundary>}

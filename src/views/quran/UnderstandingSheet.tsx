@@ -118,7 +118,7 @@ export default function UnderstandingSheet({ surah, surahName, ayahStart, ayahEn
       {!loading&&!contentError&&<p className="qm-muted qm-attribution">{attributionLabel(TRANSLATIONS.find(t=>t.id===translationId)?.name??'الترجمة')}</p>}</>}
       {topic==='words'&&<>
       {loading?<p role="status">جارٍ التحميل…</p>:wordsError?<p className="qm-sheet-body">تعذر تحميل معاني الكلمات. تحقق من الاتصال وأعد المحاولة.</p>:(words&&words.length?<dl className="qm-words">{words.map((w,i)=><div key={i}><dt>{w.word}</dt><dd>{w.meaning}</dd></div>)}</dl>:<p className="qm-sheet-body">لا توجد شروح كلمات لهذه الآية في هذا المصدر.</p>)}
-      {!loading&&!wordsError&&<p className="qm-muted qm-attribution">{attributionLabel(WORD_MEANINGS_ATTRIBUTION,WORD_MEANINGS_PROVIDER)}</p>}</>}
+      {!loading&&!wordsError&&<p className="qm-muted qm-attribution">{attributionLabel(WORD_MEANINGS_ATTRIBUTION,WORD_MEANINGS_PROVIDER)} <a href="https://tafsir.net" target="_blank" rel="noopener noreferrer">tafsir.net</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">رخصة CC BY 4.0</a></p>}</>}
       {!loading&&(((topic==='tafsir'||topic==='translation')&&contentError)||(topic==='words'&&wordsError))&&<button onClick={()=>setRetry(v=>v+1)}>إعادة تحميل المصدر</button>}
       <details><summary>ملاحظاتي الخاصة</summary>
       <h4>ملاحظاتي الخاصة</h4>
