@@ -162,6 +162,17 @@ export default function LicensesView() {
         ]}
       />
 
+      <LicenseSection
+        icon={<Scale size={18}/>}
+        title="الخلفيات والشعارات وأيقونات التطبيق"
+        items={[
+          {
+            title: 'من عمل صاحب التطبيق',
+            body: 'خلفيات التطبيق (ومنها خلفيات 2026 وخلفيات الثيم المدفوع) وشعارات التطبيق وأيقونات التطبيق من عمل صاحب التطبيق نفسه، وليست مأخوذة من مصدر خارجي.',
+          },
+        ]}
+      />
+
       <section className="panel license-section" dir="rtl">
         <h2><Headphones size={18}/> تسجيلات الأذان المرخّصة</h2>
         <p className="muted small">
