@@ -23,6 +23,7 @@ import android.media.MediaMetadata;
 import android.media.MediaPlayer;
 import android.media.session.MediaSession;
 import android.media.session.PlaybackState;
+import android.content.ContentResolver;
 import android.net.Uri;
 import android.net.wifi.WifiManager;
 import android.os.Build;
@@ -765,6 +766,19 @@ public class BackgroundAudioService extends Service {
                 if (tempAsset.exists()) {
                     //noinspection ResultOfMethodCallIgnored
                     tempAsset.delete();
+                }
+                // Bundled adhan audio ships once, in res/raw only (the web-asset copy is
+                // stripped at build time to avoid duplication). Resolve those names to
+                // their raw resource so native playback keeps working.
+                String relPath = cleanPath.replaceFirst("^/+", "");
+                if (relPath.startsWith("sounds/adhan/")) {
+                    String rawName = CustomSounds.sanitizeRawSound(
+                            relPath.substring("sounds/adhan/".length()));
+                    if (!rawName.isEmpty()
+                            && getResources().getIdentifier(rawName, "raw", getPackageName()) != 0) {
+                        return ResolvedSource.contentUri(Uri.parse(ContentResolver.SCHEME_ANDROID_RESOURCE
+                                + "://" + getPackageName() + "/raw/" + rawName));
+                    }
                 }
                 throw assetEx;
             }
