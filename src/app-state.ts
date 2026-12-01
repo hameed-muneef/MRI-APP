@@ -1,4 +1,4 @@
-import {parseStoredState} from './state-schema';
+import {salvageStoredState,type SalvageReport} from './state-schema';
 import {type DayPlan} from './DayPlanner';
 import {type DayRecords} from './day-tracking';
 import {type Goal} from './goal-plan';
@@ -45,22 +45,55 @@ export function serializeState(state: State): string {
   return JSON.stringify({ ...unknownExtras, ...state });
 }
 
+export type LoadReport=SalvageReport&{at:string;backupKey?:string;resetToSeed:boolean};
+let lastLoadReport:LoadReport|null=null;
+
+/** تقرير آخر قراءة للحالة: كم حقلًا أُعيد لقيمه الافتراضية (يُعرض في السجل فقط، بلا نافذة). */
+export function lastStateLoadReport():LoadReport|null{return lastLoadReport}
+
 export function load(storageKey='rabbani-v1'):State{
-  try{return loadFromRaw(localStorage.getItem(storageKey))}catch{return createSeed()}
+  try{
+    const raw=localStorage.getItem(storageKey);
+    const state=loadFromRaw(raw);
+    if(raw&&lastLoadReport&&(lastLoadReport.dropped.length>0||lastLoadReport.jsonBroken||lastLoadReport.resetToSeed)){
+      // نسخة .bak قبل أول كتابة بعد أي ترحيل جزئي: تبقى البيانات الأصلية قابلة للاسترجاع.
+      const backupKey=`${storageKey}.bak`;
+      try{
+        if(!localStorage.getItem(backupKey))localStorage.setItem(backupKey,raw);
+        lastLoadReport.backupKey=backupKey;
+      }catch{/* التخزين ممتلئ: لا نُفشل القراءة من أجل النسخة الاحتياطية */}
+    }
+    return state;
+  }catch{return createSeed()}
 }
 
 export function loadFromRaw(raw:string|null):State{
   unknownExtras={};
-  try{
-    if(raw){
-      const x=parseStoredState(raw);
-      try{
-        const stored=JSON.parse(raw) as Record<string,unknown>;
-        unknownExtras=Object.fromEntries(Object.entries(stored).filter(([key])=>!STATE_KEYS.has(key)));
-      }catch{unknownExtras={}}
-      return {...createSeed(),...x,quran:{...createQuranState(),...(x.quran??{})},wirds:normalizeWirds(x.wirds||[])};
+  lastLoadReport=null;
+  if(raw){
+    const {value,report}=salvageStoredState(raw);
+    lastLoadReport={...report,at:new Date().toISOString(),resetToSeed:value===null};
+    if(!value){
+      console.warn('[state] تعذر قراءة الحالة المحفوظة (JSON غير صالح)؛ بدأنا من القيم الافتراضية.');
+      return createSeed();
     }
-  }catch{/* تجاهل: بيانات تالفة تعني البدء من الصفر */}
-  unknownExtras={};
+    try{
+      const stored=JSON.parse(raw) as Record<string,unknown>;
+      unknownExtras=Object.fromEntries(Object.entries(stored).filter(([key])=>!STATE_KEYS.has(key)));
+    }catch{unknownExtras={}}
+    const x=value as Partial<State>;
+    if(report.dropped.length>0){
+      console.warn(`[state] أُعيد ${report.dropped.length} حقلًا إلى قيمه الافتراضية: ${report.dropped.join(' · ')}`);
+    }
+    const seed=createSeed();
+    const droppedKeys=new Set(report.dropped.map(entry=>entry.split(' ')[0]));
+    return {
+      ...seed,
+      ...x,
+      quran:{...createQuranState(),...(x.quran??{})},
+      // قائمة أُسقطت بالكامل تعود إلى قيمها الافتراضية لا إلى قائمة فارغة
+      wirds:droppedKeys.has('wirds')?seed.wirds:normalizeWirds(x.wirds||[]),
+    };
+  }
   return createSeed();
 }

@@ -45,4 +45,70 @@ export const storedStateSchema=obj({
  taskSchedules:rec(schedule).optional(),dayPlan:dayPlan.optional(),dayRecords:rec(dayRecord).optional(),
  prayerLocation:obj({name:str,country:str,latitude:num.min(-90).max(90),longitude:num.min(-180).max(180),timezone:str.refine(zone=>{try{new Intl.DateTimeFormat('en',{timeZone:zone});return true}catch{return false}}),method:num.optional(),school:z.union([z.literal(0),z.literal(1)]).optional()}).optional(),quran:quran.optional(),achievementLog:z.array(obj({id:str,kind:z.enum(['bilquran_step','adhkar_category','wird_complete']),date:str,refId:str,label:str.optional(),at:str})).optional(),
 });
-export function parseStoredState(raw:string){return storedStateSchema.parse(JSON.parse(raw))}
+// التحقق الصارم: يُستخدم لرفض نسخة احتياطية تالفة قبل الكتابة.
+export function parseStoredState(raw:string){
+  const result=storedStateSchema.safeParse(JSON.parse(raw));
+  if(!result.success)throw result.error;
+  return result.data;
+}
+
+type FieldShape=Record<string,z.ZodTypeAny>;
+const fieldShape=storedStateSchema.shape as FieldShape;
+export type SalvageReport={dropped:string[];jsonBroken:boolean};
+type SalvagedValue={ok:true;value:unknown}|{ok:false;kept?:unknown;lost:number};
+
+// الحقول اختيارية (optional)، فنتجاوز الغلاف قبل البحث عن عنصر القائمة أو قيمة السجل.
+function unwrap(schema:z.ZodTypeAny):z.ZodTypeAny{
+  let current=schema;
+  for(let depth=0;depth<5;depth+=1){
+    const inner=(current as unknown as {def?:{innerType?:z.ZodTypeAny}}).def?.innerType;
+    if(!inner)break;
+    current=inner;
+  }
+  return current;
+}
+
+// نُسقط أصغر جزء ممكن: عنصر قائمة تالف أو مدخل سجل تالف، لا القائمة كلها.
+function salvageField(schema:z.ZodTypeAny,raw:unknown):SalvagedValue{
+  const direct=schema.safeParse(raw);
+  if(direct.success)return {ok:true,value:direct.data};
+  const inner=unwrap(schema);
+  const element=(inner as unknown as {element?:z.ZodTypeAny}).element;
+  if(Array.isArray(raw)&&element){
+    const kept=raw.filter(item=>element.safeParse(item).success);
+    return kept.length?{ok:false,kept,lost:raw.length-kept.length}:{ok:false,lost:raw.length};
+  }
+  const valueSchema=(inner as unknown as {valueType?:z.ZodTypeAny}).valueType;
+  if(raw&&typeof raw==='object'&&!Array.isArray(raw)&&valueSchema){
+    const kept:Record<string,unknown>={};
+    let lost=0;
+    for(const [key,entry] of Object.entries(raw as Record<string,unknown>)){
+      const parsed=valueSchema.safeParse(entry);
+      if(parsed.success)kept[key]=parsed.data;else lost+=1;
+    }
+    return Object.keys(kept).length?{ok:false,kept,lost}:{ok:false,lost};
+  }
+  return {ok:false,lost:1};
+}
+
+/** يقرأ حالة محفوظة ويُبقي كل جزء صالح منها بدل رفض الملف كله.
+ *  value=null يعني أن النص ليس JSON صالحًا أصلًا (لا شيء يُستعاد). */
+export function salvageStoredState(raw:string):{value:Record<string,unknown>|null;report:SalvageReport}{
+  let parsed:unknown;
+  try{parsed=JSON.parse(raw)}catch{return {value:null,report:{dropped:[],jsonBroken:true}}}
+  if(!parsed||typeof parsed!=='object'||Array.isArray(parsed))return {value:null,report:{dropped:[],jsonBroken:true}};
+  const whole=storedStateSchema.safeParse(parsed);
+  if(whole.success)return {value:whole.data as Record<string,unknown>,report:{dropped:[],jsonBroken:false}};
+  const value:Record<string,unknown>={};
+  const dropped:string[]=[];
+  for(const [key,rawValue] of Object.entries(parsed as Record<string,unknown>)){
+    const schema=fieldShape[key];
+    // حقل لا تعرفه هذه النسخة: يُترك كما هو ويُعاد كتابته مع الحالة (unknownExtras)
+    if(!schema)continue;
+    const result=salvageField(schema,rawValue);
+    if(result.ok){value[key]=result.value;continue}
+    if('kept' in result&&result.kept!==undefined)value[key]=result.kept;
+    dropped.push(result.lost>1?`${key} (${result.lost})`:key);
+  }
+  return {value,report:{dropped,jsonBroken:false}};
+}
