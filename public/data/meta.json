@@ -2,7 +2,7 @@
   "version": 1,
   "dataDate": "2026-12-01",
   "attribution": "© مساهمو OpenStreetMap (ODbL) • ويكي بيانات (CC0) • Overture Maps / Meta (CDLA-Permissive-2.0) — قد تكون البيانات غير مكتملة",
-  "totalCount": 552366,
+  "totalCount": 555113,
   "fields": [
     "id",
     "name",
@@ -17,7 +17,7 @@
       "count": 98175,
       "file": "in.json",
       "rawBytes": 12231805,
-      "gzipBytes": 4509053,
+      "gzipBytes": 4512583,
       "bbox": [
         7.01429,
         68.50175,
@@ -35,7 +35,7 @@
       "count": 32165,
       "file": "pk.json",
       "rawBytes": 3687766,
-      "gzipBytes": 1223426,
+      "gzipBytes": 1224701,
       "bbox": [
         24.39915,
         61.58727,
@@ -50,10 +50,10 @@
     "DZ": {
       "code": "DZ",
       "nameAr": "الجزائر",
-      "count": 30749,
+      "count": 30752,
       "file": "dz.json",
-      "rawBytes": 2446678,
-      "gzipBytes": 689564,
+      "rawBytes": 2447082,
+      "gzipBytes": 693472,
       "bbox": [
         19.56267,
         -8.14818,
@@ -68,10 +68,10 @@
     "TR": {
       "code": "TR",
       "nameAr": "تركيا",
-      "count": 65665,
+      "count": 67793,
       "file": "tr.json",
-      "rawBytes": 5895316,
-      "gzipBytes": 1975440,
+      "rawBytes": 6046186,
+      "gzipBytes": 2051059,
       "bbox": [
         35.85879,
         25.7076,
@@ -86,10 +86,10 @@
     "SA": {
       "code": "SA",
       "nameAr": "السعودية",
-      "count": 67788,
+      "count": 67790,
       "file": "sa.json",
-      "rawBytes": 4851846,
-      "gzipBytes": 1459755,
+      "rawBytes": 4852033,
+      "gzipBytes": 1471360,
       "bbox": [
         16.4075,
         34.7417,
@@ -104,10 +104,10 @@
     "MA": {
       "code": "MA",
       "nameAr": "المغرب",
-      "count": 29104,
+      "count": 29113,
       "file": "ma.json",
-      "rawBytes": 2300908,
-      "gzipBytes": 750948,
+      "rawBytes": 2301386,
+      "gzipBytes": 754317,
       "bbox": [
         21.36633,
         -16.96126,
@@ -125,7 +125,7 @@
       "count": 11762,
       "file": "bd.json",
       "rawBytes": 1570756,
-      "gzipBytes": 439512,
+      "gzipBytes": 440853,
       "bbox": [
         21.00326,
         88.07293,
@@ -140,10 +140,10 @@
     "IQ": {
       "code": "IQ",
       "nameAr": "العراق",
-      "count": 9199,
+      "count": 9200,
       "file": "iq.json",
-      "rawBytes": 796084,
-      "gzipBytes": 245947,
+      "rawBytes": 796186,
+      "gzipBytes": 247915,
       "bbox": [
         29.92963,
         40.28328,
@@ -158,10 +158,10 @@
     "EG": {
       "code": "EG",
       "nameAr": "مصر",
-      "count": 61255,
+      "count": 61272,
       "file": "eg.json",
-      "rawBytes": 4850771,
-      "gzipBytes": 1316072,
+      "rawBytes": 4852569,
+      "gzipBytes": 1328092,
       "bbox": [
         22.00397,
         25.05476,
@@ -179,7 +179,7 @@
       "count": 7804,
       "file": "sy.json",
       "rawBytes": 643868,
-      "gzipBytes": 195696,
+      "gzipBytes": 196958,
       "bbox": [
         32.40797,
         35.37111,
@@ -194,10 +194,10 @@
     "LY": {
       "code": "LY",
       "nameAr": "ليبيا",
-      "count": 7612,
+      "count": 7613,
       "file": "ly.json",
-      "rawBytes": 461101,
-      "gzipBytes": 150413,
+      "rawBytes": 461239,
+      "gzipBytes": 152397,
       "bbox": [
         21.66479,
         9.48285,
@@ -215,7 +215,7 @@
       "count": 6929,
       "file": "ae.json",
       "rawBytes": 594180,
-      "gzipBytes": 182382,
+      "gzipBytes": 184161,
       "bbox": [
         22.7641,
         51.55058,
@@ -233,7 +233,7 @@
       "count": 25169,
       "file": "ye.json",
       "rawBytes": 1669621,
-      "gzipBytes": 472117,
+      "gzipBytes": 475680,
       "bbox": [
         12.18559,
         42.56044,
@@ -251,7 +251,7 @@
       "count": 5476,
       "file": "id.json",
       "rawBytes": 926692,
-      "gzipBytes": 280695,
+      "gzipBytes": 281421,
       "bbox": [
         -10.91371,
         95.23529,
@@ -269,7 +269,7 @@
       "count": 5381,
       "file": "tn.json",
       "rawBytes": 383611,
-      "gzipBytes": 130390,
+      "gzipBytes": 131702,
       "bbox": [
         32.00837,
         7.58974,
@@ -284,10 +284,10 @@
     "SD": {
       "code": "SD",
       "nameAr": "السودان",
-      "count": 5062,
+      "count": 5063,
       "file": "sd.json",
-      "rawBytes": 269193,
-      "gzipBytes": 89033,
+      "rawBytes": 269307,
+      "gzipBytes": 90467,
       "bbox": [
         3.58568,
         21.88912,
@@ -305,7 +305,7 @@
       "count": 8262,
       "file": "ir.json",
       "rawBytes": 1152942,
-      "gzipBytes": 322852,
+      "gzipBytes": 323533,
       "bbox": [
         25.1385,
         44.15405,
@@ -323,7 +323,7 @@
       "count": 3700,
       "file": "so.json",
       "rawBytes": 240626,
-      "gzipBytes": 78206,
+      "gzipBytes": 78702,
       "bbox": [
         -1.63951,
         40.99449,
@@ -338,10 +338,10 @@
     "OM": {
       "code": "OM",
       "nameAr": "عُمان",
-      "count": 3770,
+      "count": 3771,
       "file": "om.json",
-      "rawBytes": 257383,
-      "gzipBytes": 82222,
+      "rawBytes": 257465,
+      "gzipBytes": 83127,
       "bbox": [
         16.66171,
         30.68114,
@@ -359,7 +359,7 @@
       "count": 3402,
       "file": "jo.json",
       "rawBytes": 326617,
-      "gzipBytes": 100308,
+      "gzipBytes": 101582,
       "bbox": [
         29.35858,
         34.96468,
@@ -374,10 +374,10 @@
     "GB": {
       "code": "GB",
       "nameAr": "المملكة المتحدة",
-      "count": 2572,
+      "count": 2659,
       "file": "gb.json",
-      "rawBytes": 264964,
-      "gzipBytes": 98985,
+      "rawBytes": 272941,
+      "gzipBytes": 103755,
       "bbox": [
         36.6047,
         -7.32456,
@@ -395,7 +395,7 @@
       "count": 1826,
       "file": "mr.json",
       "rawBytes": 145343,
-      "gzipBytes": 40965,
+      "gzipBytes": 41269,
       "bbox": [
         14.56519,
         -17.42671,
@@ -410,10 +410,10 @@
     "PS": {
       "code": "PS",
       "nameAr": "فلسطين",
-      "count": 3493,
+      "count": 3495,
       "file": "ps.json",
-      "rawBytes": 216361,
-      "gzipBytes": 70010,
+      "rawBytes": 216586,
+      "gzipBytes": 70878,
       "bbox": [
         31.14869,
         34.2387,
@@ -431,7 +431,7 @@
       "count": 2634,
       "file": "ng.json",
       "rawBytes": 325357,
-      "gzipBytes": 105104,
+      "gzipBytes": 105550,
       "bbox": [
         4.76031,
         2.74489,
@@ -446,10 +446,10 @@
     "KW": {
       "code": "KW",
       "nameAr": "الكويت",
-      "count": 2302,
+      "count": 2303,
       "file": "kw.json",
-      "rawBytes": 192425,
-      "gzipBytes": 57688,
+      "rawBytes": 192520,
+      "gzipBytes": 58299,
       "bbox": [
         9.94673,
         43.19279,
@@ -467,7 +467,7 @@
       "count": 2247,
       "file": "ug.json",
       "rawBytes": 195547,
-      "gzipBytes": 60274,
+      "gzipBytes": 60646,
       "bbox": [
         -1.31471,
         29.63638,
@@ -485,7 +485,7 @@
       "count": 2141,
       "file": "us.json",
       "rawBytes": 273530,
-      "gzipBytes": 98017,
+      "gzipBytes": 98604,
       "bbox": [
         19.54853,
         -159.31425,
@@ -503,7 +503,7 @@
       "count": 2089,
       "file": "lb.json",
       "rawBytes": 146504,
-      "gzipBytes": 48730,
+      "gzipBytes": 49162,
       "bbox": [
         33.07964,
         35.13946,
@@ -521,7 +521,7 @@
       "count": 2057,
       "file": "af.json",
       "rawBytes": 233847,
-      "gzipBytes": 65977,
+      "gzipBytes": 66114,
       "bbox": [
         30.958,
         61.088,
@@ -539,7 +539,7 @@
       "count": 1998,
       "file": "qa.json",
       "rawBytes": 167625,
-      "gzipBytes": 51453,
+      "gzipBytes": 51880,
       "bbox": [
         24.56033,
         50.7439,
@@ -557,7 +557,7 @@
       "count": 1744,
       "file": "tz.json",
       "rawBytes": 161774,
-      "gzipBytes": 50611,
+      "gzipBytes": 50739,
       "bbox": [
         -11.287,
         29.62,
@@ -572,10 +572,10 @@
     "DE": {
       "code": "DE",
       "nameAr": "ألمانيا",
-      "count": 2620,
+      "count": 2721,
       "file": "de.json",
-      "rawBytes": 270250,
-      "gzipBytes": 97065,
+      "rawBytes": 279695,
+      "gzipBytes": 102245,
       "bbox": [
         47.49229,
         6.07154,
@@ -593,7 +593,7 @@
       "count": 1051,
       "file": "az.json",
       "rawBytes": 100388,
-      "gzipBytes": 33305,
+      "gzipBytes": 33238,
       "bbox": [
         38.45574,
         44.78781,
@@ -611,7 +611,7 @@
       "count": 1344,
       "file": "uz.json",
       "rawBytes": 156021,
-      "gzipBytes": 46499,
+      "gzipBytes": 46589,
       "bbox": [
         37.23298,
         56.19481,
@@ -629,7 +629,7 @@
       "count": 1264,
       "file": "bh.json",
       "rawBytes": 111358,
-      "gzipBytes": 32036,
+      "gzipBytes": 32303,
       "bbox": [
         25.71766,
         50.31918,
@@ -644,10 +644,10 @@
     "FR": {
       "code": "FR",
       "nameAr": "فرنسا",
-      "count": 1820,
+      "count": 1899,
       "file": "fr.json",
-      "rawBytes": 195156,
-      "gzipBytes": 70285,
+      "rawBytes": 202259,
+      "gzipBytes": 73671,
       "bbox": [
         -21.32657,
         -61.51118,
@@ -665,7 +665,7 @@
       "count": 1149,
       "file": "kg.json",
       "rawBytes": 106001,
-      "gzipBytes": 33397,
+      "gzipBytes": 33475,
       "bbox": [
         39.49829,
         69.33374,
@@ -683,7 +683,7 @@
       "count": 1256,
       "file": "ml.json",
       "rawBytes": 106487,
-      "gzipBytes": 32975,
+      "gzipBytes": 33043,
       "bbox": [
         10.31803,
         -64.9172,
@@ -701,7 +701,7 @@
       "count": 952,
       "file": "my.json",
       "rawBytes": 137175,
-      "gzipBytes": 41047,
+      "gzipBytes": 41211,
       "bbox": [
         1.372,
         99.673,
@@ -719,7 +719,7 @@
       "count": 936,
       "file": "ru.json",
       "rawBytes": 116139,
-      "gzipBytes": 33170,
+      "gzipBytes": 33264,
       "bbox": [
         41.71621,
         20.56244,
@@ -737,7 +737,7 @@
       "count": 878,
       "file": "za.json",
       "rawBytes": 111733,
-      "gzipBytes": 38999,
+      "gzipBytes": 39238,
       "bbox": [
         -34.584,
         16.871,
@@ -755,7 +755,7 @@
       "count": 861,
       "file": "th.json",
       "rawBytes": 156469,
-      "gzipBytes": 41165,
+      "gzipBytes": 41254,
       "bbox": [
         5.775,
         97.739,
@@ -773,7 +773,7 @@
       "count": 837,
       "file": "ph.json",
       "rawBytes": 101404,
-      "gzipBytes": 29530,
+      "gzipBytes": 29651,
       "bbox": [
         4.81437,
         117.62153,
@@ -788,10 +788,10 @@
     "BA": {
       "code": "BA",
       "nameAr": "البوسنة والهرسك",
-      "count": 1795,
+      "count": 1830,
       "file": "ba.json",
-      "rawBytes": 139526,
-      "gzipBytes": 45283,
+      "rawBytes": 142506,
+      "gzipBytes": 46964,
       "bbox": [
         42.67436,
         15.78122,
@@ -809,7 +809,7 @@
       "count": 693,
       "file": "gh.json",
       "rawBytes": 63865,
-      "gzipBytes": 21929,
+      "gzipBytes": 21997,
       "bbox": [
         4.89128,
         -3.04752,
@@ -827,7 +827,7 @@
       "count": 653,
       "file": "mv.json",
       "rawBytes": 62630,
-      "gzipBytes": 18535,
+      "gzipBytes": 18602,
       "bbox": [
         -0.695,
         72.706,
@@ -845,7 +845,7 @@
       "count": 646,
       "file": "tj.json",
       "rawBytes": 64706,
-      "gzipBytes": 19870,
+      "gzipBytes": 19884,
       "bbox": [
         37.12855,
         67.46359,
@@ -860,10 +860,10 @@
     "IT": {
       "code": "IT",
       "nameAr": "إيطاليا",
-      "count": 771,
+      "count": 797,
       "file": "it.json",
-      "rawBytes": 94293,
-      "gzipBytes": 34642,
+      "rawBytes": 96631,
+      "gzipBytes": 35963,
       "bbox": [
         36.78665,
         7.14654,
@@ -881,7 +881,7 @@
       "count": 674,
       "file": "ke.json",
       "rawBytes": 61455,
-      "gzipBytes": 21001,
+      "gzipBytes": 21083,
       "bbox": [
         -4.64723,
         34.16849,
@@ -899,7 +899,7 @@
       "count": 585,
       "file": "np.json",
       "rawBytes": 63790,
-      "gzipBytes": 20573,
+      "gzipBytes": 20616,
       "bbox": [
         26.382,
         80.182,
@@ -917,7 +917,7 @@
       "count": 552,
       "file": "lk.json",
       "rawBytes": 62616,
-      "gzipBytes": 20595,
+      "gzipBytes": 20656,
       "bbox": [
         5.93974,
         79.70552,
@@ -935,7 +935,7 @@
       "count": 504,
       "file": "gm.json",
       "rawBytes": 47629,
-      "gzipBytes": 13804,
+      "gzipBytes": 13856,
       "bbox": [
         13.095,
         -16.798,
@@ -953,7 +953,7 @@
       "count": 487,
       "file": "mw.json",
       "rawBytes": 42775,
-      "gzipBytes": 13762,
+      "gzipBytes": 13815,
       "bbox": [
         -16.921,
         32.884,
@@ -971,7 +971,7 @@
       "count": 486,
       "file": "bf.json",
       "rawBytes": 50366,
-      "gzipBytes": 14016,
+      "gzipBytes": 14090,
       "bbox": [
         9.905,
         -5.31,
@@ -989,7 +989,7 @@
       "count": 479,
       "file": "gn.json",
       "rawBytes": 43231,
-      "gzipBytes": 13489,
+      "gzipBytes": 13505,
       "bbox": [
         7.56736,
         -14.60731,
@@ -1007,7 +1007,7 @@
       "count": 449,
       "file": "ca.json",
       "rawBytes": 59342,
-      "gzipBytes": 21353,
+      "gzipBytes": 21523,
       "bbox": [
         42.228,
         -135.057,
@@ -1025,7 +1025,7 @@
       "count": 442,
       "file": "kz.json",
       "rawBytes": 47096,
-      "gzipBytes": 16214,
+      "gzipBytes": 16255,
       "bbox": [
         40.728,
         46.851,
@@ -1043,7 +1043,7 @@
       "count": 409,
       "file": "bj.json",
       "rawBytes": 36632,
-      "gzipBytes": 12294,
+      "gzipBytes": 12288,
       "bbox": [
         6.24,
         0.922,
@@ -1058,10 +1058,10 @@
     "ES": {
       "code": "ES",
       "nameAr": "إسبانيا",
-      "count": 728,
+      "count": 744,
       "file": "es.json",
-      "rawBytes": 83174,
-      "gzipBytes": 31300,
+      "rawBytes": 84612,
+      "gzipBytes": 32272,
       "bbox": [
         27.90996,
         -16.71216,
@@ -1079,7 +1079,7 @@
       "count": 380,
       "file": "ci.json",
       "rawBytes": 37895,
-      "gzipBytes": 11927,
+      "gzipBytes": 11954,
       "bbox": [
         4.73021,
         -8.31243,
@@ -1097,7 +1097,7 @@
       "count": 364,
       "file": "au.json",
       "rawBytes": 46387,
-      "gzipBytes": 15986,
+      "gzipBytes": 16101,
       "bbox": [
         -42.90303,
         113.53576,
@@ -1112,10 +1112,10 @@
     "MK": {
       "code": "MK",
       "nameAr": "مقدونيا الشمالية",
-      "count": 676,
+      "count": 691,
       "file": "mk.json",
-      "rawBytes": 52285,
-      "gzipBytes": 18288,
+      "rawBytes": 53600,
+      "gzipBytes": 19051,
       "bbox": [
         40.88806,
         20.48278,
@@ -1133,7 +1133,7 @@
       "count": 721,
       "file": "et.json",
       "rawBytes": 66713,
-      "gzipBytes": 22176,
+      "gzipBytes": 22168,
       "bbox": [
         3.53262,
         34.52938,
@@ -1151,7 +1151,7 @@
       "count": 296,
       "file": "cm.json",
       "rawBytes": 26948,
-      "gzipBytes": 9033,
+      "gzipBytes": 9058,
       "bbox": [
         2.174,
         9.217,
@@ -1169,7 +1169,7 @@
       "count": 286,
       "file": "mm.json",
       "rawBytes": 33594,
-      "gzipBytes": 10999,
+      "gzipBytes": 10969,
       "bbox": [
         9.97875,
         92.29137,
@@ -1187,7 +1187,7 @@
       "count": 268,
       "file": "sl.json",
       "rawBytes": 26875,
-      "gzipBytes": 8110,
+      "gzipBytes": 8163,
       "bbox": [
         7.523,
         -13.291,
@@ -1204,11 +1204,11 @@
       "nameAr": "توغو",
       "count": 267,
       "file": "tg.json",
-      "rawBytes": 22804,
-      "gzipBytes": 7880,
+      "rawBytes": 22802,
+      "gzipBytes": 7883,
       "bbox": [
         6.11427,
-        0.00008,
+        8e-05,
         11.1079,
         1.60772
       ],
@@ -1223,7 +1223,7 @@
       "count": 258,
       "file": "mu.json",
       "rawBytes": 28410,
-      "gzipBytes": 9046,
+      "gzipBytes": 9059,
       "bbox": [
         -20.52,
         57.364,
@@ -1241,7 +1241,7 @@
       "count": 1197,
       "file": "sn.json",
       "rawBytes": 110673,
-      "gzipBytes": 34197,
+      "gzipBytes": 34318,
       "bbox": [
         12.38011,
         -17.51312,
@@ -1256,10 +1256,10 @@
     "NL": {
       "code": "NL",
       "nameAr": "هولندا",
-      "count": 568,
+      "count": 587,
       "file": "nl.json",
-      "rawBytes": 50962,
-      "gzipBytes": 20016,
+      "rawBytes": 52572,
+      "gzipBytes": 20813,
       "bbox": [
         12.15729,
         -68.26783,
@@ -1274,10 +1274,10 @@
     "BG": {
       "code": "BG",
       "nameAr": "بلغاريا",
-      "count": 502,
+      "count": 510,
       "file": "bg.json",
-      "rawBytes": 41431,
-      "gzipBytes": 15587,
+      "rawBytes": 42223,
+      "gzipBytes": 16039,
       "bbox": [
         41.33156,
         22.67997,
@@ -1295,7 +1295,7 @@
       "count": 227,
       "file": "km.json",
       "rawBytes": 20850,
-      "gzipBytes": 6612,
+      "gzipBytes": 6614,
       "bbox": [
         -12.38,
         43.243,
@@ -1310,10 +1310,10 @@
     "BE": {
       "code": "BE",
       "nameAr": "بلجيكا",
-      "count": 399,
+      "count": 409,
       "file": "be.json",
-      "rawBytes": 38426,
-      "gzipBytes": 14769,
+      "rawBytes": 39255,
+      "gzipBytes": 15273,
       "bbox": [
         49.56986,
         2.90255,
@@ -1331,7 +1331,7 @@
       "count": 221,
       "file": "mz.json",
       "rawBytes": 20528,
-      "gzipBytes": 6926,
+      "gzipBytes": 6969,
       "bbox": [
         -26.841,
         31.991,
@@ -1349,7 +1349,7 @@
       "count": 217,
       "file": "dj.json",
       "rawBytes": 11506,
-      "gzipBytes": 4058,
+      "gzipBytes": 4098,
       "bbox": [
         10.97492,
         41.83769,
@@ -1367,7 +1367,7 @@
       "count": 219,
       "file": "ne.json",
       "rawBytes": 18489,
-      "gzipBytes": 6436,
+      "gzipBytes": 6442,
       "bbox": [
         11.87974,
         1.41415,
@@ -1382,10 +1382,10 @@
     "CH": {
       "code": "CH",
       "nameAr": "سويسرا",
-      "count": 257,
+      "count": 271,
       "file": "ch.json",
-      "rawBytes": 30553,
-      "gzipBytes": 11314,
+      "rawBytes": 31858,
+      "gzipBytes": 12012,
       "bbox": [
         45.83614,
         6.11043,
@@ -1403,7 +1403,7 @@
       "count": 176,
       "file": "mg.json",
       "rawBytes": 18337,
-      "gzipBytes": 6101,
+      "gzipBytes": 6127,
       "bbox": [
         -25.17746,
         43.65732,
@@ -1421,7 +1421,7 @@
       "count": 160,
       "file": "bi.json",
       "rawBytes": 17466,
-      "gzipBytes": 5443,
+      "gzipBytes": 5440,
       "bbox": [
         -4.349,
         29.116,
@@ -1436,10 +1436,10 @@
     "AT": {
       "code": "AT",
       "nameAr": "النمسا",
-      "count": 334,
+      "count": 345,
       "file": "at.json",
-      "rawBytes": 32809,
-      "gzipBytes": 12741,
+      "rawBytes": 33969,
+      "gzipBytes": 13345,
       "bbox": [
         46.60589,
         9.59133,
@@ -1454,10 +1454,10 @@
     "SE": {
       "code": "SE",
       "nameAr": "السويد",
-      "count": 216,
+      "count": 223,
       "file": "se.json",
-      "rawBytes": 21829,
-      "gzipBytes": 8949,
+      "rawBytes": 22411,
+      "gzipBytes": 9245,
       "bbox": [
         55.37207,
         11.88841,
@@ -1472,10 +1472,10 @@
     "RS": {
       "code": "RS",
       "nameAr": "صربيا",
-      "count": 269,
+      "count": 277,
       "file": "rs.json",
-      "rawBytes": 19673,
-      "gzipBytes": 8025,
+      "rawBytes": 20332,
+      "gzipBytes": 8363,
       "bbox": [
         42.2557,
         19.10269,
@@ -1493,7 +1493,7 @@
       "count": 127,
       "file": "jp.json",
       "rawBytes": 18557,
-      "gzipBytes": 7446,
+      "gzipBytes": 7441,
       "bbox": [
         26.433,
         127.821,
@@ -1511,7 +1511,7 @@
       "count": 126,
       "file": "cd.json",
       "rawBytes": 14897,
-      "gzipBytes": 4381,
+      "gzipBytes": 4396,
       "bbox": [
         -12.232,
         12.382,
@@ -1526,10 +1526,10 @@
     "AL": {
       "code": "AL",
       "nameAr": "ألبانيا",
-      "count": 727,
+      "count": 740,
       "file": "al.json",
-      "rawBytes": 37376,
-      "gzipBytes": 14447,
+      "rawBytes": 38457,
+      "gzipBytes": 15101,
       "bbox": [
         39.65995,
         19.35777,
@@ -1547,7 +1547,7 @@
       "count": 114,
       "file": "ua.json",
       "rawBytes": 16820,
-      "gzipBytes": 6548,
+      "gzipBytes": 6478,
       "bbox": [
         45.875,
         23.655,
@@ -1583,7 +1583,7 @@
       "count": 68,
       "file": "td.json",
       "rawBytes": 6379,
-      "gzipBytes": 2275,
+      "gzipBytes": 2262,
       "bbox": [
         8.56307,
         15.03108,
@@ -1601,7 +1601,7 @@
       "count": 100,
       "file": "zm.json",
       "rawBytes": 8983,
-      "gzipBytes": 3302,
+      "gzipBytes": 3319,
       "bbox": [
         -16.033,
         25.847,
@@ -1619,7 +1619,7 @@
       "count": 96,
       "file": "sr.json",
       "rawBytes": 9974,
-      "gzipBytes": 3552,
+      "gzipBytes": 3555,
       "bbox": [
         5.586,
         -57.038,
@@ -1637,7 +1637,7 @@
       "count": 92,
       "file": "tt.json",
       "rawBytes": 10731,
-      "gzipBytes": 3480,
+      "gzipBytes": 3494,
       "bbox": [
         10.077,
         -61.861,
@@ -1673,7 +1673,7 @@
       "count": 56,
       "file": "ao.json",
       "rawBytes": 5178,
-      "gzipBytes": 1984,
+      "gzipBytes": 1977,
       "bbox": [
         -15.21003,
         12.14776,
@@ -1691,7 +1691,7 @@
       "count": 80,
       "file": "br.json",
       "rawBytes": 12619,
-      "gzipBytes": 5113,
+      "gzipBytes": 5101,
       "bbox": [
         -33.688,
         -60.139,
@@ -1709,7 +1709,7 @@
       "count": 78,
       "file": "bn.json",
       "rawBytes": 8832,
-      "gzipBytes": 2960,
+      "gzipBytes": 2969,
       "bbox": [
         4.561,
         114.172,
@@ -1724,10 +1724,10 @@
     "NO": {
       "code": "NO",
       "nameAr": "النرويج",
-      "count": 74,
+      "count": 120,
       "file": "no.json",
-      "rawBytes": 8660,
-      "gzipBytes": 3624,
+      "rawBytes": 12697,
+      "gzipBytes": 5698,
       "bbox": [
         58.024,
         5.271,
@@ -1745,7 +1745,7 @@
       "count": 47,
       "file": "cn.json",
       "rawBytes": 7340,
-      "gzipBytes": 2706,
+      "gzipBytes": 2698,
       "bbox": [
         22.5315,
         76.17918,
@@ -1763,7 +1763,7 @@
       "count": 180,
       "file": "me.json",
       "rawBytes": 12776,
-      "gzipBytes": 4858,
+      "gzipBytes": 4849,
       "bbox": [
         41.90236,
         18.52725,
@@ -1781,7 +1781,7 @@
       "count": 71,
       "file": "tm.json",
       "rawBytes": 6457,
-      "gzipBytes": 2393,
+      "gzipBytes": 2386,
       "bbox": [
         36.472,
         52.998,
@@ -1796,10 +1796,10 @@
     "DK": {
       "code": "DK",
       "nameAr": "الدانمرك",
-      "count": 130,
+      "count": 135,
       "file": "dk.json",
-      "rawBytes": 12697,
-      "gzipBytes": 5484,
+      "rawBytes": 13147,
+      "gzipBytes": 5690,
       "bbox": [
         54.76872,
         8.45822,
@@ -1814,10 +1814,10 @@
     "PT": {
       "code": "PT",
       "nameAr": "البرتغال",
-      "count": 78,
+      "count": 89,
       "file": "pt.json",
-      "rawBytes": 11081,
-      "gzipBytes": 4451,
+      "rawBytes": 12058,
+      "gzipBytes": 4964,
       "bbox": [
         32.65849,
         -16.94678,
@@ -1850,10 +1850,10 @@
     "IE": {
       "code": "IE",
       "nameAr": "أيرلندا",
-      "count": 63,
+      "count": 90,
       "file": "ie.json",
-      "rawBytes": 8970,
-      "gzipBytes": 3668,
+      "rawBytes": 11364,
+      "gzipBytes": 4815,
       "bbox": [
         51.62321,
         -9.70704,
@@ -1871,7 +1871,7 @@
       "count": 62,
       "file": "nz.json",
       "rawBytes": 8782,
-      "gzipBytes": 3068,
+      "gzipBytes": 3088,
       "bbox": [
         -46.417,
         168.373,
@@ -1889,7 +1889,7 @@
       "count": 55,
       "file": "fj.json",
       "rawBytes": 4707,
-      "gzipBytes": 1837,
+      "gzipBytes": 1838,
       "bbox": [
         -18.236,
         177.34,
@@ -1907,7 +1907,7 @@
       "count": 53,
       "file": "zw.json",
       "rawBytes": 5442,
-      "gzipBytes": 2129,
+      "gzipBytes": 2131,
       "bbox": [
         -20.306,
         25.82,
@@ -1922,10 +1922,10 @@
     "FI": {
       "code": "FI",
       "nameAr": "فنلندا",
-      "count": 52,
+      "count": 69,
       "file": "fi.json",
-      "rawBytes": 6276,
-      "gzipBytes": 2541,
+      "rawBytes": 7780,
+      "gzipBytes": 3298,
       "bbox": [
         60.071,
         21.823,
@@ -1943,7 +1943,7 @@
       "count": 49,
       "file": "gw.json",
       "rawBytes": 4771,
-      "gzipBytes": 1603,
+      "gzipBytes": 1589,
       "bbox": [
         11.297,
         -16.197,
@@ -1979,7 +1979,7 @@
       "count": 46,
       "file": "rw.json",
       "rawBytes": 3785,
-      "gzipBytes": 1475,
+      "gzipBytes": 1477,
       "bbox": [
         -2.7,
         28.897,
@@ -1997,7 +1997,7 @@
       "count": 45,
       "file": "ro.json",
       "rawBytes": 5462,
-      "gzipBytes": 2313,
+      "gzipBytes": 2316,
       "bbox": [
         43.783,
         21.306,
@@ -2015,7 +2015,7 @@
       "count": 45,
       "file": "kh.json",
       "rawBytes": 5609,
-      "gzipBytes": 2207,
+      "gzipBytes": 2182,
       "bbox": [
         11.063,
         102.6,
@@ -2033,7 +2033,7 @@
       "count": 46,
       "file": "ga.json",
       "rawBytes": 4293,
-      "gzipBytes": 1617,
+      "gzipBytes": 1607,
       "bbox": [
         -2.91262,
         8.77608,
@@ -2087,7 +2087,7 @@
       "count": 40,
       "file": "vn.json",
       "rawBytes": 5433,
-      "gzipBytes": 2083,
+      "gzipBytes": 2054,
       "bbox": [
         9.849,
         104.007,
@@ -2105,7 +2105,7 @@
       "count": 35,
       "file": "co.json",
       "rawBytes": 4072,
-      "gzipBytes": 1860,
+      "gzipBytes": 1844,
       "bbox": [
         -4.21917,
         -81.6919,
@@ -2141,7 +2141,7 @@
       "count": 32,
       "file": "kr.json",
       "rawBytes": 4226,
-      "gzipBytes": 1859,
+      "gzipBytes": 1835,
       "bbox": [
         33.449,
         126.445,
@@ -2159,7 +2159,7 @@
       "count": 31,
       "file": "pe.json",
       "rawBytes": 3541,
-      "gzipBytes": 1677,
+      "gzipBytes": 1667,
       "bbox": [
         -18.0197,
         -80.92507,
@@ -2177,7 +2177,7 @@
       "count": 31,
       "file": "bw.json",
       "rawBytes": 2979,
-      "gzipBytes": 1242,
+      "gzipBytes": 1232,
       "bbox": [
         -26.029,
         21.649,
@@ -2195,7 +2195,7 @@
       "count": 27,
       "file": "cg.json",
       "rawBytes": 3154,
-      "gzipBytes": 1181,
+      "gzipBytes": 1176,
       "bbox": [
         -4.853,
         11.867,
@@ -2213,7 +2213,7 @@
       "count": 24,
       "file": "ar.json",
       "rawBytes": 3467,
-      "gzipBytes": 1593,
+      "gzipBytes": 1584,
       "bbox": [
         -42.787,
         -68.838,
@@ -2231,7 +2231,7 @@
       "count": 24,
       "file": "pl.json",
       "rawBytes": 3005,
-      "gzipBytes": 1487,
+      "gzipBytes": 1461,
       "bbox": [
         50.033,
         16.295,
@@ -2249,7 +2249,7 @@
       "count": 24,
       "file": "ls.json",
       "rawBytes": 2293,
-      "gzipBytes": 1006,
+      "gzipBytes": 996,
       "bbox": [
         -29.81,
         27.239,
@@ -2267,7 +2267,7 @@
       "count": 89,
       "file": "er.json",
       "rawBytes": 8116,
-      "gzipBytes": 2897,
+      "gzipBytes": 2867,
       "bbox": [
         14.61094,
         36.53653,
@@ -2282,10 +2282,10 @@
     "LU": {
       "code": "LU",
       "nameAr": "لوكسمبورغ",
-      "count": 18,
+      "count": 22,
       "file": "lu.json",
-      "rawBytes": 2799,
-      "gzipBytes": 1295,
+      "rawBytes": 3198,
+      "gzipBytes": 1545,
       "bbox": [
         49.49016,
         5.83937,
@@ -2300,10 +2300,10 @@
     "LT": {
       "code": "LT",
       "nameAr": "ليتوانيا",
-      "count": 19,
+      "count": 21,
       "file": "lt.json",
-      "rawBytes": 2467,
-      "gzipBytes": 1165,
+      "rawBytes": 2655,
+      "gzipBytes": 1262,
       "bbox": [
         54.404,
         21.179,
@@ -2318,10 +2318,10 @@
     "SI": {
       "code": "SI",
       "nameAr": "سلوفينيا",
-      "count": 19,
+      "count": 22,
       "file": "si.json",
-      "rawBytes": 2555,
-      "gzipBytes": 1020,
+      "rawBytes": 2823,
+      "gzipBytes": 1168,
       "bbox": [
         45.528,
         13.539,
@@ -2357,7 +2357,7 @@
       "count": 17,
       "file": "hu.json",
       "rawBytes": 1808,
-      "gzipBytes": 983,
+      "gzipBytes": 973,
       "bbox": [
         45.85146,
         16.62229,
@@ -2375,7 +2375,7 @@
       "count": 18,
       "file": "tw.json",
       "rawBytes": 2550,
-      "gzipBytes": 1293,
+      "gzipBytes": 1281,
       "bbox": [
         22.461,
         120.178,
@@ -2390,10 +2390,10 @@
     "GR": {
       "code": "GR",
       "nameAr": "اليونان",
-      "count": 199,
+      "count": 203,
       "file": "gr.json",
-      "rawBytes": 13112,
-      "gzipBytes": 6129,
+      "rawBytes": 13491,
+      "gzipBytes": 6311,
       "bbox": [
         35.00556,
         20.74647,
@@ -2411,7 +2411,7 @@
       "count": 16,
       "file": "hk.json",
       "rawBytes": 2315,
-      "gzipBytes": 1142,
+      "gzipBytes": 1127,
       "bbox": [
         22.215,
         113.903,
@@ -2429,7 +2429,7 @@
       "count": 16,
       "file": "na.json",
       "rawBytes": 1694,
-      "gzipBytes": 771,
+      "gzipBytes": 761,
       "bbox": [
         -26.585,
         14.509,
@@ -2465,7 +2465,7 @@
       "count": 13,
       "file": "md.json",
       "rawBytes": 1425,
-      "gzipBytes": 761,
+      "gzipBytes": 753,
       "bbox": [
         46.301,
         27.698,
@@ -2480,10 +2480,10 @@
     "BY": {
       "code": "BY",
       "nameAr": "بيلاروس",
-      "count": 13,
+      "count": 15,
       "file": "by.json",
-      "rawBytes": 1965,
-      "gzipBytes": 1018,
+      "rawBytes": 2136,
+      "gzipBytes": 1118,
       "bbox": [
         52.093,
         23.715,
@@ -2519,7 +2519,7 @@
       "count": 13,
       "file": "ec.json",
       "rawBytes": 1397,
-      "gzipBytes": 751,
+      "gzipBytes": 737,
       "bbox": [
         -4.045,
         -79.949,
@@ -2537,7 +2537,7 @@
       "count": 12,
       "file": "ht.json",
       "rawBytes": 1225,
-      "gzipBytes": 659,
+      "gzipBytes": 655,
       "bbox": [
         18.238,
         -72.691,
@@ -2555,7 +2555,7 @@
       "count": 12,
       "file": "mn.json",
       "rawBytes": 1627,
-      "gzipBytes": 755,
+      "gzipBytes": 747,
       "bbox": [
         47.916,
         89.438,
@@ -2609,7 +2609,7 @@
       "count": 11,
       "file": "gt.json",
       "rawBytes": 1209,
-      "gzipBytes": 605,
+      "gzipBytes": 598,
       "bbox": [
         14.518,
         -91.694,
@@ -2627,7 +2627,7 @@
       "count": 11,
       "file": "la.json",
       "rawBytes": 956,
-      "gzipBytes": 513,
+      "gzipBytes": 504,
       "bbox": [
         15.177,
         101.15,
@@ -2663,7 +2663,7 @@
       "count": 11,
       "file": "cf.json",
       "rawBytes": 1303,
-      "gzipBytes": 562,
+      "gzipBytes": 560,
       "bbox": [
         4.363,
         18.00076,
@@ -2681,7 +2681,7 @@
       "count": 10,
       "file": "sz.json",
       "rawBytes": 882,
-      "gzipBytes": 442,
+      "gzipBytes": 439,
       "bbox": [
         -27.111,
         31.139,
@@ -2696,10 +2696,10 @@
     "HR": {
       "code": "HR",
       "nameAr": "كرواتيا",
-      "count": 9,
+      "count": 13,
       "file": "hr.json",
-      "rawBytes": 1134,
-      "gzipBytes": 624,
+      "rawBytes": 1482,
+      "gzipBytes": 821,
       "bbox": [
         44.129,
         13.594,
@@ -2717,7 +2717,7 @@
       "count": 9,
       "file": "gq.json",
       "rawBytes": 861,
-      "gzipBytes": 411,
+      "gzipBytes": 403,
       "bbox": [
         1.629,
         8.716,
@@ -2753,7 +2753,7 @@
       "count": 8,
       "file": "py.json",
       "rawBytes": 1076,
-      "gzipBytes": 556,
+      "gzipBytes": 553,
       "bbox": [
         -27.35,
         -57.587,
@@ -2768,10 +2768,10 @@
     "LV": {
       "code": "LV",
       "nameAr": "لاتفيا",
-      "count": 8,
+      "count": 9,
       "file": "lv.json",
-      "rawBytes": 1092,
-      "gzipBytes": 618,
+      "rawBytes": 1187,
+      "gzipBytes": 675,
       "bbox": [
         56.522,
         21.024,
@@ -2786,10 +2786,10 @@
     "CZ": {
       "code": "CZ",
       "nameAr": "التشيك",
-      "count": 7,
+      "count": 12,
       "file": "cz.json",
-      "rawBytes": 887,
-      "gzipBytes": 565,
+      "rawBytes": 1329,
+      "gzipBytes": 820,
       "bbox": [
         49.263,
         13.843,
@@ -2825,7 +2825,7 @@
       "count": 7,
       "file": "uy.json",
       "rawBytes": 1045,
-      "gzipBytes": 520,
+      "gzipBytes": 514,
       "bbox": [
         -34.908,
         -56.524,
@@ -2843,7 +2843,7 @@
       "count": 6,
       "file": "cr.json",
       "rawBytes": 782,
-      "gzipBytes": 436,
+      "gzipBytes": 433,
       "bbox": [
         8.82,
         -84.348,
@@ -2861,7 +2861,7 @@
       "count": 6,
       "file": "do.json",
       "rawBytes": 760,
-      "gzipBytes": 447,
+      "gzipBytes": 443,
       "bbox": [
         18.399,
         -71.397,
@@ -2879,7 +2879,7 @@
       "count": 6,
       "file": "cv.json",
       "rawBytes": 667,
-      "gzipBytes": 355,
+      "gzipBytes": 351,
       "bbox": [
         14.919,
         -23.524,
@@ -2897,7 +2897,7 @@
       "count": 5,
       "file": "pr.json",
       "rawBytes": 727,
-      "gzipBytes": 429,
+      "gzipBytes": 424,
       "bbox": [
         18.335,
         -67.146,
@@ -2933,7 +2933,7 @@
       "count": 4,
       "file": "gu.json",
       "rawBytes": 429,
-      "gzipBytes": 278,
+      "gzipBytes": 276,
       "bbox": [
         13.445,
         144.744,
@@ -2951,7 +2951,7 @@
       "count": 4,
       "file": "ee.json",
       "rawBytes": 459,
-      "gzipBytes": 299,
+      "gzipBytes": 297,
       "bbox": [
         58.595,
         25.014,
@@ -2969,7 +2969,7 @@
       "count": 4,
       "file": "is.json",
       "rawBytes": 538,
-      "gzipBytes": 332,
+      "gzipBytes": 328,
       "bbox": [
         64.114,
         -21.919,
@@ -3005,7 +3005,7 @@
       "count": 4,
       "file": "sc.json",
       "rawBytes": 375,
-      "gzipBytes": 244,
+      "gzipBytes": 243,
       "bbox": [
         -4.725,
         55.452,
@@ -3023,7 +3023,7 @@
       "count": 3,
       "file": "sk.json",
       "rawBytes": 393,
-      "gzipBytes": 300,
+      "gzipBytes": 296,
       "bbox": [
         48.129,
         17.125,
@@ -3038,10 +3038,10 @@
     "CY": {
       "code": "CY",
       "nameAr": "قبرص",
-      "count": 88,
+      "count": 89,
       "file": "cy.json",
-      "rawBytes": 4407,
-      "gzipBytes": 1839,
+      "rawBytes": 4500,
+      "gzipBytes": 1891,
       "bbox": [
         34.66635,
         32.38148,
@@ -3059,7 +3059,7 @@
       "count": 3,
       "file": "ni.json",
       "rawBytes": 297,
-      "gzipBytes": 216,
+      "gzipBytes": 211,
       "bbox": [
         12.113,
         -86.269,
@@ -3095,7 +3095,7 @@
       "count": 3,
       "file": "bz.json",
       "rawBytes": 356,
-      "gzipBytes": 239,
+      "gzipBytes": 238,
       "bbox": [
         17.257,
         -88.778,
@@ -3113,7 +3113,7 @@
       "count": 3,
       "file": "am.json",
       "rawBytes": 509,
-      "gzipBytes": 352,
+      "gzipBytes": 347,
       "bbox": [
         40.178,
         44.279,
@@ -3131,7 +3131,7 @@
       "count": 2,
       "file": "bb.json",
       "rawBytes": 238,
-      "gzipBytes": 189,
+      "gzipBytes": 191,
       "bbox": [
         13.102,
         -59.623,
@@ -3149,7 +3149,7 @@
       "count": 175,
       "file": "il.json",
       "rawBytes": 16135,
-      "gzipBytes": 5812,
+      "gzipBytes": 5797,
       "bbox": [
         31.04605,
         34.53539,
@@ -3185,7 +3185,7 @@
       "count": 2,
       "file": "ws.json",
       "rawBytes": 206,
-      "gzipBytes": 148,
+      "gzipBytes": 144,
       "bbox": [
         -13.826,
         -171.795,
@@ -3257,7 +3257,7 @@
       "count": 2,
       "file": "fm.json",
       "rawBytes": 280,
-      "gzipBytes": 214,
+      "gzipBytes": 213,
       "bbox": [
         6.909,
         158.16,
@@ -3293,7 +3293,7 @@
       "count": 2,
       "file": "kp.json",
       "rawBytes": 217,
-      "gzipBytes": 206,
+      "gzipBytes": 201,
       "bbox": [
         39.036,
         125.786,
@@ -3311,7 +3311,7 @@
       "count": 2,
       "file": "ag.json",
       "rawBytes": 256,
-      "gzipBytes": 205,
+      "gzipBytes": 206,
       "bbox": [
         17.111,
         -61.831,
@@ -3329,7 +3329,7 @@
       "count": 2,
       "file": "ad.json",
       "rawBytes": 269,
-      "gzipBytes": 182,
+      "gzipBytes": 183,
       "bbox": [
         42.503,
         1.514,
@@ -3347,7 +3347,7 @@
       "count": 2,
       "file": "pg.json",
       "rawBytes": 251,
-      "gzipBytes": 209,
+      "gzipBytes": 210,
       "bbox": [
         -6.71,
         144.968,
@@ -3401,7 +3401,7 @@
       "count": 1,
       "file": "nu.json",
       "rawBytes": 76,
-      "gzipBytes": 87,
+      "gzipBytes": 85,
       "bbox": [
         -19.104,
         -169.918,
@@ -3509,7 +3509,7 @@
       "count": 1,
       "file": "cw.json",
       "rawBytes": 142,
-      "gzipBytes": 135,
+      "gzipBytes": 134,
       "bbox": [
         12.115,
         -68.949,
@@ -3527,7 +3527,7 @@
       "count": 1,
       "file": "mp.json",
       "rawBytes": 109,
-      "gzipBytes": 110,
+      "gzipBytes": 108,
       "bbox": [
         14.168,
         145.235,
@@ -3563,7 +3563,7 @@
       "count": 1,
       "file": "aw.json",
       "rawBytes": 122,
-      "gzipBytes": 125,
+      "gzipBytes": 123,
       "bbox": [
         12.475,
         -69.957,
@@ -3653,7 +3653,7 @@
       "count": 1,
       "file": "tv.json",
       "rawBytes": 116,
-      "gzipBytes": 111,
+      "gzipBytes": 109,
       "bbox": [
         -8.522,
         179.197,
