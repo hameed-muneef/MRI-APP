@@ -126,6 +126,7 @@ export default function LicensesView() {
               {label: 'رخصة ODbL 1.0', url: 'https://opendatacommons.org/licenses/odbl/'},
               {label: 'ويكي بيانات (CC0)', url: 'https://www.wikidata.org'},
               {label: 'رخصة CDLA-Permissive-2.0', url: 'https://cdla.dev/permissive-2-0/'},
+              {label: 'ملفات المساجد (ODbL)', url: 'https://github.com/hameed-muneef/MRI-APP/releases/tag/mosques-data-2026-12-01'},
             ],
           },
           {
