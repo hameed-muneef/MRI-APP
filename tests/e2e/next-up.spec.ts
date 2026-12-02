@@ -28,7 +28,10 @@ for (const theme of ['light', 'dark'] as const) {
     await expect(cards.nth(0)).toContainText('بعد ٣٠ د');
     await expect(cards.nth(1)).toContainText('مهمة ب');
     await expect(cards.nth(2)).toContainText('مهمة ج');
-    await expect(page.locator('.today-task-heading').nth(1)).toHaveText('باقي مهام اليوم');
+    await expect(page.locator('.today-task-heading').nth(1)).toHaveText('مجدول النهاردة');
+    await expect(page.locator('.today-task-heading').nth(2)).toHaveText('مستحق اليوم');
+    await expect(cards.nth(3)).toContainText('مهمة د');
+    await expect(cards.nth(4)).toContainText('مهمة بلا وقت');
     await page.screenshot({ path: `/tmp/shots/nextup-${theme}-1900.png` });
     // time passes: the label updates without a reload
     await page.clock.runFor('20:00');
