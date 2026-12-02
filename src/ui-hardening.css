@@ -512,10 +512,14 @@ html[data-theme="dark"] #root .app .topbar .topbar-settings.active {
   font-size: 13px;
 }
 
-/* Always-visible mobile bottom navigation (7 full-width tabs, zero clipping) */
+/* Always-visible mobile bottom navigation (full-width tabs, zero clipping).
+   عدد الأعمدة يتبع عدد عناصر التنقل فعليًا (grid-auto-flow: column) بدل تثبيت 7،
+   فأي قسم يُضاف أو يُزال يبقى الشريط في صف واحد بدل أن يلتف لصفين. */
 #root .app .mobile-nav {
   display: grid !important;
-  grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
+  grid-auto-flow: column !important;
+  grid-auto-columns: minmax(0, 1fr) !important;
+  grid-template-columns: none !important;
   position: fixed !important;
   bottom: 0;
   left: 50%;

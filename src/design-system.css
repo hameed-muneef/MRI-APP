@@ -255,7 +255,7 @@ img, video, svg, canvas { max-width: 100%; height: auto; }
   .topbar{height:auto;flex-wrap:wrap}
   .top-actions{min-width:0;flex-wrap:wrap}
   .top-date{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
-  .mobile-nav{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+  .mobile-nav{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
   .mobile-nav button{min-width:0;padding-inline:2px;font-size:11px;gap:3px;line-height:1.3}
   .mobile-nav button svg{width:20px;height:20px}
   input:not([type=checkbox]):not([type=radio]),select,textarea{max-width:100%;font-size:16px}
