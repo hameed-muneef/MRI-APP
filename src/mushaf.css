@@ -468,3 +468,5 @@
 /* Reading page colors chosen by the user (light theme only): page #F6F8F3, text #1E2A24 (13.9:1). */
 html:not([data-theme="dark"]):root:root #root .app .mf-page{background:#F6F8F3!important}
 html:not([data-theme="dark"]):root:root #root .app .mf-page-text{color:#1E2A24!important}
+
+/* mushaf redesign */
