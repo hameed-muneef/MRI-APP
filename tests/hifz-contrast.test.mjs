@@ -22,20 +22,23 @@ const contrast = (a, b) => {
   return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
 };
 
-test('theme engine keeps the generic hover tint that used to override filled buttons', () => {
-  // الحارس ده يفشل لو القاعدة العامة اتشالت، لأن إصلاح شاشة الحفظ مبني على إنها لسه موجودة.
-  assert.match(engine, /#root \.app button:hover:not\(:disabled\)[\s\S]{0,120}background-color:\s*var\(--state-hover\)/);
+test('generic hover tint is limited to real pointers and cannot override filled buttons', () => {
+  // التحويم مؤشر حقيقي بس، وعلى أولوية صفر، عشان أي زر عنده خلفية خاصة يحتفظ بلونه على اللمس.
+  const block = engine.match(/@media \(hover: hover\) and \(pointer: fine\)\s*\{([\s\S]*?)\n\}/)?.[1] ?? '';
+  assert.ok(block, 'missing pointer-gated hover block in theme-engine.css');
+  assert.match(block, /:where\(#root \.app\)/);
+  assert.match(block, /:where\(button:not\(:disabled\)/);
+  assert.match(block, /background-color:\s*var\(--state-hover\)/);
+  // مفيش قاعدة hover عالية الأولوية على كل الأزرار تفضل موجودة.
+  assert.doesNotMatch(engine, /#root \.app button:hover:not\(:disabled\)\s*,/);
+  // واللمس له تغذية راجعة من غير تغيير اللون.
+  assert.match(engine, /@media \(hover: none\)[\s\S]{0,200}filter:\s*brightness/);
 });
 
-test('hifz filled buttons keep a solid background on hover and press', () => {
-  const block = cards.match(/(html #root :is\(\.hf-next[^{]*\{[^}]*\})/)?.[1] ?? '';
-  assert.ok(block, 'missing hover/active rule for filled hifz controls');
-  assert.match(block, /:is\(:hover, :active\)/);
-  assert.match(block, /\.hf-next/);
-  assert.match(block, /\.hf-ok/);
-  assert.match(block, /\.hf-plus/);
-  assert.match(block, /background:\s*#155446\s*!important/);
-  assert.match(block, /color:\s*#fff\s*!important/);
+test('hifz filled buttons keep their own solid background (contrast-safe) on press', () => {
+  // الأزرار الممتلئة في الحفظ بتحدد خلفيتها بنفسها، فقاعدة التحويم صفرية الأولوية مش بتلمسها.
+  assert.match(cards, /html #root \.hf-next\{[^}]*background:\s*#1E6F5C/);
+  assert.match(cards, /html #root \.hf-plus\{[^}]*background:\s*#1E6F5C/);
 });
 
 test('hifz filled buttons meet WCAG AA in both themes', () => {

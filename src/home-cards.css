@@ -1169,22 +1169,6 @@ html #root .app main.main .feature-card .feature-arrow {
   }
 }
 
-/* تباين أزرار شاشات الحفظ (بند «مفتاح التسميع أبيض على أبيض» من تجربة المستخدم على الهاتف):
-   قاعدة `#root .app button:hover:not(:disabled)` في theme-engine.css تستبدل خلفية أي زر بتظليل 8%
-   عند التحويم/اللمس. الأزرار الممتلئة في الحفظ (التالي، +، تأكيد، سرعات مشغّلة) لونها أبيض،
-   فكانت تصير أبيض على أبيض (نسبة تباين 1.00) لحظة لمسها وعلى بعض WebView يبقى الزر كده بعد اللمس.
-   نثبّت خلفية أغمق بنسبة تباين > 4.5 في الحالتين. */
-html #root :is(.hf-next, .hf-ok, .hf-tip-ok, .hf-plus, .hf-seg button.on, .hf-speeds button.on):is(:hover, :active) {
-  background: #155446 !important;
-  color: #fff !important;
-  border-color: #155446 !important;
-}
-html[data-theme="dark"] #root :is(.hf-next, .hf-ok, .hf-tip-ok, .hf-plus, .hf-seg button.on, .hf-speeds button.on):is(:hover, :active) {
-  background: #2f7f66 !important;
-  color: #fff !important;
-  border-color: #7AD6B8 !important;
-}
-
 /* مفتاح «إخفاء/إظهار النص» في شاشة الحفظ كان شكله واحد في الحالتين، فالمستخدم ما كانش يعرف
    هل التسميع مفعّل ولا لأ. الحالة المفعّلة بقت ممتلئة وواضحة (تباين > 4.5). */
 html #root .hf-top .hf-icon-btn[aria-pressed="true"],
