@@ -540,6 +540,7 @@ export default function PrayerNotifications({notify, prayerLocation, onPrayerLoc
                               onChange={sound => update(prayer, {sound_id: sound})}
                               defaultLabel={`حسب المؤذن المختار (${defaultAdhan.name})`}
                               hideTakbeer
+                              showTones={false}
                             />
                           </label>
                         )}
