@@ -969,6 +969,7 @@ export default function RemindersPanel({
                     <small className="notif-reminder-meta">
                       {recurrenceHint(reminder)} · {CATEGORY_LABELS[reminder.category] ?? reminder.category}
                       {reminder.alarm_mode ? ' · نمط منبه' : ''}
+                      {soundTitleOf(reminder.sound_id) ? ` · ${soundTitleOf(reminder.sound_id)}` : ''}
                       {reminder.description ? ` · ${reminder.description}` : ''}
                     </small>
                     <small className={`notif-reminder-due${info.isSnoozed ? ' snoozed' : ''}`}>

@@ -150,6 +150,15 @@ export function requestNotificationSection(section: OpenSection): void {
   }
 }
 
+/** يقرأ القسم المطلوب بدون استهلاكه — آمن لو اتركّب المكوّن أكتر من مرة (StrictMode/إعادة تركيب). */
+export function peekOpenSection(): OpenSection | null {
+  try {
+    return sessionStorage.getItem(OPEN_SECTION_KEY) as OpenSection | null;
+  } catch {
+    return null;
+  }
+}
+
 export function consumeOpenSection(): OpenSection | null {
   try {
     const value = sessionStorage.getItem(OPEN_SECTION_KEY) as OpenSection | null;

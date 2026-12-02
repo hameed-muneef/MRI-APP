@@ -28,6 +28,7 @@ import {
 } from '../local-backup';
 import NotificationSettings, {
   consumeOpenSection,
+  peekOpenSection,
   OPEN_SECTION_EVENT,
   type OpenSection,
 } from './notifications/NotificationSettings';
@@ -65,7 +66,9 @@ function tabForOpenSection(section: OpenSection | null): SettingsTab {
 export default function SettingsView({state, onReplace, notify, onOpenProfile, onOpenLicenses}: Props) {
   // الأهداف المخفية بعد انتهاء الاشتراك لا تظهر في قوائم التذكيرات ولا في سياق المخطط.
   const {goals: visibleGoals} = useVisibleGoals(state.goals);
-  const [initialTarget] = useState<OpenSection | null>(() => consumeOpenSection());
+  // نقرأ القسم المطلوب بدون استهلاكه: لو React أعاد تركيب الشاشة (StrictMode/Suspense) القيمة تفضل موجودة
+  // للقراءة التانية، وبعد أول تركيب فعلي بنستهلكها في effect تحت.
+  const [initialTarget] = useState<OpenSection | null>(() => peekOpenSection());
   const [activeTab, setActiveTab] = useState<SettingsTab>(() => tabForOpenSection(initialTarget));
   // لوحتا الأذان وساعات الهدوء تحملان تعديلات لم تُحفظ بعد: بعد أول زيارة نُبقيهما مُحمَّلتين ومخفيتين
   // بدل إلغائهما، كي لا تضيع التعديلات عند التنقل بين التبويبات.
@@ -94,6 +97,15 @@ export default function SettingsView({state, onReplace, notify, onOpenProfile, o
   useEffect(() => {
     void getLocalStorageSummary().then(setStorageSummary);
   }, [state]);
+
+  // بعد أول تركيب فعلي نستهلك الطلب المحفوظ مرة واحدة. لو البطاقة كتبت الطلب بين قراءة الـinitializer
+  // وتركيب الـlistener (نافذة صغيرة لكنها موجودة) نطبّقه هنا بدل ما يضيع، وبعدها أي زيارة جديدة تبدأ من «عام».
+  useEffect(() => {
+    const pending = consumeOpenSection();
+    if (!pending) return;
+    setFocusTarget(pending);
+    setActiveTab(tabForOpenSection(pending));
+  }, []);
 
   // استقبال التنقل المباشر من بطاقات الرئيسية حتى أثناء بقاء صفحة الإعدادات مركّبة
   useEffect(() => {
