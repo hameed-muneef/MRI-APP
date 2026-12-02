@@ -108,7 +108,9 @@ export async function requestLocationPermission(): Promise<LocationPermissionSta
     markLocationAsked();
     try {
       const { Geolocation } = await import('@capacitor/geolocation');
-      const s = await Geolocation.requestPermissions({ permissions: ['coarseLocation'] });
+      // الموقع الدقيق مطلوب: شاشات المساجد والقبلة بتحتاج مسافة واتجاه مضبوطين،
+      // والمانيفست بيعلن ACCESS_FINE_LOCATION أصلًا.
+      const s = await Geolocation.requestPermissions({ permissions: ['coarseLocation', 'location'] });
       if (s.coarseLocation === 'granted' || s.location === 'granted') return 'granted';
       return 'denied';
     } catch {
@@ -149,13 +151,14 @@ export async function requestDeviceLocation(options?: { timeout?: number; maximu
         withGuard(Geolocation.getCurrentPosition(opts), opts.timeout + 4000);
       let pos;
       try {
-        pos = await readOnce({ enableHighAccuracy: false, timeout, maximumAge });
+        // قراءة دقيقة أولًا، عشان المسافات وترتيب المساجد ما يبقوش على مستوى المدينة.
+        pos = await readOnce({ enableHighAccuracy: true, timeout, maximumAge });
       } catch (first) {
-        // محاولة ثانية تقبل آخر موقع معروف (حتى 10 دقائق) ثم موقعًا أدق، قبل إعلان الفشل.
+        // محاولة ثانية تقبل آخر موقع معروف (حتى 10 دقائق)، ثم قراءة أخيرة أخف قبل إعلان الفشل.
         try {
-          pos = await readOnce({ enableHighAccuracy: false, timeout: 8000, maximumAge: 600000 });
+          pos = await readOnce({ enableHighAccuracy: true, timeout: 8000, maximumAge: 600000 });
         } catch {
-          pos = await readOnce({ enableHighAccuracy: true, timeout: 12000, maximumAge: 0 }).catch(() => { throw first; });
+          pos = await readOnce({ enableHighAccuracy: false, timeout: 12000, maximumAge: 0 }).catch(() => { throw first; });
         }
       }
       return {
@@ -209,7 +212,7 @@ export async function requestDeviceLocation(options?: { timeout?: number; maximu
           resolve({ ok: false, reason: 'timeout', message: 'انتهت مهلة تحديد الموقع. أعد المحاولة.' });
         }
       },
-      { enableHighAccuracy: false, timeout, maximumAge },
+      { enableHighAccuracy: true, timeout, maximumAge },
     );
   });
 }

@@ -8,6 +8,7 @@ import { useBackHandler } from '../../navigation/useBackHandler';
 import { useCompassHeading } from '../../hooks/useCompassHeading';
 import { qiblaBearing, distanceToKaabaKm, turnInstruction, bearingToCardinal } from '../../lib/qibla';
 import { findNearestCity, searchCities, type QiblaCity } from '../../lib/qibla-cities';
+import { describeLocationSource } from '../../lib/location-source';
 import CompassDial from './CompassDial';
 
 interface Props { notify?: (t: string) => void; }
@@ -141,8 +142,12 @@ export default function QiblaScreen({ notify }: Props) {
             <div className="qibla-info-row">
               <span>الموقع</span>
               <strong>
-                {manualCity ? manualCity.name : (nearest ? `${nearest.name}، ${nearest.country}` : 'موقع GPS')}
-                <small> ({coords.latitude.toFixed(3)}°, {coords.longitude.toFixed(3)}°{!manualCity && geo.coords ? ` · ±${Math.round(geo.coords.accuracy)}م` : ''})</small>
+                {describeLocationSource({
+                  source: manualCity ? 'manual' : 'device',
+                  accuracy: manualCity ? null : geo.coords?.accuracy,
+                  label: manualCity?.name,
+                })}
+                <small> ({coords.latitude.toFixed(3)}°, {coords.longitude.toFixed(3)}°{!manualCity && nearest ? ` · ${nearest.name}` : ''})</small>
               </strong>
             </div>
           )}
