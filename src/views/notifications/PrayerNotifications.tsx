@@ -347,7 +347,7 @@ export default function PrayerNotifications({notify, prayerLocation, onPrayerLoc
 
   return (
     <div className="notif-prayer-panel">
-      <NativeAdhanPanel prayerLocation={prayerLocation} onNotify={notify}/>
+      <NativeAdhanPanel prayerLocation={prayerLocation} onNotify={notify} embedded/>
       {!nativeApp && !hasWebLocation && (
         <div className="qibla-banner warn" role="alert">
           اختر مدينتك أدناه أو اسمح بالموقع لتعمل مواقيت الصلاة وتنبيهات الأذان تلقائيًا.
