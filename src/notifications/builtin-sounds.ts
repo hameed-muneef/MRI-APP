@@ -2,6 +2,8 @@
 // فلا تُقيَّد بأي حقوق ملكية. تسجيلات الأذان الملائمة للترخيص تُرفع من المستخدم
 // نفسه أو تُضاف لاحقًا بعد اعتماد مصدر مرخَّص ضمن مكتبة السحابة.
 
+import {noteNotifFailure} from './diagnostics';
+
 export type SoundOption = {
   id: string;
   title: string;
@@ -134,8 +136,13 @@ export function previewSound(sound: SoundOption): void {
   try {
     const audio = new Audio(sound.url);
     audio.volume = 0.9;
-    void audio.play().catch(() => {/* المتصفح قد يمنع التشغيل قبل تفاعل المستخدم */});
-  } catch {/* تجاهل */}
+    void audio.play().catch(() => {
+      // المتصفح قد يمنع التشغيل قبل تفاعل المستخدم؛ نترك أثرًا بدل الصمت.
+      noteNotifFailure('sound-preview');
+    });
+  } catch {
+    noteNotifFailure('sound-preview');
+  }
 }
 
 /** إيقاف أي تسجيل جارٍ (النغمات المولّدة تنتهي وحد ذاتها) */

@@ -4,6 +4,7 @@
 // الجوال المستقبلية دون تغيير نموذج البيانات.
 
 import {prefsSchema,reminderSchema} from './storage-schema';
+import {noteNotifFailure} from './diagnostics';
 import {authClient} from '../auth';
 import {
   DEFAULT_NOTIFICATION_PREFERENCE,
@@ -72,6 +73,8 @@ function loadLocalPrefs(): NotificationPreference {
     if (!raw) return DEFAULT_NOTIFICATION_PREFERENCE;
     return mergePrefs(JSON.parse(raw), DEFAULT_NOTIFICATION_PREFERENCE);
   } catch {
+    // إعدادات تالفة أو غير مقروءة: نرجع للافتراضي ونترك أثرًا يراه المستخدم.
+    noteNotifFailure('prefs-read');
     return DEFAULT_NOTIFICATION_PREFERENCE;
   }
 }
@@ -111,6 +114,8 @@ function loadLocalReminders(): Reminder[] {
     if (!Array.isArray(parsed)) return [];
     return parsed.map(sanitizeReminder).filter((item): item is Reminder => item !== null);
   } catch {
+    // تذكيرات غير مقروءة: لا نُظهرها فارغة بصمت.
+    noteNotifFailure('reminders-read');
     return [];
   }
 }
@@ -127,7 +132,10 @@ export function readStoredReminders(): Reminder[] | null {
 function saveLocalReminders(list: Reminder[]): void {
   try {
     storage()?.setItem(REMINDERS_CACHE, JSON.stringify(list.slice(0, 200)));
-  } catch {/* التخزين قد يكون ممتلئًا؛ التذكيرات تبقى في الذاكرة لهذه الجلسة */}
+  } catch {
+    // التخزين قد يكون ممتلئًا؛ التذكيرات تبقى في الذاكرة لهذه الجلسة، ويُسجَّل الفشل.
+    noteNotifFailure('reminders-save');
+  }
 }
 
 export type PrefsSource = 'cloud' | 'local' | 'unknown';

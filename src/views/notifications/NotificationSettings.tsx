@@ -17,6 +17,18 @@ import PrayerNotifications from './PrayerNotifications';
 import RemindersPanel from './RemindersPanel';
 import TaskNotificationsPanel from './TaskNotificationsPanel';
 import type {PrayerLocation} from '../../prayer-location';
+import {latestNotifFailure, notifFailureText} from '../../notifications/diagnostics';
+
+/** سطر واحد هادي: يظهر فقط إن سجّلنا فشلًا فعليًا، بلا تفاصيل تقنية. */
+function NotifFailureNote() {
+  const [note, setNote] = useState('');
+  useEffect(() => {
+    const failure = latestNotifFailure();
+    if (failure) setNote(notifFailureText(failure));
+  }, []);
+  if (!note) return null;
+  return <p className="muted notif-failure-note" role="status">{note}</p>;
+}
 
 export function PermissionStatus() {
   const nativeApp = isNativePlatform();
@@ -270,6 +282,7 @@ export default function NotificationSettings({
         <section className="panel notif-settings" aria-label="الإعدادات العامة وساعات الهدوء">
           <h3><MoonStar size={18}/> الإعدادات العامة وساعات الهدوء</h3>
           <PermissionStatus/>
+          <NotifFailureNote/>
           <GeneralNotifications notify={notify}/>
         </section>
       </div>
@@ -280,6 +293,7 @@ export default function NotificationSettings({
     <section className="panel notif-settings" aria-labelledby="notif-settings-title">
       <h3 id="notif-settings-title"><Bell size={18}/> الإشعارات والتنبيهات</h3>
       <PermissionStatus/>
+      <NotifFailureNote/>
       <RemindersPanel notify={notify} goals={goals}/>
     </section>
   );

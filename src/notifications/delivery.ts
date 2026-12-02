@@ -8,6 +8,7 @@ import type {Reminder, NotificationChannel, NotificationCategory} from './types'
 import {resolveAudioUrlForWeb} from '../audio/url-resolver';
 import {isNativePlatform} from '../lib/device-location';
 import {shouldRequestPermission} from './permission-ask';
+import {noteNotifFailure} from './diagnostics';
 import {ALERT_ACTION_TYPE_ID, registerAlertActions} from './alert-actions';
 
 let permissionState: NotificationPermission | null = null;
@@ -153,6 +154,8 @@ async function deliverNativeImmediate(title: string, body: string, tag: string, 
     });
     return true;
   } catch {
+    // الفشل لا يُخفى: يُسجَّل ليظهر للمستخدم في إعدادات الإشعارات.
+    noteNotifFailure('schedule');
     return false;
   }
 }
