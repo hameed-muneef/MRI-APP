@@ -1,0 +1,164 @@
+/* كروت «مهام اليوم» على الرئيسية: حالة ظاهرة لكل صف، زر إنجاز واضح، وسطر ميتا واحد.
+   يحل محل النقطة الملوّنة وعمود «اليوم» المنفصل. */
+
+html:root:root:root:root:root #root .app.app main.main .home-today-entry.home-today-list {
+  display: block !important;
+  width: 100%;
+  text-align: start;
+  cursor: pointer;
+}
+
+/* الرأس: زر حقيقي داخل الكارت بدل ما يكون الكارت كله زر واحد */
+html:root:root:root:root:root #root .app.app main.main .home-today-list .home-tasks-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+/* الصف: رمز الحالة | الاسم والميتا | شارة | زر الإنجاز */
+html:root:root:root:root:root #root .app.app main.main .home-today-list .home-tasks-row {
+  display: grid !important;
+  grid-template-columns: 20px minmax(0, 1fr) auto 30px;
+  align-items: center;
+  justify-content: stretch;
+  gap: 9px;
+  padding: 9px 0 !important;
+  min-height: 44px;
+}
+
+html:root:root:root:root:root #root .app.app main.main .home-today-list .home-task-dot {
+  display: none !important;
+}
+
+/* رمز الحالة: ساعة رمادية = لسه، ساعة حمراء = متأخرة */
+html:root:root:root:root:root #root .app.app main.main .home-today-list .home-task-state {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #fff;
+  border: 1.5px solid #C3CCD6;
+  color: #8494A3;
+}
+html:root:root:root:root:root #root .app.app main.main .home-today-list .home-task-state[data-state="late"] {
+  border-color: #C2413B;
+  color: #C2413B;
+}
+
+html:root:root:root:root:root #root .app.app main.main .home-today-list .home-task-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+html:root:root:root:root:root #root .app.app main.main .home-today-list .home-task-name {
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  line-height: 1.5 !important;
+  padding: 0 !important;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: #0F2C44;
+}
+
+html:root:root:root:root:root #root .app.app main.main .home-today-list .home-task-meta {
+  width: auto !important;
+  max-width: none !important;
+  padding: 0 !important;
+  border: 0 !important;
+  text-align: start !important;
+  font-size: 11px !important;
+  font-weight: 500 !important;
+  line-height: 1.4 !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: #4E6E88 !important;
+}
+
+html:root:root:root:root:root #root .app.app main.main .home-today-list .home-task-chip {
+  justify-self: end;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: #FBEAE8;
+  color: #C2413B;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+/* زر الإنجاز: محايد، اللون على الشارة مش على الزر */
+html:root:root:root:root:root #root .app.app main.main .home-today-list .home-task-check {
+  justify-self: end;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  border: 1.5px solid #D3DAE2;
+  background: #fff;
+  color: #55636F;
+  cursor: pointer;
+}
+html:root:root:root:root:root #root .app.app main.main .home-today-list .home-task-check:hover {
+  background: #F1F5F9;
+}
+
+html:root:root:root:root:root #root .app.app main.main .home-today-list .home-tasks-all {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 6px;
+  width: 100%;
+  margin-top: 4px;
+  padding: 10px 0 0;
+  border: 0;
+  border-top: 1px solid rgba(31, 86, 117, .14);
+  background: none;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  color: #20537A;
+  text-align: start;
+  cursor: pointer;
+}
+
+/* الوضع الليلي */
+html:root:root:root:root:root[data-theme="dark"] #root .app.app main.main .home-today-list .home-task-name {
+  color: #F0F6FC;
+}
+html:root:root:root:root:root[data-theme="dark"] #root .app.app main.main .home-today-list .home-task-meta {
+  color: #A9C4DC !important;
+}
+html:root:root:root:root:root[data-theme="dark"] #root .app.app main.main .home-today-list .home-task-state {
+  background: transparent;
+  border-color: rgba(174, 211, 238, .45);
+  color: #A9C4DC;
+}
+html:root:root:root:root:root[data-theme="dark"] #root .app.app main.main .home-today-list .home-task-chip {
+  background: rgba(194, 65, 59, .22);
+  color: #FFB4AE;
+}
+html:root:root:root:root:root[data-theme="dark"] #root .app.app main.main .home-today-list .home-task-check {
+  background: transparent;
+  border-color: rgba(174, 211, 238, .35);
+  color: #D3DEEA;
+}
+html:root:root:root:root:root[data-theme="dark"] #root .app.app main.main .home-today-list .home-tasks-all {
+  color: #AED3EE;
+  border-top-color: rgba(174, 211, 238, .18);
+}
