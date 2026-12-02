@@ -33,6 +33,7 @@ export default function MosquesScreen({ notify, onOpenLicenses }: MosquesScreenP
     stage,
     geoError,
     coords,
+    coarseAccuracy,
     radiusMeters,
     setRadiusMeters,
     widenRadius,
@@ -256,12 +257,6 @@ export default function MosquesScreen({ notify, onOpenLicenses }: MosquesScreenP
                 <SlidersHorizontal size={16} aria-hidden="true" />
                 <span>{showManualPicker ? 'إخفاء اختيار المنطقة' : 'تغيير الدولة / المدينة'}</span>
               </button>
-              {coords.source === 'manual' && (
-                <button type="button" className="soft-btn" onClick={requestGps}>
-                  <LocateFixed size={16} aria-hidden="true" />
-                  <span>العودة لموقعي (GPS)</span>
-                </button>
-              )}
             </div>
 
             <div className="mosques-location-bar">
@@ -275,6 +270,15 @@ export default function MosquesScreen({ notify, onOpenLicenses }: MosquesScreenP
                       : 'موقعي (GPS)'}
                 </strong>
               </span>
+              {coords.source === 'manual' && (
+                <span className="mosques-distance-origin">
+                  المسافات محسوبة من: {coords.label}
+                  <button type="button" className="soft-btn" onClick={() => requestGps()}>
+                    <LocateFixed size={16} aria-hidden="true" />
+                    <span>استخدم موقعي</span>
+                  </button>
+                </span>
+              )}
               {!loadingData && !outsideRegion && !dataError && canChangeLocation && (
                 <span>
                   {mosques.length > 0
@@ -283,6 +287,9 @@ export default function MosquesScreen({ notify, onOpenLicenses }: MosquesScreenP
                 </span>
               )}
             </div>
+            {coarseAccuracy && (
+              <p className="muted small" role="status">دقة الموقع ضعيفة، المسافات تقديرية.</p>
+            )}
             {!loadingData && mosques.length >= 1500 && (
               <p className="muted small" role="status">منطقتك مزدحمة بالمساجد: نعرض أقرب {mosques.length} مسجد فقط، وأبعدها على بُعد {formatArabicDistance(Math.max(...mosques.map((m) => m.distanceMeters)))}. قلّل المسافة لتركّز على الأقرب.</p>
             )}
