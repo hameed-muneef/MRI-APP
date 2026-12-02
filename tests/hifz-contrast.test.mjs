@@ -22,5 +22,5 @@ test('hifz pressed toggle/chip have a distinct filled look', () => {
 });
 
 test('hf-next keeps a dark fill on desktop hover (light)', () => {
-  assert.match(cards, /@media \(hover: hover\) and \(pointer: fine\) \{\s*html #root \.app \.hf-next:hover:not\(:disabled\) \{ background-color: #175a4a; \}/);
+  assert.match(cards, /@media \(hover: hover\) and \(pointer: fine\) \{\s*html:not\(\[data-theme="dark"\]\) #root \.app \.hf-next:hover:not\(:disabled\) \{ background-color: #175a4a; \}/);
 });
