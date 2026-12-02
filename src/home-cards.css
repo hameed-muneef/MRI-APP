@@ -1158,3 +1158,13 @@ html #root .app main.main .feature-card .feature-arrow {
     font-size: 11px;
   }
 }
+
+/* PR-14/ج: شبكة البطاقات العريضة (القرآن/الحرمين/حاسب نفسك) على الموبايل عمود واحد،
+   فأي وصف بيلف سطر زيادة بيكبّر بطاقته لوحدها (157 مقابل 135 عند 320). هنا الصفوف
+   بتتساوى على أطول بطاقة في الشبكة، فالارتفاع يبقى واحد مهما اختلف لفّ النص. */
+@media (max-width: 750px) {
+  html #root .app main.main .large-grid {
+    grid-auto-rows: 1fr;
+    align-items: stretch;
+  }
+}
