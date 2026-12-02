@@ -1184,7 +1184,7 @@ html[data-theme="dark"] #root .hf-screen .hf-chip[aria-pressed="true"] {
   border-color: #7AD6B8 !important;
 }
 
-/* hover على الأجهزة ذات الماوس: «التالي» ممتلئ بالأخضر ولازم يفضل ممتلئ في الفاتح (الداكن كان سليم 8.14:1) */
+/* hover (ماوس فقط): «التالي» ممتلئ بالأخضر ولازم يفضل ممتلئ في الفاتح (الداكن كان سليم 8.14:1) */
 @media (hover: hover) and (pointer: fine) {
   html:not([data-theme="dark"]) #root .app .hf-next:hover:not(:disabled) { background-color: #175a4a; }
 }
