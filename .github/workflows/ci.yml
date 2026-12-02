@@ -93,6 +93,7 @@ jobs:
             tests/e2e/hifz-plan-integration.spec.ts \
             tests/e2e/home-achievement-card.spec.ts \
             tests/e2e/mastery-audio.spec.ts \
+            tests/e2e/reminders-settings.spec.ts \
             --project=desktop-light \
             --retries=1
 

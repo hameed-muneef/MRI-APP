@@ -25,10 +25,21 @@ async function assertMinTouchTargets(page: Page, selector: string, label: string
   }
 }
 
+
+/** يفتح «خيارات إضافية» لو كانت مطوية: حقل التكرار جوّاها. */
+async function openExtras(page: Page) {
+  const details = page.locator('.notif-reminder-form details').first();
+  await expect(details).toBeVisible();
+  if (!(await details.evaluate(el => (el as HTMLDetailsElement).open))) {
+    await details.locator('summary').click();
+  }
+}
+
 test.describe('Upcoming Reminders, Alarms & Settings Mobile Redesign', () => {
   test.use({viewport: {width: 375, height: 812}});
 
-  test('Home upcoming cards route cleanly, reminders CRUD + snooze syncs to Home, and all 4 settings tabs work without overflow', async ({page}) => {
+  test('Home upcoming cards route cleanly, reminders CRUD + snooze syncs to Home, and all 5 settings tabs work without overflow', async ({page}) => {
+    test.setTimeout(120_000);
     const errors: string[] = [];
     page.on('pageerror', err => errors.push(`pageerror: ${err.message}`));
 
@@ -43,13 +54,21 @@ test.describe('Upcoming Reminders, Alarms & Settings Mobile Redesign', () => {
     await assertMinTouchTargets(page, '.settings-tabs button, .notif-add-btn', 'alarms-tab');
     await assertNoPageOverflow(page, 'alarms-empty');
 
-    // 2. Create a reminder manually + verify validation first
+    // 2. Create a reminder manually. العنوان الفاضي مسموح ومقصود: ياخد اسم التصنيف الافتراضي
+    //    (RemindersPanel: title.trim() || CATEGORY_LABELS[category] || 'منبه').
     await page.locator('.notif-add-btn').click();
     await expect(page.locator('.notif-reminder-form')).toBeVisible();
     await page.locator('.notif-reminder-form button[type="submit"]').click();
-    await expect(page.locator('.notif-reminder-form [role="alert"]')).toContainText('اكتب عنوان المنبه');
+    const defaultTitledCard = page.locator('.notif-reminder-card').filter({has: page.locator('.notif-reminder-title-row strong').filter({hasText: /^تذكير شخصي$/})});
+    await expect(defaultTitledCard).toBeVisible();
+    await defaultTitledCard.locator('button', {hasText: 'حذف'}).click();
+    await defaultTitledCard.locator('[role="alertdialog"] button', {hasText: 'تأكيد الحذف'}).click();
+    await expect(defaultTitledCard).toHaveCount(0);
 
+    await page.locator('.notif-add-btn').click();
+    await expect(page.locator('.notif-reminder-form')).toBeVisible();
     await page.locator('.notif-reminder-form input[placeholder*="ورد القرآن"]').fill('صلاة الضحى');
+    await openExtras(page);
     await page.locator('.notif-reminder-form select').first().selectOption('daily');
     await page.locator('.notif-reminder-form button[type="submit"]').click();
     await page.waitForTimeout(300);
@@ -68,6 +87,7 @@ test.describe('Upcoming Reminders, Alarms & Settings Mobile Redesign', () => {
     // 3. Create another reminder via template & weekdays selector
     await page.locator('.notif-template', {hasText: 'أذكار المساء'}).click();
     await expect(page.locator('.notif-reminder-form input[placeholder*="ورد القرآن"]')).toHaveValue('أذكار المساء');
+    await openExtras(page);
     await page.locator('.notif-reminder-form select').first().selectOption('weekdays');
     await expect(page.locator('.notif-days-grid .notif-day').first()).toBeVisible();
     await page.locator('.notif-days-grid .notif-day', {hasText: 'الخميس'}).click();
@@ -135,7 +155,7 @@ test.describe('Upcoming Reminders, Alarms & Settings Mobile Redesign', () => {
     // 10. Tab 1: المظهر والبيانات — Dark mode + 320px narrow mobile stress check
     await page.locator('.settings-tabs button[role="tab"]', {hasText: 'عام'}).click();
     await expect(page.locator('.appearance-seg')).toBeVisible();
-    await expect(page.locator('.settings-tabs button[role="tab"]')).toHaveCount(4);
+    await expect(page.locator('.settings-tabs button[role="tab"]')).toHaveCount(5);
     await page.locator('.appearance-seg button', {hasText: 'ليلي'}).click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
 
