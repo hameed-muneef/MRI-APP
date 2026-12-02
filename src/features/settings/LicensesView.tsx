@@ -32,6 +32,7 @@ function LicenseSection({icon, title, items}: {icon: ReactNode; title: string; i
 
 export default function LicensesView() {
   const recordings = [...BUNDLED_ADHAN_SOUNDS, ...EID_TAKBEERAT_SOUNDS].filter(sound => sound.credit);
+  const privateRecordings = [...BUNDLED_ADHAN_SOUNDS, ...EID_TAKBEERAT_SOUNDS].filter(sound => !sound.credit);
   const creditedTones = NOTIFICATION_TONES.filter(tone => tone.credit);
   const publicDomainTones = NOTIFICATION_TONES.filter(tone => !tone.credit);
   return (
@@ -196,6 +197,16 @@ export default function LicensesView() {
           ))}
         </ul>
         <p className="muted small"><Scale size={13}/> تخضع التسجيلات المرخّصة برخصة CC BY-SA 4.0 لشرط المشاركة بالمثل، ونص الرخصة متاح من روابط الاعتماد أعلاه.</p>
+      </section>
+
+      <section className="panel license-section private-recordings" dir="rtl">
+        <h2><Headphones size={18}/> تسجيلات خاصة</h2>
+        <p className="muted small">التسجيلات التالية تسجيلات خاصة، مُدرجة هنا للشفافية.</p>
+        <ul className="license-recordings">
+          {privateRecordings.map(sound => (
+            <li key={sound.soundId}><strong>{sound.name}</strong></li>
+          ))}
+        </ul>
       </section>
 
       <section className="panel license-section" dir="rtl">
