@@ -69,6 +69,32 @@ test.describe('hifz plan integration', () => {
   });
 
   for (const theme of ['light', 'dark'] as const) {
+    test(`small short phone 320x568 ${theme}: tip legend fits, 'فهمت' visible without inner scroll, scrim centre clickable, corner closes`, async ({page}) => {
+      await page.setViewportSize({width: 320, height: 568});
+      await openHifz(page);
+      await page.evaluate(t => document.documentElement.setAttribute('data-theme', t), theme);
+      await page.locator('.hf-plan-launch').click();
+      await page.locator('.hf-plan-card button', {hasText: 'معاينة الجدول'}).first().click();
+      await page.locator('.hf-plan-preview-actions .hf-ok').click();
+      await expect(page.locator('.hf-tip')).toBeVisible({timeout: 15_000});
+      await expect(page.locator('.hf-legend li')).toHaveCount(4);
+      const m = await page.evaluate(() => {
+        const t = document.querySelector('.hf-tip') as HTMLElement;
+        const b = document.querySelector('.hf-tip-ok') as HTMLElement;
+        const br = b.getBoundingClientRect();
+        const el = document.elementFromPoint(160, 284);
+        return {inner: t.scrollHeight > t.clientHeight, inView: br.top >= 0 && br.bottom <= window.innerHeight, centre: el?.className ?? '', sw: document.documentElement.scrollWidth, iw: window.innerWidth};
+      });
+      expect(m.inner).toBe(false);
+      expect(m.inView).toBe(true);
+      expect(m.centre).toContain('hf-scrim');
+      expect(m.sw).toBeLessThanOrEqual(m.iw + 1);
+      await page.locator('.hf-scrim').click({position: {x: 8, y: 8}});
+      await expect(page.locator('.hf-tip')).toHaveCount(0);
+    });
+  }
+
+  for (const theme of ['light', 'dark'] as const) {
     test(`small short phone 320x568 ${theme}: no overflow, sheet scrolls to play and close`, async ({page}) => {
       await page.setViewportSize({width: 320, height: 568});
       await openHifz(page);

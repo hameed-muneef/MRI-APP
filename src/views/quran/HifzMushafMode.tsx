@@ -87,6 +87,13 @@ const STEP_TIP: Record<string, string> = {
   recite: 'سمّع من حفظك. زر العين يكشف النص.',
   assess: 'قيّم استرجاعك بصدق. التقييم ذاتي ويُسجَّل في خططك وإنجازك، ولا يمنح الإتقان وحده.',
 };
+// دليل الأزرار: بيظهر مرة واحدة مع الشرح (نفس tipSeen). «المقرر السابق» زره في شاشة الخطة مش هنا، فمكتوب كده صراحة.
+const BUTTON_LEGEND: {key: string; text: string; extra?: string}[] = [
+  {key: '✕', text: 'يقفل الجلسة', extra: ' (تتسجل «مقطوعة» وترجع للمقطع من الخطة)'},
+  {key: 'التالي', text: 'المرحلة اللي بعدها'},
+  {key: '‹ ›', text: 'أسهم الصفحات تقلّب المصحف بس'},
+  {key: 'المقرر السابق', text: 'في شاشة الخطة: يرجّعك للمقطع السابق'},
+];
 const SPEEDS = [0.75, 1, 1.25, 1.5, 1.75];
 
 type Props = {asset: QuranAsset; notify: (text: string) => void; onDetailed?: () => void; onExit?: () => void; tasks?: Task[]; onTasks?: (t: Task[]) => void; taskSchedules?: Record<string, TaskSchedule>; onTaskSchedules?: (n: Record<string, TaskSchedule>) => void};
@@ -795,7 +802,7 @@ export default function HifzMushafMode({asset, notify, onDetailed, onExit, tasks
           <button type="button" className="hf-next" onClick={next}>التالي</button>
         </>}
       </div>
-      {tip && <div className="hf-tip" role="note"><i/><h3>{stage === 'understand' ? 'التفسير' : STEP_LABEL[stage]}</h3><p>{STEP_TIP[stage]}</p><button type="button" className="hf-tip-ok" onClick={dismissTip}>فهمت</button></div>}
+      {tip && <div className="hf-tip" role="note"><i/><h3>{stage === 'understand' ? 'التفسير' : STEP_LABEL[stage]}</h3><p>{STEP_TIP[stage]}</p><ul className="hf-legend" aria-label="دليل الأزرار">{BUTTON_LEGEND.map(line => <li key={line.key}><b>{line.key}</b> {line.text}{line.extra && <span className="hf-legend-extra">{line.extra}</span>}.</li>)}</ul><button type="button" className="hf-tip-ok" onClick={dismissTip}>فهمت</button></div>}
     </footer>
 
     {ask && stage === 'recite' && <div className="hf-sheet-wrap" role="dialog" aria-modal="true" aria-label="هل تريد التسميع الآن؟">
