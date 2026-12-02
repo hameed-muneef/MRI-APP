@@ -21,3 +21,8 @@
 /* تذكيرات النهاردة: العنوان بنفس شكل «الأقرب الآن». */
 #root .app .today-reminders{display:grid;gap:8px}
 #root .app .today-reminders>.today-task-heading{margin:8px 4px 0;font-size:.8rem;font-weight:800;line-height:1.5}
+/* مفتاح «مفعّل» في صفوف التذكيرات: أخضر في الفاتح والداكن (زي «إنجاز»)؛ الداكن أخضر أصلًا. */
+html[data-theme="light"]:root:root:root #root .app.app main.main .today-reminder-row .today-task-notify-btn.is-on{background:#E9F5F0 !important;border-color:#4D997C !important;color:#1E6F5C !important}
+/* أوراد مركز المهام: الصف كله زر فتح، و«إنجاز» جنبه. */
+#root .app .today-wird-open{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:start;cursor:pointer;min-height:44px}
+#root .app .today-wird-open:disabled{cursor:default}
