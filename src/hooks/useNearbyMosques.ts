@@ -102,6 +102,10 @@ export function useNearbyMosques(options: UseNearbyMosquesOptions = {}) {
   const [coarseAccuracy, setCoarseAccuracy] = useState(false);
 
   const mountedRef = useRef(true);
+  // رقم آخر بحث: أي رد متأخر لبحث أقدم يُتجاهل كي لا تظهر مساجد موقع سابق.
+  const searchSeqRef = useRef(0);
+  // موقع النتائج المعروضة حاليًا، لنعرف متى تصبح قديمة فنمسحها.
+  const shownForRef = useRef<{ lat: number; lng: number; countryOverride: string } | null>(null);
   const lastQueryRef = useRef<{
     lat: number;
     lng: number;
@@ -229,6 +233,18 @@ export function useNearbyMosques(options: UseNearbyMosquesOptions = {}) {
         return;
       }
 
+      const seq = ++searchSeqRef.current;
+      // تغيّر الموقع (أو الدولة) يعني أن القائمة المعروضة لمكان آخر: امسحها بدل أن تبقى حتى يصل الرد.
+      const shown = shownForRef.current;
+      if (
+        shown &&
+        (shown.countryOverride !== override ||
+          haversineMeters(shown.lat, shown.lng, target.latitude, target.longitude) >= RECOMPUTE_THRESHOLD_METERS)
+      ) {
+        setMosques([]);
+        setTimingMs(null);
+        shownForRef.current = null;
+      }
       setLoadingData(true);
       setDataError(null);
       try {
@@ -239,7 +255,8 @@ export function useNearbyMosques(options: UseNearbyMosquesOptions = {}) {
           limit,
           override || undefined,
         );
-        if (!mountedRef.current) return;
+        if (!mountedRef.current || seq !== searchSeqRef.current) return;
+        shownForRef.current = { lat: target.latitude, lng: target.longitude, countryOverride: override };
         lastQueryRef.current = {
           lat: target.latitude,
           lng: target.longitude,
@@ -252,10 +269,10 @@ export function useNearbyMosques(options: UseNearbyMosquesOptions = {}) {
         setOutsideRegion(result.outsideCoveredRegion);
         setTimingMs({ parseMs: result.parseMs, searchMs: result.searchMs });
       } catch {
-        if (!mountedRef.current) return;
+        if (!mountedRef.current || seq !== searchSeqRef.current) return;
         setDataError('تعذر تحميل بيانات المساجد. تأكد من سلامة ملفات البيانات ثم أعد المحاولة.');
       } finally {
-        if (mountedRef.current) setLoadingData(false);
+        if (mountedRef.current && seq === searchSeqRef.current) setLoadingData(false);
       }
     },
     [limit, provider],
