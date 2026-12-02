@@ -38,9 +38,14 @@ import {
   type ActiveChannelInfo,
 } from '../../notifications/native-prayer-scheduler';
 
-interface Props { prayerLocation?: PrayerLocation; onNotify: (m: string) => void; }
+interface Props {
+  prayerLocation?: PrayerLocation;
+  onNotify: (m: string) => void;
+  /** داخل شاشة الإشعارات: لا عنوان مكرر، فالقسم الأعلى يسمّي نفسه. */
+  embedded?: boolean;
+}
 
-export default function NativeAdhanPanel({ prayerLocation, onNotify }: Props) {
+export default function NativeAdhanPanel({ prayerLocation, onNotify, embedded = false }: Props) {
   const [perm, setPerm] = useState<{ display: string; exact: string }>({ display: 'prompt', exact: 'unsupported' });
   const [envStatus, setEnvStatus] = useState<AndroidEnvironmentStatus | null>(null);
   const [channelInfo, setChannelInfo] = useState<ActiveChannelInfo>(() => getActiveAdhanChannelInfo());
@@ -273,8 +278,8 @@ export default function NativeAdhanPanel({ prayerLocation, onNotify }: Props) {
           </div>
         </div>
       )}
-      <div className="notif-prayer-panel">
-      <h3>تنبيهات الأذان</h3>
+      <div className={embedded ? 'notif-prayer-panel notif-prayer-panel-embedded' : 'notif-prayer-panel'}>
+      {!embedded && <h3>تنبيهات الأذان</h3>}
       <p className="muted small">الأذونات أدناه تشمل كل التنبيهات.</p>
       <details className="settings-inner-details"><summary>حالة الأذونات والتشخيص</summary>
       <div className="form-grid">
