@@ -1168,3 +1168,23 @@ html #root .app main.main .feature-card .feature-arrow {
     align-items: stretch;
   }
 }
+
+/* مفتاح «إخفاء/إظهار النص» في شاشة الحفظ كان شكله واحد في الحالتين، فالمستخدم ما كانش يعرف
+   هل التسميع مفعّل ولا لأ. الحالة المفعّلة بقت ممتلئة وواضحة (تباين > 4.5). */
+html #root .hf-top .hf-icon-btn[aria-pressed="true"],
+html #root .hf-screen .hf-chip[aria-pressed="true"] {
+  background: #1E6F5C !important;
+  color: #fff !important;
+  border-color: #1E6F5C !important;
+}
+html[data-theme="dark"] #root .hf-top .hf-icon-btn[aria-pressed="true"],
+html[data-theme="dark"] #root .hf-screen .hf-chip[aria-pressed="true"] {
+  background: #7AD6B8 !important;
+  color: #16314D !important;
+  border-color: #7AD6B8 !important;
+}
+
+/* hover (ماوس فقط): «التالي» ممتلئ بالأخضر ولازم يفضل ممتلئ في الفاتح (الداكن كان سليم 8.14:1) */
+@media (hover: hover) and (pointer: fine) {
+  html:not([data-theme="dark"]) #root .app .hf-next:hover:not(:disabled) { background-color: #175a4a; }
+}

@@ -474,9 +474,11 @@ html[data-theme="dark"] #root .app .home-today-entry svg {
   color: var(--text-primary);
 }
 
-#root .app button:hover:not(:disabled),
-#root .app [role="button"]:hover {
-  background-color: var(--state-hover);
+@media (hover: hover) and (pointer: fine) {
+  #root .app button:hover:not(:disabled),
+  #root .app [role="button"]:hover {
+    background-color: var(--state-hover);
+  }
 }
 
 #root .app button:active:not(:disabled),
