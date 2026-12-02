@@ -493,3 +493,12 @@
 .mosque-card-actions .mosque-eta{display:flex;align-items:center;gap:6px;font-size:.88rem;color:var(--muted,#6b7280);margin:0}
 .mosque-card-actions .mosque-maps-btn{width:auto;min-height:40px;padding:0 16px;border-radius:12px;margin-inline-start:auto}
 .mosque-card-actions .mosque-offline-hint{flex-basis:100%}
+
+/* مصدر حساب المسافات: سطر مستقل مع زر «استخدم موقعي» جنبه. */
+.mosques-distance-origin {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+}

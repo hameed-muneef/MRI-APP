@@ -63,7 +63,10 @@ export function sliderFromRadius(meters: number): number {
   return Math.round((Math.log(m / MIN_RADIUS_METERS) / Math.log(MAX_RADIUS_METERS / MIN_RADIUS_METERS)) * 100);
 }
 /** Minimum movement in meters before re-running grid search for the same radius & country. */
-export const RECOMPUTE_THRESHOLD_METERS = 150;
+export const RECOMPUTE_THRESHOLD_METERS = 50;
+
+/** Above this accuracy radius (meters) the fix is treated as coarse: one retry, then a warning. */
+export const COARSE_ACCURACY_METERS = 1500;
 
 export interface UseNearbyMosquesOptions {
   provider?: MosqueProvider;
@@ -96,6 +99,7 @@ export function useNearbyMosques(options: UseNearbyMosquesOptions = {}) {
   const [loadingData, setLoadingData] = useState(false);
   const [dataError, setDataError] = useState<string | null>(null);
   const [timingMs, setTimingMs] = useState<{ parseMs: number; searchMs: number } | null>(null);
+  const [coarseAccuracy, setCoarseAccuracy] = useState(false);
 
   const mountedRef = useRef(true);
   const lastQueryRef = useRef<{
@@ -130,17 +134,25 @@ export function useNearbyMosques(options: UseNearbyMosquesOptions = {}) {
     };
   }, [provider]);
 
-  const requestGps = useCallback(() => {
+  const requestGps = useCallback((keepManual = false) => {
     setStage('locating');
     setGeoError(null);
+    setCoarseAccuracy(false);
     void (async () => {
       // طلب GPS صريح من المستخدم عبر المخزن المركزي (مُدمَج مع بقية الأجزاء).
       const { refreshDeviceLocation, clearManualLocation } = await import('../lib/location-store');
-      clearManualLocation();
-      const res = await refreshDeviceLocation({ timeout: 15000, maximumAge: 0 });
+      // المدينة اليدوية تُمسح فقط في المسار الصريح (زر «استخدم موقعي»)، لا في الفحص التلقائي.
+      if (!keepManual) clearManualLocation();
+      let res = await refreshDeviceLocation({ timeout: 15000, maximumAge: 0 });
+      if (res.ok && (res.coords.accuracy ?? 0) > COARSE_ACCURACY_METERS) {
+        // قراءة واحدة إضافية قبل الحكم على الدقة.
+        const retry = await refreshDeviceLocation({ timeout: 15000, maximumAge: 0 });
+        if (retry.ok) res = retry;
+      }
       if (!mountedRef.current) return;
       if (res.ok) {
         setCountryOverride('');
+        setCoarseAccuracy((res.coords.accuracy ?? 0) > COARSE_ACCURACY_METERS);
         setCoords({
           latitude: res.coords.latitude,
           longitude: res.coords.longitude,
@@ -182,18 +194,18 @@ export function useNearbyMosques(options: UseNearbyMosquesOptions = {}) {
     let cancelled = false;
     void (async () => {
       const { syncCentralLocationPermission, getCentralLocationState } = await import('../lib/location-store');
-      // المدينة اليدوية المشتركة (من المواقيت أو القبلة) لها الأولوية على GPS.
+      const p = await syncCentralLocationPermission();
+      if (cancelled) return;
+      // موقع الجهاز هو الأصل: المدينة اليدوية (من المواقيت أو القبلة) بديل فقط لما الإذن مش ممنوح.
       const shared = getCentralLocationState().manual;
-      if (shared) {
+      if (shared && p !== 'granted') {
         lastQueryRef.current = null;
         setCoords({ latitude: shared.latitude, longitude: shared.longitude, source: 'manual', label: shared.label });
         setStage('ready');
         return;
       }
-      const p = await syncCentralLocationPermission();
-      if (cancelled) return;
       if (p === 'granted') {
-        requestGps();
+        requestGps(true);
       } else if (p === 'denied') {
         setStage('denied');
         setGeoError('تم رفض إذن الموقع. يمكنك فتح الإعدادات لتفعيله أو اختيار دولة ومدينة يدويًا.');
@@ -302,6 +314,7 @@ export function useNearbyMosques(options: UseNearbyMosquesOptions = {}) {
     stage,
     geoError,
     coords,
+    coarseAccuracy,
     radiusMeters,
     setRadiusMeters,
     widenRadius,
