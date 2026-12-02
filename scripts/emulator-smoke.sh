@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Emulator smoke test: installs the debug APK on a running Android emulator, launches it and checks that
+# Emulator smoke test (permissions are pre-granted; see clear_permission_prompts): installs the debug APK on a running Android emulator, launches it and checks that
 # the app stays alive, shows its main activity and logs no fatal crash for its own package.
 # This is an emulator (not a physical phone): it says nothing about OEM battery rules or real alarm delivery.
 set -u
