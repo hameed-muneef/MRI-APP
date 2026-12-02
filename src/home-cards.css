@@ -1194,3 +1194,14 @@ html #root .hf-legend li{margin:2px 0}
 html #root .hf-legend b{color:#1E6F5C}
 html[data-theme="dark"] #root .hf-legend{background:rgba(122,214,184,.12)}
 html[data-theme="dark"] #root .hf-legend b{color:#7AD6B8}
+
+/* شاشات قصيرة (≤640px ارتفاع): الشرح مع الدليل مضغوط عشان «فهمت» يظهر بدون تمرير داخلي ومنتصف الـscrim يفضل قابل للضغط */
+@media (max-height: 640px) {
+  html #root .hf-tip{padding:8px 12px;margin-bottom:6px}
+  html #root .hf-tip h3{display:none}
+  html #root .hf-tip p{font-size:12.5px;line-height:1.45}
+  html #root .hf-legend{margin-top:6px;padding:5px 8px;font-size:11.5px;line-height:1.45}
+  html #root .hf-legend li{margin:1px 0}
+  html #root .hf-legend-extra{display:none}
+  html #root .hf-tip-ok{margin-top:6px;padding:6px 16px}
+}
