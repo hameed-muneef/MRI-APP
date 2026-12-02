@@ -1123,12 +1123,12 @@ html #root .mosques-chip-btn.active,html #root .mosques-chip-btn.active *{color:
 html #root .mosques-radius-group{display:grid!important;grid-template-columns:repeat(4,1fr)!important;gap:8px}html #root .mosques-radius-group .mosques-chip-btn{padding-inline:4px}
 
 /* PR-14/ب: الشبكة تبقى كما هي — لا حذف لبطاقة ولا لقسم.
-   الغرض: توحيد ارتفاع بطاقات الصف الواحد ومحاذاة الوصف ورابط السهم. */
+   الغرض: توحيد ارتفاع بطاقات الصف الواحد ومحاذاة الوصف ورابط السهم.
+   التوحيد مطلوب فقط حيث يلتف الوصف على سطرين (تحت 768px)؛ فوق كده كل الأوصاف
+   سطر واحد والبطاقات متساوية أصلًا (~145px)، فحجز سطرين هناك كان بيضيف ~27px
+   فراغ لكل بطاقة بلا فايدة. */
 html #root .app main.main .feature-grid {
   align-items: stretch;
-}
-html #root .app main.main .feature-card {
-  min-height: 172px;
 }
 html #root .app main.main .feature-card .feature-copy {
   display: flex;
@@ -1136,13 +1136,18 @@ html #root .app main.main .feature-card .feature-copy {
   gap: 6px;
   min-width: 0;
 }
-html #root .app main.main .feature-card .feature-copy span {
-  min-height: 2.7em;
-  line-height: 1.35;
-  text-wrap: pretty;
-}
 html #root .app main.main .feature-card .feature-arrow {
   bottom: 14px;
+}
+@media (max-width: 767px) {
+  html #root .app main.main .feature-card {
+    min-height: 172px;
+  }
+  html #root .app main.main .feature-card .feature-copy span {
+    min-height: 2.7em;
+    line-height: 1.35;
+    text-wrap: pretty;
+  }
 }
 @media (max-width: 390px) {
   html #root .app main.main .feature-card {
