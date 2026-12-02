@@ -2,4 +2,4 @@
 <!-- PR-18: res/raw تُقرأ بالاسم عبر getIdentifier، فلا يراها shrinkResources. -->
 <!-- play_license_key يُحقن بـresValue ويُقرأ بـgetIdentifier في PlayBillingPlugin، فبدون هذا السطر يُحذف من نسخة الإصدار ويصبح التحقق من توقيع الشراء معطّلًا بصمت. -->
 <resources xmlns:tools="http://schemas.android.com/tools"
-    tools:keep="@raw/adhan_*,@raw/tone_*,@raw/reminder_tone,@string/play_license_key" />
+    tools:keep="@raw/adhan_*,@raw/takbeerat_*,@raw/tone_*,@raw/reminder_tone,@string/play_license_key" />
