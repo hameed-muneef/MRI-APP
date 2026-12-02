@@ -34,8 +34,10 @@ import './home-premium.css';
 import './accent-cards.css';
 import {installSectionTheme} from './section-theme';
 import {installAppearance} from './appearance';
+import {installGlobalErrorCapture} from './telemetry';
 // تسجيل service worker مع تحديث تلقائي (إعادة تحميل واحدة عند جاهزية نسخة جديدة).
 import './sw-register';
 installSectionTheme();
 installAppearance();
+installGlobalErrorCapture();
 createRoot(document.getElementById('root')!).render(<React.StrictMode><ErrorBoundary><App/></ErrorBoundary></React.StrictMode>);

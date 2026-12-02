@@ -1,4 +1,5 @@
 import {Component, type ErrorInfo, type ReactNode} from 'react';
+import {frameOf, noteJsError} from './telemetry';
 
 type Props={children: ReactNode;fallback?:ReactNode;storageKey?:string};
 
@@ -30,6 +31,13 @@ export default class ErrorBoundary extends Component<Props,State> {
 
   override componentDidCatch(error: unknown, info: ErrorInfo) {
     console.error('خطأ غير متوقع في المنصة:', error, info.componentStack);
+    // نُسجّل الموضع فقط (ملف:سطر)، لا الرسالة ولا أي نص مستخدم.
+    // componentStack الفارغ أو بلا إطار ملف لا يمنع التسجيل: نرجع لمكدس الخطأ.
+    const fromComponentStack = frameOf(info.componentStack);
+    const where = fromComponentStack !== 'unknown'
+      ? fromComponentStack
+      : frameOf((error as {stack?: string} | null)?.stack);
+    noteJsError('boundary', where);
   }
 
   private reload=()=>window.location.reload();
