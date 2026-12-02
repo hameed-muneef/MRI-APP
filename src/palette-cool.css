@@ -13,9 +13,9 @@
  *   light  card #FFFFFF vs page top #E2E6F2 = 1.25, vs bottom #D9E0EE = 1.33
  *   light  #121833 on card = 17.44, #4A5476 = 7.44, #5C6785 = 5.62
  *   light  green #1E6F5C on card = 6.03
- *   dark   #F4F7FF on card #1B2436 = 14.49, #AEBBD4 = 8.03, #8E9BB5 = 5.55
- *   dark   green #6FD3B0 on card = 8.59, card vs page #121A2B = 1.12
- *          (border #33415A vs card = 1.51 carries the card boundary)
+ *   dark   #F4F7FF on card #202C45 = 13.00, #AEBBD4 = 7.20, #8E9BB5 = 4.98
+ *   dark   green #6FD3B0 on card = 7.71, card vs page #121A2B = 1.25
+ *          (border #33415A vs card = 1.36 carries the card boundary)
  */
 
 /* ------------------------------------------------------------------ */
@@ -226,10 +226,10 @@ html:root:root:root:root[data-theme="dark"] {
   --bg-secondary: #182136;
   --bg-elevated: #1f2a40;
   --bg-header: #182136;
-  --surface-card: #1b2436;
+  --surface-card: #202c45;
   --surface-card-elevated: #222c42;
   --surface-nested: #161e2e;
-  --surface-panel: #1b2436;
+  --surface-panel: #202c45;
   --surface-modal: #1f2a40;
   --surface-dropdown: #1f2a40;
   --surface-input: #161e2e;
@@ -254,8 +254,8 @@ html:root:root:root:root[data-theme="dark"] {
   --radius-card: 22px;
 
   --color-canvas: #121a2b;
-  --color-surface: #1b2436;
-  --color-surface-warm: #1b2436;
+  --color-surface: #202c45;
+  --color-surface-warm: #202c45;
   --color-surface-soft: #161e2e;
   --color-ink: #f4f7ff;
   --color-body: #aebbd4;
@@ -267,7 +267,7 @@ html:root:root:root:root[data-theme="dark"] {
   --line-soft: #28344a;
 
   --hm-bg: #121a2b;
-  --hm-surface: #1b2436;
+  --hm-surface: #202c45;
   --hm-surface-2: #161e2e;
   --hm-border: #33415a;
   --hm-text: #f4f7ff;
@@ -275,7 +275,7 @@ html:root:root:root:root[data-theme="dark"] {
   --hm-shadow-1: 0 1px 2px rgba(0, 0, 0, .35);
   --hm-shadow-2: 0 4px 12px rgba(0, 0, 0, .40);
   --hm-shadow-3: 0 12px 28px rgba(0, 0, 0, .45);
-  --hm-nav-bg: rgba(27, 36, 54, .96);
+  --hm-nav-bg: rgba(32, 44, 69, .96);
   --hm-nav-border: #33415a;
 }
 
@@ -291,7 +291,7 @@ html:root:root:root:root[data-theme="dark"] #root .app main.main {
 }
 
 html:root:root:root:root[data-theme="dark"] #root .app.app main.main :is(.wide-card, .home-next-card, .home-today-entry, .feature-card, .panel, .today-task-card, .wird-card, .goal-card, .task-notif-link, .home-date-bar, .section-subnav, .today-wird-row, .quran-section-grid button) {
-  background: #1b2436 !important;
+  background: #202c45 !important;
   border: 1px solid #33415a !important;
   border-color: #33415a !important;
   border-radius: 22px !important;
@@ -367,7 +367,7 @@ html:root:root:root:root[data-theme="dark"] #root .app.app main.main header.topb
 }
 
 html:root:root:root:root[data-theme="dark"] #root .app.app nav.mobile-nav {
-  background: #1b2436 !important;
+  background: #202c45 !important;
   border-top: 1px solid #33415a !important;
   border-color: #33415a !important;
 }
