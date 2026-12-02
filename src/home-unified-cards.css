@@ -7,13 +7,27 @@ html:root:root:root:root:root[data-theme="light"] #root .app.app main.main:has(.
 }
 
 /* ---------- الشكل المشترك ---------- */
-html:root:root:root:root:root[data-theme="light"] #root .app.app main.main :is(.home-achievement-entry, .home-today-list, .feature-card[data-view], .wide-card[data-section]) {
+html:root:root:root:root:root[data-theme="light"] #root .app.app main.main :is(.home-today-list, .feature-card[data-view], .wide-card[data-section]) {
   position: relative !important;
   display: flex !important;
   flex-direction: column !important;
   align-items: flex-start !important;
   justify-content: flex-start !important;
   gap: 4px !important;
+  padding: 10px 12px !important;
+  border-radius: 14px !important;
+  box-shadow: none !important;
+  text-align: start !important;
+}
+
+/* «الإنجاز»: كارت سطر واحد زي «الصلاة القادمة» — أيقونة يمين، عنوان وسطر بيانات، والسهم في آخر السطر */
+html:root:root:root:root:root[data-theme="light"] #root .app.app main.main .home-achievement-entry {
+  position: relative !important;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 10px !important;
+  min-height: 0 !important;
   padding: 10px 12px !important;
   border-radius: 14px !important;
   box-shadow: none !important;
