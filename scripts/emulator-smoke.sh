@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Emulator smoke test: installs the debug APK on a running Android emulator, launches it and checks that
+# Emulator smoke test (permissions are pre-granted; see clear_permission_prompts): installs the debug APK on a running Android emulator, launches it and checks that
 # the app stays alive, shows its main activity and logs no fatal crash for its own package.
 # This is an emulator (not a physical phone): it says nothing about OEM battery rules or real alarm delivery.
 set -u
@@ -15,44 +15,52 @@ echo "size: $(adb shell wm size | tr -d '\r' | tail -1)"
 echo "density: $(adb shell wm density | tr -d '\r' | tail -1)"
 
 adb install -r "$APK" || { echo "FAIL: install"; exit 1; }
-adb shell pm grant "$PKG" android.permission.POST_NOTIFICATIONS 2>/dev/null || true
+# Grant every runtime permission the manifest declares before launch so no system prompt covers the app.
+for perm in POST_NOTIFICATIONS ACCESS_FINE_LOCATION ACCESS_COARSE_LOCATION RECORD_AUDIO; do
+  adb shell pm grant "$PKG" "android.permission.$perm" 2>/dev/null && echo "granted: $perm" || echo "NOTE: could not grant $perm (not declared or not grantable on this API)"
+done
 adb logcat -c
 adb shell am start -W -n "$PKG/.MainActivity" | tr -d '\r'
 sleep 100
 
-# The app may ask for a runtime permission (e.g. location) on first launch. That is a system dialog over the app:
-# record its text, dismiss it with Back (counts as not granted) and carry on, so the app UI behind it can be checked.
-for i in 1 2 3; do
-  r=$(adb shell dumpsys activity activities | tr -d '\r' | grep -m1 -E "mResumedActivity|ResumedActivity" || true)
-  case "$r" in
-    *GrantPermissionsActivity*)
-      echo "NOTE: a runtime permission prompt is shown over the app (prompt $i): $r"
-      adb shell uiautomator dump /sdcard/perm.xml >/dev/null 2>&1 || true
-      adb shell cat /sdcard/perm.xml 2>/dev/null | tr -d '\r' | grep -o 'text="[^"]\+"' | head -8
-      adb shell input keyevent KEYCODE_BACK; sleep 8
-      after=$(adb shell dumpsys activity activities | tr -d '\r' | grep -m1 -E "mResumedActivity|ResumedActivity" || true)
-      case "$after" in
-        *GrantPermissionsActivity*)
-          echo "NOTE: the prompt is still shown after Back; pressing its Deny button explicitly"
-          adb shell uiautomator dump /sdcard/perm2.xml >/dev/null 2>&1 || true
-          adb shell cat /sdcard/perm2.xml 2>/dev/null | tr -d '\r' > /tmp/perm2.xml || true
-          xy=$(python3 - <<'PY'
+# A runtime permission prompt (system dialog) can cover the app and hide its UI from the accessibility tree.
+# The prompts are avoided up front by granting every runtime permission the manifest declares (above). If one still
+# shows (it can appear late, after WebView starts), record its text and press its Allow button via uiautomator.
+# Back is only the last resort when no Allow button is found. Nothing is assumed: the granted state is printed.
+resumed_now() { adb shell dumpsys activity activities | tr -d '\r' | grep -m1 -E "mResumedActivity|ResumedActivity" || true; }
+clear_permission_prompts() {
+  for i in 1 2 3 4 5; do
+    r=$(resumed_now)
+    case "$r" in
+      *GrantPermissionsActivity*)
+        echo "NOTE: a runtime permission prompt is shown over the app (prompt $i): $r"
+        adb shell uiautomator dump /sdcard/perm.xml >/dev/null 2>&1 || true
+        adb shell cat /sdcard/perm.xml 2>/dev/null | tr -d '\r' > /tmp/perm.xml || true
+        grep -o 'text="[^"]\+"' /tmp/perm.xml | head -8
+        xy=$(python3 - <<'PY'
 import re
-x=open('/tmp/perm2.xml',encoding='utf-8',errors='ignore').read()
+x=open('/tmp/perm.xml',encoding='utf-8',errors='ignore').read()
+want=['allow','while using the app','allow only while using the app','allow all the time']
+found={}
 for n in re.findall(r'<node [^>]*>',x):
     t=re.search(r'text="([^"]*)"',n); b=re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',n)
-    if t and b and t.group(1).strip().lower() in ('deny',"don't allow",'deny and don\'t ask again'):
-        a=[int(v) for v in b.groups()]; print((a[0]+a[2])//2,(a[1]+a[3])//2); break
+    if t and b:
+        k=t.group(1).strip().lower()
+        if k in want and k not in found:
+            a=[int(v) for v in b.groups()]; found[k]=((a[0]+a[2])//2,(a[1]+a[3])//2)
+for k in want:
+    if k in found: print(*found[k]); break
 PY
 )
-          if [ -n "$xy" ]; then adb shell input tap $xy; echo "NOTE: tapped Deny at $xy"; sleep 6; else echo "NOTE: no Deny button found in the dialog"; fi ;;
-        *) echo "NOTE: the prompt was dismissed by Back" ;;
-      esac
-      echo "NOTE: recorded permission state after Back (not assumed):"
-      adb shell dumpsys package "$PKG" | tr -d '\r' | grep -E "android.permission.(ACCESS_FINE_LOCATION|ACCESS_COARSE_LOCATION|POST_NOTIFICATIONS): granted" ;;
-    *) break ;;
-  esac
-done
+        if [ -n "$xy" ]; then adb shell input tap $xy; echo "NOTE: tapped Allow at $xy"; sleep 6
+        else echo "NOTE: no Allow button found; pressing Back as a last resort"; adb shell input keyevent KEYCODE_BACK; sleep 6; fi ;;
+      *) return 0 ;;
+    esac
+  done
+}
+clear_permission_prompts
+echo "NOTE: recorded permission state (not assumed):"
+adb shell dumpsys package "$PKG" | tr -d '\r' | grep -E "android.permission.(ACCESS_FINE_LOCATION|ACCESS_COARSE_LOCATION|RECORD_AUDIO|POST_NOTIFICATIONS): granted" || true
 
 pid=$(adb shell pidof "$PKG" | tr -d '\r')
 if [ -z "$pid" ]; then echo "FAIL: app process is not running"; echo "-- why the app process ended (Android exit info for $PKG) --"; adb shell dumpsys activity exit-info "$PKG" 2>&1 | head -40; fail=1; else echo "ok: app process $pid is running"; fi
@@ -128,6 +136,8 @@ if grep -q "isn't responding" /tmp/uid.xml; then
     ENV_IMPAIRED=1
   fi
 fi
+# A prompt can appear after the check above (late WebView start): clear it before reading the UI.
+clear_permission_prompts
 # The first dump turns accessibility on; WebView exposes its page only afterwards, so dump twice.
 adb shell uiautomator dump /sdcard/ui0.xml >/dev/null 2>&1 || true
 sleep 4
