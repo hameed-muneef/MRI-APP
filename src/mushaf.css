@@ -448,3 +448,17 @@
 #root .app:has(.mf-shell) .scroll-top-fab-dock{display:none!important}
 #root .app:has(.mf-shell) .quran-section-header{display:none!important}
 #root .app:has(.mf-shell) .mini-audio-player{bottom:calc(72px + env(safe-area-inset-bottom,0px))}
+
+/* On the Mushaf screen the section grid becomes one compact scrolling row, and the intro card is hidden,
+   so the text starts near the top. The buttons keep their data-quran-tab hooks. */
+#root .app .quran-page:has(.mf-shell) > .quran-intro{display:none!important}
+#root .app .quran-page:has(.mf-shell) > .quran-section-grid{
+  display:flex!important;flex-wrap:nowrap!important;overflow-x:auto;gap:8px!important;padding:6px 12px!important;margin:0!important;
+  grid-template-columns:none!important;scrollbar-width:none}
+#root .app .quran-page:has(.mf-shell) > .quran-section-grid::-webkit-scrollbar{display:none}
+#root .app .quran-page:has(.mf-shell) > .quran-section-grid > button{
+  flex:0 0 auto!important;width:auto!important;min-height:44px!important;height:44px;padding:0 12px!important;gap:6px!important;
+  flex-direction:row!important;white-space:nowrap;border-radius:999px!important}
+#root .app .quran-page:has(.mf-shell) > .quran-section-grid > button small{display:none!important}
+#root .app .quran-page:has(.mf-shell) > .quran-section-grid > button .quran-section-icon{width:24px!important;height:24px!important;min-width:24px!important}
+#root .app .quran-page:has(.mf-shell) > .quran-section-grid > button strong{font-size:13px!important;white-space:nowrap}
