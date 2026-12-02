@@ -474,26 +474,16 @@ html[data-theme="dark"] #root .app .home-today-entry svg {
   color: var(--text-primary);
 }
 
-/* التحويم (hover) لمؤشر حقيقي بس. على شاشة لمس، WebView بيخلّي :hover عالق بعد الضغط،
-   والقاعدة دي كانت بتستبدل خلفية كل زر بتظليل 8%: أي زر ممتلئ نصه أبيض كان يصير أبيض على
-   أبيض (تباين 1.00) لحظة اللمس، ويفضل كده لحد ما تضغط في مكان تاني.
-   كمان بنخفّض الأولوية لصفر بـ:where عشان الزر اللي عنده خلفية خاصة بيه (زي .primary أو
-   أزرار الحفظ الممتلئة) يحتفظ بلونه، والتظليل يفضل للأزرار الشفافة اللي محتاجاه. */
 @media (hover: hover) and (pointer: fine) {
-  :where(#root .app) :where(button:not(:disabled), [role="button"]):hover {
+  #root .app button:hover:not(:disabled),
+  #root .app [role="button"]:hover {
     background-color: var(--state-hover);
   }
 }
 
-:where(#root .app) :where(button:not(:disabled), [role="button"]):active {
+#root .app button:active:not(:disabled),
+#root .app [role="button"][aria-pressed="true"] {
   background-color: var(--state-pressed);
-}
-
-/* تغذية راجعة للمس على الأزرار الممتلئة من غير ما نلمس خلفيتها أو لون نصها */
-@media (hover: none) {
-  :where(#root .app) :where(button:not(:disabled), [role="button"]):active {
-    filter: brightness(.94);
-  }
 }
 
 #root .app button:disabled,
