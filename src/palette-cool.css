@@ -168,18 +168,18 @@ html:root:root:root:root[data-theme="light"] #root .app.app main.main header.top
   border: 0 !important;
   box-shadow: 0 2px 10px rgba(18, 24, 51, .18) !important;
 }
-html:root:root:root:root[data-theme="light"] #root .app.app main.main header.topbar :is(button, a, span, div) {
+html:root:root:root:root[data-theme="light"] #root .app.app main.main header.topbar :is(button, a, span, div):not(.notif-panel, .notif-panel *) {
   background: transparent !important;
   border-color: transparent !important;
   box-shadow: none !important;
   color: #f8faff !important;
 }
-html:root:root:root:root[data-theme="light"] #root .app.app main.main header.topbar :is(svg, path) {
+html:root:root:root:root[data-theme="light"] #root .app.app main.main header.topbar :is(svg, path):not(.notif-panel *) {
   color: #f8faff !important;
   stroke: #f8faff !important;
 }
 /* عنوان الشريط العلوي: كان بياخد لون النص الغامق بتاع الثيم (كحلي #0F2942) على خلفية كحلية، تباينه ١٫٠٦ */
-html:root:root:root:root[data-theme="light"] #root .app.app main.main header.topbar :is(strong, b, h1, h2, h3, small, p, em, time):not(.home-date-bar *) {
+html:root:root:root:root[data-theme="light"] #root .app.app main.main header.topbar :is(strong, b, h1, h2, h3, small, p, em, time):not(.home-date-bar *, .notif-panel *) {
   color: #f8faff !important;
 }
 html:root:root:root:root[data-theme="light"] #root .app.app main.main header.topbar .home-date-bar {
