@@ -3,28 +3,22 @@ import {useEntitlement,useEntitlementRefresh,useVisibleGoals} from './subscripti
 import {today,type View} from './app-state';
 import {useAppStore} from './store/use-app-store';
 import {useAppEffects} from './store/use-app-effects';
+import {AppShell} from './features/app-shell/AppShell';
+import type {AppShellContext} from './features/app-shell/app-shell-context';
 import {useNativeNotificationSync} from './features/app-shell/use-native-notification-sync';
 import {useStartupPermissions} from './features/app-shell/use-startup-permissions';
-import {sectionOfView} from './section-theme';
-import {displayName,fetchProfile,saveProfile,type Profile} from './user-profile';
-import {Settings2,ChevronLeft,Check,ShieldCheck,UserRound,CreditCard,WifiOff} from 'lucide-react';
+import {fetchProfile,saveProfile,type Profile} from './user-profile';
 import AuthScreen from './AuthScreen';
-import {AppearanceToggle} from './AppearanceToggle';
-import {InstallAppButton} from './InstallApp';
-import NotificationCenter from './views/NotificationCenter';
-import LiveNotifications from './notifications/LiveNotifications';
 import ErrorBoundary from './ErrorBoundary';
-import MiniAudioPlayer from './components/MiniAudioPlayer';
-import ScrollToTopFab from './components/ScrollToTopFab';
 import type {AudioCategory} from './audio/types';
 import type {QuranSection} from './views/QuranSunnahView';
 import {authClient} from './auth';
 import {LOCAL_ONLY} from './config';
-import {InternetBadge,useOnline} from './online';
+import {useOnline} from './online';
 import {requestPersistentStorage} from './local-backup';
 import {checkAdminAccess,type AdminAccess} from './admin-access';
 import {useAppBackButton} from './navigation/useAppBackButton';
-import {NAV_SECTIONS, MOBILE_SECTIONS, isSectionActive, sectionLabel} from './navigation/sections';
+import {sectionLabel} from './navigation/sections';
 import type {User} from '@supabase/supabase-js';
 import {normalizeWirds} from './wird-periods';
 import {getCentralLocationState, subscribeCentralLocation} from './lib/location-store';
@@ -252,13 +246,13 @@ function Workspace({user,admin}:{user:User|null;admin:boolean}){
     paymentFeature,
   };
   if(!cloudReady)return <div className="auth-loading" dir="rtl">جارٍ تحميل بيانات حسابك…</div>;
-  return <div className="app"><aside className="sidebar"><button className="brand" onClick={()=>navigate('home')}><span className="brand-mark"><img src="/brand/book-mark.svg" alt=""/></span><span><strong>الرَّبَّانِيُّون</strong><small>على هدي الكتاب والسنة</small></span></button><div className="side-label">مسيرتك</div><nav>{NAV_SECTIONS.map(section=>{const Icon=section.icon;return <button key={section.id} type="button" data-section={section.section} className={isSectionActive(section,view)?'active':''} aria-current={isSectionActive(section,view)?'page':undefined} onClick={()=>navigate(section.id)}><Icon size={19}/>{section.label}{section.id==='haramain'&&<InternetBadge compact/>}</button>;})}</nav><div className="side-bottom">{!LOCAL_ONLY&&<button onClick={()=>navigate('profile')}><UserRound size={18}/> {user?'حسابي':'الملف الشخصي'}</button>}
-{!LOCAL_ONLY&&<button onClick={()=>navigate('paymentHistory')}><CreditCard size={18}/> سجل الدفع</button>}<button onClick={()=>navigate('settings')}><Settings2 size={18}/> الإعدادات</button>{!LOCAL_ONLY&&<button className="session-button" onClick={async()=>{if(user)await authClient?.auth.signOut();else onLeave()}}>{user?'تسجيل الخروج':'العودة إلى صفحة الدخول'}</button>}<p>﴿وَلَٰكِنْ كُونُوا رَبَّانِيِّينَ﴾<br/><span>آل عمران: 79</span></p></div></aside><main data-section={sectionOfView(view)} className="main"><header className="topbar"><div className="crumb"><button type="button" className="crumb-home" onClick={()=>navigate('home')} aria-label="العودة إلى الرئيسية">الربانيون</button><ChevronLeft size={15}/><strong>{crumbs[view]}</strong></div><div className="top-actions">{admin&&<a className="admin-entry" href="/admin"><ShieldCheck size={15}/> لوحة الإدارة</a>}{(user||LOCAL_ONLY)&&<InstallAppButton/>}{(user||LOCAL_ONLY)&&<AppearanceToggle/>}{user&&<button className="user-chip" onClick={()=>navigate('profile')} aria-label={`حسابي: ${displayName(profile,user.email)}`}><span className="user-chip-avatar" aria-hidden="true">{displayName(profile,user.email).trim().charAt(0)}</span><span className="user-chip-name">{displayName(profile,user.email)}</span></button>}<LiveNotifications prayers={{...((profile?.prayer_settings?.times as Record<string,string>|undefined)??{}),...state.prayers}} prayerLocation={state.prayerLocation} passages={state.quran?.passages ?? []} tasks={state.tasks} goals={state.goals} taskSchedules={state.taskSchedules??{}} dayPlan={state.dayPlan} onToast={notify}/>{user&&<div className="top-date">{syncStatus==='offline'?<button className="cloud-status offline" onClick={retrySync}>تعذر الاتصال · إعادة المحاولة</button>:<span className={'cloud-status '+syncStatus}>{syncStatus==='saved'?'محفوظ في السحابة':'جارٍ الحفظ…'}</span>}</div>}<NotificationCenter user={user} profile={profile} onNavigate={navigate}/><button type="button" className={`icon-btn topbar-settings${view==='settings'?' active':''}`} aria-label="الإعدادات" title="الإعدادات" aria-current={view==='settings'?'page':undefined} onClick={()=>navigate('settings')}><Settings2 size={18} aria-hidden="true"/></button></div></header><div className="content">{view!=='home'&&<div className="page-top-nav">{inDailySuite(view)&&<nav className="section-subnav" aria-label="أقسام حياتي مع الله">{dailySuiteViews.map(item=><button key={item.id} type="button" className={view===item.id?'active':''} aria-current={view===item.id?'page':undefined} onClick={()=>navigate(item.id)}>{item.label}</button>)}</nav>}</div>}
+  const shell:AppShellContext={view,navigate,user,admin,profile,state,notify,syncStatus,retrySync,isOnline,toast,openAudioCategory,crumbs,onLeave};
+  return <AppShell shell={shell} canRenderView={canRenderView}>{view!=='home'&&<div className="page-top-nav">{inDailySuite(view)&&<nav className="section-subnav" aria-label="أقسام حياتي مع الله">{dailySuiteViews.map(item=><button key={item.id} type="button" className={view===item.id?'active':''} aria-current={view===item.id?'page':undefined} onClick={()=>navigate(item.id)}>{item.label}</button>)}</nav>}</div>}
     {checkingFeature&&<div className="auth-loading" dir="rtl" role="status">جارٍ التحقق من استحقاق الميزة…</div>}
     {deniedFeature&&<section className="panel feature-access-required" dir="rtl"><h1>{featureAccess.title||'هذه الميزة مدفوعة'}</h1>{featureAccess.enabled===false?<p>هذه الميزة معطلة حاليًا من الإدارة. لا يمكن الاشتراك فيها حتى تُفعّل. تواصل مع إدارة المنصة.</p>:<><p>هذه الميزة غير مشمولة باستحقاق حسابك. {featureAccess.price_amount&&featureAccess.currency_code?`السعر: ${new Intl.NumberFormat('ar-EG',{style:'currency',currency:featureAccess.currency_code,maximumFractionDigits:3}).format(featureAccess.price_amount)} ${featureAccess.billing_interval==='monthly'?'شهريًا':featureAccess.billing_interval==='yearly'?'سنويًا':''}.`:''}</p><p>للوصول، اشترك عبر الدفع (الدفع (sandbox) حتى اعتماد المزود). تفعيل الوصول يتم بعد تحقق المزود (webhook)، وليس بمجرد إعادة التوجيه.</p></>}<div className="feature-access-actions"><button className="soft-btn" onClick={()=>navigate('home')}>العودة إلى الرئيسية</button>{featureAccess.enabled!==false&&requiredFeature&&<button className="primary" onClick={()=>{setPaymentFeature(requiredFeature);navigate('payment')}}>اشترك الآن</button>}{user&&<button className="soft-btn" onClick={()=>navigate('paymentHistory')}>سجل الدفع</button>}</div></section>}
     {featureCheckFailed&&<section className="panel feature-access-required" dir="rtl" role="alert"><h2>تعذّر التحقق من صلاحية الميزة</h2><p>لم نفتح القسم لأن خدمة الصلاحيات لم تُرجع نتيجة موثوقة. تحقق من الاتصال ثم أعد المحاولة.</p><button className="soft-btn" onClick={()=>setRetryFeatureAccess(value=>value+1)}>إعادة التحقق</button></section>}
     {canRenderView&&<ErrorBoundary storageKey={storageKey} key={`${view}:${viewRecovery}`} fallback={<section className="panel feature-access-required" dir="rtl" role="alert"><h2>{typeof navigator!=='undefined'&&!navigator.onLine?'هذا القسم غير متاح دون اتصال بالإنترنت':'تعذر فتح هذا القسم'}</h2><p>{typeof navigator!=='undefined'&&!navigator.onLine?'تحقق من اتصالك بالإنترنت ثم أعد المحاولة؛ بيانات حسابك محفوظة وبقية الأقسام المحلية تعمل بلا اتصال.':'حدث خلل أثناء عرض الصفحة. بيانات حسابك محفوظة؛ جرّب إعادة فتح القسم.'}</p><button className="soft-btn" onClick={()=>setViewRecovery(value=>value+1)}>إعادة المحاولة</button></section>}><Suspense fallback={loadingView}>
     <ViewRouter ctx={screen}/>
     </Suspense></ErrorBoundary>}
-  </div><ScrollToTopFab enabled={canRenderView}/><footer>© 2026 الربانيون — جميع الحقوق محفوظة </footer></main>{!isOnline&&<div className="offline-pill" role="status" aria-live="polite"><WifiOff size={14} aria-hidden="true"/><span>وضع عدم الاتصال · التخزين المحلي نشط</span></div>}{toast&&<div className="toast"><Check size={16}/>{toast}</div>}<MiniAudioPlayer onOpenCategory={openAudioCategory}/><nav className="mobile-nav" aria-label="التنقل السفلي">{MOBILE_SECTIONS.map(section=>{const Icon=section.icon;const on=isSectionActive(section,view);return <button key={section.id} type="button" data-section={section.section} aria-label={section.label} className={on?'active':''} aria-current={on?'page':undefined} onClick={()=>navigate(section.id)}><Icon size={20} aria-hidden="true"/><span>{section.shortLabel}</span></button>;})}</nav></div>;
+</AppShell>;
 }
