@@ -13,7 +13,7 @@ async function openHifz(page: Page) {
 
 async function finishDay(page: Page) {
   const scrim = page.locator('.hf-scrim');
-  if (await scrim.count()) await scrim.click();
+  if (await scrim.count()) await scrim.click({position: {x: 8, y: 8}}); // الشرح (مع الدليل) بقى أطول فبيغطّي منتصف الـscrim على 320x568
   for (let i = 0; i < 5; i += 1) {
     await page.locator('.hf-next').click();
     const startRecite = page.locator('.hf-ask .hf-ok');
@@ -78,7 +78,7 @@ test.describe('hifz plan integration', () => {
       await page.locator('.hf-plan-preview-actions .hf-ok').click();
       await expect(page.locator('.hf-reading')).toBeVisible({timeout: 15_000});
       const scrim = page.locator('.hf-scrim');
-      if (await scrim.count()) await scrim.click();
+      if (await scrim.count()) await scrim.click({position: {x: 8, y: 8}}); // الشرح (مع الدليل) بقى أطول فبيغطّي منتصف الـscrim على 320x568
       await page.locator('.hf-top-actions button[aria-label="إعدادات التشغيل"]').click();
       const sheet = page.locator('.hf-sheet');
       await expect(sheet).toBeVisible();
