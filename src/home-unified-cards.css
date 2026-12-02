@@ -1,0 +1,139 @@
+/* الرئيسية: شكل واحد لكل الكروت — أيقونة فوق يمين، عنوان، سطر بيانات، سهم صغير.
+   لون واحد لكل قسم: «تنظيم الحياة» #CDE7D6 و«العلم والتراث» #C3DFCF على خلفية #FBFDFE
+   (تباين الكارت/الخلفية ١٫٢٩ و١٫٣٩). «يومي مع الله» يفضل الأساسي بالحد الأخضر والأيقونة المصمتة. */
+
+html:root:root:root:root:root[data-theme="light"] #root .app.app main.main:has(.home-date-bar) {
+  background: #FBFDFE !important;
+}
+
+/* ---------- الشكل المشترك ---------- */
+html:root:root:root:root:root[data-theme="light"] #root .app.app main.main :is(.home-today-list, .feature-card[data-view], .wide-card[data-section]) {
+  position: relative !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  justify-content: flex-start !important;
+  gap: 4px !important;
+  padding: 10px 12px !important;
+  border-radius: 14px !important;
+  box-shadow: none !important;
+  text-align: start !important;
+}
+
+/* «الإنجاز»: كارت سطر واحد زي «الصلاة القادمة» — أيقونة يمين، عنوان وسطر بيانات، والسهم في آخر السطر */
+html:root:root:root:root:root[data-theme="light"] #root .app.app main.main .home-achievement-entry {
+  position: relative !important;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 10px !important;
+  min-height: 0 !important;
+  padding: 10px 12px !important;
+  border-radius: 14px !important;
+  box-shadow: none !important;
+  text-align: start !important;
+}
+
+/* «تنظيم الحياة» وكروت الرئيسية */
+html:root:root:root:root:root[data-theme="light"] #root .app.app main.main :is(.home-achievement-entry, .home-today-list, .feature-card[data-view], .home-dashboard .home-next-card) {
+  background: #CDE7D6 !important;
+  border: 1px solid rgba(30, 111, 92, .22) !important;
+}
+html:root:root:root:root:root[data-theme="light"] #root .app.app main.main .feature-card[data-view] {
+  min-height: 96px !important;
+}
+
+/* «العلم والتراث»: درجة أغمق شوية، وارتفاعها بمحتواها */
+html:root:root:root:root:root[data-theme="light"] #root .app.app main.main .wide-card[data-section] {
+  background: #C3DFCF !important;
+  border: 1px solid rgba(30, 111, 92, .24) !important;
+  min-height: 0 !important;
+}
+
+/* «يومي مع الله»: الأساسي */
+html:root:root:root:root:root[data-theme="light"] #root .app.app main.main .feature-card[data-view="day"] {
+  border: 1.5px solid #1E6F5C !important;
+}
+html:root:root:root:root:root[data-theme="light"] #root .app.app main.main .feature-card[data-view="day"] .feature-icon {
+  background: #1E6F5C !important;
+}
+html:root:root:root:root:root[data-theme="light"] #root .app.app main.main .feature-card[data-view="day"] .feature-icon :is(svg, path, circle, polyline, rect, line) {
+  stroke: #fff !important;
+  color: #fff !important;
+}
+html:root:root:root:root:root[data-theme="light"] #root .app.app main.main .feature-card[data-view="day"] .feature-copy strong {
+  font-size: 15px !important;
+}
+
+/* ---------- الأيقونة ---------- */
+html:root:root:root:root:root[data-theme="light"] #root .app.app main.main :is(.home-achievement-entry, .home-today-list, .feature-card[data-view], .wide-card[data-section]) :is(.home-today-icon, .feature-icon, .wide-icon) {
+  width: 30px !important;
+  height: 30px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 9px !important;
+  display: grid !important;
+  place-items: center !important;
+  background: rgba(255, 255, 255, .72) !important;
+  color: #1E6F5C !important;
+  flex: 0 0 auto !important;
+}
+html:root:root:root:root:root[data-theme="light"] #root .app.app main.main :is(.home-achievement-entry, .home-today-list, .feature-card[data-view], .wide-card[data-section]) :is(.home-today-icon, .feature-icon, .wide-icon) :is(svg, path, circle, polyline, rect, line) {
+  width: 16px;
+  height: 16px;
+  stroke: #1E6F5C !important;
+  color: #1E6F5C !important;
+}
+
+/* ---------- النصوص ---------- */
+html:root:root:root:root:root[data-theme="light"] #root .app.app main.main :is(.home-achievement-entry, .home-today-list, .feature-card[data-view], .wide-card[data-section]) :is(strong, h3) {
+  color: #14483C !important;
+  font-size: 14px !important;
+  font-weight: 700 !important;
+  line-height: 1.35 !important;
+  margin: 0 !important;
+}
+html:root:root:root:root:root[data-theme="light"] #root .app.app main.main :is(.home-achievement-entry, .home-today-list, .feature-card[data-view], .wide-card[data-section]) :is(small, p, .feature-copy > span) {
+  color: #2F6B58 !important;
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  line-height: 1.4 !important;
+  margin: 0 !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  max-width: 100% !important;
+}
+
+/* ---------- سهم صغير يقول إن الكارت بيتفتح ---------- */
+html:root:root:root:root:root[data-theme="light"] #root .app.app main.main :is(.feature-card[data-view], .wide-card[data-section]) :is(.feature-arrow, .card-arrow) {
+  position: absolute !important;
+  bottom: 9px !important;
+  left: 12px !important;
+  width: 12px !important;
+  height: 12px !important;
+  opacity: .4 !important;
+  color: #1E6F5C !important;
+  background: none !important;
+  border: 0 !important;
+}
+
+/* ---------- كروت بدون سطر بيانات: أيقونة وعنوان في سطر واحد ---------- */
+html:root:root:root:root:root[data-theme="light"] #root .app.app main.main .feature-card[data-view]:not(:has(.feature-copy > span)),
+html:root:root:root:root:root[data-theme="light"] #root .app.app main.main .wide-card[data-section]:not(:has(p)) {
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 10px !important;
+  min-height: 0 !important;
+  padding: 12px !important;
+}
+html:root:root:root:root:root[data-theme="light"] #root .app.app main.main .feature-card[data-view]:not(:has(.feature-copy > span)) .feature-copy,
+html:root:root:root:root:root[data-theme="light"] #root .app.app main.main .wide-card[data-section]:not(:has(p)) .wide-body {
+  width: auto !important;
+  min-width: 0 !important;
+}
+
+/* السهم في كروت السطر الواحد ميغطّيش العنوان */
+html:root:root:root:root:root[data-theme="light"] #root .app.app main.main :is(.feature-card[data-view], .wide-card[data-section]):not(:has(.feature-copy > span)) :is(strong, h3) {
+  padding-inline-end: 16px;
+}

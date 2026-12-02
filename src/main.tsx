@@ -35,6 +35,7 @@ import './accent-cards.css';
 import './type-scale.css';
 import './palette-cool.css';
 import './home-today-cards.css';
+import './home-unified-cards.css';
 import {installSectionTheme} from './section-theme';
 import {installAppearance} from './appearance';
 import {installGlobalErrorCapture} from './telemetry';
