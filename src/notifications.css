@@ -73,6 +73,10 @@
 
 /* زر إيقاف الصوت أثناء الأذان أو التنبيه داخل التطبيق */
 .live-sound-stop{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(150px + env(safe-area-inset-bottom,0px));z-index:1200;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 22px;border-radius:999px;border:1px solid #b8975a;background:#d4b678;color:#1b2430;font:inherit;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.notif-prayer-times{list-style:none;margin:10px 0;padding:10px 12px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;border:1px solid var(--color-border,#d8d2c4);border-radius:12px;background:var(--color-surface,#fff)}
+.notif-prayer-times li{display:grid;gap:2px;justify-items:center;text-align:center;font-size:12.5px}
+.notif-prayer-times li span{color:var(--color-muted,#6b6250)}
+.notif-prayer-times li strong{font-size:14px;font-variant-numeric:tabular-nums}
 .notif-extras{margin:10px 0;padding:10px 12px;border:1px solid var(--color-border,#d8d2c4);border-radius:12px}
 .notif-extras>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:6px;font-weight:700;min-height:44px}
 .notif-extras>summary::-webkit-details-marker{display:none}

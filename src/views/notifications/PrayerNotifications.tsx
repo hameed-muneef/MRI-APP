@@ -127,9 +127,11 @@ type Props = {
   prayerLocation?: PrayerLocation;
   onPrayerLocation?: (location?: PrayerLocation) => void;
   onOpenLicenses?: () => void;
+  /** مواقيت اليوم محسوبة في الأعلى (SettingsView) عشان تفضل متزامنة مع الرئيسية وأي تغيير مدينة/طريقة حساب. */
+  prayerTimes?: Record<string, string>;
 };
 
-export default function PrayerNotifications({notify, prayerLocation, onPrayerLocation, onOpenLicenses}: Props) {
+export default function PrayerNotifications({notify, prayerLocation, onPrayerLocation, onOpenLicenses, prayerTimes}: Props) {
   const [prefs, setPrefs] = useState<NotificationPreference>(DEFAULT_NOTIFICATION_PREFERENCE);
   const [loading, setLoading] = useState(true);
   const [savingPrayer, setSavingPrayer] = useState<PrayerName | null>(null);
@@ -391,6 +393,17 @@ export default function PrayerNotifications({notify, prayerLocation, onPrayerLoc
       )}
       {onPrayerLocation && (
         <PrayerLocationPicker location={sanitizePrayerLocation(prayerLocation)} onChange={onPrayerLocation}/>
+      )}
+
+      {prayerTimes && PRAYER_NAMES.some(name => prayerTimes[name]) && (
+        <ul className="notif-prayer-times" aria-label="مواقيت الصلوات اليوم">
+          {PRAYER_NAMES.map(name => (
+            <li key={name}>
+              <span>{name}</span>
+              <strong dir="ltr">{prayerTimes[name] ?? '—'}</strong>
+            </li>
+          ))}
+        </ul>
       )}
 
       <div className="adhan-unified-box">

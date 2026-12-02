@@ -179,6 +179,7 @@ type Props = {
   focusTarget?: OpenSection | null;
   extraAdhanContent?: React.ReactNode;
   onOpenLicenses?: () => void;
+  prayerTimes?: Record<string, string>;
 };
 
 export default function NotificationSettings({
@@ -191,6 +192,7 @@ export default function NotificationSettings({
   focusTarget,
   extraAdhanContent,
   onOpenLicenses,
+  prayerTimes,
 }: Props) {
   const tasksRef = useRef<HTMLElement | null>(null);
   const [alarmsSubTab, setAlarmsSubTab] = useState<'reminders' | 'tasks'>(() =>
@@ -254,6 +256,7 @@ export default function NotificationSettings({
             prayerLocation={prayerLocation}
             onPrayerLocation={onPrayerLocation}
             onOpenLicenses={onOpenLicenses}
+            prayerTimes={prayerTimes}
           />
         </section>
         {extraAdhanContent}

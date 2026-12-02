@@ -358,6 +358,7 @@ export default function SettingsView({state, onReplace, notify, onOpenProfile, o
           onPrayerLocation={prayerLocation => onReplace({...state, prayerLocation})}
           extraAdhanContent={adhanAudioPanel}
           onOpenLicenses={onOpenLicenses}
+          prayerTimes={mergedPrayers}
         />
         </div>
       )}
