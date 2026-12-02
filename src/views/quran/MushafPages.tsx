@@ -1324,3 +1324,5 @@ const MushafPageList = function MushafPageList({asset, pages, surahStarts, sajda
   <p className="mf-source">النص العثماني من {asset.source} · رواية {asset.narration}. </p>
   </>;
                                                  }
+
+// jump-to-page fix
