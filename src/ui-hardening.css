@@ -821,10 +821,7 @@ html[data-theme="dark"] #root .app .topbar .topbar-settings.active {
 
 /* Implicit single-column grid containers: always clamp with minmax(0, 1fr) */
 #root .app .mf-shell,
-#root .app .mf-toolbar,
-#root .app .mf-section,
 #root .app .mf-field,
-#root .app .mf-group,
 #root .app .mf-speed,
 #root .app .mf-search,
 #root .app .mf-sheet-content,
@@ -856,110 +853,14 @@ html[data-theme="dark"] #root .app .topbar .topbar-settings.active {
 }
 
 #root .app .mf-shell > *,
-#root .app .mf-toolbar > *,
-#root .app .mf-section > *,
 #root .app .mf-field > *,
-#root .app .mf-group > *,
-#root .app .mf-reading-grid > * {
+#root .app .mf-panel > * {
   min-width: 0;
   max-width: 100%;
   box-sizing: border-box;
 }
 
-/* Mushaf pages toolbar & reading sheet */
-#root .app .mf-toolbar {
-  position: static !important;
-  top: auto !important;
-  z-index: auto;
-  padding: 9px !important;
-  gap: 7px !important;
-  margin-bottom: 8px;
-  border-radius: 12px;
-}
 
-#root .app .mf-toolbar-head {
-  padding-bottom: 5px;
-}
-
-#root .app .mf-toolbar-title {
-  font-size: 15.5px !important;
-}
-
-#root .app .mf-toolbar-desc {
-  font-size: 11px;
-  margin-top: 2px;
-}
-
-#root .app .mf-grid-3 {
-  grid-template-columns: minmax(0, 1fr) !important;
-  gap: 7px !important;
-}
-
-#root .app .mf-sec-reading {
-  grid-column: auto !important;
-}
-
-#root .app .mf-section {
-  padding: 8px !important;
-  gap: 6px;
-  border-radius: 10px;
-}
-
-#root .app .mf-sec-title {
-  font-size: 12px;
-  padding-bottom: 4px;
-}
-
-#root .app .mf-row-nav {
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.65fr) !important;
-  gap: 6px !important;
-}
-
-#root .app .mf-row-audio {
-  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr) !important;
-  gap: 6px !important;
-}
-
-#root .app .mf-row-audio > .mf-btn {
-  grid-column: 1 / -1;
-}
-
-#root .app .mf-reading-grid {
-  display: grid !important;
-  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-  gap: 6px !important;
-}
-
-#root .app .mf-group {
-  min-width: 0;
-  gap: 3px;
-}
-
-#root .app .mf-group-label,
-#root .app .mf-field-label {
-  font-size: 11px;
-}
-
-#root .app .mf-select-wrap {
-  width: 100%;
-  max-width: 100%;
-  min-width: 0;
-  overflow: hidden;
-}
-
-#root .app .mf-select-wrap select,
-#root .app .mf-toolbar select,
-#root .app .mf-toolbar input {
-  min-width: 0 !important;
-  width: 100% !important;
-  max-width: 100% !important;
-  box-sizing: border-box;
-  height: 36px;
-  font-size: 13.5px !important;
-  padding: 0 8px 0 26px;
-  border-radius: 9px;
-  text-overflow: ellipsis;
-}
 
 #root .app .mf-btn {
   height: 36px;
@@ -977,70 +878,6 @@ html[data-theme="dark"] #root .app .topbar .topbar-settings.active {
 #root .app .mf-btn svg {
   width: 15px;
   height: 15px;
-}
-
-#root .app .mf-font {
-  width: 100%;
-  justify-content: space-between;
-  box-sizing: border-box;
-  padding: 2px 4px;
-}
-
-#root .app .mf-font .mf-btn {
-  width: 30px;
-  height: 30px;
-  flex: none;
-  padding: 0;
-}
-
-#root .app .mf-font-val {
-  font-size: 14px;
-  min-width: 22px;
-}
-
-#root .app .mf-statusbar {
-  flex-direction: column !important;
-  align-items: stretch !important;
-  gap: 5px;
-  padding: 6px 8px;
-  border-radius: 9px;
-}
-
-#root .app .mf-status-text {
-  font-size: 11.5px;
-}
-
-#root .app .mf-progress {
-  max-width: none !important;
-}
-
-#root .app .mf-bottom-bar {
-  display: grid !important;
-  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
-  gap: 4px;
-  position: sticky;
-  bottom: calc(64px + env(safe-area-inset-bottom, 0px));
-  width: 100%;
-  max-width: 100%;
-  box-sizing: border-box;
-  padding: 5px;
-  border-radius: 12px;
-  border: 1px solid var(--border);
-  background: var(--surface);
-  box-shadow: 0 -2px 12px rgba(0, 0, 0, 0.08);
-  z-index: 40;
-  margin-bottom: 8px;
-}
-
-#root .app .mf-bottom-bar .mf-btn {
-  height: 38px;
-  font-size: 10.5px;
-  flex-direction: column;
-  gap: 2px;
-  padding: 2px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 #root .app .mf-pages,
@@ -1519,10 +1356,6 @@ html[data-theme="dark"] #root .app .topbar .topbar-settings.active {
   pointer-events: none;
   z-index: 930;
   transition: bottom .2s ease;
-}
-
-#root .app:has(.mf-bottom-bar) .scroll-top-fab-dock {
-  bottom: calc(130px + env(safe-area-inset-bottom, 0px));
 }
 
 body.has-mini-player #root .app .scroll-top-fab-dock {
@@ -2584,13 +2417,6 @@ html[data-theme="dark"] #root .app main[data-section="quran"] [data-quran-tab="r
 html[data-theme="dark"] #root .app main[data-section="quran"] [data-quran-tab="progress"]     { --qtab-bg: #312418; --qtab-border: #825A34; --qtab-icon-bg: #493420; --qtab-icon-fg: #ECB374; --qtab-active-bg: #44311E; }
 html[data-theme="dark"] #root .app main[data-section="quran"] [data-quran-tab="azkar"]        { --qtab-bg: #25213B; --qtab-border: #5B4D8C; --qtab-icon-bg: #352F57; --qtab-icon-fg: #BBA8EE; --qtab-active-bg: #322C52; }
 
-/* Mushaf Toolbar Sections */
-html[data-theme="light"] #root .app main[data-section="quran"] .mf-sec-nav     { background: #F1F8F5 !important; border-color: #B8D7CB !important; }
-html[data-theme="light"] #root .app main[data-section="quran"] .mf-sec-reading { background: #FDF8EC !important; border-color: #DEC894 !important; }
-html[data-theme="light"] #root .app main[data-section="quran"] .mf-sec-audio   { background: #F0F5FB !important; border-color: #BACCE2 !important; }
-html[data-theme="dark"] #root .app main[data-section="quran"] .mf-sec-nav      { background: #163036 !important; border-color: #366B72 !important; }
-html[data-theme="dark"] #root .app main[data-section="quran"] .mf-sec-reading  { background: #292419 !important; border-color: #6F5D37 !important; }
-html[data-theme="dark"] #root .app main[data-section="quran"] .mf-sec-audio    { background: #18293E !important; border-color: #3B5E86 !important; }
 
 /* Offline Library Cards (Tafsir & Translations — exclude Reciters list so modal sheet stays crisp) */
 html[data-theme="light"] #root .app main[data-section="quran"] .ol-list:not(.reciters-list) .ol-row:nth-child(3n+1) { background: #FDF8EC !important; border-color: #DEC894 !important; }
