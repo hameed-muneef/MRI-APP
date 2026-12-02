@@ -234,8 +234,6 @@ html[data-theme="light"]:root:root #root .app :is(.icon-btn, .notif-bell) { bord
 html[data-theme="light"]:root:root #root .app :is(.icon-btn, .notif-bell) svg { color: #1B5694; stroke: currentColor; }
 html[data-theme="light"]:root:root #root .app button.active:not(.mobile-nav button) { border-color: var(--hm-border); }
 html[data-theme="light"]:root:root #root .app main[data-section="quran"] .ol-list:not(.reciters-list) .ol-row:nth-child(3n+2) { background: #F4F8FE !important; border: 1.5px solid #528AC7 !important; }
-html[data-theme="light"]:root:root #root .app main[data-section="quran"] .mf-sec-audio { background: var(--hm-surface-2) !important; border-color: var(--hm-border) !important; }
-html[data-theme="dark"]:root:root #root .app main[data-section="quran"] .mf-sec-audio { background: var(--hm-surface) !important; border-color: var(--hm-border) !important; }
 html[data-theme="light"]:root:root #root .app .mobile-nav button.active, html[data-theme="light"]:root:root #root .app .mobile-nav button[data-section].active { border-color: var(--hm-border) !important; }
 
 /* Muted small text: at least 4.5:1 on the final surfaces */

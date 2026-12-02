@@ -128,3 +128,10 @@ export function relativeVerse(asset: QuranAsset, verse: QuranVerse, delta: numbe
   const position = asset.verses.indexOf(verse);
   return position === -1 ? undefined : asset.verses[position + delta];
 }
+
+/** نوع السورة بالعربي دائمًا: الأصل عربي أصلًا، وأي قيمة إنجليزية تُعرَّب. */
+export function arabicSurahType(type?: string): string {
+  if (!type) return '';
+  const map: Record<string, string> = {meccan: 'مكية', medinan: 'مدنية', makkiyah: 'مكية', madaniyah: 'مدنية'};
+  return map[type.trim().toLowerCase()] ?? type;
+}

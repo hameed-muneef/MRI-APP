@@ -4,11 +4,12 @@
 import {useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState} from 'react';
 import {
   Bookmark, BookmarkCheck, ChevronLeft, Copy, Loader2, Pause, Play, Search,
-  Share2, Square, StickyNote, Trash2, X, WifiOff, BookOpen, TrendingUp, CheckCircle2, Users
+  Share2, Square, StickyNote, Trash2, X, WifiOff, CheckCircle2, Users, ChevronRight, MoreHorizontal,
+  RotateCcw, RotateCw, ChevronsLeft
 } from 'lucide-react';
 import type {QuranAsset, QuranLearningState, QuranVerse} from '../../quran/types';
 import {
-  showsBasmala, surahInfo, toArabicNumber, verseBody, verseMarker,
+  arabicSurahType, showsBasmala, surahInfo, toArabicNumber, verseBody, verseMarker,
   searchVerses, basmalaText
 } from '../../quran/content';
 import {TRANSLATIONS, TAFSIRS, fetchTafsir, fetchTranslation, type FetchState} from '../../quran/content-api';
@@ -22,7 +23,7 @@ import {
   getSelectedReciterPref, isSurahOfflineDownloaded, offlineTrackId, saveSelectedReciterPref
 } from '../../quran/offline-audio';
 import RecitersAudioLibrary from './RecitersAudioLibrary';
-import {backgroundAudio} from '../../audio/background-player';
+import {backgroundAudio, formatAudioClock} from '../../audio/background-player';
 import {useBackgroundAudio} from '../../audio/useBackgroundAudio';
 import type {AudioTrack} from '../../audio/types';
 import {InternetBadge, useOnline} from '../../online';
@@ -53,6 +54,7 @@ type Props = {
   onState: (next: QuranLearningState) => void;
   notify: (text: string) => void;
   autoPlayToken?: number;
+  onBack?: () => void;
 };
 
 type PageBlock = {page: number; verses: QuranVerse[]};
@@ -72,8 +74,14 @@ export function noteTextAfterDelete(
   const left = notes.find(n => n.id !== removedId && n.surah === active.s && n.ayahStart === active.a);
   return left?.body ?? '';
 }
-export default function MushafPages({asset, state, onState, notify, autoPlayToken = 0}: Props) {
+export default function MushafPages({asset, state, onState, notify, autoPlayToken = 0, onBack}: Props) {
   const online = useOnline();
+  // وضع الشاشة: قراءة أو استماع. غير محفوظ، تفتح الشاشة دائمًا على القراءة.
+  const [mode, setMode] = useState<'read' | 'listen'>('read');
+  const modeRef = useRef<'read' | 'listen'>('read');
+  modeRef.current = mode;
+  const [moreOpen, setMoreOpen] = useState(false);
+  const [searchTab, setSearchTab] = useState<'search' | 'jump'>('search');
 
   // تجميع الآيات في صفحات المصحف المعتمدة (٦٠٤ صفحة) مرة واحدة.
   const pages = useMemo<PageBlock[]>(() => {
@@ -348,7 +356,7 @@ export default function MushafPages({asset, state, onState, notify, autoPlayToke
     const ro = new ResizeObserver(() => reanchor());
     ro.observe(wrap);
     return () => ro.disconnect();
-  }, [reanchor]);
+  }, [reanchor, mode]);
 
   useEffect(() => {
     const fonts = document.fonts;
@@ -389,6 +397,7 @@ export default function MushafPages({asset, state, onState, notify, autoPlayToke
   useEffect(() => {
     let last = 0;
     const onScroll = () => {
+      if (modeRef.current !== 'read') return; // وضع الاستماع بلا صفحات مرسومة
       if (autoScrollingRef.current) return;
       if (anchorPageRef.current !== null) return; // إزاحات التخطيط أثناء التثبيت ليست نيّة مستخدم
       if (programmaticScrollRef.current) {
@@ -688,6 +697,7 @@ export default function MushafPages({asset, state, onState, notify, autoPlayToke
     const tick = (now: number) => {
       const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
       last = now;
+      if (modeRef.current !== 'read') { acc = root.scrollTop; frame = requestAnimationFrame(tick); return; }
       const speed = speedRef.current;
       acc += speed * dt;
       const maxScroll = root.scrollHeight - window.innerHeight;
@@ -745,27 +755,57 @@ export default function MushafPages({asset, state, onState, notify, autoPlayToke
 
   // أثناء فتح لوحة: منع تمرير الصفحة (لتوسيط صحيح وتجنب شريط التمرير).
   useEffect(() => {
-    const open = Boolean(active) || bookmarksOpen || khatmahOpen || recitersModalOpen;
+    const open = Boolean(active) || bookmarksOpen || khatmahOpen || recitersModalOpen || searchOpen || moreOpen;
     const prevBody = document.body.style.overflow;
     const prevHtml = document.documentElement.style.overflow;
     if (open) { document.body.style.overflow = 'hidden'; document.documentElement.style.overflow = 'hidden'; }
     return () => { document.body.style.overflow = prevBody; document.documentElement.style.overflow = prevHtml; };
-  }, [active, bookmarksOpen, khatmahOpen, recitersModalOpen]);
+  }, [active, bookmarksOpen, khatmahOpen, recitersModalOpen, searchOpen, moreOpen]);
+
+  // انتقال واحد لكل الحالات: صفحات المصحف بتتشال من DOM في الاستماع، فالانتقال
+  // بيتسجّل في pendingPage وبيتنفّذ بعد ما الوضع يبقى قراءة.
+  const [pendingPage, setPendingPage] = useState<number | null>(null);
+  const goToPage = useCallback((target: number) => {
+    if (modeRef.current === 'read') { scrollToPage(target); return; }
+    setPendingPage(target);
+    setMode('read');
+  }, [scrollToPage]);
+  useEffect(() => {
+    if (mode !== 'read' || pendingPage === null) return;
+    const id = requestAnimationFrame(() => { scrollToPage(pendingPage); setPendingPage(null); });
+    return () => cancelAnimationFrame(id);
+  }, [mode, pendingPage, scrollToPage]);
+
+  const isMushafAudio = audioState.category === 'quran';
+  const clockPlaying = isMushafAudio && audioState.status === 'playing';
+  const clockTime = isMushafAudio ? audioState.currentTime : 0;
+  const clockDuration = isMushafAudio ? audioState.duration : 0;
+  const khatmaPct = Math.min(100, Math.round((maxPage / pages.length) * 100));
+  const surahNow = isMushafAudio && audioState.currentTrack?.meta?.surah
+    ? Number(audioState.currentTrack.meta.surah)
+    : (pages[page - 1]?.verses[0]?.s ?? 1);
+  const surahNowInfo = surahInfo(asset, surahNow);
+  const nextSurahInfo = surahNow < asset.surahs.length ? surahInfo(asset, surahNow + 1) : undefined;
+  const seekPct = clockDuration > 0 ? Math.min(100, clockTime / clockDuration * 100) : 0;
+  const seekBy = (delta: number) => {
+    if (!isMushafAudio || !clockDuration) return;
+    void backgroundAudio.seekTo(Math.min(clockDuration, Math.max(0, clockTime + delta)));
+  };
 
   const jump = () => {
     if (jumpKind === 'surah') {
       const target = surahFirstPage.get(Number(jumpValue));
-      if (target) scrollToPage(target);
+      if (target) { goToPage(target); setSearchOpen(false); }
       return;
     }
     if (jumpKind === 'page') {
       const target = Number(jumpValue);
-      if (target >= 1 && target <= pages.length) scrollToPage(target);
+      if (target >= 1 && target <= pages.length) { goToPage(target); setSearchOpen(false); }
       return;
     }
     const value = Number(jumpValue);
     const verse = asset.verses.find(item => jumpKind === 'juz' ? item.j === value : item.h === value);
-    if (verse) scrollToPage(verse.p);
+    if (verse) { goToPage(verse.p); setSearchOpen(false); }
   };
 
   const jumpOptions = useMemo(() => {
@@ -891,7 +931,6 @@ export default function MushafPages({asset, state, onState, notify, autoPlayToke
   }, [active, closePopover]);
 
   const meta = pageMeta.get(page);
-  const progress = Math.round((page / pages.length) * 100);
 
   const selectVerse = useCallback((verse: QuranVerse) => {
     if (active && active.s === verse.s && active.a === verse.a) {
@@ -906,180 +945,219 @@ export default function MushafPages({asset, state, onState, notify, autoPlayToke
     setNoteText(saved?.body ?? '');
   }, [active]);
 
-  return <div className="mf-shell">
-    <div className="mf-toolbar" role="toolbar" aria-label="أدوات المصحف">
-      <div className="mf-toolbar-head">
-        <h1 className="mf-toolbar-title">المصحف الشريف</h1>
+  const nextFirstPage = nextSurahInfo ? surahFirstPage.get(nextSurahInfo.n) : undefined;
+  const nextJuz = nextSurahInfo ? asset.verses.find(v => v.s === nextSurahInfo.n)?.j : undefined;
+  const offlineHere = currentMoshaf && isSurahOfflineDownloaded(currentMoshaf.id, pages[page - 1]?.verses[0]?.s ?? 1);
+
+  return <div className="mf-shell" data-mode={mode}>
+    <header className="mf-header">
+      {onBack && <button type="button" className="mf-back" onClick={onBack} aria-label="رجوع"><ChevronRight size={22}/></button>}
+      <div className="mf-header-t">
+        <strong>المصحف الشريف</strong>
+        <span>{mode === 'read' ? 'القراءة' : 'الاستماع'}</span>
       </div>
-      <div className="mf-grid mf-grid-3">
-        <section className="mf-section mf-sec-nav">
-          <h3 className="mf-sec-title"><Search size={17}/> التنقل والبحث</h3>
-          <div className="mf-row mf-row-nav">
+      <button type="button" className="mf-more" onClick={() => setMoreOpen(true)} aria-label="المزيد"><MoreHorizontal size={22}/></button>
+    </header>
+
+    <div className="mf-meta">
+      <span className="mf-meta-text">{meta ? `صفحة ${toArabicNumber(page)} من ${toArabicNumber(pages.length)} · الجزء ${toArabicNumber(meta.juz)} · الحزب ${toArabicNumber(meta.hizb)}` : `صفحة ${toArabicNumber(page)}`}</span>
+      <button type="button" className="mf-khatma-chip" onClick={() => setKhatmahOpen(true)}>
+        <span className="mf-ring" aria-hidden="true" style={{['--mf-pct' as string]: `${khatmaPct}%`}}/>{`الختمة ${toArabicNumber(khatmaPct)}٪`}
+      </button>
+    </div>
+
+    {mode === 'read' ? (
+      <>
+        <MushafPageList
+          asset={asset}
+          pages={pages}
+          surahStarts={surahStarts}
+          sajdaKeys={sajdaKeys}
+          basmala={basmala}
+          fontSize={fontSize}
+          activeKey={active ? `${active.s}:${active.a}` : ''}
+          playingKey={playingKey}
+          onSelect={selectVerse}
+          registerPage={registerPage}
+          rangeStart={range.start}
+          rangeEnd={range.end}
+          offsets={offsets}
+          totalHeight={totalHeight}
+          wrapRef={wrapRef}
+        />
+
+        <section className="mf-toolbar" aria-label="أدوات القراءة">
+          <div className="mf-tools-row">
+            <div className="mf-tool">
+              <span className="mf-tool-label">تمرير تلقائي</span>
+              <button type="button" role="switch" aria-checked={autoScroll} aria-label="تمرير تلقائي" className={`mf-switch${autoScroll ? ' on' : ''}`} onClick={() => setAutoScroll(value => !value)}/>
+            </div>
+            <span className="mf-vsep" aria-hidden="true"/>
+            <div className="mf-tool">
+              <span className="mf-tool-label">حجم الخط</span>
+              <div className="mf-stepper">
+                <button type="button" aria-label="تصغير الخط" onClick={() => setFontSize(value => Math.max(18, value - 1))}>−</button>
+                <b>{toArabicNumber(fontSize)}</b>
+                <button type="button" aria-label="تكبير الخط" onClick={() => setFontSize(value => Math.min(42, value + 1))}>+</button>
+              </div>
+            </div>
+          </div>
+          <div className="mf-speed">
+            <div className="mf-speed-head">
+              <span className="mf-tool-label">سرعة التمرير</span>
+              <span className="mf-speed-val">{AUTO_SCROLL_SPEEDS.find(sp => sp.value === autoSpeed)?.label ?? 'متوسط'}</span>
+            </div>
+            <input type="range" min={40} max={1400} step={20} value={autoSpeed} onChange={event => setAutoSpeed(Number(event.target.value))} aria-label="سرعة التمرير التلقائي" className="mf-slider"/>
+          </div>
+          {offlineHere && <span className="mf-offline-pill"><CheckCircle2 size={13}/> السورة متاحة دون إنترنت</span>}
+        </section>
+      </>
+    ) : (
+      <>
+        <section className="mf-player">
+          <div className="mf-player-head">
+            <h2>{surahNowInfo?.name ?? ''}</h2>
+            <span className="mf-player-sub">{surahNowInfo ? `${arabicSurahType(surahNowInfo.type)} · ${toArabicNumber(surahNowInfo.ayahs)} آية · الجزء ${toArabicNumber(asset.verses.find(v => v.s === surahNowInfo.n)?.j ?? 1)}` : ''}</span>
+          </div>
+          <div className="mf-who">
+            <b>{currentReciter?.name}</b>
+            <span className="mf-dot" aria-hidden="true"/>
+            <span className="mf-chip">{currentMoshaf?.name}</span>
+          </div>
+          <div className="mf-seek">
+            <div className="mf-seek-bar"><i style={{width: `${seekPct}%`}}/></div>
+            <div className="mf-seek-times" dir="ltr">
+              <span>{formatAudioClock(clockTime)}</span>
+              <span>{formatAudioClock(clockDuration)}</span>
+            </div>
+          </div>
+          <div className="mf-controls">
+            <button type="button" className="mf-skip" aria-label="رجوع ١٥ ثانية" onClick={() => seekBy(-15)} disabled={!clockDuration}><RotateCcw size={26}/><i>١٥</i></button>
+            <button type="button" className="mf-play-big" aria-label={clockPlaying ? 'إيقاف مؤقت' : 'تشغيل'} onClick={togglePlay}>{clockPlaying ? <Pause size={30}/> : <Play size={30}/>}</button>
+            <button type="button" className="mf-skip" aria-label="تقديم ١٥ ثانية" onClick={() => seekBy(15)} disabled={!clockDuration}><RotateCw size={26}/><i>١٥</i></button>
+          </div>
+        </section>
+
+        <section className="mf-panel">
+          <h3>إعدادات الاستماع</h3>
+          <div className="mf-field">
+            <label htmlFor="mf-reciter">القارئ</label>
+            <div className="mf-select">
+              <select id="mf-reciter" value={reciterId} aria-label="القارئ" onChange={event => {
+                const id = Number(event.target.value);
+                setReciterId(id);
+                const picked = reciters.find(r => r.id === id);
+                const m = picked ? defaultMoshaf(picked) : undefined;
+                if (m) setMoshafId(m.id);
+              }}>
+                {selectOptionsReciters.map(r => <option key={r.id} value={r.id}>{r.name}</option>)}
+              </select>
+            </div>
+          </div>
+          {currentReciter && currentReciter.moshaf.length > 1 && (
             <div className="mf-field">
-              <label className="mf-field-label">النوع</label>
-              <div className="mf-select-wrap">
-                <select value={jumpKind} onChange={event => setJumpKind(event.target.value as typeof jumpKind)} aria-label="نوع الانتقال">
+              <label htmlFor="mf-moshaf">الرواية</label>
+              <div className="mf-select">
+                <select id="mf-moshaf" value={currentMoshaf?.id ?? moshafId} aria-label="الرواية" onChange={event => setMoshafId(Number(event.target.value))}>
+                  {currentReciter.moshaf.map(m => <option key={m.id} value={m.id}>{m.name}</option>)}
+                </select>
+              </div>
+            </div>
+          )}
+          <div className="mf-field">
+            <label>النطاق</label>
+            <div className="mf-seg" role="group" aria-label="نطاق التشغيل">
+              <button type="button" aria-pressed={playScope === 'surah'} className={playScope === 'surah' ? 'on' : ''} onClick={() => setPlayScope('surah')}>هذه السورة</button>
+              <button type="button" aria-pressed={playScope === 'fromHere'} className={playScope === 'fromHere' ? 'on' : ''} onClick={() => setPlayScope('fromHere')}>من هنا</button>
+              <button type="button" aria-pressed={playScope === 'all'} className={playScope === 'all' ? 'on' : ''} onClick={() => setPlayScope('all')}>المصحف كاملًا</button>
+            </div>
+          </div>
+          {offlineHere && <span className="mf-offline-pill"><CheckCircle2 size={13}/> السورة متاحة دون إنترنت</span>}
+          <div className="mf-audio-extra">
+            <button type="button" className="mf-link-row" onClick={() => setRecitersModalOpen(true)}>
+              <span><Users size={16}/> القراء والتحميل ({toArabicNumber(reciters.length || 244)}+)</span><ChevronLeft size={17} aria-hidden="true"/>
+            </button>
+          </div>
+        </section>
+
+        {nextSurahInfo && nextFirstPage && (
+          <button type="button" className="mf-next" onClick={() => goToPage(nextFirstPage)}>
+            <span className="mf-next-l">التالي</span>
+            <span className="mf-next-t">
+              <strong>{nextSurahInfo.name}</strong>
+              <span>{toArabicNumber(nextSurahInfo.ayahs)} آية · الجزء {toArabicNumber(nextJuz ?? 1)}</span>
+            </span>
+            <ChevronLeft size={17} aria-hidden="true"/>
+          </button>
+        )}
+      </>
+    )}
+
+    <nav className="mf-tabbar" aria-label="تنقل المصحف">
+      <button type="button" className={mode === 'read' ? 'on' : ''} aria-current={mode === 'read' ? 'page' : undefined} onClick={() => goToPage(page)}>القراءة</button>
+      <button type="button" className={mode === 'listen' ? 'on' : ''} aria-current={mode === 'listen' ? 'page' : undefined} onClick={() => setMode('listen')}>الاستماع</button>
+      <button type="button" onClick={() => setSearchOpen(true)}>بحث</button>
+      <button type="button" onClick={() => setBookmarksOpen(true)}>علاماتي{bookmarks.length > 0 && <span className="mf-badge">{toArabicNumber(bookmarks.length)}</span>}</button>
+    </nav>
+
+    {searchOpen && <div className="mf-sheet-backdrop" onClick={() => setSearchOpen(false)}>
+      <div className="mf-sheet mf-search-sheet" role="dialog" aria-label="البحث والانتقال" onClick={event => event.stopPropagation()}>
+        <div className="mf-drag-handle" aria-hidden="true"/>
+        <div className="mf-sheet-tabs" role="tablist">
+          <button type="button" role="tab" aria-selected={searchTab === 'search'} onClick={() => setSearchTab('search')}>بحث</button>
+          <button type="button" role="tab" aria-selected={searchTab === 'jump'} onClick={() => setSearchTab('jump')}>انتقال</button>
+          <button type="button" className="mf-icon-btn" onClick={() => setSearchOpen(false)} aria-label="إغلاق"><X size={18}/></button>
+        </div>
+        {searchTab === 'search' ? (
+          <div className="mf-search">
+            <label><Search size={15}/><input autoFocus value={search} onChange={event => setSearch(event.target.value)} placeholder="ابحث بالكلمة (بحث إملائي منفصل عن نص المصحف)"/></label>
+            {search.trim().length >= 2 && <p className="muted small">{toArabicNumber(results.length)} نتيجة{results.length >= 30 ? ' (أول ٣٠)' : ''}</p>}
+            <ul>{results.map(result => (
+              <li key={`${result.verse.s}:${result.verse.a}`}>
+                <button type="button" onClick={() => { setSearchOpen(false); setSearch(''); goToPage(result.verse.p); selectVerse(result.verse); }}>
+                  <strong>{result.surahName} · آية {toArabicNumber(result.verse.a)} · صفحة {toArabicNumber(result.verse.p)}</strong>
+                  <span>{result.body.length > 140 ? `${result.body.slice(0, 140)}…` : result.body}</span>
+                </button>
+              </li>
+            ))}</ul>
+            {search.trim().length >= 2 && results.length === 0 && <p className="muted small">لا توجد نتائج مطابقة.</p>}
+          </div>
+        ) : (
+          <div className="mf-jump">
+            <div className="mf-field">
+              <label htmlFor="mf-jump-kind">النوع</label>
+              <div className="mf-select">
+                <select id="mf-jump-kind" value={jumpKind} onChange={event => setJumpKind(event.target.value as typeof jumpKind)} aria-label="نوع الانتقال">
                   <option value="surah">سورة</option><option value="juz">جزء</option><option value="hizb">حزب</option><option value="page">صفحة</option>
                 </select>
               </div>
             </div>
-            <div className="mf-field mf-field-grow">
-              <label className="mf-field-label">الانتقال إلى</label>
-              <div className="mf-select-wrap">
-                <select value={jumpValue} onChange={event => setJumpValue(event.target.value)} aria-label="الانتقال إلى">
+            <div className="mf-field">
+              <label htmlFor="mf-jump-to">الانتقال إلى</label>
+              <div className="mf-select">
+                <select id="mf-jump-to" value={jumpValue} onChange={event => setJumpValue(event.target.value)} aria-label="الانتقال إلى">
                   {jumpOptions.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
                 </select>
               </div>
             </div>
-            <button type="button" className="mf-btn primary" onClick={jump} aria-label="انتقال"><ChevronLeft size={17}/>انتقال</button>
-            <button type="button" className={`mf-btn ${searchOpen ? 'primary' : 'soft'}`} onClick={() => setSearchOpen(value => !value)} aria-pressed={searchOpen} aria-label="بحث"><Search size={17}/>بحث</button>
+            <button type="button" className="mf-btn primary" onClick={jump} aria-label="انتقال">انتقال</button>
           </div>
-        </section>
-        <section className="mf-section mf-sec-audio">
-          <h3 className="mf-sec-title"><Play size={17}/> الاستماع</h3>
-          <div className="mf-row mf-row-audio">
-            <div className="mf-field mf-field-grow">
-              <label className="mf-field-label">القارئ</label>
-              <div className="mf-select-wrap">
-                <select
-                  value={reciterId}
-                  onChange={event => {
-                    const id = Number(event.target.value);
-                    setReciterId(id);
-                    const picked = reciters.find(r => r.id === id);
-                    const m = picked ? defaultMoshaf(picked) : undefined;
-                    if (m) setMoshafId(m.id);
-                  }}
-                  aria-label="القارئ"
-                >
-                  {selectOptionsReciters.map(r => <option key={r.id} value={r.id}>{r.name}</option>)}
-                </select>
-              </div>
-            </div>
-            {currentReciter && currentReciter.moshaf.length > 1 && (
-              <div className="mf-field mf-field-grow">
-                <label className="mf-field-label">الرواية</label>
-                <div className="mf-select-wrap">
-                  <select value={currentMoshaf?.id ?? moshafId} onChange={event => setMoshafId(Number(event.target.value))} aria-label="الرواية">
-                    {currentReciter.moshaf.map(m => <option key={m.id} value={m.id}>{m.name}</option>)}
-                  </select>
-                </div>
-              </div>
-            )}
-            <div className="mf-field mf-field-grow">
-              <label className="mf-field-label">النطاق</label>
-              <div className="mf-select-wrap">
-                <select value={playScope} onChange={event => setPlayScope(event.target.value as 'surah' | 'fromHere' | 'all')} aria-label="نطاق التشغيل">
-                  <option value="surah">هذه السورة فقط</option><option value="fromHere">من هنا إلى آخر المصحف</option><option value="all">المصحف كاملًا</option>
-                </select>
-              </div>
-            </div>
-            <button type="button" className="mf-btn primary" onClick={togglePlay} aria-pressed={playState === 'playing'}>
-              {playState === 'idle' ? <><Play size={17}/>تشغيل</> : playState === 'playing' ? <><Pause size={17}/>إيقاف مؤقت</> : <><Play size={17}/>تشغيل</>}
-            </button>
-          </div>
-          <div className="mf-audio-extra">
-            <button
-              type="button"
-              className="mf-btn sm soft"
-              onClick={() => setRecitersModalOpen(true)}
-            >
-              <Users size={15}/> القراء والتحميل ({toArabicNumber(reciters.length || 244)}+)
-            </button>
-            {currentMoshaf && isSurahOfflineDownloaded(currentMoshaf.id, pages[page - 1]?.verses[0]?.s ?? 1) && (
-              <span className="mf-offline-pill"><CheckCircle2 size={13}/> السورة متاحة دون إنترنت</span>
-            )}
-          </div>
-          {(playState !== 'idle' || currentKey) && <div className="mf-nowplaying">
-            <Play size={13}/> الآن يُشغَّل: {currentKey ? `${surahInfo(asset, Number(currentKey.split(':')[0]))?.name ?? ''} — ${currentReciter?.name ?? ''}` : '—'}
-          </div>}
-        </section>
-        <section className="mf-section mf-sec-reading">
-          <h3 className="mf-sec-title"><BookOpen size={17}/> القراءة</h3>
-          <div className="mf-reading-grid">
-            <div className="mf-group">
-              <span className="mf-group-label">تمرير تلقائي</span>
-              <button type="button" className={autoScroll ? 'mf-btn soft selected' : 'mf-btn soft'} aria-pressed={autoScroll} onClick={() => setAutoScroll(value => !value)}>{autoScroll ? <Pause size={16}/> : <Play size={16}/>}{autoScroll ? 'إيقاف التمرير' : 'تمرير تلقائي'}</button>
-            </div>
-            <div className="mf-group">
-              <span className="mf-group-label">سرعة التمرير</span>
-              <div className="mf-speed">
-                <div className="mf-speed-head">
-                  <span className="mf-speed-val">{AUTO_SCROLL_SPEEDS.find(s => s.value === autoSpeed)?.label ?? 'متوسط'}</span>
-                </div>
-                <input type="range" min={40} max={1400} step={20} value={autoSpeed} onChange={event => setAutoSpeed(Number(event.target.value))} aria-label="سرعة التمرير التلقائي" className="mf-slider"/>
-              </div>
-            </div>
-            <div className="mf-group">
-              <span className="mf-group-label">حجم الخط</span>
-              <div className="mf-font">
-                <button type="button" className="mf-btn sm" aria-label="تصغير الخط" onClick={() => setFontSize(value => Math.max(18, value - 1))}>−</button>
-                <span className="mf-font-val">{toArabicNumber(fontSize)}</span>
-                <button type="button" className="mf-btn sm" aria-label="تكبير الخط" onClick={() => setFontSize(value => Math.min(42, value + 1))}>+</button>
-              </div>
-            </div>
-            <div className="mf-group">
-              <span className="mf-group-label">علاماتي</span>
-              <button type="button" className="mf-btn soft" onClick={() => setBookmarksOpen(true)}><Bookmark size={16}/>علاماتي <span className="mf-badge">{toArabicNumber(bookmarks.length)}</span></button>
-            </div>
-            <div className="mf-group">
-              <span className="mf-group-label">تقدم الختمة</span>
-              <button type="button" className="mf-btn soft" onClick={() => setKhatmahOpen(true)}><TrendingUp size={16}/>تقدم الختمة</button>
-            </div>
-          </div>
-        </section>
+        )}
       </div>
-      {searchOpen && <div className="mf-search">
-        <label><Search size={15}/><input autoFocus value={search} onChange={event => setSearch(event.target.value)} placeholder="ابحث بالكلمة (بحث إملائي منفصل عن نص المصحف)"/></label>
-        {search.trim().length >= 2 && <p className="muted small">{toArabicNumber(results.length)} نتيجة{results.length >= 30 ? ' (أول ٣٠)' : ''}</p>}
-        <ul>{results.map(result => (
-          <li key={`${result.verse.s}:${result.verse.a}`}>
-            <button type="button" onClick={() => { setSearchOpen(false); setSearch(''); scrollToPage(result.verse.p); selectVerse(result.verse); }}>
-              <strong>{result.surahName} · آية {toArabicNumber(result.verse.a)} · صفحة {toArabicNumber(result.verse.p)}</strong>
-              <span>{result.body.length > 140 ? `${result.body.slice(0, 140)}…` : result.body}</span>
-            </button>
-          </li>
-        ))}</ul>
-        {search.trim().length >= 2 && results.length === 0 && <p className="muted small">لا توجد نتائج مطابقة.</p>}
-      </div>}
-      <div className="mf-statusbar">
-        <span className="mf-status-text">{meta ? `صفحة ${toArabicNumber(page)} من ${toArabicNumber(pages.length)} · الجزء ${toArabicNumber(meta.juz)} · الحزب ${toArabicNumber(meta.hizb)}` : `صفحة ${toArabicNumber(page)}`}</span>
-        <div className="mf-progress" aria-hidden="true"><span style={{width: `${progress}%`}}/></div>
-      </div>
-    </div>
-    {/* Mobile quick bottom bar */}
-    <div className="mf-bottom-bar">
-      <button type="button" className="mf-btn sm primary" onClick={togglePlay} aria-pressed={playState === 'playing'} aria-label="تشغيل أو إيقاف القراءة">
-        {playState === 'playing' ? <Pause size={17}/> : <Play size={17}/>} {playState === 'playing' ? 'إيقاف مؤقت' : 'تشغيل'}
-      </button>
-      <button type="button" className={autoScroll ? 'mf-btn sm soft selected' : 'mf-btn sm soft'} onClick={() => setAutoScroll(value => !value)} aria-pressed={autoScroll} aria-label="تمرير تلقائي">
-        {autoScroll ? <Pause size={15}/> : <Play size={15}/>} {autoScroll ? 'إيقاف التمرير' : 'تمرير تلقائي'}
-      </button>
-      <button type="button" className={`mf-btn sm ${searchOpen ? 'primary' : 'soft'}`} onClick={() => setSearchOpen(value => !value)} aria-pressed={searchOpen} aria-label="بحث">
-        <Search size={16}/> بحث
-      </button>
-      <button type="button" className="mf-btn sm soft" onClick={() => setBookmarksOpen(true)} aria-label="علاماتي">
-        <Bookmark size={16}/> علاماتي
-      </button>
-    </div>
+    </div>}
 
-    <MushafPageList
-      asset={asset}
-      pages={pages}
-      surahStarts={surahStarts}
-      sajdaKeys={sajdaKeys}
-      basmala={basmala}
-      fontSize={fontSize}
-      activeKey={active ? `${active.s}:${active.a}` : ''}
-      playingKey={playingKey}
-      onSelect={selectVerse}
-      registerPage={registerPage}
-      rangeStart={range.start}
-      rangeEnd={range.end}
-      offsets={offsets}
-      totalHeight={totalHeight}
-      wrapRef={wrapRef}
-    />
+    {moreOpen && <div className="mf-sheet-backdrop" onClick={() => setMoreOpen(false)}>
+      <div className="mf-sheet mf-more-sheet" role="dialog" aria-label="المزيد" onClick={event => event.stopPropagation()}>
+        <div className="mf-drag-handle" aria-hidden="true"/>
+        <button type="button" className="mf-link-row" onClick={() => { setMoreOpen(false); setRecitersModalOpen(true); }}>
+          <span><Users size={16}/> القراء والتحميل ({toArabicNumber(reciters.length || 244)}+)</span><ChevronLeft size={17} aria-hidden="true"/>
+        </button>
+        <button type="button" className="mf-link-row" onClick={() => { setMoreOpen(false); setKhatmahOpen(true); }}>
+          <span><ChevronsLeft size={16}/> تقدم الختمة</span><ChevronLeft size={17} aria-hidden="true"/>
+        </button>
+      </div>
+    </div>}
+
 
     {active && <div
       className="mf-sheet-backdrop mf-scrim-light"

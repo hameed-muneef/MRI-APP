@@ -125,7 +125,7 @@ export default function QuranSunnahView({state, onState, tasks, onTasks, taskSch
       })}
     </nav>
 
-    <div className="quran-section-header" ref={sectionHeaderRef}>
+    <div className="quran-section-header" ref={sectionHeaderRef} hidden={section === 'mushaf'}>
       <h2>{current.title}</h2>
       {current.description && <p>{current.description}</p>}
     </div>
@@ -133,7 +133,7 @@ export default function QuranSunnahView({state, onState, tasks, onTasks, taskSch
     {error ? <section className="panel quran-error" role="alert"><h3>تعذر فتح المصحف</h3><p>{error}</p><button className="soft-btn" onClick={() => { setError(''); loadQuran().then(setAsset).catch(() => setError('تعذر تحميل أصل المصحف المعتمد مرة أخرى.')); }}>إعادة المحاولة</button></section>
       : !asset ? <section className="panel"><EmptyNote>جارٍ تحميل النص العثماني والبيانات الوصفية…</EmptyNote></section>
       : <>
-        {section === 'mushaf' && <MushafPages asset={asset} state={state} onState={onState} notify={notify} autoPlayToken={autoPlayToken}/>}
+        {section === 'mushaf' && <MushafPages asset={asset} state={state} onState={onState} notify={notify} autoPlayToken={autoPlayToken} onBack={onBackToPrevious}/>}
         {section === 'tafsir' && <OfflineLibrary kind="tafsir" asset={asset} notify={notify}/>}
         {section === 'translations' && <OfflineLibrary kind="translation" asset={asset} notify={notify}/>}
         {section === 'reciters' && (

@@ -11,7 +11,8 @@ for (const width of [320, 360, 390]) {
     }));
     await page.goto('/');
     await page.locator('.mobile-nav button', { hasText: 'القرآن' }).click();
-    await page.locator('.mf-row-audio .mf-btn.primary').first().click();
+    await page.locator('.mf-tabbar button', { hasText: 'الاستماع' }).click();
+    await page.locator('.mf-play-big').click();
     const player = page.locator('.mini-audio-player');
     await expect(player).toBeVisible({ timeout: 15_000 });
     const clock = page.locator('.mini-audio-clock');
@@ -21,7 +22,7 @@ for (const width of [320, 360, 390]) {
     await page.screenshot({ path: `/tmp/mini-${width}.png` });
     const m = await page.evaluate(() => {
       const r = (s: string) => document.querySelector(s)?.getBoundingClientRect();
-      const p = r('.mini-audio-player')!, c = r('.mini-audio-btn.close')!, n = r('.mobile-nav')!;
+      const p = r('.mini-audio-player')!, c = r('.mini-audio-btn.close')!, n = r('.mf-tabbar')!;
       return { p: { l: p.left, r: p.right, t: p.top, b: p.bottom }, c: { l: c.left, r: c.right, t: c.top, b: c.bottom, w: c.width, h: c.height }, navTop: n.top, vw: innerWidth, sw: document.documentElement.scrollWidth };
     });
     console.log(width, JSON.stringify(m));

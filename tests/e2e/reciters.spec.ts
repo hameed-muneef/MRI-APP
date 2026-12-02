@@ -83,6 +83,7 @@ test.describe('Quran Reciters Library (244+) & Mobile Offline Download', () => {
     // 6. Verify Mushaf bottom-sheet opens cleanly on 320px dark theme (edge-to-edge, compact, above-the-fold)
     await page.setViewportSize({ width: 320, height: 740 });
     await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'dark'));
+    await page.locator('.mf-tabbar button', { hasText: 'الاستماع' }).click();
     await page.locator('.mf-audio-extra button').click();
 
     const sheet = page.locator('.mf-sheet-reciters');
