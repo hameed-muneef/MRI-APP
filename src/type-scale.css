@@ -97,18 +97,7 @@ html[data-theme]:root:root:root #root .app.app main.main .page-intro p {
   line-height: 1.7 !important;
 }
 
-/* ٩) كروت الإنجاز */
-html[data-theme]:root:root:root #root .app.app main.main .ach-card-head,
-html[data-theme]:root:root:root #root .app.app main.main .ach-card h3 {
-  font-size: var(--ts-card-title) !important;
-  font-weight: 700 !important;
-  line-height: 1.45 !important;
-}
-html[data-theme]:root:root:root #root .app.app main.main .ach-detail,
-html[data-theme]:root:root:root #root .app.app main.main .ach-card small {
-  font-size: var(--ts-meta) !important;
-  line-height: 1.5 !important;
-}
+/* ٩) كروت الإنجاز: الحجم والوزن متظبّطين في المصدر (achievement.css). */
 
 /* ١٠) تبويبات وأزرار شرائط الرأس */
 html[data-theme]:root:root:root #root .app.app main.main .ach-tabs button,
@@ -127,7 +116,7 @@ html[data-theme]:root:root:root #root .app.app main.main .day-header-date {
 }
 
 /* ١١) أساس الكارت: أي نص جوّاه من غير حجم صريح يورث حجم النص ١٣ */
-html[data-theme]:root:root:root #root .app.app main.main [class*="-card"],
+html[data-theme]:root:root:root #root .app.app main.main [class$="-card"],
 html[data-theme]:root:root:root #root .app.app main.main .panel {
   font-size: var(--ts-body);
 }

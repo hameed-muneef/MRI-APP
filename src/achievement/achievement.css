@@ -12,17 +12,17 @@
 .ach-card{all:unset;box-sizing:border-box;display:flex;flex-direction:column;gap:6px;cursor:pointer;padding:14px;border-radius:16px;background:var(--bg);border:1px solid var(--ach-line);border-inline-start:5px solid var(--c);color:var(--ach-ink);box-shadow:0 4px 14px rgba(18,48,90,.06);transition:transform .18s ease,box-shadow .18s ease}
 .ach-card:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(18,48,90,.12)}
 .ach-card:focus-visible{outline:3px solid var(--c);outline-offset:2px}
-.ach-card-head{display:flex;align-items:center;gap:8px;font-size:16px}
-.ach-card-head strong{flex:1}
+.ach-card-head{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700}
+.ach-card-head strong{flex:1;font-weight:700}
 .ach-ico{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--ach-surface);color:var(--c);border:1px solid var(--ach-line)}
 .ach-chev{color:var(--ach-muted)}
-.ach-headline{font-size:17px;font-weight:700;line-height:1.5}
-.ach-detail{color:var(--ach-muted);font-size:12.5px;line-height:1.6}
+.ach-headline{font-size:14px;font-weight:700;line-height:1.5}
+.ach-detail{color:var(--ach-muted);font-size:12px;line-height:1.6}
 .ach-status{align-self:flex-start;font-size:12px;font-weight:700;padding:2px 10px;border-radius:999px;background:var(--ach-surface);color:var(--c);border:1px solid var(--c)}
 .ach-bar{height:9px;border-radius:6px;background:var(--ach-track);overflow:hidden}
 .ach-bar i{display:block;height:100%;border-radius:6px;background:var(--c,var(--ach-none));transition:width .6s ease}
 .ach-block{background:var(--bg);border:1px solid var(--ach-line);border-inline-start:5px solid var(--c);border-radius:16px;padding:14px;margin:12px 0;color:var(--ach-ink)}
-.ach-block h3{margin:0 0 8px;font-size:16px}
+.ach-block h3{margin:0 0 8px;font-size:14px}
 .ach-row{display:flex;justify-content:space-between;gap:12px;font-size:14px;padding:3px 0}
 .ach-row span{color:var(--ach-muted)}
 .ach-note,.ach-legend{margin:8px 0 0;font-size:12px;color:var(--ach-muted);line-height:1.7}
