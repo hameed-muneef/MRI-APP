@@ -1188,3 +1188,9 @@ html[data-theme="dark"] #root .hf-screen .hf-chip[aria-pressed="true"] {
 @media (hover: hover) and (pointer: fine) {
   html:not([data-theme="dark"]) #root .app .hf-next:hover:not(:disabled) { background-color: #175a4a; }
 }
+/* دليل الأزرار داخل الشرح (مرة واحدة) */
+html #root .hf-legend{list-style:none;margin:10px 0 0;padding:8px 10px;border-radius:12px;background:rgba(30,111,92,.08);text-align:right;font-size:13px;line-height:1.6}
+html #root .hf-legend li{margin:2px 0}
+html #root .hf-legend b{color:#1E6F5C}
+html[data-theme="dark"] #root .hf-legend{background:rgba(122,214,184,.12)}
+html[data-theme="dark"] #root .hf-legend b{color:#7AD6B8}
