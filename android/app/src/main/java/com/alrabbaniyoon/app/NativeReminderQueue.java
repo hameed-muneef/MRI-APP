@@ -39,7 +39,11 @@ public final class NativeReminderQueue {
     public static final String SILENT_REMINDER_CHANNEL_ID = "al-rabbani-reminder-silent-v1";
     public static final String GENERAL_CHANNEL_ID = "al-rabbani-general-v2";
     static final long WINDOW_MS = 7L * 24 * 60 * 60 * 1000;
-    static final int MAX_ARMED = 100;
+    // سقف منبهات واحد لكل التطبيق. أندرويد يسمح بـ500 لكل تطبيق (DEFAULT_MAX_ALARMS_PER_UID)،
+    // ونترك هامش 50. التوزيع نفسه في JS: src/notifications/alarm-budget.ts.
+    static final int SHARED_BUDGET = 450;
+    // 450 = 300 للأذان (NativeAdhanPlanner.MAX_ALARMS) + 100 هنا + 50 لتنبيهات Capacitor.
+    static final int MAX_ARMED = SHARED_BUDGET - NativeAdhanPlanner.MAX_ALARMS - 50;
     static final int MAX_ITEMS_PER_KIND = 400;
     private static final String PREFS = "RABBANI_NATIVE_REMINDER_QUEUE_V1";
     private static final String KEY_ARMED = "armed";
@@ -332,8 +336,6 @@ public final class NativeReminderQueue {
      * the same budget and always have priority. The queue may only use what is left under SHARED_BUDGET, which keeps
      * a margin of 50 alarms free for them. When nothing is left the queue arms nothing and waits for the next app open.
      */
-    static final int SHARED_BUDGET = 450;
-
     /** Pure: how many queue alarms may be armed given the number of alarms other components already hold. */
     public static int allowed(int others) {
         if (others < 0) return 0;

@@ -43,6 +43,7 @@ import {
   type PrayerName,
   type Reminder,
 } from './types';
+import {ALARM_BUDGET_SPLIT,FAR_QUEUE_BUDGET} from './alarm-budget';
 
 export const ADHAN_CHANNEL_ID = 'al-rabbani-adhan-adhan_almulla-v1';
 /** القناة العامة القديمة: كانت تعتمد على نغمة النظام الافتراضية فقد تصل صامتة. */
@@ -61,10 +62,11 @@ const REVIEW_IDS_STORAGE_KEY = 'rabbani-native-review-ids-v1';
 /** أفق جدولة الأذان بالأيام. يُحدَّث عند كل فتح للتطبيق (يوميًا)، فيبقى الأفق ≥ 29 يومًا بعد أي فتح. */
 export const MAX_SCHEDULE_DAYS = 30;
 export const DEFAULT_SCHEDULE_DAYS = 30;
-const MAX_PRAYER_ALARMS = 350;
-const MAX_REMINDER_ALARMS = 80;
-const MAX_TASK_ALARMS = 80;
-const MAX_REVIEW_ALARMS = 40;
+// ميزانية واحدة لكل التطبيق (راجع alarm-budget.ts): لا يتجاوز مجموع المنبهات 450 في أي حالة.
+const MAX_PRAYER_ALARMS = ALARM_BUDGET_SPLIT.prayer;
+const MAX_REMINDER_ALARMS = ALARM_BUDGET_SPLIT.reminder;
+const MAX_TASK_ALARMS = ALARM_BUDGET_SPLIT.task;
+const MAX_REVIEW_ALARMS = ALARM_BUDGET_SPLIT.review;
 /** أفق جدولة تنبيهات المراجعة على الهاتف (أيام). */
 const REVIEW_HORIZON_DAYS = 7;
 /** وقت تنبيه مراجعة الحفظ اليومي — يطابق محرك التسليم داخل التطبيق. */
@@ -75,7 +77,7 @@ export interface FarQueueExtent { far: true }
 export const FAR_QUEUE: FarQueueExtent = { far: true };
 export const FAR_QUEUE_DAYS = 30;
 export const FAR_QUEUE_OCCURRENCES = 40;
-export const FAR_QUEUE_MAX_ITEMS = 400;
+export const FAR_QUEUE_MAX_ITEMS = FAR_QUEUE_BUDGET;
 
 /**
  * Pure: the payloads of the long window that LocalNotifications did not register, as plain queue rows.

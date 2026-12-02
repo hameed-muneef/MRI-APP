@@ -20,7 +20,9 @@ public final class NativeAdhanPlanner {
     private NativeAdhanPlanner() {}
 
     public static final int SPEC_VERSION = 1;
-    public static final int MAX_ALARMS = 350;
+    // حصة الأذان من ميزانية المنبهات الواحدة: 450 إجمالًا (JS: src/notifications/alarm-budget.ts).
+    // 300 للأذان + 100 لطابور التذكيرات + 50 لتنبيهات Capacitor = 450.
+    public static final int MAX_ALARMS = 300;
     public static final String[] KEYS = {"Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"};
 
     public static final class Planned {
