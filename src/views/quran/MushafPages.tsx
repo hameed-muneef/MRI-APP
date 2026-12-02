@@ -472,12 +472,36 @@ export default function MushafPages({asset, state, onState, notify, autoPlayToke
     notify('حُفظت علامة الآية على هذا الجهاز.');
   };
 
+  // ملاحظات الآية المفتوحة حاليًا (ملاحظة واحدة لكل سورة/آية).
+  const notes = state.notes ?? [];
+  const notesForActive = active ? notes.filter(n => n.surah === active.s && n.ayahStart === active.a) : [];
+  const existingNote = notesForActive[0];
+
   const addNote = () => {
     if (!active || noteText.trim().length < 2) { notify('اكتب ملاحظة أطول قليلًا.'); return; }
     const stamp = new Date().toISOString();
-    patch({notes: [{id: `nt-${active.s}-${active.a}-${Date.now()}`, surah: active.s, ayahStart: active.a, ayahEnd: active.a, body: noteText.trim().slice(0, 4000), createdAt: stamp, updatedAt: stamp}, ...(stateRef.current.notes ?? [])]});
-    setNoteText('');
+    const body = noteText.trim().slice(0, 4000);
+    const list = stateRef.current.notes ?? [];
+    const same = list.find(n => n.surah === active.s && n.ayahStart === active.a);
+    if (same) {
+      // تحديث الملاحظة الموجودة بدل إنشاء نسخة مكررة على نفس الآية.
+      patch({notes: list.map(n => n.id === same.id ? {...n, body, updatedAt: stamp} : n)});
+      setNoteText(body);
+      notify('حُدّثت الملاحظة على هذا الجهاز.');
+      return;
+    }
+    patch({notes: [{id: `nt-${active.s}-${active.a}-${Date.now()}`, surah: active.s, ayahStart: active.a, ayahEnd: active.a, body, createdAt: stamp, updatedAt: stamp}, ...list]});
+    setNoteText(body);
     notify('حُفظت الملاحظة على هذا الجهاز.');
+  };
+
+  const deleteNote = (id: string) => {
+    patch({notes: (stateRef.current.notes ?? []).filter(n => n.id !== id)});
+    if (active) {
+      const left = (stateRef.current.notes ?? []).find(n => n.surah === active.s && n.ayahStart === active.a);
+      setNoteText(left?.body ?? '');
+    }
+    notify('حُذفت الملاحظة.');
   };
 
   const stopAudio = useCallback(() => {
@@ -860,7 +884,9 @@ export default function MushafPages({asset, state, onState, notify, autoPlayToke
     }
     setActive(verse);
     setSheetTab('tafsir');
-    setNoteText('');
+    // نملأ الحقل بالملاحظة المحفوظة لنفس الآية، فإعادة الحفظ تحدّثها بدل ما تكرّرها.
+    const saved = (stateRef.current.notes ?? []).find(n => n.surah === verse.s && n.ayahStart === verse.a);
+    setNoteText(saved?.body ?? '');
   }, [active]);
 
   return <div className="mf-shell">
@@ -1090,7 +1116,15 @@ export default function MushafPages({asset, state, onState, notify, autoPlayToke
           <label>ملاحظة شخصية على هذه الآية
             <textarea value={noteText} onChange={event => setNoteText(event.target.value)} maxLength={4000} placeholder="تأمل أو فائدة خاصة بك… تبقى على هذا الجهاز."/>
           </label>
-          <button type="button" className="mf-btn primary mf-btn-full" onClick={addNote}><StickyNote size={18}/> حفظ الملاحظة</button>
+          <button type="button" className="mf-btn primary mf-btn-full" onClick={addNote}><StickyNote size={18}/> {existingNote ? 'تحديث الملاحظة' : 'حفظ الملاحظة'}</button>
+          {notesForActive.length > 0 && <ul className="mf-note-list">
+            {notesForActive.map(note => (
+              <li key={note.id}>
+                <p>{note.body}</p>
+                <button type="button" className="icon-btn" aria-label="حذف الملاحظة" onClick={() => deleteNote(note.id)}><Trash2 size={15}/></button>
+              </li>
+            ))}
+          </ul>}
         </div>
         <p className="mf-sheet-foot"><InternetBadge compact/> التلاوة: {currentReciter?.name ?? 'مشاري العفاسي'} — تعمل مباشرة عبر الإنترنت أو دون اتصال للسور المنزَّلة؛ النص والتفسير المحفوظ لا يحتاجان.</p>
       </div>
@@ -1119,6 +1153,18 @@ export default function MushafPages({asset, state, onState, notify, autoPlayToke
             </li>
           ))}
         </ul>}
+        <div className="mf-notes-section">
+          <div className="mf-sheet-head"><div><strong>ملاحظاتي</strong><small className="muted"> {toArabicNumber(notes.length)} ملاحظة — محفوظة على هذا الجهاز</small></div></div>
+          {notes.length === 0 ? <p className="muted">لا توجد ملاحظات بعد. افتح آية واكتب ملاحظتك في تبويب التفسير.</p> : <ul className="mf-note-list">
+            {notes.map(note => (
+              <li key={note.id}>
+                <p>{note.body}</p>
+                <small className="muted">{surahInfo(asset, note.surah)?.name ?? `سورة ${note.surah}`} · آية {toArabicNumber(note.ayahStart)}</small>
+                <button type="button" className="icon-btn" aria-label="حذف الملاحظة" onClick={() => deleteNote(note.id)}><Trash2 size={15}/></button>
+              </li>
+            ))}
+          </ul>}
+        </div>
       </div>
     </div>}
 
