@@ -453,8 +453,10 @@
    so the text starts near the top. The buttons keep their data-quran-tab hooks. */
 #root .app .quran-page:has(.mf-shell) > .quran-intro{display:none!important}
 #root .app .quran-page:has(.mf-shell) > .quran-section-grid{
-  display:flex!important;flex-wrap:nowrap!important;overflow-x:auto;gap:8px!important;padding:6px 12px!important;margin:0!important;
-  grid-template-columns:none!important;scrollbar-width:none}
+  display:flex!important;flex-wrap:nowrap!important;overflow-x:auto;gap:8px!important;padding:6px 24px!important;margin:0!important;
+  grid-template-columns:none!important;scrollbar-width:none;
+  -webkit-mask-image:linear-gradient(to right,transparent 0,#000 22px,#000 calc(100% - 22px),transparent 100%);
+  mask-image:linear-gradient(to right,transparent 0,#000 22px,#000 calc(100% - 22px),transparent 100%)}
 #root .app .quran-page:has(.mf-shell) > .quran-section-grid::-webkit-scrollbar{display:none}
 #root .app .quran-page:has(.mf-shell) > .quran-section-grid > button{
   flex:0 0 auto!important;width:auto!important;min-height:44px!important;height:44px;padding:0 12px!important;gap:6px!important;
