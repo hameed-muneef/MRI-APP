@@ -15,6 +15,7 @@ import {
 } from '../../notifications/types';
 import type {CourseCoach} from '../../coach/course';
 import {buildNextUp} from '../../next-up';
+import TodayRemindersBlock from './TodayRemindersBlock';
 import type {CoachSettings} from '../../coach/types';
 import type {WirdWithCoach} from '../../coach/habit';
 import type {AchievementEntry} from '../../achievement/log';
@@ -496,6 +497,7 @@ export default function TodayTasksView({
           </div>
         )}
         {notice && <p className="hint" role="status">{notice}</p>}
+        {filter === 'today' && <TodayRemindersBlock/>}
         {allItems.length === 0 ? (
           <p className="muted">لا توجد مهام غير منجزة في هذا القسم.</p>
         ) : (

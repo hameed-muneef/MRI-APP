@@ -18,3 +18,6 @@
 #root .app .today-task-source{flex-wrap:nowrap;overflow:hidden;white-space:nowrap}
 #root .app .today-task-source>span{flex:0 0 auto}
 #root .app .today-task-source>span:last-child{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+/* تذكيرات النهاردة: العنوان بنفس شكل «الأقرب الآن». */
+#root .app .today-reminders{display:grid;gap:8px}
+#root .app .today-reminders>.today-task-heading{margin:8px 4px 0;font-size:.8rem;font-weight:800;line-height:1.5}
