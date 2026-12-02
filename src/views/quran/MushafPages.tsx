@@ -1,7 +1,7 @@
 // «المصحف الشريف» بترتيب صفحات المصحف (٦٠٤ صفحة): تمرير رأسي متصل،
 // بحدود الصفحات وأرقامها وأسماء السور ومواضع الأجزاء والأحزاب.
 // النص من أصل معتمد محلي، ولا يُعدّل حرف منه.
-import {useCallback, useEffect, useMemo, useRef, useState} from 'react';
+import {useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState} from 'react';
 import {
   Bookmark, BookmarkCheck, ChevronLeft, Copy, Loader2, Pause, Play, Search,
   Share2, Square, StickyNote, Trash2, X, WifiOff, BookOpen, TrendingUp, CheckCircle2, Users
@@ -39,6 +39,13 @@ const AUTO_SCROLL_SPEEDS = [
 ];
 
 const TOOLBAR_OFFSET = 92;
+// نافذة الرسم (PR-12): تُرسم الصفحات القريبة من موضع القراءة فقط. ارتفاع كل صفحة
+// يُقاس فعليًا ويُحفظ، وما لم يُقس بعد يأخذ تقديرًا مبدئيًا. الحاوية تحمل ارتفاع
+// المصحف كله فتبقى تجربة التمرير المتصل كما هي، ويتقلّص عدد عقد DOM من ~24 ألفًا
+// إلى بضع مئات.
+const DEFAULT_PAGE_HEIGHT = 640;
+const PAGE_GAP = 16;
+const WINDOW_RADIUS = 3;
 
 type Props = {
   asset: QuranAsset;
@@ -101,6 +108,20 @@ export default function MushafPages({asset, state, onState, notify, autoPlayToke
     savedPage && savedPage >= 1 && savedPage <= pages.length ? savedPage : 1);
   const pageRef = useRef(page);
   useEffect(() => { pageRef.current = page; }, [page]);
+  const wrapRef = useRef<HTMLDivElement | null>(null);
+  const [heights, setHeights] = useState<number[]>(() => new Array(pages.length).fill(DEFAULT_PAGE_HEIGHT));
+  const heightsRef = useRef(heights);
+  heightsRef.current = heights;
+  const offsets = useMemo(() => {
+    const out = new Array<number>(heights.length);
+    let acc = 0;
+    for (let i = 0; i < heights.length; i += 1) { out[i] = acc; acc += heights[i]; }
+    return out;
+  }, [heights]);
+  const offsetsRef = useRef(offsets);
+  offsetsRef.current = offsets;
+  const totalHeight = heights.length ? offsets[offsets.length - 1] + heights[heights.length - 1] : 0;
+  const [range, setRange] = useState<{start: number; end: number}>(() => ({start: 1, end: Math.min(pages.length, 1 + WINDOW_RADIUS * 2)}));
   // تثبيت موضع القراءة أثناء إعادة التخطيط (تغيير حجم الخط أو اكتمال تحميل الخط):
   // نُثبّت الصفحة الحالية ونُعيد التمرير إليها مع كل تغيّر فعلي في التخطيط حتى
   // يستقر (مراقب الحجم + انتهاء تحميل الخطوط)، لا لمدة زمنية مفترضة. أي نيّة
@@ -241,10 +262,29 @@ export default function MushafPages({asset, state, onState, notify, autoPlayToke
   // تمرير برمجي: يُعلَّم مع موضعه المقصود كي يميّزه مستمع التمرير من تمرير
   // المستخدم. يُمسح العلم عند أول حدث تمرير: إن طابق الموضع المقصود فهو حدثنا
   // ويُتجاهل، وإن خالفه فهو تمرير حقيقي تزامن مع تمريرنا فيُتتبَّع عاديًا.
+  // الصفحة الظاهرة عند موضع تمرير معيّن: بحث ثنائي على مصفوفة الإزاحات بدل
+  // قياس كل صفحة في DOM (الصفحات غير المرسومة لا عنصر لها).
+  const pageAtScroll = useCallback((scrollY: number) => {
+    const list = offsetsRef.current;
+    const hts = heightsRef.current;
+    const wrap = wrapRef.current;
+    const base = wrap ? wrap.getBoundingClientRect().top + window.scrollY : 0;
+    const y = scrollY + TOOLBAR_OFFSET + 8 - base;
+    let low = 0;
+    let high = list.length - 1;
+    let found = 1;
+    while (low <= high) {
+      const mid = (low + high) >> 1;
+      if (list[mid] + hts[mid] > y) { found = mid + 1; high = mid - 1; } else { low = mid + 1; }
+    }
+    return found;
+  }, []);
+
   const doScrollToPage = useCallback((target: number) => {
-    const el = pageRefs.current[target - 1];
-    if (!el) return;
-    const top = Math.max(0, el.getBoundingClientRect().top + window.scrollY - TOOLBAR_OFFSET);
+    const wrap = wrapRef.current;
+    if (!wrap) return;
+    const base = wrap.getBoundingClientRect().top + window.scrollY;
+    const top = Math.max(0, base + (offsetsRef.current[target - 1] ?? 0) - TOOLBAR_OFFSET);
     programmaticTopRef.current = top;
     programmaticScrollRef.current = true;
     window.scrollTo({top, behavior: 'auto'});
@@ -288,7 +328,7 @@ export default function MushafPages({asset, state, onState, notify, autoPlayToke
   // أي تغيّر في حجم حاوية الصفحات (إعادة تدفّق الخط، content-visibility) يُعيد
   // التمرير إلى الصفحة المثبّتة ويؤجّل الاستقرار حتى يهدأ التخطيط.
   useEffect(() => {
-    const wrap = pageRefs.current.find(Boolean)?.parentElement;
+    const wrap = wrapRef.current;
     if (!wrap || typeof ResizeObserver === 'undefined') return;
     const ro = new ResizeObserver(() => reanchor());
     ro.observe(wrap);
@@ -344,22 +384,12 @@ export default function MushafPages({asset, state, onState, notify, autoPlayToke
       const now = performance.now();
       if (now - last < 200) return;
       last = now;
-      const els = pageRefs.current;
-      let low = 0;
-      let high = els.length - 1;
-      let found = 1;
-      while (low <= high) {
-        const mid = (low + high) >> 1;
-        const el = els[mid];
-        if (!el) { low = mid + 1; continue; }
-        const rect = el.getBoundingClientRect();
-        if (rect.bottom > TOOLBAR_OFFSET + 8) { found = mid + 1; high = mid - 1; } else { low = mid + 1; }
-      }
+      const found = pageAtScroll(window.scrollY);
       setPage(current => current === found ? current : found);
     };
     window.addEventListener('scroll', onScroll, {passive: true});
     return () => window.removeEventListener('scroll', onScroll);
-  }, []);
+  }, [pageAtScroll]);
 
   // حفظ موضع القراءة على الجهاز بعد استقرار التمرير.
   useEffect(() => {
@@ -374,6 +404,48 @@ export default function MushafPages({asset, state, onState, notify, autoPlayToke
     }, 800);
     return () => window.clearTimeout(timer);
   }, [page, pages, patch]);
+
+  // قياس الارتفاع الفعلي للصفحات المرسومة وتصحيح التقدير، حتى يبقى موضع
+  // التمرير مطابقًا للمحتوى بعد أن تُرسم صفحات جديدة.
+  useEffect(() => {
+    const wrap = wrapRef.current;
+    if (!wrap) return;
+    const next = heightsRef.current.slice();
+    let changed = false;
+    wrap.querySelectorAll<HTMLElement>('.mf-page').forEach(el => {
+      const idx = Number(el.dataset.page) - 1;
+      if (!Number.isFinite(idx) || idx < 0 || idx >= next.length) return;
+      const measured = el.getBoundingClientRect().height;
+      if (measured > 40 && Math.abs(measured + PAGE_GAP - next[idx]) > 1) {
+        next[idx] = measured + PAGE_GAP;
+        changed = true;
+      }
+    });
+    if (changed) setHeights(next);
+  });
+
+  // تغيّر الارتفاعات يُزيح كل ما بعده؛ نُصحّح التمرير بنفس المقدار كي لا يقفز
+  // النص من تحت عين القارئ.
+  const prevPageTopRef = useRef<number | null>(null);
+  useLayoutEffect(() => {
+    const current = offsets[pageRef.current - 1] ?? 0;
+    const prev = prevPageTopRef.current;
+    prevPageTopRef.current = current;
+    if (prev === null || prev === current) return;
+    window.scrollBy(0, current - prev);
+  }, [offsets]);
+
+  // نطاق الرسم حول الصفحة الحالية.
+  useEffect(() => {
+    const start = Math.max(1, page - WINDOW_RADIUS);
+    const end = Math.min(pages.length, page + WINDOW_RADIUS);
+    setRange(prev => (prev.start === start && prev.end === end ? prev : {start, end}));
+  }, [page, pages.length]);
+
+  // تغيّر الأصل (نسخة نص أخرى) يُعيد التقديرات.
+  useEffect(() => {
+    setHeights(prev => (prev.length === pages.length ? prev : new Array(pages.length).fill(DEFAULT_PAGE_HEIGHT)));
+  }, [pages.length]);
 
   // حفظ حجم الخط في حالة القرآن (ولا يُكتب عند أول رسم).
   // تغيير الحجم يعيد تخطيط الصفحات، فيقرأ مستمع التمرير صفحة 1 ويكتبها فوق موضع
@@ -447,10 +519,12 @@ export default function MushafPages({asset, state, onState, notify, autoPlayToke
 
     const firstVerse = asset.verses.find(v => v.s === startSurah && v.a === 1);
     if (firstVerse) {
-      const el = pageRefs.current[firstVerse.p - 1];
-      if (el) {
-        const top = el.getBoundingClientRect().top + window.scrollY - TOOLBAR_OFFSET;
-        window.scrollTo({top: Math.max(0, top), behavior: 'auto'});
+      const wrap = wrapRef.current;
+      if (wrap) {
+        const base = wrap.getBoundingClientRect().top + window.scrollY;
+        const top = Math.max(0, base + (offsetsRef.current[firstVerse.p - 1] ?? 0) - TOOLBAR_OFFSET);
+        window.scrollTo({top, behavior: 'auto'});
+        setPage(firstVerse.p);
       }
     }
 
@@ -552,17 +626,7 @@ export default function MushafPages({asset, state, onState, notify, autoPlayToke
   useEffect(() => {
     if (!autoScroll) {
       autoScrollingRef.current = false;
-      // update page state once when stopping
-      const els = pageRefs.current;
-      let low = 0, high = els.length - 1, found = 1;
-      while (low <= high) {
-        const mid = (low + high) >> 1;
-        const el = els[mid];
-        if (!el) { low = mid + 1; continue; }
-        const rect = el.getBoundingClientRect();
-        if (rect.bottom > TOOLBAR_OFFSET + 8) { found = mid + 1; high = mid - 1; } else { low = mid + 1; }
-      }
-      setPage(found);
+      setPage(pageAtScroll(window.scrollY));
       return;
     }
     autoScrollingRef.current = true;
@@ -967,6 +1031,11 @@ export default function MushafPages({asset, state, onState, notify, autoPlayToke
       playingKey={playingKey}
       onSelect={selectVerse}
       registerPage={registerPage}
+      rangeStart={range.start}
+      rangeEnd={range.end}
+      offsets={offsets}
+      totalHeight={totalHeight}
+      wrapRef={wrapRef}
     />
 
     {active && <div
@@ -1137,15 +1206,23 @@ type ListProps = {
   playingKey: string;
   onSelect: (verse: QuranVerse) => void;
   registerPage: (index: number, el: HTMLDivElement | null) => void;
+  rangeStart: number;
+  rangeEnd: number;
+  offsets: number[];
+  totalHeight: number;
+  wrapRef: React.MutableRefObject<HTMLDivElement | null>;
 };
 
 // قائمة الصفحات معزولة عن تحديثات التمرير: لا تُعاد إلا عند تغيّر محتوى فعلي،
 // وكل صفحة خارج الشاشة تُستبعد من التخطيط والرسم عبر content-visibility.
-const MushafPageList = function MushafPageList({asset, pages, surahStarts, sajdaKeys, basmala, fontSize, activeKey, playingKey, onSelect, registerPage}: ListProps) {
-  return <div className="mf-pages" style={{fontSize: `${fontSize}px`}} dir="rtl">
-    {pages.map(block => {
+const MushafPageList = function MushafPageList({asset, pages, surahStarts, sajdaKeys, basmala, fontSize, activeKey, playingKey, onSelect, registerPage, rangeStart, rangeEnd, offsets, totalHeight, wrapRef}: ListProps) {
+  const visible = pages.slice(rangeStart - 1, rangeEnd);
+  return <>
+  <div className="mf-pages" style={{fontSize: `${fontSize}px`, position: 'relative', height: `${totalHeight}px`}} dir="rtl" ref={wrapRef}>
+    {visible.map(block => {
       const starts = surahStarts.get(block.page);
-      return <div key={block.page} className="mf-page" data-page={block.page} ref={el => registerPage(block.page - 1, el)}>
+      return <div key={block.page} className="mf-page" data-page={block.page} ref={el => registerPage(block.page - 1, el)}
+        style={{position: 'absolute', top: `${offsets[block.page - 1] ?? 0}px`, insetInlineStart: 0, insetInlineEnd: 0, marginBottom: 0, contentVisibility: 'visible'}}>
         <div className="mf-page-head">
           <span>الجزء {toArabicNumber(block.verses[0]?.j ?? 1)}</span>
           <span className="mf-page-juz">صفحة {toArabicNumber(block.page)}</span>
@@ -1177,6 +1254,7 @@ const MushafPageList = function MushafPageList({asset, pages, surahStarts, sajda
         <div className="mf-page-foot">{toArabicNumber(block.page)}</div>
       </div>;
     })}
-    <p className="mf-source">النص العثماني من {asset.source} · رواية {asset.narration}. </p>
-  </div>;
+  </div>
+  <p className="mf-source">النص العثماني من {asset.source} · رواية {asset.narration}. </p>
+  </>;
                                                  }
