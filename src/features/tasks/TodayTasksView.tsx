@@ -89,6 +89,7 @@ export default function TodayTasksView({
   const [notifyDraftByTask, setNotifyDraftByTask] = useState<Record<string, boolean>>({});
   const [leadDraftByTask, setLeadDraftByTask] = useState<Record<string, number | undefined>>({});
   const [alarmDraftByTask, setAlarmDraftByTask] = useState<Record<string, boolean>>({});
+  const [openScheduleId, setOpenScheduleId] = useState<string | null>(null);
   const [notice, setNotice] = useState('');
   const [undo, setUndo] = useState<{label: string; before?: Task[]; beforeGoals?: Goal[]} | null>(null);
   const [confirmDone, setConfirmDone] = useState<Task | null>(null);
@@ -519,7 +520,7 @@ export default function TodayTasksView({
                 {nextUpIds.length > 0 && index === 0 && <li className="today-task-heading" aria-hidden="true">الأقرب الآن</li>}
                 {splitToday && scheduledRest.length > 0 && index === scheduledHeadingAt && <li className="today-task-heading" aria-hidden="true">مجدول النهاردة</li>}
                 {splitToday && dueRest.length > 0 && index === dueHeadingAt && <li className="today-task-heading" aria-hidden="true">مستحق اليوم</li>}
-                <li className="today-task-card">
+                <li className={`today-task-card${openScheduleId === item.id ? ' is-schedule-open' : ''}`}>
                   <div className="today-task-head">
                     <div className="today-task-info">
                       <strong className="today-task-title">{item.title}</strong>
@@ -536,6 +537,17 @@ export default function TodayTasksView({
                     </div>
                     {(item as Task).plan && onOpenPlanTask && <button type="button" className="soft-btn" onClick={() => onOpenPlanTask(item as Task)}>{(item as Task).plan!.kind === 'day' ? 'ابدأ مقرر اليوم' : 'ابدأ المراجعة'}</button>}
                     {(item as Task).hifz && onOpenHifzTask && <button type="button" className="soft-btn" onClick={() => onOpenHifzTask((item as Task).hifz!)}>ابدأ التسميع</button>}
+                    <button
+                      type="button"
+                      className="soft-btn today-task-schedule-toggle"
+                      aria-expanded={openScheduleId === item.id}
+                      aria-controls={`task-schedule-${item.id}`}
+                      aria-label={`جدولة ${item.title}`}
+                      title="جدولة"
+                      onClick={() => setOpenScheduleId(current => (current === item.id ? null : item.id))}
+                    >
+                      <CalendarClock size={18} aria-hidden="true"/>
+                    </button>
                     <button
                       type="button"
                       className="today-task-complete-btn"
@@ -581,7 +593,8 @@ export default function TodayTasksView({
                     </div>
                   )}
 
-                  <div className="today-task-schedule">
+                  {openScheduleId === item.id && (
+                  <div className="today-task-schedule" id={`task-schedule-${item.id}`}>
                     <div className="today-task-fields">
                       <label className="today-task-field today-task-field-date">
                         <span>اليوم المقترح</span>
@@ -659,6 +672,7 @@ export default function TodayTasksView({
                       </button>
                     </div>
                   </div>
+                  )}
                 </li>
                 </Fragment>
               );

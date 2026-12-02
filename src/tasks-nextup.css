@@ -13,3 +13,8 @@
 .home-task-live.is-soon,.home-task-live.is-now{color:var(--hm-warn-text)}
 [data-theme="dark"] .home-task-live.is-late{color:var(--hm-danger-soft)}
 [data-theme="dark"] .home-task-live.is-soon,[data-theme="dark"] .home-task-live.is-now{color:var(--hm-gold-soft)}
+/* كارت المهمة: زر الجدولة أيقونة فقط (≥44px) وسطر المصدر سطر واحد. */
+#root .app .today-task-schedule-toggle{flex:0 0 44px;width:44px;min-width:44px;height:44px;padding:0;display:inline-flex;align-items:center;justify-content:center}
+#root .app .today-task-source{flex-wrap:nowrap;overflow:hidden;white-space:nowrap}
+#root .app .today-task-source>span{flex:0 0 auto}
+#root .app .today-task-source>span:last-child{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
