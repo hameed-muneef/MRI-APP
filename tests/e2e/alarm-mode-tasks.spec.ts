@@ -17,7 +17,7 @@ test.describe('نمط منبه للمهام', () => {
     const card = page.locator('.today-task-card').filter({hasText: 'مهمة اختبار المنبه'});
     await expect(card).toBeVisible();
     await expect(card.getByLabel(/نمط منبه/)).toHaveCount(0);
-    await card.getByRole('button', {name: /جدولة/}).first().click();
+    await card.getByRole('button', {name: /^جدولة/}).first().click();
     const box = card.getByLabel(/نمط منبه/);
     await expect(box).not.toBeChecked();
     await box.check();
@@ -28,7 +28,7 @@ test.describe('نمط منبه للمهام', () => {
     await page.reload();
     await page.locator('.home-today-list').click();
     const again = page.locator('.today-task-card').filter({hasText: 'مهمة اختبار المنبه'});
-    await again.getByRole('button', {name: /جدولة/}).first().click();
+    await again.getByRole('button', {name: /^جدولة/}).first().click();
     await expect(again.getByLabel(/نمط منبه/)).toBeChecked();
 
     await again.getByLabel(/نمط منبه/).uncheck();

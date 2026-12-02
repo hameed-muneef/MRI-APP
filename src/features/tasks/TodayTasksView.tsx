@@ -542,11 +542,11 @@ export default function TodayTasksView({
                       className="soft-btn today-task-schedule-toggle"
                       aria-expanded={openScheduleId === item.id}
                       aria-controls={`task-schedule-${item.id}`}
-                      aria-label={`${openScheduleId === item.id ? 'إخفاء' : 'عرض'} جدولة ${item.title}`}
+                      aria-label={`جدولة ${item.title}`}
+                      title="جدولة"
                       onClick={() => setOpenScheduleId(current => (current === item.id ? null : item.id))}
                     >
-                      <CalendarClock size={16} aria-hidden="true"/>
-                      <span>جدولة</span>
+                      <CalendarClock size={18} aria-hidden="true"/>
                     </button>
                     <button
                       type="button"
