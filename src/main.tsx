@@ -32,6 +32,7 @@ import './tasks-nextup.css';
 import './design-tokens.css';
 import './home-premium.css';
 import './accent-cards.css';
+import './palette-cool.css';
 import {installSectionTheme} from './section-theme';
 import {installAppearance} from './appearance';
 import {installGlobalErrorCapture} from './telemetry';
