@@ -3,6 +3,7 @@ import { resolve } from 'node:path';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import {VitePWA} from 'vite-plugin-pwa';
+import {quranAssetRevision} from './scripts/quran-revision.mjs';
 
 // public/assets/aistudio holds raw upload files nothing references. Keep them in the repo but out of dist (web build and APK).
 const stripChatUploadsPlugin = {
@@ -23,7 +24,9 @@ export default defineConfig({plugins:[react(),stripChatUploadsPlugin,VitePWA({
     clientsClaim: true,
     cleanupOutdatedCaches: true,
     maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
-    additionalManifestEntries: [{url:'/quran/quran-hafs-uthmani.json',revision:'kfgqpc-hafs-v3.0-7d07a93a4caa556b'}],
+    // المراجعة بتتحسب من محتوى الملف وقت البناء (scripts/quran-revision.mjs)، مش نص مكتوب بالإيد:
+    // أي تغيير في نص القرآن لازم يغيّرها وإلا الكاش يفضل يخدم النص القديم.
+    additionalManifestEntries: [{url:'/quran/quran-hafs-uthmani.json',revision:quranAssetRevision()}],
     // الملفات الضخمة (كتب الحديث ~18MB، نص القرآن، نص الكتب) تُستثنى من التخزين المسبق
     // وتُخزَّن عند الطلب بدلًا من ذلك — كي لا يُعطّل تثبيت نسخة جديدة حتى تنزل كلًّا منها.
     runtimeCaching:[
