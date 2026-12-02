@@ -73,6 +73,12 @@ const readSaved = (): Saved | null => {
 };
 
 const STEP_LABEL: Record<string, string> = {listen: 'الاستماع', understand: 'التفسير', memorize: 'الحفظ والتكرار', connect: 'الربط', recite: 'التسميع', assess: 'التقييم'};
+/** MM:SS لعدّاد زمن التسجيل. */
+function clockOf(ms: number): string {
+  const total = Math.max(0, Math.round(ms / 1000));
+  return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`;
+}
+
 const STEP_TIP: Record<string, string> = {
   listen: 'استمع إلى المقطع من قارئ متقن مرة أو مرتين حتى تضبط التلاوة قبل أن تبدأ الحفظ.',
   understand: 'اقرأ تفسير هذه الآيات واطلع على ترجمتها؛ فهم المعنى يعين على الحفظ والعمل.',
@@ -142,6 +148,10 @@ export default function HifzMushafMode({asset, notify, onDetailed, onExit, tasks
   const [sheet, setSheet] = useState(false);
   const [rq, setRq] = useState('');
   const [tip, setTip] = useState(true);
+  // الشرح يظهر مرة واحدة في الجلسة: بعد ما المستخدم يقفله مش بيرجع مع كل خطوة،
+  // عشان ما يبقاش فيه سكرم بياكل أول ضغطة بعد كل تغيير خطوة.
+  const tipSeen = useRef(false);
+  const [recElapsedMs, setRecElapsedMs] = useState(0);
   const [listSheet, setListSheet] = useState(false);
   const [reps, setReps] = useState(0);
   const [draft, setDraft] = useState<{from: number; to: number; settings: Settings}>({from: 1, to: 1, settings: DEFAULT_SETTINGS});
@@ -164,7 +174,7 @@ export default function HifzMushafMode({asset, notify, onDetailed, onExit, tasks
   useEffect(() => {
     if (!started) return;
     setHidden(false);
-    setTip(true);
+    setTip(!tipSeen.current);
     setAsk(stage === 'recite');
     setSched(false);
     setReps(0);
@@ -276,7 +286,7 @@ export default function HifzMushafMode({asset, notify, onDetailed, onExit, tasks
       setIds(made[0]); setTailIds(made.slice(1));
       setHidden(false);
     } else setHidden(false);
-    setTip(true);
+    setTip(!tipSeen.current);
     setPhase('entry');
     setStarted(true);
     return true;
@@ -412,6 +422,23 @@ export default function HifzMushafMode({asset, notify, onDetailed, onExit, tasks
     } finally {
       if (token === generation.current) { setPlaying(false); setPlayingAyah(null); }
     }
+  };
+
+  // عدّاد زمن التسجيل: قراءة snapshot كل نصف ثانية أثناء التسجيل فقط.
+  useEffect(() => {
+    if (rec.status !== 'recording') {
+      setRecElapsedMs(rec.durationMs);
+      return;
+    }
+    const read = () => setRecElapsedMs(recorder.current?.snapshot().durationMs ?? 0);
+    read();
+    const timer = window.setInterval(read, 500);
+    return () => window.clearInterval(timer);
+  }, [rec.status, rec.durationMs]);
+
+  const dismissTip = () => {
+    tipSeen.current = true;
+    setTip(false);
   };
 
   const toggleRecord = async () => {
@@ -704,6 +731,11 @@ export default function HifzMushafMode({asset, notify, onDetailed, onExit, tasks
       <strong className="hf-title">{segs.length > 2 ? `${surahInfo(asset, segs[0].surah)?.name} ← ${surahInfo(asset, segs[segs.length - 1].surah)?.name} (${toArabicNumber(segs.length)} سور)` : label}</strong>
       <span className="hf-top-actions">
         <button type="button" className="hf-icon-btn" aria-label={hidden ? 'إظهار النص' : 'إخفاء النص'} aria-pressed={hidden} onClick={toggleHidden}>{hidden ? <Eye size={20}/> : <EyeOff size={20}/>}</button>
+        {rec.status === 'recording' && (
+          <span className="hf-rec-timer" dir="ltr" role="status" aria-label="جارٍ التسجيل">
+            <i aria-hidden="true"/> {clockOf(recElapsedMs)}
+          </span>
+        )}
         <button type="button" className={`hf-icon-btn${rec.status === 'recording' ? ' rec' : ''}`} aria-label={rec.status === 'recording' ? 'إيقاف التسجيل' : 'تسجيل التسميع'} onClick={() => void toggleRecord()}><Mic size={20}/></button>
         <button type="button" className="hf-icon-btn" aria-label="إعدادات التشغيل" onClick={openSheet}><Settings2 size={20}/></button>
       </span>
@@ -745,7 +777,7 @@ export default function HifzMushafMode({asset, notify, onDetailed, onExit, tasks
       {status && <p className="hf-status" role="status">{status}</p>}
       {rec.status === 'denied' && <p role="alert" className="qm-error">لم يُسمح بالميكروفون. فعّله من إعدادات الهاتف.</p>}
     </div>
-    {tip && <button type="button" className="hf-scrim" aria-label="إغلاق الشرح" onClick={() => setTip(false)}/>}
+    {tip && <button type="button" className="hf-scrim" aria-label="إغلاق الشرح" onClick={dismissTip}/>}
     <footer className="hf-bottom">
       {rec.status === 'stopped' && rec.url && <div className="hf-rec">
         <audio controls src={rec.url}/>
@@ -763,7 +795,7 @@ export default function HifzMushafMode({asset, notify, onDetailed, onExit, tasks
           <button type="button" className="hf-next" onClick={next}>التالي</button>
         </>}
       </div>
-      {tip && <div className="hf-tip" role="note"><i/><h3>{stage === 'understand' ? 'التفسير' : STEP_LABEL[stage]}</h3><p>{STEP_TIP[stage]}</p></div>}
+      {tip && <div className="hf-tip" role="note"><i/><h3>{stage === 'understand' ? 'التفسير' : STEP_LABEL[stage]}</h3><p>{STEP_TIP[stage]}</p><button type="button" className="hf-tip-ok" onClick={dismissTip}>فهمت</button></div>}
     </footer>
 
     {ask && stage === 'recite' && <div className="hf-sheet-wrap" role="dialog" aria-modal="true" aria-label="هل تريد التسميع الآن؟">

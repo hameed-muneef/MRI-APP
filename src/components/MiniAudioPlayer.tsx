@@ -59,19 +59,13 @@ export default function MiniAudioPlayer({ onOpenCategory }: MiniAudioPlayerProps
                   ? 'جارٍ التحميل…'
                   : isLive
                     ? `بث مباشر • ${currentTrack.subtitle ?? ''}`
-                    : (
-                      <>
-                        {currentTrack.subtitle ?? ''}
-                        {duration > 0 && (
-                          <>
-                            {' • '}
-                            <span className="mini-audio-clock" dir="ltr">{formatAudioClock(Math.min(currentTime, duration))} / {formatAudioClock(duration)}</span>
-                          </>
-                        )}
-                      </>
-                    )}
+                    : currentTrack.subtitle ?? ''}
             </small>
           </span>
+          {!isLive && status !== 'error' && status !== 'loading' && duration > 0 && (
+            // الساعة عنصر مستقل مش جوه السطر المقطوع: السطر بيلف/بيتقص، والوقت بيفضل ظاهر كامل.
+            <span className="mini-audio-clock" dir="ltr">{formatAudioClock(Math.min(currentTime, duration))} / {formatAudioClock(duration)}</span>
+          )}
         </button>
 
         <div className="mini-audio-controls">

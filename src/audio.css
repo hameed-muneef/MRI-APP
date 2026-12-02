@@ -74,6 +74,8 @@
   display: flex;
   flex-direction: column;
   min-width: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
   gap: 2px;
 }
 
@@ -229,5 +231,9 @@ html[data-theme="dark"] .mini-audio-badge.haramain {
   direction: ltr;
   unicode-bidi: isolate;
   display: inline-block;
+  flex: none;
+  font-size: 11.5px;
   font-variant-numeric: tabular-nums;
+  color: var(--color-body, #4A5D57);
+  white-space: nowrap;
 }
