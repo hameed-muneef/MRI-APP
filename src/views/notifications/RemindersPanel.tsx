@@ -126,7 +126,7 @@ const dayMonthFmt = new Intl.DateTimeFormat('ar-EG', {day: 'numeric', month: 'lo
 function soundTitleOf(soundId: string | undefined): string {
   if (!soundId) return '';
   const adhan = BUNDLED_ADHAN_SOUNDS.find(sound => sound.soundId === soundId);
-  if (adhan) return `أذان ${adhan.name}`;
+  if (adhan) return adhan.name.startsWith('أذان') ? adhan.name : `أذان ${adhan.name}`;
   const takbeer = EID_TAKBEERAT_SOUNDS.find(sound => sound.soundId === soundId);
   if (takbeer) return takbeer.name;
   const builtin = BUILTIN_SOUNDS.find(sound => sound.id === soundId);
