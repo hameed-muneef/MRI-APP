@@ -253,6 +253,7 @@ export default function TaskNotificationsPanel({notify, taskContext}: Props) {
             <SoundSelectField
               value={taskSettings.sound_id}
               onChange={sound => updateTaskSettings({sound_id: sound})}
+              hideTakbeer
             />
           </label>
         </div>
