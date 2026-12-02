@@ -87,11 +87,35 @@ jobs:
       - name: Make gradle executable
         run: chmod +x android/gradlew
 
+      - name: Cache Robolectric runtime artifacts
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository
+          key: robolectric-${{ runner.os }}-${{ hashFiles('android/**/*.gradle', 'android/**/gradle.properties', 'android/app/build.gradle') }}
+          restore-keys: |
+            robolectric-${{ runner.os }}-
+
       - name: Native unit tests (Java prayer-time + alarm-plan parity against the JS scheduler)
         run: |
           node scripts/gen-native-plan-parity.cjs
           node scripts/gen-recurrence-parity.cjs
-          ./android/gradlew -p android testDebugUnitTest --no-daemon
+          # Robolectric downloads its android-all jars from Maven on first run; that download
+          # flakes on the runner and fails the whole job. Retry the task (max 3 attempts) so a
+          # transient download error does not block a merge, while a real test failure still
+          # fails all three attempts.
+          for attempt in 1 2 3; do
+            echo "Native unit tests — attempt $attempt of 3"
+            if ./android/gradlew -p android testDebugUnitTest --no-daemon; then
+              echo "Native unit tests passed on attempt $attempt"
+              exit 0
+            fi
+            if [ "$attempt" -lt 3 ]; then
+              echo "::warning::Native unit tests failed on attempt $attempt — retrying after 15s (known Robolectric MavenArtifactFetcher download flake)"
+              sleep 15
+            fi
+          done
+          echo "::error::Native unit tests failed after 3 attempts"
+          exit 1
 
       - name: Build debug APK (للتجربة الفورية)
         run: ./android/gradlew -p android assembleDebug --no-daemon
