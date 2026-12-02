@@ -5,6 +5,8 @@ import { NativeCompass, isNativePlatform } from '../lib/native-compass';
 import { headingFromOrientation } from '../lib/compass-math';
 
 export type CompassStatus = 'idle' | 'loading' | 'ready' | 'unsupported' | 'needs-calibration' | 'weak';
+/** من أين جاء الاتجاه: مستشعر التطبيق، بوصلة النظام، اتجاه مطلق، أو نسبي (مرجعه غير معروف). */
+export type CompassSource = 'native' | 'webkit' | 'absolute' | 'relative' | null;
 export interface CompassState {
   heading: number | null;
   status: CompassStatus;
@@ -12,6 +14,10 @@ export interface CompassState {
   tooTilted: boolean;
   requestPermission: () => Promise<void>;
   hasSensor: boolean;
+  /** مصدر الاتجاه الحالي، عشان الشاشة تقول للمستخدم لو الاتجاه نسبي مش مطلق. */
+  source: CompassSource;
+  /** دقة مستشعر أندرويد (0 غير موثوق، 3 عالية) — null على الويب. */
+  sensorAccuracy: number | null;
 }
 
 const SMOOTH = 0.18;
@@ -141,6 +147,8 @@ export function useCompassHeading(enabled: boolean, coords: { latitude: number; 
   const [tilt, setTilt] = useState<{ beta: number; gamma: number } | null>(null);
   const [tooTilted, setTooTilted] = useState(false);
   const [hasSensor, setHasSensor] = useState(true);
+  const [source, setSource] = useState<CompassSource>(null);
+  const [sensorAccuracy, setSensorAccuracy] = useState<number | null>(null);
 
   const smoothedRef = useRef<number | null>(null);
   const providerRef = useRef<CompassProvider | null>(null);
@@ -237,6 +245,10 @@ export function useCompassHeading(enabled: boolean, coords: { latitude: number; 
         const now = performance.now();
         if (now - lastUpdateRef.current > 120) {
           lastUpdateRef.current = now;
+          const nextSource = source as CompassSource;
+          setSource((prev) => (prev === nextSource ? prev : nextSource));
+          const nextAccuracy = typeof accuracy === 'number' ? accuracy : null;
+          setSensorAccuracy((prev) => (prev === nextAccuracy ? prev : nextAccuracy));
           setHeading(smoothed);
           setStatus(source === 'native' && typeof accuracy === 'number' && accuracy <= 1 ? 'needs-calibration' : 'ready');
         }
@@ -257,5 +269,5 @@ export function useCompassHeading(enabled: boolean, coords: { latitude: number; 
     };
   }, [enabled]);
 
-  return { heading, status, tilt, tooTilted, requestPermission, hasSensor };
+  return { heading, status, tilt, tooTilted, requestPermission, hasSensor, source, sensorAccuracy };
 }

@@ -20,10 +20,13 @@
 .qibla-cardinal.e { right: 10px; top: 50%; transform: translateY(-50%); }
 .qibla-cardinal.s { bottom: 8px; left: 50%; transform: translateX(-50%); }
 .qibla-cardinal.w { left: 10px; top: 50%; transform: translateY(-50%); }
-.qibla-kaaba { position: absolute; top: 50%; left: 50%; transform-origin: 50% 50%; }
-.qibla-kaaba-icon { display: block; transform: translate(-50%, -50%); }
+.qibla-kaaba { position: absolute; inset: 0; transform-origin: 50% 50%; pointer-events: none; }
+.qibla-kaaba-icon { position: absolute; top: 4px; left: 50%; display: block; transform: translateX(-50%); }
 .qibla-marker-top { position: absolute; top: -12px; left: 50%; transform: translateX(-50%); width: 0; height: 0; border-left: 9px solid transparent; border-right: 9px solid transparent; border-bottom: 16px solid var(--accent-primary, #1d4d50); z-index: 2; }
 
+.qibla-nolocation { width: 100%; display: grid; justify-items: center; gap: 8px; text-align: center; padding: 26px 14px; border: 1px dashed var(--border-default, #c7c9bd); border-radius: 14px; background: var(--surface-nested, #f3f0e7); color: var(--text-secondary, #304b50); }
+.qibla-nolocation strong { font-size: 16px; color: var(--text-primary, #17313a); }
+.qibla-nolocation span { font-size: 13px; line-height: 1.7; }
 .qibla-status { font-size: 16px; font-weight: 700; min-height: 24px; text-align: center; }
 .qibla-status.aligned { color: #2f7a4a; }
 .qibla-aligned { color: #2f7a4a; }
