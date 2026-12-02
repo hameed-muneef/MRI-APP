@@ -351,13 +351,13 @@ html:root:root:root:root[data-theme="dark"] #root .app.app main.main header.topb
   border: 0 !important;
   box-shadow: 0 2px 10px rgba(0, 0, 0, .35) !important;
 }
-html:root:root:root:root[data-theme="dark"] #root .app.app main.main header.topbar :is(button, a, span, div) {
+html:root:root:root:root[data-theme="dark"] #root .app.app main.main header.topbar :is(button, a, span, div):not(.notif-panel, .notif-panel *) {
   background: transparent !important;
   border-color: transparent !important;
   box-shadow: none !important;
   color: #f8faff !important;
 }
-html:root:root:root:root[data-theme="dark"] #root .app.app main.main header.topbar :is(svg, path) {
+html:root:root:root:root[data-theme="dark"] #root .app.app main.main header.topbar :is(svg, path):not(.notif-panel *) {
   color: #f8faff !important;
   stroke: #f8faff !important;
 }
