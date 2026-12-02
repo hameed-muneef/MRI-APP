@@ -3,6 +3,8 @@ import {useEntitlement,useEntitlementRefresh,useVisibleGoals} from './subscripti
 import {ACHIEVEMENT_LOG_EVENT,appendEntry,emitAchievement,makeEntry,type AchievementEntry} from './achievement/log';
 import {today,type View} from './app-state';
 import {useAppStore} from './store/use-app-store';
+import {useNativeNotificationSync} from './features/app-shell/use-native-notification-sync';
+import {useStartupPermissions} from './features/app-shell/use-startup-permissions';
 import {sectionOfView} from './section-theme';
 import {displayName,fetchProfile,saveProfile,type Profile} from './user-profile';
 import {Settings2,ChevronLeft,Check,ShieldCheck,UserRound,CreditCard,WifiOff} from 'lucide-react';
@@ -38,7 +40,6 @@ import {fetchQuranLearningState,saveQuranLearningState} from './quran/sync';
 import type {User} from '@supabase/supabase-js';
 import {normalizeWirds} from './wird-periods';
 import {getCentralLocationState, subscribeCentralLocation} from './lib/location-store';
-import {resolveSchedulingLocation} from './notifications/scheduling-location';
 import {installAudioUnlockListeners} from './notifications/audio';
 import {installAlertActionListener} from './notifications/alert-actions';
 import {createToastNotifier} from './lib/toast-queue';
@@ -331,128 +332,9 @@ function Workspace({user,admin}:{user:User|null;admin:boolean}){
     ...state.prayers,
   };
 
-  const latestPrayerLocationRef = useRef(state.prayerLocation);
-  latestPrayerLocationRef.current = state.prayerLocation;
-  const latestPassagesRef = useRef(state.quran?.passages ?? []);
-  latestPassagesRef.current = state.quran?.passages ?? [];
-  const latestTaskContextRef = useRef({
-    tasks: state.tasks,
-    goals,
-    taskSchedules: state.taskSchedules ?? {},
-    dayPlan: state.dayPlan,
-    prayers: mergedTaskPrayers,
-  });
-  latestTaskContextRef.current = {
-    tasks: state.tasks,
-    goals,
-    taskSchedules: state.taskSchedules ?? {},
-    dayPlan: state.dayPlan,
-    prayers: mergedTaskPrayers,
-  };
-  const lastSyncContextRef = useRef<{ signature: string; atMs: number } | null>(null);
+  useNativeNotificationSync({user, state, goals, locatedPrayers, mergedTaskPrayers});
 
-  useEffect(() => {
-    if (!LOCAL_ONLY && !user) return;
-    let disposed = false;
-    let cleanupResume: (() => void) | undefined;
-
-    const currentSignature = () => {
-      const tz = Intl.DateTimeFormat().resolvedOptions().timeZone ?? '';
-      const d = new Date();
-      const dayKey = `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
-      const loc = resolveSchedulingLocation(latestPrayerLocationRef.current);
-      return `${dayKey}|${tz}|${loc ? `${loc.latitude.toFixed(3)},${loc.longitude.toFixed(3)},${loc.method},${loc.school}` : 'none'}`;
-    };
-
-    const runNativeSync = async (always = false) => {
-      if (disposed) return;
-      try {
-        const [scheduler, store] = await Promise.all([
-          import('./notifications/native-prayer-scheduler'),
-          import('./notifications/prefs-store'),
-        ]);
-        if (disposed || !scheduler.isNativePlatform()) return;
-
-        const perms = await scheduler.checkPermissions();
-        const sig = `${currentSignature()}|${perms.display}|${perms.exact}`;
-        const prev = lastSyncContextRef.current;
-        const stale = !prev || prev.signature !== sig || (Date.now() - prev.atMs) > 30 * 60000;
-        if (!always && !stale) return;
-
-        const [{ prefs }, { reminders }] = await Promise.all([
-          store.loadPrefs(),
-          store.loadReminders(),
-        ]);
-        if (disposed) return;
-
-        await scheduler.syncAllNativeNotifications({
-          location: resolveSchedulingLocation(latestPrayerLocationRef.current),
-          prefs,
-          reminders,
-          taskContext: latestTaskContextRef.current,
-          passages: latestPassagesRef.current,
-        });
-        lastSyncContextRef.current = { signature: sig, atMs: Date.now() };
-      } catch { /* ignore */ }
-    };
-
-    void runNativeSync(true);
-
-    const onChanged = () => { void runNativeSync(true); };
-    window.addEventListener('rabbani:notifications-changed', onChanged);
-    // وصول موقع الجهاز لاحقًا (بعد منح الإذن) يجب أن يجدول الأذان فورًا.
-    const unsubscribeLocation = subscribeCentralLocation(() => { void runNativeSync(false); });
-
-    void import('./lib/settings-opener').then(({ addAppResumeListener }) => {
-      if (disposed) return;
-      cleanupResume = addAppResumeListener(() => { void runNativeSync(false); });
-    });
-
-    const rolloverCheck = window.setInterval(() => {
-      void runNativeSync(false);
-    }, 60000);
-
-    return () => {
-      disposed = true;
-      window.removeEventListener('rabbani:notifications-changed', onChanged);
-      unsubscribeLocation();
-      window.clearInterval(rolloverCheck);
-      cleanupResume?.();
-    };
-  }, [state.prayerLocation, state.prayers, locatedPrayers.prayers, state.taskSchedules, state.tasks, goals, state.dayPlan, state.quran?.passages, user?.id]);
-
-  // الأذونات المركزية عند الإقلاع: على الهاتف طلب واحد لإذن الإشعارات حتى تصل
-  // المنبهات والتطبيق مغلق، وعلى الهاتف والويب معًا طلب واحد للموقع تشترك فيه
-  // المواقيت والقبلة والمساجد. كلاهما يُسأل مرة واحدة فقط؛ الرفض يُحترم ولا
-  // يُعاد السؤال تلقائيًا.
-  useEffect(() => {
-    if (!LOCAL_ONLY && !user) return;
-    let cancelled = false;
-    void (async () => {
-      const [{ isNativePlatform: isNative }, locationStore, delivery] = await Promise.all([
-        import('./lib/device-location'),
-        import('./lib/location-store'),
-        import('./notifications/delivery'),
-      ]);
-      if (cancelled) return;
-      if (isNative()) {
-        const display = await delivery.ensureSystemNotificationPermission();
-        if (cancelled) return;
-        if (display === 'granted') {
-          // أعد مزامنة الجدولة الأصلية فورًا بعد منح الإذن بدل انتظار نبضة الدقيقة.
-          const scheduler = await import('./notifications/native-prayer-scheduler');
-          scheduler.notifyNativePrefsChanged();
-        }
-      }
-      // الموقع يُطلب مركزيًا عند الإقلاع على الهاتف والويب معًا.
-      if (!locationStore.getCentralLocationState().manual) {
-        await locationStore.ensureCentralLocation({ timeout: 15000 });
-      }
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, [user?.id]);
+  useStartupPermissions({user});
 
 
   const accessMatchesView=featureAccess.view===view;
