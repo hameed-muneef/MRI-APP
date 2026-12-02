@@ -1,5 +1,5 @@
 import {useEffect, useState} from 'react';
-import {authClient} from '../auth';
+import {authClient} from '../../auth';
 
 interface OrderRow {order_id: string; status: string; amount: number; currency_code: string; created_at: string; provider_order_id: string | null}
 interface InvoiceRow {invoice_id: string; invoice_number: string; amount: number; currency_code: string; status: string; issue_at: string; paid_at: string | null}

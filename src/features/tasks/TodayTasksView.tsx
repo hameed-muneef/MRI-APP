@@ -1,26 +1,26 @@
 import {Fragment, useEffect, useMemo, useRef, useState} from 'react';
 import {Bell, BellOff, BellRing, CalendarClock, CheckCircle2, Clock3} from 'lucide-react';
-import {type Task, type TaskSchedule, type Wird, today} from '../app-state';
-import type {Goal} from '../goal-plan';
-import {goalStepCompletionKey, goalStepDueDate, goalStepOccurrence, goalSteps, isGoalDateInRange} from '../goal-plan';
-import {TaskTimeSelect, timeOfDayClock12} from '../TaskTimeSelect';
-import '../weekly-planning.css';
-import {isTaskDone, markTaskDone} from '../task-periods';
-import {NOTIFICATIONS_CHANGED_EVENT, notifyNativePrefsChanged} from '../notifications/native-prayer-scheduler';
-import {loadPrefs} from '../notifications/prefs-store';
+import {type Task, type TaskSchedule, type Wird, today} from '../../app-state';
+import type {Goal} from '../../goal-plan';
+import {goalStepCompletionKey, goalStepDueDate, goalStepOccurrence, goalSteps, isGoalDateInRange} from '../../goal-plan';
+import {TaskTimeSelect, timeOfDayClock12} from '../../TaskTimeSelect';
+import '../../weekly-planning.css';
+import {isTaskDone, markTaskDone} from '../../task-periods';
+import {NOTIFICATIONS_CHANGED_EVENT, notifyNativePrefsChanged} from '../../notifications/native-prayer-scheduler';
+import {loadPrefs} from '../../notifications/prefs-store';
 import {
   DEFAULT_NOTIFICATION_PREFERENCE,
   getTaskNotificationSettings,
   type NotificationPreference,
-} from '../notifications/types';
-import type {CourseCoach} from '../coach/course';
-import {buildNextUp} from '../next-up';
-import type {CoachSettings} from '../coach/types';
-import type {WirdWithCoach} from '../coach/habit';
-import type {AchievementEntry} from '../achievement/log';
-import type {DayPlan} from '../DayPlanner';
-import type {DayRecords} from '../day-tracking';
-import type {MemorizationPassage} from '../quran/types';
+} from '../../notifications/types';
+import type {CourseCoach} from '../../coach/course';
+import {buildNextUp} from '../../next-up';
+import type {CoachSettings} from '../../coach/types';
+import type {WirdWithCoach} from '../../coach/habit';
+import type {AchievementEntry} from '../../achievement/log';
+import type {DayPlan} from '../../DayPlanner';
+import type {DayRecords} from '../../day-tracking';
+import type {MemorizationPassage} from '../../quran/types';
 
 type Filter = 'today' | 'tomorrow' | 'upcoming' | 'overdue' | 'unscheduled';
 

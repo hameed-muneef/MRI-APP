@@ -1,12 +1,12 @@
 import {useState} from 'react';
 import {CalendarDays,Plus,Trash2} from 'lucide-react';
-import type {Task} from '../app-state';
-import {isTaskDone,markTaskDone} from '../task-periods';
-import {goalIsoWeek,goalPeriodKey,goalWeekKey,goalWeeksInYear} from '../goal-plan';
-import {parseWeek,scheduleTask,weekDays} from '../weekly-planning';
-import {hijriDate} from '../hijri';
-import {uid} from '../id';
-import '../weekly-planning.css';
+import type {Task} from '../../app-state';
+import {isTaskDone,markTaskDone} from '../../task-periods';
+import {goalIsoWeek,goalPeriodKey,goalWeekKey,goalWeeksInYear} from '../../goal-plan';
+import {parseWeek,scheduleTask,weekDays} from '../../weekly-planning';
+import {hijriDate} from '../../hijri';
+import {uid} from '../../id';
+import '../../weekly-planning.css';
 
 type Props={tasks:Task[];onTasks:(tasks:Task[])=>void};
 const dateLabel=(date:string)=>new Intl.DateTimeFormat('ar-EG',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(new Date(`${date}T12:00:00`));

@@ -19,7 +19,7 @@ import {loadQuran} from '../quran/content';
 import {localDay} from '../quran-mastery/planning';
 import {logRoutineCompletion, mergeQuranState, syncRoutineTasks} from '../quran/learning';
 import {fetchQuranLearningState, saveQuranLearningState} from '../quran/sync';
-import type {QuranSection} from '../views/QuranSunnahView';
+import type {QuranSection} from '../features/quran/QuranSunnahView.tsx';
 
 export function useAppEffects({user, state, setState, update, goals, cloudReady, currentDate, retrySync, navigate, setQuranSection, notify}: {
   user: User | null;

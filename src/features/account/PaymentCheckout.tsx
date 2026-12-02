@@ -1,5 +1,5 @@
 import {useEffect, useState} from 'react';
-import {authClient} from '../auth';
+import {authClient} from '../../auth';
 
 interface PlanInfo {
   planId: string;

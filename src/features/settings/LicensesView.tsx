@@ -1,6 +1,6 @@
 import type {ReactNode} from 'react';
 import {BookOpen, FileText, Headphones, Landmark, MapPin, Scale} from 'lucide-react';
-import {BUNDLED_ADHAN_SOUNDS, EID_TAKBEERAT_SOUNDS} from '../sounds/adhan-catalog';
+import {BUNDLED_ADHAN_SOUNDS, EID_TAKBEERAT_SOUNDS} from '../../sounds/adhan-catalog';
 
 type LicenseItem = {
   title: string;

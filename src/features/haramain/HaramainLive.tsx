@@ -4,13 +4,13 @@
 
 import {lazy, useEffect, useRef, useState} from 'react';
 import {AlertTriangle, Expand, ExternalLink, Headphones, MonitorPlay, RefreshCw, Satellite, Square} from 'lucide-react';
-import {backgroundAudio} from '../audio/background-player';
-import {useBackgroundAudio} from '../audio/useBackgroundAudio';
-import {loadHaramainChannels, type HaramainChannel} from '../haramain/channels';
-import {InternetBadge, OfflineNotice, useOnline} from '../online';
+import {backgroundAudio} from '../../audio/background-player';
+import {useBackgroundAudio} from '../../audio/useBackgroundAudio';
+import {loadHaramainChannels, type HaramainChannel} from '../../haramain/channels';
+import {InternetBadge, OfflineNotice, useOnline} from '../../online';
 
 // hls.js يُحمَّل كسولًا فقط عند توفّر رابط HLS رسمي.
-const HlsPlayer = lazy(() => import('./HaramainHls'));
+const HlsPlayer = lazy(() => import('../../views/HaramainHls'));
 
 type Mode = 'embed' | 'hls';
 

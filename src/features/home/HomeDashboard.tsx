@@ -1,17 +1,17 @@
 import {useCallback, useEffect, useState} from 'react';
 import {BellRing, Clock3, ChevronLeft} from 'lucide-react';
-import {useCentralLocation} from '../hooks/useCentralLocation';
-import usePrayerTimes from '../usePrayerTimes';
-import {sanitizePrayerLocation, type PrayerLocation} from '../prayer-location';
-import {loadReminders} from '../notifications/prefs-store';
+import {useCentralLocation} from '../../hooks/useCentralLocation';
+import usePrayerTimes from '../../usePrayerTimes';
+import {sanitizePrayerLocation, type PrayerLocation} from '../../prayer-location';
+import {loadReminders} from '../../notifications/prefs-store';
 import {
   NATIVE_SCHEDULE_UPDATED_EVENT,
   NOTIFICATIONS_CHANGED_EVENT,
-} from '../notifications/native-prayer-scheduler';
-import {formatRemaining, nextPrayer, upcomingReminders} from '../notifications/upcoming';
-import {requestNotificationSection} from './notifications/NotificationSettings';
-import type {Reminder} from '../notifications/types';
-import type {View} from '../app-state';
+} from '../../notifications/native-prayer-scheduler';
+import {formatRemaining, nextPrayer, upcomingReminders} from '../../notifications/upcoming';
+import {requestNotificationSection} from '../../views/notifications/NotificationSettings';
+import type {Reminder} from '../../notifications/types';
+import type {View} from '../../app-state';
 
 const timeFmt = new Intl.DateTimeFormat('ar-EG', {hour: 'numeric', minute: '2-digit'});
 const dayFmt = new Intl.DateTimeFormat('ar-EG', {weekday: 'short', day: 'numeric', month: 'short'});

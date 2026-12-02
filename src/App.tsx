@@ -5,13 +5,17 @@ import {useAppStore} from './store/use-app-store';
 import {useAppEffects} from './store/use-app-effects';
 import {AppShell} from './features/app-shell/AppShell';
 import type {AppShellContext} from './features/app-shell/app-shell-context';
+import type {FeatureAccess} from './features/app-shell/feature-access-types';
+import {FeatureDeniedPanel} from './features/app-shell/FeatureDeniedPanel';
+import {ViewErrorFallback} from './features/app-shell/ViewErrorFallback';
+import {AdminAccessDenied} from './features/app-shell/AdminAccessDenied';
 import {useNativeNotificationSync} from './features/app-shell/use-native-notification-sync';
 import {useStartupPermissions} from './features/app-shell/use-startup-permissions';
 import {fetchProfile,saveProfile,type Profile} from './user-profile';
 import AuthScreen from './AuthScreen';
 import ErrorBoundary from './ErrorBoundary';
 import type {AudioCategory} from './audio/types';
-import type {QuranSection} from './views/QuranSunnahView';
+import type {QuranSection} from './features/quran/QuranSunnahView.tsx';
 import {authClient} from './auth';
 import {LOCAL_ONLY} from './config';
 import {useOnline} from './online';
@@ -37,9 +41,27 @@ const featureByView:Partial<Record<View,string>>={day:'daily_planning',tasks:'da
 // Sections removed from the product. Old links or saved navigation targets are
 // redirected to the home screen instead of rendering an empty page.
 const retiredViews=new Set<string>(['circles','courses','study','shares','teacher']);
-type FeatureAccess={view:View;status:'checking'|'allowed'|'denied'|'error';title?:string;enabled?:boolean;price_amount:number|null;currency_code:string|null;billing_interval:string|null};
 
-const crumbs:Record<View,string>={achievement:sectionLabel('achievement')??'الإنجاز',home:'الرئيسية',day:sectionLabel('day')??'حياتي مع الله',tasks:'مركز المهام',week:'أسبوعي مع الله',month:'شهري مع الله',goals:'المؤمن القوي',quran:'القرآن والسنة',haramain:'من الحرمين الشريفين',reflect:sectionLabel('reflect')??'حاسب نفسك',wird:'زكِّ نفسك',profile:'حسابي',settings:'الإعدادات',licenses:'التراخيص والمصادر',payment:'دفع الاشتراك',paymentHistory:'سجل الدفع',qibla:'اتجاه القبلة',mosques:'المساجد القريبة'};
+const crumbs:Record<View,string>={
+  achievement:sectionLabel('achievement')??'الإنجاز',
+  home:'الرئيسية',
+  day:sectionLabel('day')??'حياتي مع الله',
+  tasks:'مركز المهام',
+  week:'أسبوعي مع الله',
+  month:'شهري مع الله',
+  goals:'المؤمن القوي',
+  quran:'القرآن والسنة',
+  haramain:'من الحرمين الشريفين',
+  reflect:sectionLabel('reflect')??'حاسب نفسك',
+  wird:'زكِّ نفسك',
+  profile:'حسابي',
+  settings:'الإعدادات',
+  licenses:'التراخيص والمصادر',
+  payment:'دفع الاشتراك',
+  paymentHistory:'سجل الدفع',
+  qibla:'اتجاه القبلة',
+  mosques:'المساجد القريبة',
+};
 const dailySuiteViews:Array<{id:View;label:string}>=[
   {id:'tasks',label:'مهام اليوم'},
   {id:'day',label:'يومي'},
@@ -81,7 +103,7 @@ export default function App(){
   const adminPath=/^\/admin\/?$/.test(window.location.pathname);
   if(!LOCAL_ONLY&&!user)return <AuthScreen admin={adminPath}/>;
   if(adminPath&&adminAccess==='checking')return <div className="auth-loading" dir="rtl" role="status">جارٍ التحقق من صلاحية الإدارة…</div>;
-  if(adminPath&&adminAccess!=='allowed')return <main className="auth-loading" dir="rtl"><section className="admin-access-card" aria-labelledby="admin-access-title"><h1 id="admin-access-title">{adminAccess==='error'?'تعذّر التحقق من صلاحية الإدارة':'هذا الحساب لا يملك صلاحية الإدارة'}</h1><p>الحساب الحالي: <bdi>{user?.email}</bdi></p>{adminAccess==='error'?<p role="alert">لم نتمكن من الحصول على نتيجة من خدمة الصلاحيات. تحقق من الاتصال ثم أعد المحاولة؛ لا يعني هذا أن حسابك غير معتمد.</p>:<p>تسجيل الدخول وحده لا يمنح صلاحية الإدارة. يجب اعتماد هذا البريد في قائمة المشرفين وربطه بحساب الإدارة في قاعدة البيانات. تأكيد البريد وحده لا يكفي.</p>}<div className="admin-access-actions"><button className="primary" onClick={()=>setAdminRetry(value=>value+1)}>إعادة التحقق</button><a className="soft-btn" href="/">العودة إلى المنصة</a><button className="soft-btn" onClick={()=>authClient?.auth.signOut()}>تسجيل الخروج</button></div></section></main>;
+  if(adminPath&&adminAccess!=='allowed')return <AdminAccessDenied adminAccess={adminAccess} user={user} onRetry={()=>setAdminRetry(value=>value+1)} onSignOut={()=>authClient?.auth.signOut()}/>;
   if(adminPath&&user)return <Suspense fallback={loadingView}><AdminDashboard user={user}/></Suspense>;
   return <Workspace key={LOCAL_ONLY?'local':user!.id} user={user} admin={adminAccess==='allowed'}/>;
 }
@@ -249,9 +271,9 @@ function Workspace({user,admin}:{user:User|null;admin:boolean}){
   const shell:AppShellContext={view,navigate,user,admin,profile,state,notify,syncStatus,retrySync,isOnline,toast,openAudioCategory,crumbs,onLeave};
   return <AppShell shell={shell} canRenderView={canRenderView}>{view!=='home'&&<div className="page-top-nav">{inDailySuite(view)&&<nav className="section-subnav" aria-label="أقسام حياتي مع الله">{dailySuiteViews.map(item=><button key={item.id} type="button" className={view===item.id?'active':''} aria-current={view===item.id?'page':undefined} onClick={()=>navigate(item.id)}>{item.label}</button>)}</nav>}</div>}
     {checkingFeature&&<div className="auth-loading" dir="rtl" role="status">جارٍ التحقق من استحقاق الميزة…</div>}
-    {deniedFeature&&<section className="panel feature-access-required" dir="rtl"><h1>{featureAccess.title||'هذه الميزة مدفوعة'}</h1>{featureAccess.enabled===false?<p>هذه الميزة معطلة حاليًا من الإدارة. لا يمكن الاشتراك فيها حتى تُفعّل. تواصل مع إدارة المنصة.</p>:<><p>هذه الميزة غير مشمولة باستحقاق حسابك. {featureAccess.price_amount&&featureAccess.currency_code?`السعر: ${new Intl.NumberFormat('ar-EG',{style:'currency',currency:featureAccess.currency_code,maximumFractionDigits:3}).format(featureAccess.price_amount)} ${featureAccess.billing_interval==='monthly'?'شهريًا':featureAccess.billing_interval==='yearly'?'سنويًا':''}.`:''}</p><p>للوصول، اشترك عبر الدفع (الدفع (sandbox) حتى اعتماد المزود). تفعيل الوصول يتم بعد تحقق المزود (webhook)، وليس بمجرد إعادة التوجيه.</p></>}<div className="feature-access-actions"><button className="soft-btn" onClick={()=>navigate('home')}>العودة إلى الرئيسية</button>{featureAccess.enabled!==false&&requiredFeature&&<button className="primary" onClick={()=>{setPaymentFeature(requiredFeature);navigate('payment')}}>اشترك الآن</button>}{user&&<button className="soft-btn" onClick={()=>navigate('paymentHistory')}>سجل الدفع</button>}</div></section>}
+    {deniedFeature&&<FeatureDeniedPanel featureAccess={featureAccess} requiredFeature={requiredFeature} navigate={navigate} setPaymentFeature={setPaymentFeature} user={user}/>}
     {featureCheckFailed&&<section className="panel feature-access-required" dir="rtl" role="alert"><h2>تعذّر التحقق من صلاحية الميزة</h2><p>لم نفتح القسم لأن خدمة الصلاحيات لم تُرجع نتيجة موثوقة. تحقق من الاتصال ثم أعد المحاولة.</p><button className="soft-btn" onClick={()=>setRetryFeatureAccess(value=>value+1)}>إعادة التحقق</button></section>}
-    {canRenderView&&<ErrorBoundary storageKey={storageKey} key={`${view}:${viewRecovery}`} fallback={<section className="panel feature-access-required" dir="rtl" role="alert"><h2>{typeof navigator!=='undefined'&&!navigator.onLine?'هذا القسم غير متاح دون اتصال بالإنترنت':'تعذر فتح هذا القسم'}</h2><p>{typeof navigator!=='undefined'&&!navigator.onLine?'تحقق من اتصالك بالإنترنت ثم أعد المحاولة؛ بيانات حسابك محفوظة وبقية الأقسام المحلية تعمل بلا اتصال.':'حدث خلل أثناء عرض الصفحة. بيانات حسابك محفوظة؛ جرّب إعادة فتح القسم.'}</p><button className="soft-btn" onClick={()=>setViewRecovery(value=>value+1)}>إعادة المحاولة</button></section>}><Suspense fallback={loadingView}>
+    {canRenderView&&<ErrorBoundary storageKey={storageKey} key={`${view}:${viewRecovery}`} fallback={<ViewErrorFallback onRetry={()=>setViewRecovery(value=>value+1)}/>}><Suspense fallback={loadingView}>
     <ViewRouter ctx={screen}/>
     </Suspense></ErrorBoundary>}
 </AppShell>;

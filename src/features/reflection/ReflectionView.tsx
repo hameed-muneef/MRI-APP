@@ -1,7 +1,7 @@
 import {useState} from 'react';
 import {PenLine,Flower2,ShieldCheck,Trash2} from 'lucide-react';
-import {type View,today} from '../app-state';
-import {uid} from '../id';
+import {type View,today} from '../../app-state';
+import {uid} from '../../id';
 
 type Reflection={id:string;date:string;text:string};
 type Props={reflections:Reflection[];onAdd:(text:string)=>void;onDelete:(id:string)=>void;navigate:(view:View)=>void};
