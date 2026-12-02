@@ -554,6 +554,11 @@ html #root .hf-tip i{display:none}
 html #root .hf-rec{background:#fff;color:#222;padding:8px 10px;display:flex;flex-direction:column;gap:6px;border-top:1px solid #ddd;max-width:540px;width:100%;margin-inline:auto}
 html #root .hf-rec audio{width:100%}
 html #root .hf-rec div{display:flex;gap:8px;flex-wrap:wrap}
+html #root .hf-rec div button{padding:9px 16px;border-radius:10px;border:0;background:#e9f1e9;color:#21533d;font-weight:700;white-space:normal;line-height:1.5}
+html #root .hf-rec-timer{display:inline-flex;align-items:center;gap:4px;flex:none;font-size:12.5px;font-weight:700;font-variant-numeric:tabular-nums;color:#c0392b}
+html #root .hf-rec-timer i{width:8px;height:8px;border-radius:50%;background:#c0392b;animation:hf-rec-pulse 1s ease-in-out infinite}
+@keyframes hf-rec-pulse{0%,100%{opacity:1}50%{opacity:.35}}
+html #root .hf-tip-ok{margin-top:10px;padding:9px 20px;border:0;border-radius:10px;background:#1E6F5C;color:#fff;font-weight:800}
 html #root .hf-sheet-wrap{position:fixed;inset:0;z-index:2100;display:flex;flex-direction:column;justify-content:flex-end}
 html #root .hf-sheet-scrim{position:absolute;inset:0;background:rgba(0,0,0,.5);border:0;border-radius:0}
 html #root .hf-sheet{position:relative;max-height:88dvh;width:100%;max-width:520px;margin-inline:auto;overflow-y:auto;overflow-x:hidden;background:#fff;color:#222;border-radius:20px 20px 0 0;padding:14px 14px max(18px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px}
@@ -598,6 +603,7 @@ html[data-theme="dark"] #root .hf-sheet .hf-speeds button,html[data-theme="dark"
 html[data-theme="dark"] #root .hf-list-group{background:var(--hm-border)}
 html[data-theme="dark"] #root .hf-list-row[aria-current="true"]{background:var(--hm-border)!important}
 html[data-theme="dark"] #root .hf-strip,html[data-theme="dark"] #root .hf-tip{background:var(--hm-surface-2);color:#F3EFE4}
+html[data-theme="dark"] #root .hf-rec div button{background:rgba(255,255,255,.12);color:#F3EFE4}
 html[data-theme="dark"] #root .hf-tip h3{color:#7AD6B8}
 html[data-theme="dark"] #root .hf-tip i{background:var(--hm-surface-2)}
 html[data-theme="dark"] #root .hf-tip p{color:#F3EFE4}
