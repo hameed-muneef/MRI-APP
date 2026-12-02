@@ -441,13 +441,16 @@ export default function MushafPages({asset, state, onState, notify, autoPlayToke
 
   // تغيّر الارتفاعات يُزيح كل ما بعده؛ نُصحّح التمرير بنفس المقدار كي لا يقفز
   // النص من تحت عين القارئ.
-  const prevPageTopRef = useRef<number | null>(null);
+  // المقارنة تتم لنفس الصفحة فقط: لو الصفحة تغيّرت (انتقال بطلب المستخدم) فالفرق بين
+  // إزاحتين لصفحتين مختلفتين ليس انزياحًا في التخطيط، وتطبيقه يضاعف التمرير.
+  const prevPageTopRef = useRef<{page: number; top: number} | null>(null);
   useLayoutEffect(() => {
-    const current = offsets[pageRef.current - 1] ?? 0;
+    const pageNow = pageRef.current;
+    const current = offsets[pageNow - 1] ?? 0;
     const prev = prevPageTopRef.current;
-    prevPageTopRef.current = current;
-    if (prev === null || prev === current) return;
-    window.scrollBy(0, current - prev);
+    prevPageTopRef.current = {page: pageNow, top: current};
+    if (prev === null || prev.page !== pageNow || prev.top === current) return;
+    window.scrollBy(0, current - prev.top);
   }, [offsets]);
 
   // نطاق الرسم حول الصفحة الحالية.
