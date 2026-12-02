@@ -77,7 +77,7 @@ export const COACH_MESSAGES = {
   noRecommendations: define({}, () => 'لا توجد توصيات تعديل معلّقة حاليًا. استمر على إيقاعك الهادئ!'),
   // Workload (minutes based, default durations)
   workloadOver: define({planned: 90, free: 60}, ({planned, free}: {planned: number; free: number}) =>
-    `وقت خطوات اليوم (${n(planned)} د) أكبر من الفراغ المتاح (${n(free)} د). أجّل بعضها.`),
+    `الوقت التقديري لخطوات اليوم (${n(planned)} د) أكبر من الفراغ المتاح (${n(free)} د). أجّل بعضها.`),
   workloadTight: define({planned: 50, free: 60}, ({planned, free}: {planned: number; free: number}) =>
     `الوقت التقديري لخطوات اليوم (${n(planned)} د) يقترب من وقت الفراغ المتاح (${n(free)} د).`),
   workloadOverCapacity: define({}, () => 'عبء عملك الحالي يتجاوز طاقتك اليومية المعتادة.'),
