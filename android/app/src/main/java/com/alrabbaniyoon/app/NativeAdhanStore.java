@@ -53,7 +53,16 @@ public final class NativeAdhanStore {
         "adhan_hamathani",
         "adhan_hadrawi",
         "adhan_zubaidi",
-        "adhan_aqsa"
+        "adhan_aqsa",
+        // نغمات التنبيه المرخّصة (public/sounds/tones): لكل واحدة قناتها وصوتها من res/raw.
+        "tone_takbir_short",
+        "tone_takbirat_al_ihram",
+        "tone_bismillah",
+        "tone_allahu_akbar",
+        "tone_dua_iftitah",
+        "tone_dua_between_sujud",
+        "tone_salawat_ibrahimiyya",
+        "tone_shahada"
     ));
 
     public static final class AlarmSpec {
@@ -210,9 +219,10 @@ public final class NativeAdhanStore {
         if (nm == null) return channelId;
         if (nm.getNotificationChannel(channelId) != null) return channelId;
 
+        String prefix = safeRaw.startsWith("tone_") ? "تنبيه — " : "الأذان — ";
         String name = (soundLabel != null && !soundLabel.trim().isEmpty())
-            ? ("الأذان — " + soundLabel.trim())
-            : "تنبيهات الأذان";
+            ? (prefix + soundLabel.trim())
+            : (safeRaw.startsWith("tone_") ? "تنبيهات بصوت مختار" : "تنبيهات الأذان");
 
         NotificationChannel ch = new NotificationChannel(
             channelId,

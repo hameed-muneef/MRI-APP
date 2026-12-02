@@ -1,0 +1,18 @@
+license record — takbir-short
+read at: 2026-12-02T00:45:10+02:00 (Africa/Cairo)
+
+file:            takbir-short.ogg
+source page:     https://commons.wikimedia.org/wiki/File:Allahuakbar.opus
+source platform: Wikimedia Commons
+author/uploader: Bod lnga klang
+original file:   https://upload.wikimedia.org/wikipedia/commons/6/6b/Allahuakbar.opus
+
+license as displayed at the source: Creative Commons Zero, Public Domain Dedication
+license URL:                        http://creativecommons.org/publicdomain/zero/1.0/deed.en
+read from:                          Wikimedia Commons API: imageinfo.extmetadata.UsageTerms / LicenseUrl / Artist
+full legal code:                    licenses/legalcode-publicdomain-zero-1.0.txt
+
+attribution required: no
+commercial use:       yes
+modifications:        yes
+attribution line:     (none required)

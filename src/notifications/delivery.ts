@@ -10,6 +10,7 @@ import {isNativePlatform} from '../lib/device-location';
 import {shouldRequestPermission} from './permission-ask';
 import {noteNotifFailure} from './diagnostics';
 import {ALERT_ACTION_TYPE_ID, registerAlertActions} from './alert-actions';
+import {findNotificationTone} from '../sounds/notification-tones';
 
 let permissionState: NotificationPermission | null = null;
 
@@ -134,9 +135,11 @@ async function deliverNativeImmediate(title: string, body: string, tag: string, 
       channelId = scheduler.SILENT_REMINDER_CHANNEL_ID;
     } else if (soundId) {
       const adhan = catalog.findOrdinaryAdhan(soundId);
-      if (adhan) {
+      const tone = adhan ? undefined : findNotificationTone(soundId);
+      if (adhan || tone) {
+        const voice = adhan ?? tone!;
         const { ensureNativeAdhanChannel } = await import('../lib/settings-opener');
-        channelId = (await ensureNativeAdhanChannel(adhan.rawName, adhan.name)) ?? scheduler.channelIdForRawSound(adhan.rawName);
+        channelId = (await ensureNativeAdhanChannel(voice.rawName, voice.name)) ?? scheduler.channelIdForRawSound(voice.rawName);
       }
     }
     const id = prayerId('instant', `${tag}:${Date.now()}`);

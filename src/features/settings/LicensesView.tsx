@@ -1,6 +1,7 @@
 import type {ReactNode} from 'react';
 import {BookOpen, FileText, Headphones, Landmark, MapPin, Scale} from 'lucide-react';
 import {BUNDLED_ADHAN_SOUNDS, EID_TAKBEERAT_SOUNDS} from '../../sounds/adhan-catalog';
+import {NOTIFICATION_TONES} from '../../sounds/notification-tones';
 
 type LicenseItem = {
   title: string;
@@ -31,6 +32,8 @@ function LicenseSection({icon, title, items}: {icon: ReactNode; title: string; i
 
 export default function LicensesView() {
   const recordings = [...BUNDLED_ADHAN_SOUNDS, ...EID_TAKBEERAT_SOUNDS].filter(sound => sound.credit);
+  const creditedTones = NOTIFICATION_TONES.filter(tone => tone.credit);
+  const publicDomainTones = NOTIFICATION_TONES.filter(tone => !tone.credit);
   return (
     <div className="settings-hub licenses-view" dir="rtl">
       <div className="page-intro">
@@ -193,6 +196,29 @@ export default function LicensesView() {
           ))}
         </ul>
         <p className="muted small"><Scale size={13}/> تخضع التسجيلات المرخّصة برخصة CC BY-SA 4.0 لشرط المشاركة بالمثل، ونص الرخصة متاح من روابط الاعتماد أعلاه.</p>
+      </section>
+
+      <section className="panel license-section" dir="rtl">
+        <h2><Headphones size={18}/> نغمات التنبيه المرخّصة</h2>
+        <p className="muted small">
+          نغمات قصيرة تُشغَّل كصوت إشعار، كل واحدة بترخيصها الموثّق وقت الإضافة. الملفات بترخيصها الأصلي بعد تحويل الصيغة وتوحيد الذروة.
+        </p>
+        <ul className="license-recordings">
+          {creditedTones.map(tone => (
+            <li key={tone.soundId}>
+              <strong>{tone.name}</strong>: «{tone.credit!.title}» — {tone.credit!.author}،{' '}
+              <a href={tone.credit!.licenseUrl} target="_blank" rel="noopener noreferrer">{tone.credit!.licenseName}</a>،{' '}
+              <a href={tone.credit!.sourceUrl} target="_blank" rel="noopener noreferrer">المصدر</a>. {tone.credit!.changes}
+            </li>
+          ))}
+          {publicDomainTones.length > 0 && (
+            <li>
+              <strong>الباقي ({publicDomainTones.map(tone => tone.name).join('، ')})</strong>: مرفوعة برخصة CC0 / Public Domain Dedication،
+              فلا تحتاج نسبة. <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener noreferrer">نص الرخصة</a>.
+            </li>
+          )}
+        </ul>
+        <p className="muted small"><Scale size={13}/> المقطعان المرخّصان بـCC BY-SA يخضعان لشرط المشاركة بالمثل، ونص الرخصة الكامل متاح من روابط الاعتماد أعلاه.</p>
       </section>
     </div>
   );

@@ -1,0 +1,18 @@
+license record — salawat-ibrahimiyya
+read at: 2026-12-02T00:45:10+02:00 (Africa/Cairo)
+
+file:            salawat-ibrahimiyya.ogg
+source page:     https://commons.wikimedia.org/wiki/File:%D8%A7%D9%84%D8%B5%D9%84%D8%A7%D8%A9_%D8%A7%D9%84%D8%A5%D8%A8%D8%B1%D8%A7%D9%87%D9%8A%D9%85%D9%8A%D8%A9.mp3
+source platform: Wikimedia Commons
+author/uploader: أحمد ناجي
+original file:   https://upload.wikimedia.org/wikipedia/commons/d/d8/%D8%A7%D9%84%D8%B5%D9%84%D8%A7%D8%A9_%D8%A7%D9%84%D8%A5%D8%A8%D8%B1%D8%A7%D9%87%D9%8A%D9%85%D9%8A%D8%A9.mp3
+
+license as displayed at the source: Creative Commons Attribution-Share Alike 4.0
+license URL:                        https://creativecommons.org/licenses/by-sa/4.0
+read from:                          Wikimedia Commons API: imageinfo.extmetadata.UsageTerms / LicenseUrl / Artist
+full legal code:                    licenses/legalcode-licenses-by-sa-4.0.txt
+
+attribution required: yes
+commercial use:       yes
+modifications:        yes
+attribution line:     Salawat Ibrahimiyya — أحمد ناجي — Creative Commons Attribution-Share Alike 4.0 — https://commons.wikimedia.org/wiki/File:%D8%A7%D9%84%D8%B5%D9%84%D8%A7%D8%A9_%D8%A7%D9%84%D8%A5%D8%A8%D8%B1%D8%A7%D9%87%D9%8A%D9%85%D9%8A%D8%A9.mp3

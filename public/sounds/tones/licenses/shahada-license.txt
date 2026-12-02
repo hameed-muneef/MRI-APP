@@ -1,0 +1,18 @@
+license record — shahada
+read at: 2026-12-02T00:45:10+02:00 (Africa/Cairo)
+
+file:            shahada.ogg
+source page:     https://commons.wikimedia.org/wiki/File:Shahadah.ogg
+source platform: Wikimedia Commons
+author/uploader: iSurrender
+original file:   https://upload.wikimedia.org/wikipedia/commons/a/ab/Shahadah.ogg
+
+license as displayed at the source: Creative Commons Attribution-Share Alike 3.0
+license URL:                        https://creativecommons.org/licenses/by-sa/3.0
+read from:                          Wikimedia Commons API: imageinfo.extmetadata.UsageTerms / LicenseUrl / Artist
+full legal code:                    licenses/legalcode-licenses-by-sa-3.0.txt
+
+attribution required: yes
+commercial use:       yes
+modifications:        yes
+attribution line:     Shahada — iSurrender — Creative Commons Attribution-Share Alike 3.0 — https://commons.wikimedia.org/wiki/File:Shahadah.ogg

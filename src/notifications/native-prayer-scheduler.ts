@@ -29,6 +29,7 @@ import {
   resolvePrayerAdhan,
 } from '../sounds/adhan-catalog';
 import { SILENT_SOUND } from './sound-selection';
+import { findNotificationTone } from '../sounds/notification-tones';
 import { buildNativeRecomputeSpec } from './native-recompute-spec';
 import { isReminderAllowed } from './rules';
 import { upcomingOccurrences } from './scheduler';
@@ -140,6 +141,8 @@ export function soundExtra(soundId: string | undefined, alarm: boolean): Record<
   if (alarm) {
     const adhan = findOrdinaryAdhan(soundId);
     if (adhan) return { rawSound: adhan.rawName };
+    const tone = findNotificationTone(soundId);
+    if (tone) return { rawSound: tone.rawName };
   }
   return {};
 }
@@ -210,6 +213,9 @@ export function resolveNativeReminderChannel(
   if (soundId === SILENT_SOUND) return SILENT_REMINDER_CHANNEL_ID;
   const adhan = findOrdinaryAdhan(soundId);
   if (adhan) return channelIdForRawSound(adhan.rawName);
+  // نغمات التنبيه المرخّصة لها قناتها أيضًا، فالاختيار بيوصل للإشعار المجدول.
+  const tone = findNotificationTone(soundId);
+  if (tone) return channelIdForRawSound(tone.rawName);
   return fallbackChannelId;
 }
 
@@ -220,6 +226,11 @@ async function ensureChannelsForSounds(soundIds: ReadonlyArray<string | undefine
     const adhan = findOrdinaryAdhan(id);
     if (adhan && !voices.has(adhan.rawName)) {
       voices.set(adhan.rawName, adhan.name);
+      continue;
+    }
+    const tone = findNotificationTone(id);
+    if (tone && !voices.has(tone.rawName)) {
+      voices.set(tone.rawName, tone.name);
     }
   }
   if (voices.size === 0) return;

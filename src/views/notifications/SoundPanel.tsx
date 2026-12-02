@@ -26,6 +26,7 @@ import {
   type SoundSlot,
 } from '../../sounds/custom-store';
 import {BUNDLED_ADHAN_SOUNDS, EID_TAKBEERAT_SOUNDS} from '../../sounds/adhan-catalog';
+import {NOTIFICATION_TONES} from '../../sounds/notification-tones';
 
 const MAX_SIZE = 10 * 1024 * 1024;
 const CHANNEL_LABELS: Record<NotificationChannel, string> = {
@@ -136,8 +137,8 @@ function useLocalCustomLibrary(): {
   return {items, reload};
 }
 
-export function SoundSelectField({value, onChange, allowNone = true, defaultLabel = 'الافتراضي', hideTakbeer = false}:
-  {value: string | undefined; onChange: (id: string | undefined) => void; allowNone?: boolean; defaultLabel?: string; hideTakbeer?: boolean}) {
+export function SoundSelectField({value, onChange, allowNone = true, defaultLabel = 'الافتراضي', hideTakbeer = false, showTones = true}:
+  {value: string | undefined; onChange: (id: string | undefined) => void; allowNone?: boolean; defaultLabel?: string; hideTakbeer?: boolean; showTones?: boolean}) {
   const cloud = useCloudSounds();
   const {items: localCustom} = useLocalCustomLibrary();
   const customAlarmUrl = getCustomAlarmUrl();
@@ -165,6 +166,11 @@ export function SoundSelectField({value, onChange, allowNone = true, defaultLabe
         {customGenerals.map(sound => <option key={sound.id} value={sound.id}>{sound.title} (مستورد)</option>)}
         {(legacyAlarm || customAlarmUrl) && <option value="custom:alarm">{legacyAlarm ? `${legacyAlarm.title} (مستورد)` : 'نغمة خارجية (ملف من جهازك)'}</option>}
       </optgroup>
+      {showTones && (
+        <optgroup label="نغمات التنبيه المرخّصة">
+          {NOTIFICATION_TONES.map(tone => <option key={tone.soundId} value={tone.soundId}>{tone.name}</option>)}
+        </optgroup>
+      )}
       {cloud.length > 0 && <optgroup label="الأذان والنغمات المعتمدة">{cloud.map(sound => <option key={sound.id} value={sound.id}>{sound.title}</option>)}</optgroup>}
     </select>
   );

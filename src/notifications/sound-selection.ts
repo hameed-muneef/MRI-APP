@@ -1,6 +1,7 @@
 // اختيار الصوت المناسب لكل حدث (نطاق عمل خالص قابل للاختبار بلا تشغيل فعلي)
 
 import type {AudioResource, NotificationPreference} from './types';
+import {findNotificationTone} from '../sounds/notification-tones';
 import type {PrayerEvent} from './prayer-planner';
 
 let customAlarmUrl: string | undefined;
@@ -117,6 +118,8 @@ export function planSound(soundId: string | undefined, library: readonly Pick<Au
   if (id in BUNDLED_TAKBEER_URLS) {
     return {mode: 'file', id, url: BUNDLED_TAKBEER_URLS[id]};
   }
+  const tone = findNotificationTone(id);
+  if (tone) return {mode: 'file', id, url: tone.url};
   if (id.startsWith('builtin:')) return {mode: 'tone', id};
   const found = library.find(item => item.id === id);
   if (found?.url && (/^https:\/\//i.test(found.url) || found.url.startsWith('/sounds/'))) {
