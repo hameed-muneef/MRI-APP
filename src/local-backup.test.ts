@@ -109,6 +109,46 @@ describe('local-backup', () => {
     expect(restored?.coachSettings?.globalEnabled).toBe(true);
   });
 
+  it('exports the non-rabbani user-data keys and restores them without wiping device data', () => {
+    installMockStorage({
+      'rabbani-v1': JSON.stringify({tasks: [], prayers: {}}),
+      'azkar-counts-v1': '{"sabah":3}',
+      'quran-play-scope-v2': 'surah',
+      'rb.entitlement.v1': '{"premium":true}',
+      'unrelated-key': 'ignored',
+    });
+    const payload = exportLocalBackup();
+    expect(Object.keys(payload.storage).sort()).toEqual(
+      ['azkar-counts-v1', 'quran-play-scope-v2', 'rabbani-v1', 'rb.entitlement.v1'],
+    );
+
+    // جهاز فيه بيانات موجودة أصلًا: الاستيراد يدمج ولا يمسح ما ليس في الملف.
+    const store = installMockStorage({'rabbani-hifz-mushaf-v1': '{"page":5}', 'unrelated-key': 'kept'});
+    importLocalBackup(JSON.stringify(payload));
+    expect(store.get('azkar-counts-v1')).toBe('{"sabah":3}');
+    expect(store.get('quran-play-scope-v2')).toBe('surah');
+    expect(store.get('rabbani-hifz-mushaf-v1')).toBe('{"page":5}');
+    expect(store.get('unrelated-key')).toBe('kept');
+  });
+
+  it('imports an old backup that only contains rabbani- keys', () => {
+    const oldPayload = {
+      version: 1,
+      app: 'al-rabbaniyyun-local',
+      exportedAt: '2026-01-01T00:00:00.000Z',
+      storage: {
+        'rabbani-v1': JSON.stringify({tasks: [], prayers: {}}),
+        'rabbani-theme-v1': 'light',
+      },
+    };
+    const store = installMockStorage({'azkar-counts-v1': '{"sabah":1}'});
+    const restored = importLocalBackup(JSON.stringify(oldPayload));
+    expect(restored).not.toBeNull();
+    expect(store.get('rabbani-theme-v1')).toBe('light');
+    // مفتاح موجود على الجهاز ومش في النسخة القديمة يفضل زي ما هو.
+    expect(store.get('azkar-counts-v1')).toBe('{"sabah":1}');
+  });
+
   it('still imports an old backup with no coach fields', () => {
     installMockStorage({ 'rabbani-v1': JSON.stringify({ tasks: [], goals: [{ id: 'g', title: 't', benefit: 'b' }], wirds: [{ id: 'w', title: 't', target: 1, count: 0, period: 'daily', periodKey: 'x' }], prayers: {} }) });
     const payload = exportLocalBackup();

@@ -9,7 +9,86 @@ import {LOCAL_NOTIFICATIONS_EVENT} from './notifications/local-inbox';
 
 const BACKUP_FORMAT_VERSION = 1;
 const BACKUP_APP_ID = 'al-rabbaniyyun-local';
-const KEY_PREFIXES = ['rabbani-', 'quran-content-cache-v1:'];
+// ذاكرة محتوى القرآن: ليست بيانات مستخدم، تُصدَّر مع النسخة لكن لا تُمسح عند حذف البيانات.
+const CONTENT_CACHE_PREFIX = 'quran-content-cache-v1:';
+
+/**
+ * مفاتيح بيانات المستخدم المحلية — مصدر واحد يستخدمه التصدير والاستيراد و«حذف كل البيانات».
+ * أي مفتاح جديد يحمل بيانات مستخدم لازم يُضاف هنا. اختبار local-backup-keys.test.ts بيفشل
+ * لو فيه مفتاح بيتكتب في localStorage ومش مصنّف هنا، عشان مفيش تقدم يضيع بصمت.
+ */
+export const USER_DATA_KEYS: readonly string[] = [
+  // حالة التطبيق الأساسية (بما فيها النسخة القديمة al-rabbani-general-v2)
+  'rabbani-v1',
+  'al-rabbani-general-v2',
+  // الخطط والمهام والالتزام
+  'rabbani-bilquran-plan-v1',
+  'rabbani-coach-howto-v2',
+  // الإشعارات والمنبهات
+  'rabbani-notif-prefs-v1',
+  'rabbani-notif-reminders-v1',
+  'rabbani-notif-fired-v1',
+  'rabbani-local-notifications-v1',
+  'rabbani-system-notif-asked-v1',
+  'al-rabbani-reminder-silent-v1',
+  'al-rabbani-adhan-adhan_almulla-v1',
+  'rabbani-native-prayer-ids-v1',
+  'rabbani-native-reminder-ids-v1',
+  'rabbani-native-task-ids-v1',
+  'rabbani-native-review-ids-v1',
+  // الأذان والتلاوة
+  'rabbani-adhan-id',
+  'rabbani-external-adhan-slot',
+  'rabbani-quran-reciters-v1',
+  'rabbani-quran-selected-reciter-v1',
+  'quran-reciter-id',
+  // الصلاة والقبلة والموقع
+  'rabbani-central-location-v1',
+  'rabbani-central-location-manual-v1',
+  'rabbani-qibla-location-v1',
+  'rabbani-location-asked-v1',
+  'rabbani-qibla-steps-dismissed-v1',
+  'rabbani-prayer-times-v1',
+  // الحفظ والإتقان والمصحف
+  'rabbani-mastery-v1',
+  'rabbani-mastery-audio-packs-v1',
+  'rabbani-mastery-recordings-v1',
+  'rabbani-hifz-mushaf-v1',
+  'rabbani-hifz-pending-range-v1',
+  'rabbani-hifz-pending-task-v1',
+  'rabbani-verse-notes-v1',
+  'rabbani-quran-offline-audio-v1',
+  'quran-play-scope-v2',
+  'quran-reading-mode',
+  'quran-autoscroll-speed',
+  'quran-khatmah-pace',
+  'quran-khatmah-maxpage',
+  // الأذكار
+  'azkar-counts-v1',
+  // المظهر والاشتراك
+  'rabbani-theme-v1',
+  'rb.entitlement.v1',
+];
+
+// مفاتيح متغيّرة: حالة التطبيق لكل مستخدم على الجهاز، وملفات الحفظ المؤقتة/المعزولة.
+const USER_DATA_PREFIXES = ['rabbani-v1-user-', 'rabbani-mastery-v1:'];
+
+const USER_DATA_KEY_SET = new Set(USER_DATA_KEYS);
+
+/**
+ * هل هذا المفتاح بيانات مستخدم؟ يشمل القائمة الصريحة، والمفاتيح المتغيّرة المعروفة،
+ * وأي مفتاح قديم ببادئة rabbani- (توافق خلفي مع نسخ وبيانات سابقة، فمافيش بيانات تتبقى بصمت).
+ */
+export function isUserDataKey(key: string): boolean {
+  if (USER_DATA_KEY_SET.has(key)) return true;
+  if (USER_DATA_PREFIXES.some(prefix => key.startsWith(prefix))) return true;
+  return key.startsWith('rabbani-');
+}
+
+/** المفاتيح التي تُصدَّر: بيانات المستخدم + ذاكرة محتوى القرآن (كما كان قبل هذا التغيير). */
+function isExportableKey(key: string): boolean {
+  return isUserDataKey(key) || key.startsWith(CONTENT_CACHE_PREFIX);
+}
 
 export type LocalBackupPayload = {
   version: number;
@@ -47,7 +126,7 @@ export async function getLocalStorageSummary(): Promise<LocalStorageSummary> {
     if (typeof window !== 'undefined' && window.localStorage) {
       for (let i = 0; i < window.localStorage.length; i += 1) {
         const key = window.localStorage.key(i);
-        if (key && KEY_PREFIXES.some(prefix => key.startsWith(prefix))) {
+        if (key && isExportableKey(key)) {
           localKeysCount += 1;
         }
       }
@@ -79,7 +158,7 @@ export function exportLocalBackup(): LocalBackupPayload {
   if (typeof window !== 'undefined' && window.localStorage) {
     for (let i = 0; i < window.localStorage.length; i += 1) {
       const key = window.localStorage.key(i);
-      if (!key || !KEY_PREFIXES.some(prefix => key.startsWith(prefix))) continue;
+      if (!key || !isExportableKey(key)) continue;
       const value = window.localStorage.getItem(key);
       if (typeof value === 'string') storage[key] = value;
     }
@@ -115,7 +194,7 @@ export function clearLocalData(): string[] {
   try {
     for (let i = 0; i < window.localStorage.length; i += 1) {
       const key = window.localStorage.key(i);
-      if (key && key.startsWith('rabbani-') && !KEEP_KEYS.has(key)) keys.push(key);
+      if (key && isUserDataKey(key) && !KEEP_KEYS.has(key)) keys.push(key);
     }
   } catch { failed = true; }
   for (const key of keys) {
@@ -217,7 +296,7 @@ export function importLocalBackup(rawJson: string, activeStateKey = 'rabbani-v1'
   }
 
   const entries = Object.entries(parsed.storage).filter(
-    ([key, val]) => typeof val === 'string' && KEY_PREFIXES.some(prefix => key.startsWith(prefix)),
+    ([key, val]) => typeof val === 'string' && isExportableKey(key),
   );
   if (entries.length === 0) {
     throw new Error('لم يُعثر على بيانات قابلة للاستيراد داخل الملف.');
