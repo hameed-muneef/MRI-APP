@@ -249,7 +249,11 @@ public class BackgroundAudioPlugin extends Plugin {
         int delayMs = Math.max(0, Math.min(15000, call.getInt("delayMs", 800)));
 
         String raw = NativeAdhanStore.sanitizeAdhanRawName(requestedRaw);
-        String channelId = NativeAdhanStore.ensureAdhanNotificationChannel(context, raw, soundTitle);
+        String channelId = NativeAdhanStore.ensureAdhanChannelOrFallback(context, raw, soundTitle);
+        if (channelId == null) {
+            call.reject("لا يوجد صوت أذان متاح على هذا الجهاز. أعد تثبيت التطبيق أو نزّل صوتًا ثم أعد المحاولة.");
+            return;
+        }
         final Context appContext = context.getApplicationContext();
         String title = "تجربة الأذان" + (soundTitle != null && !soundTitle.trim().isEmpty() ? " — " + soundTitle.trim() : "");
         String body = "صوت تجريبي لاختبار تنبيه الأذان";
@@ -287,7 +291,13 @@ public class BackgroundAudioPlugin extends Plugin {
         try {
             Context context = getContext();
             String raw = NativeAdhanStore.sanitizeAdhanRawName(call.getString("rawSound"));
-            String channelId = NativeAdhanStore.ensureAdhanNotificationChannel(context, raw, null);
+            String channelId = NativeAdhanStore.ensureAdhanChannelOrFallback(context, raw, null);
+            if (channelId == null) {
+                ret.put("opened", false);
+                ret.put("error", "لا يوجد صوت أذان متاح على هذا الجهاز.");
+                call.resolve(ret);
+                return;
+            }
             Intent intent = new Intent(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS)
                 .putExtra(Settings.EXTRA_APP_PACKAGE, context.getPackageName())
                 .putExtra(Settings.EXTRA_CHANNEL_ID, channelId);
