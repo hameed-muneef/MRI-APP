@@ -36,9 +36,9 @@ const CHANNEL_LABELS: Record<NotificationChannel, string> = {
 };
 
 const CHANNEL_DESCRIPTIONS: Record<NotificationChannel, string> = {
-  both: 'يظهر في جرس الإشعارات داخل التطبيق، ويصلك إشعار على الهاتف أو المتصفح.',
-  system: 'يصلك إشعار على الهاتف أو المتصفح خارج التطبيق، دون إضافته لجرس الإشعارات بالداخل.',
-  in_app: 'يظهر في جرس الإشعارات داخل التطبيق فقط أثناء فتحه (دون إشعار خارجي على الجهاز).',
+  both: 'داخل التطبيق وعلى الهاتف.',
+  system: 'إشعار على الهاتف فقط.',
+  in_app: 'داخل التطبيق فقط.',
 };
 
 export const SOUND_CATEGORY_LABELS: Record<CustomSoundCategory, string> = {

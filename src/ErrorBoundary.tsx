@@ -55,7 +55,7 @@ export default class ErrorBoundary extends Component<Props,State> {
     return <div dir="rtl" style={{minHeight:'100vh',display:'flex',alignItems:'center',justifyContent:'center',background:'#163d34',color:'#f4f1ea',fontFamily:'Tajawal, sans-serif',padding:'24px'}}>
       <div style={{maxWidth:560,textAlign:'center',display:'grid',gap:16}}>
         <h1 style={{fontSize:24,margin:0}}>حدث خطأ غير متوقع</h1>
-        <p style={{fontSize:15,lineHeight:1.8,margin:0}}>توقفت الواجهة بسبب خلل تقني، وبياناتك على هذا الجهاز باقية.<br/>أعد التحميل أولًا، ولا تحذف البيانات إلا إذا تكرر الخطأ.</p>
+        <p style={{fontSize:15,lineHeight:1.8,margin:0}}>حدث خلل تقني، وبياناتك على هذا الجهاز باقية.<br/>أعد التحميل أولًا، ولا تحذف البيانات إلا إذا تكرر الخطأ.</p>
         {!this.state.confirmReset ? (
           <div style={{display:'flex',gap:10,justifyContent:'center',flexWrap:'wrap'}}>
             <button onClick={this.reload} style={btn('#f4f1ea','#163d34')}>إعادة تحميل الصفحة</button>

@@ -269,7 +269,7 @@ export default function NativeAdhanPanel({ prayerLocation, onNotify, embedded = 
         <div className="qibla-banner info" role="dialog" aria-modal="true" style={{ marginBottom: 12 }}>
           <strong>قبل تفعيل تنبيهات الأذان</strong>
           <p className="muted small" style={{ margin: '6px 0' }}>
-            سيطلب التطبيق إذن الإشعارات (Android 13+) وإذن المنبهات الدقيقة (Android 12+) لجدولة الأذان في وقتها.
+            سنطلب إذن الإشعارات وإذن المنبهات الدقيقة لجدولة الأذان في وقتها.
             الأذان يعمل محليًا (بدون إنترنت). يمكنك إيقاف أي صلاة من الإعدادات.
           </p>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
@@ -306,7 +306,7 @@ export default function NativeAdhanPanel({ prayerLocation, onNotify, embedded = 
       )}
       {health && !health.hasLocation && (
         <div className="qibla-banner warn" role="alert">
-          لا يوجد موقع لحساب المواقيت، لذلك لا أذان مجدول. اختر مدينتك من شاشة المواقيت أو اسمح بالموقع ثم اضغط «إعادة جدولة».
+          لا يوجد موقع لحساب المواقيت. حدّد مدينتك أو اسمح بالموقع ثم اضغط «إعادة جدولة».
         </div>
       )}
       {health && health.hasLocation && health.inAppOnly.length > 0 && (
@@ -333,7 +333,7 @@ export default function NativeAdhanPanel({ prayerLocation, onNotify, embedded = 
       )}
       {perm.exact !== 'granted' && perm.exact !== 'unsupported' && (
         <div className="qibla-banner warn" role="alert">
-          منبهات الأذان الدقيقة (exact alarm) غير مفعلة. سيتم استخدام الجدولة التقريبية (inexact) وقد تتأخر التنبيهات بضع دقائق.
+          منبهات الأذان الدقيقة غير مفعلة؛ الجدولة تقريبية وقد تتأخر التنبيهات دقائق.
           <div style={{ marginTop: 8, display: 'flex', gap: 8, flexWrap: 'wrap' }}>
             <button className="soft-btn" onClick={() => void openExactAlarmSettings()}>فتح إعدادات المنبهات الدقيقة</button>
           </div>
@@ -341,7 +341,7 @@ export default function NativeAdhanPanel({ prayerLocation, onNotify, embedded = 
       )}
       {perm.display === 'granted' && envStatus && !envStatus.ignoringBatteryOptimizations && (
         <div className="qibla-banner warn" role="alert">
-          التطبيق خاضع لتوفير البطارية، ما قد يؤخر أو يوقف تنبيهات الأذان في بعض الأجهزة عند إغلاق الشاشة.
+          توفير البطارية قد يؤخر تنبيهات الأذان أو يوقفها عند إغلاق الشاشة.
           <div style={{ marginTop: 8, display: 'flex', gap: 8, flexWrap: 'wrap' }}>
             <button className="soft-btn" onClick={() => void openBatterySettings()}>إعدادات توفير البطارية</button>
           </div>
@@ -386,7 +386,7 @@ export default function NativeAdhanPanel({ prayerLocation, onNotify, embedded = 
         <ol style={{ paddingInlineStart: 20, fontSize: 13 }}>
           <li>التطبيق يضم {BUNDLED_ADHAN_SOUNDS.length} تسجيلات أذان كاملة مدمجة محليًا في `res/raw/adhan_*.ogg` (تعمل دون إنترنت)، إضافة إلى ملف `takbeerat_eid.ogg` المستقل لتكبيرات العيد.</li>
           
-          <li>لتبديل صوت الأذان، اختر المؤذن من قسم «الأذان» أو من «إعدادات الأصوات» لكل صلاة، وستُحدّث قناة ومنبهات الأذان تلقائيًا.</li>
+          <li>لتبديل صوت الأذان، اختر المؤذن من قسم «الأذان» أو «إعدادات الأصوات».</li>
         </ol>
       </details>
     </div>

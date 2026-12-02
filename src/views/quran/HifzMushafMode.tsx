@@ -80,12 +80,12 @@ function clockOf(ms: number): string {
 }
 
 const STEP_TIP: Record<string, string> = {
-  listen: 'استمع إلى المقطع من قارئ متقن مرة أو مرتين حتى تضبط التلاوة قبل أن تبدأ الحفظ.',
-  understand: 'اقرأ تفسير هذه الآيات واطلع على ترجمتها؛ فهم المعنى يعين على الحفظ والعمل.',
-  memorize: 'كرر كل آية والنص ظاهر أمامك حتى تثبت، ثم انتقل إلى التي بعدها.',
-  connect: 'الربط التراكمي: تبدأ بالآية وحدها بالتكرار المحدد ثم تُربط بما قبلها من أول المقطع (١ ← ٢ ثم ١–٢ ← ٣ ثم ١–٣…). ويمكنك التبديل من الإعدادات.',
+  listen: 'استمع إلى المقطع من قارئ متقن قبل الحفظ.',
+  understand: 'اقرأ التفسير والترجمة؛ فهم المعنى يعين على الحفظ.',
+  memorize: 'كرر كل آية والنص أمامك حتى تثبت.',
+  connect: 'ابدأ بالآية وحدها، ثم اربطها بما قبلها من أول المقطع.',
   recite: 'سمّع من حفظك. زر العين يكشف النص.',
-  assess: 'قيّم استرجاعك بصدق. التقييم ذاتي ويُسجَّل في خططك وإنجازك، ولا يمنح الإتقان وحده.',
+  assess: 'قيّم استرجاعك بصدق؛ التقييم ذاتي ولا يمنح الإتقان وحده.',
 };
 // دليل الأزرار: بيظهر مرة واحدة مع الشرح (نفس tipSeen). «المقرر السابق» زره في شاشة الخطة مش هنا، فمكتوب كده صراحة.
 const BUTTON_LEGEND: {key: string; text: string; extra?: string}[] = [
@@ -696,7 +696,7 @@ export default function HifzMushafMode({asset, notify, onDetailed, onExit, tasks
     setSchedBusy(false);
     if (!ok) { schedLock.current = false; setSchedErr('تعذر حفظ الموعد على هذا الجهاز. أعد المحاولة.'); return; }
     stopAudio();
-    setSummary(`تمت جدولة التسميع يوم ${date} الساعة ${schedTime}. سيظهر في «مراجعة اليوم» عند موعده، وتبدأ منه جلسة التسميع لنفس المقطع.`);
+    setSummary(`جُدول التسميع يوم ${date} الساعة ${schedTime}، وسيظهر في «مراجعة اليوم».`);
     setStarted(false); setAsk(false); setSched(false); setPhase('entry'); schedLock.current = false;
   };
   const next = () => {

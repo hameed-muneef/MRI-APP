@@ -108,7 +108,7 @@ export function PermissionPromptCard({
       </div>
       <h2 id="mosque-consent-title">تحديد المساجد القريبة من موقعك</h2>
       <p>
-        نحتاج إلى إذن الموقع الجغرافي لعرض أقرب المساجد إليك وحساب المسافة إليها.{' '}
+        نحتاج الموقع لعرض المسافات.{' '}
         <strong>موقعك يبقى على جهازك فقط</strong> ولا يُرسَل إلى أي خادم ولا يُحفظ في سجل.
       </p>
       <div className="mosque-state-actions">
