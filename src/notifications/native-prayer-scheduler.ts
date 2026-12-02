@@ -45,7 +45,10 @@ import {
 } from './types';
 import {ALARM_BUDGET_SPLIT,FAR_QUEUE_BUDGET} from './alarm-budget';
 
-export const ADHAN_CHANNEL_ID = 'al-rabbani-adhan-adhan_almulla-v1';
+// v2: نفس رقم النسخة اللي في NativeAdhanStore.channelIdForRaw على الجانب الأصلي. القناة اللي بتحمل
+// الصوت بتتعمل هناك بالـid ده، فأي id مختلف هنا بيبعت الإشعار على قناة مش موجودة فيضيع الصوت.
+// اختبار channel-id-contract.test.ts بيفشل لو الاتنين اختلفوا تاني.
+export const ADHAN_CHANNEL_ID = 'al-rabbani-adhan-adhan_almulla-v2';
 /** القناة العامة القديمة: كانت تعتمد على نغمة النظام الافتراضية فقد تصل صامتة. */
 const LEGACY_GENERAL_CHANNEL_ID = 'al-rabbani-general';
 export const GENERAL_CHANNEL_ID = 'al-rabbani-general-v2';
@@ -189,8 +192,11 @@ export interface NativeNotificationPayload {
   extra?: Record<string, unknown>;
 }
 
+// نفس صيغة NativeAdhanStore.channelIdForRaw (Java): "al-rabbani-adhan-" + <raw> + "-v2".
+// قنوات أندرويد ما بتتغيرش بعد إنشائها، فالقناة القديمة (v1) تفضل موجودة على الأجهزة القديمة
+// وما بنحذفهاش؛ الإصلاح بيوجّه الإشعارات للقناة الجديدة اللي اتعملت بصوتها الصح.
 export function channelIdForRawSound(rawName: string): string {
-  return `al-rabbani-adhan-${rawName}-v1`;
+  return `al-rabbani-adhan-${rawName}-v2`;
 }
 
 /**
