@@ -696,7 +696,7 @@ export default function HifzMushafMode({asset, notify, onDetailed, onExit, tasks
     setSchedBusy(false);
     if (!ok) { schedLock.current = false; setSchedErr('تعذر حفظ الموعد على هذا الجهاز. أعد المحاولة.'); return; }
     stopAudio();
-    setSummary(`تمت جدولة التسميع يوم ${date} الساعة ${schedTime}. سيظهر في «مراجعة اليوم» عند موعده، وتبدأ منه جلسة التسميع لنفس المقطع.`);
+    setSummary(`جُدول التسميع يوم ${date} الساعة ${schedTime}، وسيظهر في «مراجعة اليوم».`);
     setStarted(false); setAsk(false); setSched(false); setPhase('entry'); schedLock.current = false;
   };
   const next = () => {
