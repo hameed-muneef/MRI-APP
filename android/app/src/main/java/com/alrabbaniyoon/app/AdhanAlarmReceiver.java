@@ -61,7 +61,15 @@ public class AdhanAlarmReceiver extends BroadcastReceiver {
             return;
         }
 
-        String channelId = NativeAdhanStore.ensureAdhanNotificationChannel(context, rawSound, soundTitle);
+        // لا قناة بصوت غير موجود: إن غاب الصوت المختار نستخدم الصوت المضمَّن، وإن غاب كل شيء
+        // نعرض تنبيهًا مرئيًا صامتًا بدل قناة صامتة تُوهم بأنها أذان.
+        String channelId = NativeAdhanStore.ensureAdhanChannelOrFallback(context, rawSound, soundTitle);
+        if (channelId == null) {
+            Logger.warn("AdhanAlarmReceiver", "no adhan sound available at all; posting a visible silent notification");
+            NativeAdhanStore.ensureSilentChannel(context);
+            postChannelNotification(context, alarmId, NativeAdhanStore.SILENT_CHANNEL_ID, title, body);
+            return;
+        }
 
         if ("short".equals(adhanType)) {
             postChannelNotification(context, alarmId, channelId, title, body);
