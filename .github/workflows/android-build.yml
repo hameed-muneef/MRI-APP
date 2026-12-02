@@ -7,6 +7,11 @@ name: Android Build
 
 on:
   workflow_dispatch:
+  # على كل PR أيضًا: خطأ موارد XML أو Gradle لا يظهر في أي فحص آخر.
+  pull_request:
+    branches:
+      - main
+      - hameed/mobile-app
   push:
     branches:
       - main

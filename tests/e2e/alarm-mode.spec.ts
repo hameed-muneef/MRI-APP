@@ -9,6 +9,11 @@ async function openReminders(page: Page) {
   await page.locator('.notif-add-btn').waitFor({timeout: 10000});
 }
 
+// التوست بيظهر فوق النموذج ويحجب النقر على المفتاح؛ نستنى يختفي قبل أي تفاعل جديد.
+async function waitForToastGone(page: Page) {
+  await page.locator('.toast').waitFor({state: 'hidden', timeout: 15000}).catch(() => {});
+}
+
 async function stored(page: Page): Promise<Array<{title?: string; alarm_mode?: boolean}>> {
   return page.evaluate(key => JSON.parse(window.localStorage.getItem(key) || '[]'), REMINDERS_KEY);
 }
@@ -31,8 +36,12 @@ test.describe('نمط منبه للتذكيرات', () => {
     await page.waitForTimeout(350);
 
     await page.locator('.notif-add-btn').click();
+    await waitForToastGone(page);
     await page.getByLabel('العنوان').fill('تذكير بنمط منبه');
-    await page.getByLabel(/نمط منبه/).check();
+    // «نمط منبه» جوه قسم «خيارات إضافية» المطوي، فلازم نفتحه الأول.
+    await page.locator('.notif-extras summary').click();
+    await page.locator('.notif-alarm-mode').click();
+    await expect(page.getByLabel(/نمط منبه/)).toBeChecked();
     await page.getByLabel('الوقت').fill('09:20');
     await page.getByRole('button', {name: /إضافة المنبه/}).first().click();
     await page.waitForTimeout(350);
@@ -50,7 +59,8 @@ test.describe('نمط منبه للتذكيرات', () => {
     await openReminders(page);
     await page.locator('.notif-reminder-card').filter({hasText: 'تذكير بنمط منبه'}).locator('button[aria-label^="تعديل"]').click();
     await expect(page.getByLabel(/نمط منبه/)).toBeChecked();
-    await page.getByLabel(/نمط منبه/).uncheck();
+    await page.locator('.notif-alarm-mode').click();
+    await expect(page.getByLabel(/نمط منبه/)).not.toBeChecked();
     await page.getByRole('button', {name: /حفظ/}).first().click();
     await page.waitForTimeout(350);
     expect((await stored(page)).find(r => r.title === 'تذكير بنمط منبه')?.alarm_mode).toBeFalsy();

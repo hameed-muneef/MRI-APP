@@ -13,8 +13,9 @@ concurrency:
 
 jobs:
   verify:
+    name: Types, unit tests, node tests, build
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
 
@@ -29,10 +30,64 @@ jobs:
       - name: TypeScript type-check
         run: npm run lint
 
-      - name: Unit tests
+      - name: Unit tests (vitest)
         run: npm run test:unit
+
+      - name: Node test suites (node --test)
+        run: npm test
 
       - name: Web production build (Local-Only) and Capacitor sync check
         env:
           VITE_LOCAL_ONLY: 'true'
         run: npm run build:android && npx cap doctor android
+
+  e2e:
+    name: E2E (Chromium, 10 core paths)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Cache Playwright browsers
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+          restore-keys: playwright-${{ runner.os }}-
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Run core E2E paths
+        env:
+          VITE_LOCAL_ONLY: 'true'
+        run: |
+          npx playwright test \
+            tests/e2e/alarm-mode.spec.ts \
+            tests/e2e/alarm-mode-tasks.spec.ts \
+            tests/e2e/adhan-per-prayer.spec.ts \
+            tests/e2e/adhan-panel-health.spec.ts \
+            tests/e2e/backup-roundtrip.spec.ts \
+            tests/e2e/central-location.spec.ts \
+            tests/e2e/goals-flow.spec.ts \
+            tests/e2e/hifz-plan-integration.spec.ts \
+            tests/e2e/home-achievement-card.spec.ts \
+            tests/e2e/mastery-audio.spec.ts \
+            --project=desktop-light \
+            --retries=1
+
+      - name: Upload Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 7
