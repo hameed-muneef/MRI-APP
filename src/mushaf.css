@@ -378,3 +378,9 @@
 /* Keep library active tabs readable even inside inherited pale sheet palettes. */
 #root .app .reciters-library .reciters-tabs button[aria-selected="true"]{background:#174a3c!important;color:#fff!important;border-color:#174a3c!important}
 .reciters-tabs{scroll-padding-inline:8px}.reciters-tabs button{scroll-margin-inline:8px}
+/* ملاحظات الآية: القائمة تحت الحقل وفي شيت «علاماتي» — قراءة وتحديث وحذف من نفس المصفوفة. */
+.mf-note-list{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:8px;min-width:0}
+.mf-note-list li{display:flex;align-items:flex-start;gap:8px;border:1px solid var(--border);border-radius:10px;padding:8px 10px;min-width:0}
+.mf-note-list li p{margin:0;flex:1;min-width:0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.8}
+.mf-note-list li small{color:var(--muted, #829086);font-size:12px;white-space:nowrap}
+.mf-notes-section{margin-top:18px;border-top:1px solid var(--border);padding-top:12px}
