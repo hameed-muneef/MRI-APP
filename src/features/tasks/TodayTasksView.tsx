@@ -15,6 +15,8 @@ import {
 } from '../../notifications/types';
 import type {CourseCoach} from '../../coach/course';
 import {buildNextUp} from '../../next-up';
+import TodayRemindersBlock from './TodayRemindersBlock';
+import TodayWirdsBlock from './TodayWirdsBlock';
 import type {CoachSettings} from '../../coach/types';
 import type {WirdWithCoach} from '../../coach/habit';
 import type {AchievementEntry} from '../../achievement/log';
@@ -71,6 +73,9 @@ type Props = {
 
 export default function TodayTasksView({
   tasks,
+  wirds,
+  onCompleteWird,
+  onOpenWirds,
   goals,
   taskSchedules,
   onTaskSchedules,
@@ -496,6 +501,8 @@ export default function TodayTasksView({
           </div>
         )}
         {notice && <p className="hint" role="status">{notice}</p>}
+        {filter === 'today' && <TodayRemindersBlock/>}
+        {filter === 'today' && <TodayWirdsBlock wirds={wirds ?? []} tasks={tasks} onComplete={onCompleteWird} onOpen={onOpenWirds}/>}
         {allItems.length === 0 ? (
           <p className="muted">لا توجد مهام غير منجزة في هذا القسم.</p>
         ) : (
