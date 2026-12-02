@@ -17,6 +17,7 @@ import androidx.core.content.FileProvider;
 
 import java.io.File;
 import android.os.Build;
+import android.util.Log;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -240,7 +241,7 @@ public final class NativeAdhanStore {
     public static String ensureAdhanChannelOrFallback(Context context, String rawName, String soundLabel) {
         String channelId = ensureAdhanNotificationChannel(context, rawName, soundLabel);
         if (channelId != null) return channelId;
-        Logger.warn("NativeAdhanStore", "adhan sound not available locally, falling back to " + FALLBACK_ADHAN_RAW + ": " + rawName);
+        Log.w("NativeAdhanStore", "adhan sound not available locally, falling back to " + FALLBACK_ADHAN_RAW + ": " + rawName);
         return ensureAdhanNotificationChannel(context, FALLBACK_ADHAN_RAW, null);
     }
 
@@ -273,7 +274,7 @@ public final class NativeAdhanStore {
             if (spec == null || spec.triggerAtMs <= nowMs + 1000L) continue;
             if (ensureAdhanChannelOrFallback(context, spec.rawSound, spec.soundTitle) == null) {
                 // لا صوت متاح إطلاقًا: لا نجدول منبهًا ساكتًا، والمستخدم يرى تنبيهًا مرئيًا بدل لا شيء.
-                Logger.warn("NativeAdhanStore", "skipping alarm without any available adhan sound: " + spec.rawSound);
+                Log.w("NativeAdhanStore", "skipping alarm without any available adhan sound: " + spec.rawSound);
                 continue;
             }
             armAlarm(context, am, spec, exactAllowed);
@@ -304,7 +305,7 @@ public final class NativeAdhanStore {
             if (spec.triggerAtMs <= nowMs + 1000L) continue;
             if (ensureAdhanChannelOrFallback(context, spec.rawSound, spec.soundTitle) == null) {
                 // لا صوت متاح إطلاقًا: لا نجدول منبهًا ساكتًا، والمستخدم يرى تنبيهًا مرئيًا بدل لا شيء.
-                Logger.warn("NativeAdhanStore", "skipping alarm without any available adhan sound: " + spec.rawSound);
+                Log.w("NativeAdhanStore", "skipping alarm without any available adhan sound: " + spec.rawSound);
                 continue;
             }
             armAlarm(context, am, spec, exactAllowed);
@@ -343,7 +344,7 @@ public final class NativeAdhanStore {
             AlarmSpec spec = new AlarmSpec(p.id, p.triggerAtMs, p.title, p.body, p.rawSound, p.soundTitle, p.adhanType, p.prayerKey);
             if (ensureAdhanChannelOrFallback(context, spec.rawSound, spec.soundTitle) == null) {
                 // لا صوت متاح إطلاقًا: لا نجدول منبهًا ساكتًا، والمستخدم يرى تنبيهًا مرئيًا بدل لا شيء.
-                Logger.warn("NativeAdhanStore", "skipping alarm without any available adhan sound: " + spec.rawSound);
+                Log.w("NativeAdhanStore", "skipping alarm without any available adhan sound: " + spec.rawSound);
                 continue;
             }
             armAlarm(context, am, spec, exactAllowed);
