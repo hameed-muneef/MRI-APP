@@ -1121,3 +1121,49 @@ html #root .mosques-radius-custom input[type=number]{grid-area:num}
 html #root .mosques-radius-custom label{grid-area:label}
 html #root .mosques-chip-btn.active,html #root .mosques-chip-btn.active *{color:#fff!important}
 html #root .mosques-radius-group{display:grid!important;grid-template-columns:repeat(4,1fr)!important;gap:8px}html #root .mosques-radius-group .mosques-chip-btn{padding-inline:4px}
+
+/* PR-14: بطاقة «تقدم اليوم» — ترويسة ثم صفوف ثم رابط، بدل شبكة الأعمدة التي
+   تكسر النص في بطاقة التنقل القديمة. */
+html #root .app main.main .home-progress-card {
+  display: block !important;
+  text-align: start;
+}
+html #root .app main.main .home-progress-card .home-tasks-head {
+  margin-bottom: 10px;
+}
+html #root .app main.main .home-progress-card .home-tasks-all {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+  white-space: nowrap;
+}
+html #root .app main.main .home-progress-card .home-task-meta {
+  font-variant-numeric: tabular-nums;
+}
+html #root .app main.main .home-progress-card .home-progress-rows {
+  display: grid;
+  gap: 2px;
+}
+html #root .app main.main .home-progress-card .home-progress-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  border-top: 1px solid rgba(31, 74, 120, .14);
+  font-size: 13px;
+}
+html #root .app main.main .home-progress-card .home-progress-row:first-child {
+  border-top: 0;
+}
+html #root .app main.main .home-progress-card .home-progress-row b {
+  font-variant-numeric: tabular-nums;
+  color: #20537A;
+}
+html[data-theme="dark"] #root .app main.main .home-progress-card .home-progress-row {
+  border-top-color: rgba(255, 255, 255, .12);
+}
+html[data-theme="dark"] #root .app main.main .home-progress-card .home-progress-row b {
+  color: #cfe6f7;
+}

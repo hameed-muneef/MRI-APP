@@ -31,7 +31,7 @@ export const NAV_SECTIONS: NavSection[] = [
   {id: 'day', label: 'حياتي مع الله', shortLabel: 'حياتي', icon: CalendarDays, section: 'daily', activeOn: DAILY_SUITE_VIEWS, mobile: true},
   {id: 'quran', label: 'القرآن والسنة', shortLabel: 'القرآن', icon: BookMarked, section: 'quran', activeOn: ['quran'], mobile: true},
   {id: 'achievement', label: 'الإنجاز', shortLabel: 'الإنجاز', icon: Trophy, section: 'journey', activeOn: ['achievement'], mobile: true},
-  {id: 'haramain', label: 'من الحرمين الشريفين', shortLabel: 'الحرمين', icon: MonitorPlay, section: 'haramain', activeOn: ['haramain'], mobile: false},
+  {id: 'haramain', label: 'من الحرمين الشريفين', shortLabel: 'الحرمين', icon: MonitorPlay, section: 'haramain', activeOn: ['haramain'], mobile: true},
   {id: 'qibla', label: 'اتجاه القبلة', shortLabel: 'القبلة', icon: Compass, section: 'qibla', activeOn: ['qibla'], mobile: true},
   {id: 'mosques', label: 'المساجد القريبة', shortLabel: 'المساجد', icon: MapPin, section: 'mosques', activeOn: ['mosques'], mobile: true},
   {id: 'reflect', label: 'حاسب نفسك', shortLabel: 'المحاسبة', icon: Heart, section: 'accountability', activeOn: ['reflect', 'wird'], mobile: true},
