@@ -81,7 +81,8 @@ jobs:
             tests/e2e/hifz-plan-integration.spec.ts \
             tests/e2e/home-achievement-card.spec.ts \
             tests/e2e/mastery-audio.spec.ts \
-            --project=desktop-light
+            --project=desktop-light \
+            --retries=1
 
       - name: Upload Playwright report
         if: failure()

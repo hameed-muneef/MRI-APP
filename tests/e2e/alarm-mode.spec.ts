@@ -9,6 +9,11 @@ async function openReminders(page: Page) {
   await page.locator('.notif-add-btn').waitFor({timeout: 10000});
 }
 
+// التوست بيظهر فوق النموذج ويحجب النقر على المفتاح؛ نستنى يختفي قبل أي تفاعل جديد.
+async function waitForToastGone(page: Page) {
+  await page.locator('.toast').waitFor({state: 'hidden', timeout: 15000}).catch(() => {});
+}
+
 async function stored(page: Page): Promise<Array<{title?: string; alarm_mode?: boolean}>> {
   return page.evaluate(key => JSON.parse(window.localStorage.getItem(key) || '[]'), REMINDERS_KEY);
 }
@@ -31,6 +36,7 @@ test.describe('نمط منبه للتذكيرات', () => {
     await page.waitForTimeout(350);
 
     await page.locator('.notif-add-btn').click();
+    await waitForToastGone(page);
     await page.getByLabel('العنوان').fill('تذكير بنمط منبه');
     await page.getByLabel(/نمط منبه/).check();
     await page.getByLabel('الوقت').fill('09:20');
