@@ -57,10 +57,20 @@ type Props = {
 
 type SettingsTab = 'general' | 'alarms' | 'adhan' | 'quiet' | 'sound';
 
+// كل قيمة في OpenSection لازم يكون لها تبويب صريح: لو حد ضاف قسم جديد في النوع
+// ومكتبوش هنا، الـswitch بيسقط على never ويفشل الـtypecheck بدل ما يوديه «عام» بصمت.
 function tabForOpenSection(section: OpenSection | null): SettingsTab {
-  if (section === 'reminders' || section === 'tasks') return 'alarms';
-  if (section === 'prayer') return 'adhan';
-  return 'general';
+  switch (section) {
+    case 'reminders':
+    case 'tasks':
+      return 'alarms';
+    case 'prayer':
+      return 'adhan';
+    case null:
+      return 'general';
+  }
+  const unhandled: never = section;
+  return unhandled;
 }
 
 export default function SettingsView({state, onReplace, notify, onOpenProfile, onOpenLicenses}: Props) {

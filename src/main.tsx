@@ -39,5 +39,8 @@ import {installGlobalErrorCapture} from './telemetry';
 import './sw-register';
 installSectionTheme();
 installAppearance();
-installGlobalErrorCapture();
+// نحتفظ بدالة التنظيف: إعادة تقييم الوحدة في التطوير (HMR) بتفك المستمعين
+// قبل ما تسجّلهم من جديد، فما بتتراكمش مستمعات مكررة.
+const uninstallGlobalErrorCapture = installGlobalErrorCapture();
+if (import.meta.hot) import.meta.hot.dispose(uninstallGlobalErrorCapture);
 createRoot(document.getElementById('root')!).render(<React.StrictMode><ErrorBoundary><App/></ErrorBoundary></React.StrictMode>);

@@ -10,8 +10,9 @@ async function openReminders(page: Page) {
 }
 
 // التوست بيظهر فوق النموذج ويحجب النقر على المفتاح؛ نستنى يختفي قبل أي تفاعل جديد.
+// بدون catch: لو التوست ما اختفاش، الاختبار لازم يفشل مش يعدّي صامت.
 async function waitForToastGone(page: Page) {
-  await page.locator('.toast').waitFor({state: 'hidden', timeout: 15000}).catch(() => {});
+  await page.locator('.toast').waitFor({state: 'hidden', timeout: 15000});
 }
 
 async function stored(page: Page): Promise<Array<{title?: string; alarm_mode?: boolean}>> {
