@@ -30,7 +30,9 @@ export const USER_DATA_KEYS: readonly string[] = [
   'rabbani-notif-fired-v1',
   'rabbani-local-notifications-v1',
   'rabbani-system-notif-asked-v1',
+  // تشخيص محلي: فشل الإشعارات وأخطاء الواجهة (بلا نصوص مستخدم)
   'rabbani-notif-diagnostics-v1',
+  'rabbani-js-errors-v1',
   'al-rabbani-reminder-silent-v1',
   'al-rabbani-adhan-adhan_almulla-v1',
   'rabbani-native-prayer-ids-v1',
