@@ -178,6 +178,10 @@ html:root:root:root:root[data-theme="light"] #root .app.app main.main header.top
   color: #f8faff !important;
   stroke: #f8faff !important;
 }
+/* عنوان الشريط العلوي: كان بياخد لون النص الغامق بتاع الثيم (كحلي #0F2942) على خلفية كحلية، تباينه ١٫٠٦ */
+html:root:root:root:root[data-theme="light"] #root .app.app main.main header.topbar :is(strong, b, h1, h2, h3, small, p, em, time):not(.home-date-bar *) {
+  color: #f8faff !important;
+}
 html:root:root:root:root[data-theme="light"] #root .app.app main.main header.topbar .home-date-bar {
   background: #f8faff !important;
   border: 1px solid #d0d8e8 !important;
