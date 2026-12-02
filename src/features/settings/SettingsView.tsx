@@ -261,7 +261,7 @@ export default function SettingsView({state, onReplace, notify, onOpenProfile, o
           className={activeTab === 'sound' ? 'active' : ''}
           onClick={() => setActiveTab('sound')}
         >
-          <Volume2 size={16}/> <span aria-hidden="true">الصوت</span><span className="sr-only">كيف يبدو التنبيه: مكتبة الصوت والأذان</span>
+          <Volume2 size={16}/> <span aria-hidden="true">الصوت</span><span className="sr-only">الصوت: كيف يبدو التنبيه</span>
         </button>
       </nav>
 
