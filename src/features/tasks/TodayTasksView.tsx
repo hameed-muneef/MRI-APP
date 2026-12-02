@@ -244,10 +244,19 @@ export default function TodayTasksView({
   }, [filter, baseItems.map(i => i.id).join('|'), taskSchedules, clock]);
   const nextUpById = new Map(nextUpRows.map(row => [row.id, row]));
   const nextUpIds = nextUpRows.map(row => row.id);
+  // عرض فقط: «اليوم» بيتقسم تحت عنوانين. «مجدول النهاردة» = له تاريخ جدولة (مبدئي/مؤكد) النهاردة، «مستحق اليوم» = باقي المهام (يومية أو بتاريخ استحقاق من غير جدولة). الفلترة والبيانات ما اتغيرتش.
+  const restItems = baseItems.filter(item => !nextUpById.has(item.id));
+  const isScheduledItem = (item: {id: string}) => Boolean(taskSchedules[item.id]?.confirmedDate || taskSchedules[item.id]?.initialDate);
+  const splitToday = filter === 'today';
+  const scheduledRest = splitToday ? restItems.filter(isScheduledItem) : [];
+  const dueRest = splitToday ? restItems.filter(item => !isScheduledItem(item)) : restItems;
   const allItems = [
     ...nextUpIds.map(id => baseItems.find(item => item.id === id)!).filter(Boolean),
-    ...baseItems.filter(item => !nextUpById.has(item.id)),
+    ...scheduledRest,
+    ...dueRest,
   ];
+  const scheduledHeadingAt = nextUpIds.length;
+  const dueHeadingAt = nextUpIds.length + scheduledRest.length;
 
   const source = (task: Task & {sourceLabel?: string}) =>
     task.sourceLabel ??
@@ -508,7 +517,8 @@ export default function TodayTasksView({
               return (
                 <Fragment key={item.id}>
                 {nextUpIds.length > 0 && index === 0 && <li className="today-task-heading" aria-hidden="true">الأقرب الآن</li>}
-                {nextUpIds.length > 0 && index === nextUpIds.length && <li className="today-task-heading" aria-hidden="true">باقي مهام اليوم</li>}
+                {splitToday && scheduledRest.length > 0 && index === scheduledHeadingAt && <li className="today-task-heading" aria-hidden="true">مجدول النهاردة</li>}
+                {splitToday && dueRest.length > 0 && index === dueHeadingAt && <li className="today-task-heading" aria-hidden="true">مستحق اليوم</li>}
                 <li className="today-task-card">
                   <div className="today-task-head">
                     <div className="today-task-info">
