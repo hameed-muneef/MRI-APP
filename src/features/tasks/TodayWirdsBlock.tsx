@@ -1,4 +1,4 @@
-import {CheckCircle2, ChevronLeft} from 'lucide-react';
+import {CheckCircle2} from 'lucide-react';
 import type {Task, Wird} from '../../app-state';
 import {periodKey} from '../../wird-periods';
 
@@ -40,10 +40,9 @@ export default function TodayWirdsBlock({wirds, tasks, onComplete, onOpen}: Prop
                     <span className="today-task-source">
                       <span>ورد {PERIOD_LABEL[wird.period]}</span>
                       <span aria-hidden="true">·</span>
-                      <span>{count.toLocaleString('ar-EG')} / {wird.target.toLocaleString('ar-EG')}</span>
+                      <span>{count.toLocaleString('ar-EG')} من {wird.target.toLocaleString('ar-EG')}</span>
                     </span>
                   </span>
-                  <ChevronLeft size={16} aria-hidden="true"/>
                 </button>
                 <button
                   type="button"
