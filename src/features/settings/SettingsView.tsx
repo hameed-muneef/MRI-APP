@@ -55,7 +55,7 @@ type Props = {
   onOpenLicenses?: () => void;
 };
 
-type SettingsTab = 'general' | 'alarms' | 'adhan' | 'quiet';
+type SettingsTab = 'general' | 'alarms' | 'adhan' | 'quiet' | 'sound';
 
 function tabForOpenSection(section: OpenSection | null): SettingsTab {
   if (section === 'reminders' || section === 'tasks') return 'alarms';
@@ -211,6 +211,12 @@ export default function SettingsView({state, onReplace, notify, onOpenProfile, o
         <h1>الإعدادات والمنبهات</h1>
       </div>
 
+      {/* PR-13/3: مفهومان في شاشة واحدة — «ماذا يُنبّهني» و«كيف يبدو التنبيه».
+          التبويبات الأربعة الأولى هي الأول، وتبويب الصوت هو الثاني. لم يُحذف
+          ولم يُنقل أي زر: مكتبة الصوت نفسها تبقى أيضًا في تبويب «عام». */}
+      <p className="muted small settings-concepts">
+        <strong>ماذا يُنبّهني:</strong> المنبهات · الأذان · الهدوء — <strong>كيف يبدو التنبيه:</strong> الصوت
+      </p>
       <nav className="settings-tabs" role="tablist" aria-label="أقسام الإعدادات">
         <button
           type="button"
@@ -248,7 +254,23 @@ export default function SettingsView({state, onReplace, notify, onOpenProfile, o
         >
           <MoonStar size={16}/> <span aria-hidden="true">الهدوء</span><span className="sr-only">الهدوء والإشعارات</span>
         </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeTab === 'sound'}
+          className={activeTab === 'sound' ? 'active' : ''}
+          onClick={() => setActiveTab('sound')}
+        >
+          <Volume2 size={16}/> <span aria-hidden="true">الصوت</span><span className="sr-only">كيف يبدو التنبيه: مكتبة الصوت والأذان</span>
+        </button>
       </nav>
+
+      {activeTab === 'sound' && (
+        <section className="panel notif-settings" aria-label="كيف يبدو التنبيه">
+          <h3><Volume2 size={18}/> كيف يبدو التنبيه</h3>
+          <SoundPanel notify={notify}/>
+        </section>
+      )}
 
       {activeTab === 'general' && (
         <div className="settings-section-stack">
