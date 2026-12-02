@@ -32,8 +32,12 @@ android {
     }
     buildTypes {
         release {
-            minifyEnabled false
-            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+            // PR-18: تصغير الشيفرة وحذف الموارد غير المستخدمة.
+            // getIdentifier("adhan_x", "raw", pkg) لا يراه المُقلِّص، فكل ملفات res/raw
+            // محمية في res/raw/keep.xml، وإلا اختفت أصوات الأذان من نسخة الإصدار بصمت.
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
             // Release is signed only via CI secrets; no debug fallback.
             if (System.getenv('KEYSTORE_BASE64')) {
                 def keystoreFile = file('release.keystore')

@@ -24,6 +24,18 @@ jobs:
           node-version: 22
           cache: npm
 
+      - name: Single lockfile guard (npm only)
+        run: |
+          extra=""
+          for f in bun.lock bun.lockb yarn.lock pnpm-lock.yaml; do
+            if [ -e "$f" ]; then extra="$extra $f"; fi
+          done
+          if [ -n "$extra" ]; then
+            echo "::error::Only package-lock.json is allowed. Remove:$extra"
+            exit 1
+          fi
+          test -s package-lock.json || { echo "::error::package-lock.json is missing"; exit 1; }
+
       - name: Install dependencies
         run: npm ci
 

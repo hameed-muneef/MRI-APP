@@ -9,6 +9,8 @@
 
 ## التشغيل على Windows (PowerShell)
 
+> مدير الحزم الوحيد هو **npm** مع `package-lock.json`. لا يُضاف `bun.lock` أو `yarn.lock` أو `pnpm-lock.yaml`، وبوابة `ci.yml` تفشل إذا ظهر أحدها.
+
 1. ثبّت Node.js 20.19+ أو 22+.
 2. فك ضغط المشروع وافتح PowerShell داخل مجلد `al-rabbaniyyun-mvp`.
 3. شغّل:
