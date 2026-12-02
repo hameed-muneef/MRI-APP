@@ -592,7 +592,7 @@ export default function RemindersPanel({
     <div ref={rootRef} className="notif-reminders">
       {!globalEnabled && (
         <p className="notif-state" role="status">
-          <Bell size={17}/> التنبيهات متوقفة من «الهدوء والإشعارات»، فلن يرنّ أي منبه حتى تعيد تفعيلها.
+          <Bell size={17}/> التنبيهات متوقفة؛ لن يرنّ أي منبه حتى تفعّلها.
         </p>
       )}
       {!editing && (
@@ -914,7 +914,7 @@ export default function RemindersPanel({
             <p className="muted notif-extras-summary">{extrasSummaryParts(draft).join(' · ')}</p>
           )}
           {isPastYMD(draft.date) && (
-            <p role="alert" className="notif-error">انتبه: التاريخ المختار في الماضي. منبه «مرة واحدة» في تاريخ ماضٍ لن يرن.</p>
+            <p role="alert" className="notif-error">التاريخ في الماضي؛ منبه «مرة واحدة» لن يرن.</p>
           )}
 
           {error && <p role="alert" className="notif-error">{error}</p>}

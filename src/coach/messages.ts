@@ -65,9 +65,9 @@ export const COACH_MESSAGES = {
     `${n(count)} خطوات مقترحة اليوم${slot ? ` · الأنسب الآن ${slot}` : ''} · والتقرير الأسبوعي`),
   homeAllDone: define({}, () => 'خطوات اليوم المفعّلة منجزة · افتح التقرير الأسبوعي الذكي'),
   // Coach screen
-  uiInvite: define({}, () => 'الاقتراحات متوقفة. يمكن تفعيلها من الإعدادات لترتيب اليوم حسب أوقات فراغك بين الصلوات.'),
+  uiInvite: define({}, () => 'الاقتراحات متوقفة. فعّلها من الإعدادات.'),
   uiRecoveryNote: define({gap: 4, limit: 2}, ({gap, limit}: {gap: number; limit: number}) =>
-    `لوحظ انقطاع منذ ${n(gap)} أيام؛ لذلك خفّف لك جدول اليوم إلى ${n(limit)} خطوات بدلًا من التراكم حتى تستعيد إيقاعك بهدوء.`),
+    `لوحظ انقطاع منذ ${n(gap)} أيام؛ خفّفنا جدول اليوم إلى ${n(limit)} خطوات.`),
   uiCourseLate: define({title: 'مراجعة المقرر الأسبوعية'}, ({title}: {title: string}) =>
     `${title} تأخرت في الفترات الأخيرة. ابدأ بها اليوم قبل أن يتسع الفارق.`),
   rhythmPeak: define({window: 'الصباح'}, ({window}: {window: string}) => `وقت ذروتك المعتاد: ${window}. `),
@@ -77,7 +77,7 @@ export const COACH_MESSAGES = {
   noRecommendations: define({}, () => 'لا توجد توصيات تعديل معلّقة حاليًا. استمر على إيقاعك الهادئ!'),
   // Workload (minutes based, default durations)
   workloadOver: define({planned: 90, free: 60}, ({planned, free}: {planned: number; free: number}) =>
-    `الوقت التقديري لخطوات اليوم (${n(planned)} د) أكبر من وقت الفراغ المتاح (${n(free)} د). أجّل بعض الخطوات أو جدولها في يوم آخر.`),
+    `وقت خطوات اليوم (${n(planned)} د) أكبر من الفراغ المتاح (${n(free)} د). أجّل بعضها.`),
   workloadTight: define({planned: 50, free: 60}, ({planned, free}: {planned: number; free: number}) =>
     `الوقت التقديري لخطوات اليوم (${n(planned)} د) يقترب من وقت الفراغ المتاح (${n(free)} د).`),
   workloadOverCapacity: define({}, () => 'عبء عملك الحالي يتجاوز طاقتك اليومية المعتادة.'),
@@ -114,9 +114,9 @@ export const COACH_MESSAGES = {
   howtoAboutTitle: define({}, () => 'عن الاقتراحات'),
   howtoAboutBody: define({}, () => 'تظهر الاقتراحات في اليوم والمهام والأهداف والأوراد، ولا يتغير شيء إلا بموافقتك.'),
   howtoPlanTitle: define({}, () => 'ترتيب اليوم بين الصلوات'),
-  howtoPlanBody: define({}, () => 'يُرتّب التطبيق خطواتك حسب أولويتها وأوقات فراغك بين الصلوات، ويقدّر مدة كل خطوة بمدد افتراضية.'),
+  howtoPlanBody: define({}, () => 'تُرتّب خطواتك حسب أولويتها وأوقات فراغك بين الصلوات.'),
   howtoRecoveryTitle: define({}, () => 'عودة هادئة وتقرير أسبوعي'),
-  howtoRecoveryBody: define({}, () => 'عند الانقطاع ثلاثة أيام أو أكثر يُقترح نصف الحمل المعتاد لثلاثة أيام، ويظهر تقرير أسبوعي بما يمكن تخفيفه أو رفعه.'),
+  howtoRecoveryBody: define({}, () => 'بعد انقطاع ثلاثة أيام يُقترح نصف الحمل، ويظهر تقرير أسبوعي.'),
   howtoTurnOff: define({}, () => 'يمكن إيقاف الاقتراحات كلها من الإعدادات، أو لهدف أو ورد بعينه من بطاقته.'),
   homeMuted: define({}, () => 'الاقتراحات متوقفة · يمكن تفعيلها من الإعدادات'),
 };

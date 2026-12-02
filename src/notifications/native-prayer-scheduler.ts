@@ -944,7 +944,7 @@ export async function schedulePrayerNotifications(opts: NativeScheduleOptions): 
         }
       }
       if (!warning && !exactGranted) {
-        warning = 'منبهات الأذان الدقيقة غير مفعلة — تمت الجدولة كمنبه تقريبي وقد يتأخر الأذان قليلًا أو يكتفي بصوت الإشعار عندما يكون التطبيق مغلقًا.';
+        warning = 'منبهات الأذان الدقيقة غير مفعلة — الجدولة تقريبية وقد يتأخر الأذان قليلًا.';
       }
     } catch (e) {
       warning = e instanceof Error ? e.message : 'فشل الجدولة';

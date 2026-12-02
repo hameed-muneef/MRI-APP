@@ -52,7 +52,7 @@ export default function QuranRevision({asset, state, onState, notify}: Props) {
 
   return <div className="quran-revision">
     <div className="quran-section-head">
-      <div><span className="eyebrow">مراجعة القرآن</span><h2>المراجعة المتباعدة</h2><p>فور الحفظ، ثم بعد يوم و٣ و٧ و١٤ و٣٠ يومًا. تعثر المقطع يعيده إلى قائمة اليوم، والنجاح المتتابع وحده يجعله راسخًا.</p></div>
+      <div><span className="eyebrow">مراجعة القرآن</span><h2>المراجعة المتباعدة</h2><p>فور الحفظ، ثم بعد يوم و٣ و٧ و١٤ و٣٠ يومًا.</p></div>
     </div>
 
     <div className="rev-schedule-strip" aria-label="جدول المراجعة">

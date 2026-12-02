@@ -36,7 +36,7 @@ export function OfflineNotice({title, children, onRetry, retryLabel = 'إعاد�
   return <section className="panel offline-notice" role="status" dir="rtl">
     <WifiOff size={22} aria-hidden="true"/>
     <h2>{title}</h2>
-    <p>{children ?? 'هذه الميزة تعمل عبر الإنترنت فقط. اتصل بالشبكة ثم أعد المحاولة — بقية التطبيق (المصحف، الأذكار، المهام، المحاسبة) تعمل بلا اتصال.'}</p>
+    <p>{children ?? 'هذه الميزة تحتاج اتصالًا بالإنترنت. بقية التطبيق (المصحف، الأذكار، المهام) تعمل بلا اتصال.'}</p>
     {onRetry && <button type="button" className="soft-btn" onClick={onRetry}>{retryLabel}</button>}
   </section>;
 }

@@ -308,7 +308,7 @@ export default function SettingsView({state, onReplace, notify, onOpenProfile, o
 
           <section className="panel">
             <h3><HardDrive size={18}/> التخزين المحلي والنسخ الاحتياطي</h3>
-            <p className="muted">جميع بياناتك — مهامك، خططك، أهدافك، أورادك، حفظ القرآن، الأذكار، والمنبهات — محفوظة محليًا على هذا الجهاز.</p>
+            <p className="muted">بياناتك محفوظة محليًا على هذا الجهاز.</p>
             {storageSummary && (
               <div className="hint settings-storage-hint">
                 <div><strong>حالة الحفظ الدائم:</strong> {storageSummary.persisted === true ? 'مفعّل على الجهاز' : storageSummary.persisted === false ? 'تخزين محلي قياسي' : 'متاح محليًا'}</div>
@@ -354,7 +354,7 @@ export default function SettingsView({state, onReplace, notify, onOpenProfile, o
           <details className="panel settings-collapsible">
             <summary><Lock size={18}/> الخصوصية ومصادر المحتوى</summary>
             <div className="settings-collapsible-body">
-              <p className="muted">بياناتك والموقع على جهازك فقط ولا يُرسلان إلى أي خادم. هذه أداة تنظيم شخصية وليست تقييمًا للعبادة.</p>
+              <p className="muted">بياناتك والموقع على جهازك فقط. هذه أداة تنظيم، وليست تقييمًا للعبادة.</p>
               <p className="muted">سياسة الخصوصية: <a href="https://alrabbaniyun.com/privacy.html" target="_blank" rel="noopener noreferrer">alrabbaniyun.com/privacy.html</a></p>
               <p className="muted small">مصادر المحتوى والتراخيص: <button type="button" className="link-btn" onClick={onOpenLicenses}>شاشة التراخيص والمصادر</button></p>
             </div>
