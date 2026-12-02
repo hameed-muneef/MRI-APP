@@ -1,12 +1,12 @@
 import {useState} from 'react';
-import {wirdPaceText} from '../coach/CoachWird';
-import {habitOn,wirdPace} from '../coach/habit';
-import SuggestionLine from '../coach/SuggestionLine';
+import {wirdPaceText} from '../../coach/CoachWird';
+import {habitOn,wirdPace} from '../../coach/habit';
+import SuggestionLine from '../../coach/SuggestionLine';
 import {PenLine,Flower2,Trash2,Plus,Info} from 'lucide-react';
-import {type View,type Period,type Wird,type Task,type TaskSchedule,periodKey,today} from '../app-state';
-import {uid} from '../id';
+import {type View,type Period,type Wird,type Task,type TaskSchedule,periodKey,today} from '../../app-state';
+import {uid} from '../../id';
 
-import type {CoachSettings} from '../coach/types';
+import type {CoachSettings} from '../../coach/types';
 
 type Props={wirds:Wird[];coachSettings?:CoachSettings;onWirds:(wirds:Wird[])=>void;onCountChange:(id:string,delta:number)=>void;notify:(message:string)=>void;navigate:(view:View)=>void;onAddTask?:(task:Task,schedule?:TaskSchedule)=>void};
 

@@ -1,5 +1,5 @@
 import {useEffect, useRef, useState} from 'react';
-import {useVisibleGoals} from '../subscription/useEntitlement';
+import {useVisibleGoals} from '../../subscription/useEntitlement';
 import {
   AlarmClock,
   Clock3,
@@ -15,8 +15,8 @@ import {
   UserRound,
   Volume2,
 } from 'lucide-react';
-import {type State, createSeed} from '../app-state';
-import CoachSettingsSection from '../coach/CoachSettingsSection';
+import {type State, createSeed} from '../../app-state';
+import CoachSettingsSection from '../../coach/CoachSettingsSection';
 import {
   deleteAllLocalData,
   exportLocalBackup,
@@ -25,27 +25,27 @@ import {
   importLocalBackup,
   requestPersistentStorage,
   type LocalStorageSummary,
-} from '../local-backup';
+} from '../../local-backup';
 import NotificationSettings, {
   consumeOpenSection,
   peekOpenSection,
   OPEN_SECTION_EVENT,
   type OpenSection,
-} from './notifications/NotificationSettings';
-import SoundPanel from './notifications/SoundPanel';
-import {AppearancePanel} from '../AppearanceToggle';
-import {InstallGuidePanel} from '../InstallApp';
-import {LOCAL_ONLY} from '../config';
-import {notifyNativePrefsChanged} from '../notifications/native-prayer-scheduler';
-import {LOCAL_NOTIFICATIONS_EVENT} from '../notifications/local-inbox';
-import {applyTheme, readAppearance} from '../appearance';
-import AdhanPlayer from './AdhanPlayer';
-import AudioDiagnostics from './AudioDiagnostics';
-import LocationPermissionPanel from './LocationPermissionPanel';
-import {useBackHandler} from '../navigation/useBackHandler';
-import {useCentralLocation} from '../hooks/useCentralLocation';
-import usePrayerTimes from '../usePrayerTimes';
-import {sanitizePrayerLocation} from '../prayer-location';
+} from '../../views/notifications/NotificationSettings';
+import SoundPanel from '../../views/notifications/SoundPanel';
+import {AppearancePanel} from '../../AppearanceToggle';
+import {InstallGuidePanel} from '../../InstallApp';
+import {LOCAL_ONLY} from '../../config';
+import {notifyNativePrefsChanged} from '../../notifications/native-prayer-scheduler';
+import {LOCAL_NOTIFICATIONS_EVENT} from '../../notifications/local-inbox';
+import {applyTheme, readAppearance} from '../../appearance';
+import AdhanPlayer from '../../views/AdhanPlayer';
+import AudioDiagnostics from '../../views/AudioDiagnostics';
+import LocationPermissionPanel from '../../views/LocationPermissionPanel';
+import {useBackHandler} from '../../navigation/useBackHandler';
+import {useCentralLocation} from '../../hooks/useCentralLocation';
+import usePrayerTimes from '../../usePrayerTimes';
+import {sanitizePrayerLocation} from '../../prayer-location';
 
 type Props = {
   state: State;

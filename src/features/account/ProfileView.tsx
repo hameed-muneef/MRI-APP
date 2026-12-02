@@ -1,9 +1,9 @@
 import {useEffect,useState,type FormEvent} from 'react';
 import {Globe,Lock,LogOut,Mail,Save,ShieldCheck,Trash2,UserRound} from 'lucide-react';
-import {authClient} from '../auth';
-import CountrySelector from '../CountrySelector';
-import {displayName,emptyProfile,fetchProfile,saveProfile,saveSettings,type Profile} from '../user-profile';
-import '../profile.css';
+import {authClient} from '../../auth';
+import CountrySelector from '../../CountrySelector';
+import {displayName,emptyProfile,fetchProfile,saveProfile,saveSettings,type Profile} from '../../user-profile';
+import '../../profile.css';
 
 type Props={user:{id:string;email?:string}|null;notify:(message:string)=>void;onProfileSaved?:()=>void};
 

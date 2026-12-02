@@ -1,8 +1,8 @@
 import {useState} from 'react';
 import {Clock,Check,Plus,Trash2} from 'lucide-react';
-import {type Period,type Task} from '../app-state';
-import {isTaskDone,markTaskDone} from '../task-periods';
-import {uid} from '../id';
+import {type Period,type Task} from '../../app-state';
+import {isTaskDone,markTaskDone} from '../../task-periods';
+import {uid} from '../../id';
 
 type Props={period:Period;tasks:Task[];prayers:Record<string,string>;showPrayerTimes?:boolean;onPrayer?:(name:string,time:string)=>void;onTasks:(tasks:Task[])=>void};
 

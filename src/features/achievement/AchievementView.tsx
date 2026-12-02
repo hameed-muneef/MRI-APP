@@ -1,18 +1,18 @@
 import {useEffect, useMemo, useState} from 'react';
 import {ArrowRight, BookOpen, ChevronLeft, Flower2, HandHeart, ListChecks, ScrollText, Target} from 'lucide-react';
-import '../achievement/achievement.css';
-import type {State} from '../app-state';
-import type {QuranAsset, QuranLearningState} from '../quran/types';
-import {loadQuran} from '../quran/content';
-import {loadMasteryState} from '../quran-mastery/storage';
-import {BILQURAN_PLAN_CHANGED_EVENT, buildBilQuranDailySteps, findBilQuranPlan, loadActiveBilQuranPlan} from '../quran-mastery/bilquran-plans';
-import {useBackHandler} from '../navigation/useBackHandler';
-import QuranProgress from './quran/QuranProgress';
-import {periodRange, type PeriodId} from '../achievement/dates';
+import '../../achievement/achievement.css';
+import type {State} from '../../app-state';
+import type {QuranAsset, QuranLearningState} from '../../quran/types';
+import {loadQuran} from '../../quran/content';
+import {loadMasteryState} from '../../quran-mastery/storage';
+import {BILQURAN_PLAN_CHANGED_EVENT, buildBilQuranDailySteps, findBilQuranPlan, loadActiveBilQuranPlan} from '../../quran-mastery/bilquran-plans';
+import {useBackHandler} from '../../navigation/useBackHandler';
+import QuranProgress from '../../views/quran/QuranProgress';
+import {periodRange, type PeriodId} from '../../achievement/dates';
 import {
   activeMasteryPlan, bilQuranSummary, insufficientRecords, firstLogDate, goalStats, logDays, planWindow, prayerStats, ratioOf, readingIn,
   statusOf, sunnahStats, taskStats, toneOf, verseCoverage, wirdStats, type DayKind, type Stat, type Tone
-} from '../achievement/selectors';
+} from '../../achievement/selectors';
 
 type Category = 'quran' | 'sunnah' | 'goals' | 'adhkar' | 'prayer' | 'tasks';
 type Props = {

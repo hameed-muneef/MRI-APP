@@ -1,26 +1,26 @@
 import {useEffect,useLayoutEffect,useRef,useState} from 'react';
-import {useBackHandler} from '../navigation/useBackHandler';
+import {useBackHandler} from '../../navigation/useBackHandler';
 import {
   BookOpen, Brain, Library, ScrollText, CalendarClock, 
   Flower2, BookType, Languages, Volume2
 } from 'lucide-react';
-import '../quran.css';
-import '../quran-navigation.css';
-import type {QuranAsset, QuranLearningState} from '../quran/types';
-import type {Task, TaskSchedule} from '../app-state';
-import {loadQuran} from '../quran/content';
-import MushafPages from './quran/MushafPages';
-import OfflineLibrary from './quran/OfflineLibrary';
-import RecitersAudioLibrary from './quran/RecitersAudioLibrary';
-import QuranMemorization from './quran/QuranMemorization';
-import QuranRevision from './quran/QuranRevision';
-import HadithLibrary from './quran/HadithLibrary';
-import QuranRoutine from './quran/QuranRoutine';
-import QuranJourney from './quran/QuranJourney';
-import HifzHome from './quran/HifzHome';
-import QuranPlansCard from './quran/QuranPlansCard';
-import AzkarLibrary from './AzkarLibrary';
-import {EmptyNote} from './quran/ui';
+import '../../quran.css';
+import '../../quran-navigation.css';
+import type {QuranAsset, QuranLearningState} from '../../quran/types';
+import type {Task, TaskSchedule} from '../../app-state';
+import {loadQuran} from '../../quran/content';
+import MushafPages from '../../views/quran/MushafPages';
+import OfflineLibrary from '../../views/quran/OfflineLibrary';
+import RecitersAudioLibrary from '../../views/quran/RecitersAudioLibrary';
+import QuranMemorization from '../../views/quran/QuranMemorization';
+import QuranRevision from '../../views/quran/QuranRevision';
+import HadithLibrary from '../../views/quran/HadithLibrary';
+import QuranRoutine from '../../views/quran/QuranRoutine';
+import QuranJourney from '../../views/quran/QuranJourney';
+import HifzHome from '../../views/quran/HifzHome';
+import QuranPlansCard from '../../views/quran/QuranPlansCard';
+import AzkarLibrary from '../../views/AzkarLibrary';
+import {EmptyNote} from '../../views/quran/ui';
 
 export type QuranSection = 'mushaf' | 'tafsir' | 'translations' | 'reciters' | 'hifz' | 'revision' | 'legacy' | 'bukhari' | 'muslim' | 'sunnah' | 'routine' | 'azkar';
 
