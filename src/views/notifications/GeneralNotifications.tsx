@@ -141,7 +141,7 @@ export default function GeneralNotifications({notify}: {notify: (message: string
             <small className="muted">طريقة موحّدة على مستوى الجهاز كله (تشمل الأذان والمهام والمنبهات).</small>
           </label>
           <label>صوت التذكيرات الافتراضي
-            <SoundSelectField value={prefs.reminder_settings.default_sound_id} onChange={sound => change({reminder_settings: {...prefs.reminder_settings, default_sound_id: sound}})}/>
+            <SoundSelectField value={prefs.reminder_settings.default_sound_id} onChange={sound => change({reminder_settings: {...prefs.reminder_settings, default_sound_id: sound}})} hideTakbeer/>
           </label>
           <label>مدة الغفوة (دقائق)
             <input type="number" inputMode="numeric" min={1} max={120} value={prefs.reminder_settings.snooze_minutes}

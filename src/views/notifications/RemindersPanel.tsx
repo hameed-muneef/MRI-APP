@@ -883,7 +883,7 @@ export default function RemindersPanel({
               </select>
             </label>
             <label>صوت المنبه
-              <SoundSelectField value={draft.soundId} onChange={id => setDraft({...draft, soundId: id})}/>
+              <SoundSelectField value={draft.soundId} onChange={id => setDraft({...draft, soundId: id})} hideTakbeer/>
             </label>
           </div>
 

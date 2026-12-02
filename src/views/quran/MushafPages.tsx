@@ -57,6 +57,21 @@ type Props = {
 
 type PageBlock = {page: number; verses: QuranVerse[]};
 
+/**
+ * نص الحقل بعد حذف ملاحظة: المسودة تفضل زي ما هي إلا لو المحذوفة على الآية المفتوحة.
+ * معزولة هنا عشان تتغطى باختبار من غير تشغيل الشاشة كلها.
+ */
+export function noteTextAfterDelete(
+  notes: {id: string; surah: number; ayahStart: number; body: string}[],
+  removed: {id: string; surah: number; ayahStart: number} | undefined,
+  active: {s: number; a: number} | null,
+  removedId: string,
+): string | null {
+  if (!active || !removed) return null;
+  if (removed.surah !== active.s || removed.ayahStart !== active.a) return null;
+  const left = notes.find(n => n.id !== removedId && n.surah === active.s && n.ayahStart === active.a);
+  return left?.body ?? '';
+}
 export default function MushafPages({asset, state, onState, notify, autoPlayToken = 0}: Props) {
   const online = useOnline();
 
@@ -496,11 +511,13 @@ export default function MushafPages({asset, state, onState, notify, autoPlayToke
   };
 
   const deleteNote = (id: string) => {
-    patch({notes: (stateRef.current.notes ?? []).filter(n => n.id !== id)});
-    if (active) {
-      const left = (stateRef.current.notes ?? []).find(n => n.surah === active.s && n.ayahStart === active.a);
-      setNoteText(left?.body ?? '');
-    }
+    const list = stateRef.current.notes ?? [];
+    const removed = list.find(n => n.id === id);
+    patch({notes: list.filter(n => n.id !== id)});
+    // المسودة اللي المستخدم بيكتبها على الآية المفتوحة تفضل زي ما هي، إلا لو اللي اتحذف
+    // هو ملاحظة نفس الآية — ساعتها الحقل يعرض الملاحظة الباقية (أو يفضى).
+    const nextText = noteTextAfterDelete(list, removed, active, id);
+    if (nextText !== null) setNoteText(nextText);
     notify('حُذفت الملاحظة.');
   };
 
