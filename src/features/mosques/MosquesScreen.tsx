@@ -2,6 +2,7 @@ import { useState, type CSSProperties } from 'react';
 import { Capacitor } from '@capacitor/core';
 import { Car, Footprints, LocateFixed, MapPin, RefreshCw, ShieldCheck, SlidersHorizontal, WifiOff } from 'lucide-react';
 import { formatArabicDistance } from '../../lib/geo';
+import { describeLocationSource } from '../../lib/location-source';
 import { openAppSettings } from '../../lib/settings-opener';
 import { MAX_RADIUS_METERS, MIN_RADIUS_METERS, RADIUS_OPTIONS, radiusFromSlider, sliderFromRadius, useNearbyMosques } from '../../hooks/useNearbyMosques';
 import { useOnline } from '../../online';
@@ -42,7 +43,6 @@ export default function MosquesScreen({ notify, onOpenLicenses }: MosquesScreenP
     mosques,
     meta,
     countriesList,
-    countryNameAr,
     outsideRegion,
     loadingData,
     dataError,
@@ -260,19 +260,17 @@ export default function MosquesScreen({ notify, onOpenLicenses }: MosquesScreenP
             </div>
 
             <div className="mosques-location-bar">
-              <span>
-                الموقع الحالي:{' '}
+              <span className="mosques-location-source">
                 <strong>
-                  {coords.source === 'manual'
-                    ? coords.label
-                    : countryNameAr
-                      ? `موقعي (${countryNameAr})`
-                      : 'موقعي (GPS)'}
+                  {describeLocationSource({
+                    source: coords.source === 'gps' ? 'device' : 'manual',
+                    accuracy: coords.accuracy,
+                    label: coords.label,
+                  })}
                 </strong>
               </span>
               {coords.source === 'manual' && (
                 <span className="mosques-distance-origin">
-                  المسافات محسوبة من: {coords.label}
                   <button type="button" className="soft-btn" onClick={() => requestGps()}>
                     <LocateFixed size={16} aria-hidden="true" />
                     <span>استخدم موقعي</span>
