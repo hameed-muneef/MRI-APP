@@ -1121,3 +1121,35 @@ html #root .mosques-radius-custom input[type=number]{grid-area:num}
 html #root .mosques-radius-custom label{grid-area:label}
 html #root .mosques-chip-btn.active,html #root .mosques-chip-btn.active *{color:#fff!important}
 html #root .mosques-radius-group{display:grid!important;grid-template-columns:repeat(4,1fr)!important;gap:8px}html #root .mosques-radius-group .mosques-chip-btn{padding-inline:4px}
+
+/* PR-14/ب: الشبكة تبقى كما هي — لا حذف لبطاقة ولا لقسم.
+   الغرض: توحيد ارتفاع بطاقات الصف الواحد ومحاذاة الوصف ورابط السهم. */
+html #root .app main.main .feature-grid {
+  align-items: stretch;
+}
+html #root .app main.main .feature-card {
+  min-height: 172px;
+}
+html #root .app main.main .feature-card .feature-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+html #root .app main.main .feature-card .feature-copy span {
+  min-height: 2.7em;
+  line-height: 1.35;
+  text-wrap: pretty;
+}
+html #root .app main.main .feature-card .feature-arrow {
+  bottom: 14px;
+}
+@media (max-width: 390px) {
+  html #root .app main.main .feature-card {
+    min-height: 164px;
+  }
+  html #root .app main.main .feature-card .feature-copy span {
+    min-height: 2.7em;
+    font-size: 11px;
+  }
+}
