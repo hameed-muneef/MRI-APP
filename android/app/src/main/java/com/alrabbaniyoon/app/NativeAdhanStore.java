@@ -54,6 +54,19 @@ public final class NativeAdhanStore {
         "adhan_hadrawi",
         "adhan_zubaidi",
         "adhan_aqsa",
+        // بقية الأذانات المرفقة في public/sounds/adhan: كانت في res/raw وفي الكتالوج
+        // لكن من غير اسمها هنا، فـsanitizeAdhanRawName كانت بترجّع الافتراضي بصمت (المستخدم
+        // يختار أذان ويسمع الملا).
+        "adhan_nabawi",
+        "adhan_fajr_malmo",
+        "adhan_istanbul",
+        "adhan_shalqar",
+        "adhan_classic",
+        "adhan_ghana",
+        "adhan_casablanca",
+        // تكبيرات العيد (منتقى صوت مستقل): الملفان كانا ناقصين من res/raw أصلًا.
+        "takbeerat_eid",
+        "takbeerat_malmo",
         // نغمات التنبيه المرخّصة (public/sounds/tones): لكل واحدة قناتها وصوتها من res/raw.
         "tone_takbir_short",
         "tone_takbirat_al_ihram",

@@ -6,6 +6,7 @@ import {
   BUNDLED_ADHAN_SOUNDS,
   DEFAULT_ADHAN_ID,
   EID_TAKBEERAT_SOUND,
+  EID_TAKBEERAT_SOUNDS,
   findOrdinaryAdhan,
   resolvePrayerAdhan,
 } from './adhan-catalog';
@@ -67,10 +68,15 @@ describe('adhan-catalog', () => {
     expect(publicHashes.size).toBe(19);
     expect(rawHashes.size).toBe(19);
 
-    const eidPublicPath = resolve(process.cwd(), 'public/sounds/adhan', EID_TAKBEERAT_SOUND.fileName);
-    const eidRawPath = resolve(process.cwd(), 'android/app/src/main/res/raw', EID_TAKBEERAT_SOUND.fileName);
-    expect(existsSync(eidPublicPath)).toBe(true);
-    expect(existsSync(eidRawPath)).toBe(false);
+    // تكبيرات العيد كانت مستثناة من res/raw (فما كانتش بتشتغل على أندرويد أصلًا)؛
+    // دلوقتي الملفان لازم يكونوا في المكانين ومتطابقين زي باقي الأصوات.
+    for (const entry of EID_TAKBEERAT_SOUNDS) {
+      const eidPublicPath = resolve(process.cwd(), 'public/sounds/adhan', entry.fileName);
+      const eidRawPath = resolve(process.cwd(), 'android/app/src/main/res/raw', entry.fileName);
+      expect(existsSync(eidPublicPath), entry.fileName).toBe(true);
+      expect(existsSync(eidRawPath), entry.fileName).toBe(true);
+      expect(sha256(eidRawPath), entry.fileName).toBe(sha256(eidPublicPath));
+    }
   });
 
   it('keeps Eid Takbeerat separated and never resolves it as an ordinary prayer Adhan', () => {
