@@ -1205,11 +1205,6 @@ html[data-theme="dark"] #root .app .topbar .topbar-settings.active {
   padding: 12px !important;
 }
 
-#root .app .quran-practice-text {
-  font-size: 19px !important;
-  line-height: 1.95 !important;
-}
-
 #root .app .quran-practice-footer p {
   min-width: 0 !important;
 }
