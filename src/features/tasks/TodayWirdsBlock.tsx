@@ -144,7 +144,7 @@ export default function TodayWirdsBlock({
                   disabled={!onComplete}
                 >
                   <CheckCircle2 size={16} aria-hidden="true"/>
-                  <span>إنجاز</span>
+                  <span className="today-task-btn-label">إنجاز</span>
                 </button>
                 {onOpenWirds && (
                   <button type="button" className="soft-btn today-task-open-btn" onClick={onOpenWirds}>
@@ -155,12 +155,13 @@ export default function TodayWirdsBlock({
                   <button
                     type="button"
                     className={`soft-btn agenda-schedule-btn${isOpen ? ' is-open' : ''}`}
+                    aria-label={isMissed ? 'إعادة جدولة' : scheduledDate ? 'تعديل الموعد' : 'جدولة'}
                     aria-expanded={isOpen}
                     aria-controls={`wird-schedule-${wird.id}`}
                     onClick={() => setOpenScheduleId(current => (current === wird.id ? null : wird.id))}
                   >
                     <CalendarClock size={15} aria-hidden="true"/>
-                    <span>{isMissed ? 'إعادة جدولة' : scheduledDate ? 'تعديل الموعد' : 'جدولة'}</span>
+                    <span className="today-task-btn-label">{isMissed ? 'إعادة جدولة' : scheduledDate ? 'تعديل الموعد' : 'جدولة'}</span>
                   </button>
                 )}
               </div>
