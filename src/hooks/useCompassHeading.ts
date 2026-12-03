@@ -116,15 +116,25 @@ class NativeCompassProvider implements CompassProvider {
     void (async () => {
       try {
         const avail = await NativeCompass.isAvailable();
-        if (!avail.available) {
+        if (!avail.available || !this.running) {
           this.running = false;
           return;
         }
         await NativeCompass.start();
-        this.listener = await NativeCompass.addListener('heading', (data) => {
+        if (!this.running) {
+          void NativeCompass.stop();
+          return;
+        }
+        const listener = await NativeCompass.addListener('heading', (data) => {
           if (!this.running) return;
           cb(normalizeAngle(data.heading), data.pitch, data.roll, 'native', data.accuracy);
         });
+        if (!this.running) {
+          void listener.remove();
+          void NativeCompass.stop();
+          return;
+        }
+        this.listener = listener;
       } catch {
         this.running = false;
       }
@@ -222,6 +232,7 @@ export function useCompassHeading(enabled: boolean, coords: { latitude: number; 
       provider.start((h, beta, gamma, source, accuracy) => {
         eventCountRef.current += 1;
         if (!mountedRef.current) return;
+        setHasSensor((prev) => (prev ? prev : true));
 
         const flat = (Math.abs(beta) < 30) || (Math.abs(beta) > 150);
         const tooTilted = source === 'native' ? false : (!flat || Math.abs(gamma) > 45); // الأصلي يعالج الإمالة داخليًا

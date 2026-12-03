@@ -207,7 +207,10 @@ export default function QiblaScreen({ notify }: Props) {
 
       {(geo.status !== 'ready' || geo.error) && !manualCity && (
         <div className="qibla-banner info">
-          {statusText(geo.status)} {geo.error && geo.status !== 'loading' ? geo.error : ''}
+          {statusText(geo.status)}
+          {geo.error && geo.status !== 'loading' && geo.status !== 'error' && geo.error !== statusText(geo.status)
+            ? ` ${geo.error}`
+            : ''}
         </div>
       )}
 
@@ -258,7 +261,7 @@ export default function QiblaScreen({ notify }: Props) {
       )}
 
       {manualCity && (
-        <button className="soft-btn qibla-reset" onClick={() => central.clearManual()}>
+        <button className="soft-btn qibla-reset" onClick={handleUseGps}>
           <RotateCcw size={16} /> العودة إلى GPS
         </button>
       )}

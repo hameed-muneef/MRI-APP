@@ -1,6 +1,6 @@
 // المسودة اللي المستخدم بيكتبها على آية مالهاش علاقة بحذف ملاحظة آية تانية.
 import {describe, expect, it} from 'vitest';
-import {noteTextAfterDelete} from './MushafPages';
+import {autoScrollSpeedLabel, noteTextAfterDelete} from './MushafPages';
 
 const notes = [
   {id: 'a', surah: 2, ayahStart: 5, body: 'ملاحظة الآية ٥'},
@@ -24,5 +24,16 @@ describe('noteTextAfterDelete', () => {
 
   it('مفيش آية مفتوحة → ما بيمسحش المسودة', () => {
     expect(noteTextAfterDelete(notes, notes[0], null, 'a')).toBeNull();
+  });
+});
+
+describe('autoScrollSpeedLabel', () => {
+  it('يعيد التسمية الأقرب على كامل نطاق شريط السرعة (40..1400)', () => {
+    expect(autoScrollSpeedLabel(40)).toBe('بطيء جدًا');
+    expect(autoScrollSpeedLabel(120)).toBe('بطيء جدًا');
+    expect(autoScrollSpeedLabel(240)).toBe('بطيء');
+    expect(autoScrollSpeedLabel(360)).toBe('متوسط');
+    expect(autoScrollSpeedLabel(700)).toBe('سريع');
+    expect(autoScrollSpeedLabel(1400)).toBe('الأسرع');
   });
 });

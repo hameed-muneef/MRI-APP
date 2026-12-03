@@ -34,11 +34,13 @@ import NotificationSettings, {
 } from '../../views/notifications/NotificationSettings';
 import SoundPanel from '../../views/notifications/SoundPanel';
 import {AppearancePanel} from '../../AppearanceToggle';
+import {FontScalePanel} from '../../FontScalePanel';
 import {InstallGuidePanel} from '../../InstallApp';
 import {LOCAL_ONLY} from '../../config';
 import {notifyNativePrefsChanged} from '../../notifications/native-prayer-scheduler';
 import {LOCAL_NOTIFICATIONS_EVENT} from '../../notifications/local-inbox';
 import {applyTheme, readAppearance} from '../../appearance';
+import {applyFontScale, readFontScale} from '../../font-scale';
 import AdhanPlayer from '../../views/AdhanPlayer';
 import AudioDiagnostics from '../../views/AudioDiagnostics';
 import LocationPermissionPanel from '../../views/LocationPermissionPanel';
@@ -196,6 +198,7 @@ export default function SettingsView({state, onReplace, notify, onOpenProfile, o
     }
     onReplace(createSeed());
     applyTheme(readAppearance(null));
+    applyFontScale(readFontScale(null));
     notifyNativePrefsChanged();
     if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent(LOCAL_NOTIFICATIONS_EVENT));
     setConfirmReset(false);
@@ -295,6 +298,8 @@ export default function SettingsView({state, onReplace, notify, onOpenProfile, o
           )}
 
           <AppearancePanel/>
+
+          <FontScalePanel/>
 
           <section className="panel">
             <h3><MapPin size={18}/> الموقع</h3>

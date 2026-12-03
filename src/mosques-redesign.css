@@ -321,19 +321,19 @@ html #root .app .mosque-card-icon::after {
 html #root .app .mosque-card-text h3 { color: var(--mq-text) !important; font-size: 17px; font-weight: 800; }
 html #root .app .mosque-card-loc { color: var(--mq-muted) !important; }
 html #root .app .mosque-distance-badge {
-  min-width: 78px;
-  padding: 8px 12px;
-  border-radius: 16px;
+  min-width: 56px;
+  padding: 4px 8px;
+  border-radius: 10px;
   background: linear-gradient(145deg, var(--hm-gold-pale), var(--mq-gold)) !important;
   color: var(--hm-on-gold-dark) !important;
   border: 0 !important;
-  box-shadow: 0 6px 12px rgba(138, 106, 31, .25);
+  box-shadow: 0 4px 8px rgba(138, 106, 31, .2);
 }
-html #root .app .mosque-distance-badge strong { font-size: 16px; font-weight: 800; color: var(--hm-on-gold-dark); }
-html #root .app .mosque-distance-badge small { color: var(--hm-warn-text-strong) !important; font-weight: 700; }
+html #root .app .mosque-distance-badge strong { font-size: 12.5px; font-weight: 800; line-height: 1.25; color: var(--hm-on-gold-dark); }
+html #root .app .mosque-distance-badge small { font-size: 9.5px; line-height: 1.25; color: var(--hm-warn-text-strong) !important; font-weight: 700; }
 html #root .app .mosque-eta {
   display: inline-flex;
-  padding: 7px 12px;
+  padding: 5px 10px;
   margin: 0;
   border-radius: 999px;
   background: var(--mq-soft);
@@ -345,16 +345,30 @@ html #root .app .mosque-eta svg { color: var(--mq-mid); }
 html #root .app .mosque-eta small { color: var(--mq-muted); }
 html #root .app .mosque-card .mosque-maps-btn.primary,
 html #root .app .mosque-maps-btn {
-  min-height: 48px;
-  border-radius: 16px;
-  background: var(--mq-deep) linear-gradient(145deg, var(--mq-mid), var(--mq-deep)) !important;
-  background-color: var(--mq-deep) !important;
-  background-image: linear-gradient(145deg, var(--mq-mid), var(--mq-deep)) !important;
-  color: var(--hm-on-fill) !important;
-  border: 1px solid rgba(227, 194, 122, .6) !important;
-  box-shadow: 0 8px 16px rgba(15, 61, 58, .3);
+  flex: 0 0 auto !important;
+  width: 132px !important;
+  min-width: 132px !important;
+  height: 34px !important;
+  min-height: 34px !important;
+  padding: 0 10px !important;
+  border-radius: 10px !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  gap: 5px !important;
+  white-space: nowrap !important;
+  background: #1e6f5c !important;
+  background-image: none !important;
+  color: #ffffff !important;
+  border: 1px solid #17594a !important;
+  box-shadow: 0 1px 3px rgba(15, 61, 58, .18) !important;
 }
-html #root .app .mosque-maps-btn svg { color: var(--mq-gold); }
+html[data-theme="dark"] #root .app .mosque-card .mosque-maps-btn.primary,
+html[data-theme="dark"] #root .app .mosque-maps-btn {
+  background: #1f5f4d !important;
+  border-color: #3e8a72 !important;
+  color: #f4f7ff !important;
+}
+html #root .app .mosque-maps-btn svg { color: currentColor !important; width: 13px; height: 13px; flex-shrink: 0; }
 html #root .app .mosque-maps-btn:active { transform: scale(.98); }
 
 /* ---------- Empty / error / prompt states ---------- */

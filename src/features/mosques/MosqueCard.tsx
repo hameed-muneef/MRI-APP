@@ -43,8 +43,8 @@ export default function MosqueCard({ mosque, travelMode, online, onOpenMaps }: M
           onClick={() => onOpenMaps(mosque)}
           aria-label={`افتح ${displayName} في خرائط Google (${travelMode === 'walking' ? 'مشي' : 'سيارة'})`}
         >
-          <ExternalLink size={16} aria-hidden="true" />
-          <span>افتح في خرائط Google</span>
+          <ExternalLink size={13} aria-hidden="true" />
+          <span>فتح في الخريطة</span>
         </button>
         {!online && (
           <span className="mosque-offline-hint">يتطلب خرائط Google اتصالًا بالإنترنت</span>

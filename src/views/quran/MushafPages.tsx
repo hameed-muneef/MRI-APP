@@ -39,6 +39,19 @@ const AUTO_SCROLL_SPEEDS = [
   {value: 1200, label: 'الأسرع'},
 ];
 
+export function autoScrollSpeedLabel(speed: number): string {
+  let closest = AUTO_SCROLL_SPEEDS[0];
+  let bestDiff = Math.abs(speed - closest.value);
+  for (let i = 1; i < AUTO_SCROLL_SPEEDS.length; i += 1) {
+    const diff = Math.abs(speed - AUTO_SCROLL_SPEEDS[i].value);
+    if (diff < bestDiff) {
+      closest = AUTO_SCROLL_SPEEDS[i];
+      bestDiff = diff;
+    }
+  }
+  return closest.label;
+}
+
 const TOOLBAR_OFFSET = 92;
 // نافذة الرسم (PR-12): تُرسم الصفحات القريبة من موضع القراءة فقط. ارتفاع كل صفحة
 // يُقاس فعليًا ويُحفظ، وما لم يُقس بعد يأخذ تقديرًا مبدئيًا. الحاوية تحمل ارتفاع
@@ -541,14 +554,15 @@ export default function MushafPages({asset, state, onState, notify, autoPlayToke
     setActive(null);
   }, []);
 
-  // الرجوع يغلق الطبقة المفتوحة في المصحف: بطاقة الآية، ثم قائمة القراء، ثم الختمة، ثم العلامات، ثم البحث.
+  // الرجوع يغلق الطبقة المفتوحة في المصحف: بطاقة الآية، ثم قائمة القراء، ثم الختمة، ثم العلامات، ثم البحث، ثم المزيد.
   useBackHandler(() => {
     if (active) { closePopover(); return; }
     if (recitersModalOpen) { setRecitersModalOpen(false); return; }
     if (khatmahOpen) { setKhatmahOpen(false); setConfirmKhatmahReset(false); return; }
     if (bookmarksOpen) { setBookmarksOpen(false); return; }
-    if (searchOpen) { setSearchOpen(false); }
-  }, Boolean(active || recitersModalOpen || khatmahOpen || bookmarksOpen || searchOpen));
+    if (searchOpen) { setSearchOpen(false); return; }
+    if (moreOpen) { setMoreOpen(false); }
+  }, Boolean(active || recitersModalOpen || khatmahOpen || bookmarksOpen || searchOpen || moreOpen));
 
   const pauseContinuous = useCallback(() => {
     void backgroundAudio.pause();
@@ -678,8 +692,10 @@ export default function MushafPages({asset, state, onState, notify, autoPlayToke
   // التمرير التلقائي: سلس، قابل للإيقاف، ويُبقي الشاشة مستيقظة إن أمكن.
   useEffect(() => {
     if (!autoScroll) {
-      autoScrollingRef.current = false;
-      setPage(pageAtScroll(window.scrollY));
+      if (autoScrollingRef.current) {
+        autoScrollingRef.current = false;
+        setPage(pageAtScroll(window.scrollY));
+      }
       return;
     }
     autoScrollingRef.current = true;
@@ -1008,7 +1024,7 @@ export default function MushafPages({asset, state, onState, notify, autoPlayToke
           <div className="mf-speed">
             <div className="mf-speed-head">
               <span className="mf-tool-label">سرعة التمرير</span>
-              <span className="mf-speed-val">{AUTO_SCROLL_SPEEDS.find(sp => sp.value === autoSpeed)?.label ?? 'متوسط'}</span>
+              <span className="mf-speed-val">{autoScrollSpeedLabel(autoSpeed)}</span>
             </div>
             <input type="range" min={40} max={1400} step={20} value={autoSpeed} onChange={event => setAutoSpeed(Number(event.target.value))} aria-label="سرعة التمرير التلقائي" className="mf-slider"/>
           </div>
@@ -1245,7 +1261,7 @@ export default function MushafPages({asset, state, onState, notify, autoPlayToke
                 <small className="muted">{surahInfo(asset, bm.surah)?.name ?? `سورة ${bm.surah}`} · آية {toArabicNumber(bm.ayah)} · صفحة {toArabicNumber(bm.page ?? (asset.verses.find(v => v.s === bm.surah && v.a === bm.ayah)?.p ?? 1))}</small>
               </div>
               <div className="mf-bm-actions">
-                <button type="button" className="soft-btn" onClick={() => { const target = bm.page ?? (asset.verses.find(v => v.s === bm.surah && v.a === bm.ayah)?.p ?? 1); setBookmarksOpen(false); scrollToPage(target); const v = asset.verses.find(x => x.s === bm.surah && x.a === bm.ayah); if (v) { setActive(v); setSheetTab('actions'); } }}>انتقال</button>
+                <button type="button" className="soft-btn" onClick={() => { const target = bm.page ?? (asset.verses.find(v => v.s === bm.surah && v.a === bm.ayah)?.p ?? 1); setBookmarksOpen(false); goToPage(target); const v = asset.verses.find(x => x.s === bm.surah && x.a === bm.ayah); if (v) { setActive(v); setSheetTab('actions'); } }}>انتقال</button>
                 <button type="button" className="icon-btn" aria-label="حذف العلامة" onClick={() => { patch({bookmarks: (stateRef.current.bookmarks ?? []).filter(item => item.id !== bm.id)}); notify('أُزيلت العلامة.'); }}><Trash2 size={15}/></button>
               </div>
             </li>

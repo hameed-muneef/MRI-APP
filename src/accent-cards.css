@@ -606,19 +606,23 @@ html[data-theme="light"]:root:root:root #root .app.app main.main .mosque-card-lo
 }
 html[data-theme="light"]:root:root:root #root .app.app main.main .mosque-distance-badge {
   background: #EEF5FC !important;
-  border: 1.5px solid #B5D1EE !important;
-  border-radius: 12px !important;
+  border: 1px solid #B5D1EE !important;
+  border-radius: 10px !important;
   color: #1B5694 !important;
   box-shadow: none !important;
-  padding: 6px 10px !important;
+  min-width: 56px !important;
+  padding: 4px 8px !important;
 }
 html[data-theme="light"]:root:root:root #root .app.app main.main .mosque-distance-badge strong {
   color: #1B5694 !important;
-  font-size: 15px !important;
+  font-size: 12.5px !important;
+  line-height: 1.25 !important;
   font-weight: 800 !important;
 }
 html[data-theme="light"]:root:root:root #root .app.app main.main .mosque-distance-badge small {
   color: #46607A !important;
+  font-size: 9.5px !important;
+  line-height: 1.25 !important;
   font-weight: 600 !important;
 }
 html[data-theme="light"]:root:root:root #root .app.app main.main .mosque-eta {
@@ -634,20 +638,29 @@ html[data-theme="light"]:root:root:root #root .app.app main.main .mosque-eta svg
 }
 html[data-theme="light"]:root:root:root #root .app.app main.main .mosque-card .mosque-maps-btn,
 html[data-theme="light"]:root:root:root #root .app.app main.main .mosque-card .mosque-maps-btn.primary {
-  min-height: 44px !important;
-  border-radius: 12px !important;
-  background: #1B5694 !important;
+  flex: 0 0 auto !important;
+  width: 132px !important;
+  min-width: 132px !important;
+  height: 34px !important;
+  min-height: 34px !important;
+  padding: 0 10px !important;
+  border-radius: 10px !important;
+  font-size: 12px !important;
+  line-height: 1 !important;
+  gap: 5px !important;
+  white-space: nowrap !important;
+  background: #1e6f5c !important;
   background-image: none !important;
-  border: 1.5px solid #144273 !important;
-  color: #FFFFFF !important;
-  box-shadow: 0 3px 10px rgba(27, 86, 148, 0.18) !important;
+  border: 1px solid #17594a !important;
+  color: #ffffff !important;
+  box-shadow: 0 1px 3px rgba(30, 111, 92, 0.16) !important;
   font-weight: 700 !important;
 }
 html[data-theme="light"]:root:root:root #root .app.app main.main .mosque-card .mosque-maps-btn:hover {
-  background: #144273 !important;
+  background: #17594a !important;
 }
 html[data-theme="light"]:root:root:root #root .app.app main.main .mosque-card .mosque-maps-btn svg {
-  color: #FFFFFF !important;
+  color: #ffffff !important;
 }
 
 /* بطاقات الإذن / خارج النطاق / الاختيار اليدوي / الإسناد */

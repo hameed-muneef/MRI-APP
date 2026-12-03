@@ -1,0 +1,182 @@
+/* ==========================================================================
+   Al-Rabbaniyyun — Reusable Design Tokens (Light & Dark)
+   --------------------------------------------------------------------------
+   Warm, calm, spiritually rooted emerald + soft-cream palette.
+   Prefix: --rb-  (reusable across Home, Hayati, and all other screens).
+   RTL-safe & high-contrast WCAG 2.2 AA+ verified across Light & Dark.
+   ========================================================================== */
+
+:root,
+:root[data-theme="light"] {
+  /* ---- Canvas & Background ---- */
+  --rb-bg-start: #F7F5EE;
+  --rb-bg-end: #EEF3EC;
+  --rb-bg-gradient: linear-gradient(180deg, #F7F5EE 0%, #EEF3EC 100%);
+  /* Subtle 8-point Islamic geometric star lattice at ~3.6% opacity */
+  --rb-bg-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%2312372A' stroke-opacity='0.036' stroke-width='1'%3E%3Cpath d='M32 4 L40 24 L60 32 L40 40 L32 60 L24 40 L4 32 L24 24 Z'/%3E%3Crect x='14' y='14' width='36' height='36' transform='rotate(45 32 32)'/%3E%3Ccircle cx='32' cy='32' r='6'/%3E%3C/g%3E%3C/svg%3E");
+
+  /* ---- Surfaces ---- */
+  --rb-surface-card: rgba(255, 255, 255, 0.97);
+  --rb-surface-card-solid: #FFFFFF;
+  --rb-surface-card-hover: #FFFFFF;
+  --rb-surface-subtle: #F2F6F1;
+  --rb-surface-date: rgba(255, 255, 255, 0.95);
+
+  /* ---- Hero Islamic Banner & Topbar ---- */
+  --rb-hero-start: #0F5C45;
+  --rb-hero-mid: #146E52;
+  --rb-hero-end: #1B7F5E;
+  --rb-hero-gradient: linear-gradient(135deg, #0F5C45 0%, #146E52 52%, #1B7F5E 100%);
+  --rb-hero-border: rgba(212, 175, 55, 0.34);
+  --rb-hero-text: #FFFFFF;
+  --rb-hero-sub: #EBF7F2;
+  --rb-gold: #C89B2B;
+  --rb-gold-on-hero: #F4DB86;
+  --rb-banner-scrim: linear-gradient(125deg, rgba(10, 48, 35, 0.92) 0%, rgba(14, 68, 50, 0.84) 56%, rgba(18, 84, 62, 0.78) 100%);
+  --rb-topbar-bg: linear-gradient(90deg, #0F5C45 0%, #176D52 100%);
+
+  /* ---- Typography (High-Contrast WCAG AA+ verified) ---- */
+  --rb-text-primary: #12372A;      /* 13.08:1 on #FFFFFF, 11.99:1 on #F7F5EE */
+  --rb-text-secondary: #3E564B;    /* 7.91:1 on #FFFFFF, 7.25:1 on #F7F5EE */
+  --rb-text-accent: #0F5C45;       /* 7.96:1 on #FFFFFF */
+  --rb-text-accent-hover: #0A4433;
+  --rb-chevron: #4A6558;
+
+  /* ---- Semantic Status Colors (Light) ---- */
+  --rb-warn-bg: #FBF4E2;
+  --rb-warn-border: #DFC37C;
+  --rb-warn-text: #6F4E07;         /* 7.1:1 on #FBF4E2 */
+  --rb-danger-bg: #FDEEEC;
+  --rb-danger-border: #E5A9A2;
+  --rb-danger-text: #9E2A20;       /* 6.6:1 on #FDEEEC */
+  --rb-ok-bg: #E8F5EE;
+  --rb-ok-border: #9CCCB3;
+  --rb-ok-text: #0F5C45;
+
+  /* ---- Semantic Icon Chips (15% tint fill + crisp full tint icon) ---- */
+  --rb-chip-emerald-bg: rgba(15, 92, 69, 0.14);
+  --rb-chip-emerald-fg: #0F5C45;
+  --rb-chip-amber-bg: rgba(196, 126, 10, 0.15);
+  --rb-chip-amber-fg: #8C5600;
+  --rb-chip-gold-bg: rgba(196, 155, 38, 0.16);
+  --rb-chip-gold-fg: #7B5706;
+  --rb-chip-teal-bg: rgba(13, 107, 100, 0.14);
+  --rb-chip-teal-fg: #0B615A;
+
+  /* ---- Borders & Dividers ---- */
+  --rb-border-card: #C9DDD0;
+  --rb-border-card-hover: #9EC4AC;
+  --rb-border-divider: rgba(18, 55, 42, 0.11);
+  --rb-border-nav: rgba(201, 221, 208, 0.95);
+
+  /* ---- Shadows & Elevation ---- */
+  --rb-shadow-card: 0 4px 14px rgba(18, 55, 42, 0.07);
+  --rb-shadow-card-hover: 0 8px 20px rgba(18, 55, 42, 0.11);
+  --rb-shadow-card-pressed: 0 8px 22px rgba(15, 55, 36, 0.14);
+  --rb-shadow-hero: 0 10px 24px rgba(15, 92, 69, 0.22);
+  --rb-shadow-nav: 0 -6px 22px rgba(18, 55, 42, 0.08);
+
+  /* ---- Bottom Navigation (Frosted Glass) ---- */
+  --rb-nav-bg: rgba(255, 255, 255, 0.88);
+  --rb-nav-blur: 16px;
+  --rb-nav-active-bg: linear-gradient(135deg, #0F5C45 0%, #1B7F5E 100%);
+  --rb-nav-active-fg: #FFFFFF;
+  --rb-nav-inactive-icon: #5C7368; /* 4.8:1 UI graphic on frosted white */
+  --rb-nav-inactive-label: #3E564B;/* 7.4:1 AA text on frosted white */
+  --rb-nav-active-shadow: 0 4px 12px rgba(15, 92, 69, 0.26);
+
+  /* ---- Radii ---- */
+  --rb-radius-card: 20px;
+  --rb-radius-hero: 20px;
+  --rb-radius-chip: 12px;
+  --rb-radius-pill: 999px;
+
+  /* ---- Spacing ---- */
+  --rb-space-card-y: 14px;
+  --rb-space-card-x: 16px;
+  --rb-space-card-gap: 12px;
+  --rb-space-grid-gap: 11px;
+
+  /* ---- Motion ---- */
+  --rb-dur: 180ms;
+  --rb-ease: cubic-bezier(0.2, 0, 0, 1);
+  --rb-press-scale: 0.98;
+}
+
+:root[data-theme="dark"] {
+  /* ---- Canvas & Background (Deep Green-Black) ---- */
+  --rb-bg-start: #0B1511;
+  --rb-bg-end: #101E18;
+  --rb-bg-gradient: linear-gradient(180deg, #0B1511 0%, #101E18 100%);
+  --rb-bg-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23D6EFE3' stroke-opacity='0.036' stroke-width='1'%3E%3Cpath d='M32 4 L40 24 L60 32 L40 40 L32 60 L24 40 L4 32 L24 24 Z'/%3E%3Crect x='14' y='14' width='36' height='36' transform='rotate(45 32 32)'/%3E%3Ccircle cx='32' cy='32' r='6'/%3E%3C/g%3E%3C/svg%3E");
+
+  /* ---- Surfaces (Clearly elevated above deep green-black canvas) ---- */
+  --rb-surface-card: rgba(25, 48, 39, 0.96);
+  --rb-surface-card-solid: #193027;
+  --rb-surface-card-hover: #203C31;
+  --rb-surface-subtle: #12241D;
+  --rb-surface-date: rgba(25, 48, 39, 0.94);
+
+  /* ---- Hero Islamic Banner & Topbar ---- */
+  --rb-hero-start: #0F5C45;
+  --rb-hero-mid: #146E52;
+  --rb-hero-end: #1B7F5E;
+  --rb-hero-gradient: linear-gradient(135deg, #0E543F 0%, #146A4F 54%, #1B7F5E 100%);
+  --rb-hero-border: rgba(212, 175, 55, 0.38);
+  --rb-hero-text: #FFFFFF;
+  --rb-hero-sub: #E4F5EE;
+  --rb-gold: #E4C061;
+  --rb-gold-on-hero: #F6DE8A;
+  --rb-banner-scrim: linear-gradient(125deg, rgba(9, 36, 27, 0.92) 0%, rgba(13, 52, 39, 0.84) 56%, rgba(18, 68, 50, 0.78) 100%);
+  --rb-topbar-bg: linear-gradient(90deg, #0C1F18 0%, #132E24 100%);
+
+  /* ---- Typography (High-Contrast WCAG AA+ verified) ---- */
+  --rb-text-primary: #F2F8F5;      /* 13.7:1 on #193027 */
+  --rb-text-secondary: #B8CEC3;    /* 9.4:1 on #193027 */
+  --rb-text-accent: #74E4BC;       /* 10.1:1 on #193027 */
+  --rb-text-accent-hover: #96EFCF;
+  --rb-chevron: #9CB6A9;
+
+  /* ---- Semantic Status Colors (Dark) ---- */
+  --rb-warn-bg: #2C2618;
+  --rb-warn-border: #786333;
+  --rb-warn-text: #F4DB95;         /* 10.8:1 on #2C2618 */
+  --rb-danger-bg: #3A2220;
+  --rb-danger-border: #8B4C45;
+  --rb-danger-text: #F9BEB6;       /* 8.9:1 on #3A2220 */
+  --rb-ok-bg: rgba(116, 228, 188, 0.16);
+  --rb-ok-border: rgba(116, 228, 188, 0.42);
+  --rb-ok-text: #8AEAC7;
+
+  /* ---- Semantic Icon Chips (16% tint fill + luminous tint icon) ---- */
+  --rb-chip-emerald-bg: rgba(116, 228, 188, 0.16);
+  --rb-chip-emerald-fg: #74E4BC;
+  --rb-chip-amber-bg: rgba(244, 204, 110, 0.16);
+  --rb-chip-amber-fg: #F4CC6E;
+  --rb-chip-gold-bg: rgba(238, 203, 112, 0.16);
+  --rb-chip-gold-fg: #EECB70;
+  --rb-chip-teal-bg: rgba(105, 220, 214, 0.16);
+  --rb-chip-teal-fg: #69DCD6;
+
+  /* ---- Borders & Dividers ---- */
+  --rb-border-card: rgba(143, 224, 196, 0.22);
+  --rb-border-card-hover: rgba(143, 224, 196, 0.42);
+  --rb-border-divider: rgba(182, 224, 206, 0.16);
+  --rb-border-nav: rgba(143, 224, 196, 0.20);
+
+  /* ---- Shadows & Elevation ---- */
+  --rb-shadow-card: 0 6px 20px rgba(0, 0, 0, 0.36);
+  --rb-shadow-card-hover: 0 10px 26px rgba(0, 0, 0, 0.46);
+  --rb-shadow-card-pressed: 0 10px 28px rgba(0, 0, 0, 0.52);
+  --rb-shadow-hero: 0 10px 28px rgba(0, 0, 0, 0.44);
+  --rb-shadow-nav: 0 -8px 28px rgba(0, 0, 0, 0.48);
+
+  /* ---- Bottom Navigation (Frosted Glass) ---- */
+  --rb-nav-bg: rgba(14, 27, 22, 0.90);
+  --rb-nav-blur: 16px;
+  --rb-nav-active-bg: linear-gradient(135deg, #136B4F 0%, #1D8664 100%);
+  --rb-nav-active-fg: #FFFFFF;
+  --rb-nav-inactive-icon: #9CB6A9;
+  --rb-nav-inactive-label: #B4C9BE;
+  --rb-nav-active-shadow: 0 4px 14px rgba(15, 92, 69, 0.44);
+}

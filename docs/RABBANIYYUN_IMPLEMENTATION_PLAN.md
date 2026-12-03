@@ -206,3 +206,31 @@
 - **الملفات**: `src/views/notifications/PrayerNotifications.tsx`, `src/views/notifications/GeneralNotifications.tsx`, `src/views/notifications/TaskNotificationsPanel.tsx`, `src/views/notifications/SoundPanel.tsx`, `src/views/notifications/NotificationSettings.tsx`, `src/views/SettingsView.tsx`, `src/notifications/LiveNotifications.tsx`, `src/notifications/SoundStopButton.tsx`, `src/notifications/sound-selection.ts`, `src/notifications.css`, `src/views/notifications/prayer-settings-unified.test.tsx`, `tests/sound-selection.test.mjs`, `tests/e2e/adhan-per-prayer.spec.ts`, `tests/e2e/adhan-panel-health.spec.ts`, `tests/e2e/notification-stop-button.spec.ts`, `tests/e2e/reminders-settings.spec.ts`, `docs/RABBANIYYUN_IMPLEMENTATION_PLAN.md`.
 - **التحقق**: اجتياز `tsc --noEmit` (`lint_applet`)، و`vite build` (`compile_applet`)، و`npm run build:android`، و`npm test` (179/179)، و`node --test tests/sound-selection.test.mjs tests/prayer-notifications.test.mjs` (8/8)، و`npm run quran:check && npm run prayer:check`، و`npx vitest run src --maxWorkers=2`، واختبارات Playwright E2E على `mobile-light` (`adhan-per-prayer.spec.ts` 3/3، و`adhan-panel-health.spec.ts` 5/5، و`notification-stop-button.spec.ts` 2/2، و`regression-fixes.spec.ts` 6/6، و`mastery-guided-navigation.spec.ts` 14/14).
 
+### MAIN-SYNC-REVIEW-FIXES — مراجعة الكود بعد مزامنة `main` (`3d7931a`) وإصلاح الأعطال المكتشفة (2026-12-02)
+- **الإصلاحات المنفَّذة**:
+  - **المصحف الشريف وتباين الواجهة (`src/mushaf.css`، `src/views/quran/MushafPages.tsx`، `src/features/quran/QuranSunnahView.tsx`)**:
+    - إزالة قاعدتي `@media (prefers-color-scheme:dark)` المكررتين في `src/mushaf.css` اللتين كانتا تفرضان متغيرات الوضع الداكن داخل الوضع النهاري على الأجهزة ذات النظام الداكن، وإصلاح تباين `.mf-khatmah-done` داخل بطاقة الختمة الفاتحة في الوضع الداكن.
+    - إضافة الدالة `autoScrollSpeedLabel` لإظهار تسمية سرعة التمرير الأقرب على كامل مدى الشريط (`40..1400`) بدل ثباتها على «متوسط»، وإدراج ورقة «المزيد» (`moreOpen`) في `useBackHandler`، ومنع إعادة تعيين الصفحة إلى 1 عند التحميل الأول في تأثير `autoScroll`، واستخدام `goToPage` في زر انتقال العلامات ليعمل من وضع الاستماع أيضًا، ومنع تمرير `QuranSunnahView` إلى ترويسة مخفية عند العودة إلى المصحف.
+  - **القبلة والبوصلة (`src/features/qibla/QiblaScreen.tsx`، `src/hooks/useCompassHeading.ts`، `src/features/qibla/CompassDial.tsx`)**:
+    - إزالة تكرار نص خطأ الموقع في شريط الحالة عند `geo.status === 'error'`، وربط زر «العودة إلى GPS» بالدالة `handleUseGps` لطلب الموقع فعليًا.
+    - سدّ تسرب مستشعر ومستمع `NativeCompass` عند الخروج السريع قبل اكتمال البدء غير المتزامن، واستعادة `hasSensor` عند وصول قراءات متأخرة بعد مهلة 2.5 ثانية، وإزالة حلقة `requestAnimationFrame` المستمرة بسرعة 60fps في `CompassDial` لصالح تحديث عند تغيّر الاتجاه فقط.
+  - **المساجد وتوافق WebView والبناء (`src/features/mosques/provider.ts`، `vite.config.ts`، `src/lib/device-location.ts`، `public/backgrounds/2025.jpg`)**:
+    - تفعيل الرجوع التلقائي إلى `runOnMainThread` عند فشل Web Worker (في WebView القديم مثل Chrome 64–79 الذي لا يدعم module workers)، مع اختبار وحدة لتغطيته.
+    - حذف مرجع `books/manifest.json` المفقود وقاعدة كاش `/books/` من `vite.config.ts`، وحذف الصورة غير المستخدمة `public/backgrounds/2025.jpg` (592KB)، وتحديث تعليق `src/lib/device-location.ts` ليطابق صلاحيات أندرويد الفعلية.
+  - **استقرار الاختبارات (`src/features/mosques/descriptive-labels.test.ts`، `src/features/mosques/egypt-data-quality.test.ts`)**:
+    - تجميع المخالفات قبل استدعاء `expect` بدل استدعائها مئات الآلاف من المرات داخل الحلقات، مما أزال مهلات الفشل (5000ms timeout) أثناء التشغيل المتوازي.
+- **التحقق**: اجتياز `vite build` (`compile_applet`)، و`tsc --noEmit` (`lint_applet`)، و`npm run test:unit` (120/120 ملف، 755/755 اختبارًا)، و`npm test` (196/196 اختبارًا)، و`npm run quran:check`، و`npm run prayer:check`.
+
+### MOSQUES-COMPACT-MAP-BUTTON — توحيد وتصغير زر «فتح في الخريطة» في المساجد القريبة (2026-12-02)
+- **التحديث**:
+  - تقصير النص الظاهر على زر الخريطة في `src/features/mosques/MosqueCard.tsx` إلى «فتح في الخريطة» مع أيقونة مدمجة (`13px`) والإبقاء على `aria-label` الكامل للوصول.
+  - تثبيت أبعاد الزر `.mosque-maps-btn` بمقاس موحّد صغير (`132px × 34px`، خط `12px`، سطر واحد) في `src/mosques.css` و`src/mosques-redesign.css` و`src/accent-cards.css` و`src/type-scale.css` (ومطابقة `.mosque-skel-btn`) مع لون زمردي موحّد في الوضعين النهاري والليلي، وضبط `.mosque-eta` كي لا يغيّر مقاس الزر أو يدفعه لسطر ثانٍ مهما اختلف طول نص الوقت التقديري.
+- **التحقق**: اجتياز `vite build` (`compile_applet`)، و`tsc --noEmit` (`lint_applet`)، واختبارات المساجد (`npx vitest run src/features/mosques` — 7/7 ملفات، 33/33 اختبارًا)، و`npm test` (196/196 اختبارًا).
+
+### ACHIEVEMENT-UI-REDESIGN — إعادة تصميم واجهة «الإنجاز» للوضعين النهاري والليلي (2026-12-02)
+- **التحديث**:
+  - إعادة بناء التصميم البصري لصفحة الإنجاز (`src/features/achievement/AchievementView.tsx`، `src/achievement/achievement.css`، `src/type-scale.css`) بما ينسجم مع اللوحة الهادئة للتطبيق (`palette-cool.css`) في الوضعين النهاري والليلي دون المساس بصدق القياس أو افتعال رقم إجمالي مصطنع.
+  - استبدال الأشرطة الجانبية السميكة والخلفيات الملوّنة الكاملة ببطاقات نظيفة بحدود دقيقة، مع حلقات تقدم دائرية (`ProgressRing`) وأرقام متراصة (`tabular-nums`) وحالات نصية مرفقة بأيقونات دلالية دون كبسولات مزدحمة، وشريط فترات مقسّم بعرض كامل (`الأسبوع / الشهر / السنة`) مع وضع نطاق التاريخ بجانب العنوان، واستخدام استعلامات الحاوية (`@container`) بحيث تبقى البطاقات بعمود واحد مريح داخل غلاف التطبيق (`480px`) دون تكسير الكلمات العربية.
+  - تطوير شاشات التفاصيل عبر بطاقة ملخص علوية، وشبكات مؤشرات (`KPI tiles`) لمسار الحفظ والأهداف والمهام، وشريط توزيع نسبي متعدد المقاطع للصلوات، وتقويم انتظام متكيّف حسب الفترة (شريط أسبوعي ٧ أيام، شبكة شهرية، وخريطة حرارية مدمجة للسنة)، وأزرار إجراءات وقوائم طي واضحة.
+- **التحقق**: اجتياز `vite build` (`compile_applet`)، و`tsc --noEmit` (`lint_applet`)، واختبارات وحدة الإنجاز (`npx vitest run src/achievement` — ملفان، 20/20 اختبارًا).
+

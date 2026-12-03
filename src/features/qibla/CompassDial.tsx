@@ -9,22 +9,11 @@ interface Props {
 
 export default function CompassDial({ heading, qibla, digitalOnly }: Props) {
   const dialRef = useRef<HTMLDivElement>(null);
-  const headingRef = useRef<number | null>(heading);
-  headingRef.current = heading;
 
   useEffect(() => {
-    if (digitalOnly) return;
-    let raf = 0;
-    const tick = () => {
-      const h = headingRef.current;
-      if (dialRef.current && h !== null) {
-        dialRef.current.style.transform = `rotate(${-h}deg)`;
-      }
-      raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [digitalOnly]);
+    if (digitalOnly || heading === null || !dialRef.current) return;
+    dialRef.current.style.transform = `rotate(${-heading}deg)`;
+  }, [heading, digitalOnly]);
 
   if (digitalOnly) {
     return (

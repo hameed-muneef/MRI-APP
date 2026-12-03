@@ -60,21 +60,33 @@ html[data-theme]:root:root:root #root .app.app main.main .panel .muted {
   line-height: 1.5 !important;
 }
 
-/* ٥) الأرقام الإحصائية (وقت الصلاة القادمة، مسافة المسجد) */
+/* ٥) الأرقام الإحصائية (وقت الصلاة القادمة) */
 html[data-theme]:root:root:root #root .app.app main.main .home-next-card strong,
-html[data-theme]:root:root:root #root .app.app main.main .mosque-distance-badge strong,
 html[data-theme]:root:root:root #root .app.app main.main [class*="stat"] strong {
   font-size: var(--ts-num) !important;
   font-weight: 700 !important;
   line-height: 1.2 !important;
 }
+html[data-theme]:root:root:root #root .app.app main.main .mosque-distance-badge strong {
+  font-size: 12.5px !important;
+  font-weight: 700 !important;
+  line-height: 1.25 !important;
+}
+html[data-theme]:root:root:root #root .app.app main.main .mosque-distance-badge small {
+  font-size: 9.5px !important;
+  line-height: 1.25 !important;
+}
 
 /* ٦) أزرار الكروت */
-html[data-theme]:root:root:root #root .app.app main.main [class*="-card"] button,
-html[data-theme]:root:root:root #root .app.app main.main .panel button.primary,
+html[data-theme]:root:root:root #root .app.app main.main [class*="-card"] button:not(.mosque-maps-btn),
+html[data-theme]:root:root:root #root .app.app main.main .panel button.primary:not(.mosque-maps-btn),
 html[data-theme]:root:root:root #root .app.app main.main .panel button.soft-btn {
   font-size: var(--ts-btn) !important;
   font-weight: 600 !important;
+}
+html[data-theme]:root:root:root #root .app.app main.main .mosque-card .mosque-maps-btn {
+  font-size: 12px !important;
+  font-weight: 700 !important;
 }
 
 /* ٧) شارات وعناوين صغيرة (eyebrow) */
@@ -100,7 +112,6 @@ html[data-theme]:root:root:root #root .app.app main.main .page-intro p {
 /* ٩) كروت الإنجاز: الحجم والوزن متظبّطين في المصدر (achievement.css). */
 
 /* ١٠) تبويبات وأزرار شرائط الرأس */
-html[data-theme]:root:root:root #root .app.app main.main .ach-tabs button,
 html[data-theme]:root:root:root #root .app.app main.main .day-view-switch button,
 html[data-theme]:root:root:root #root .app.app main.main .section-subnav button {
   font-size: var(--ts-btn) !important;

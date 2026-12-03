@@ -46,7 +46,7 @@ const crumbs:Record<View,string>={
   achievement:sectionLabel('achievement')??'الإنجاز',
   home:'الرئيسية',
   day:sectionLabel('day')??'حياتي مع الله',
-  tasks:'مركز المهام',
+  tasks:'الأجندة',
   week:'أسبوعي مع الله',
   month:'شهري مع الله',
   goals:'المؤمن القوي',
@@ -63,7 +63,7 @@ const crumbs:Record<View,string>={
   mosques:'المساجد القريبة',
 };
 const dailySuiteViews:Array<{id:View;label:string}>=[
-  {id:'tasks',label:'مهام اليوم'},
+  {id:'tasks',label:'الأجندة'},
   {id:'day',label:'يومي'},
   {id:'week',label:'أسبوعي'},
   {id:'month',label:'شهري'},

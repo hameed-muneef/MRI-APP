@@ -36,13 +36,27 @@ import './type-scale.css';
 import './palette-cool.css';
 import './home-today-cards.css';
 import './home-unified-cards.css';
+import './styles/home-tokens.css';
+import './styles/home-refinement.css';
+import './styles/hayati-refinement.css';
+import '@fontsource/ibm-plex-sans-arabic/400.css';
+import '@fontsource/ibm-plex-sans-arabic/500.css';
+import '@fontsource/ibm-plex-sans-arabic/600.css';
+import '@fontsource/ibm-plex-sans-arabic/700.css';
+import '@fontsource/noto-naskh-arabic/400.css';
+import '@fontsource/noto-naskh-arabic/500.css';
+import '@fontsource/noto-naskh-arabic/600.css';
+import '@fontsource/noto-naskh-arabic/700.css';
+import './styles/typography.css';
 import {installSectionTheme} from './section-theme';
 import {installAppearance} from './appearance';
+import {installFontScale} from './font-scale';
 import {installGlobalErrorCapture} from './telemetry';
 // تسجيل service worker مع تحديث تلقائي (إعادة تحميل واحدة عند جاهزية نسخة جديدة).
 import './sw-register';
 installSectionTheme();
 installAppearance();
+installFontScale();
 // نحتفظ بدالة التنظيف: إعادة تقييم الوحدة في التطوير (HMR) بتفك المستمعين
 // قبل ما تسجّلهم من جديد، فما بتتراكمش مستمعات مكررة.
 const uninstallGlobalErrorCapture = installGlobalErrorCapture();

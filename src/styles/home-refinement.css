@@ -1,0 +1,541 @@
+/* ==========================================================================
+   Al-Rabbaniyyun — Home Screen, Bottom Navigation & Topbar Popover Polish
+   --------------------------------------------------------------------------
+   Applies the warm cream / deep green-black --rb-* design system to Home,
+   fixes high-contrast text on the Islamic banner & task status pills, and
+   prevents palette-cool.css topbar rules from breaking NotificationCenter.
+   ========================================================================== */
+
+/* ---------- 0. Global Fix: Topbar Notification Popover & Unread Badge ---------- */
+/* palette-cool.css forces transparent bg + white text on all elements inside header.topbar;
+   restore solid, high-contrast surfaces for the notifications dialog and badge on EVERY page. */
+html:root:root:root:root:root[data-theme] #root .app.app main.main header.topbar .notif-badge {
+  background: #C63D2F !important;
+  color: #FFFFFF !important;
+  border: 1.5px solid #FFFFFF !important;
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main header.topbar .notif-panel {
+  background: var(--rb-surface-card-solid) !important;
+  border: 1px solid var(--rb-border-card) !important;
+  box-shadow: 0 18px 48px rgba(10, 30, 22, 0.28) !important;
+  color: var(--rb-text-primary) !important;
+}
+html:root:root:root:root:root[data-theme] #root .app.app main.main header.topbar .notif-panel :is(h3, strong, div, li, label, span) {
+  color: var(--rb-text-primary) !important;
+}
+html:root:root:root:root:root[data-theme] #root .app.app main.main header.topbar .notif-panel :is(p, small, .muted, .notif-state) {
+  color: var(--rb-text-secondary) !important;
+}
+html:root:root:root:root:root[data-theme] #root .app.app main.main header.topbar .notif-panel :is(svg, path, circle, polyline, rect, line) {
+  color: var(--rb-text-accent) !important;
+  stroke: var(--rb-text-accent) !important;
+}
+html:root:root:root:root:root[data-theme] #root .app.app main.main header.topbar .notif-panel button {
+  background: var(--rb-surface-subtle) !important;
+  border: 1px solid var(--rb-border-card) !important;
+  color: var(--rb-text-primary) !important;
+}
+html:root:root:root:root:root[data-theme] #root .app.app main.main header.topbar .notif-panel .notif-filters button.active {
+  background: var(--rb-nav-active-bg) !important;
+  border-color: transparent !important;
+  color: #FFFFFF !important;
+}
+html:root:root:root:root:root[data-theme] #root .app.app main.main header.topbar .notif-panel button.danger {
+  background: var(--rb-danger-bg) !important;
+  border-color: var(--rb-danger-border) !important;
+  color: var(--rb-danger-text) !important;
+}
+html:root:root:root:root:root[data-theme] #root .app.app main.main header.topbar .notif-panel .notif-item.unread {
+  background: var(--rb-surface-subtle) !important;
+  border: 1px solid var(--rb-border-card) !important;
+}
+html:root:root:root:root:root[data-theme] #root .app.app main.main header.topbar .notif-panel .notif-dot {
+  background: var(--rb-text-accent) !important;
+}
+
+/* ---------- 1. Page Background (Warm Cream / Deep Green-Black + Subtle Islamic Pattern) ---------- */
+html:root:root:root:root:root[data-theme]:has(.home-date-bar),
+html:root:root:root:root:root[data-theme]:has(.home-date-bar) body,
+html:root:root:root:root:root[data-theme]:has(.home-date-bar) #root,
+html:root:root:root:root:root[data-theme]:has(.home-date-bar) #root > div,
+html:root:root:root:root:root[data-theme]:has(.home-date-bar) #root .app,
+html:root:root:root:root:root[data-theme] #root .app.app main.main:has(.home-date-bar) {
+  background-color: var(--rb-bg-start) !important;
+  background-image: var(--rb-bg-pattern), var(--rb-bg-gradient) !important;
+  background-repeat: repeat, no-repeat !important;
+  background-size: 64px 64px, 100% 100% !important;
+  background-attachment: scroll, scroll !important;
+  color: var(--rb-text-secondary) !important;
+}
+
+/* ---------- 2. Top Bar & Islamic Pattern Hero Integration ---------- */
+html:root:root:root:root:root[data-theme] #root .app.app main.main:has(.home-date-bar) header.topbar {
+  background: var(--rb-topbar-bg) !important;
+  border-bottom: 1px solid rgba(212, 175, 55, 0.22) !important;
+  box-shadow: 0 4px 16px rgba(10, 38, 28, 0.16) !important;
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main:has(.home-date-bar) .home-date-bar {
+  background: var(--rb-surface-date) !important;
+  border: 1px solid var(--rb-border-card) !important;
+  border-radius: var(--rb-radius-pill) !important;
+  box-shadow: var(--rb-shadow-card) !important;
+  color: var(--rb-text-primary) !important;
+  margin-bottom: var(--rb-space-card-gap) !important;
+}
+html:root:root:root:root:root[data-theme] #root .app.app main.main:has(.home-date-bar) .home-date-bar svg {
+  color: var(--rb-text-accent) !important;
+  stroke: var(--rb-text-accent) !important;
+}
+html:root:root:root:root:root[data-theme] #root .app.app main.main:has(.home-date-bar) .home-hijri-date {
+  color: var(--rb-text-primary) !important;
+  font-weight: 700 !important;
+}
+html:root:root:root:root:root[data-theme] #root .app.app main.main:has(.home-date-bar) .home-greg-date {
+  color: var(--rb-text-secondary) !important;
+  font-weight: 500 !important;
+}
+html:root:root:root:root:root[data-theme] #root .app.app main.main:has(.home-date-bar) .home-greg-date::before {
+  color: var(--rb-border-card-hover) !important;
+}
+
+/* Harmonize Islamic-pattern header with crisp high-contrast white & warm gold copy */
+html:root:root:root:root:root[data-theme] #root .app.app main.main:has(.home-date-bar) .hero {
+  background: var(--rb-banner-scrim), var(--art-hero) center/cover no-repeat !important;
+  border: 1px solid var(--rb-hero-border) !important;
+  border-radius: var(--rb-radius-hero) !important;
+  box-shadow: var(--rb-shadow-hero) !important;
+  margin-bottom: var(--rb-space-card-gap) !important;
+  color: #FFFFFF !important;
+}
+html:root:root:root:root:root[data-theme] #root .app.app main.main:has(.home-date-bar) .hero .hero-tag {
+  color: var(--rb-gold-on-hero) !important;
+}
+html:root:root:root:root:root[data-theme] #root .app.app main.main:has(.home-date-bar) .hero .hero-ayah-text {
+  color: #FFFFFF !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.28) !important;
+}
+html:root:root:root:root:root[data-theme] #root .app.app main.main:has(.home-date-bar) .hero .hero-ayah-ref {
+  color: #E7F5EE !important;
+}
+html:root:root:root:root:root[data-theme] #root .app.app main.main:has(.home-date-bar) .hero .hero-btn {
+  background: #DFBA56 !important;
+  border: 1px solid #F0D27A !important;
+  color: #102B20 !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22) !important;
+}
+html:root:root:root:root:root[data-theme] #root .app.app main.main:has(.home-date-bar) .hero .hero-btn :is(svg, path) {
+  color: #102B20 !important;
+  stroke: #102B20 !important;
+}
+
+/* ---------- 3. Spacing Rhythm Between Home Cards ---------- */
+html:root:root:root:root:root[data-theme] #root .app.app main.main:has(.home-date-bar) .home-dashboard {
+  gap: var(--rb-space-card-gap) !important;
+  margin-bottom: var(--rb-space-card-gap) !important;
+}
+html:root:root:root:root:root[data-theme] #root .app.app main.main:has(.home-date-bar) .home-today-entry,
+html:root:root:root:root:root[data-theme] #root .app.app main.main:has(.home-date-bar) .home-admin-entry {
+  margin-bottom: var(--rb-space-card-gap) !important;
+}
+html:root:root:root:root:root[data-theme] #root .app.app main.main:has(.home-date-bar) .feature-grid,
+html:root:root:root:root:root[data-theme] #root .app.app main.main:has(.home-date-bar) .large-grid {
+  gap: var(--rb-space-grid-gap) !important;
+}
+
+/* Section headers */
+html:root:root:root:root:root[data-theme] #root .app.app main.main:has(.home-date-bar) .section-title h2 {
+  color: var(--rb-text-primary) !important;
+  font-weight: 700 !important;
+}
+html:root:root:root:root:root[data-theme] #root .app.app main.main:has(.home-date-bar) .section-title .eyebrow {
+  color: var(--rb-text-accent) !important;
+  font-weight: 600 !important;
+}
+
+/* ---------- 4. Uniform Elevated White / Deep-Emerald Standard Cards ---------- */
+html:root:root:root:root:root[data-theme] #root .app.app main.main:has(.home-date-bar) :is(
+  .home-dashboard .home-next-card,
+  .home-achievement-entry,
+  .home-today-list,
+  .home-admin-entry,
+  .feature-card[data-view],
+  .wide-card[data-section]
+) {
+  background: var(--rb-surface-card) !important;
+  border: 1px solid var(--rb-border-card) !important;
+  border-radius: var(--rb-radius-card) !important;
+  padding: var(--rb-space-card-y) var(--rb-space-card-x) !important;
+  box-shadow: var(--rb-shadow-card) !important;
+  color: var(--rb-text-primary) !important;
+  transition:
+    transform var(--rb-dur) var(--rb-ease),
+    box-shadow var(--rb-dur) var(--rb-ease),
+    border-color var(--rb-dur) var(--rb-ease),
+    background-color var(--rb-dur) var(--rb-ease) !important;
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main:has(.home-date-bar) .feature-card[data-view]:not(:has(.feature-copy > span)),
+html:root:root:root:root:root[data-theme] #root .app.app main.main:has(.home-date-bar) .wide-card[data-section]:not(:has(p)) {
+  padding: 14px 16px !important;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  html:root:root:root:root:root[data-theme] #root .app.app main.main:has(.home-date-bar) :is(
+    .home-dashboard .home-next-card,
+    .home-achievement-entry,
+    .home-today-list,
+    .home-admin-entry,
+    .feature-card[data-view],
+    .wide-card[data-section]
+  ):hover {
+    background: var(--rb-surface-card-hover) !important;
+    border-color: var(--rb-border-card-hover) !important;
+    box-shadow: var(--rb-shadow-card-hover) !important;
+    transform: translateY(-1px) !important;
+  }
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main:has(.home-date-bar) :is(
+  .home-dashboard .home-next-card,
+  .home-achievement-entry,
+  .home-today-list,
+  .home-admin-entry,
+  .feature-card[data-view],
+  .wide-card[data-section]
+):active {
+  transform: scale(var(--rb-press-scale)) !important;
+  box-shadow: var(--rb-shadow-card-pressed) !important;
+}
+
+/* ---------- 5. Typography Contrast on All Home Cards ---------- */
+html:root:root:root:root:root[data-theme] #root .app.app main.main:has(.home-date-bar) :is(
+  .home-next-card,
+  .home-achievement-entry,
+  .home-today-list,
+  .home-admin-entry,
+  .feature-card[data-view],
+  .wide-card[data-section]
+) :is(strong, h3, .home-tasks-head > strong) {
+  color: var(--rb-text-primary) !important;
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main:has(.home-date-bar) :is(
+  .home-next-card,
+  .home-achievement-entry,
+  .home-today-list,
+  .home-admin-entry,
+  .feature-card[data-view],
+  .wide-card[data-section]
+) :is(small, p, .feature-copy > span, .home-tasks-empty) {
+  color: var(--rb-text-secondary) !important;
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main:has(.home-date-bar) .home-next-card-prayer :is(.home-next-countdown, .home-next-time) {
+  color: var(--rb-text-accent) !important;
+  font-variant-numeric: tabular-nums !important;
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main:has(.home-date-bar) .home-next-card-reminders :is(.home-next-countdown, .home-next-time) {
+  color: var(--rb-chip-amber-fg) !important;
+}
+html:root:root:root:root:root[data-theme] #root .app.app main.main:has(.home-date-bar) .home-next-card-reminders .home-upcoming-row {
+  border-top-color: var(--rb-border-divider) !important;
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main:has(.home-date-bar) :is(
+  .home-next-card .home-next-chevron,
+  .home-achievement-entry > svg:last-child,
+  .home-admin-entry > svg:last-child,
+  .feature-card[data-view] .feature-arrow,
+  .wide-card[data-section] .card-arrow
+) {
+  color: var(--rb-chevron) !important;
+  opacity: 0.85 !important;
+}
+
+/* ---------- 6. Distinct Tinted Icon Chips (15% Tint BG + Full Tint Icon) ---------- */
+html:root:root:root:root:root[data-theme] #root .app.app main.main:has(.home-date-bar) :is(
+  .home-next-card-prayer .home-next-icon,
+  .home-next-card-reminders .home-next-icon,
+  .home-achievement-entry .home-today-icon,
+  .home-today-list .home-today-icon,
+  .home-admin-entry .home-admin-icon,
+  .feature-card[data-view] .feature-icon,
+  .wide-card[data-section] .wide-icon
+) {
+  width: 36px !important;
+  height: 36px !important;
+  border-radius: var(--rb-radius-chip) !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  display: grid !important;
+  place-items: center !important;
+  flex-shrink: 0 !important;
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main:has(.home-date-bar) .home-next-card-prayer .home-next-icon {
+  background: var(--rb-chip-emerald-bg) !important;
+  color: var(--rb-chip-emerald-fg) !important;
+}
+html:root:root:root:root:root[data-theme] #root .app.app main.main:has(.home-date-bar) .home-next-card-prayer .home-next-icon :is(svg, path, circle, polyline, rect, line) {
+  color: var(--rb-chip-emerald-fg) !important;
+  stroke: var(--rb-chip-emerald-fg) !important;
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main:has(.home-date-bar) .home-next-card-reminders .home-next-icon {
+  background: var(--rb-chip-amber-bg) !important;
+  color: var(--rb-chip-amber-fg) !important;
+}
+html:root:root:root:root:root[data-theme] #root .app.app main.main:has(.home-date-bar) .home-next-card-reminders .home-next-icon :is(svg, path, circle, polyline, rect, line) {
+  color: var(--rb-chip-amber-fg) !important;
+  stroke: var(--rb-chip-amber-fg) !important;
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main:has(.home-date-bar) .home-achievement-entry .home-today-icon {
+  background: var(--rb-chip-gold-bg) !important;
+  color: var(--rb-chip-gold-fg) !important;
+}
+html:root:root:root:root:root[data-theme] #root .app.app main.main:has(.home-date-bar) .home-achievement-entry .home-today-icon :is(svg, path, circle, polyline, rect, line) {
+  color: var(--rb-chip-gold-fg) !important;
+  stroke: var(--rb-chip-gold-fg) !important;
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main:has(.home-date-bar) .home-today-list .home-today-icon {
+  background: var(--rb-chip-teal-bg) !important;
+  color: var(--rb-chip-teal-fg) !important;
+}
+html:root:root:root:root:root[data-theme] #root .app.app main.main:has(.home-date-bar) .home-today-list .home-today-icon :is(svg, path, circle, polyline, rect, line) {
+  color: var(--rb-chip-teal-fg) !important;
+  stroke: var(--rb-chip-teal-fg) !important;
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main:has(.home-date-bar) :is(
+  .feature-card[data-view="day"] .feature-icon,
+  .feature-card[data-view="qibla"] .feature-icon,
+  .wide-card[data-section="quran"] .wide-icon,
+  .home-admin-entry .home-admin-icon
+) {
+  background: var(--rb-chip-emerald-bg) !important;
+  color: var(--rb-chip-emerald-fg) !important;
+}
+html:root:root:root:root:root[data-theme] #root .app.app main.main:has(.home-date-bar) :is(
+  .feature-card[data-view="day"] .feature-icon,
+  .feature-card[data-view="qibla"] .feature-icon,
+  .wide-card[data-section="quran"] .wide-icon,
+  .home-admin-entry .home-admin-icon
+) :is(svg, path, circle, polyline, rect, line) {
+  color: var(--rb-chip-emerald-fg) !important;
+  stroke: var(--rb-chip-emerald-fg) !important;
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main:has(.home-date-bar) :is(
+  .feature-card[data-view="week"] .feature-icon,
+  .feature-card[data-view="month"] .feature-icon,
+  .feature-card[data-view="mosques"] .feature-icon
+) {
+  background: var(--rb-chip-teal-bg) !important;
+  color: var(--rb-chip-teal-fg) !important;
+}
+html:root:root:root:root:root[data-theme] #root .app.app main.main:has(.home-date-bar) :is(
+  .feature-card[data-view="week"] .feature-icon,
+  .feature-card[data-view="month"] .feature-icon,
+  .feature-card[data-view="mosques"] .feature-icon
+) :is(svg, path, circle, polyline, rect, line) {
+  color: var(--rb-chip-teal-fg) !important;
+  stroke: var(--rb-chip-teal-fg) !important;
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main:has(.home-date-bar) :is(
+  .feature-card[data-view="goals"] .feature-icon,
+  .wide-card[data-section="haramain"] .wide-icon
+) {
+  background: var(--rb-chip-gold-bg) !important;
+  color: var(--rb-chip-gold-fg) !important;
+}
+html:root:root:root:root:root[data-theme] #root .app.app main.main:has(.home-date-bar) :is(
+  .feature-card[data-view="goals"] .feature-icon,
+  .wide-card[data-section="haramain"] .wide-icon
+) :is(svg, path, circle, polyline, rect, line) {
+  color: var(--rb-chip-gold-fg) !important;
+  stroke: var(--rb-chip-gold-fg) !important;
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main:has(.home-date-bar) .wide-card[data-section="accountability"] .wide-icon {
+  background: var(--rb-chip-amber-bg) !important;
+  color: var(--rb-chip-amber-fg) !important;
+}
+html:root:root:root:root:root[data-theme] #root .app.app main.main:has(.home-date-bar) .wide-card[data-section="accountability"] .wide-icon :is(svg, path, circle, polyline, rect, line) {
+  color: var(--rb-chip-amber-fg) !important;
+  stroke: var(--rb-chip-amber-fg) !important;
+}
+
+/* ---------- 7. Today's Tasks Rows & Semantic Status Colors ---------- */
+/* Keep Light Mode layout identical to Dark Mode (override home-unified-cards.css align-items: flex-start) */
+html:root:root:root:root:root[data-theme] #root .app.app main.main:has(.home-date-bar) .home-today-entry.home-today-list {
+  display: block !important;
+  width: 100% !important;
+  text-align: start !important;
+}
+html:root:root:root:root:root[data-theme] #root .app.app main.main:has(.home-date-bar) .home-today-list .home-tasks-head {
+  width: 100% !important;
+  margin-bottom: 8px !important;
+}
+html:root:root:root:root:root[data-theme] #root .app.app main.main:has(.home-date-bar) .home-today-list .home-tasks-rows {
+  width: 100% !important;
+}
+html:root:root:root:root:root[data-theme] #root .app.app main.main:has(.home-date-bar) .home-today-list .home-tasks-row {
+  display: grid !important;
+  grid-template-columns: 20px minmax(0, 1fr) auto 30px !important;
+  align-items: center !important;
+  width: 100% !important;
+  border-color: var(--rb-border-divider) !important;
+}
+html:root:root:root:root:root[data-theme] #root .app.app main.main:has(.home-date-bar) .home-today-list .home-task-chip {
+  grid-column: 3 !important;
+}
+html:root:root:root:root:root[data-theme] #root .app.app main.main:has(.home-date-bar) .home-today-list .home-task-check {
+  grid-column: 4 !important;
+  justify-self: end !important;
+}
+html:root:root:root:root:root[data-theme] #root .app.app main.main:has(.home-date-bar) .home-today-list .home-task-name {
+  color: var(--rb-text-primary) !important;
+}
+html:root:root:root:root:root[data-theme] #root .app.app main.main:has(.home-date-bar) .home-today-list .home-task-meta {
+  color: var(--rb-text-secondary) !important;
+}
+html:root:root:root:root:root[data-theme] #root .app.app main.main:has(.home-date-bar) .home-today-list .home-task-live {
+  color: var(--rb-text-accent) !important;
+}
+html:root:root:root:root:root[data-theme] #root .app.app main.main:has(.home-date-bar) .home-today-list .home-task-live.is-soon,
+html:root:root:root:root:root[data-theme] #root .app.app main.main:has(.home-date-bar) .home-today-list .home-task-live.is-now {
+  color: var(--rb-warn-text) !important;
+}
+html:root:root:root:root:root[data-theme] #root .app.app main.main:has(.home-date-bar) .home-today-list .home-task-live.is-late {
+  color: var(--rb-danger-text) !important;
+}
+html:root:root:root:root:root[data-theme] #root .app.app main.main:has(.home-date-bar) .home-today-list .home-task-live.is-missed {
+  color: var(--rb-warn-text) !important;
+}
+html:root:root:root:root:root[data-theme] #root .app.app main.main:has(.home-date-bar) .home-today-list .home-tasks-row.home-tasks-row-missed {
+  background: var(--rb-warn-bg) !important;
+  border-radius: 10px !important;
+  padding-inline: 8px !important;
+}
+html:root:root:root:root:root[data-theme] #root .app.app main.main:has(.home-date-bar) .home-today-list .home-task-chip {
+  background: var(--rb-danger-bg) !important;
+  border: 1px solid var(--rb-danger-border) !important;
+  color: var(--rb-danger-text) !important;
+}
+html:root:root:root:root:root[data-theme] #root .app.app main.main:has(.home-date-bar) .home-today-list .home-task-chip[data-state="missed"] {
+  background: var(--rb-warn-bg) !important;
+  border: 1px solid var(--rb-warn-border) !important;
+  color: var(--rb-warn-text) !important;
+}
+html:root:root:root:root:root[data-theme] #root .app.app main.main:has(.home-date-bar) .home-today-list .home-task-state {
+  background: var(--rb-surface-subtle) !important;
+  border-color: var(--rb-border-card-hover) !important;
+  color: var(--rb-text-secondary) !important;
+}
+html:root:root:root:root:root[data-theme] #root .app.app main.main:has(.home-date-bar) .home-today-list .home-task-state[data-state="late"] {
+  background: var(--rb-danger-bg) !important;
+  border-color: var(--rb-danger-border) !important;
+  color: var(--rb-danger-text) !important;
+}
+html:root:root:root:root:root[data-theme] #root .app.app main.main:has(.home-date-bar) .home-today-list .home-task-state[data-state="soon"],
+html:root:root:root:root:root[data-theme] #root .app.app main.main:has(.home-date-bar) .home-today-list .home-task-state[data-state="now"] {
+  background: var(--rb-warn-bg) !important;
+  border-color: var(--rb-warn-border) !important;
+  color: var(--rb-warn-text) !important;
+}
+html:root:root:root:root:root[data-theme] #root .app.app main.main:has(.home-date-bar) .home-today-list .home-task-check {
+  background: var(--rb-surface-subtle) !important;
+  border-color: var(--rb-border-card-hover) !important;
+  color: var(--rb-text-accent) !important;
+}
+html:root:root:root:root:root[data-theme] #root .app.app main.main:has(.home-date-bar) .home-today-list .home-tasks-all {
+  color: var(--rb-text-accent) !important;
+  border-top-color: var(--rb-border-divider) !important;
+}
+
+/* Quote block at bottom of Home */
+html:root:root:root:root:root[data-theme] #root .app.app main.main:has(.home-date-bar) .quote {
+  background: var(--rb-surface-card) !important;
+  border: 1px solid var(--rb-border-card) !important;
+  border-radius: var(--rb-radius-card) !important;
+  box-shadow: var(--rb-shadow-card) !important;
+  color: var(--rb-text-primary) !important;
+}
+html:root:root:root:root:root[data-theme] #root .app.app main.main:has(.home-date-bar) .quote span {
+  color: var(--rb-text-secondary) !important;
+}
+
+/* ---------- 8. Frosted-Glass Bottom Navigation ---------- */
+html:root:root:root:root:root[data-theme] #root .app.app nav.mobile-nav {
+  background: var(--rb-nav-bg) !important;
+  -webkit-backdrop-filter: saturate(160%) blur(var(--rb-nav-blur)) !important;
+  backdrop-filter: saturate(160%) blur(var(--rb-nav-blur)) !important;
+  border-top: 1px solid var(--rb-border-nav) !important;
+  box-shadow: var(--rb-shadow-nav) !important;
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app nav.mobile-nav button {
+  color: var(--rb-nav-inactive-label) !important;
+  border-radius: var(--rb-radius-pill) !important;
+  border: 1px solid transparent !important;
+  transition:
+    background-color var(--rb-dur) var(--rb-ease),
+    color var(--rb-dur) var(--rb-ease),
+    transform var(--rb-dur) var(--rb-ease),
+    box-shadow var(--rb-dur) var(--rb-ease) !important;
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app nav.mobile-nav button:not(.active) :is(svg, path, circle, polyline, rect, line) {
+  color: var(--rb-nav-inactive-icon) !important;
+  stroke: var(--rb-nav-inactive-icon) !important;
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app nav.mobile-nav button:not(.active) span {
+  color: var(--rb-nav-inactive-label) !important;
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app nav.mobile-nav button.active,
+html:root:root:root:root:root[data-theme] #root .app.app nav.mobile-nav button[data-section].active {
+  background: var(--rb-nav-active-bg) !important;
+  border-color: transparent !important;
+  border-radius: var(--rb-radius-pill) !important;
+  color: var(--rb-nav-active-fg) !important;
+  box-shadow: var(--rb-nav-active-shadow) !important;
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app nav.mobile-nav button.active :is(svg, path, circle, polyline, rect, line, span),
+html:root:root:root:root:root[data-theme] #root .app.app nav.mobile-nav button[data-section].active :is(svg, path, circle, polyline, rect, line, span) {
+  color: var(--rb-nav-active-fg) !important;
+  stroke: var(--rb-nav-active-fg) !important;
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app nav.mobile-nav button:active {
+  transform: scale(0.96) !important;
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  html:root:root:root:root:root[data-theme] #root .app.app nav.mobile-nav {
+    background: var(--rb-surface-card-solid) !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:root:root:root:root:root[data-theme] #root .app.app main.main:has(.home-date-bar) :is(
+    .home-dashboard .home-next-card,
+    .home-achievement-entry,
+    .home-today-list,
+    .home-admin-entry,
+    .feature-card[data-view],
+    .wide-card[data-section]
+  ),
+  html:root:root:root:root:root[data-theme] #root .app.app nav.mobile-nav button {
+    transition: none !important;
+    transform: none !important;
+  }
+}

@@ -83,6 +83,7 @@ export default function QuranSunnahView({state, onState, tasks, onTasks, taskSch
 
   useLayoutEffect(() => {
     if (firstRender.current) { firstRender.current = false; return; }
+    if (section === 'mushaf') return;
     const frame = requestAnimationFrame(() => {
       if (sectionHeaderRef.current) {
         const top = sectionHeaderRef.current.offsetTop - 80;
@@ -90,7 +91,7 @@ export default function QuranSunnahView({state, onState, tasks, onTasks, taskSch
       }
     });
     return () => cancelAnimationFrame(frame);
-  }, [navToken]);
+  }, [navToken, section]);
 
   useEffect(() => {
     if (initialSection) {

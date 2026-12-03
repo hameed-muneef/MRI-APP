@@ -16,15 +16,18 @@ describe('Egypt mosque data quality', () => {
 
   it('new points (WD_, OV_, OSM n/w ids) have valid, unique, in-range coordinates', () => {
     const seen = new Set<string>();
-    for (const [id, , lat, lon] of rows.filter((r) => /^(WD_|OV_|[nw]\d)/.test(r[0]))) {
-      expect(Number.isFinite(lat) && Number.isFinite(lon)).toBe(true);
-      expect(lat).toBeGreaterThan(21.9);
-      expect(lat).toBeLessThan(31.8);
-      expect(lon).toBeGreaterThan(24.6);
-      expect(lon).toBeLessThan(36.95);
-      expect(seen.has(id)).toBe(false);
-      seen.add(id);
+    const failures: string[] = [];
+    for (const [id, , lat, lon] of rows) {
+      if (!/^(WD_|OV_|[nw]\d)/.test(id)) continue;
+      if (!Number.isFinite(lat) || !Number.isFinite(lon)) {
+        failures.push(`${id}: non-finite coords (${lat}, ${lon})`);
+      } else if (lat <= 21.9 || lat >= 31.8 || lon <= 24.6 || lon >= 36.95) {
+        failures.push(`${id}: out of Egypt bounds (${lat}, ${lon})`);
+      }
+      if (seen.has(id)) failures.push(`${id}: duplicate id`);
+      else seen.add(id);
     }
+    expect(failures.slice(0, 10)).toEqual([]);
   });
 
   it('new point names have no stray symbols or escape characters', () => {
@@ -44,8 +47,7 @@ describe('Egypt mosque data quality', () => {
   it('descriptive labels are flagged with a "~dl" id suffix and use the «مسجد في [حي] <area>» form', () => {
     const labeled = rows.filter((r) => r[0].endsWith('~dl'));
     expect(labeled.length).toBeGreaterThan(250);
-    for (const r of labeled) {
-      expect(r[1]).toMatch(/^مسجد في (حي )?\S/);
-    }
+    const bad = labeled.filter((r) => !/^مسجد في (حي )?\S/.test(r[1])).map((r) => `${r[0]}: ${r[1]}`);
+    expect(bad.slice(0, 10)).toEqual([]);
   });
 });

@@ -139,4 +139,54 @@ describe('LocalFileProvider', () => {
     expect(res.mosques.map((m) => m.id)).toEqual(['s1']);
     provider.dispose();
   });
+
+  it('falls back to main thread when module Worker emits an error (older WebViews)', async () => {
+    const meta: MosqueMeta = {
+      version: 1,
+      dataDate: '2026-11-21',
+      attribution: '© OpenStreetMap',
+      totalCount: 1,
+      fields: ['id', 'name', 'lat', 'lon'],
+      countries: {
+        EG: {
+          code: 'EG',
+          nameAr: 'مصر',
+          count: 1,
+          file: 'eg.json',
+          rawBytes: 80,
+          gzipBytes: 50,
+          bbox: [22, 24.7, 31.6, 36.9],
+          center: [26.82, 30.8],
+        },
+      },
+    };
+    const egTuples: MosqueTuple[] = [['m1', 'مسجد النور', 30.0445, 31.2358]];
+    const fetchMock = vi.fn(async (url: string) => {
+      if (url === '/data/meta.json') return new Response(JSON.stringify(meta), { status: 200 });
+      if (url === '/data/eg.json') return new Response(JSON.stringify(egTuples), { status: 200 });
+      return new Response('Not found', { status: 404 });
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    class FailingWorker {
+      private listeners: Record<string, Array<() => void>> = {};
+      addEventListener(type: string, cb: () => void) {
+        (this.listeners[type] ??= []).push(cb);
+      }
+      postMessage() {
+        for (const cb of this.listeners.error ?? []) cb();
+      }
+      terminate() { /* no-op */ }
+    }
+    vi.stubGlobal('Worker', FailingWorker);
+    try {
+      const provider = new LocalFileProvider('/data');
+      const res = await provider.findNearby(30.0444, 31.2357, 1000, 10);
+      expect(res.countryCode).toBe('EG');
+      expect(res.mosques.map((m) => m.id)).toEqual(['m1']);
+      provider.dispose();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
 });

@@ -1,0 +1,624 @@
+/* ==========================================================================
+   Al-Rabbaniyyun — Centralized Arabic Typography System
+   --------------------------------------------------------------------------
+   Three distinct, locally bundled typographic roles (100% offline & Android
+   WebView safe):
+     1. Application UI         -> IBM Plex Sans Arabic (400 / 500 / 600 / 700)
+     2. Quranic Text           -> KFGQPC HAFS Uthmanic Script (preserved intact)
+     3. Hadith & Adhkar Text   -> Noto Naskh Arabic (400 / 500 / 600 / 700)
+
+   Supports global accessibility scaling via html[data-font-scale]:
+     - normal (عادي):      1.00x (clean, calm, mobile-balanced default)
+     - large  (كبير):      1.12x (generous reading scale)
+     - xlarge (كبير جدًا): 1.24x (high-visibility scale, layout-safe)
+
+   Does NOT touch Mushaf independent font-size controls or Quranic glyphs.
+   ========================================================================== */
+
+:root,
+:root[data-font-scale="normal"] {
+  /* ---- 1. Font Families ---- */
+  --font-family-ui: 'IBM Plex Sans Arabic', 'Cairo', 'Tajawal', system-ui, -apple-system, sans-serif;
+  --font-family-quran: 'KFGQPC HAFS Uthmanic Script', 'Amiri Quran', serif;
+  --font-family-islamic-text: 'Noto Naskh Arabic', 'Amiri', serif;
+
+  /* Legacy aliases mapped to the single authoritative UI/Quran variables */
+  --font-sans: var(--font-family-ui);
+  --font-quran: var(--font-family-quran);
+  --font-body: var(--font-family-ui);
+  --font-heading: var(--font-family-ui);
+  --font-ui: var(--font-family-ui);
+  --hm-font-ui: var(--font-family-ui);
+
+  /* ---- 2. Global Accessibility Scale Multipliers ---- */
+  --type-scale: 1;
+  /* Nav & fixed micro-badges scale gently so bottom bar & badges never overflow */
+  --type-scale-compact: 1;
+
+  /* ---- 3. Semantic Type Scale (rem-based, supports OS font scaling) ---- */
+  /* Main screen title: ~20px at normal, ~22.4px at large, ~24.8px at xlarge */
+  --font-size-page-title: calc(1.25rem * var(--type-scale));
+  --font-weight-page-title: 700;
+  --line-height-page-title: 1.4;
+
+  /* Major section title: ~18px at normal, ~20px at large, ~22.3px at xlarge */
+  --font-size-major-section: calc(1.125rem * var(--type-scale));
+  --font-weight-major-section: 600;
+  --line-height-major-section: 1.5;
+
+  /* Section heading: ~16.5px at normal, ~18.5px at large, ~20.5px at xlarge */
+  --font-size-section-title: calc(1.03125rem * var(--type-scale));
+  --font-weight-section-title: 600;
+  --line-height-section-title: 1.5;
+
+  /* Card title: ~15px at normal, ~16.8px at large, ~18.6px at xlarge */
+  --font-size-card-title: calc(0.9375rem * var(--type-scale));
+  --font-weight-card-title: 600;
+  --line-height-card-title: 1.5;
+
+  /* Primary body text: ~14.5px at normal, ~16.2px at large, ~18px at xlarge */
+  --font-size-body: calc(0.90625rem * var(--type-scale));
+  --font-weight-body: 400;
+  --line-height-reading: 1.8;
+
+  /* Secondary body / descriptions: ~13.5px at normal, ~15.1px at large */
+  --font-size-body-secondary: calc(0.84375rem * var(--type-scale));
+  --line-height-body-secondary: 1.7;
+
+  /* Interactive controls: Button & Input */
+  --font-size-button: calc(0.84375rem * var(--type-scale));
+  --font-weight-button: 600;
+  --line-height-ui: 1.35;
+
+  --font-size-input: calc(0.875rem * var(--type-scale));
+  --font-weight-input: 400;
+  --line-height-input: 1.5;
+
+  /* Metadata & captions: ~12.5px at normal, ~14px at large, ~15.5px at xlarge */
+  --font-size-caption: calc(0.78125rem * var(--type-scale));
+  --font-weight-caption: 400;
+  --line-height-caption: 1.55;
+
+  /* Bottom navigation: 12px at normal, 12.8px at large, 13.5px at xlarge */
+  --font-size-nav: calc(0.75rem * var(--type-scale-compact));
+  --font-weight-nav: 500;
+  --line-height-nav: 1.3;
+
+  /* Times & statistical numbers: tabular-nums */
+  --font-size-num: calc(0.875rem * var(--type-scale));
+  --font-weight-num: 600;
+  --line-height-num: 1.4;
+
+  /* Classical Islamic Reading Texts (Noto Naskh Arabic) */
+  /* Hadith matn: ~19px at normal, ~21.3px at large, ~23.6px at xlarge */
+  --font-size-hadith: calc(1.1875rem * var(--type-scale));
+  --line-height-hadith: 2.0;
+
+  /* Adhkar / Dhikr text: ~20px at normal, ~22.4px at large, ~24.8px at xlarge */
+  --font-size-adhkar: calc(1.25rem * var(--type-scale));
+  --line-height-adhkar: 2.0;
+
+  /* Quranic hero banner ayah (independent of Mushaf controls) */
+  --font-size-hero-ayah: calc(1.125rem * var(--type-scale-compact));
+  --line-height-hero-ayah: 1.9;
+
+  /* Arabic typographic integrity */
+  --letter-spacing-ar: 0;
+}
+
+:root[data-font-scale="large"] {
+  --type-scale: 1.12;
+  --type-scale-compact: 1.07;
+}
+
+:root[data-font-scale="xlarge"] {
+  --type-scale: 1.24;
+  --type-scale-compact: 1.13;
+}
+
+/* ---------- 4. Root Scaling & Three-Role Font Assignment ---------- */
+html {
+  font-size: 100%;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+/* Role A: Application UI (IBM Plex Sans Arabic) — excludes all Quranic & Islamic reading containers */
+html,
+body,
+#root,
+#root .app,
+#root .app *:not(.quran-mushaf):not(.quran-mushaf *):not(.mf-page-text):not(.mf-page-text *):not(.mf-ayah):not(.mf-ayah *):not(.mf-marker):not(.mf-basmala):not(.mf-search li span):not(.mushaf-ayah):not(.mushaf-ayah *):not(.quran-verse-text):not(.quran-verse-text *):not(.quran-verse-marker):not(.qm-lines):not(.qm-lines *):not(.qm-mushaf-flow):not(.qm-mushaf-flow *):not(.qm-basmala):not(.qm-basmala-line):not(.qm-sheet-verse):not(.qm-sheet-verse *):not(.qm-w):not(.qm-w *):not(.qm-verse-inline):not(.qm-verse-inline *):not(.hero-ayah-text):not(.hero-ayah-text *):not([data-quran-text]):not([data-quran-text] *):not(.quran-hadith-text):not(.azkar-text):not(.typo-hadith):not(.typo-adhkar):not(.typo-quran) {
+  font-family: var(--font-family-ui) !important;
+  letter-spacing: var(--letter-spacing-ar) !important;
+}
+
+/* Role B: Quranic Text — strictly preserve KFGQPC Hafs v30 Uthmanic font & Mushaf sizing */
+.quran-mushaf,
+.mf-page-text,
+.mf-ayah,
+.mf-marker,
+.mf-basmala,
+.mf-search li span,
+.mushaf-ayah,
+.quran-verse-text,
+.quran-verse-marker,
+.qm-lines,
+.qm-mushaf-flow,
+.qm-basmala,
+.qm-basmala-line,
+.qm-sheet-verse,
+.qm-w,
+.qm-w-text,
+.qm-verse-inline,
+.hero-ayah-text,
+[data-quran-text],
+.typo-quran {
+  font-family: var(--font-family-quran) !important;
+  letter-spacing: 0 !important;
+  font-feature-settings: 'kern' 1, 'liga' 1;
+}
+
+/* Home Hero Quranic Ayah (non-Mushaf display) */
+html:root:root:root:root:root #root .app.app main.main .hero .hero-ayah-text {
+  font-size: var(--font-size-hero-ayah) !important;
+  line-height: var(--line-height-hero-ayah) !important;
+  font-weight: 400 !important;
+}
+
+/* Role C: Classical Islamic Texts — Hadith Matn & Adhkar (Noto Naskh Arabic) */
+html:root:root:root:root:root #root .app.app main.main :is(
+  .quran-hadith-text,
+  .typo-hadith
+) {
+  font-family: var(--font-family-islamic-text) !important;
+  font-size: var(--font-size-hadith) !important;
+  font-weight: 400 !important;
+  line-height: var(--line-height-hadith) !important;
+  letter-spacing: 0 !important;
+  word-spacing: 0.02em;
+  overflow-wrap: break-word;
+}
+
+html:root:root:root:root:root #root .app.app main.main :is(
+  .azkar-text,
+  .typo-adhkar
+) {
+  font-family: var(--font-family-islamic-text) !important;
+  font-size: var(--font-size-adhkar) !important;
+  font-weight: 400 !important;
+  line-height: var(--line-height-adhkar) !important;
+  letter-spacing: 0 !important;
+  word-spacing: 0.02em;
+  overflow-wrap: break-word;
+}
+
+/* Spiritual quotes & DayPlanner intention verse in Noto Naskh Arabic */
+html:root:root:root:root:root #root .app.app main.main :is(
+  .intention-card blockquote,
+  .quote
+) {
+  font-family: var(--font-family-islamic-text) !important;
+  font-size: calc(1.0625rem * var(--type-scale)) !important;
+  font-weight: 400 !important;
+  line-height: 1.95 !important;
+  letter-spacing: 0 !important;
+}
+
+/* ---------- 5. Reusable Semantic Utility Classes ---------- */
+.typo-page-title {
+  font-size: var(--font-size-page-title);
+  font-weight: var(--font-weight-page-title);
+  line-height: var(--line-height-page-title);
+}
+.typo-major-section {
+  font-size: var(--font-size-major-section);
+  font-weight: var(--font-weight-major-section);
+  line-height: var(--line-height-major-section);
+}
+.typo-section-title {
+  font-size: var(--font-size-section-title);
+  font-weight: var(--font-weight-section-title);
+  line-height: var(--line-height-section-title);
+}
+.typo-card-title {
+  font-size: var(--font-size-card-title);
+  font-weight: var(--font-weight-card-title);
+  line-height: var(--line-height-card-title);
+}
+.typo-body {
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-body);
+  line-height: var(--line-height-reading);
+}
+.typo-body-secondary {
+  font-size: var(--font-size-body-secondary);
+  font-weight: var(--font-weight-body);
+  line-height: var(--line-height-body-secondary);
+}
+.typo-caption {
+  font-size: var(--font-size-caption);
+  font-weight: var(--font-weight-caption);
+  line-height: var(--line-height-caption);
+}
+
+/* ---------- 6. Hierarchy Level 1: Main Screen Titles (Bold 700 / 1.4) ---------- */
+html:root:root:root:root:root #root .app.app main.main :is(
+  h1,
+  .page-intro h1,
+  .ach-page .page-intro h1,
+  .ach-hero-top h1,
+  .ach-head-title h1,
+  .quran-intro h1,
+  .mosques-header h1,
+  .mosques-hero h1,
+  .qibla-hero h1
+) {
+  font-size: var(--font-size-page-title) !important;
+  font-weight: var(--font-weight-page-title) !important;
+  line-height: var(--line-height-page-title) !important;
+}
+
+/* ---------- 7. Hierarchy Level 2: Major Section Titles (SemiBold 600 / 1.5) ---------- */
+html:root:root:root:root:root #root .app.app main.main :is(
+  .section-title h2,
+  .azkar-head h2,
+  .qm-heading h2,
+  .lesson-banner h2,
+  .intention-card h2,
+  .day-plan-content .intention-card h2
+) {
+  font-size: var(--font-size-major-section) !important;
+  font-weight: var(--font-weight-major-section) !important;
+  line-height: var(--line-height-major-section) !important;
+}
+
+/* ---------- 8. Hierarchy Level 3: Panel & Section Headings (SemiBold 600 / 1.5) ---------- */
+html:root:root:root:root:root #root .app.app main.main :is(
+  .panel > h2,
+  .panel > .panel-head h2,
+  .panel > h3,
+  .panel > .panel-head h3,
+  .prayer-interval-heading h3,
+  .mosque-state-card h2,
+  .ach-block-head h3,
+  .notif-head h3
+) {
+  font-size: var(--font-size-section-title) !important;
+  font-weight: var(--font-weight-section-title) !important;
+  line-height: var(--line-height-section-title) !important;
+}
+
+/* ---------- 9. Hierarchy Level 4: Card Titles (SemiBold 600 / 1.5) ---------- */
+html:root:root:root:root:root #root .app.app main.main :is(
+  h3:not(.panel > h3):not(.panel > .panel-head h3):not(.prayer-interval-heading h3):not(.ach-block-head h3):not(.notif-head h3),
+  h4,
+  .fixed-prayer-bar strong,
+  .day-start-bar strong,
+  .planned-activity-card strong,
+  .today-task-title,
+  .feature-card strong,
+  .feature-card[data-view] .feature-copy strong,
+  .wide-card h3,
+  .wide-card[data-section] h3,
+  .home-next-card strong,
+  .home-next-body > strong,
+  .home-next-headline strong,
+  .home-upcoming-title-line strong,
+  .home-today-entry strong,
+  .home-tasks-head > strong,
+  .home-admin-entry strong,
+  .mosque-card-text h3,
+  .goal-plan-card h3,
+  .goal-card h3,
+  .wird-card h3,
+  .azkar-category-head strong,
+  .ach-card-title,
+  .ach-headline,
+  .ach-detail-hero-val,
+  .quran-section-grid button strong,
+  .qm-card h3,
+  [class*="-card"] h3,
+  [class*="-card"] h4
+) {
+  font-size: var(--font-size-card-title) !important;
+  font-weight: var(--font-weight-card-title) !important;
+  line-height: var(--line-height-card-title) !important;
+}
+
+/* Keep Achievement summary cards tidy and well-proportioned */
+html:root:root:root:root:root #root .app.app main.main .ach-page :is(.ach-card-title, .ach-headline) {
+  font-size: calc(0.875rem * var(--type-scale)) !important;
+}
+
+/* ---------- 10. Body Copy & Secondary Body (Regular 400 / 1.7–1.8) ---------- */
+html:root:root:root:root:root body,
+html:root:root:root:root:root #root .app,
+html:root:root:root:root:root #root .app.app main.main :is(
+  p:not(.quran-hadith-text):not(.azkar-text):not(.qm-mushaf-flow):not(.qm-basmala):not(.qm-sheet-verse):not(.mf-page-text):not(.hero-ayah):not(.wide-card p):not(.muted):not(.small),
+  li:not(.azkar-items > li):not(.quran-hadith-list > li),
+  .reflection-entry p,
+  .intention-prompts span,
+  .weekly-unscheduled-title,
+  .home-task-name,
+  .ach-row
+) {
+  font-size: var(--font-size-body) !important;
+  font-weight: var(--font-weight-body) !important;
+  line-height: var(--line-height-reading) !important;
+}
+
+/* Medium weight (500) for primary task titles inside dense lists */
+html:root:root:root:root:root #root .app.app main.main :is(.home-task-name, .weekly-unscheduled-title, .day-settings summary) {
+  font-weight: 500 !important;
+}
+
+/* Secondary body descriptions (13.5px / Regular 400 / 1.7) */
+html:root:root:root:root:root #root .app.app main.main :is(
+  .page-intro p,
+  .agenda-header p,
+  .panel p.muted,
+  [class*="-card"] p:not(.quran-hadith-text):not(.azkar-text):not(.qm-mushaf-flow):not(.qm-basmala):not(.qm-sheet-verse),
+  .wide-card p,
+  .wide-card[data-section] p,
+  .ach-help p,
+  .ach-hero-desc,
+  .hint
+) {
+  font-size: var(--font-size-body-secondary) !important;
+  font-weight: var(--font-weight-body) !important;
+  line-height: var(--line-height-body-secondary) !important;
+}
+
+/* ---------- 11. Metadata & Captions (Regular 400 / 1.55) ---------- */
+html:root:root:root:root:root #root .app.app main.main :is(
+  small,
+  label,
+  .muted,
+  .eyebrow,
+  [class*="-card"] small,
+  [class*="-card"] .muted,
+  [class*="-card"] [class*="meta"],
+  [class*="-card"] [class*="loc"],
+  .panel small,
+  .prayer-interval-heading span,
+  .prayer-note,
+  .sunrise-marker,
+  .sunrise-in-slot,
+  .prayer-bar-kicker,
+  .prayer-bar-duration,
+  .day-header-date,
+  .day-header-date span,
+  .day-header-date strong,
+  .hijri-inline,
+  .home-date-bar,
+  .home-hijri-date,
+  .home-greg-date,
+  .home-next-body small,
+  .home-next-kicker small,
+  .home-upcoming-row small,
+  .home-today-entry small,
+  .home-tasks-empty,
+  .home-task-meta,
+  .home-task-chip,
+  .home-task-state,
+  .feature-card .feature-copy > span,
+  .feature-card[data-view] .feature-copy > span,
+  .today-task-source,
+  .today-task-meta-item,
+  .today-task-heading,
+  .today-task-nextup,
+  .goal-period-badge,
+  .mosque-card-loc,
+  .mosque-card-actions .mosque-eta,
+  .mosques-privacy-pill,
+  .mosques-location-bar,
+  .mosques-location-bar strong,
+  .mosques-location-bar > span,
+  .mosques-offline-banner,
+  .mosque-offline-hint,
+  .mosques-attribution,
+  .mosques-attribution .link-btn,
+  .quran-hadith-number,
+  .quran-hadith-book-name,
+  .quran-hadith-reference,
+  .azkar-count,
+  .azkar-repeat,
+  .azkar-done,
+  .azkar-footnote p,
+  .ach-summary-line,
+  .ach-range-meta,
+  .ach-detail,
+  .ach-status,
+  .ach-head-sub,
+  .ach-detail-hero-sub,
+  .ach-chip,
+  .ach-kpi-tile span,
+  .ach-legend,
+  .ach-note,
+  .ach-day-wd,
+  .verse-source,
+  .hero .hero-tag,
+  .hero .hero-ayah-ref,
+  .intention-card .hero-tag,
+  .settings-concepts,
+  .settings-version-bar
+),
+html:root:root:root:root:root #root .app.app main.main footer,
+html:root:root:root:root:root #root .app.app main.main header.topbar :is(.crumb, .crumb button, .crumb strong) {
+  font-size: var(--font-size-caption) !important;
+  font-weight: var(--font-weight-caption) !important;
+  line-height: var(--line-height-caption) !important;
+}
+
+/* Medium (500) / SemiBold (600) selective emphasis for key metadata labels */
+html:root:root:root:root:root #root .app.app main.main :is(
+  .eyebrow,
+  .today-task-heading,
+  .quran-hadith-number,
+  .home-hijri-date,
+  .day-header-date strong,
+  .hero .hero-tag,
+  .intention-card .hero-tag
+) {
+  font-weight: 500 !important;
+}
+html:root:root:root:root:root #root .app.app main.main header.topbar .crumb strong {
+  font-weight: 600 !important;
+}
+
+/* ---------- 12. Bottom Navigation (12px / Medium 500 / 1.3, layout-safe) ---------- */
+html:root:root:root:root:root #root .app.app nav.mobile-nav button,
+html:root:root:root:root:root #root .app.app nav.mobile-nav button span {
+  font-size: var(--font-size-nav) !important;
+  font-weight: var(--font-weight-nav) !important;
+  line-height: var(--line-height-nav) !important;
+  white-space: nowrap;
+}
+html:root:root:root:root:root #root .app.app nav.mobile-nav button.active span {
+  font-weight: 600 !important;
+}
+
+/* ---------- 13. Buttons & Tabs (SemiBold 600 / 1.35) ---------- */
+html:root:root:root:root:root #root .app.app main.main :is(
+  button.primary,
+  button.soft-btn,
+  .hero .hero-btn,
+  .ach-btn-primary,
+  .ach-btn-secondary,
+  .ach-back,
+  .ach-tabs button,
+  .day-view-switch button,
+  .section-subnav button,
+  .settings-tabs button,
+  .appearance-seg button,
+  .group-add-trigger,
+  .home-tasks-all,
+  .mosques-chip-btn,
+  .today-task-filters button,
+  .agenda-period-tabs button,
+  .today-task-complete-btn,
+  .agenda-schedule-btn,
+  .prayer-log-options button,
+  .switch-row button,
+  .ach-help summary,
+  .ach-more summary,
+  .azkar-lang button,
+  [class*="-card"] button:not(.mosque-maps-btn):not(.icon-btn):not(.home-task-check):not(.home-tasks-head)
+) {
+  font-size: var(--font-size-button) !important;
+  font-weight: var(--font-weight-button) !important;
+  line-height: var(--line-height-ui) !important;
+}
+
+/* Keep Nearby Mosques "فتح في الخريطة" button compact without clipping */
+html:root:root:root:root:root #root .app.app main.main .mosque-card .mosque-maps-btn {
+  font-size: calc(0.75rem * var(--type-scale-compact)) !important;
+  font-weight: 600 !important;
+  line-height: 1.3 !important;
+}
+
+/* ---------- 14. Times & Numbers (SemiBold 600 / tabular-nums) ---------- */
+html:root:root:root:root:root #root .app.app main.main :is(
+  time,
+  .home-next-time,
+  .home-next-countdown,
+  .home-task-live,
+  .prayer-time-text,
+  .time-text,
+  .fixed-prayer-bar time,
+  .ach-kpi-tile strong,
+  .ach-day-num,
+  .count-row strong,
+  [class*="stat"] strong
+) {
+  font-size: var(--font-size-num) !important;
+  font-weight: var(--font-weight-num) !important;
+  line-height: var(--line-height-num) !important;
+  font-variant-numeric: tabular-nums !important;
+}
+
+/* Compact Nearby Mosques distance badge (preserved small & clean) */
+html:root:root:root:root:root #root .app.app main.main .mosque-distance-badge strong {
+  font-size: calc(0.75rem * var(--type-scale-compact)) !important;
+  font-weight: 600 !important;
+  line-height: 1.2 !important;
+  font-variant-numeric: tabular-nums !important;
+}
+html:root:root:root:root:root #root .app.app main.main .mosque-distance-badge small {
+  font-size: calc(0.625rem * var(--type-scale-compact)) !important;
+  font-weight: 500 !important;
+  line-height: 1.2 !important;
+}
+
+/* Compact circular progress ring percentage inside Achievement */
+html:root:root:root:root:root #root .app.app main.main .ach-ring-val {
+  font-size: calc(0.65625rem * var(--type-scale-compact)) !important;
+  font-weight: 600 !important;
+  line-height: 1.2 !important;
+  font-variant-numeric: tabular-nums !important;
+}
+
+/* ---------- 15. Form Controls & Time Dropdowns (IBM Plex Sans Arabic) ---------- */
+html:root:root:root:root:root #root :is(
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  select,
+  select option,
+  select optgroup,
+  textarea,
+  .task-time-selects,
+  .task-time-selects select,
+  .task-time-selects option,
+  .task-time-period
+) {
+  font-family: var(--font-family-ui) !important;
+  font-size: var(--font-size-input) !important;
+  font-weight: var(--font-weight-input) !important;
+  line-height: var(--line-height-input) !important;
+  letter-spacing: var(--letter-spacing-ar) !important;
+  font-variant-numeric: tabular-nums !important;
+}
+
+/* ---------- 16. Font Scale Settings Preview Card & Overflow Protection ---------- */
+.font-scale-panel .font-scale-seg {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+.font-scale-panel .font-scale-preview {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--rb-surface-subtle, rgba(15, 92, 69, 0.06));
+  border: 1px solid var(--rb-border-card, rgba(15, 92, 69, 0.16));
+  display: grid;
+  gap: 6px;
+}
+.font-scale-panel .font-scale-preview p {
+  margin: 0;
+}
+
+/* Scaling safety guards: prevent horizontal overflow or clipping at large / xlarge */
+html[data-font-scale="large"] #root .app main.main,
+html[data-font-scale="xlarge"] #root .app main.main {
+  overflow-x: clip;
+}
+html[data-font-scale="large"] #root .app main.main :is(button.primary, button.soft-btn, .section-subnav button, .settings-tabs button, .day-view-switch button, .today-task-filters button, .agenda-period-tabs button, .today-task-complete-btn, .agenda-schedule-btn),
+html[data-font-scale="xlarge"] #root .app main.main :is(button.primary, button.soft-btn, .section-subnav button, .settings-tabs button, .day-view-switch button, .today-task-filters button, .agenda-period-tabs button, .today-task-complete-btn, .agenda-schedule-btn) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  height: auto;
+}
+html[data-font-scale="xlarge"] #root .app main.main .feature-card,
+html[data-font-scale="xlarge"] #root .app main.main .wide-card,
+html[data-font-scale="xlarge"] #root .app main.main .home-next-card {
+  height: auto;
+  min-width: 0;
+}
+html[data-font-scale="xlarge"] #root .app nav.mobile-nav {
+  padding-inline: 2px;
+}
+html[data-font-scale="xlarge"] #root .app nav.mobile-nav button {
+  padding-inline: 6px;
+}

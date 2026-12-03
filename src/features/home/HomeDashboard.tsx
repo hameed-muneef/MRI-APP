@@ -13,8 +13,10 @@ import {requestNotificationSection} from '../../views/notifications/Notification
 import type {Reminder} from '../../notifications/types';
 import type {View} from '../../app-state';
 
-const timeFmt = new Intl.DateTimeFormat('ar-EG', {hour: 'numeric', minute: '2-digit'});
-const dayFmt = new Intl.DateTimeFormat('ar-EG', {weekday: 'short', day: 'numeric', month: 'short'});
+const ARABIC_DIGITS = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+const toArabicDigits = (input: string) => input.replace(/\d/g, d => ARABIC_DIGITS[Number(d)]);
+const timeFmt = new Intl.DateTimeFormat('ar-EG-u-nu-arab', {hour: 'numeric', minute: '2-digit'});
+const dayFmt = new Intl.DateTimeFormat('ar-EG-u-nu-arab', {weekday: 'short', day: 'numeric', month: 'short'});
 
 function isSameLocalDay(a: Date, b: Date): boolean {
   return a.getFullYear() === b.getFullYear()
@@ -30,7 +32,7 @@ function formatReminderWhen(at: Date, now: Date, isSnoozed?: boolean): string {
     : isSameLocalDay(at, tomorrow)
       ? 'غدًا'
       : dayFmt.format(at);
-  const remaining = formatRemaining(at.getTime() - now.getTime());
+  const remaining = toArabicDigits(formatRemaining(at.getTime() - now.getTime()));
   return isSnoozed ? `مؤجل مؤقتًا · ${remaining}` : `${dayLabel} · ${remaining}`;
 }
 
@@ -105,7 +107,7 @@ export default function HomeDashboard({
             <small>الصلاة القادمة</small>
             {next && (
               <span className="home-next-countdown">
-                {next.tomorrow ? `غدًا · ${formatRemaining(next.at.getTime() - now.getTime())}` : formatRemaining(next.at.getTime() - now.getTime())}
+                {next.tomorrow ? `غدًا · ${toArabicDigits(formatRemaining(next.at.getTime() - now.getTime()))}` : toArabicDigits(formatRemaining(next.at.getTime() - now.getTime()))}
               </span>
             )}
           </span>
@@ -139,7 +141,7 @@ export default function HomeDashboard({
           <span className="home-next-kicker">
             <small>التذكيرات القادمة</small>
             {upcoming.length > 0 && (
-              <span className="home-next-countdown">{upcoming.length} قادمة</span>
+              <span className="home-next-countdown">{toArabicDigits(String(upcoming.length))} قادمة</span>
             )}
           </span>
           {reminders === null ? (

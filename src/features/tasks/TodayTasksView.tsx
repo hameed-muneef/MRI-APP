@@ -1,9 +1,9 @@
 import {Fragment, useEffect, useMemo, useRef, useState} from 'react';
 import {Bell, BellOff, BellRing, CalendarClock, CheckCircle2, Clock3} from 'lucide-react';
-import {type Task, type TaskSchedule, type Wird, today} from '../../app-state';
+import {type Period, type Task, type TaskSchedule, type Wird, today} from '../../app-state';
 import type {Goal} from '../../goal-plan';
 import {goalStepCompletionKey, goalStepDueDate, goalStepOccurrence, goalSteps, isGoalDateInRange} from '../../goal-plan';
-import {TaskTimeSelect, timeOfDayClock12} from '../../TaskTimeSelect';
+import {TaskTimeSelect, timeOfDayClock12En} from '../../TaskTimeSelect';
 import '../../weekly-planning.css';
 import {isTaskDone, markTaskDone} from '../../task-periods';
 import {NOTIFICATIONS_CHANGED_EVENT, notifyNativePrefsChanged} from '../../notifications/native-prayer-scheduler';
@@ -14,9 +14,9 @@ import {
   type NotificationPreference,
 } from '../../notifications/types';
 import type {CourseCoach} from '../../coach/course';
-import {buildNextUp} from '../../next-up';
+import {isAgendaScheduleMissed, orderTodayAgendaItems} from './agenda-order';
 import TodayRemindersBlock from './TodayRemindersBlock';
-import TodayWirdsBlock from './TodayWirdsBlock';
+import TodayWirdsBlock, {wirdsForAgendaPeriod} from './TodayWirdsBlock';
 import type {CoachSettings} from '../../coach/types';
 import type {WirdWithCoach} from '../../coach/habit';
 import type {AchievementEntry} from '../../achievement/log';
@@ -24,16 +24,26 @@ import type {DayPlan} from '../../DayPlanner';
 import type {DayRecords} from '../../day-tracking';
 import type {MemorizationPassage} from '../../quran/types';
 
-type Filter = 'today' | 'tomorrow' | 'upcoming' | 'overdue' | 'unscheduled';
+type AgendaTab = Period; // 'daily' | 'weekly' | 'monthly'
+type DailySubFilter = 'today' | 'tomorrow' | 'overdue';
+
+const ARABIC_DIGITS = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+const toAr = (n: number | string) => String(n).replace(/\d/g, d => ARABIC_DIGITS[Number(d)]);
 
 const LEAD_OPTIONS = [
-  {value: 0, label: 'عند الموعد', fullLabel: 'عند الموعد فقط (0 د)'},
-  {value: 5, label: 'قبل 5 د', fullLabel: 'قبل 5 دقائق'},
-  {value: 10, label: 'قبل 10 د', fullLabel: 'قبل 10 دقائق'},
-  {value: 15, label: 'قبل 15 د', fullLabel: 'قبل 15 دقيقة'},
-  {value: 30, label: 'قبل 30 د', fullLabel: 'قبل 30 دقيقة'},
-  {value: 60, label: 'قبل ساعة', fullLabel: 'قبل ساعة (60 د)'},
+  {value: 0, label: 'عند الموعد', fullLabel: 'عند الموعد فقط (٠ د)'},
+  {value: 5, label: 'قبل ٥ د', fullLabel: 'قبل ٥ دقائق'},
+  {value: 10, label: 'قبل ١٠ د', fullLabel: 'قبل ١٠ دقائق'},
+  {value: 15, label: 'قبل ١٥ د', fullLabel: 'قبل ١٥ دقيقة'},
+  {value: 30, label: 'قبل ٣٠ د', fullLabel: 'قبل ٣٠ دقيقة'},
+  {value: 60, label: 'قبل ساعة', fullLabel: 'قبل ساعة (٦٠ د)'},
 ];
+
+const AGENDA_SUBTITLE: Record<AgendaTab, string> = {
+  daily: 'مهام اليوم والأوراد والمواعيد القريبة',
+  weekly: 'مهام وأوراد وخطوات هذا الأسبوع',
+  monthly: 'مهام وأوراد وخطوات هذا الشهر',
+};
 
 const dateAfter = (date: string, days: number) => {
   const value = new Date(`${date}T12:00:00`);
@@ -71,11 +81,20 @@ type Props = {
   onOpenWirds?: () => void;
 };
 
+type AgendaGoalItem = {
+  id: string;
+  title: string;
+  period: 'goal';
+  scheduledDate: string;
+  sourceLabel: string;
+  goalId: string;
+  stepId: string;
+};
+
 export default function TodayTasksView({
   tasks,
   wirds,
   onCompleteWird,
-  onOpenWirds,
   goals,
   taskSchedules,
   onTaskSchedules,
@@ -88,7 +107,8 @@ export default function TodayTasksView({
   onOpenNotificationSettings,
   onCompletePlanDay,
 }: Props) {
-  const [filter, setFilter] = useState<Filter>('today');
+  const [agendaTab, setAgendaTab] = useState<AgendaTab>('daily');
+  const [dailyFilter, setDailyFilter] = useState<DailySubFilter>('today');
   const [timeByTask, setTimeByTask] = useState<Record<string, string>>({});
   const [dateByTask, setDateByTask] = useState<Record<string, string>>({});
   const [notifyDraftByTask, setNotifyDraftByTask] = useState<Record<string, boolean>>({});
@@ -126,157 +146,187 @@ export default function TodayTasksView({
   };
   const timeOfTask = (schedule?: {initialTime?: string; confirmedTime?: string}) =>
     schedule?.confirmedTime ?? schedule?.initialTime ?? '';
-  const afterTomorrow = dateAfter(tomorrow, 1);
 
-  const matchesDateFilter = (date: string) =>
-    filter === 'unscheduled'
-      ? false
-      : filter === 'today'
-        ? date === now
-        : filter === 'tomorrow'
-          ? date === tomorrow
-          : filter === 'upcoming'
-            ? date > tomorrow
-            : date < now;
+  const formatSourceLabel = (task: Task) =>
+    task.plan && task.sourceLabel
+      ? task.sourceLabel
+      : task.sourceLabel
+        ? task.sourceLabel
+        : task.period === 'daily'
+          ? 'يومي مع الله'
+          : task.period === 'weekly'
+            ? 'أسبوعي مع الله'
+            : 'شهري مع الله';
+
+  const matchesDailySubFilter = (date: string, sub: DailySubFilter) =>
+    sub === 'today' ? date === now : sub === 'tomorrow' ? date === tomorrow : date < now;
+
+  // Build tasks for any period tab (also used for tab count badges)
+  const buildTasksForTab = (tab: AgendaTab, sub: DailySubFilter) =>
+    tasks
+      .filter(task => {
+        if (isTaskDone(task)) return false;
+        const savedDate = taskSchedules[task.id]?.confirmedDate ?? taskSchedules[task.id]?.initialDate;
+        if (tab === 'weekly') return task.period === 'weekly';
+        if (tab === 'monthly') return task.period === 'monthly';
+        // Daily tab
+        if (savedDate) return matchesDailySubFilter(savedDate, sub);
+        if (sub === 'today') return task.period === 'daily' || task.scheduledDate === now;
+        if (sub === 'tomorrow') return task.scheduledDate === tomorrow;
+        return Boolean(task.scheduledDate && task.scheduledDate < now);
+      })
+      .map(task => ({
+        ...task,
+        sourceLabel: formatSourceLabel(task),
+      }));
+
+  // Build goal steps for any period tab
+  const buildGoalTasksForTab = (tab: AgendaTab, sub: DailySubFilter): AgendaGoalItem[] =>
+    goals.flatMap(goal =>
+      goalSteps(goal).flatMap(step => {
+        if (tab === 'weekly' || tab === 'monthly') {
+          if (step.period !== tab) return [];
+          if (!isGoalDateInRange(goal, now)) return [];
+          const key = goalStepCompletionKey(step, new Date(`${now}T12:00:00`));
+          if (step.done[key]) return [];
+          const dueDate = goalStepDueDate(step, new Date(`${now}T12:00:00`));
+          return [
+            {
+              id: `goal:${goal.id}:${step.id}`,
+              title: step.title,
+              period: 'goal' as const,
+              scheduledDate: dueDate,
+              sourceLabel: `المؤمن القوي · ${goal.title}`,
+              goalId: goal.id,
+              stepId: step.id,
+            },
+          ];
+        }
+
+        // Daily tab (today / tomorrow / overdue)
+        let dueDate = sub === 'today' ? now : tomorrow;
+        if (sub === 'overdue') {
+          if (!isGoalDateInRange(goal, now)) return [];
+          if (step.period === 'daily') {
+            if (!goal.createdAt || goal.createdAt >= now) return [];
+            dueDate = goal.createdAt;
+          } else if (step.period === 'custom') {
+            if (!step.customDate || step.customDate >= now) return [];
+            dueDate = step.customDate;
+          } else {
+            const upcoming = goalStepDueDate(step, new Date(`${now}T12:00:00`));
+            const previous = new Date(`${upcoming}T12:00:00`);
+            if (step.period === 'weekly') previous.setDate(previous.getDate() - 7);
+            else if (step.period === 'monthly') previous.setDate(0);
+            else previous.setFullYear(previous.getFullYear() - 1);
+            dueDate = new Intl.DateTimeFormat('en-CA').format(previous);
+            if (dueDate >= now) return [];
+          }
+        }
+        if (!dueDate || !goalStepOccurrence(goal, step, dueDate)) return [];
+        const id = `goal:${goal.id}:${step.id}`;
+        if (step.period !== 'custom' && step.period !== 'daily') {
+          const saved = taskSchedules[id]?.confirmedDate ?? taskSchedules[id]?.initialDate;
+          if (saved && saved !== dueDate) return [];
+        }
+        return [
+          {
+            id,
+            title: step.title,
+            period: 'goal' as const,
+            scheduledDate: dueDate,
+            sourceLabel: `المؤمن القوي · ${goal.title}${sub === 'overdue' ? ' · متأخرة' : ''}`,
+            goalId: goal.id,
+            stepId: step.id,
+          },
+        ];
+      }),
+    );
 
   const items = useMemo(
-    () =>
-      tasks
-        .filter(task => {
-          if (isTaskDone(task)) return false;
-          const savedDate = taskSchedules[task.id]?.confirmedDate ?? taskSchedules[task.id]?.initialDate;
-          if (savedDate) return matchesDateFilter(savedDate);
-          if (filter === 'unscheduled') return task.period !== 'daily' && !task.scheduledDate;
-          if (filter === 'today') return task.period === 'daily' || task.scheduledDate === now;
-          if (filter === 'tomorrow') return task.scheduledDate === tomorrow;
-          return !!task.scheduledDate && task.scheduledDate < now;
-        })
-        .map(task => ({
-          ...task,
-          sourceLabel:
-            task.plan && task.sourceLabel
-              ? task.sourceLabel
-              : task.period === 'daily'
-              ? 'يومي مع الله'
-              : task.period === 'weekly'
-                ? 'المؤمن القوي · خطة أسبوعية'
-                : 'المؤمن القوي · خطة شهرية',
-        })),
-    [tasks, filter, now, tomorrow, taskSchedules],
+    () => buildTasksForTab(agendaTab, dailyFilter),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [tasks, agendaTab, dailyFilter, now, tomorrow, taskSchedules],
   );
 
-  const goalTasks = goals.flatMap(goal =>
-    goalSteps(goal).flatMap(step => {
-      let dueDate = filter === 'today' ? now : filter === 'tomorrow' ? tomorrow : filter === 'upcoming' ? afterTomorrow : '';
-      if (filter === 'overdue') {
-        if (!isGoalDateInRange(goal, now)) return [];
-        if (step.period === 'daily') {
-          if (!goal.createdAt || goal.createdAt >= now) return [];
-          dueDate = goal.createdAt;
-        } else if (step.period === 'custom') {
-          if (!step.customDate || step.customDate >= now) return [];
-          dueDate = step.customDate;
-        } else {
-          const upcoming = goalStepDueDate(step, new Date(`${now}T12:00:00`));
-          const previous = new Date(`${upcoming}T12:00:00`);
-          if (step.period === 'weekly') previous.setDate(previous.getDate() - 7);
-          else if (step.period === 'monthly') previous.setDate(0);
-          else previous.setFullYear(previous.getFullYear() - 1);
-          dueDate = new Intl.DateTimeFormat('en-CA').format(previous);
-          if (dueDate >= now) return [];
-        }
-      } else if (filter === 'upcoming') {
-        if (step.period === 'custom') {
-          if (step.customDate && step.customDate > tomorrow) dueDate = step.customDate;
-        } else {
-          dueDate = goalStepDueDate(step, new Date(`${afterTomorrow}T12:00:00`));
-        }
-      }
-      if (!dueDate || filter === 'unscheduled' || !goalStepOccurrence(goal, step, dueDate)) return [];
-      const id = `goal:${goal.id}:${step.id}`;
-      if (step.period !== 'custom' && step.period !== 'daily') {
-        const saved = taskSchedules[id]?.confirmedDate ?? taskSchedules[id]?.initialDate;
-        if (saved && saved !== dueDate) return [];
-      }
-      return [
-        {
-          id,
-          title: step.title,
-          period: 'goal' as const,
-          scheduledDate: dueDate,
-          sourceLabel: `المؤمن القوي · ${goal.title} · ${
-            step.period === 'custom'
-              ? 'تاريخ مخصص'
-              : step.period === 'daily'
-                ? 'يومي'
-                : step.period === 'weekly'
-                  ? 'أسبوعي'
-                  : step.period === 'monthly'
-                    ? 'شهري'
-                    : 'سنوي'
-          }${filter === 'overdue' ? ' · متأخرة' : ''}`,
-          goalId: goal.id,
-          stepId: step.id,
-        },
-      ];
-    }),
+  const goalTasks = useMemo(
+    () => buildGoalTasksForTab(agendaTab, dailyFilter),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [goals, agendaTab, dailyFilter, now, tomorrow, taskSchedules],
   );
 
-  const matchesConfirmedDate = (item: {id: string}) => {
-    if (item.id.startsWith('goal:')) return true;
-    const date = taskSchedules[item.id]?.confirmedDate ?? taskSchedules[item.id]?.initialDate;
-    if (!date) return true;
-    return matchesDateFilter(date);
-  };
+  const safeWirds = wirds ?? [];
+  const tabCounts = useMemo(() => {
+    const dailyCount =
+      buildTasksForTab('daily', 'today').length +
+      buildGoalTasksForTab('daily', 'today').length +
+      wirdsForAgendaPeriod(safeWirds, tasks, 'daily').length;
+    const weeklyCount =
+      buildTasksForTab('weekly', 'today').length +
+      buildGoalTasksForTab('weekly', 'today').length +
+      wirdsForAgendaPeriod(safeWirds, tasks, 'weekly').length;
+    const monthlyCount =
+      buildTasksForTab('monthly', 'today').length +
+      buildGoalTasksForTab('monthly', 'today').length +
+      wirdsForAgendaPeriod(safeWirds, tasks, 'monthly').length;
+    const overdueCount =
+      buildTasksForTab('daily', 'overdue').length +
+      buildGoalTasksForTab('daily', 'overdue').length;
+    return {daily: dailyCount, weekly: weeklyCount, monthly: monthlyCount, overdue: overdueCount};
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tasks, goals, safeWirds, taskSchedules, now, tomorrow]);
 
-  const baseItems = [...items, ...goalTasks].filter(matchesConfirmedDate);
+  const activeWirdsCount = useMemo(
+    () => (agendaTab === 'daily' && dailyFilter !== 'today' ? 0 : wirdsForAgendaPeriod(safeWirds, tasks, agendaTab).length),
+    [safeWirds, tasks, agendaTab, dailyFilter],
+  );
 
-  // «الأقرب الآن» (النظام الذكي): أقرب ٣ مهام من الوقت الحالي، حية تتحدّث كل ٢٠ ثانية. ترتيب وعرض فقط.
+  const baseItems = [...items, ...goalTasks];
+
+  // «الأقرب الآن»: أقرب 4 مهام قادمة إلى الساعة الحالية، والمهام التي فات وقتها تُنقل تلقائيًا للأسفل
   const [clock, setClock] = useState(() => Date.now());
   useEffect(() => {
     const id = window.setInterval(() => setClock(Date.now()), 20000);
     return () => window.clearInterval(id);
   }, []);
-  const nextUpRows = useMemo(() => {
-    if (filter !== 'today') return [];
-    return buildNextUp(
+
+  const isTodayView = agendaTab === 'daily' && dailyFilter === 'today';
+
+  const orderedToday = useMemo(() => {
+    if (!isTodayView) return null;
+    return orderTodayAgendaItems(
       baseItems.map(item => {
         const sch = taskSchedules[item.id];
         return {id: item.id, time: sch?.confirmedTime ?? sch?.initialTime ?? ''};
       }),
       new Date(clock),
+      4,
     );
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [filter, baseItems.map(i => i.id).join('|'), taskSchedules, clock]);
-  const nextUpById = new Map(nextUpRows.map(row => [row.id, row]));
-  const nextUpIds = nextUpRows.map(row => row.id);
-  // عرض فقط: «اليوم» بيتقسم تحت عنوانين. «مجدول النهاردة» = له تاريخ جدولة (مبدئي/مؤكد) النهاردة، «مستحق اليوم» = باقي المهام (يومية أو بتاريخ استحقاق من غير جدولة). الفلترة والبيانات ما اتغيرتش.
-  const restItems = baseItems.filter(item => !nextUpById.has(item.id));
-  const isScheduledItem = (item: {id: string}) => Boolean(taskSchedules[item.id]?.confirmedDate || taskSchedules[item.id]?.initialDate);
-  const splitToday = filter === 'today';
-  const scheduledRest = splitToday ? restItems.filter(isScheduledItem) : [];
-  const dueRest = splitToday ? restItems.filter(item => !isScheduledItem(item)) : restItems;
-  const allItems = [
-    ...nextUpIds.map(id => baseItems.find(item => item.id === id)!).filter(Boolean),
-    ...scheduledRest,
-    ...dueRest,
-  ];
-  const scheduledHeadingAt = nextUpIds.length;
-  const dueHeadingAt = nextUpIds.length + scheduledRest.length;
+  }, [isTodayView, baseItems.map(i => i.id).join('|'), taskSchedules, clock]);
+
+  const itemById = new Map(baseItems.map(item => [item.id, item]));
+  const nextUpItems = orderedToday ? orderedToday.nextUp.map(r => itemById.get(r.id)!).filter(Boolean) : [];
+  const laterTodayItems = orderedToday ? orderedToday.laterToday.map(r => itemById.get(r.id)!).filter(Boolean) : [];
+  const untimedItems = orderedToday ? orderedToday.untimedIds.map(id => itemById.get(id)!).filter(Boolean) : [];
+  const missedItems = orderedToday ? orderedToday.missed.map(r => itemById.get(r.id)!).filter(Boolean) : [];
+
+  const allItems = isTodayView
+    ? [...nextUpItems, ...laterTodayItems, ...untimedItems, ...missedItems]
+    : baseItems;
+
+  const laterHeadingAt = nextUpItems.length;
+  const untimedHeadingAt = nextUpItems.length + laterTodayItems.length;
+  const missedHeadingAt = nextUpItems.length + laterTodayItems.length + untimedItems.length;
 
   const source = (task: Task & {sourceLabel?: string}) =>
-    task.sourceLabel ??
-    (task.period === 'daily'
-      ? 'يومي مع الله'
-      : task.period === 'weekly'
-        ? 'المؤمن القوي · الخطة الأسبوعية'
-        : 'المؤمن القوي · الخطة الشهرية');
+    task.sourceLabel ?? formatSourceLabel(task);
 
-  // مقرر خطة الحفظ أو مهمة تسميع: الإنجاز اليدوي يقدّم الخطة ويسجّل الإنجاز، فيُطلب تأكيد بدل التراجع.
   const needsConfirm = (task: Task) => task.plan?.kind === 'day' || Boolean(task.hifz);
   const confirmTriggerRef = useRef<HTMLElement | null>(null);
   const confirmButtonRef = useRef<HTMLButtonElement | null>(null);
   const confirmBoxRef = useRef<HTMLDivElement | null>(null);
+
   const requestComplete = (task: Task) => {
     if (needsConfirm(task)) {
       confirmTriggerRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
@@ -287,17 +337,20 @@ export default function TodayTasksView({
     }
     complete(task);
   };
+
   const closeConfirm = () => {
     setConfirmDone(null);
     const trigger = confirmTriggerRef.current;
     confirmTriggerRef.current = null;
     if (trigger && trigger.isConnected) trigger.focus();
   };
+
   useEffect(() => {
     if (!confirmDone) return;
     confirmBoxRef.current?.scrollIntoView({block: 'center'});
     confirmButtonRef.current?.focus();
   }, [confirmDone]);
+
   const confirmComplete = async (task: Task) => {
     setConfirmDone(null);
     setUndo(null);
@@ -313,23 +366,23 @@ export default function TodayTasksView({
         return;
       }
     }
-    // مهمة مقرر اليوم تُزال تلقائيًا بعد تقدّم الخطة؛ لا نكتب قائمة المهام القديمة فوقها.
     if (task.plan?.kind !== 'day') onTasks(tasks.map(item => (item.id === task.id ? markTaskDone(item, true) : item)));
     notifyNativePrefsChanged();
     setNotice(task.plan?.kind === 'day'
-      ? `اعتُبر «${task.title}» منجزًا وتقدّمت الخطة. لم تُجدول مراجعة لأن جلسة التسميع لم تُجرَ.`
-      : `اعتُبرت «${task.title}» منجزة. لم تُسجَّل جلسة تسميع ولم تُجدول مراجعة.`);
+      ? `تم تسجيل إنجاز «${task.title}» وتقدّمت الخطة.`
+      : `تم تسجيل إنجاز «${task.title}» في سجل الإنجاز.`);
   };
 
   const complete = (task: Task) => {
     setUndo({label: task.title, before: tasks});
     onTasks(tasks.map(item => (item.id === task.id ? markTaskDone(item, true) : item)));
     if (task.id.startsWith('quran:')) onQuranTaskComplete?.(task.id);
+    if (openScheduleId === task.id) setOpenScheduleId(null);
     notifyNativePrefsChanged();
   };
 
-  const completeGoal = (goalId: string, stepId: string) => {
-    setUndo({label: goals.find(g => g.id === goalId)?.title ?? 'خطوة الهدف', beforeGoals: goals});
+  const completeGoal = (goalId: string, stepId: string, stepTitle: string) => {
+    setUndo({label: stepTitle, beforeGoals: goals});
     onGoals(
       goals.map(goal =>
         goal.id === goalId
@@ -342,38 +395,47 @@ export default function TodayTasksView({
           : goal,
       ),
     );
+    if (openScheduleId === `goal:${goalId}:${stepId}`) setOpenScheduleId(null);
     notifyNativePrefsChanged();
   };
 
-  const saveInitial = (id: string, title: string, sourceLabel: string) => {
+  const handleCompleteWird = (wirdId: string, title: string) => {
+    onCompleteWird?.(wirdId);
+    notifyNativePrefsChanged();
+    setNotice(`تم تسجيل إنجاز «${title}» في سجل الإنجاز.`);
+  };
+
+  const handleScheduleWird = (
+    wirdId: string,
+    title: string,
+    period: Period,
+    payload: {date: string; time: string; notifyEnabled: boolean},
+  ) => {
+    const id = `wird-task-${wirdId}`;
     const existing = taskSchedules[id];
-    const date = dateByTask[id] ?? existing?.initialDate ?? existing?.confirmedDate ?? (filter === 'tomorrow' ? tomorrow : now);
-    const time = timeByTask[id] ?? (timeOfTask(existing) || currentTime());
-    const notifyEnabled = notifyDraftByTask[id] ?? existing?.notifyEnabled ?? true;
-    const remindBeforeMinutes = id in leadDraftByTask ? leadDraftByTask[id] : existing?.remindBeforeMinutes;
-    const alarmMode = alarmDraftByTask[id] ?? existing?.alarmMode === true;
+    const periodLabel = period === 'daily' ? 'ورد يومي' : period === 'weekly' ? 'ورد أسبوعي' : 'ورد شهري';
     onTaskSchedules({
       ...taskSchedules,
       [id]: {
         ...existing,
         title,
-        sourceLabel,
-        initialDate: date,
-        initialTime: time,
+        sourceLabel: periodLabel,
+        initialDate: payload.date,
+        initialTime: payload.time,
+        confirmedDate: payload.date,
+        confirmedTime: payload.time,
         initialSlot: undefined,
         confirmedSlot: undefined,
-        notifyEnabled,
-        remindBeforeMinutes,
-        alarmMode: alarmMode ? true : undefined,
+        notifyEnabled: payload.notifyEnabled,
       },
     });
     notifyNativePrefsChanged();
-    setNotice(`حُفظ الموعد المبدئي لـ «${title}» بتاريخ ${date} الساعة ${timeOfDayClock12(time)}. لم يُعتمد بعد.`);
+    setNotice(`تمت جدولة «${title}» بتاريخ ${payload.date} الساعة ${timeOfDayClock12En(payload.time)}.`);
   };
 
   const confirmSchedule = (id: string, title: string, sourceLabel: string) => {
     const existing = taskSchedules[id];
-    const date = dateByTask[id] ?? existing?.initialDate ?? existing?.confirmedDate ?? (filter === 'tomorrow' ? tomorrow : now);
+    const date = dateByTask[id] ?? existing?.initialDate ?? existing?.confirmedDate ?? (dailyFilter === 'tomorrow' && agendaTab === 'daily' ? tomorrow : now);
     const time = timeByTask[id] ?? (timeOfTask(existing) || currentTime());
     const notifyEnabled = notifyDraftByTask[id] ?? existing?.notifyEnabled ?? true;
     const remindBeforeMinutes = id in leadDraftByTask ? leadDraftByTask[id] : existing?.remindBeforeMinutes;
@@ -396,7 +458,8 @@ export default function TodayTasksView({
       },
     });
     notifyNativePrefsChanged();
-    setNotice(`تم تأكيد «${title}» ليوم ${date} الساعة ${timeOfDayClock12(time)}.`);
+    setOpenScheduleId(null);
+    setNotice(`تم تأكيد جدولة «${title}» بتاريخ ${date} الساعة ${timeOfDayClock12En(time)}.`);
   };
 
   const toggleItemNotify = (id: string, title: string) => {
@@ -411,8 +474,6 @@ export default function TodayTasksView({
       });
       notifyNativePrefsChanged();
       setNotice(next ? `تم تفعيل تنبيه «${title}».` : `تم إيقاف تنبيه «${title}».`);
-    } else {
-      setNotice(next ? `سيُفعَّل تنبيه «${title}» عند حفظ موعده.` : `سيُوقَف تنبيه «${title}» عند حفظ موعده.`);
     }
   };
 
@@ -423,9 +484,7 @@ export default function TodayTasksView({
     if (existing) {
       onTaskSchedules({...taskSchedules, [id]: {...existing, alarmMode: next ? true : undefined}});
       notifyNativePrefsChanged();
-      setNotice(next ? `سيرنّ تنبيه «${title}» بنمط منبه على الهاتف.` : `عاد تنبيه «${title}» إلى الإشعار العادي.`);
-    } else {
-      setNotice(next ? `سيُفعَّل نمط المنبه لـ «${title}» عند حفظ موعده.` : `لن يُفعَّل نمط المنبه لـ «${title}».`);
+      setNotice(next ? `سيرنّ تنبيه «${title}» بنمط منبه.` : `عاد تنبيه «${title}» إلى الإشعار العادي.`);
     }
   };
 
@@ -443,8 +502,8 @@ export default function TodayTasksView({
         parsed === undefined
           ? `استعاد «${title}» توقيت التنبيه الافتراضي.`
           : parsed === 0
-            ? `سيُنبّه لـ «${title}» عند حلول الموعد فقط.`
-            : `سيُنبّه لـ «${title}» قبل الموعد بـ ${parsed} دقيقة.`,
+            ? `سيُنبّه لـ «${title}» عند الموعد.`
+            : `سيُنبّه لـ «${title}» قبل الموعد بـ ${toAr(parsed)} دقيقة.`,
       );
     }
   };
@@ -452,34 +511,122 @@ export default function TodayTasksView({
   const globalPaused = !prefs.global_enabled || prefs.dnd_enabled || prefs.categories?.task === false;
   const activeSummary =
     globalPaused || !taskSettings.enabled
-      ? 'تذكير المهام موقوف حاليًا'
+      ? 'تذكير الأجندة موقوف حاليًا'
       : taskSettings.remind_before_minutes > 0
-        ? `تذكير قبل الموعد بـ ${taskSettings.remind_before_minutes} دقيقة${taskSettings.notify_at_time ? ' وعند الموعد' : ''}`
-        : 'تذكير عند حلول موعد المهمة';
+        ? `تذكير قبل الموعد بـ ${toAr(taskSettings.remind_before_minutes)} دقيقة`
+        : 'تذكير عند حلول الموعد';
+
+  const doneInActivePeriod = tasks.filter(
+    task => task.period === agendaTab && isTaskDone(task) && !task.plan && !task.hifz && !task.id.startsWith('quran:'),
+  );
+
+  const showWirdsBlock = agendaTab !== 'daily' || dailyFilter === 'today';
 
   return (
-    <div className="today-tasks-view">
-      <h1 className="today-tasks-sr-title"><CalendarClock size={1} aria-hidden="true"/> مركز المهام</h1>
+    <div className="today-tasks-view agenda-view">
+      <header className="page-intro agenda-header">
+        <span className="eyebrow">تنظيم اليوم والعبادة</span>
+        <h1>الأجندة</h1>
+        <p>{AGENDA_SUBTITLE[agendaTab]}</p>
+      </header>
 
-      <button type="button" className="soft-btn task-notif-link" onClick={() => onOpenNotificationSettings?.()} aria-label="ضبط تذكيرات المهام من التنبيهات">
-        <BellRing size={16}/> {activeSummary} · ضبط التذكيرات من التنبيهات
-      </button>
+      <div className="agenda-period-tabs" role="tablist" aria-label="نطاق الأجندة">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={agendaTab === 'daily'}
+          className={agendaTab === 'daily' ? 'selected' : ''}
+          onClick={() => {
+            setAgendaTab('daily');
+            setOpenScheduleId(null);
+            setNotice('');
+          }}
+        >
+          <span>يومي</span>
+          {tabCounts.daily > 0 && <span className="agenda-tab-badge">{toAr(tabCounts.daily)}</span>}
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={agendaTab === 'weekly'}
+          className={agendaTab === 'weekly' ? 'selected' : ''}
+          onClick={() => {
+            setAgendaTab('weekly');
+            setOpenScheduleId(null);
+            setNotice('');
+          }}
+        >
+          <span>أسبوعي</span>
+          {tabCounts.weekly > 0 && <span className="agenda-tab-badge">{toAr(tabCounts.weekly)}</span>}
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={agendaTab === 'monthly'}
+          className={agendaTab === 'monthly' ? 'selected' : ''}
+          onClick={() => {
+            setAgendaTab('monthly');
+            setOpenScheduleId(null);
+            setNotice('');
+          }}
+        >
+          <span>شهري</span>
+          {tabCounts.monthly > 0 && <span className="agenda-tab-badge">{toAr(tabCounts.monthly)}</span>}
+        </button>
+      </div>
 
-      <section className="panel">
-        <div className="today-task-filters" role="tablist" aria-label="تصفية المهام">
-          <button role="tab" aria-selected={filter === 'today'} className={filter === 'today' ? 'primary' : 'soft-btn'} onClick={() => {setFilter('today'); setNotice('')}}>اليوم</button>
-          <button role="tab" aria-selected={filter === 'tomorrow'} className={filter === 'tomorrow' ? 'primary' : 'soft-btn'} onClick={() => {setFilter('tomorrow'); setNotice('')}}>غدًا</button>
-          <button role="tab" aria-selected={filter === 'upcoming'} className={filter === 'upcoming' ? 'primary' : 'soft-btn'} onClick={() => {setFilter('upcoming'); setNotice('')}}>القادمة</button>
-          <button role="tab" aria-selected={filter === 'overdue'} className={filter === 'overdue' ? 'primary' : 'soft-btn'} onClick={() => {setFilter('overdue'); setNotice('')}}>متأخرة</button>
-          <button role="tab" aria-selected={filter === 'unscheduled'} className={filter === 'unscheduled' ? 'primary' : 'soft-btn'} onClick={() => {setFilter('unscheduled'); setNotice('')}}>بلا موعد</button>
-        </div>
+      <section className="panel agenda-panel">
+        {agendaTab === 'daily' && (
+          <div className="today-task-filters agenda-subfilters" role="tablist" aria-label="عرض أجندة اليوم">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={dailyFilter === 'today'}
+              className={dailyFilter === 'today' ? 'active' : ''}
+              onClick={() => {setDailyFilter('today'); setNotice('');}}
+            >
+              مهام اليوم
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={dailyFilter === 'tomorrow'}
+              className={dailyFilter === 'tomorrow' ? 'active' : ''}
+              onClick={() => {setDailyFilter('tomorrow'); setNotice('');}}
+            >
+              غدًا
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={dailyFilter === 'overdue'}
+              className={dailyFilter === 'overdue' ? 'active' : ''}
+              onClick={() => {setDailyFilter('overdue'); setNotice('');}}
+            >
+              متأخرة{tabCounts.overdue > 0 ? ` (${toAr(tabCounts.overdue)})` : ''}
+            </button>
+          </div>
+        )}
+
         {undo && (
           <p className="hint" role="status">
-            أُنجزت «{undo.label}».{' '}
-            <button type="button" className="soft-btn" onClick={() => {if (undo.before) onTasks(undo.before); if (undo.beforeGoals) onGoals(undo.beforeGoals); setUndo(null); notifyNativePrefsChanged();}}>تراجع</button>{' '}
+            تم تسجيل إنجاز «{undo.label}» في سجل الإنجاز.{' '}
+            <button
+              type="button"
+              className="soft-btn"
+              onClick={() => {
+                if (undo.before) onTasks(undo.before);
+                if (undo.beforeGoals) onGoals(undo.beforeGoals);
+                setUndo(null);
+                notifyNativePrefsChanged();
+              }}
+            >
+              تراجع
+            </button>{' '}
             <button type="button" className="soft-btn" aria-label="إغلاق" onClick={() => setUndo(null)}>✕</button>
           </p>
         )}
+
         {confirmDone && (
           <div
             ref={confirmBoxRef}
@@ -500,11 +647,41 @@ export default function TodayTasksView({
             </div>
           </div>
         )}
+
         {notice && <p className="hint" role="status">{notice}</p>}
-        {filter === 'today' && <TodayRemindersBlock/>}
-        {filter === 'today' && <TodayWirdsBlock wirds={wirds ?? []} tasks={tasks} onComplete={onCompleteWird} onOpen={onOpenWirds}/>}
+
+        {isTodayView && <TodayRemindersBlock/>}
+
+        {showWirdsBlock && (
+          <TodayWirdsBlock
+            wirds={safeWirds}
+            tasks={tasks}
+            period={agendaTab}
+            todayDate={now}
+            nowMs={clock}
+            taskSchedules={taskSchedules}
+            onScheduleWird={handleScheduleWird}
+            onComplete={handleCompleteWird}
+          />
+        )}
+
         {allItems.length === 0 ? (
-          <p className="muted">لا توجد مهام غير منجزة في هذا القسم.</p>
+          activeWirdsCount === 0 && (
+            <div className="agenda-empty">
+              <CheckCircle2 size={24} aria-hidden="true"/>
+              <p className="muted">
+                {agendaTab === 'daily'
+                  ? dailyFilter === 'today'
+                    ? 'أحسنت! لا توجد مهام متبقية لليوم.'
+                    : dailyFilter === 'tomorrow'
+                      ? 'لا توجد مهام مجدولة لغدٍ بعد.'
+                      : 'لا توجد مهام متأخرة.'
+                  : agendaTab === 'weekly'
+                    ? 'أحسنت! لا توجد مهام متبقية لهذا الأسبوع.'
+                    : 'أحسنت! لا توجد مهام متبقية لهذا الشهر.'}
+              </p>
+            </div>
+          )
         ) : (
           <ul className="today-task-list">
             {allItems.map((item, index) => {
@@ -515,201 +692,222 @@ export default function TodayTasksView({
               const itemLeadMinutes = item.id in leadDraftByTask ? leadDraftByTask[item.id] : schedule?.remindBeforeMinutes;
               const itemAlarmMode = alarmDraftByTask[item.id] ?? schedule?.alarmMode === true;
               const effectiveLead = itemLeadMinutes ?? taskSettings.remind_before_minutes;
-              const hasSchedule = Boolean(schedule?.confirmedDate || schedule?.initialDate);
-              const showMeta = Boolean(
-                ('scheduledDate' in item && item.scheduledDate) ||
-                  schedule?.confirmedDate ||
-                  schedule?.initialDate ||
-                  hasSchedule,
-              );
+              const scheduledDate = schedule?.confirmedDate ?? schedule?.initialDate;
+              const scheduledTime = schedule?.confirmedTime ?? schedule?.initialTime;
+              const hasSchedule = Boolean(scheduledDate);
+              const isOpen = openScheduleId === item.id;
+
+              const agendaMeta = isTodayView ? orderedToday?.metaById.get(item.id) : undefined;
+              const isMissed =
+                agendaMeta?.state === 'missed' ||
+                (agendaTab === 'daily' && dailyFilter === 'overdue') ||
+                (!isTodayView && isAgendaScheduleMissed(scheduledDate, scheduledTime, now, new Date(clock)));
+
               return (
                 <Fragment key={item.id}>
-                {nextUpIds.length > 0 && index === 0 && <li className="today-task-heading" aria-hidden="true">الأقرب الآن</li>}
-                {splitToday && scheduledRest.length > 0 && index === scheduledHeadingAt && <li className="today-task-heading" aria-hidden="true">مجدول النهاردة</li>}
-                {splitToday && dueRest.length > 0 && index === dueHeadingAt && <li className="today-task-heading" aria-hidden="true">مستحق اليوم</li>}
-                <li className={`today-task-card${openScheduleId === item.id ? ' is-schedule-open' : ''}`}>
-                  <div className="today-task-head">
-                    <div className="today-task-info">
-                      <strong className="today-task-title">{item.title}</strong>
-                      <span className="today-task-source">
-                        <span>{isGoal ? 'خطوة هدف' : `مهمة ${item.period === 'daily' ? 'يومية' : item.period === 'weekly' ? 'أسبوعية' : 'شهرية'}`}</span>
-                        <span aria-hidden="true">·</span>
-                        <span>{itemSource}</span>
-                      </span>
-                      {nextUpById.has(item.id) && (
-                        <span className={`today-task-nextup is-${nextUpById.get(item.id)!.state}`} data-nextup={nextUpById.get(item.id)!.state}>
-                          <Clock3 size={12} aria-hidden="true"/> {nextUpById.get(item.id)!.label}
+                  {isTodayView && nextUpItems.length > 0 && index === 0 && (
+                    <li className="today-task-heading" aria-hidden="true">الأقرب الآن</li>
+                  )}
+                  {isTodayView && laterTodayItems.length > 0 && index === laterHeadingAt && (
+                    <li className="today-task-heading" aria-hidden="true">مجدول لاحقًا اليوم</li>
+                  )}
+                  {isTodayView && untimedItems.length > 0 && index === untimedHeadingAt && (
+                    <li className="today-task-heading" aria-hidden="true">مهام اليوم</li>
+                  )}
+                  {isTodayView && missedItems.length > 0 && index === missedHeadingAt && (
+                    <li className="today-task-heading is-missed-heading" aria-hidden="true">فات وقتها اليوم</li>
+                  )}
+                  <li className={`today-task-card${isMissed ? ' is-missed' : ''}${isOpen ? ' is-schedule-open' : ''}`}>
+                    <div className="today-task-head">
+                      <div className="today-task-info">
+                        <strong className="today-task-title">{item.title}</strong>
+                        <span className="today-task-source">
+                          <span>{itemSource}</span>
                         </span>
-                      )}
+                        {agendaMeta ? (
+                          <span className={`today-task-nextup is-${agendaMeta.state}`} data-nextup={agendaMeta.state}>
+                            <Clock3 size={12} aria-hidden="true"/>{' '}
+                            {agendaMeta.state === 'missed' ? `فات وقتها · ${agendaMeta.label}` : agendaMeta.label}
+                          </span>
+                        ) : isMissed ? (
+                          <span className="today-task-nextup is-missed" data-nextup="missed">
+                            <Clock3 size={12} aria-hidden="true"/> فات وقتها
+                          </span>
+                        ) : null}
+                      </div>
                     </div>
-                    {(item as Task).plan && onOpenPlanTask && <button type="button" className="soft-btn" onClick={() => onOpenPlanTask(item as Task)}>{(item as Task).plan!.kind === 'day' ? 'ابدأ مقرر اليوم' : 'ابدأ المراجعة'}</button>}
-                    {(item as Task).hifz && onOpenHifzTask && <button type="button" className="soft-btn" onClick={() => onOpenHifzTask((item as Task).hifz!)}>ابدأ التسميع</button>}
-                    <button
-                      type="button"
-                      className="soft-btn today-task-schedule-toggle"
-                      aria-expanded={openScheduleId === item.id}
-                      aria-controls={`task-schedule-${item.id}`}
-                      aria-label={`جدولة ${item.title}`}
-                      title="جدولة"
-                      onClick={() => setOpenScheduleId(current => (current === item.id ? null : item.id))}
-                    >
-                      <CalendarClock size={18} aria-hidden="true"/>
-                    </button>
-                    <button
-                      type="button"
-                      className="today-task-complete-btn"
-                      onClick={() => (isGoal ? completeGoal(item.goalId, item.stepId) : requestComplete(item as Task))}
-                    >
-                      <CheckCircle2 size={16} aria-hidden="true"/>
-                      <span>إنجاز</span>
-                    </button>
-                  </div>
 
-                  {showMeta && (
-                    <div className="today-task-meta">
-                      {'scheduledDate' in item && item.scheduledDate && (
-                        <span className="today-task-meta-item">
-                          <Clock3 size={13} aria-hidden="true"/>
-                          <span>الاستحقاق: {item.scheduledDate}</span>
-                        </span>
-                      )}
-                      {schedule?.confirmedDate && (
+                    {hasSchedule && (
+                      <div className="today-task-meta">
                         <span className="today-task-meta-item is-confirmed">
                           <CalendarClock size={13} aria-hidden="true"/>
-                          <span>مؤكد: {schedule.confirmedDate}{schedule.confirmedTime ? ` · ${timeOfDayClock12(schedule.confirmedTime)}` : ''}</span>
+                          <span>مجدول: <span dir="ltr">{scheduledDate}{scheduledTime ? ` · ${timeOfDayClock12En(scheduledTime)}` : ''}</span></span>
                         </span>
-                      )}
-                      {!schedule?.confirmedDate && schedule?.initialDate && (
-                        <span className="today-task-meta-item">
-                          <CalendarClock size={13} aria-hidden="true"/>
-                          <span>مبدئي: {schedule.initialDate}{schedule.initialTime ? ` · ${timeOfDayClock12(schedule.initialTime)}` : ''}</span>
-                        </span>
-                      )}
-                      {hasSchedule && (
                         <span className={`today-task-meta-item task-notify-meta ${itemNotifyEnabled ? 'active' : 'muted'}`}>
                           {itemNotifyEnabled ? <Bell size={13} aria-hidden="true"/> : <BellOff size={13} aria-hidden="true"/>}
                           <span>
                             {!itemNotifyEnabled
                               ? 'التنبيه موقوف'
                               : effectiveLead > 0
-                                ? `تنبيه قبل ${effectiveLead} د`
-                                : 'تنبيه عند الموعد'}{itemNotifyEnabled && itemAlarmMode ? ' · نمط منبه' : ''}
+                                ? `تنبيه قبل ${toAr(effectiveLead)} د`
+                                : 'تنبيه عند الموعد'}{itemNotifyEnabled && itemAlarmMode ? ' · منبه' : ''}
                           </span>
                         </span>
+                      </div>
+                    )}
+
+                    <div className="today-task-actions">
+                      <button
+                        type="button"
+                        className="today-task-complete-btn"
+                        onClick={() => (isGoal ? completeGoal(item.goalId, item.stepId, item.title) : requestComplete(item as Task))}
+                      >
+                        <CheckCircle2 size={16} aria-hidden="true"/>
+                        <span>إنجاز</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        className={`soft-btn agenda-schedule-btn${isOpen ? ' is-open' : ''}`}
+                        aria-expanded={isOpen}
+                        aria-controls={`task-schedule-${item.id}`}
+                        onClick={() => setOpenScheduleId(current => (current === item.id ? null : item.id))}
+                      >
+                        <CalendarClock size={15} aria-hidden="true"/>
+                        <span>{isMissed ? 'إعادة جدولة' : hasSchedule ? 'تعديل الموعد' : 'جدولة'}</span>
+                      </button>
+
+                      {(item as Task).plan && onOpenPlanTask && (
+                        <button type="button" className="soft-btn" onClick={() => onOpenPlanTask(item as Task)}>
+                          {(item as Task).plan!.kind === 'day' ? 'ابدأ المقرر' : 'ابدأ المراجعة'}
+                        </button>
+                      )}
+                      {(item as Task).hifz && onOpenHifzTask && (
+                        <button type="button" className="soft-btn" onClick={() => onOpenHifzTask((item as Task).hifz!)}>
+                          ابدأ التسميع
+                        </button>
                       )}
                     </div>
-                  )}
 
-                  {openScheduleId === item.id && (
-                  <div className="today-task-schedule" id={`task-schedule-${item.id}`}>
-                    <div className="today-task-fields">
-                      <label className="today-task-field today-task-field-date">
-                        <span>اليوم المقترح</span>
-                        <input
-                          type="date"
-                          aria-label={`اليوم المقترح لـ ${item.title}`}
-                          min={now}
-                          value={dateByTask[item.id] ?? schedule?.initialDate ?? schedule?.confirmedDate ?? (filter === 'tomorrow' ? tomorrow : now)}
-                          onChange={event => setDateByTask(current => ({...current, [item.id]: event.target.value}))}
-                        />
-                      </label>
+                    {isOpen && (
+                      <div className="today-task-schedule" id={`task-schedule-${item.id}`}>
+                        <div className="today-task-fields">
+                          <label className="today-task-field today-task-field-date">
+                            <span>التاريخ</span>
+                            <input
+                              type="date"
+                              aria-label={`تاريخ جدولة ${item.title}`}
+                              min={now}
+                              value={dateByTask[item.id] ?? schedule?.initialDate ?? schedule?.confirmedDate ?? (dailyFilter === 'tomorrow' && agendaTab === 'daily' ? tomorrow : now)}
+                              onChange={event => setDateByTask(current => ({...current, [item.id]: event.target.value}))}
+                            />
+                          </label>
 
-                      <label className="today-task-field today-task-field-time">
-                        <span>الوقت</span>
-                        <TaskTimeSelect
-                          value={timeByTask[item.id] ?? (timeOfTask(taskSchedules[item.id]) || currentTime())}
-                          label={`الوقت المختار لـ ${item.title}`}
-                          onChange={value => setTimeByTask(current => ({...current, [item.id]: value}))}
-                        />
-                      </label>
+                          <label className="today-task-field today-task-field-time">
+                            <span>الوقت</span>
+                            <TaskTimeSelect
+                              value={timeByTask[item.id] ?? (timeOfTask(taskSchedules[item.id]) || currentTime())}
+                              label={`وقت جدولة ${item.title}`}
+                              format="en"
+                              onChange={value => setTimeByTask(current => ({...current, [item.id]: value}))}
+                            />
+                          </label>
 
-                      <div className="today-task-alert-row">
-                        <label className="today-task-field today-task-field-lead">
-                          <span>تنبيه قبل الموعد</span>
-                          <select
-                            aria-label={`تنبيه قبل الموعد لـ ${item.title}`}
-                            value={itemLeadMinutes === undefined ? '' : String(itemLeadMinutes)}
-                            onChange={event => changeItemLeadMinutes(item.id, item.title, event.target.value)}
-                          >
-                            <option value="">الافتراضي ({taskSettings.remind_before_minutes} د)</option>
-                            {LEAD_OPTIONS.map(opt => (
-                              <option key={opt.value} value={String(opt.value)}>{opt.fullLabel}</option>
-                            ))}
-                          </select>
+                          <div className="today-task-alert-row">
+                            <label className="today-task-field today-task-field-lead">
+                              <span>التنبيه</span>
+                              <select
+                                aria-label={`تنبيه قبل الموعد لـ ${item.title}`}
+                                value={itemLeadMinutes === undefined ? '' : String(itemLeadMinutes)}
+                                onChange={event => changeItemLeadMinutes(item.id, item.title, event.target.value)}
+                              >
+                                <option value="">الافتراضي ({toAr(taskSettings.remind_before_minutes)} د)</option>
+                                {LEAD_OPTIONS.map(opt => (
+                                  <option key={opt.value} value={String(opt.value)}>{opt.fullLabel}</option>
+                                ))}
+                              </select>
+                            </label>
+
+                            <button
+                              type="button"
+                              className={`today-task-notify-btn${itemNotifyEnabled ? ' is-on' : ''}`}
+                              aria-pressed={itemNotifyEnabled}
+                              onClick={() => toggleItemNotify(item.id, item.title)}
+                            >
+                              {itemNotifyEnabled ? <Bell size={15} aria-hidden="true"/> : <BellOff size={15} aria-hidden="true"/>}
+                              <span>{itemNotifyEnabled ? 'مفعّل' : 'موقوف'}</span>
+                            </button>
+                          </div>
+                        </div>
+
+                        <label className="today-task-alarm-mode">
+                          <input
+                            type="checkbox"
+                            checked={itemAlarmMode}
+                            aria-label={`نمط منبه لـ ${item.title}`}
+                            onChange={() => toggleItemAlarm(item.id, item.title)}
+                          />
+                          <span>نمط منبه (رنين متكرر)</span>
                         </label>
 
-                        <button
-                          type="button"
-                          className={`today-task-notify-btn${itemNotifyEnabled ? ' is-on' : ''}`}
-                          aria-pressed={itemNotifyEnabled}
-                          aria-label={itemNotifyEnabled ? `إيقاف التنبيه لـ ${item.title}` : `تفعيل التنبيه لـ ${item.title}`}
-                          title={itemNotifyEnabled ? 'إيقاف التنبيه لهذه المهمة' : 'تفعيل التنبيه لهذه المهمة'}
-                          onClick={() => toggleItemNotify(item.id, item.title)}
-                        >
-                          {itemNotifyEnabled ? <Bell size={16} aria-hidden="true"/> : <BellOff size={16} aria-hidden="true"/>}
-                          <span>{itemNotifyEnabled ? 'مفعّل' : 'موقوف'}</span>
-                        </button>
+                        <div className="today-task-footer">
+                          <button
+                            type="button"
+                            className="today-task-draft-btn"
+                            onClick={() => setOpenScheduleId(null)}
+                          >
+                            إلغاء
+                          </button>
+                          <button
+                            type="button"
+                            className="primary today-task-confirm-btn"
+                            onClick={() => confirmSchedule(item.id, item.title, itemSource)}
+                          >
+                            تأكيد الجدولة
+                          </button>
+                        </div>
                       </div>
-                    </div>
-
-                    <label className="today-task-alarm-mode">
-                      <input
-                        type="checkbox"
-                        checked={itemAlarmMode}
-                        aria-label={`نمط منبه لـ ${item.title}`}
-                        onChange={() => toggleItemAlarm(item.id, item.title)}
-                      />
-                      <span>نمط منبه (رنين متكرر نحو دقيقة)</span>
-                    </label>
-
-                    <div className="today-task-footer">
-                      <button
-                        type="button"
-                        className="today-task-draft-btn"
-                        onClick={() => saveInitial(item.id, item.title, itemSource)}
-                      >
-                        حفظ مبدئي
-                      </button>
-                      <button
-                        type="button"
-                        className="primary today-task-confirm-btn"
-                        onClick={() => confirmSchedule(item.id, item.title, itemSource)}
-                      >
-                        تأكيد الجدولة
-                      </button>
-                    </div>
-                  </div>
-                  )}
-                </li>
+                    )}
+                  </li>
                 </Fragment>
               );
             })}
           </ul>
         )}
-        {filter === 'today' && (() => {
-          const doneToday = tasks.filter(task => isTaskDone(task) && !task.plan && !task.hifz && !task.id.startsWith('quran:'));
-          if (doneToday.length === 0) return null;
-          return (
-            <details className="today-tasks-done">
-              <summary>المنجزة ({doneToday.length.toLocaleString('ar-EG')})</summary>
-              <ul>
-                {doneToday.map(task => (
-                  <li key={task.id}>
-                    <span>{task.title}</span>{' '}
-                    <button
-                      type="button"
-                      className="soft-btn"
-                      aria-label={`إلغاء إنجاز ${task.title}`}
-                      onClick={() => {onTasks(tasks.map(item => (item.id === task.id ? markTaskDone(item, false) : item))); notifyNativePrefsChanged();}}
-                    >
-                      إلغاء الإنجاز
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </details>
-          );
-        })()}
+
+        {doneInActivePeriod.length > 0 && (
+          <details className="today-tasks-done">
+            <summary>المنجزة ({toAr(doneInActivePeriod.length)})</summary>
+            <ul>
+              {doneInActivePeriod.map(task => (
+                <li key={task.id}>
+                  <span>{task.title}</span>{' '}
+                  <button
+                    type="button"
+                    className="soft-btn"
+                    aria-label={`إلغاء إنجاز ${task.title}`}
+                    onClick={() => {
+                      onTasks(tasks.map(item => (item.id === task.id ? markTaskDone(item, false) : item)));
+                      notifyNativePrefsChanged();
+                    }}
+                  >
+                    إلغاء الإنجاز
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </details>
+        )}
+
+        <button
+          type="button"
+          className="soft-btn task-notif-link agenda-notif-footer"
+          onClick={() => onOpenNotificationSettings?.()}
+          aria-label="ضبط تذكيرات الأجندة من التنبيهات"
+        >
+          <BellRing size={15}/> {activeSummary} · إعدادات التذكير
+        </button>
+
         <div className="today-tasks-back">
           <button type="button" className="soft-btn" onClick={onBack}>العودة إلى يومي مع الله</button>
         </div>

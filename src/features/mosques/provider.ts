@@ -21,6 +21,7 @@ export class LocalFileProvider implements MosqueProvider {
   private readonly basePath: string;
   private metaPromise: Promise<MosqueMeta> | null = null;
   private worker: Worker | null = null;
+  private workerDisabled = false;
   private nextReqId = 1;
   private pending = new Map<number, { resolve: (r: WorkerResponse) => void; reject: (e: Error) => void }>();
 
@@ -46,7 +47,7 @@ export class LocalFileProvider implements MosqueProvider {
   }
 
   private getWorker(): Worker | null {
-    if (typeof Worker === 'undefined') return null;
+    if (this.workerDisabled || typeof Worker === 'undefined') return null;
     if (!this.worker) {
       try {
         this.worker = new Worker(new URL('./mosques.worker.ts', import.meta.url), { type: 'module' });
@@ -57,14 +58,16 @@ export class LocalFileProvider implements MosqueProvider {
           entry.resolve(event.data);
         });
         this.worker.addEventListener('error', () => {
+          this.workerDisabled = true;
           for (const entry of this.pending.values()) {
-            entry.reject(new Error('تعذر تشغيل معالج البحث المحلي'));
+            entry.reject(new Error('worker-unavailable'));
           }
           this.pending.clear();
           this.worker?.terminate();
           this.worker = null;
         });
       } catch {
+        this.workerDisabled = true;
         this.worker = null;
       }
     }

@@ -1,7 +1,7 @@
 // src/lib/device-location.ts
-// Unified coarse-location helper for native (Capacitor Geolocation) and web.
-// Native Android only requests ACCESS_COARSE_LOCATION (see AndroidManifest.xml).
-// Never requests ACCESS_FINE_LOCATION.
+// Unified device-location helper for native (Capacitor Geolocation) and web.
+// Native Android requests fine + coarse location (declared in AndroidManifest.xml)
+// for accurate nearby-mosque distances and Qibla bearing.
 
 import { Capacitor } from '@capacitor/core';
 

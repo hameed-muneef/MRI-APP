@@ -6,7 +6,7 @@ import {nextDueDate} from '../../notifications/scheduler';
 import {toggleReminder} from '../../notifications/service';
 import type {Reminder} from '../../notifications/types';
 
-const clockFmt = new Intl.DateTimeFormat('ar-EG', {hour: 'numeric', minute: '2-digit'});
+const clockFmt = new Intl.DateTimeFormat('en-US', {hour: 'numeric', minute: '2-digit'});
 
 function sameLocalDay(a: Date, b: Date) {
   return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
@@ -83,7 +83,7 @@ export default function TodayRemindersBlock() {
             <div className="today-task-head">
               <div className="today-task-info">
                 <strong className="today-task-title">{reminder.title}</strong>
-                <span className="today-task-meta-item"><Clock3 size={13} aria-hidden="true"/> <span>{clockFmt.format(at)}</span></span>
+                <span className="today-task-meta-item"><Clock3 size={13} aria-hidden="true"/> <span dir="ltr">{clockFmt.format(at)}</span></span>
               </div>
               <button
                 type="button"

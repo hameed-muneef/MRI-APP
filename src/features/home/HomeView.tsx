@@ -7,15 +7,15 @@ import {type PrayerLocation} from '../../prayer-location';
 import {hijriDate} from '../../hijri';
 import HomeDashboard from './HomeDashboard.tsx';
 import {nearestTasks,planStepsToday,type HomeTask} from '../../home-tasks';
-import {buildNextUp} from '../../next-up';
+import {orderTodayAgendaItems} from '../tasks/agenda-order';
 import {useEffect,useState} from 'react';
 import type {DayPlan} from '../../DayPlanner';
 import {localDateKey,type DayRecords} from '../../day-tracking';
 import {type SectionId} from '../../section-theme';
 import {markTaskDone} from '../../task-periods';
 
-const timeFmt = new Intl.DateTimeFormat('ar-EG', {hour: 'numeric', minute: '2-digit'});
-const dayFmt = new Intl.DateTimeFormat('ar-EG', {day: 'numeric', month: 'short'});
+const agendaTimeFmt = new Intl.DateTimeFormat('en-US', {hour: 'numeric', minute: '2-digit'});
+const dayFmt = new Intl.DateTimeFormat('ar-EG-u-nu-arab', {day: 'numeric', month: 'short'});
 
 function homeTaskWhen(date: string, overdue: boolean, todayKey: string, tomorrowKey: string): string {
   const day = date === todayKey ? 'اليوم' : date === tomorrowKey ? 'غدًا' : dayFmt.format(new Date(`${date}T12:00:00`));
@@ -41,15 +41,21 @@ export default function HomeView({navigate,admin=false,prayers={},prayerLocation
   const todayKey = now.toLocaleDateString('en-CA');
   const tomorrowKey = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1).toLocaleDateString('en-CA');
   const doneStepIds=new Set((dayRecords?.[localDateKey(now)]?.items??[]).filter(item=>item.status==='done').map(item=>item.id));
-  // «الأقرب الآن»: أقرب ٣ مهام مفتوحة من الوقت الحالي، تتحدّث كل ٢٠ ثانية. عرض فقط.
+  // «الأقرب الآن»: أقرب 4 مهام قادمة من الوقت الحالي، واللي فات وقتها تتأخر للأسفل
   const candidates = nearestTasks(tasks, taskSchedules, prayers, now, 60, planStepsToday(dayPlan, prayers, now, doneStepIds));
   const todayCands = candidates.filter(t => t.date === todayKey && !t.overdue);
-  const ranked = buildNextUp(todayCands.map(t => ({id: t.id, time: t.time})), now, 3).map(r => ({row: r, task: todayCands.find(t => t.id === r.id)!}));
-  const rest = candidates.filter(t => !ranked.some(r => r.task.id === t.id));
-  const upcomingTasks: (HomeTask & {live?: string; liveState?: string})[] = [
-    ...ranked.map(r => ({...r.task, live: r.row.state === 'untimed' ? undefined : r.row.label, liveState: r.row.state})),
-    ...rest,
-  ].slice(0, 3);
+  const todayById = new Map(todayCands.map(t => [t.id, t]));
+  const ordered = orderTodayAgendaItems(todayCands.map(t => ({id: t.id, time: t.time})), now, 4);
+  const futureCands = candidates.filter(t => t.date > todayKey);
+  const pastDayCands = candidates.filter(t => t.overdue);
+  const upcomingTasks: (HomeTask & {live?: string; liveState?: string; missedToday?: boolean})[] = [
+    ...ordered.nextUp.map(r => ({...todayById.get(r.id)!, live: r.label, liveState: r.state})),
+    ...ordered.laterToday.map(r => ({...todayById.get(r.id)!, live: r.label, liveState: r.state})),
+    ...ordered.untimedIds.map(id => todayById.get(id)!),
+    ...futureCands,
+    ...ordered.missed.map(r => ({...todayById.get(r.id)!, live: `فات وقتها · ${r.label}`, liveState: 'missed', missedToday: true})),
+    ...pastDayCands,
+  ].slice(0, 4);
   return <>
     <div className="home-date-bar" aria-label="تاريخ اليوم">
       <CalendarDays size={16} aria-hidden="true"/>
@@ -62,9 +68,9 @@ export default function HomeView({navigate,admin=false,prayers={},prayerLocation
     <HomeDashboard prayers={prayers} prayerLocation={prayerLocation} navigate={navigate}/>
     <button className="home-today-entry home-achievement-entry" data-section="journey" data-view="achievement" onClick={()=>navigate('achievement')}><span className="home-tasks-head"><span className="home-today-icon"><Trophy size={19} aria-hidden="true"/></span><span><strong>الإنجاز</strong><small>القرآن، السنة، الأهداف، الأذكار، الصلاة</small></span></span><ChevronLeft size={18} aria-hidden="true"/></button>
     <section className="home-today-entry home-today-list" onClick={()=>navigate('tasks')}>
-      <button type="button" className="home-tasks-head" onClick={e=>{e.stopPropagation();navigate('tasks')}}><span className="home-today-icon"><CalendarClock size={19} aria-hidden="true"/></span><strong>مهام اليوم</strong></button>
-      {upcomingTasks.length===0?<small className="home-tasks-empty">اليوم · غدًا · المهام المتأخرة</small>:<ul className="home-tasks-rows">{upcomingTasks.map(task=>{const late=task.overdue;return <li key={task.id} className={late?'home-tasks-row home-tasks-row-overdue':'home-tasks-row'}><span className="home-task-state" data-state={late?'late':'next'} aria-hidden="true"><Clock size={12}/></span><span className="home-task-copy"><span className="home-task-name">{task.title}</span><span className={late?'home-task-meta home-task-overdue':'home-task-meta'}>{homeTaskWhen(task.date, false, todayKey, tomorrowKey)}{task.time?` ${timeFmt.format(new Date(`${task.date}T${task.time}:00`))}`:''}{task.live&&<b className={`home-task-live is-${task.liveState}`} data-nextup={task.liveState}> · {task.live}</b>}</span></span>{late&&<span className="home-task-chip" data-state="late">متأخرة</span>}{onTasks&&<button type="button" className="home-task-check" aria-label={`إتمام ${task.title}`} onClick={e=>{e.stopPropagation();onTasks(tasks.map(item=>item.id===task.id?markTaskDone(item,true):item))}}><Check size={14} aria-hidden="true"/></button>}</li>})}</ul>}
-      <button type="button" className="home-tasks-all" onClick={e=>{e.stopPropagation();navigate('tasks')}}>عرض كل المهام <ArrowLeft size={15} aria-hidden="true"/></button>
+      <button type="button" className="home-tasks-head" onClick={e=>{e.stopPropagation();navigate('tasks')}}><span className="home-today-icon"><CalendarClock size={19} aria-hidden="true"/></span><strong>الأجندة</strong></button>
+      {upcomingTasks.length===0?<small className="home-tasks-empty">أجندتك اليومية والأسبوعية والشهرية</small>:<ul className="home-tasks-rows">{upcomingTasks.map(task=>{const late=task.overdue;const missed=Boolean(task.missedToday);return <li key={task.id} className={late?'home-tasks-row home-tasks-row-overdue':missed?'home-tasks-row home-tasks-row-missed':'home-tasks-row'}><span className="home-task-state" data-state={late||missed?'late':'next'} aria-hidden="true"><Clock size={12}/></span><span className="home-task-copy"><span className="home-task-name">{task.title}</span><span className={late?'home-task-meta home-task-overdue':'home-task-meta'}>{homeTaskWhen(task.date, false, todayKey, tomorrowKey)}{task.time?<> <span dir="ltr">{agendaTimeFmt.format(new Date(`${task.date}T${task.time}:00`))}</span></>:''}{task.live&&<b className={`home-task-live is-${task.liveState}`} data-nextup={task.liveState}> · {task.live}</b>}</span></span>{(late||missed)&&<span className="home-task-chip" data-state={missed?'missed':'late'}>{missed?'فات وقتها':'متأخرة'}</span>}{onTasks&&<button type="button" className="home-task-check" aria-label={`إتمام ${task.title}`} onClick={e=>{e.stopPropagation();onTasks(tasks.map(item=>item.id===task.id?markTaskDone(item,true):item))}}><Check size={14} aria-hidden="true"/></button>}</li>})}</ul>}
+      <button type="button" className="home-tasks-all" onClick={e=>{e.stopPropagation();navigate('tasks')}}>عرض الأجندة كاملة <ArrowLeft size={15} aria-hidden="true"/></button>
     </section>
     {admin&&<a className="home-admin-entry" href="/admin"><span className="home-admin-icon"><ShieldCheck size={22}/></span><span><strong>لوحة الإدارة</strong><small>إدارة المنهج والموارد</small></span><ChevronLeft size={18}/></a>}
     <div className="section-title"><div><span className="eyebrow">تنظيم الحياة</span><h2>حياتي مع الله</h2></div></div>
