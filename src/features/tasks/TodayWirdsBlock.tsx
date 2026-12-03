@@ -42,6 +42,7 @@ type Props = {
     payload: {date: string; time: string; notifyEnabled: boolean},
   ) => void;
   onComplete?: (wirdId: string, title: string) => void;
+  onOpenWirds?: () => void;
 };
 
 const currentClock = () => {
@@ -58,6 +59,7 @@ export default function TodayWirdsBlock({
   taskSchedules = {},
   onScheduleWird,
   onComplete,
+  onOpenWirds,
 }: Props) {
   const [openScheduleId, setOpenScheduleId] = useState<string | null>(null);
   const [draftDate, setDraftDate] = useState<Record<string, string>>({});
@@ -144,6 +146,11 @@ export default function TodayWirdsBlock({
                   <CheckCircle2 size={16} aria-hidden="true"/>
                   <span>إنجاز</span>
                 </button>
+                {onOpenWirds && (
+                  <button type="button" className="soft-btn today-task-open-btn" onClick={onOpenWirds}>
+                    فتح
+                  </button>
+                )}
                 {onScheduleWird && (
                   <button
                     type="button"
