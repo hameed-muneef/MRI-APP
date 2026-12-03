@@ -506,17 +506,9 @@ html:root:root:root:root:root[data-theme] #root .app.app main.main .agenda-view 
   stroke: var(--rb-text-accent) !important;
 }
 
-/* Calm warm-amber styling for missed-time Agenda cards moved to the bottom */
-html:root:root:root:root:root[data-theme="light"] #root .app.app main.main .agenda-view .today-task-card.is-missed {
-  background: #FDF6EC !important;
-  border-color: rgba(196, 122, 28, 0.34) !important;
-  border-inline-start: 4px solid #C87A19 !important;
-}
-
-html:root:root:root:root:root[data-theme="dark"] #root .app.app main.main .agenda-view .today-task-card.is-missed {
-  background: rgba(190, 118, 28, 0.14) !important;
-  border-color: rgba(226, 162, 75, 0.32) !important;
-  border-inline-start: 4px solid #E2A24B !important;
+/* Missed-time Agenda cards: a full red frame on the normal card surface, no side stripe. */
+html:root:root:root:root:root[data-theme] #root .app.app main.main .agenda-view .today-task-card.is-missed {
+  border: 3px solid var(--rb-danger-text) !important;
 }
 
 html:root:root:root:root:root[data-theme] #root .app.app main.main .agenda-view .today-task-heading.is-missed-heading {
