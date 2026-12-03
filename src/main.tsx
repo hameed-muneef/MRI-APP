@@ -20,6 +20,7 @@ import './profile.css';
 // Must load last: this is the single semantic theme boundary for all shared UI.
 import './theme-engine.css';
 import './online.css';
+import './quran-font.css';
 import './mushaf.css';
 import './qibla.css';
 import './mosques.css';

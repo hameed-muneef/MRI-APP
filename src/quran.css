@@ -3,13 +3,7 @@
    تعتمد رموز نظام التصميم (design-system.css) وتضيف طباعة المصحف وتخطيطاته.
    ========================================================================== */
 
-@font-face {
-  font-family: 'KFGQPC HAFS Uthmanic Script';
-  src: url('/fonts/kfgqpc-hafs-v30.ttf') format('truetype');
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
+/* تعريف خط المصحف انتقل إلى quran-font.css ويُحمَّل من main.tsx. */
 
 /* ===== Spaced Review (المراجعة المتباعدة) premium tokens & layout ===== */
 .quran-revision {
