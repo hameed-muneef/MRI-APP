@@ -21,8 +21,8 @@ test.describe('hifz back pressed in the instant the reading layer mounts', () =>
     });
     await page.reload();
     await page.locator('.mobile-nav button', {hasText: 'حياتي'}).click();
-    await page.locator('button', {hasText: 'مهام اليوم'}).first().click();
-    await expect(page.getByText('مركز المهام').first()).toBeVisible();
+    await page.locator('button', {hasText: 'الأجندة'}).first().click();
+    await expect(page.getByText('الأجندة').first()).toBeVisible();
     await page.evaluate(() => { new MutationObserver((_m, o) => { if (document.querySelector('.hf-reading')) { o.disconnect(); history.back(); } }).observe(document.body, {childList: true, subtree: true}); });
     await page.locator('button', {hasText: 'ابدأ التسميع'}).first().click();
     await page.waitForTimeout(800);

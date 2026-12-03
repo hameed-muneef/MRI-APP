@@ -63,7 +63,7 @@ test.describe('task reminder toggle before the task is scheduled', () => {
   test('says the choice applies when the schedule is saved', async ({page}) => {
     await page.goto('/');
     await page.locator('.mobile-nav').getByRole('button', {name: 'حياتي'}).click();
-    await page.getByRole('button', {name: 'مهام اليوم'}).first().click();
+    await page.getByRole('button', {name: 'الأجندة'}).first().click();
     await page.getByRole('button', {name: /^إيقاف التنبيه لـ/}).first().click();
     await expect(page.getByText(/عند حفظ موعده/).first()).toBeVisible();
   });

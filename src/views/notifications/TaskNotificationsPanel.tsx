@@ -297,7 +297,7 @@ export default function TaskNotificationsPanel({notify, taskContext}: Props) {
         <div className="task-upcoming-alerts">
           <h4><Clock3 size={15}/> التنبيهات القادمة للمهام المجدولة</h4>
           {upcoming.length === 0 ? (
-            <p className="muted small">لا توجد تنبيهات مهام مجدولة قادمة حاليًا. جدوِل مهمة من «مركز المهام» لتظهر هنا.</p>
+            <p className="muted small">لا توجد تنبيهات مهام مجدولة قادمة حاليًا. جدوِل مهمة من «الأجندة» لتظهر هنا.</p>
           ) : (
             <ul className="task-alert-preview-list">
               {upcoming.map(event => (

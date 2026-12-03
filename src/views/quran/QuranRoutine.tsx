@@ -68,7 +68,7 @@ export default function QuranRoutine({asset, state, onState, tasks, onTasks, not
   return <div className="quran-routine">
     <div className="quran-section-head">
       <div><span className="eyebrow">وردي اليومي</span><h2>ورد القرآن والسنة</h2><p>تظهر الأنشطة المختارة في مهام اليوم.</p></div>
-      <div className="quran-head-actions"><button className="primary" onClick={add}><Plus size={16}/> نشاط جديد</button><button className="soft-btn" onClick={onOpenTasks}><CalendarClock size={16}/> مركز المهام</button></div>
+      <div className="quran-head-actions"><button className="primary" onClick={add}><Plus size={16}/> نشاط جديد</button><button className="soft-btn" onClick={onOpenTasks}><CalendarClock size={16}/> الأجندة</button></div>
     </div>
 
     <section className="panel quran-routine-today">

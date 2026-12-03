@@ -15,7 +15,7 @@ async function activate(page:Page){
 const read=(page:Page)=>page.evaluate(()=>JSON.parse(localStorage.getItem('rabbani-v1')!));
 async function openTasks(page:Page){
   await page.locator('.mobile-nav').getByRole('button',{name:'حياتي'}).click();
-  await page.locator('.section-subnav').getByRole('button',{name:'مهام اليوم'}).click();
+  await page.locator('.section-subnav').getByRole('button',{name:'الأجندة'}).click();
 }
 async function prepare(page:Page){
   await page.clock.setFixedTime(new Date('2026-11-20T09:00:00'));
