@@ -506,9 +506,49 @@ html:root:root:root:root:root[data-theme] #root .app.app main.main .agenda-view 
   stroke: var(--rb-text-accent) !important;
 }
 
-/* Missed-time Agenda cards: a full red frame on the normal card surface, no side stripe. */
-html:root:root:root:root:root[data-theme] #root .app.app main.main .agenda-view .today-task-card.is-missed {
-  border: 3px solid var(--rb-danger-text) !important;
+/* Agenda task state: a 14px dot in the card's top-left corner carries the state, the card surface stays normal. */
+html:root:root:root:root:root[data-theme] #root .app.app main.main .agenda-view .today-task-card,
+html:root:root:root:root:root[data-theme] #root .app.app main.main .today-tasks-done li {
+  position: relative !important;
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main .agenda-view .today-task-card::before,
+html:root:root:root:root:root[data-theme] #root .app.app main.main .today-tasks-done li::before {
+  content: "" !important;
+  position: absolute !important;
+  top: 8px !important;
+  left: 8px !important;
+  width: 14px !important;
+  height: 14px !important;
+  border-radius: 50% !important;
+  background: var(--rb-dot-upcoming) !important;
+  color: transparent !important;
+  font-size: 10px !important;
+  font-weight: 800 !important;
+  line-height: 1 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  z-index: 3 !important;
+  pointer-events: none !important;
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main .agenda-view .today-task-card.is-missed::before {
+  content: "!" !important;
+  background: var(--rb-danger-text) !important;
+  color: var(--rb-dot-danger-fg) !important;
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main .today-tasks-done li::before {
+  content: "\2713" !important;
+  background: var(--rb-ok-text) !important;
+  color: var(--rb-dot-ok-fg) !important;
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main .agenda-view .today-task-card:not(.is-missed):not(:has(.today-task-nextup)) .today-task-meta-item.is-confirmed,
+html:root:root:root:root:root[data-theme] #root .app.app main.main .agenda-view .today-task-card:not(.is-missed):not(:has(.today-task-nextup)) .today-task-meta-item.is-confirmed :is(svg, span) {
+  color: var(--rb-dot-upcoming) !important;
+  stroke: var(--rb-dot-upcoming) !important;
 }
 
 html:root:root:root:root:root[data-theme] #root .app.app main.main .agenda-view .today-task-heading.is-missed-heading {
@@ -523,20 +563,9 @@ html:root:root:root:root:root[data-theme] #root .app.app main.main .agenda-view 
   width: fit-content !important;
   padding: 2px 9px !important;
   border-radius: 999px !important;
-  background: var(--rb-warn-bg) !important;
-  border: 1px solid var(--rb-warn-border) !important;
-  color: var(--rb-warn-text) !important;
-}
-
-html:root:root:root:root:root[data-theme] #root .app.app main.main .agenda-view .today-task-card.is-missed .agenda-schedule-btn:not(.is-open) {
-  background: var(--rb-warn-bg) !important;
-  border-color: var(--rb-warn-border) !important;
-  color: var(--rb-warn-text) !important;
-}
-
-html:root:root:root:root:root[data-theme] #root .app.app main.main .agenda-view .today-task-card.is-missed .agenda-schedule-btn:not(.is-open) :is(svg, span) {
-  color: var(--rb-warn-text) !important;
-  stroke: var(--rb-warn-text) !important;
+  background: var(--rb-danger-bg) !important;
+  border: 1px solid var(--rb-danger-border) !important;
+  color: var(--rb-danger-text) !important;
 }
 
 html:root:root:root:root:root[data-theme] #root .app.app main.main .agenda-view .agenda-empty {
