@@ -56,10 +56,6 @@ try{
   console.log(`Pre-approved admin emails: ${adminCheck.rows[0].allowed_emails}.`);
   const shared=await client.query("select jsonb_array_length(payload->'units') as unit_count from public.platform_curriculum where id='main'");
   console.log(`Shared curriculum units: ${shared.rows[0]?.unit_count??0}.`);
-  const bucket=await client.query("select public, file_size_limit from storage.buckets where id='journey-books'");
-  const uploadPolicy=await client.query("select count(*)::int as count from pg_policies where schemaname='storage' and tablename='objects' and policyname='Admins upload journey books'");
-  if(bucket.rows[0]?.public!==true||Number(bucket.rows[0]?.file_size_limit)!==52428800||uploadPolicy.rows[0]?.count!==1)throw new Error('Book storage setup verification failed.');
-  console.log('Journey books bucket and admin upload policy are ready.');
   if(initialAdminEmail){
     const account=await client.query(`select u.email_confirmed_at is not null as confirmed,
       a.user_id is not null as granted from auth.users u

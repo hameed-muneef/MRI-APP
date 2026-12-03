@@ -1,6 +1,5 @@
 // Build for the Android (mobile) variant: generates assets, builds the web bundle
-// in LOCAL_ONLY mode, drops the large offline book PDFs (mobile ships without
-// them), then syncs Capacitor.
+// in LOCAL_ONLY mode, then syncs Capacitor.
 import {spawnSync} from 'node:child_process';
 import {existsSync, readdirSync, readFileSync, rmSync} from 'node:fs';
 
@@ -12,10 +11,9 @@ function run(command, args, env = process.env) {
 
 run(process.execPath, ['scripts/generate-capacitor-assets.mjs']);
 run('npm', ['run', 'build'], {...process.env, VITE_LOCAL_ONLY: 'true'});
-try { rmSync('dist/books', {recursive: true, force: true}); } catch {}
 run('npx', ['cap', 'sync', 'android']);
 stripDuplicatedAdhanAssets();
-console.log('Android assets and Capacitor sync ready (books and chat uploads excluded).');
+console.log('Android assets and Capacitor sync ready (chat uploads excluded).');
 
 // Bundled adhan audio ships once in the APK, in res/raw (used by notification channels
 // and AdhanPlaybackService). cap sync copies public/ into the app assets, duplicating
