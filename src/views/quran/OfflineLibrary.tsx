@@ -10,8 +10,8 @@ import {
 } from '../../quran/content-api';
 import {type OfflineKind, type PackMeta, listPacks, deletePack, getPack, storageEstimate} from '../../quran/offline-store';
 import {downloadPack, TOTAL_CHAPTERS} from '../../quran/offline-download';
-import {toArabicNumber} from '../../quran/content';
 import {InternetBadge, useOnline} from '../../online';
+import {toLatinDigits} from '../../lib/ui-numbers';
 
 type Props = {
   kind: OfflineKind;
@@ -31,12 +31,12 @@ const SOURCE_LABEL: Record<OfflineKind, {title: string; intro: string}> = {
 };
 
 function formatBytes(bytes: number): string {
-  if (!bytes) return '٠ بايت';
-  if (bytes < 1024) return `${toArabicNumber(bytes)} بايت`;
+  if (!bytes) return '0 بايت';
+  if (bytes < 1024) return `${toLatinDigits(bytes)} بايت`;
   const mb = bytes / (1024 * 1024);
-  if (mb >= 1) return `${toArabicNumber(mb.toFixed(1))} م.ب`;
+  if (mb >= 1) return `${toLatinDigits(mb.toFixed(1))} م.ب`;
   const kb = bytes / 1024;
-  return `${toArabicNumber(Math.max(1, Math.round(kb)))} ك.ب`;
+  return `${toLatinDigits(Math.max(1, Math.round(kb)))} ك.ب`;
 }
 
 export default function OfflineLibrary({kind, asset, notify}: Props) {
@@ -64,7 +64,7 @@ export default function OfflineLibrary({kind, asset, notify}: Props) {
   useEffect(() => () => { abortRef.current?.abort(); }, []);
 
   const scopeLabel = useMemo(() => {
-    if (scope === 'all') return 'المصحف كاملًا (١١٤ سورة)';
+    if (scope === 'all') return 'المصحف كاملًا (114 سورة)';
     const surah = asset.surahs.find(item => item.n === scope);
     return surah ? `سورة ${surah.name} فقط` : 'سورة واحدة';
   }, [asset, scope]);
@@ -129,7 +129,7 @@ export default function OfflineLibrary({kind, asset, notify}: Props) {
     <div className="ol-scope">
       <label>نطاق التنزيل
         <select value={String(scope)} onChange={event => setScope(event.target.value === 'all' ? 'all' : Number(event.target.value))} disabled={runningId !== null}>
-          <option value="all">المصحف كاملًا (١١٤ سورة)</option>
+          <option value="all">المصحف كاملًا (114 سورة)</option>
           {asset.surahs.map(surah => <option key={surah.n} value={surah.n}>سورة {surah.name}</option>)}
         </select>
       </label>
@@ -149,12 +149,12 @@ export default function OfflineLibrary({kind, asset, notify}: Props) {
             <strong>{source.name}</strong>
             <small className="muted">
               {source.language === 'ar' ? 'عربي' : source.language === 'en' ? 'إنجليزي' : source.language}
-              {pack && pack.entries > 0 ? ` · ${toArabicNumber(pack.chapters.length)} سورة · ${formatBytes(pack.bytes)}` : ' · غير منزَّل'}
+              {pack && pack.entries > 0 ? ` · ${toLatinDigits(pack.chapters.length)} سورة · ${formatBytes(pack.bytes)}` : ' · غير منزَّل'}
             </small>
             {running && <div className="ol-progress" role="progressbar" aria-valuenow={targetCount === 1 ? 50 : percent} aria-valuemin={0} aria-valuemax={100}>
               <span style={{width: `${targetCount === 1 ? 60 : Math.max(3, percent)}%`}}/>
             </div>}
-            {running && <small className="muted">{targetCount === 1 ? 'جارٍ تنزيل السورة…' : `${toArabicNumber(percent)}٪ — جارٍ التنزيل…`}</small>}
+            {running && <small className="muted">{targetCount === 1 ? 'جارٍ تنزيل السورة…' : `${toLatinDigits(percent)}% — جارٍ التنزيل…`}</small>}
           </div>
           <div className="ol-actions">
             {done ? <span className="ol-done"><CheckCircle2 size={15}/> متاح دون اتصال</span>

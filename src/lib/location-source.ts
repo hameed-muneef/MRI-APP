@@ -1,6 +1,7 @@
+import {toLatinDigits} from './ui-numbers';
 // وصف موحّد لمصدر الموقع ودقته، يُستخدم في شاشتي المساجد والقبلة.
 // المستخدم طلب أن يرى على الشاشة من أين جاء الموقع وما دقته:
-// «الموقع: GPS · دقة ±٢٠ م» أو «محسوبة من: القاهرة».
+// «الموقع: GPS · دقة ±20 م» أو «محسوبة من: القاهرة».
 
 export interface LocationSourceInput {
   /** جهاز (GPS) أو مدينة يدوية، أو null لو مفيش موقع بعد. */
@@ -11,16 +12,15 @@ export interface LocationSourceInput {
   label?: string | null;
 }
 
-const ARABIC_DIGITS = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
 
 /** يحوّل الأرقام اللاتينية إلى عربية-هندية بدون الاعتماد على دعم ICU في البيئة. */
 export function toArabicDigits(value: string): string {
-  return value.replace(/[0-9]/g, (d) => ARABIC_DIGITS[Number(d)]);
+  return toLatinDigits(value);
 }
 
 function formatAccuracyMeters(accuracy: number): string {
   if (accuracy < 1000) return `${toArabicDigits(String(Math.round(accuracy)))} م`;
-  const km = (accuracy / 1000).toFixed(1).replace(/\.0$/, '').replace('.', '٫');
+  const km = (accuracy / 1000).toFixed(1).replace(/\.0$/, '');
   return `${toArabicDigits(km)} كم`;
 }
 

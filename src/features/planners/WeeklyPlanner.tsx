@@ -9,7 +9,7 @@ import {uid} from '../../id';
 import '../../weekly-planning.css';
 
 type Props={tasks:Task[];onTasks:(tasks:Task[])=>void};
-const dateLabel=(date:string)=>new Intl.DateTimeFormat('ar-EG',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(new Date(`${date}T12:00:00`));
+const dateLabel=(date:string)=>new Intl.DateTimeFormat('ar-EG-u-nu-latn',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(new Date(`${date}T12:00:00`));
 const weekValue=(start:string)=>{const {year,week}=goalIsoWeek(start);return `${year}-W${String(week).padStart(2,'0')}`};
 
 export default function WeeklyPlanner({tasks,onTasks}:Props){
@@ -27,7 +27,7 @@ export default function WeeklyPlanner({tasks,onTasks}:Props){
     <section className="panel" aria-label="اختيار الأسبوع">
       <div className="panel-head"><CalendarDays size={22}/><h2>خطّة الأسبوع</h2></div>
       <div className="week-picker"><label>السنة<input aria-label="سنة الأسبوع" type="number" min="1970" max="9998" value={selected.year} onChange={event=>{const year=Number(event.target.value);if(Number.isInteger(year)&&year>=1970&&year<=9998)changeWeek(goalWeekKey(year,Math.min(selected.week,goalWeeksInYear(year))))}}/></label>
-        <label>رقم الأسبوع<select aria-label="رقم الأسبوع" value={selected.week} onChange={event=>changeWeek(goalWeekKey(selected.year,Number(event.target.value)))}>{Array.from({length:goalWeeksInYear(selected.year)},(_,i)=><option key={i+1} value={i+1}>الأسبوع {(i+1).toLocaleString('ar-EG')}</option>)}</select></label>
+        <label>رقم الأسبوع<select aria-label="رقم الأسبوع" value={selected.week} onChange={event=>changeWeek(goalWeekKey(selected.year,Number(event.target.value)))}>{Array.from({length:goalWeeksInYear(selected.year)},(_,i)=><option key={i+1} value={i+1}>الأسبوع {(i+1).toLocaleString('ar-EG-u-nu-latn')}</option>)}</select></label>
         <button type="button" className="soft-btn" onClick={()=>changeWeek(goalPeriodKey('weekly'))}>الأسبوع الحالي</button>
       </div>
       <div className="week-range-box">
@@ -36,7 +36,7 @@ export default function WeeklyPlanner({tasks,onTasks}:Props){
       </div>
     </section>
     <section className="panel" aria-label="مهام الأسبوع المختار">
-      <div className="panel-head"><h2>مهام الأسبوع {selected.week.toLocaleString('ar-EG')}</h2></div>
+      <div className="panel-head"><h2>مهام الأسبوع {selected.week.toLocaleString('ar-EG-u-nu-latn')}</h2></div>
       <form className="weekly-add" onSubmit={event=>{event.preventDefault();if(!title.trim())return;onTasks([...tasks,scheduleTask({id:uid(),title:title.trim(),period:'weekly',done:false,optional:true},weekStart,day)]);setTitle('')}}>
         <label>المهمة<input required aria-label="المهمة الأسبوعية" placeholder="ما الذي تريد إنجازه؟" value={title} onChange={event=>setTitle(event.target.value)}/></label>
         <label>اليوم (اختياري)<select aria-label="يوم المهمة" value={day} onChange={event=>setDay(event.target.value)}><option value="">خلال الأسبوع دون يوم محدد</option>{days.map(date=><option key={date} value={date}>{dateLabel(date)}</option>)}</select></label>

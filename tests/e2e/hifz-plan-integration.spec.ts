@@ -64,8 +64,8 @@ test.describe('hifz plan integration', () => {
     await page.locator('.mobile-nav button', {hasText: 'القرآن'}).click();
     await page.locator('.quran-section-grid button[data-quran-tab="hifz"]').click();
     const card = page.locator('.quran-plans-card');
-    await expect(card).toContainText('اليوم ٢');
-    await expect(card).toContainText('١ مكتمل');
+    await expect(card).toContainText('اليوم 2');
+    await expect(card).toContainText('1 مكتمل');
 
     // فتح مقرر اليوم من البطاقة يبدأ المقرر رقم 2 في المصحف ولا يغيّر التقدم قبل الإتمام
     await page.locator('.hf-active-plan button', {hasText: 'ابدأ مقرر اليوم'}).click();

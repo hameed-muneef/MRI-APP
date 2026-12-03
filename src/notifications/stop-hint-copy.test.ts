@@ -11,8 +11,8 @@ describe('stop hint copy', () => {
   });
 
   it('keeps the snooze delay it promises in step with the notification action', () => {
-    const arabicDigits = String(NOTIFICATION_SNOOZE_MINUTES).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[Number(d)]);
+    const latinDigits = String(NOTIFICATION_SNOOZE_MINUTES);
     expect(NOTIFICATION_SNOOZE_MINUTES).toBe(10);
-    expect(STOP_HINT_TEXT).toContain(arabicDigits);
+    expect(STOP_HINT_TEXT).toContain(latinDigits);
   });
 });

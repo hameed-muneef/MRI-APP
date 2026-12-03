@@ -12,11 +12,11 @@ import {formatRemaining, nextPrayer, upcomingReminders} from '../../notification
 import {requestNotificationSection} from '../../views/notifications/NotificationSettings';
 import type {Reminder} from '../../notifications/types';
 import type {View} from '../../app-state';
+import {toLatinDigits} from '../../lib/ui-numbers';
 
-const ARABIC_DIGITS = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
-const toArabicDigits = (input: string) => input.replace(/\d/g, d => ARABIC_DIGITS[Number(d)]);
-const timeFmt = new Intl.DateTimeFormat('ar-EG-u-nu-arab', {hour: 'numeric', minute: '2-digit'});
-const dayFmt = new Intl.DateTimeFormat('ar-EG-u-nu-arab', {weekday: 'short', day: 'numeric', month: 'short'});
+const toArabicDigits = (input: string) => toLatinDigits(input);
+const timeFmt = new Intl.DateTimeFormat('ar-EG-u-nu-latn', {hour: 'numeric', minute: '2-digit'});
+const dayFmt = new Intl.DateTimeFormat('ar-EG-u-nu-latn', {weekday: 'short', day: 'numeric', month: 'short'});
 
 function isSameLocalDay(a: Date, b: Date): boolean {
   return a.getFullYear() === b.getFullYear()

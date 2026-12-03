@@ -57,7 +57,7 @@ type Props={
 
 const reason={behind:'تأخّرت عنها',deadline:'موعدها قريب',due:'مستحقة'} as const;
 const period={daily:'يومي',weekly:'أسبوعي',monthly:'شهري'} as const;
-const n=(v:number)=>v.toLocaleString('ar-EG');
+const n=(v:number)=>v.toLocaleString('ar-EG-u-nu-latn');
 
 const HOWTO_KEY='rabbani-coach-howto-v2';
 const aboutNote=[
@@ -285,7 +285,7 @@ export default function CoachToday({
 
       {plan.anyCoachOn&&<>
         <div className="coach-status-strip">
-          {courseOn&&<span>أنجزت <strong>{n(courseDaysDone(coach,now,coachSettings))}</strong> من آخر ٧ أيام في المقرر</span>}
+          {courseOn&&<span>أنجزت <strong>{n(courseDaysDone(coach,now,coachSettings))}</strong> من آخر 7 أيام في المقرر</span>}
           <span>السعة المقترحة اليوم: <strong>{n(plan.budget)}</strong> خطوات</span>
           {plan.patterns.peakWindowLabel&&<span>وقت ذروتك: <strong>{plan.patterns.peakWindowLabel}</strong></span>}
         </div>
@@ -307,7 +307,7 @@ export default function CoachToday({
           <div className="goal-coach-card coach-recovery-card" role="region" aria-label="عودة هادئة">
             <div className="coach-callout-head">
               <Flame size={17} aria-hidden="true"/>
-              <strong>عودة هادئة · اليوم {n(plan.recovery.dayNumber)} من ٣ (نصف الحمل المعتاد)</strong>
+              <strong>عودة هادئة · اليوم {n(plan.recovery.dayNumber)} من 3 (نصف الحمل المعتاد)</strong>
             </div>
             <p>{M.uiRecoveryNote.text({gap: plan.recovery.gapDays, limit: plan.recovery.dailyLimit})}</p>
             {onCoachSettings&&(
@@ -400,7 +400,7 @@ export default function CoachToday({
       <div className="coach-weekly-report" aria-label="التقرير الأسبوعي الذكي">
         <div className="coach-kpi-grid">
           <div className="coach-kpi-card">
-            <small>الالتزام العام (٧ أيام)</small>
+            <small>الالتزام العام (7 أيام)</small>
             <strong>{report.overallRate===null?'—':`${n(Math.round(report.overallRate*100))}٪`}</strong>
             <span>{n(report.overallDone)} من {n(report.overallExpected)}</span>
           </div>

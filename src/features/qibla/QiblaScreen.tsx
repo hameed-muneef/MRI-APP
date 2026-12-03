@@ -167,7 +167,7 @@ export default function QiblaScreen({ notify }: Props) {
           </div>
           <div className="qibla-info-row">
             <span>المسافة إلى الكعبة</span>
-            <strong>{hasLocation ? `${Math.round(distance).toLocaleString('ar-EG')} كم` : '—'}</strong>
+            <strong>{hasLocation ? `${Math.round(distance).toLocaleString('ar-EG-u-nu-latn')} كم` : '—'}</strong>
           </div>
           {coords && (
             <div className="qibla-info-row">

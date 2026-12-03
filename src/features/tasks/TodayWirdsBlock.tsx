@@ -112,7 +112,7 @@ export default function TodayWirdsBlock({
                   <span className="today-task-source">
                     <span>ورد {PERIOD_LABEL[wird.period]}</span>
                     <span aria-hidden="true">·</span>
-                    <span>{count.toLocaleString('ar-EG')} من {wird.target.toLocaleString('ar-EG')}</span>
+                    <span>{count.toLocaleString('ar-EG-u-nu-latn')} من {wird.target.toLocaleString('ar-EG-u-nu-latn')}</span>
                   </span>
                   {isMissed && (
                     <span className="today-task-nextup is-missed" data-nextup="missed">

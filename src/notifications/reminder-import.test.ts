@@ -19,7 +19,7 @@ const existing: Reminder[] = [{
 describe('reminder import: reading the file', () => {
   it('refuses an empty, oversize or non-UTF-8 file with an Arabic reason', () => {
     expect(decodeImportBytes(new Uint8Array()).fileProblem).toMatch(/فارغ/);
-    expect(decodeImportBytes(new Uint8Array(MAX_IMPORT_BYTES + 1)).fileProblem).toMatch(/٥١٢/);
+    expect(decodeImportBytes(new Uint8Array(MAX_IMPORT_BYTES + 1)).fileProblem).toMatch(/512/);
     expect(decodeImportBytes(new Uint8Array([0xff, 0xfe, 0xfd])).fileProblem).toMatch(/UTF-8/);
   });
 

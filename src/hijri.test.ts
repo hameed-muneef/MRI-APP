@@ -1,3 +1,4 @@
+import { toLatinDigits } from './lib/ui-numbers';
 import { describe, it, expect, vi, afterEach } from 'vitest';
 
 afterEach(() => { vi.unstubAllGlobals(); vi.resetModules(); });
@@ -9,7 +10,7 @@ describe('hijriDate', () => {
     const { hijriDate } = await import('./hijri');
     const out = hijriDate('2026-11-25');
     // Same text the Android 11 and 14 emulator WebViews showed for this day.
-    expect(out).toBe('١٥ جمادى الآخرة');
+    expect(out).toBe('15 جمادى الآخرة');
     expect(hijriDate(new Date(2026, 10, 25, 12))).toBe(out);
     expect(hijriDate(new Date(2026, 10, 25, 12).getTime())).toBe(out);
   });
@@ -24,7 +25,7 @@ describe('hijriDate', () => {
       const month = monthWords.join(' ');
       expect(MONTHS).toContain(month);
       seen.add(month);
-      const day = Number(dayText.replace(/[٠-٩]/g, d => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))));
+      const day = Number(toLatinDigits(dayText));
       expect(day).toBeGreaterThanOrEqual(1);
       expect(day).toBeLessThanOrEqual(30);
       if (previousDay) expect(day === previousDay + 1 || day === 1).toBe(true);
@@ -35,8 +36,8 @@ describe('hijriDate', () => {
 
   it('gives the same answer in a far-east and a far-west timezone for the same calendar day (input is local noon)', async () => {
     const { hijriDate } = await import('./hijri');
-    expect(hijriDate('2026-11-25')).toBe('١٥ جمادى الآخرة');
-    expect(hijriDate('2026-11-24')).toBe('١٤ جمادى الآخرة');
+    expect(hijriDate('2026-11-25')).toBe('15 جمادى الآخرة');
+    expect(hijriDate('2026-11-24')).toBe('14 جمادى الآخرة');
   });
 
   it('old engine that applies the calendar but uses Gregorian month names (Chrome 69): names the month from its number', async () => {
@@ -53,7 +54,7 @@ describe('hijriDate', () => {
     vi.stubGlobal('Intl', { ...Intl, DateTimeFormat: Chrome69 });
     vi.resetModules();
     const { hijriDate } = await import('./hijri');
-    expect(hijriDate('2026-11-25')).toBe('١٥ جمادى الآخرة');
+    expect(hijriDate('2026-11-25')).toBe('15 جمادى الآخرة');
   });
 
   it('old engine that ignores the Islamic calendar: returns undefined, never a Gregorian date', async () => {

@@ -114,7 +114,7 @@ test.describe('تغيّر التاريخ', () => {
     await openReminders(page);
     const after = page.locator('.notif-reminder-card').filter({hasText: 'منبه يومي عند منتصف الليل'});
     await expect(after).toContainText('اليوم · بعد 23 س');
-    await expect(after).toContainText('١١:٥٥ م');
+    await expect(after).toContainText('11:55 م');
     await expect(page.locator('.notif-reminder-card').filter({hasText: 'منبه يومي عند منتصف الليل'})).toHaveCount(1);
   });
 });

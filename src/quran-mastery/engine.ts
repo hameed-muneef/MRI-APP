@@ -147,7 +147,7 @@ export function repetitionDone(event: RepetitionEvent): boolean {
   return event.completed >= event.configured;
 }
 
-/** تقدم العرض: لا يتجاوز ١٠٠٪ مهما زادت التشغيلات. */
+/** تقدم العرض: لا يتجاوز ١٠٠% مهما زادت التشغيلات. */
 export function repetitionProgress(event: RepetitionEvent): number {
   return Math.min(1, event.completed / event.configured);
 }

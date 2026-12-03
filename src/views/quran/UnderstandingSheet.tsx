@@ -5,6 +5,7 @@ import { fetchTafsir, fetchTranslation, fetchWordMeanings, WORD_MEANINGS_ATTRIBU
 import { getVerseNote, saveVerseNote, deleteVerseNote } from '../../quran/verse-notes';
 import { toArabicNumber, verseBody, verseMarker } from '../../quran/content';
 import { useScrollLock } from '../../navigation/useScrollLock';
+import {toLatinDigits} from '../../lib/ui-numbers';
 
 /** صيغة نسبة المصدر (تُعرض في مواضع المصادر العامة). */
 export function attributionLabel(sourceName: string, provider?: string): string {
@@ -90,7 +91,7 @@ export default function UnderstandingSheet({ surah, surahName, ayahStart, ayahEn
   return createPortal(
     <div className="qm-sheet-backdrop"><div ref={dialog} tabIndex={-1} className="qm-sheet" dir="rtl" role="dialog" aria-modal="true" aria-label="لوحة فهم الآية">
       <div className="qm-sheet-head">
-        <h3>فهم الآية {toArabicNumber(ayah)} من سورة {surahName ?? toArabicNumber(surah)}</h3>
+        <h3>فهم الآية {toArabicNumber(ayah)} من سورة {surahName ?? toLatinDigits(surah)}</h3>
         <button className="icon-btn" aria-label="إغلاق لوحة الفهم" onClick={close}><X size={16} /></button>
       </div>
       {ayahEnd > ayahStart && (

@@ -20,9 +20,9 @@ export function offsetTime(time: string | undefined, offset: number) {
 }
 export const dateLabel = (date?: string) => {
   if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return date ?? '';
-  return new Intl.DateTimeFormat('ar-EG-u-nu-arab', {day: 'numeric', month: 'long'}).format(new Date(`${date}T12:00:00`));
+  return new Intl.DateTimeFormat('ar-EG-u-nu-latn', {day: 'numeric', month: 'long'}).format(new Date(`${date}T12:00:00`));
 };
-export const timeLabel = (time?: string) => time && offsetTime(time,0) ? new Intl.DateTimeFormat('ar-EG-u-nu-arab',{hour:'numeric',minute:'2-digit'}).format(new Date(`2000-01-01T${time}:00`)) : '';
+export const timeLabel = (time?: string) => time && offsetTime(time,0) ? new Intl.DateTimeFormat('ar-EG-u-nu-latn',{hour:'numeric',minute:'2-digit'}).format(new Date(`2000-01-01T${time}:00`)) : '';
 export function defaultActivityTiming(slot:string,index:number):ActivityTiming {
   if(slot==='before-fajr-30')return {anchor:'الفجر',offset:-30};
   if(/^after-(fajr|dhuhr|asr|maghrib|isha)-\d+$/.test(slot))return {anchor:slot,offset:0};

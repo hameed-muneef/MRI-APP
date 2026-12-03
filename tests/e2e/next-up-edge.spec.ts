@@ -43,9 +43,9 @@ test('next up: label refreshes within the 20s tick without a reload', async ({ p
   const d = '2026-11-27';
   await open(page, '2026-11-27T19:00:00+02:00', [{ id: 'a', title: 'مهمة أ', time: '19:02', date: d }]);
   const card = page.locator('.today-task-card').first();
-  await expect(card).toContainText('بعد ٢ د');
+  await expect(card).toContainText('بعد 2 د');
   await page.clock.runFor('00:41');
-  await expect(card).toContainText('بعد ١ د');
+  await expect(card).toContainText('بعد 1 د');
 });
 
 test('next up: a task dated today stays visible and flips to late after its time passes', async ({ page }) => {

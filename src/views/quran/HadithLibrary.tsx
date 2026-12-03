@@ -24,7 +24,7 @@ const normalizeArabic = (value: string) => value
   .trim();
 
 const parseLocalizedNumber = (value: string) => Number(value
-  .replace(/[٠-٩]/g, digit => String(digit.charCodeAt(0) - 0x0660))
+  .replace(/[0-9]/g, digit => String(digit.charCodeAt(0) - 0x0660))
   .replace(/[۰-۹]/g, digit => String(digit.charCodeAt(0) - 0x06f0)));
 
 const RESULTS_PAGE_SIZE = 20;

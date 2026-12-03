@@ -72,7 +72,7 @@ test('audio errors fail visibly, never skip the verse, and retry resumes the sam
  expect(events).toHaveLength(2);
  expect(events[1].completed).toBe(0);
  expect(events[1].groupRefs).toEqual(['1:1']);
- await expect(ui).toContainText('المكتمل في النطاق الحالي: ٠');
+ await expect(ui).toContainText('المكتمل في النطاق الحالي: 0');
  // 3) Recovery: pressing play again restarts the SAME verse (no skip), then completes the range.
  state.failAudio=false;
  await ui.getByRole('button',{name:'تشغيل التكرار',exact:true}).first().click();

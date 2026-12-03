@@ -11,8 +11,8 @@ type PermissionStatus={
 };
 const message=(error:unknown)=>error instanceof Error?error.message:'تعذّر تنفيذ العملية.';
 const intervalName=(value:string|null)=>value==='monthly'?'شهريًا':value==='yearly'?'سنويًا':'';
-const formatPrice=(feature:Feature)=>feature.price_amount===null||!feature.currency_code?'السعر غير محدد':`${new Intl.NumberFormat('ar-EG',{style:'currency',currency:feature.currency_code,maximumFractionDigits:3}).format(feature.price_amount)} ${intervalName(feature.billing_interval)}`;
-const formatDate=(value:string)=>new Intl.DateTimeFormat('ar-EG',{dateStyle:'medium',timeStyle:'short'}).format(new Date(value));
+const formatPrice=(feature:Feature)=>feature.price_amount===null||!feature.currency_code?'السعر غير محدد':`${new Intl.NumberFormat('ar-EG-u-nu-latn',{style:'currency',currency:feature.currency_code,maximumFractionDigits:3}).format(feature.price_amount)} ${intervalName(feature.billing_interval)}`;
+const formatDate=(value:string)=>new Intl.DateTimeFormat('ar-EG-u-nu-latn',{dateStyle:'medium',timeStyle:'short'}).format(new Date(value));
 const permissionSource=(status:PermissionStatus)=>status.access_source==='feature_disabled'?'الميزة معطلة على مستوى المنصة':status.access_source==='admin_grant'?'السبب: منح إداري صريح':status.access_source==='admin_revoke'?'السبب: سحب إداري صريح':status.access_source==='free_default'?'السبب: الميزة مجانية حسب القاعدة العامة':status.access_source==='subscription'?'السبب: اشتراك فعّال لهذه الميزة':'السبب: لا يوجد منح إداري أو اشتراك مدفوع فعّال';
 const permissionOverrideLabel=(allowed:boolean|null)=>allowed===true?'القرار الإداري الحالي: ممنوحة صراحةً':allowed===false?'القرار الإداري الحالي: مسحوبة صراحةً':'لا يوجد قرار إداري صريح؛ تُطبق القاعدة العامة أو الاشتراك';
 const permissionEventLabel=(allowed:boolean|null)=>allowed===true?'منح إداري':allowed===false?'سحب إداري':'إعادة إلى القاعدة العامة';

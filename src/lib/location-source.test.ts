@@ -7,9 +7,9 @@ describe('describeLocationSource', () => {
   });
 
   it('يعرض المصدر والدقة لموقع الجهاز', () => {
-    expect(describeLocationSource({ source: 'device', accuracy: 20 })).toBe('الموقع: GPS · دقة ±٢٠ م');
-    expect(describeLocationSource({ source: 'device', accuracy: 7.6 })).toBe('الموقع: GPS · دقة ±٨ م');
-    expect(describeLocationSource({ source: 'device', accuracy: 1500 })).toBe('الموقع: GPS · دقة ±١٫٥ كم');
+    expect(describeLocationSource({ source: 'device', accuracy: 20 })).toBe('الموقع: GPS · دقة ±20 م');
+    expect(describeLocationSource({ source: 'device', accuracy: 7.6 })).toBe('الموقع: GPS · دقة ±8 م');
+    expect(describeLocationSource({ source: 'device', accuracy: 1500 })).toBe('الموقع: GPS · دقة ±1.5 كم');
   });
 
   it('يعرض الموقع بدون دقة لو الجهاز ما رجّعش دقة', () => {
@@ -27,7 +27,7 @@ describe('describeLocationSource', () => {
 
 describe('toArabicDigits', () => {
   it('يحوّل الأرقام والفاصل', () => {
-    expect(toArabicDigits('20')).toBe('٢٠');
-    expect(toArabicDigits('1.5')).toBe('١.٥');
+    expect(toArabicDigits('20')).toBe('20');
+    expect(toArabicDigits('1.5')).toBe('1.5');
   });
 });

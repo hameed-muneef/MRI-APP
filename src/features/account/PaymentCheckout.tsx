@@ -63,7 +63,7 @@ export default function PaymentCheckout({user, featureKey, onBack}: Props) {
     <section className="panel" dir="rtl">
       <h1>تفاصيل الاشتراك</h1>
       <p>الميزة: {plan.title}</p>
-      <p>المبلغ: {new Intl.NumberFormat('ar-EG', {style: 'currency', currency: plan.currencyCode, maximumFractionDigits: 3}).format(plan.amount)} {plan.billingInterval === 'monthly' ? 'شهريًا' : plan.billingInterval === 'yearly' ? 'سنويًا' : ''}</p>
+      <p>المبلغ: {new Intl.NumberFormat('ar-EG-u-nu-latn', {style: 'currency', currency: plan.currencyCode, maximumFractionDigits: 3}).format(plan.amount)} {plan.billingInterval === 'monthly' ? 'شهريًا' : plan.billingInterval === 'yearly' ? 'سنويًا' : ''}</p>
       <p>نوع الشراء: {plan.billingInterval === 'none' ? 'دفعة واحدة' : 'اشتراك متكرر'}</p>
       <p role="status">الدفع الإلكتروني غير متاح حاليًا؛ لم يكتمل اعتماد مزود الدفع والتحقق من Sandbox. لن يتم إنشاء طلب أو خصم مبلغ.</p>
       <div style={{display: 'flex', gap: 8, marginTop: 12}}>

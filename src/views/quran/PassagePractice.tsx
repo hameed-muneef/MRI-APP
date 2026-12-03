@@ -3,6 +3,7 @@ import {CheckCircle2, Eye, EyeOff, Mic, RotateCcw, Square, Volume2} from 'lucide
 import type {MemorizationPassage, QuranAsset} from '../../quran/types';
 import {createBrowserRecorder, type SessionRecorder} from '../../quran-mastery/recorder';
 import {normalizeSearch, referenceLabel, toArabicNumber, verseBody, verseMarker} from '../../quran/content';
+import {toLatinDigits} from '../../lib/ui-numbers';
 
 type Props = {
   asset: QuranAsset;
@@ -105,7 +106,7 @@ export default function PassagePractice({asset, passage, notify, onMemorized, on
 
   return <div className="quran-practice">
     <header className="quran-practice-head">
-      <div><span className="eyebrow">تدريب</span><h3>{passageLabel}</h3><p className="muted small">{toArabicNumber(verses.length)} آية · الحالة: {passage.state === 'mastered' ? 'راسخ' : passage.state === 'good' ? 'جيد' : passage.state === 'needs_revision' ? 'يحتاج مراجعة' : passage.state === 'learning' ? 'يتعلم' : 'لم يبدأ'}</p></div>
+      <div><span className="eyebrow">تدريب</span><h3>{passageLabel}</h3><p className="muted small">{toLatinDigits(verses.length)} آية · الحالة: {passage.state === 'mastered' ? 'راسخ' : passage.state === 'good' ? 'جيد' : passage.state === 'needs_revision' ? 'يحتاج مراجعة' : passage.state === 'learning' ? 'يتعلم' : 'لم يبدأ'}</p></div>
       <div className="quran-exercise-tabs">{EXERCISES.map(item => <button key={item.value} className={exercise === item.value ? 'primary' : 'soft-btn'} onClick={() => reset(item.value)}>{item.label}</button>)}</div>
     </header>
 
@@ -148,10 +149,10 @@ export default function PassagePractice({asset, passage, notify, onMemorized, on
 
     {exercise === 'order' && <div className="quran-order">
       <h4>رتّب الآيات بالضغط عليها بالترتيب</h4>
-      <div className="quran-order-chips">{shuffled.map(number => <button key={number} className={order.includes(number) ? 'selected' : ''} disabled={order.includes(number)} onClick={() => setOrder(current => [...current, number])}>{toArabicNumber(number)}</button>)}</div>
+      <div className="quran-order-chips">{shuffled.map(number => <button key={number} className={order.includes(number) ? 'selected' : ''} disabled={order.includes(number)} onClick={() => setOrder(current => [...current, number])}>{toLatinDigits(number)}</button>)}</div>
       <div className="quran-order-result">
         <p>اختيارك: {order.length ? order.map(toArabicNumber).join(' ← ') : '—'}</p>
-        <p>{order.length === verses.length ? (order.every((number, index) => number === verses[index].a) ? '✓ ترتيب صحيح' : '✗ أعد المحاولة') : `بقي ${toArabicNumber(verses.length - order.length)} آية`}</p>
+        <p>{order.length === verses.length ? (order.every((number, index) => number === verses[index].a) ? '✓ ترتيب صحيح' : '✗ أعد المحاولة') : `بقي ${toLatinDigits(verses.length - order.length)} آية`}</p>
         <button className="soft-btn" onClick={() => reset('order')}><RotateCcw size={15}/> خلط جديد</button>
       </div>
     </div>}

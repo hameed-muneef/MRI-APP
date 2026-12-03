@@ -94,8 +94,8 @@ const TEMPLATES: {title: string; description: string; time: string; category: st
   {title: 'مراجعة أهداف اليوم', description: 'تقويم خطوات اليوم وتجديد النية', time: '20:30', category: 'goal'},
 ];
 
-const time12Fmt = new Intl.DateTimeFormat('ar-EG', {hour: 'numeric', minute: '2-digit'});
-const shortDayFmt = new Intl.DateTimeFormat('ar-EG', {weekday: 'short', day: 'numeric', month: 'short'});
+const time12Fmt = new Intl.DateTimeFormat('ar-EG-u-nu-latn', {hour: 'numeric', minute: '2-digit'});
+const shortDayFmt = new Intl.DateTimeFormat('ar-EG-u-nu-latn', {weekday: 'short', day: 'numeric', month: 'short'});
 
 function todayLocalYMD(now = new Date()): string {
   return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
@@ -120,7 +120,7 @@ function emptyDraft(): Draft {
   };
 }
 
-const dayMonthFmt = new Intl.DateTimeFormat('ar-EG', {day: 'numeric', month: 'long'});
+const dayMonthFmt = new Intl.DateTimeFormat('ar-EG-u-nu-latn', {day: 'numeric', month: 'long'});
 
 /** اسم عربي مختصر للصوت المختار يظهر في سطر ملخص الخيارات الإضافية. */
 function soundTitleOf(soundId: string | undefined): string {
@@ -570,7 +570,7 @@ export default function RemindersPanel({
     const room = roomFor(reminders.length);
     if (rows.length > room) {
       setError(room === 0
-        ? 'بلغت الحدّ الأقصى ٢٠٠ تذكير. احذف بعض التذكيرات ثم أعد الاستيراد.'
+        ? 'بلغت الحدّ الأقصى 200 تذكير. احذف بعض التذكيرات ثم أعد الاستيراد.'
         : `لا توجد مساحة إلا لـ ${room} تذكير من ${rows.length}. احذف بعض التذكيرات أو قسّم الملف.`);
       return;
     }
@@ -1008,7 +1008,7 @@ export default function RemindersPanel({
                     onClick={() => void snooze(reminder)}
                     aria-label={`تأجيل ${reminder.title} 10 دقائق`}
                   >
-                    <Clock3 size={15}/> <span>تأجيل ١٠ د</span>
+                    <Clock3 size={15}/> <span>تأجيل 10 د</span>
                   </button>
                   <button
                     type="button"

@@ -16,24 +16,24 @@ export function goalPeriodKey(period:GoalPeriod,now=new Date(),customDate?:strin
 }
 export function goalPeriodLabel(period:GoalPeriod,key:string){
   if(period==='custom')return formatGoalDate(key);
-  if(period==='yearly')return `سنة ${Number(key).toLocaleString('ar-EG',{useGrouping:false})}`;
+  if(period==='yearly')return `سنة ${Number(key).toLocaleString('ar-EG-u-nu-latn',{useGrouping:false})}`;
   const date=new Date(`${period==='monthly'?`${key}-01`:key}T12:00:00`);
   if(Number.isNaN(date.getTime()))return key;
-  if(period==='monthly')return new Intl.DateTimeFormat('ar-EG',{calendar:'gregory',month:'long',year:'numeric'}).format(date);
-  if(period==='daily')return new Intl.DateTimeFormat('ar-EG',{calendar:'gregory',weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(date);
+  if(period==='monthly')return new Intl.DateTimeFormat('ar-EG-u-nu-latn',{calendar:'gregory',month:'long',year:'numeric'}).format(date);
+  if(period==='daily')return new Intl.DateTimeFormat('ar-EG-u-nu-latn',{calendar:'gregory',weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(date);
   const thursday=new Date(date.getFullYear(),date.getMonth(),date.getDate());
   thursday.setDate(thursday.getDate()+3-((thursday.getDay()+6)%7));
   const firstThursday=new Date(thursday.getFullYear(),0,4);
   firstThursday.setDate(firstThursday.getDate()+3-((firstThursday.getDay()+6)%7));
   const week=Math.round((thursday.getTime()-firstThursday.getTime())/604800000)+1;
-  return `الأسبوع ${week.toLocaleString('ar-EG')} من ${thursday.getFullYear().toLocaleString('ar-EG',{useGrouping:false})} · يبدأ ${new Intl.DateTimeFormat('ar-EG',{calendar:'gregory',day:'numeric',month:'long'}).format(date)}`;
+  return `الأسبوع ${week.toLocaleString('ar-EG-u-nu-latn')} من ${thursday.getFullYear().toLocaleString('ar-EG-u-nu-latn',{useGrouping:false})} · يبدأ ${new Intl.DateTimeFormat('ar-EG-u-nu-latn',{calendar:'gregory',day:'numeric',month:'long'}).format(date)}`;
 }
 export function formatGoalDate(key:string){
   if(!/^\d{4}-\d{2}-\d{2}$/.test(key))return key;
   const [year,month,day]=key.split('-').map(Number);
   const date=new Date(year,month-1,day,12);
   if(date.getFullYear()!==year||date.getMonth()!==month-1||date.getDate()!==day)return key;
-  return new Intl.DateTimeFormat('ar-EG',{calendar:'gregory',weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(date);
+  return new Intl.DateTimeFormat('ar-EG-u-nu-latn',{calendar:'gregory',weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(date);
 }
 export function goalStepDueDate(step:GoalStep,now=new Date()){
   if(step.period==='custom')return step.customDate??'';

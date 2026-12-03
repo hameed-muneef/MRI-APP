@@ -62,7 +62,7 @@ type Props = {
   onOpenView: (view: 'goals' | 'day' | 'wird') => void;
 };
 
-const ar = (n: number) => n.toLocaleString('ar-EG');
+const ar = (n: number) => n.toLocaleString('ar-EG-u-nu-latn');
 const PERIODS: {id: PeriodId; label: string; scope: string}[] = [
   {id: 'week', label: 'الأسبوع', scope: 'هذا الأسبوع'},
   {id: 'month', label: 'الشهر', scope: 'هذا الشهر'},
@@ -77,12 +77,12 @@ const DAY_LABEL: Record<DayKind, string> = {
   unknown: 'غير معروف',
   future: 'قادم',
 };
-const weekdayFmt = new Intl.DateTimeFormat('ar-EG', {weekday: 'short'});
-const shortDayMonthFmt = new Intl.DateTimeFormat('ar-EG', {day: 'numeric', month: 'short'});
-const monthYearFmt = new Intl.DateTimeFormat('ar-EG', {month: 'long', year: 'numeric'});
-const yearFmt = new Intl.DateTimeFormat('ar-EG', {year: 'numeric'});
+const weekdayFmt = new Intl.DateTimeFormat('ar-EG-u-nu-latn', {weekday: 'short'});
+const shortDayMonthFmt = new Intl.DateTimeFormat('ar-EG-u-nu-latn', {day: 'numeric', month: 'short'});
+const monthYearFmt = new Intl.DateTimeFormat('ar-EG-u-nu-latn', {month: 'long', year: 'numeric'});
+const yearFmt = new Intl.DateTimeFormat('ar-EG-u-nu-latn', {year: 'numeric'});
 const fmtDate = (key: string) =>
-  new Intl.DateTimeFormat('ar-EG', {day: 'numeric', month: 'long', year: 'numeric'}).format(new Date(`${key}T12:00:00`));
+  new Intl.DateTimeFormat('ar-EG-u-nu-latn', {day: 'numeric', month: 'long', year: 'numeric'}).format(new Date(`${key}T12:00:00`));
 const RANK: Record<Tone, number> = {behind: 0, steady: 1, good: 2, none: 3};
 const worse = (a: Tone, b: Tone): Tone => (RANK[a] <= RANK[b] ? a : b);
 const TONE_WORD: Record<Tone, string> = {good: 'بلغ المقرر', steady: 'قريب', behind: 'متأخر', none: 'لا مقرر'};
@@ -231,14 +231,14 @@ function Block({
 const Row = ({k, v, emphasis}: {k: string; v: string; emphasis?: Tone}) => (
   <div className="ach-row" data-emphasis={emphasis}>
     <span>{k}</span>
-    <b>{v === '٠' ? 'صفر' : v}</b>
+    <b>{v === '٠' || v === '0' ? 'صفر' : v}</b>
   </div>
 );
 
 function KpiTile({label, value, tone}: {label: string; value: string; tone?: Tone}) {
   return (
     <div className="ach-kpi-tile" data-tone={tone ?? 'none'}>
-      <strong>{value === '٠' ? 'صفر' : value}</strong>
+      <strong>{value === '٠' || value === '0' ? 'صفر' : value}</strong>
       <span>{label}</span>
     </div>
   );
@@ -590,7 +590,7 @@ export default function AchievementView({state, onQuran, notify, onOpenQuranSect
                   <span>كيف تُحسب الأرقام؟</span>
                   <ChevronDown size={15} className="ach-details-chev" aria-hidden="true" />
                 </summary>
-                <p>يوم منجز = بلغ حفظك الجديد ورد اليوم. «قريب» = ٨٠٪ فأكثر. أيام الراحة لا تُحسب.</p>
+                <p>يوم منجز = بلغ حفظك الجديد ورد اليوم. «قريب» = 80٪ فأكثر. أيام الراحة لا تُحسب.</p>
               </details>
             </>
           ) : (
@@ -625,7 +625,7 @@ export default function AchievementView({state, onQuran, notify, onOpenQuranSect
             <Row k={`آيات مقروءة ${scope}`} v={ar(reading.verses)} />
             <Row k="جلسات القراءة" v={ar(reading.sessions)} />
             {reading.truncated && (
-              <p className="ach-note">السجل يحفظ آخر ٥٠٠ جلسة فقط، فقد تكون جلسات أقدم من هذه الفترة غير ظاهرة.</p>
+              <p className="ach-note">السجل يحفظ آخر 500 جلسة فقط، فقد تكون جلسات أقدم من هذه الفترة غير ظاهرة.</p>
             )}
           </Block>
 

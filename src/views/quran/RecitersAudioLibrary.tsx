@@ -18,8 +18,8 @@ import {
   saveSelectedReciterPref, totalOfflineAudioBytes,
   type AudioDownloadProgress, type OfflineAudioPack,
 } from '../../quran/offline-audio';
-import {toArabicNumber} from '../../quran/content';
 import {useOnline} from '../../online';
+import {toLatinDigits} from '../../lib/ui-numbers';
 
 type FilterTab = 'famous' | 'all' | 'downloaded' | 'narrations';
 type ScopeKind = 'current' | 'juz_amma' | 'mufassal' | 'all' | 'single';
@@ -40,12 +40,12 @@ export function fullMushafChapters(moshaf: ReciterMoshaf): number[] {
 }
 
 function formatBytes(bytes: number): string {
-  if (!bytes) return '٠ بايت';
-  if (bytes < 1024) return `${toArabicNumber(bytes)} بايت`;
+  if (!bytes) return '0 بايت';
+  if (bytes < 1024) return `${toLatinDigits(bytes)} بايت`;
   const mb = bytes / (1024 * 1024);
-  if (mb >= 1) return `${toArabicNumber(mb.toFixed(1))} م.ب`;
+  if (mb >= 1) return `${toLatinDigits(mb.toFixed(1))} م.ب`;
   const kb = bytes / 1024;
-  return `${toArabicNumber(Math.max(1, Math.round(kb)))} ك.ب`;
+  return `${toLatinDigits(Math.max(1, Math.round(kb)))} ك.ب`;
 }
 
 export default function RecitersAudioLibrary({
@@ -125,7 +125,7 @@ export default function RecitersAudioLibrary({
     try {
       const updated = await loadReciters({forceRefresh: true});
       setReciters(updated);
-      notify(`تم تحديث قائمة القراء (${toArabicNumber(updated.length)} قارئًا).`);
+      notify(`تم تحديث قائمة القراء (${toLatinDigits(updated.length)} قارئًا).`);
     } catch {
       notify('تعذر تحديث قائمة القراء الآن.');
     } finally {
@@ -154,11 +154,11 @@ export default function RecitersAudioLibrary({
   const scopeLabel = useMemo(() => {
     if (scope === 'current' && currentSurah) {
       const s = asset.surahs.find(x => x.n === currentSurah);
-      return s ? `سورة ${s.name}` : `سورة ${toArabicNumber(currentSurah)}`;
+      return s ? `سورة ${s.name}` : `سورة ${toLatinDigits(currentSurah)}`;
     }
     if (scope === 'single') {
       const s = asset.surahs.find(x => x.n === singleSurah);
-      return s ? `سورة ${s.name}` : `سورة ${toArabicNumber(singleSurah)}`;
+      return s ? `سورة ${s.name}` : `سورة ${toLatinDigits(singleSurah)}`;
     }
     if (scope === 'juz_amma') return 'جزء عمّ';
     if (scope === 'mufassal') return 'المفصّل';
@@ -167,13 +167,13 @@ export default function RecitersAudioLibrary({
 
   const currentSurahNameShort = useMemo(() => {
     if (!currentSurah) return '';
-    return asset.surahs.find(x => x.n === currentSurah)?.name ?? `سورة ${toArabicNumber(currentSurah)}`;
+    return asset.surahs.find(x => x.n === currentSurah)?.name ?? `سورة ${toLatinDigits(currentSurah)}`;
   }, [asset, currentSurah]);
 
   const scopeOptions: {id: ScopeKind; label: string}[] = useMemo(() => [
     ...(currentSurah ? [{id: 'current' as const, label: `السورة الحالية (${currentSurahNameShort})`}] : []),
-    {id: 'juz_amma', label: 'جزء عمّ (٣٧)'},
-    {id: 'mufassal', label: 'المفصّل (٦٦)'},
+    {id: 'juz_amma', label: 'جزء عمّ (37)'},
+    {id: 'mufassal', label: 'المفصّل (66)'},
     {id: 'all', label: 'المصحف كاملًا'},
     {id: 'single', label: 'سورة محددة'},
   ], [currentSurah, currentSurahNameShort]);
@@ -300,7 +300,7 @@ export default function RecitersAudioLibrary({
       {!compact ? (
         <header className="ol-head">
           <div>
-            <h3><Volume2 size={18}/> مكتبة القراء والتلاوات ({toArabicNumber(reciters.length)} قارئًا)</h3>
+            <h3><Volume2 size={18}/> مكتبة القراء والتلاوات ({toLatinDigits(reciters.length)} قارئًا)</h3>
             <p className="muted">
               اختر قارئًا للاستماع المباشر عند الفتح، أو نزّل السور إلى جهازك للعمل دون إنترنت.
             </p>
@@ -315,7 +315,7 @@ export default function RecitersAudioLibrary({
       ) : (
         <div className="reciters-compact-meta">
           <span className="reciters-storage-text">
-            <HardDrive size={13}/> المحفوظ: {formatBytes(totalBytes)} · {toArabicNumber(reciters.length)} قارئًا
+            <HardDrive size={13}/> المحفوظ: {formatBytes(totalBytes)} · {toLatinDigits(reciters.length)} قارئًا
           </span>
           <button type="button" className="reciters-mini-refresh" onClick={() => void handleRefreshCatalog()} disabled={refreshingList}>
             <RefreshCw size={13} className={refreshingList ? 'spin' : ''}/> تحديث
@@ -350,10 +350,10 @@ export default function RecitersAudioLibrary({
             الأشهر
           </button>
           <button type="button" role="tab" aria-selected={tab === 'all'} className={tab === 'all' ? 'active' : ''} onClick={e => {setTab('all');e.currentTarget.scrollIntoView({block:'nearest',inline:'nearest'});}}>
-            الكل ({toArabicNumber(reciters.length)})
+            الكل ({toLatinDigits(reciters.length)})
           </button>
           <button type="button" role="tab" aria-selected={tab === 'downloaded'} className={tab === 'downloaded' ? 'active' : ''} onClick={e => {setTab('downloaded');e.currentTarget.scrollIntoView({block:'nearest',inline:'nearest'});}}>
-            المنزّلون ({toArabicNumber(Object.keys(packs).length)})
+            المنزّلون ({toLatinDigits(Object.keys(packs).length)})
           </button>
           <button type="button" role="tab" aria-selected={tab === 'narrations'} className={tab === 'narrations' ? 'active' : ''} onClick={e => {setTab('narrations');e.currentTarget.scrollIntoView({block:'nearest',inline:'nearest'});}}>
             ورش وغيرها
@@ -390,7 +390,7 @@ export default function RecitersAudioLibrary({
                 aria-label="اختيار السورة للتحميل"
               >
                 {asset.surahs.map(s => (
-                  <option key={s.n} value={s.n}>{toArabicNumber(s.n)}. {s.name}</option>
+                  <option key={s.n} value={s.n}>{toLatinDigits(s.n)}. {s.name}</option>
                 ))}
               </select>
             </label>
@@ -441,7 +441,7 @@ export default function RecitersAudioLibrary({
               <li key={reciter.id} className={`ol-row reciter-card ${isSelected ? 'reciter-selected' : ''}`}>
                 <button type="button" className="reciter-toggle" aria-expanded={expandedId === reciter.id} onClick={() => setExpandedId(id => (id === reciter.id ? null : reciter.id))}>
                   <strong>{reciter.name}</strong>
-                  <span className="reciter-meta-text">{reciter.moshaf.length > 1 ? `${toArabicNumber(reciter.moshaf.length)} روايات` : moshaf.name}{downloadedCount > 0 ? ` · ${toArabicNumber(downloadedCount)} سورة منزّلة` : ''}</span>
+                  <span className="reciter-meta-text">{reciter.moshaf.length > 1 ? `${toLatinDigits(reciter.moshaf.length)} روايات` : moshaf.name}{downloadedCount > 0 ? ` · ${toLatinDigits(downloadedCount)} سورة منزّلة` : ''}</span>
                   <span className="reciter-chevron" aria-hidden="true">{expandedId === reciter.id ? '▲' : '▼'}</span>
                 </button>
                 {expandedId === reciter.id && <>
@@ -450,7 +450,7 @@ export default function RecitersAudioLibrary({
                     <div className="reciter-title-row">
                       <strong>{reciter.name}</strong>
                       {downloadedCount > 0 && (
-                        <span className="ol-done"><CheckCircle2 size={13}/> {toArabicNumber(downloadedCount)} سورة</span>
+                        <span className="ol-done"><CheckCircle2 size={13}/> {toLatinDigits(downloadedCount)} سورة</span>
                       )}
                     </div>
 
@@ -462,14 +462,14 @@ export default function RecitersAudioLibrary({
                             if (!items.length) return null;
                             return <div key={cat} className="reciter-riwaya-group"><small>{label}</small>{items.map(m => (
                               <button key={m.id} type="button" role="radio" aria-checked={m.id === moshaf.id} className={`reciters-scope-chip ${m.id === moshaf.id ? 'active' : ''}`} disabled={downloadingMoshafId !== null} onClick={() => setChosenMoshafs(prev => ({...prev, [reciter.id]: m.id}))}>
-                                {m.name} ({toArabicNumber(m.surahList.length)})
+                                {m.name} ({toLatinDigits(m.surahList.length)})
                               </button>
                             ))}</div>;
                           })}
                         </div>
                       ) : (
                         <span className="reciter-meta-text">
-                          {moshaf.name} · {toArabicNumber(moshaf.surahList.length)} سورة
+                          {moshaf.name} · {toLatinDigits(moshaf.surahList.length)} سورة
                         </span>
                       )}
                       {hasAyahAudio && <span className="reciter-tag ayah-tag">آية بآية</span>}
@@ -485,7 +485,7 @@ export default function RecitersAudioLibrary({
                       <span style={{width: `${Math.max(4, pct)}%`}}/>
                     </div>
                     <small className="muted">
-                      {toArabicNumber(pct)}٪ ({toArabicNumber(downloadProgress.completedCount)}/{toArabicNumber(downloadProgress.totalCount)}) — سورة {dlSurahName}
+                      {toLatinDigits(pct)}% ({toLatinDigits(downloadProgress.completedCount)}/{toLatinDigits(downloadProgress.totalCount)}) — سورة {dlSurahName}
                     </small>
                   </div>
                 )}
@@ -555,7 +555,7 @@ export default function RecitersAudioLibrary({
                             void startDownload(reciter, moshaf, fullTargets, fullScopeLabel);
                           }}
                         >
-                          تأكيد تنزيل {toArabicNumber(fullRemaining.length)} سورة دفعة واحدة (قد يستغرق وقتًا ومساحة)
+                          تأكيد تنزيل {toLatinDigits(fullRemaining.length)} سورة دفعة واحدة (قد يستغرق وقتًا ومساحة)
                         </button>
                         <button type="button" className="soft-btn" onClick={() => setConfirmFullMoshafId(null)}>إلغاء</button>
                       </div>
@@ -567,9 +567,9 @@ export default function RecitersAudioLibrary({
                         onClick={() => setConfirmFullMoshafId(moshaf.id)}
                       >
                         <Download size={14}/> {fullScopeLabel === 'المصحف كاملًا'
-                          ? `تحميل المصحف كاملًا (${toArabicNumber(fullTargets.length)} سورة)`
-                          : `تحميل ${fullScopeLabel} (${toArabicNumber(fullTargets.length)} سورة)`}
-                        {downloadedCount > 0 && fullRemaining.length > 0 ? ` · متبقٍ ${toArabicNumber(fullRemaining.length)}` : ''}
+                          ? `تحميل المصحف كاملًا (${toLatinDigits(fullTargets.length)} سورة)`
+                          : `تحميل ${fullScopeLabel} (${toLatinDigits(fullTargets.length)} سورة)`}
+                        {downloadedCount > 0 && fullRemaining.length > 0 ? ` · متبقٍ ${toLatinDigits(fullRemaining.length)}` : ''}
                       </button>
                     )}
                   </div>
@@ -584,7 +584,7 @@ export default function RecitersAudioLibrary({
       {!query.trim() && tab !== 'famous' && tab !== 'downloaded' && displayedReciters.length < filteredReciters.length && (
         <div className="reciters-load-more">
           <button type="button" className="soft-btn" onClick={() => setVisibleLimit(v => v + 60)}>
-            عرض المزيد ({toArabicNumber(filteredReciters.length - displayedReciters.length)})
+            عرض المزيد ({toLatinDigits(filteredReciters.length - displayedReciters.length)})
           </button>
         </div>
       )}

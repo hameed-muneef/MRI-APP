@@ -56,7 +56,7 @@ function CategoryIcon({category}:{category:string}){
 }
 
 function formatTime(value:string){
-  try{return new Intl.DateTimeFormat('ar-EG',{dateStyle:'medium',timeStyle:'short'}).format(new Date(value))}
+  try{return new Intl.DateTimeFormat('ar-EG-u-nu-latn',{dateStyle:'medium',timeStyle:'short'}).format(new Date(value))}
   catch{return value}
 }
 

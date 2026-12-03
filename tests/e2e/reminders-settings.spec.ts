@@ -105,7 +105,7 @@ test.describe('Upcoming Reminders, Alarms & Settings Mobile Redesign', () => {
 
     // 5. Snooze "صلاة الضحى" and verify HomeDashboard shows "مؤجل مؤقتًا"
     const duhaCard = page.locator('.notif-reminder-card').filter({has: page.locator('.notif-reminder-title-row strong').filter({hasText: /^صلاة الضحى$/})});
-    await duhaCard.locator('button', {hasText: 'تأجيل ١٠ د'}).click();
+    await duhaCard.locator('button', {hasText: 'تأجيل 10 د'}).click();
     await expect(duhaCard.locator('.notif-reminder-due')).toContainText('مؤجل مؤقتًا');
 
     await page.locator('.mobile-nav button', {hasText: 'الرئيسية'}).click();
@@ -203,11 +203,11 @@ test.describe('Upcoming Reminders, Alarms & Settings Mobile Redesign', () => {
     await page.locator('.agenda-subfilters button', {hasText: 'قادمة'}).first().click();
     await expect(page.locator('.today-task-card').filter({hasText: 'مهمة بعد خمسة أيام'})).toHaveCount(1);
 
-    // التاريخ والوقت بالعربي، بلا أرقام لاتينية ولا AM/PM
+    // التاريخ والوقت بالعربي، بأرقام لاتينية وبلا AM/PM
     const meta = await page.locator('.today-task-meta-item.is-confirmed').first().innerText();
-    expect(meta).not.toMatch(/[0-9]/);
+    expect(meta).not.toMatch(/[٠-٩]/);
     expect(meta).not.toMatch(/AM|PM/);
-    expect(meta).toMatch(/[٠-٩]/);
+    expect(meta).toMatch(/[0-9]/);
   });
 
   test('a missed task restarts its reschedule draft from now', async ({page}) => {

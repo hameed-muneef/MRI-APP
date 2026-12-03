@@ -24,20 +24,20 @@ import type {AchievementEntry} from '../../achievement/log';
 import type {DayPlan} from '../../DayPlanner';
 import type {DayRecords} from '../../day-tracking';
 import type {MemorizationPassage} from '../../quran/types';
+import {toLatinDigits} from '../../lib/ui-numbers';
 
 type AgendaTab = Period; // 'daily' | 'weekly' | 'monthly'
 type DailySubFilter = 'today' | 'tomorrow' | 'overdue' | 'upcoming';
 
-const ARABIC_DIGITS = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
-const toAr = (n: number | string) => String(n).replace(/\d/g, d => ARABIC_DIGITS[Number(d)]);
+const toAr = (n: number | string) => toLatinDigits(n);
 
 const LEAD_OPTIONS = [
-  {value: 0, label: 'عند الموعد', fullLabel: 'عند الموعد فقط (٠ د)'},
-  {value: 5, label: 'قبل ٥ د', fullLabel: 'قبل ٥ دقائق'},
-  {value: 10, label: 'قبل ١٠ د', fullLabel: 'قبل ١٠ دقائق'},
-  {value: 15, label: 'قبل ١٥ د', fullLabel: 'قبل ١٥ دقيقة'},
-  {value: 30, label: 'قبل ٣٠ د', fullLabel: 'قبل ٣٠ دقيقة'},
-  {value: 60, label: 'قبل ساعة', fullLabel: 'قبل ساعة (٦٠ د)'},
+  {value: 0, label: 'عند الموعد', fullLabel: 'عند الموعد فقط (0 د)'},
+  {value: 5, label: 'قبل 5 د', fullLabel: 'قبل 5 دقائق'},
+  {value: 10, label: 'قبل 10 د', fullLabel: 'قبل 10 دقائق'},
+  {value: 15, label: 'قبل 15 د', fullLabel: 'قبل 15 دقيقة'},
+  {value: 30, label: 'قبل 30 د', fullLabel: 'قبل 30 دقيقة'},
+  {value: 60, label: 'قبل ساعة', fullLabel: 'قبل ساعة (60 د)'},
 ];
 
 const AGENDA_SUBTITLE: Record<AgendaTab, string> = {

@@ -70,7 +70,7 @@ function timeLabel(iso: string): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return '';
   try {
-    return new Intl.DateTimeFormat('ar-EG', {hour: 'numeric', minute: '2-digit'}).format(date);
+    return new Intl.DateTimeFormat('ar-EG-u-nu-latn', {hour: 'numeric', minute: '2-digit'}).format(date);
   } catch {
     const h = date.getHours();
     const m = String(date.getMinutes()).padStart(2, '0');

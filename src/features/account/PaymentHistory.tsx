@@ -63,14 +63,14 @@ export default function PaymentHistory({user, onBack, onNotify}: Props) {
       <h1>سجل الدفع والاشتراكات</h1>
       <h2>الاشتراك</h2>
       <p>الحالة: {subscription?.status ?? 'none'}</p>
-      {subscription?.paid_until && <p>مدفوع حتى: {new Date(subscription.paid_until).toLocaleDateString('ar-EG')}</p>}
+      {subscription?.paid_until && <p>مدفوع حتى: {new Date(subscription.paid_until).toLocaleDateString('ar-EG-u-nu-latn')}</p>}
       {subscription?.status === 'active' && (
         <button className="soft-btn" onClick={cancelSubscription} disabled={cancelling}>{cancelling ? 'جارٍ الإلغاء…' : 'إلغاء الاشتراك'}</button>
       )}
       <h2>الطلبات</h2>
       {orders.length === 0 ? <p>لا توجد طلبات.</p> : (
         <ul>{orders.map(o => (
-          <li key={o.order_id}>{new Date(o.created_at).toLocaleDateString('ar-EG')} — {o.amount} {o.currency_code} — {o.status}</li>
+          <li key={o.order_id}>{new Date(o.created_at).toLocaleDateString('ar-EG-u-nu-latn')} — {o.amount} {o.currency_code} — {o.status}</li>
         ))}</ul>
       )}
       <h2>الفواتير</h2>

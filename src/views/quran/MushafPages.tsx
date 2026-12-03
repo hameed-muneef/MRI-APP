@@ -29,6 +29,7 @@ import type {AudioTrack} from '../../audio/types';
 import {InternetBadge, useOnline} from '../../online';
 import {copyText, shareText} from './ui';
 import {useBackHandler} from '../../navigation/useBackHandler';
+import {toLatinDigits} from '../../lib/ui-numbers';
 
 
 const AUTO_SCROLL_SPEEDS = [
@@ -828,10 +829,10 @@ export default function MushafPages({asset, state, onState, notify, autoPlayToke
   };
 
   const jumpOptions = useMemo(() => {
-    if (jumpKind === 'surah') return asset.surahs.map(surah => ({value: String(surah.n), label: `${toArabicNumber(surah.n)} · ${surah.name}`}));
+    if (jumpKind === 'surah') return asset.surahs.map(surah => ({value: String(surah.n), label: `${toLatinDigits(surah.n)} · ${surah.name}`}));
     if (jumpKind === 'page') return Array.from({length: pages.length}, (_, index) => ({value: String(index + 1), label: `صفحة ${toArabicNumber(index + 1)}`}));
     const total = jumpKind === 'juz' ? 30 : 60;
-    return Array.from({length: total}, (_, index) => ({value: String(index + 1), label: `${jumpKind === 'juz' ? 'الجزء' : 'الحزب'} ${toArabicNumber(index + 1)}`}));
+    return Array.from({length: total}, (_, index) => ({value: String(index + 1), label: `${jumpKind === 'juz' ? 'الجزء' : 'الحزب'} ${toLatinDigits(index + 1)}`}));
   }, [asset, jumpKind, pages.length]);
 
   useEffect(() => { setJumpValue('1'); }, [jumpKind]);
@@ -979,9 +980,9 @@ export default function MushafPages({asset, state, onState, notify, autoPlayToke
     </header>
 
     <div className="mf-meta">
-      <span className="mf-meta-text">{meta ? `صفحة ${toArabicNumber(page)} من ${toArabicNumber(pages.length)} · الجزء ${toArabicNumber(meta.juz)} · الحزب ${toArabicNumber(meta.hizb)}` : `صفحة ${toArabicNumber(page)}`}</span>
+      <span className="mf-meta-text">{meta ? `صفحة ${toArabicNumber(page)} من ${toArabicNumber(pages.length)} · الجزء ${toLatinDigits(meta.juz)} · الحزب ${toLatinDigits(meta.hizb)}` : `صفحة ${toArabicNumber(page)}`}</span>
       <button type="button" className="mf-khatma-chip" onClick={() => setKhatmahOpen(true)}>
-        <span className="mf-ring" aria-hidden="true" style={{['--mf-pct' as string]: `${khatmaPct}%`}}/>{`الختمة ${toArabicNumber(khatmaPct)}٪`}
+        <span className="mf-ring" aria-hidden="true" style={{['--mf-pct' as string]: `${khatmaPct}%`}}/>{`الختمة ${toLatinDigits(khatmaPct)}%`}
       </button>
     </div>
 
@@ -1016,7 +1017,7 @@ export default function MushafPages({asset, state, onState, notify, autoPlayToke
               <span className="mf-tool-label">حجم الخط</span>
               <div className="mf-stepper">
                 <button type="button" aria-label="تصغير الخط" onClick={() => setFontSize(value => Math.max(18, value - 1))}>−</button>
-                <b>{toArabicNumber(fontSize)}</b>
+                <b>{toLatinDigits(fontSize)}</b>
                 <button type="button" aria-label="تكبير الخط" onClick={() => setFontSize(value => Math.min(42, value + 1))}>+</button>
               </div>
             </div>
@@ -1036,7 +1037,7 @@ export default function MushafPages({asset, state, onState, notify, autoPlayToke
         <section className="mf-player">
           <div className="mf-player-head">
             <h2>{surahNowInfo?.name ?? ''}</h2>
-            <span className="mf-player-sub">{surahNowInfo ? `${arabicSurahType(surahNowInfo.type)} · ${toArabicNumber(surahNowInfo.ayahs)} آية · الجزء ${toArabicNumber(asset.verses.find(v => v.s === surahNowInfo.n)?.j ?? 1)}` : ''}</span>
+            <span className="mf-player-sub">{surahNowInfo ? `${arabicSurahType(surahNowInfo.type)} · ${toLatinDigits(surahNowInfo.ayahs)} آية · الجزء ${toLatinDigits(asset.verses.find(v => v.s === surahNowInfo.n)?.j ?? 1)}` : ''}</span>
           </div>
           <div className="mf-who">
             <b>{currentReciter?.name}</b>
@@ -1051,9 +1052,9 @@ export default function MushafPages({asset, state, onState, notify, autoPlayToke
             </div>
           </div>
           <div className="mf-controls">
-            <button type="button" className="mf-skip" aria-label="رجوع ١٥ ثانية" onClick={() => seekBy(-15)} disabled={!clockDuration}><RotateCcw size={26}/><i>١٥</i></button>
+            <button type="button" className="mf-skip" aria-label="رجوع 15 ثانية" onClick={() => seekBy(-15)} disabled={!clockDuration}><RotateCcw size={26}/><i>15</i></button>
             <button type="button" className="mf-play-big" aria-label={clockPlaying ? 'إيقاف مؤقت' : 'تشغيل'} onClick={togglePlay}>{clockPlaying ? <Pause size={30}/> : <Play size={30}/>}</button>
-            <button type="button" className="mf-skip" aria-label="تقديم ١٥ ثانية" onClick={() => seekBy(15)} disabled={!clockDuration}><RotateCw size={26}/><i>١٥</i></button>
+            <button type="button" className="mf-skip" aria-label="تقديم 15 ثانية" onClick={() => seekBy(15)} disabled={!clockDuration}><RotateCw size={26}/><i>15</i></button>
           </div>
         </section>
 
@@ -1094,7 +1095,7 @@ export default function MushafPages({asset, state, onState, notify, autoPlayToke
           {offlineHere && <span className="mf-offline-pill"><CheckCircle2 size={13}/> السورة متاحة دون إنترنت</span>}
           <div className="mf-audio-extra">
             <button type="button" className="mf-link-row" onClick={() => setRecitersModalOpen(true)}>
-              <span><Users size={16}/> القراء والتحميل ({toArabicNumber(reciters.length || 244)}+)</span><ChevronLeft size={17} aria-hidden="true"/>
+              <span><Users size={16}/> القراء والتحميل ({toLatinDigits(reciters.length || 244)}+)</span><ChevronLeft size={17} aria-hidden="true"/>
             </button>
           </div>
         </section>
@@ -1104,7 +1105,7 @@ export default function MushafPages({asset, state, onState, notify, autoPlayToke
             <span className="mf-next-l">التالي</span>
             <span className="mf-next-t">
               <strong>{nextSurahInfo.name}</strong>
-              <span>{toArabicNumber(nextSurahInfo.ayahs)} آية · الجزء {toArabicNumber(nextJuz ?? 1)}</span>
+              <span>{toLatinDigits(nextSurahInfo.ayahs)} آية · الجزء {toLatinDigits(nextJuz ?? 1)}</span>
             </span>
             <ChevronLeft size={17} aria-hidden="true"/>
           </button>
@@ -1116,7 +1117,7 @@ export default function MushafPages({asset, state, onState, notify, autoPlayToke
       <button type="button" className={mode === 'read' ? 'on' : ''} aria-current={mode === 'read' ? 'page' : undefined} onClick={() => goToPage(page)}>القراءة</button>
       <button type="button" className={mode === 'listen' ? 'on' : ''} aria-current={mode === 'listen' ? 'page' : undefined} onClick={() => setMode('listen')}>الاستماع</button>
       <button type="button" onClick={() => setSearchOpen(true)}>بحث</button>
-      <button type="button" onClick={() => setBookmarksOpen(true)}>علاماتي{bookmarks.length > 0 && <span className="mf-badge">{toArabicNumber(bookmarks.length)}</span>}</button>
+      <button type="button" onClick={() => setBookmarksOpen(true)}>علاماتي{bookmarks.length > 0 && <span className="mf-badge">{toLatinDigits(bookmarks.length)}</span>}</button>
     </nav>
 
     {searchOpen && <div className="mf-sheet-backdrop" onClick={() => setSearchOpen(false)}>
@@ -1130,7 +1131,7 @@ export default function MushafPages({asset, state, onState, notify, autoPlayToke
         {searchTab === 'search' ? (
           <div className="mf-search">
             <label><Search size={15}/><input autoFocus value={search} onChange={event => setSearch(event.target.value)} placeholder="ابحث بالكلمة (بحث إملائي منفصل عن نص المصحف)"/></label>
-            {search.trim().length >= 2 && <p className="muted small">{toArabicNumber(results.length)} نتيجة{results.length >= 30 ? ' (أول ٣٠)' : ''}</p>}
+            {search.trim().length >= 2 && <p className="muted small">{toLatinDigits(results.length)} نتيجة{results.length >= 30 ? ' (أول 30)' : ''}</p>}
             <ul>{results.map(result => (
               <li key={`${result.verse.s}:${result.verse.a}`}>
                 <button type="button" onClick={() => { setSearchOpen(false); setSearch(''); goToPage(result.verse.p); selectVerse(result.verse); }}>
@@ -1169,7 +1170,7 @@ export default function MushafPages({asset, state, onState, notify, autoPlayToke
       <div className="mf-sheet mf-more-sheet" role="dialog" aria-label="المزيد" onClick={event => event.stopPropagation()}>
         <div className="mf-drag-handle" aria-hidden="true"/>
         <button type="button" className="mf-link-row" onClick={() => { setMoreOpen(false); setRecitersModalOpen(true); }}>
-          <span><Users size={16}/> القراء والتحميل ({toArabicNumber(reciters.length || 244)}+)</span><ChevronLeft size={17} aria-hidden="true"/>
+          <span><Users size={16}/> القراء والتحميل ({toLatinDigits(reciters.length || 244)}+)</span><ChevronLeft size={17} aria-hidden="true"/>
         </button>
         <button type="button" className="mf-link-row" onClick={() => { setMoreOpen(false); setKhatmahOpen(true); }}>
           <span><ChevronsLeft size={16}/> تقدم الختمة</span><ChevronLeft size={17} aria-hidden="true"/>
@@ -1194,7 +1195,7 @@ export default function MushafPages({asset, state, onState, notify, autoPlayToke
         <div className="mf-sheet-head">
           <div>
             <strong>{surahInfo(asset, active.s)?.name ?? `سورة ${active.s}`}: {toArabicNumber(active.a)}</strong>
-            <small className="muted">صفحة {toArabicNumber(active.p)} · الجزء {toArabicNumber(active.j)}</small>
+            <small className="muted">صفحة {toArabicNumber(active.p)} · الجزء {toLatinDigits(active.j)}</small>
           </div>
           <button type="button" className="mf-icon-btn" onClick={() => { closePopover(); }} aria-label="إغلاق"><X size={18}/></button>
         </div>
@@ -1247,7 +1248,7 @@ export default function MushafPages({asset, state, onState, notify, autoPlayToke
     {bookmarksOpen && <div className="mf-sheet-backdrop" onClick={() => setBookmarksOpen(false)}>
       <div className="mf-sheet" role="dialog" aria-label="علاماتي" onClick={event => event.stopPropagation()}>
         <div className="mf-sheet-head">
-          <div><strong>علاماتي</strong><small className="muted"> {toArabicNumber(bookmarks.length)} علامة — محفوظة على هذا الجهاز</small></div>
+          <div><strong>علاماتي</strong><small className="muted"> {toLatinDigits(bookmarks.length)} علامة — محفوظة على هذا الجهاز</small></div>
           <button type="button" className="icon-btn" onClick={() => setBookmarksOpen(false)} aria-label="إغلاق"><X size={18}/></button>
         </div>
         {bookmarks.length === 0 ? <p className="muted">لا توجد علامات بعد. افتح آية ثم اضغط «علامة».</p> : <ul className="mf-bookmark-list">
@@ -1268,12 +1269,12 @@ export default function MushafPages({asset, state, onState, notify, autoPlayToke
           ))}
         </ul>}
         <div className="mf-notes-section">
-          <div className="mf-sheet-head"><div><strong>ملاحظاتي</strong><small className="muted"> {toArabicNumber(notes.length)} ملاحظة — محفوظة على هذا الجهاز</small></div></div>
+          <div className="mf-sheet-head"><div><strong>ملاحظاتي</strong><small className="muted"> {toLatinDigits(notes.length)} ملاحظة — محفوظة على هذا الجهاز</small></div></div>
           {notes.length === 0 ? <p className="muted">لا توجد ملاحظات بعد. افتح آية واكتب ملاحظتك في تبويب التفسير.</p> : <ul className="mf-note-list">
             {notes.map(note => (
               <li key={note.id}>
                 <p>{note.body}</p>
-                <small className="muted">{surahInfo(asset, note.surah)?.name ?? `سورة ${note.surah}`} · آية {toArabicNumber(note.ayahStart)}</small>
+                <small className="muted">{surahInfo(asset, note.surah)?.name ?? `سورة ${note.surah}`} · آية {toLatinDigits(note.ayahStart)}</small>
                 <button type="button" className="icon-btn" aria-label="حذف الملاحظة" onClick={() => deleteNote(note.id)}><Trash2 size={15}/></button>
               </li>
             ))}
@@ -1292,18 +1293,18 @@ export default function MushafPages({asset, state, onState, notify, autoPlayToke
           <div className="mf-khatmah-bar" role="progressbar" aria-valuenow={Math.round(maxPage / 604 * 100)} aria-valuemin={0} aria-valuemax={100}>
             <span style={{width: `${Math.max(2, Math.round(maxPage / 604 * 100))}%`}}/>
           </div>
-          <p className="mf-khatmah-stat">أقصى صفحة وصلت إليها: <strong>{toArabicNumber(maxPage)}</strong> من {toArabicNumber(604)} ({toArabicNumber(Math.round(maxPage / 604 * 100))}٪)</p>
-          <p className="muted small">الصفحة الحالية: {toArabicNumber(page)} · الجزء {toArabicNumber(pageMeta.get(page)?.juz ?? 1)} · الحزب {toArabicNumber(pageMeta.get(page)?.hizb ?? 1)}</p>
+          <p className="mf-khatmah-stat">أقصى صفحة وصلت إليها: <strong>{toArabicNumber(maxPage)}</strong> من {toArabicNumber(604)} ({toLatinDigits(Math.round(maxPage / 604 * 100))}%)</p>
+          <p className="muted small">الصفحة الحالية: {toArabicNumber(page)} · الجزء {toLatinDigits(pageMeta.get(page)?.juz ?? 1)} · الحزب {toLatinDigits(pageMeta.get(page)?.hizb ?? 1)}</p>
           <label className="mf-khatmah-pace">وتيرة القراءة (صفحات/يوم)
             <select value={khatmahPace} onChange={event => setKhatmahPace(Number(event.target.value))}>
-              {[3, 5, 10, 15, 20].map(value => <option key={value} value={value}>{toArabicNumber(value)}</option>)}
+              {[3, 5, 10, 15, 20].map(value => <option key={value} value={value}>{toLatinDigits(value)}</option>)}
             </select>
           </label>
-          {maxPage < 604 && <p className="muted small">المتبقي {toArabicNumber(604 - maxPage)} صفحة ≈ {toArabicNumber(Math.ceil((604 - maxPage) / khatmahPace))} يومًا بوتيرتك.</p>}
+          {maxPage < 604 && <p className="muted small">المتبقي {toArabicNumber(604 - maxPage)} صفحة ≈ {toLatinDigits(Math.ceil((604 - maxPage) / khatmahPace))} يومًا بوتيرتك.</p>}
           {maxPage >= 604 && <p className="mf-khatmah-done">أتممت ختمة — تهانينا. أعد الضبط لبدء ختمة جديدة.</p>}
           {confirmKhatmahReset ? (
             <div className="notif-confirm">
-              <p>هل تريد إعادة ضبط تقدم الختمة إلى صفحة ١؟</p>
+              <p>هل تريد إعادة ضبط تقدم الختمة إلى صفحة 1؟</p>
               <div style={{display: 'flex', gap: 8}}>
                 <button type="button" className="primary" onClick={() => { setMaxPage(1); try { localStorage.setItem('quran-khatmah-maxpage', '1'); } catch { /* تجاهل */ } setConfirmKhatmahReset(false); notify('أُعيد ضبط التقدم.'); }}>تأكيد إعادة الضبط</button>
                 <button type="button" className="soft-btn" onClick={() => setConfirmKhatmahReset(false)}>إلغاء</button>
@@ -1384,9 +1385,9 @@ const MushafPageList = function MushafPageList({asset, pages, surahStarts, sajda
       return <div key={block.page} className="mf-page" data-page={block.page} ref={el => registerPage(block.page - 1, el)}
         style={{position: 'absolute', top: `${offsets[block.page - 1] ?? 0}px`, insetInlineStart: 0, insetInlineEnd: 0, marginBottom: 0, contentVisibility: 'visible'}}>
         <div className="mf-page-head">
-          <span>الجزء {toArabicNumber(block.verses[0]?.j ?? 1)}</span>
+          <span>الجزء {toLatinDigits(block.verses[0]?.j ?? 1)}</span>
           <span className="mf-page-juz">صفحة {toArabicNumber(block.page)}</span>
-          <span>الحزب {toArabicNumber(block.verses[0]?.h ?? 1)}</span>
+          <span>الحزب {toLatinDigits(block.verses[0]?.h ?? 1)}</span>
         </div>
         <p className="mf-page-text">
           {block.verses.map(verse => {

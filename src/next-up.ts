@@ -4,7 +4,7 @@
 export type NextUpInput = {id: string; time: string};
 export type NextUpRow = {id: string; minutes: number | null; label: string; state: 'late' | 'now' | 'soon' | 'later' | 'untimed'};
 
-const ar = (n: number) => n.toLocaleString('ar-EG');
+const ar = (n: number) => n.toLocaleString('ar-EG-u-nu-latn');
 
 export function relativeLabel(minutes: number): string {
   if (minutes <= 0 && minutes > -1) return 'الآن';
