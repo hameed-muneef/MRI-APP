@@ -1,4 +1,4 @@
-import {Fragment, useEffect, useMemo, useRef, useState} from 'react';
+import {Fragment, useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent} from 'react';
 import {Bell, BellOff, BellRing, CalendarClock, CheckCircle2, Clock3} from 'lucide-react';
 import {type Period, type Task, type TaskSchedule, type Wird, today} from '../../app-state';
 import type {Goal} from '../../goal-plan';
@@ -45,6 +45,14 @@ const AGENDA_SUBTITLE: Record<AgendaTab, string> = {
   weekly: 'مهام وأوراد وخطوات هذا الأسبوع',
   monthly: 'مهام وأوراد وخطوات هذا الشهر',
 };
+
+const AGENDA_TABS: AgendaTab[] = ['daily', 'weekly', 'monthly'];
+const AGENDA_TAB_IDS: Record<AgendaTab, string> = {
+  daily: 'agenda-tab-daily',
+  weekly: 'agenda-tab-weekly',
+  monthly: 'agenda-tab-monthly',
+};
+const AGENDA_PANEL_ID = 'agenda-panel';
 
 const dateAfter = (date: string, days: number) => {
   const value = new Date(`${date}T12:00:00`);
@@ -563,6 +571,26 @@ export default function TodayTasksView({
 
   const showWirdsBlock = agendaTab !== 'daily' || dailyFilter === 'today';
 
+  const selectAgendaTab = (next: AgendaTab) => {
+    setAgendaTab(next);
+    setOpenScheduleId(null);
+    setNotice('');
+  };
+
+  // تبويبات بنمط ARIA: الأسهم تنقل التركيز والاختيار. الواجهة عربية (RTL) فالسهم الأيسر ينتقل للتبويب التالي بصريًا
+  const onAgendaTabKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
+    const index = AGENDA_TABS.indexOf(agendaTab);
+    let nextIndex = index;
+    if (event.key === 'ArrowLeft') nextIndex = (index + 1) % AGENDA_TABS.length;
+    else if (event.key === 'ArrowRight') nextIndex = (index - 1 + AGENDA_TABS.length) % AGENDA_TABS.length;
+    else if (event.key === 'Home') nextIndex = 0;
+    else if (event.key === 'End') nextIndex = AGENDA_TABS.length - 1;
+    else return;
+    event.preventDefault();
+    selectAgendaTab(AGENDA_TABS[nextIndex]);
+    event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]')[nextIndex]?.focus();
+  };
+
   return (
     <div className="today-tasks-view agenda-view">
       <header className="page-intro agenda-header">
@@ -571,17 +599,22 @@ export default function TodayTasksView({
         <p>{AGENDA_SUBTITLE[agendaTab]}</p>
       </header>
 
-      <div className="agenda-period-tabs" role="tablist" aria-label="نطاق الأجندة">
+      <div
+        className="agenda-period-tabs"
+        role="tablist"
+        aria-label="نطاق الأجندة"
+        aria-orientation="horizontal"
+        onKeyDown={onAgendaTabKeyDown}
+      >
         <button
           type="button"
           role="tab"
+          id={AGENDA_TAB_IDS.daily}
+          aria-controls={AGENDA_PANEL_ID}
           aria-selected={agendaTab === 'daily'}
+          tabIndex={agendaTab === 'daily' ? 0 : -1}
           className={agendaTab === 'daily' ? 'selected' : ''}
-          onClick={() => {
-            setAgendaTab('daily');
-            setOpenScheduleId(null);
-            setNotice('');
-          }}
+          onClick={() => selectAgendaTab('daily')}
         >
           <span>يومي</span>
           {tabCounts.daily > 0 && <span className="agenda-tab-badge">{toAr(tabCounts.daily)}</span>}
@@ -589,13 +622,12 @@ export default function TodayTasksView({
         <button
           type="button"
           role="tab"
+          id={AGENDA_TAB_IDS.weekly}
+          aria-controls={AGENDA_PANEL_ID}
           aria-selected={agendaTab === 'weekly'}
+          tabIndex={agendaTab === 'weekly' ? 0 : -1}
           className={agendaTab === 'weekly' ? 'selected' : ''}
-          onClick={() => {
-            setAgendaTab('weekly');
-            setOpenScheduleId(null);
-            setNotice('');
-          }}
+          onClick={() => selectAgendaTab('weekly')}
         >
           <span>أسبوعي</span>
           {tabCounts.weekly > 0 && <span className="agenda-tab-badge">{toAr(tabCounts.weekly)}</span>}
@@ -603,26 +635,29 @@ export default function TodayTasksView({
         <button
           type="button"
           role="tab"
+          id={AGENDA_TAB_IDS.monthly}
+          aria-controls={AGENDA_PANEL_ID}
           aria-selected={agendaTab === 'monthly'}
+          tabIndex={agendaTab === 'monthly' ? 0 : -1}
           className={agendaTab === 'monthly' ? 'selected' : ''}
-          onClick={() => {
-            setAgendaTab('monthly');
-            setOpenScheduleId(null);
-            setNotice('');
-          }}
+          onClick={() => selectAgendaTab('monthly')}
         >
           <span>شهري</span>
           {tabCounts.monthly > 0 && <span className="agenda-tab-badge">{toAr(tabCounts.monthly)}</span>}
         </button>
       </div>
 
-      <section className="panel agenda-panel">
+      <section
+        className="panel agenda-panel"
+        id={AGENDA_PANEL_ID}
+        role="tabpanel"
+        aria-labelledby={AGENDA_TAB_IDS[agendaTab]}
+      >
         {agendaTab === 'daily' && (
-          <div className="today-task-filters agenda-subfilters" role="tablist" aria-label="عرض أجندة اليوم">
+          <div className="today-task-filters agenda-subfilters" role="group" aria-label="عرض أجندة اليوم">
             <button
               type="button"
-              role="tab"
-              aria-selected={dailyFilter === 'today'}
+              aria-pressed={dailyFilter === 'today'}
               className={dailyFilter === 'today' ? 'active' : ''}
               onClick={() => {setDailyFilter('today'); setNotice('');}}
             >
@@ -630,8 +665,7 @@ export default function TodayTasksView({
             </button>
             <button
               type="button"
-              role="tab"
-              aria-selected={dailyFilter === 'tomorrow'}
+              aria-pressed={dailyFilter === 'tomorrow'}
               className={dailyFilter === 'tomorrow' ? 'active' : ''}
               onClick={() => {setDailyFilter('tomorrow'); setNotice('');}}
             >
@@ -639,8 +673,7 @@ export default function TodayTasksView({
             </button>
             <button
               type="button"
-              role="tab"
-              aria-selected={dailyFilter === 'overdue'}
+              aria-pressed={dailyFilter === 'overdue'}
               className={dailyFilter === 'overdue' ? 'active' : ''}
               onClick={() => {setDailyFilter('overdue'); setNotice('');}}
             >
@@ -648,8 +681,7 @@ export default function TodayTasksView({
             </button>
             <button
               type="button"
-              role="tab"
-              aria-selected={dailyFilter === 'upcoming'}
+              aria-pressed={dailyFilter === 'upcoming'}
               className={dailyFilter === 'upcoming' ? 'active' : ''}
               onClick={() => {setDailyFilter('upcoming'); setNotice('');}}
             >
@@ -759,16 +791,16 @@ export default function TodayTasksView({
               return (
                 <Fragment key={item.id}>
                   {isTodayView && nextUpItems.length > 0 && index === 0 && (
-                    <li className="today-task-heading" aria-hidden="true">الأقرب الآن</li>
+                    <li className="today-task-heading"><span role="heading" aria-level={3}>الأقرب الآن</span></li>
                   )}
                   {isTodayView && laterTodayItems.length > 0 && index === laterHeadingAt && (
-                    <li className="today-task-heading" aria-hidden="true">مجدول لاحقًا اليوم</li>
+                    <li className="today-task-heading"><span role="heading" aria-level={3}>مجدول لاحقًا اليوم</span></li>
                   )}
                   {isTodayView && untimedItems.length > 0 && index === untimedHeadingAt && (
-                    <li className="today-task-heading" aria-hidden="true">مهام اليوم</li>
+                    <li className="today-task-heading"><span role="heading" aria-level={3}>مهام اليوم</span></li>
                   )}
                   {isTodayView && missedItems.length > 0 && index === missedHeadingAt && (
-                    <li className="today-task-heading is-missed-heading" aria-hidden="true">فات وقتها اليوم</li>
+                    <li className="today-task-heading is-missed-heading"><span role="heading" aria-level={3}>فات وقتها اليوم</span></li>
                   )}
                   <li className={`today-task-card${isMissed ? ' is-missed' : ''}${isOpen ? ' is-schedule-open' : ''}`}>
                     <div className="today-task-head">
