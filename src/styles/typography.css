@@ -128,7 +128,7 @@ html,
 body,
 #root,
 #root .app,
-#root .app *:not(.quran-mushaf):not(.quran-mushaf *):not(.mf-page-text):not(.mf-page-text *):not(.mf-ayah):not(.mf-ayah *):not(.mf-marker):not(.mf-basmala):not(.mf-search li span):not(.mushaf-ayah):not(.mushaf-ayah *):not(.quran-verse-text):not(.quran-verse-text *):not(.quran-verse-marker):not(.qm-lines):not(.qm-lines *):not(.qm-mushaf-flow):not(.qm-mushaf-flow *):not(.qm-basmala):not(.qm-basmala-line):not(.qm-sheet-verse):not(.qm-sheet-verse *):not(.qm-w):not(.qm-w *):not(.qm-verse-inline):not(.qm-verse-inline *):not(.hero-ayah-text):not(.hero-ayah-text *):not([data-quran-text]):not([data-quran-text] *):not(.quran-hadith-text):not(.azkar-text):not(.typo-hadith):not(.typo-adhkar):not(.typo-quran) {
+#root .app *:not(.quran-mushaf):not(.quran-mushaf *):not(.mf-page-text):not(.mf-page-text *):not(.mf-ayah):not(.mf-ayah *):not(.mf-marker):not(.mf-basmala):not(.mf-search li span):not(.mushaf-ayah):not(.mushaf-ayah *):not(.quran-verse-text):not(.quran-verse-text *):not(.quran-verse-marker):not(.qm-lines):not(.qm-lines *):not(.qm-mushaf-flow):not(.qm-mushaf-flow *):not(.qm-basmala):not(.qm-basmala-line):not(.qm-sheet-verse):not(.qm-sheet-verse *):not(.qm-w):not(.qm-w *):not(.qm-verse-inline):not(.qm-verse-inline *):not(.hero-ayah-text):not(.hero-ayah-text *):not([data-quran-text]):not([data-quran-text] *):not(.quran-hadith-text):not(.azkar-text):not(.typo-hadith):not(.typo-adhkar):not(.quran-reader :is(.quran-basmala, .quran-basmala *, .quran-continuous-flow, .quran-continuous-flow *, .quran-search li span)):not(.quran-practice :is(.quran-practice-text, .quran-practice-text *, .quran-blank input)):not(.typo-quran) {
   font-family: var(--font-family-ui) !important;
   letter-spacing: var(--letter-spacing-ar) !important;
 }
@@ -154,6 +154,16 @@ body,
 .hero-ayah-text,
 [data-quran-text],
 .typo-quran {
+  font-family: var(--font-family-quran) !important;
+  letter-spacing: 0 !important;
+  font-feature-settings: 'kern' 1, 'liga' 1;
+}
+
+/* Quranic text inside the reader and the practice card.
+   Container-scoped, so a Quran element added later inherits the right font
+   instead of needing a new entry in the Role A exclusion list. */
+.quran-reader :is(.quran-basmala, .quran-basmala *, .quran-continuous-flow, .quran-continuous-flow *, .quran-search li span),
+.quran-practice :is(.quran-practice-text, .quran-practice-text *, .quran-blank input) {
   font-family: var(--font-family-quran) !important;
   letter-spacing: 0 !important;
   font-feature-settings: 'kern' 1, 'liga' 1;
