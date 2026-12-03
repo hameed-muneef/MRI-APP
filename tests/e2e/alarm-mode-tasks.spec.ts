@@ -23,7 +23,7 @@ test.describe('نمط منبه للمهام', () => {
     await box.check();
     await card.getByRole('button', {name: 'تأكيد الجدولة'}).click();
     await expect.poll(async () => (await state(page)).taskSchedules?.['alarm-t1']?.alarmMode).toBe(true);
-    await expect(card).toContainText('نمط منبه');
+    await expect(card).toContainText('· منبه');
 
     await page.reload();
     await page.locator('.home-today-list').click();
