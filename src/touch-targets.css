@@ -1,0 +1,58 @@
+/* حد أدنى لمساحة اللمس 44×44 (WCAG 2.5.5 / إرشادات الجوال). يُحمَّل آخر ملف أنماط.
+   نغيّر min-width/min-height فقط، وللنصوص الداخل سطرية نكبّر مساحة اللمس بالـ padding من غير تكبير الشكل. */
+html:root:root:root:root:root:root:root:root:root:root:root:root:root #root .app.app :is(
+  .home-today-list .home-task-check,
+  .home-today-list .home-tasks-head,
+  .home-today-list .home-tasks-all,
+  .hero .hero-btn,
+  .agenda-view .today-task-filters button,
+  .today-task-filters button,
+  .prayer-log-options .prayer-chip,
+  .prayer-chip,
+  .goal-history-filters button,
+  .ach-tabs button,
+  .appearance-seg button,
+  .font-scale-seg button,
+  .notif-sound-filters button,
+  .settings-tabs button,
+  .mosques-attribution .link-btn,
+  .scroll-top-fab,
+  .mf-khatma-chip,
+  .quran-reader .quran-toolbar-group button,
+  .agenda-undo-notice button,
+  main.main button.primary,
+  main.main button.soft-btn,
+  .hf-icon-btn
+) {
+  min-height: 44px !important;
+  min-width: 44px !important;
+  box-sizing: border-box !important;
+}
+html:root:root:root:root:root:root:root:root:root:root:root:root:root #root .app.app :is(.mf-khatma-chip, .mosques-attribution .link-btn) {
+  height: auto !important;
+  display: inline-flex !important;
+  align-items: center !important;
+}
+/* مربعات الاختيار: المربع كما هو، والـ label كله هو مساحة اللمس */
+html:root:root:root:root:root:root:root:root:root:root:root:root:root #root .app.app :is(label.qm-check, label:has(> input[type="checkbox"]), label:has(> input[type="radio"])) {
+  min-height: 44px !important;
+  box-sizing: border-box !important;
+  display: inline-flex;
+  align-items: center;
+}
+html:root:root:root:root:root:root:root:root:root:root:root:root:root #root .app.app label:has(> input[type="checkbox"]):not(.qm-check) { display: flex; }
+/* آيات المصحف: الامتداد الرأسي بالـ padding، وتباعد الأسطر يمنع تداخل اللمس */
+html:root:root:root:root:root:root:root:root:root:root:root:root:root #root .app.app .mf-page-text { line-height: max(1.85em, 48px) !important; }
+html:root:root:root:root:root:root:root:root:root:root:root:root:root #root .app.app .mf-ayah { padding-block: 4px !important; }
+/* إشعار «تم تسجيل الإنجاز»: زر «تراجع» لا ينكسر، والإغلاق 44×44 */
+html:root:root:root:root:root:root:root:root:root:root:root:root:root #root .app.app .agenda-undo-notice {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+}
+html:root:root:root:root:root:root:root:root:root:root:root:root:root #root .app.app .agenda-undo-notice button {
+  white-space: nowrap !important; flex: none; display: inline-flex; align-items: center; justify-content: center;
+}
+/* مفتاح التمرير التلقائي في المصحف: الشكل كما هو، وامتداد غير مرئي يوسّع مساحة اللمس إلى 44px */
+html:root:root:root:root:root:root:root:root:root:root:root:root:root #root .app.app .mf-switch { position: relative; }
+html:root:root:root:root:root:root:root:root:root:root:root:root:root #root .app.app .mf-switch::before {
+  content: ""; position: absolute; inset-block: -9px; inset-inline: -4px;
+}
