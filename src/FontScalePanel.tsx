@@ -36,7 +36,7 @@ export function FontScalePanel(): JSX.Element {
       <p className="muted small">
         اختر الحجم الأنسب لقراءة النصوص في التطبيق. لا يؤثر هذا الإعداد على حجم خط المصحف الشريف المستقل.
       </p>
-      <div className="appearance-seg font-scale-seg" role="radiogroup" aria-label="اختيار حجم الخط">
+      <div className="font-scale-seg" role="radiogroup" aria-label="اختيار حجم الخط">
         {FONT_SCALE_OPTIONS.map(option => (
           <button
             key={option.value}

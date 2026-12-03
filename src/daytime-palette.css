@@ -296,7 +296,8 @@ html[data-theme="dark"] #root .app .switch-row button.selected {
   color: #F3EFE4 !important;
 }
 
-html[data-theme="dark"] #root .app .appearance-seg button.selected {
+html[data-theme="dark"] #root .app .appearance-seg button.selected,
+html[data-theme="dark"] #root .app .font-scale-seg button.selected {
   background: var(--hm-surface-2) !important;
   color: #F3EFE4 !important;
 }
