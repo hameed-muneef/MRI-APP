@@ -63,10 +63,10 @@ export function sliderFromRadius(meters: number): number {
   return Math.round((Math.log(m / MIN_RADIUS_METERS) / Math.log(MAX_RADIUS_METERS / MIN_RADIUS_METERS)) * 100);
 }
 /** Minimum movement in meters before re-running grid search for the same radius & country. */
-export const RECOMPUTE_THRESHOLD_METERS = 50;
+export const RECOMPUTE_THRESHOLD_METERS = 30;
 
-/** Above this accuracy radius (meters) the fix is treated as coarse: one retry, then a warning. */
-export const COARSE_ACCURACY_METERS = 1500;
+/** Above this accuracy radius (meters) the fix is treated as coarse: one retry, keeping the sharpest fix. */
+export const COARSE_ACCURACY_METERS = 300;
 
 export interface UseNearbyMosquesOptions {
   provider?: MosqueProvider;
@@ -149,9 +149,14 @@ export function useNearbyMosques(options: UseNearbyMosquesOptions = {}) {
       if (!keepManual) clearManualLocation();
       let res = await refreshDeviceLocation({ timeout: 15000, maximumAge: 0 });
       if (res.ok && (res.coords.accuracy ?? 0) > COARSE_ACCURACY_METERS) {
-        // قراءة واحدة إضافية قبل الحكم على الدقة.
+        // قراءة واحدة إضافية، ونحتفظ بأدق قراءة بين الاثنتين (الأصغر في نصف قطر الدقة).
         const retry = await refreshDeviceLocation({ timeout: 15000, maximumAge: 0 });
-        if (retry.ok) res = retry;
+        if (
+          retry.ok &&
+          (retry.coords.accuracy ?? Infinity) <= (res.coords.accuracy ?? Infinity)
+        ) {
+          res = retry;
+        }
       }
       if (!mountedRef.current) return;
       if (res.ok) {

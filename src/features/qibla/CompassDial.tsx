@@ -1,19 +1,38 @@
 // src/features/qibla/CompassDial.tsx
 import { useEffect, useRef } from 'react';
+import { continuousRotationAngle } from '../../lib/compass-math';
 
 interface Props {
-  heading: number | null; // device heading (true north), degrees
-  qibla: number; // qibla bearing, degrees
+  heading: number | null; // device heading (true north), degrees — null for static North-up reference
+  qibla: number; // qibla bearing (true north), degrees
   digitalOnly?: boolean;
+  aligned?: boolean;
+  live?: boolean;
 }
 
-export default function CompassDial({ heading, qibla, digitalOnly }: Props) {
+const TICKS = Array.from({ length: 72 }, (_, i) => i * 5);
+
+export default function CompassDial({
+  heading,
+  qibla,
+  digitalOnly = false,
+  aligned = false,
+  live = true,
+}: Props) {
   const dialRef = useRef<HTMLDivElement>(null);
+  const renderedAngleRef = useRef<number | null>(null);
 
   useEffect(() => {
-    if (digitalOnly || heading === null || !dialRef.current) return;
-    dialRef.current.style.transform = `rotate(${-heading}deg)`;
-  }, [heading, digitalOnly]);
+    if (digitalOnly || !dialRef.current) return;
+    if (!live || heading === null) {
+      renderedAngleRef.current = 0;
+      dialRef.current.style.transform = 'rotate(0deg)';
+      return;
+    }
+    const next = continuousRotationAngle(renderedAngleRef.current, -heading);
+    renderedAngleRef.current = next;
+    dialRef.current.style.transform = `rotate(${next}deg)`;
+  }, [heading, digitalOnly, live]);
 
   if (digitalOnly) {
     return (
@@ -24,34 +43,77 @@ export default function CompassDial({ heading, qibla, digitalOnly }: Props) {
         </div>
         <div className="qibla-digital-row">
           <span>جهازك</span>
-          <strong>{heading === null ? '—' : `${Math.round(heading)}°`}</strong>
+          <strong>{live && heading !== null ? `${Math.round(heading)}°` : '—'}</strong>
         </div>
       </div>
     );
   }
 
-  const ticks = Array.from({ length: 72 }, (_, i) => i * 5);
   return (
-    <div className="qibla-compass" aria-label="بوصلة القبلة">
+    <div
+      className={`qibla-compass ${aligned ? 'is-aligned' : ''} ${!live ? 'is-static' : ''}`}
+      dir="ltr"
+      aria-label={live ? 'بوصلة القبلة المباشرة' : 'مؤشر زاوية القبلة من الشمال الحقيقي'}
+    >
       <div className="qibla-marker-top" aria-hidden="true" />
       <div className="qibla-dial" ref={dialRef}>
-        {ticks.map((t) => (
-          <div
-            key={t}
-            className={`qibla-tick ${t % 30 === 0 ? 'major' : ''}`}
-            style={{ transform: `rotate(${t}deg)` }}
-          />
-        ))}
-        <span className="qibla-cardinal n">N</span>
-        <span className="qibla-cardinal e">E</span>
-        <span className="qibla-cardinal s">S</span>
-        <span className="qibla-cardinal w">W</span>
-        <div className="qibla-kaaba" style={{ transform: `rotate(${qibla}deg)` }}>
-          <svg className="qibla-kaaba-icon" viewBox="0 0 26 26" width="26" height="26" aria-hidden="true" focusable="false">
-            <rect x="3" y="5" width="20" height="18" rx="2.5" fill="#1F1B16" />
-            <rect x="3" y="9.6" width="20" height="3.2" fill="#D8BD79" />
-          </svg>
-        </div>
+        <svg
+          className="qibla-dial-svg"
+          viewBox="0 0 260 260"
+          width="260"
+          height="260"
+          aria-hidden="true"
+          focusable="false"
+        >
+          {/* حلقة الدرجات */}
+          <circle className="qibla-ring-outer" cx="130" cy="130" r="124" />
+          <circle className="qibla-ring-inner" cx="130" cy="130" r="88" />
+
+          {/* شرطات 5° و 30° متمركزة بدقة هندسية مهما كان عرض الشاشة */}
+          {TICKS.map((deg) => {
+            const major = deg % 30 === 0;
+            return (
+              <line
+                key={deg}
+                x1="130"
+                y1="6"
+                x2="130"
+                y2={major ? '20' : '13'}
+                className={major ? 'qibla-svg-tick major' : 'qibla-svg-tick'}
+                transform={`rotate(${deg} 130 130)`}
+              />
+            );
+          })}
+
+          {/* الاتجاهات الأصلية الأربعة */}
+          <text x="130" y="38" textAnchor="middle" className="qibla-svg-cardinal n">N</text>
+          <text x="224" y="135" textAnchor="middle" className="qibla-svg-cardinal">E</text>
+          <text x="130" y="232" textAnchor="middle" className="qibla-svg-cardinal">S</text>
+          <text x="36" y="135" textAnchor="middle" className="qibla-svg-cardinal">W</text>
+
+          {/* سهم اتجاه القبلة وأيقونة الكعبة المشرفة */}
+          <g transform={`rotate(${qibla} 130 130)`}>
+            <line
+              x1="130"
+              y1="130"
+              x2="130"
+              y2="52"
+              className="qibla-needle-shaft"
+            />
+            <polygon
+              points="130,38 122,56 138,56"
+              className="qibla-needle-head"
+            />
+            <g transform="translate(117, 10)">
+              <rect x="3" y="4" width="20" height="18" rx="2.5" fill="#1F1B16" stroke="#D8BD79" strokeWidth="1.2" />
+              <rect x="3" y="8.8" width="20" height="3.2" fill="#D8BD79" />
+            </g>
+          </g>
+
+          {/* محور المنتصف */}
+          <circle cx="130" cy="130" r="6" className="qibla-pivot-outer" />
+          <circle cx="130" cy="130" r="2.5" className="qibla-pivot-inner" />
+        </svg>
       </div>
     </div>
   );

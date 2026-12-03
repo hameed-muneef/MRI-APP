@@ -5,6 +5,7 @@ import {periodKey} from '../../wird-periods';
 import {TaskTimeSelect} from '../../TaskTimeSelect';
 import {dateLabel, timeLabel} from '../../day-timing';
 import {isAgendaScheduleMissed} from './agenda-order';
+import {effectiveWirdScheduleDate} from './agenda-logic';
 
 const PERIOD_LABEL: Record<Period, string> = {daily: 'يومي', weekly: 'أسبوعي', monthly: 'شهري'};
 
@@ -31,6 +32,8 @@ export function wirdsForAgendaPeriod(
 type Props = {
   wirds: Wird[];
   tasks: Task[];
+  /** قائمة أوراد مفلترة مسبقًا حسب التبويب الفرعي (اليوم / غدًا / متأخرة / قادمة). */
+  filteredWirds?: Wird[];
   period?: Period;
   todayDate: string;
   nowMs?: number;
@@ -45,14 +48,13 @@ type Props = {
   onOpenWirds?: () => void;
 };
 
-const currentClock = () => {
-  const d = new Date();
-  return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
-};
+const currentClock = (date: Date) =>
+  `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
 
 export default function TodayWirdsBlock({
   wirds,
   tasks,
+  filteredWirds,
   period,
   todayDate,
   nowMs,
@@ -66,42 +68,48 @@ export default function TodayWirdsBlock({
   const [draftTime, setDraftTime] = useState<Record<string, string>>({});
   const [draftNotify, setDraftNotify] = useState<Record<string, boolean>>({});
 
-  const rawRows = period ? wirdsForAgendaPeriod(wirds, tasks, period) : wirdsForToday(wirds, tasks);
+  const nowDate = nowMs ? new Date(nowMs) : new Date();
+  const rawRows = filteredWirds ?? (period ? wirdsForAgendaPeriod(wirds, tasks, period, nowDate) : wirdsForToday(wirds, tasks, nowDate));
   if (rawRows.length === 0) return null;
 
-  const nowDate = nowMs ? new Date(nowMs) : new Date();
   const isWirdMissed = (wird: Wird) => {
     const sch = taskSchedules[`wird-task-${wird.id}`];
+    const effDate = effectiveWirdScheduleDate(wird, sch, todayDate);
     return isAgendaScheduleMissed(
-      sch?.confirmedDate ?? sch?.initialDate,
+      effDate,
       sch?.confirmedTime ?? sch?.initialTime,
       todayDate,
       nowDate,
     );
   };
+
   // الأوراد التي فات وقتها تُنقل تلقائيًا إلى نهاية قائمة الأوراد
   const rows = [
     ...rawRows.filter(wird => !isWirdMissed(wird)),
     ...rawRows.filter(wird => isWirdMissed(wird)),
   ];
 
-  const nowKey = (wird: Wird) => periodKey(wird.period, new Date());
+  const closeSchedule = (id: string) => {
+    setOpenScheduleId(null);
+    setDraftDate(prev => { const next = {...prev}; delete next[id]; return next; });
+    setDraftTime(prev => { const next = {...prev}; delete next[id]; return next; });
+    setDraftNotify(prev => { const next = {...prev}; delete next[id]; return next; });
+  };
 
   return (
     <section className="today-reminders today-wirds" aria-label="الأوراد">
       <div className="today-task-heading" role="heading" aria-level={3}>الأوراد</div>
       <ul className="today-task-list">
         {rows.map(wird => {
-          const count = wird.periodKey === nowKey(wird) ? wird.count : 0;
+          const count = wird.periodKey === periodKey(wird.period, nowDate) ? wird.count : 0;
           const scheduleKey = `wird-task-${wird.id}`;
           const schedule = taskSchedules[scheduleKey];
-          const scheduledDate = schedule?.confirmedDate ?? schedule?.initialDate;
+          const scheduledDate = effectiveWirdScheduleDate(wird, schedule, todayDate);
           const scheduledTime = schedule?.confirmedTime ?? schedule?.initialTime;
           const isOpen = openScheduleId === wird.id;
           const isMissed = isWirdMissed(wird);
-          // ورد فات وقته: المسودة تبدأ من الآن، مش من الموعد القديم
           const dateValue = draftDate[wird.id] ?? (isMissed ? todayDate : scheduledDate ?? todayDate);
-          const timeValue = draftTime[wird.id] ?? ((isMissed ? '' : scheduledTime) || currentClock());
+          const timeValue = draftTime[wird.id] ?? ((isMissed ? '' : scheduledTime) || currentClock(nowDate));
           const notifyEnabled = draftNotify[wird.id] ?? schedule?.notifyEnabled ?? true;
 
           return (
@@ -112,7 +120,7 @@ export default function TodayWirdsBlock({
                   <span className="today-task-source">
                     <span>ورد {PERIOD_LABEL[wird.period]}</span>
                     <span aria-hidden="true">·</span>
-                    <span>{count.toLocaleString('ar-EG-u-nu-latn')} من {wird.target.toLocaleString('ar-EG-u-nu-latn')}</span>
+                    <span className="agenda-nums">{count.toLocaleString('ar-EG-u-nu-latn')} من {wird.target.toLocaleString('ar-EG-u-nu-latn')}</span>
                   </span>
                   {isMissed && (
                     <span className="today-task-nextup is-missed" data-nextup="missed">
@@ -126,7 +134,7 @@ export default function TodayWirdsBlock({
                 <div className="today-task-meta">
                   <span className="today-task-meta-item is-confirmed">
                     <CalendarClock size={13} aria-hidden="true"/>
-                    <span>مجدول: <span>{dateLabel(scheduledDate)}{scheduledTime ? ` · ${timeLabel(scheduledTime)}` : ''}</span></span>
+                    <span>مجدول: <span className="agenda-nums">{dateLabel(scheduledDate)}{scheduledTime ? ` · ${timeLabel(scheduledTime)}` : ''}</span></span>
                   </span>
                   <span className={`today-task-meta-item task-notify-meta ${schedule?.notifyEnabled !== false ? 'active' : 'muted'}`}>
                     {schedule?.notifyEnabled !== false ? <Bell size={13} aria-hidden="true"/> : <BellOff size={13} aria-hidden="true"/>}
@@ -158,7 +166,7 @@ export default function TodayWirdsBlock({
                     aria-label={isMissed ? 'إعادة جدولة' : scheduledDate ? 'تعديل الموعد' : 'جدولة'}
                     aria-expanded={isOpen}
                     aria-controls={`wird-schedule-${wird.id}`}
-                    onClick={() => setOpenScheduleId(current => (current === wird.id ? null : wird.id))}
+                    onClick={() => (isOpen ? closeSchedule(wird.id) : setOpenScheduleId(wird.id))}
                   >
                     <CalendarClock size={15} aria-hidden="true"/>
                     <span className="today-task-btn-label">{isMissed ? 'إعادة جدولة' : scheduledDate ? 'تعديل الموعد' : 'جدولة'}</span>
@@ -206,7 +214,7 @@ export default function TodayWirdsBlock({
                     <button
                       type="button"
                       className="today-task-draft-btn"
-                      onClick={() => setOpenScheduleId(null)}
+                      onClick={() => closeSchedule(wird.id)}
                     >
                       إلغاء
                     </button>
@@ -219,7 +227,7 @@ export default function TodayWirdsBlock({
                           time: timeValue,
                           notifyEnabled,
                         });
-                        setOpenScheduleId(null);
+                        closeSchedule(wird.id);
                       }}
                     >
                       تأكيد الجدولة

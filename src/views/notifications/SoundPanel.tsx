@@ -166,8 +166,8 @@ export function SoundSelectField({value, onChange, allowNone = true, defaultLabe
         {customGenerals.map(sound => <option key={sound.id} value={sound.id}>{sound.title} (مستورد)</option>)}
         {(legacyAlarm || customAlarmUrl) && <option value="custom:alarm">{legacyAlarm ? `${legacyAlarm.title} (مستورد)` : 'نغمة خارجية (ملف من جهازك)'}</option>}
       </optgroup>
-      {showTones && (
-        <optgroup label="نغمات التنبيه المرخّصة">
+      {showTones && NOTIFICATION_TONES.length > 0 && (
+        <optgroup label="نغمات إسلامية">
           {NOTIFICATION_TONES.map(tone => <option key={tone.soundId} value={tone.soundId}>{tone.name}</option>)}
         </optgroup>
       )}
@@ -303,8 +303,9 @@ export default function SoundPanel({notify}: {notify: (message: string) => void}
     const adhan = BUNDLED_ADHAN_SOUNDS.length
       + cloud.filter(c => c.kind === 'adhan').length
       + localCustom.filter(c => c.category === 'adhan').length;
-    const takbeer = 1 + localCustom.filter(c => c.category === 'takbeer').length;
-    const general = BUILTIN_SOUNDS.length
+    const takbeer = EID_TAKBEERAT_SOUNDS.length + localCustom.filter(c => c.category === 'takbeer').length;
+    const general = NOTIFICATION_TONES.length
+      + BUILTIN_SOUNDS.length
       + cloud.filter(c => c.kind !== 'adhan').length
       + localCustom.filter(c => c.category === 'general').length;
     return {all: adhan + takbeer + general, adhan, takbeer, general};
@@ -411,6 +412,23 @@ export default function SoundPanel({notify}: {notify: (message: string) => void}
               aria-label={playing === takbeer.soundId ? `إيقاف ${takbeer.name}` : `تشغيل ${takbeer.name}`}
             >
               {playing === takbeer.soundId ? <Square size={15}/> : <Play size={15}/>}
+            </button>
+          </li>
+        ))}
+
+        {showGeneral && NOTIFICATION_TONES.map(tone => (
+          <li key={tone.soundId}>
+            <div className="notif-sound-main">
+              <strong>{tone.name}</strong>
+              <small>نغمات إسلامية · {tone.description}</small>
+            </div>
+            <button
+              type="button"
+              className="soft-btn notif-play"
+              onClick={() => playing === tone.soundId ? stop() : play({id: tone.soundId, title: tone.name, kind: 'tone', url: tone.url})}
+              aria-label={playing === tone.soundId ? `إيقاف ${tone.name}` : `تشغيل ${tone.name}`}
+            >
+              {playing === tone.soundId ? <Square size={15}/> : <Play size={15}/>}
             </button>
           </li>
         ))}

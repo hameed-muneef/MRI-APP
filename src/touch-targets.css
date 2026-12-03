@@ -56,3 +56,55 @@ html:root:root:root:root:root:root:root:root:root:root:root:root:root #root .app
 html:root:root:root:root:root:root:root:root:root:root:root:root:root #root .app.app .mf-switch::before {
   content: ""; position: absolute; inset-block: -9px; inset-inline: -4px;
 }
+
+/* أزرار الأجندة: حجم بصري متناسق وهادئ مع الحفاظ على راحة اللمس بامتداد غير مرئي */
+html:root:root:root:root:root:root:root:root:root:root:root:root:root #root .app.app main.main .agenda-view :is(
+  .today-task-filters button,
+  .today-task-actions button,
+  .today-tasks-done li button,
+  .agenda-undo-notice button,
+  .today-task-footer button,
+  .agenda-notif-footer,
+  .today-tasks-back .soft-btn
+) {
+  min-height: 36px !important;
+  min-width: auto !important;
+  position: relative;
+}
+html:root:root:root:root:root:root:root:root:root:root:root:root:root #root .app.app main.main .agenda-view :is(
+  .today-task-filters button,
+  .today-tasks-done li button,
+  .agenda-undo-notice button
+) {
+  min-height: 32px !important;
+}
+html:root:root:root:root:root:root:root:root:root:root:root:root:root #root .app.app main.main .agenda-view :is(
+  .today-task-filters button,
+  .today-task-actions button,
+  .today-tasks-done li button,
+  .agenda-undo-notice button
+)::after {
+  content: "";
+  position: absolute;
+  inset-block: -5px;
+  inset-inline: -2px;
+}
+
+/* أزرار شاشة المساجد («فتح في الخريطة» وأزرار الموقع): ارتفاع بصري موحّد 38px مع مساحة لمس مريحة 44px */
+html:root:root:root:root:root:root:root:root:root:root:root:root:root #root .app.app main.main .mosque-card .mosque-maps-btn {
+  min-height: 38px !important;
+  height: 38px !important;
+  min-width: 108px !important;
+  position: relative;
+}
+html:root:root:root:root:root:root:root:root:root:root:root:root:root #root .app.app main.main .mosques-action-row .soft-btn {
+  min-height: 38px !important;
+  height: 38px !important;
+  position: relative;
+}
+html:root:root:root:root:root:root:root:root:root:root:root:root:root #root .app.app main.main :is(.mosque-card .mosque-maps-btn, .mosques-action-row .soft-btn)::after {
+  content: "";
+  position: absolute;
+  inset-block: -3px;
+  inset-inline: 0;
+}

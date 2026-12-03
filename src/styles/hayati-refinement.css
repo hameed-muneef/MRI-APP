@@ -28,13 +28,7 @@ html:root:root:root:root:root[data-theme] #root .app.app main.main:has(.day-plan
   color: var(--rb-text-secondary) !important;
 }
 
-/* ---------- 2. Top Bar & Section Sub-Navigation ---------- */
-html:root:root:root:root:root[data-theme] #root .app.app main.main:has(.day-planner, .today-tasks-view, .weekly-planner, .strong-goals) header.topbar {
-  background: var(--rb-topbar-bg) !important;
-  border-bottom: 1px solid rgba(212, 175, 55, 0.22) !important;
-  box-shadow: 0 4px 16px rgba(10, 38, 28, 0.16) !important;
-}
-
+/* ---------- 2. Section Sub-Navigation ---------- */
 html:root:root:root:root:root[data-theme] #root .app.app main.main:has(.day-planner, .today-tasks-view, .weekly-planner, .strong-goals) .section-subnav {
   background: var(--rb-surface-card) !important;
   border: 1px solid var(--rb-border-card) !important;
@@ -373,23 +367,27 @@ html:root:root:root:root:root[data-theme] #root .app.app main.main:has(.day-plan
   transform: scale(0.98) !important;
 }
 
-/* ---------- 7. Agenda («الأجندة») Segmented Tabs & Unified Action Bar ---------- */
+/* ---------- 7. Agenda («الأجندة») Unified Design & Light/Dark Color System ---------- */
 html:root:root:root:root:root[data-theme] #root .app.app main.main .agenda-view .agenda-header {
   margin-bottom: 14px !important;
 }
 html:root:root:root:root:root[data-theme] #root .app.app main.main .agenda-view .agenda-header h1 {
   margin: 4px 0 4px !important;
 }
+html:root:root:root:root:root[data-theme] #root .app.app main.main .agenda-view .agenda-nums {
+  font-variant-numeric: tabular-nums !important;
+}
 
+/* Top period segmented control (يومي | أسبوعي | شهري) */
 html:root:root:root:root:root[data-theme] #root .app.app main.main .agenda-view .agenda-period-tabs {
   display: grid !important;
   grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-  gap: 6px !important;
-  padding: 5px !important;
-  margin-bottom: 14px !important;
+  gap: 5px !important;
+  padding: 4px !important;
+  margin-bottom: 12px !important;
   background: var(--rb-surface-card) !important;
   border: 1px solid var(--rb-border-card) !important;
-  border-radius: 16px !important;
+  border-radius: 14px !important;
   box-shadow: var(--rb-shadow-card) !important;
 }
 
@@ -398,14 +396,22 @@ html:root:root:root:root:root[data-theme] #root .app.app main.main .agenda-view 
   align-items: center !important;
   justify-content: center !important;
   gap: 6px !important;
-  min-height: 44px !important;
-  padding: 6px 10px !important;
+  min-height: 38px !important;
+  padding: 4px 10px !important;
   border: 0 !important;
-  border-radius: 12px !important;
+  border-radius: 10px !important;
   background: transparent !important;
   color: var(--rb-text-secondary) !important;
+  font-size: 0.88rem !important;
+  font-weight: 700 !important;
+  white-space: nowrap !important;
   cursor: pointer !important;
   transition: background-color var(--rb-dur) var(--rb-ease), color var(--rb-dur) var(--rb-ease) !important;
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main .agenda-view .agenda-period-tabs button:not(.selected):hover {
+  background: var(--rb-surface-subtle) !important;
+  color: var(--rb-text-primary) !important;
 }
 
 html:root:root:root:root:root[data-theme] #root .app.app main.main .agenda-view .agenda-period-tabs button.selected {
@@ -422,14 +428,14 @@ html:root:root:root:root:root[data-theme] #root .app.app main.main .agenda-view 
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
-  min-width: 20px !important;
-  height: 20px !important;
-  padding: 0 6px !important;
+  min-width: 19px !important;
+  height: 19px !important;
+  padding: 0 5px !important;
   border-radius: 999px !important;
   background: var(--rb-chip-emerald-bg) !important;
   color: var(--rb-text-accent) !important;
   font-size: 0.72rem !important;
-  font-weight: 600 !important;
+  font-weight: 700 !important;
   font-variant-numeric: tabular-nums !important;
 }
 
@@ -438,104 +444,210 @@ html:root:root:root:root:root[data-theme] #root .app.app main.main .agenda-view 
   color: #FFFFFF !important;
 }
 
+/* Unboxed main content panel (single-elevation cards on canvas) */
+html:root:root:root:root:root[data-theme] #root .app.app main.main .agenda-view .agenda-panel {
+  display: grid !important;
+  gap: 14px !important;
+  padding: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+/* Subfilters (مهام اليوم | غدًا | متأخرة | قادمة) */
 html:root:root:root:root:root[data-theme] #root .app.app main.main .agenda-view .agenda-subfilters {
   display: flex !important;
   gap: 8px !important;
   flex-wrap: wrap !important;
-  margin-bottom: 14px !important;
+  margin: 0 !important;
 }
 
 html:root:root:root:root:root[data-theme] #root .app.app main.main .agenda-view .agenda-subfilters button {
-  min-height: 36px !important;
-  padding: 5px 14px !important;
-  border-radius: 999px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 5px !important;
+  min-height: 34px !important;
+  padding: 4px 12px !important;
+  border-radius: 10px !important;
+  font-size: 0.82rem !important;
+  font-weight: 700 !important;
+  white-space: nowrap !important;
+  background: var(--rb-surface-card) !important;
+  border: 1px solid var(--rb-border-card) !important;
+  color: var(--rb-text-secondary) !important;
+  box-shadow: none !important;
 }
 
-/* Clean, calm, unified action row on every Agenda task & wird card */
-html:root:root:root:root:root[data-theme] #root .app.app main.main .agenda-view .today-task-card {
+html:root:root:root:root:root[data-theme] #root .app.app main.main .agenda-view .agenda-subfilters button:not(.active):hover {
+  background: var(--rb-surface-subtle) !important;
+  border-color: var(--rb-border-card-hover) !important;
+  color: var(--rb-text-primary) !important;
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main .agenda-view .agenda-subfilters button.has-alert:not(.active) {
+  background: var(--rb-danger-bg) !important;
+  border-color: var(--rb-danger-border) !important;
+  color: var(--rb-danger-text) !important;
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main .agenda-view .agenda-subfilters button.active {
+  background: var(--rb-nav-active-bg) !important;
+  border-color: transparent !important;
+  color: #FFFFFF !important;
+  box-shadow: var(--rb-nav-active-shadow) !important;
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main .agenda-view .agenda-subfilters button.active span {
+  color: #FFFFFF !important;
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main .agenda-view .agenda-sub-count {
+  font-size: 0.78rem !important;
+  font-weight: 700 !important;
+  font-variant-numeric: tabular-nums !important;
+  opacity: 0.88 !important;
+}
+
+/* Progress summary strip */
+html:root:root:root:root:root[data-theme] #root .app.app main.main .agenda-view .agenda-summary-strip {
   display: grid !important;
   gap: 10px !important;
   padding: 14px 16px !important;
+  border-radius: 16px !important;
+  background: var(--rb-surface-card) !important;
+  border: 1px solid var(--rb-border-card) !important;
+  box-shadow: var(--rb-shadow-card) !important;
 }
 
-html:root:root:root:root:root[data-theme] #root .app.app main.main .agenda-view .today-task-actions {
+html:root:root:root:root:root[data-theme] #root .app.app main.main .agenda-view .agenda-summary-row {
   display: flex !important;
   flex-wrap: wrap !important;
   align-items: center !important;
-  gap: 8px !important;
-  padding-top: 8px !important;
-  border-top: 1px solid var(--rb-border-divider) !important;
+  justify-content: space-between !important;
+  gap: 10px !important;
 }
 
-html:root:root:root:root:root[data-theme] #root .app.app main.main .agenda-view .today-task-actions .today-task-complete-btn {
-  min-height: 38px !important;
-  padding: 0 14px !important;
-  border-radius: 11px !important;
-  flex: 1 1 auto !important;
+html:root:root:root:root:root[data-theme] #root .app.app main.main .agenda-view .agenda-summary-copy {
+  display: grid !important;
+  gap: 2px !important;
 }
 
-html:root:root:root:root:root[data-theme] #root .app.app main.main .agenda-view .today-task-actions .today-task-open-btn {
+html:root:root:root:root:root[data-theme] #root .app.app main.main .agenda-view .agenda-summary-copy strong {
+  font-size: 0.96rem !important;
+  font-weight: 700 !important;
+  color: var(--rb-text-primary) !important;
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main .agenda-view .agenda-summary-meta {
   display: inline-flex !important;
+  flex-wrap: wrap !important;
   align-items: center !important;
-  justify-content: center !important;
-  min-height: 38px !important;
-  padding: 0 14px !important;
-  border-radius: 11px !important;
-  flex: 0 0 auto !important;
-}
-
-html:root:root:root:root:root[data-theme] #root .app.app main.main .agenda-view .today-task-actions .agenda-schedule-btn {
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
   gap: 6px !important;
-  min-height: 38px !important;
-  padding: 0 14px !important;
-  border-radius: 11px !important;
-  flex: 1 1 auto !important;
+  font-size: 0.82rem !important;
+  color: var(--rb-text-secondary) !important;
 }
 
-html:root:root:root:root:root[data-theme] #root .app.app main.main .agenda-view .today-task-actions .agenda-schedule-btn.is-open {
-  background: var(--rb-chip-emerald-bg) !important;
-  border-color: var(--rb-border-card-hover) !important;
-  color: var(--rb-text-accent) !important;
+html:root:root:root:root:root[data-theme] #root .app.app main.main .agenda-view .agenda-summary-warn {
+  color: var(--rb-danger-text) !important;
+  font-weight: 700 !important;
 }
 
-html:root:root:root:root:root[data-theme] #root .app.app main.main .agenda-view .today-task-actions .agenda-schedule-btn.is-open :is(svg, span) {
-  color: var(--rb-text-accent) !important;
-  stroke: var(--rb-text-accent) !important;
+html:root:root:root:root:root[data-theme] #root .app.app main.main .agenda-view .agenda-overdue-jump {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  min-height: 36px !important;
+  padding: 4px 12px !important;
+  border-radius: 10px !important;
+  background: var(--rb-danger-bg) !important;
+  border: 1px solid var(--rb-danger-border) !important;
+  color: var(--rb-danger-text) !important;
+  font-size: 0.82rem !important;
+  font-weight: 700 !important;
+  white-space: nowrap !important;
+  cursor: pointer !important;
 }
 
-/* Card actions are icon-only 44x44 circles; the label stays in the DOM for assistive tech. */
-html:root:root:root:root:root[data-theme] #root .app.app main.main .agenda-view .today-task-card .today-task-actions :is(.today-task-complete-btn, .agenda-schedule-btn) {
-  flex: 0 0 44px !important;
-  width: 44px !important;
-  min-width: 44px !important;
-  max-width: 44px !important;
-  height: 44px !important;
-  min-height: 44px !important;
-  max-height: 44px !important;
-  padding: 0 !important;
-  gap: 0 !important;
-  border-radius: 50% !important;
+html:root:root:root:root:root[data-theme] #root .app.app main.main .agenda-view .agenda-overdue-jump :is(svg, span) {
+  color: var(--rb-danger-text) !important;
+  stroke: var(--rb-danger-text) !important;
 }
 
-html:root:root:root:root:root[data-theme] #root .app.app main.main .agenda-view .today-task-card .today-task-actions :is(.today-task-complete-btn, .agenda-schedule-btn) svg {
-  width: 18px !important;
-  height: 18px !important;
+html:root:root:root:root:root[data-theme] #root .app.app main.main .agenda-view .agenda-progress-track {
+  height: 6px !important;
+  border-radius: 999px !important;
+  overflow: hidden !important;
+  background: var(--rb-border-divider) !important;
 }
 
-html:root:root:root:root:root[data-theme] #root .app.app main.main .agenda-view .today-task-card .today-task-btn-label {
-  display: none !important;
+html:root:root:root:root:root[data-theme] #root .app.app main.main .agenda-view .agenda-progress-track > div {
+  height: 100% !important;
+  border-radius: 999px !important;
+  background: var(--rb-nav-active-bg) !important;
+  transition: width 220ms var(--rb-ease) !important;
 }
 
-/* No action in an Agenda card sits below the 44px touch minimum. */
-html:root:root:root:root:root[data-theme] #root .app.app main.main .agenda-view .today-task-card .today-task-actions button,
-html:root:root:root:root:root[data-theme] #root .app.app main.main .today-tasks-done li button {
-  min-height: 44px !important;
+/* Status banners & confirm box */
+html:root:root:root:root:root[data-theme] #root .app.app main.main .agenda-view .agenda-banner {
+  margin: 0 !important;
+  padding: 12px 14px !important;
+  border-radius: 14px !important;
+  background: var(--rb-ok-bg) !important;
+  border: 1px solid var(--rb-ok-border) !important;
+  color: var(--rb-ok-text) !important;
+  font-size: 0.88rem !important;
+  font-weight: 600 !important;
+  line-height: 1.55 !important;
 }
 
-/* Agenda task state: a 14px dot in the card's top-left corner carries the state, the card surface stays normal. */
+html:root:root:root:root:root[data-theme] #root .app.app main.main .agenda-view .agenda-undo-notice {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 10px !important;
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main .agenda-view .agenda-banner-actions {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main .agenda-view .agenda-banner-actions .soft-btn {
+  min-height: 36px !important;
+  padding: 4px 12px !important;
+  border-radius: 10px !important;
+  font-size: 0.82rem !important;
+  background: var(--rb-surface-card-solid) !important;
+  border: 1px solid var(--rb-ok-border) !important;
+  color: var(--rb-ok-text) !important;
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main .agenda-view .agenda-confirm-box {
+  display: grid !important;
+  gap: 12px !important;
+  padding: 14px 16px !important;
+  border-radius: 16px !important;
+  background: var(--rb-warn-bg) !important;
+  border: 1px solid var(--rb-warn-border) !important;
+  color: var(--rb-warn-text) !important;
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main .agenda-view .agenda-confirm-box p {
+  margin: 0 !important;
+  color: var(--rb-warn-text) !important;
+  font-weight: 600 !important;
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main .agenda-view .agenda-confirm-box .notif-confirm-actions {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 8px !important;
+}
+
+/* Task, Wird & Reminder cards — remove decorative corner dots, ensure calm hover & semantic contrast */
 html:root:root:root:root:root[data-theme] #root .app.app main.main .agenda-view .today-task-card,
 html:root:root:root:root:root[data-theme] #root .app.app main.main .today-tasks-done li {
   position: relative !important;
@@ -543,46 +655,89 @@ html:root:root:root:root:root[data-theme] #root .app.app main.main .today-tasks-
 
 html:root:root:root:root:root[data-theme] #root .app.app main.main .agenda-view .today-task-card::before,
 html:root:root:root:root:root[data-theme] #root .app.app main.main .today-tasks-done li::before {
-  content: "" !important;
-  position: absolute !important;
-  top: 8px !important;
-  left: 8px !important;
-  width: 14px !important;
-  height: 14px !important;
-  border-radius: 50% !important;
-  background: var(--rb-dot-upcoming) !important;
-  color: transparent !important;
-  font-size: 10px !important;
-  font-weight: 800 !important;
-  line-height: 1 !important;
+  content: none !important;
+  display: none !important;
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main .agenda-view .today-task-card {
+  display: grid !important;
+  gap: 11px !important;
+  padding: 15px 16px !important;
+  background: var(--rb-surface-card) !important;
+  border: 1px solid var(--rb-border-card) !important;
+  border-radius: 18px !important;
+  box-shadow: var(--rb-shadow-card) !important;
+  transition: border-color var(--rb-dur) var(--rb-ease), background-color var(--rb-dur) var(--rb-ease) !important;
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main .agenda-view .today-task-card:hover {
+  background: var(--rb-surface-card-hover) !important;
+  border-color: var(--rb-border-card-hover) !important;
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main .agenda-view .today-task-card.is-schedule-open {
+  border-color: var(--rb-text-accent) !important;
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main .agenda-view .today-task-card.is-missed {
+  border-color: var(--rb-danger-border) !important;
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main .agenda-view .today-task-title {
+  color: var(--rb-text-primary) !important;
+  font-size: 1rem !important;
+  font-weight: 700 !important;
+  line-height: 1.45 !important;
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main .agenda-view .today-task-source {
+  color: var(--rb-text-secondary) !important;
+  font-size: 0.82rem !important;
+  font-weight: 500 !important;
+}
+
+/* Schedule & notification meta row inside cards (fixes dark-green-on-dark & light-blue leaks) */
+html:root:root:root:root:root[data-theme] #root .app.app main.main .agenda-view .today-task-meta {
   display: flex !important;
+  flex-wrap: wrap !important;
   align-items: center !important;
-  justify-content: center !important;
-  z-index: 3 !important;
-  pointer-events: none !important;
+  gap: 8px 16px !important;
+  padding-top: 8px !important;
+  border-top: 1px solid var(--rb-border-divider) !important;
+  font-size: 0.82rem !important;
+  color: var(--rb-text-secondary) !important;
 }
 
-html:root:root:root:root:root[data-theme] #root .app.app main.main .agenda-view .today-task-card.is-missed::before {
-  content: "!" !important;
-  background: var(--rb-danger-text) !important;
-  color: var(--rb-dot-danger-fg) !important;
+html:root:root:root:root:root[data-theme] #root .app.app main.main .agenda-view .today-task-meta-item.is-confirmed,
+html:root:root:root:root:root[data-theme] #root .app.app main.main .agenda-view .today-task-meta-item.is-confirmed :is(svg, span) {
+  color: var(--rb-text-accent) !important;
+  stroke: var(--rb-text-accent) !important;
+  font-weight: 600 !important;
 }
 
-html:root:root:root:root:root[data-theme] #root .app.app main.main .today-tasks-done li::before {
-  content: "\2713" !important;
-  background: var(--rb-ok-text) !important;
-  color: var(--rb-dot-ok-fg) !important;
+html:root:root:root:root:root[data-theme] #root .app.app main.main .agenda-view .task-notify-meta.active,
+html:root:root:root:root:root[data-theme] #root .app.app main.main .agenda-view .task-notify-meta.active :is(svg, span) {
+  color: var(--rb-ok-text) !important;
+  stroke: var(--rb-ok-text) !important;
+  font-weight: 600 !important;
 }
 
-html:root:root:root:root:root[data-theme] #root .app.app main.main .agenda-view .today-task-card:not(.is-missed):not(:has(.today-task-nextup)) .today-task-meta-item.is-confirmed,
-html:root:root:root:root:root[data-theme] #root .app.app main.main .agenda-view .today-task-card:not(.is-missed):not(:has(.today-task-nextup)) .today-task-meta-item.is-confirmed :is(svg, span) {
-  color: var(--rb-dot-upcoming) !important;
-  stroke: var(--rb-dot-upcoming) !important;
+html:root:root:root:root:root[data-theme] #root .app.app main.main .agenda-view .task-notify-meta.muted,
+html:root:root:root:root:root[data-theme] #root .app.app main.main .agenda-view .task-notify-meta.muted :is(svg, span) {
+  color: var(--rb-text-secondary) !important;
+  stroke: var(--rb-text-secondary) !important;
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main .agenda-view .today-task-heading {
+  color: var(--rb-text-accent) !important;
+  margin: 4px 2px 0 !important;
+  font-size: 0.84rem !important;
+  font-weight: 700 !important;
 }
 
 html:root:root:root:root:root[data-theme] #root .app.app main.main .agenda-view .today-task-heading.is-missed-heading {
-  color: var(--rb-warn-text) !important;
-  margin-top: 8px !important;
+  color: var(--rb-danger-text) !important;
+  margin-top: 6px !important;
 }
 
 html:root:root:root:root:root[data-theme] #root .app.app main.main .agenda-view .today-task-nextup.is-missed {
@@ -597,35 +752,398 @@ html:root:root:root:root:root[data-theme] #root .app.app main.main .agenda-view 
   color: var(--rb-danger-text) !important;
 }
 
+/* Sleek, natural-width labeled action buttons */
+html:root:root:root:root:root[data-theme] #root .app.app main.main .agenda-view .today-task-actions {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 8px !important;
+  padding-top: 9px !important;
+  border-top: 1px solid var(--rb-border-divider) !important;
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main .agenda-view .today-task-card .today-task-btn-label {
+  display: inline !important;
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main .agenda-view .today-task-actions .today-task-complete-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 5px !important;
+  flex: 0 0 auto !important;
+  min-height: 36px !important;
+  padding: 5px 13px !important;
+  border-radius: 10px !important;
+  background: var(--rb-ok-bg) !important;
+  border: 1px solid var(--rb-ok-border) !important;
+  color: var(--rb-ok-text) !important;
+  font-size: 0.82rem !important;
+  font-weight: 700 !important;
+  white-space: nowrap !important;
+  cursor: pointer !important;
+  transition: background-color var(--rb-dur) var(--rb-ease), border-color var(--rb-dur) var(--rb-ease), color var(--rb-dur) var(--rb-ease), transform var(--rb-dur) var(--rb-ease) !important;
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main .agenda-view .today-task-actions .today-task-complete-btn :is(svg, span) {
+  color: var(--rb-ok-text) !important;
+  stroke: var(--rb-ok-text) !important;
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main .agenda-view .today-task-actions .today-task-complete-btn:hover:not(:disabled) {
+  background: var(--rb-nav-active-bg) !important;
+  border-color: transparent !important;
+  color: #FFFFFF !important;
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main .agenda-view .today-task-actions .today-task-complete-btn:hover:not(:disabled) :is(svg, span) {
+  color: #FFFFFF !important;
+  stroke: #FFFFFF !important;
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main .agenda-view .today-task-actions :is(.agenda-schedule-btn, .today-task-open-btn, .agenda-extra-btn) {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 5px !important;
+  flex: 0 0 auto !important;
+  min-height: 36px !important;
+  padding: 5px 12px !important;
+  border-radius: 10px !important;
+  font-size: 0.81rem !important;
+  font-weight: 700 !important;
+  white-space: nowrap !important;
+  background: var(--rb-surface-subtle) !important;
+  border: 1px solid var(--rb-border-card) !important;
+  color: var(--rb-text-primary) !important;
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main .agenda-view .today-task-actions button svg {
+  width: 15px !important;
+  height: 15px !important;
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main .agenda-view .today-task-actions :is(.agenda-schedule-btn, .today-task-open-btn, .agenda-extra-btn):hover {
+  background: var(--rb-chip-emerald-bg) !important;
+  border-color: var(--rb-border-card-hover) !important;
+  color: var(--rb-text-accent) !important;
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main .agenda-view .today-task-actions .agenda-schedule-btn.is-open {
+  background: var(--rb-chip-emerald-bg) !important;
+  border-color: var(--rb-text-accent) !important;
+  color: var(--rb-text-accent) !important;
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main .agenda-view .today-task-actions .agenda-schedule-btn.is-open :is(svg, span) {
+  color: var(--rb-text-accent) !important;
+  stroke: var(--rb-text-accent) !important;
+}
+
+/* Inline schedule editor — fully themed in Light & Dark (eliminates light-beige & blue leaks) */
+html:root:root:root:root:root[data-theme] #root .app.app main.main .agenda-view .today-task-schedule {
+  display: grid !important;
+  gap: 12px !important;
+  padding-top: 12px !important;
+  border-top: 1px solid var(--rb-border-divider) !important;
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main .agenda-view .today-task-field {
+  color: var(--rb-text-secondary) !important;
+  font-size: 0.8rem !important;
+  font-weight: 700 !important;
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main .agenda-view .today-task-field :is(input[type="date"], select) {
+  background: var(--rb-surface-subtle) !important;
+  border: 1px solid var(--rb-border-card) !important;
+  color: var(--rb-text-primary) !important;
+  border-radius: 11px !important;
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main .agenda-view .today-task-field-time .task-time-selects > span {
+  color: var(--rb-text-secondary) !important;
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main .agenda-view .today-task-notify-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 5px !important;
+  min-height: 38px !important;
+  padding: 0 12px !important;
+  border-radius: 10px !important;
+  background: var(--rb-surface-subtle) !important;
+  border: 1px solid var(--rb-border-card) !important;
+  color: var(--rb-text-secondary) !important;
+  font-size: 0.81rem !important;
+  font-weight: 700 !important;
+  white-space: nowrap !important;
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main .agenda-view .today-task-notify-btn.is-on {
+  background: var(--rb-ok-bg) !important;
+  border-color: var(--rb-ok-border) !important;
+  color: var(--rb-ok-text) !important;
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main .agenda-view .today-task-notify-btn.is-on :is(svg, span) {
+  color: var(--rb-ok-text) !important;
+  stroke: var(--rb-ok-text) !important;
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main .agenda-view .today-task-alarm-mode {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  font-size: 0.84rem !important;
+  font-weight: 600 !important;
+  color: var(--rb-text-primary) !important;
+  cursor: pointer !important;
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main .agenda-view .today-task-alarm-mode input[type="checkbox"] {
+  width: 17px !important;
+  height: 17px !important;
+  accent-color: var(--rb-text-accent) !important;
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main .agenda-view .today-task-footer {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  justify-content: flex-end !important;
+  gap: 8px !important;
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main .agenda-view .today-task-draft-btn {
+  min-height: 38px !important;
+  padding: 6px 14px !important;
+  border-radius: 10px !important;
+  background: var(--rb-surface-subtle) !important;
+  border: 1px solid var(--rb-border-card) !important;
+  color: var(--rb-text-primary) !important;
+  font-size: 0.83rem !important;
+  font-weight: 700 !important;
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main .agenda-view .today-task-draft-btn:hover {
+  background: var(--rb-chip-emerald-bg) !important;
+  border-color: var(--rb-border-card-hover) !important;
+  color: var(--rb-text-accent) !important;
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main .agenda-view .today-task-confirm-btn {
+  min-height: 38px !important;
+  padding: 6px 16px !important;
+  border-radius: 10px !important;
+  background: var(--rb-nav-active-bg) !important;
+  border: 1px solid transparent !important;
+  color: #FFFFFF !important;
+  font-size: 0.83rem !important;
+  font-weight: 700 !important;
+  box-shadow: var(--rb-nav-active-shadow) !important;
+}
+
+/* Completed tasks collapsible drawer */
+html:root:root:root:root:root[data-theme] #root .app.app main.main .agenda-view .today-tasks-done {
+  padding: 12px 16px !important;
+  border-radius: 16px !important;
+  background: var(--rb-surface-card) !important;
+  border: 1px solid var(--rb-border-card) !important;
+  box-shadow: var(--rb-shadow-card) !important;
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main .agenda-view .today-tasks-done > summary {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  min-height: 36px !important;
+  color: var(--rb-text-primary) !important;
+  font-size: 0.92rem !important;
+  font-weight: 700 !important;
+  cursor: pointer !important;
+  list-style: none !important;
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main .agenda-view .today-tasks-done > summary svg {
+  color: var(--rb-ok-text) !important;
+  stroke: var(--rb-ok-text) !important;
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main .agenda-view .today-tasks-done > ul {
+  list-style: none !important;
+  margin: 10px 0 0 !important;
+  padding: 10px 0 0 !important;
+  border-top: 1px solid var(--rb-border-divider) !important;
+  display: grid !important;
+  gap: 8px !important;
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main .agenda-view .today-tasks-done li {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 10px !important;
+  padding: 8px 10px !important;
+  border-radius: 12px !important;
+  background: var(--rb-surface-subtle) !important;
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main .agenda-view .agenda-done-title {
+  color: var(--rb-text-secondary) !important;
+  text-decoration: line-through !important;
+  font-size: 0.9rem !important;
+  line-height: 1.45 !important;
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main .agenda-view .today-tasks-done li button {
+  min-height: 32px !important;
+  padding: 4px 10px !important;
+  border-radius: 9px !important;
+  font-size: 0.78rem !important;
+  white-space: nowrap !important;
+  flex-shrink: 0 !important;
+}
+
+/* Empty state */
 html:root:root:root:root:root[data-theme] #root .app.app main.main .agenda-view .agenda-empty {
   display: grid !important;
   justify-items: center !important;
   gap: 8px !important;
-  padding: 24px 16px !important;
+  padding: 28px 18px !important;
   text-align: center !important;
-  border-radius: 16px !important;
-  background: var(--rb-surface-subtle) !important;
-  border: 1px dashed var(--rb-border-card) !important;
+  border-radius: 18px !important;
+  background: var(--rb-surface-card) !important;
+  border: 1px dashed var(--rb-border-card-hover) !important;
 }
 
 html:root:root:root:root:root[data-theme] #root .app.app main.main .agenda-view .agenda-empty svg {
-  color: var(--rb-text-accent) !important;
+  color: var(--rb-ok-text) !important;
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main .agenda-view .agenda-empty strong {
+  color: var(--rb-text-primary) !important;
+  font-size: 1rem !important;
 }
 
 html:root:root:root:root:root[data-theme] #root .app.app main.main .agenda-view .agenda-empty p {
   margin: 0 !important;
+  color: var(--rb-text-secondary) !important;
+  font-size: 0.88rem !important;
 }
 
+/* Notification footer & back button */
 html:root:root:root:root:root[data-theme] #root .app.app main.main .agenda-view .agenda-notif-footer {
-  width: 100% !important;
-  min-height: 44px !important;
+  display: inline-flex !important;
+  align-items: center !important;
   justify-content: center !important;
-  margin-top: 14px !important;
-  border-radius: 13px !important;
+  gap: 7px !important;
+  width: 100% !important;
+  min-height: 38px !important;
+  padding: 7px 14px !important;
+  margin-top: 2px !important;
+  border-radius: 12px !important;
+  font-size: 0.82rem !important;
+  background: var(--rb-surface-card) !important;
+  border: 1px solid var(--rb-border-card) !important;
+  color: var(--rb-text-accent) !important;
+  box-shadow: var(--rb-shadow-card) !important;
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main .agenda-view .agenda-notif-footer :is(svg, span) {
+  color: var(--rb-text-accent) !important;
+  stroke: var(--rb-text-accent) !important;
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main .agenda-view .agenda-notif-footer:hover {
+  background: var(--rb-chip-emerald-bg) !important;
+  border-color: var(--rb-border-card-hover) !important;
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main .agenda-view .today-tasks-back {
+  margin-top: 2px !important;
+  justify-content: center !important;
 }
 
 html:root:root:root:root:root[data-theme] #root .app.app main.main .agenda-view .today-tasks-back .soft-btn {
-  min-height: 44px !important;
+  width: auto !important;
+  min-height: 38px !important;
+  padding: 6px 18px !important;
+  font-size: 0.84rem !important;
+  border-radius: 11px !important;
+}
+
+/* ---------- 8. Day Planner 2-Button Entry Screen & Calm Hover States ---------- */
+html:root:root:root:root:root[data-theme] #root .app.app main.main .day-planner .day-entry-screen {
+  background: var(--rb-surface-card) !important;
+  border: 1px solid var(--rb-border-card) !important;
+  border-radius: var(--rb-radius-card) !important;
+  box-shadow: var(--rb-shadow-card) !important;
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main .day-planner .day-entry-title {
+  color: var(--rb-text-primary) !important;
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main .day-planner button.day-entry-btn {
+  background: var(--rb-surface-subtle) !important;
+  border: 1px solid var(--rb-border-card) !important;
+  color: var(--rb-text-primary) !important;
+  transition: background-color var(--rb-dur) var(--rb-ease), border-color var(--rb-dur) var(--rb-ease), transform var(--rb-dur) var(--rb-ease), box-shadow var(--rb-dur) var(--rb-ease) !important;
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main .day-planner button.day-entry-btn :is(span, svg) {
+  color: var(--rb-text-primary) !important;
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main .day-planner button.day-entry-btn:hover:not(:disabled) {
+  background: var(--rb-chip-emerald-bg) !important;
+  border-color: var(--rb-border-card-hover) !important;
+  color: var(--rb-text-accent) !important;
+  box-shadow: var(--rb-shadow-card) !important;
+  transform: translateY(-1px) !important;
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main .day-planner button.day-entry-btn:hover:not(:disabled) :is(span, svg) {
+  color: var(--rb-text-accent) !important;
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main .day-planner button.day-entry-btn-primary {
+  background: var(--rb-nav-active-bg) !important;
+  border: 1px solid transparent !important;
+  color: #FFFFFF !important;
+  box-shadow: var(--rb-nav-active-shadow) !important;
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main .day-planner button.day-entry-btn-primary :is(span, svg) {
+  color: #FFFFFF !important;
+  stroke: #FFFFFF !important;
+}
+
+html:root:root:root:root:root[data-theme="light"] #root .app.app main.main .day-planner button.day-entry-btn-primary:hover:not(:disabled) {
+  background: linear-gradient(135deg, #0C4B38 0%, #156A4E 100%) !important;
+  border-color: transparent !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 6px 16px rgba(15, 92, 69, 0.30) !important;
+  transform: translateY(-1px) !important;
+}
+
+html:root:root:root:root:root[data-theme="dark"] #root .app.app main.main .day-planner button.day-entry-btn-primary:hover:not(:disabled) {
+  background: linear-gradient(135deg, #177A5B 0%, #229671 100%) !important;
+  border-color: rgba(143, 224, 196, 0.35) !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.42) !important;
+  transform: translateY(-1px) !important;
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main .day-planner button.day-entry-btn-primary:hover:not(:disabled) :is(span, svg) {
+  color: #FFFFFF !important;
+  stroke: #FFFFFF !important;
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main .day-planner button.day-entry-btn:active:not(:disabled) {
+  transform: scale(0.985) !important;
 }
 
 @media (prefers-reduced-motion: reduce) {

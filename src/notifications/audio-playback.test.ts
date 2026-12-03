@@ -117,7 +117,7 @@ describe('audio playback & native channel routing', () => {
           remind_before_minutes: 0,
           notify_at_time: true,
           channel: 'both' as const,
-          sound_id: 'adhan:hadrawi',
+          sound_id: 'adhan:madinah',
           include_initial: true,
           include_day_plan: true,
         },
@@ -140,6 +140,6 @@ describe('audio playback & native channel routing', () => {
       now,
     );
     expect(taskPayloads.length).toBeGreaterThan(0);
-    expect(taskPayloads[0].channelId).toBe(channelIdForRawSound('adhan_hadrawi'));
+    expect(taskPayloads[0].channelId).toBe(channelIdForRawSound('adhan_madinah'));
   });
 });

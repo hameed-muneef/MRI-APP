@@ -1,33 +1,157 @@
-// دوال نقية لحساب اتجاه البوصلة من قراءات DeviceOrientation (alpha/beta/gamma بالدرجات).
+// src/lib/compass-math.ts
+// دوال نقية لحساب اتجاه البوصلة من قراءات DeviceOrientation وتنعيم الزوايا ودوران القرص.
+import * as geomagnetism from 'geomagnetism';
+
+const D2R = Math.PI / 180;
+const R2D = 180 / Math.PI;
 
 export function normalizeCompassAngle(deg: number): number {
+  if (!Number.isFinite(deg)) return 0;
   let r = deg % 360;
   if (r < 0) r += 360;
-  return r;
+  return r === 0 ? 0 : r;
 }
 
 /**
- * اتجاه الهاتف بالساعة من الشمال (0 شمال، 90 شرق) من زوايا DeviceOrientation.
- * مسطحًا: اتجاه حافة الهاتف العلوية. قائمًا: اتجاه ظهر الهاتف (كما في مواصفة W3C).
- * alpha يزيد عكس عقارب الساعة، لذا الهاتف المسطح عند alpha=90 يشير إلى الغرب (270).
+ * يعيد زاوية دوران الشاشة الحالية (0، 90، 180، 270) بالدرجات.
+ * 0 = عمودي طبيعي، 90 = أفقي (تدوير عكس عقارب الساعة)، 270 = أفقي معاكس.
  */
-export function headingFromOrientation(alpha: number, beta: number, gamma: number): number {
-  const d2r = Math.PI / 180;
-  const a = alpha * d2r;
-  const b = beta * d2r;
-  const g = gamma * d2r;
+export function getScreenOrientationAngle(): number {
+  if (typeof window === 'undefined') return 0;
+  const screenAngle = window.screen?.orientation?.angle;
+  if (typeof screenAngle === 'number' && Number.isFinite(screenAngle)) {
+    return normalizeCompassAngle(Math.round(screenAngle / 90) * 90);
+  }
+  const legacy = (window as unknown as { orientation?: number }).orientation;
+  if (typeof legacy === 'number' && Number.isFinite(legacy)) {
+    return normalizeCompassAngle(Math.round(legacy / 90) * 90);
+  }
+  return 0;
+}
+
+/**
+ * اتجاه الهاتف بالساعة من الشمال (0 شمال، 90 شرق) من زوايا W3C DeviceOrientation
+ * (intrinsic Z-X'-Y'' حيث alpha يزيد عكس عقارب الساعة).
+ *
+ * - يعوّض دوران الشاشة (screenAngle = 0 / 90 / 180 / 270).
+ * - في الوضع المسطح أو المائل باعتدال: يحسب اتجاه الحافة العلوية للشاشة في المستوى الأفقي.
+ * - في الوضع القائم (الحافة العلوية للأعلى نحو السماء، topUp > 0.82 ≈ إمالة > 55°):
+ *   يحسب اتجاه ظهر الهاتف (-Z) ليبقى دقيقًا بلا قفل جيمبال ولا ينقلب 180° عند الإمالة للأمام.
+ */
+export function headingFromOrientation(
+  alpha: number,
+  beta: number,
+  gamma: number,
+  screenAngle = 0,
+): number {
+  if (!Number.isFinite(alpha) || !Number.isFinite(beta) || !Number.isFinite(gamma)) {
+    return 0;
+  }
+  const a = alpha * D2R;
+  const b = beta * D2R;
+  const g = gamma * D2R;
+
   const cA = Math.cos(a), sA = Math.sin(a);
   const cB = Math.cos(b), sB = Math.sin(b);
   const cG = Math.cos(g), sG = Math.sin(g);
-  // محور الشاشة (z) في إحداثيات الأرض (شرق، شمال، أعلى)
-  const R02 = cA * sG + sA * sB * cG;
-  const R12 = sA * sG - cA * sB * cG;
-  const R22 = cB * cG;
-  // محور الحافة العلوية (y)
+
+  // مصفوفة الدوران R = Rz(alpha) * Rx(beta) * Ry(gamma) من إحداثيات الجهاز إلى الأرض (شرق، شمال، أعلى)
+  // العمود 0: محور X للجهاز (يمين الشاشة في الوضع العمودي)
+  const R00 = cA * cG - sA * sB * sG;
+  const R10 = sA * cG + cA * sB * sG;
+  const R20 = -cB * sG;
+
+  // العمود 1: محور Y للجهاز (الحافة العلوية في الوضع العمودي)
   const R01 = -sA * cB;
   const R11 = cA * cB;
-  const flat = Math.abs(R22) > 0.7;
-  const east = flat ? R01 : -R02;
-  const north = flat ? R11 : -R12;
-  return normalizeCompassAngle((Math.atan2(east, north) * 180) / Math.PI);
+  const R21 = sB;
+
+  // العمود 2: محور Z للجهاز (خارج الشاشة نحو وجه المستخدم)
+  const R02 = cA * sG + sA * sB * cG;
+  const R12 = sA * sG - cA * sB * cG;
+
+  // متجه أعلى واجهة المستخدم داخل مستوى الشاشة بعد تعويض دوران الشاشة
+  const sRad = normalizeCompassAngle(screenAngle) * D2R;
+  const sX = Math.sin(sRad);
+  const sY = Math.cos(sRad);
+
+  const topEast = R00 * sX + R01 * sY;
+  const topNorth = R10 * sX + R11 * sY;
+  const topUp = R20 * sX + R21 * sY;
+
+  // عندما تكون الحافة العلوية موجهة شبه عموديًا للأعلى (قائمًا بزاوية > ~55°)، نتابع ظهر الهاتف (-Z)
+  const upright = topUp > 0.82;
+  const east = upright ? -R02 : topEast;
+  const north = upright ? -R12 : topNorth;
+
+  // في حالة نادرة تتلاشى فيها المركبة الأفقية تمامًا نعود إلى (-alpha + screenAngle)
+  if (Math.hypot(east, north) < 1e-6) {
+    return normalizeCompassAngle(-alpha + screenAngle);
+  }
+  return normalizeCompassAngle(Math.atan2(east, north) * R2D);
+}
+
+/**
+ * تنعيم دائري (Circular Exponential Moving Average) يأخذ أقصر مسار عبر 359° <-> 0°.
+ */
+export function smoothCompassAngle(
+  prev: number | null,
+  next: number,
+  factor = 0.2,
+): number {
+  const target = normalizeCompassAngle(next);
+  if (prev === null || !Number.isFinite(prev)) return target;
+  let diff = target - normalizeCompassAngle(prev);
+  if (diff > 180) diff -= 360;
+  if (diff < -180) diff += 360;
+  return normalizeCompassAngle(prev + factor * diff);
+}
+
+/**
+ * يحسب زاوية CSS متصلة (غير محصورة في [0,360)) لكي لا يدور القرص 359° عكسيًا عند عبور الصفر.
+ */
+export function continuousRotationAngle(
+  prevRendered: number | null,
+  targetDeg: number,
+): number {
+  if (!Number.isFinite(targetDeg)) return prevRendered ?? 0;
+  if (prevRendered === null || !Number.isFinite(prevRendered)) return targetDeg;
+  let delta = (targetDeg - prevRendered) % 360;
+  if (delta > 180) delta -= 360;
+  if (delta < -180) delta += 360;
+  return prevRendered + delta;
+}
+
+/**
+ * يحسب الانحراف المغناطيسي (Magnetic Declination) بالدرجات: موجب شرقًا، سالب غربًا.
+ * True Heading = Magnetic Heading + Declination.
+ * يتعامل بأمان مع تواريخ خارج نطاق WMM الافتراضي بدل العودة الصامتة إلى 0°.
+ */
+export function computeMagneticDeclination(
+  lat: number,
+  lon: number,
+  date: Date = new Date(),
+): number {
+  if (!Number.isFinite(lat) || !Number.isFinite(lon)) return 0;
+  if (lat < -90 || lat > 90 || lon < -180 || lon > 180) return 0;
+  try {
+    const model = geomagnetism.model(date);
+    const pt = model.point([lat, lon, 0]);
+    if (typeof pt?.decl === 'number' && Number.isFinite(pt.decl)) {
+      return pt.decl;
+    }
+  } catch {
+    // في حال تجاوز التاريخ نطاق جدول WMM المضمّن، نستخدم آخر تاريخ مدعوم قريب
+    try {
+      const clampedYear = Math.min(2029, Math.max(2020, date.getUTCFullYear()));
+      const fallbackModel = geomagnetism.model(new Date(Date.UTC(clampedYear, 0, 1)));
+      const pt = fallbackModel.point([lat, lon, 0]);
+      if (typeof pt?.decl === 'number' && Number.isFinite(pt.decl)) {
+        return pt.decl;
+      }
+    } catch {
+      /* ignore */
+    }
+  }
+  return 0;
 }

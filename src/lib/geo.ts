@@ -56,9 +56,16 @@ export function formatTravelEstimate(meters: number, mode: TravelMode): string {
   return m ? `${h} س ${m} د` : `${h} س`;
 }
 
-/** Return a new array sorted nearest-first by distanceMeters. */
-export function sortNearestFirst<T extends { distanceMeters: number }>(items: readonly T[]): T[] {
-  return [...items].sort((a, b) => a.distanceMeters - b.distanceMeters);
+/** Return a new array sorted strictly nearest-first by distanceMeters (with deterministic id tie-breaker). */
+export function sortNearestFirst<T extends { distanceMeters: number; id?: string }>(items: readonly T[]): T[] {
+  return [...items].sort((a, b) => {
+    const diff = a.distanceMeters - b.distanceMeters;
+    if (diff !== 0) return diff;
+    if (a.id !== undefined && b.id !== undefined) {
+      return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
+    }
+    return 0;
+  });
 }
 
 /** Build the universal Google Maps directions URL using stored destination coordinates. */

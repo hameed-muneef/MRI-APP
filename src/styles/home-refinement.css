@@ -70,12 +70,6 @@ html:root:root:root:root:root[data-theme] #root .app.app main.main:has(.home-dat
 }
 
 /* ---------- 2. Top Bar & Islamic Pattern Hero Integration ---------- */
-html:root:root:root:root:root[data-theme] #root .app.app main.main:has(.home-date-bar) header.topbar {
-  background: var(--rb-topbar-bg) !important;
-  border-bottom: 1px solid rgba(212, 175, 55, 0.22) !important;
-  box-shadow: 0 4px 16px rgba(10, 38, 28, 0.16) !important;
-}
-
 html:root:root:root:root:root[data-theme] #root .app.app main.main:has(.home-date-bar) .home-date-bar {
   background: var(--rb-surface-date) !important;
   border: 1px solid var(--rb-border-card) !important;

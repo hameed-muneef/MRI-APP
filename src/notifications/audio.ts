@@ -207,7 +207,7 @@ export async function deleteAudioResource(id: string): Promise<void> {
 export const DEFAULT_AUDIO_RESOURCES: AudioResource[] = [
   {id: 'system-default', title: 'صوت النظام الافتراضي', kind: 'system', url: '', is_default: true, is_uploaded: false, created_at: new Date().toISOString()},
   {id: 'tone-short', title: 'نغمة إشعار قصيرة', kind: 'tone', url: 'builtin:soft', is_default: false, is_uploaded: false, created_at: new Date().toISOString()},
-  {id: 'adhan-makkah', title: 'أذان الحرم المكي (فاروق حضراوي)', kind: 'adhan', url: '/sounds/adhan/adhan_hadrawi.ogg', is_default: false, is_uploaded: false, created_at: new Date().toISOString()},
+  {id: 'adhan-almulla', title: 'أذان الملا', kind: 'adhan', url: '/sounds/adhan/adhan_almulla.ogg', is_default: false, is_uploaded: false, created_at: new Date().toISOString()},
   {id: 'adhan-madinah', title: 'أذان الحرم المدني', kind: 'adhan', url: '/sounds/adhan/adhan_madinah.ogg', is_default: false, is_uploaded: false, created_at: new Date().toISOString()},
   {id: 'silent', title: 'صامت', kind: 'system', url: 'builtin:silent', is_default: false, is_uploaded: false, created_at: new Date().toISOString()},
 ];

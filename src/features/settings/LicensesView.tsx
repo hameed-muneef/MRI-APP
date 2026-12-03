@@ -33,8 +33,9 @@ function LicenseSection({icon, title, items}: {icon: ReactNode; title: string; i
 export default function LicensesView() {
   const recordings = [...BUNDLED_ADHAN_SOUNDS, ...EID_TAKBEERAT_SOUNDS].filter(sound => sound.credit);
   const privateRecordings = [...BUNDLED_ADHAN_SOUNDS, ...EID_TAKBEERAT_SOUNDS].filter(sound => !sound.credit);
-  const creditedTones = NOTIFICATION_TONES.filter(tone => tone.credit);
-  const publicDomainTones = NOTIFICATION_TONES.filter(tone => !tone.credit);
+  const thirdPartyTones = NOTIFICATION_TONES.filter(tone => !tone.isOriginal);
+  const creditedTones = thirdPartyTones.filter(tone => tone.credit);
+  const publicDomainTones = thirdPartyTones.filter(tone => !tone.credit);
   return (
     <div className="settings-hub licenses-view" dir="rtl">
       <div className="page-intro">
@@ -173,11 +174,11 @@ export default function LicensesView() {
 
       <LicenseSection
         icon={<Scale size={18}/>}
-        title="الخلفيات والشعارات وأيقونات التطبيق"
+        title="الخلفيات والشعارات والنغمات الأصلية"
         items={[
           {
             title: 'من عمل صاحب التطبيق',
-            body: 'خلفيات التطبيق (ومنها خلفيات 2026 وخلفيات الثيم المدفوع) وشعارات التطبيق وأيقونات التطبيق من عمل صاحب التطبيق نفسه، وليست مأخوذة من مصدر خارجي.',
+            body: 'خلفيات التطبيق (ومنها خلفيات 2026 وخلفيات الثيم المدفوع) وشعارات التطبيق وأيقوناته، وكذلك النغمات الإسلامية المدمجة للتنبيهات، هي أعمال أصلية مُنتَجة ومولَّدة خصيصًا لهذا التطبيق وليست مأخوذة من أي مصدر خارجي.',
           },
         ]}
       />
@@ -196,7 +197,9 @@ export default function LicensesView() {
             </li>
           ))}
         </ul>
-        <p className="muted small"><Scale size={13}/> تخضع التسجيلات المرخّصة برخصة CC BY-SA 4.0 لشرط المشاركة بالمثل، ونص الرخصة متاح من روابط الاعتماد أعلاه.</p>
+        {recordings.some(sound => sound.credit?.licenseName.includes('BY-SA')) && (
+          <p className="muted small"><Scale size={13}/> تخضع التسجيلات المرخّصة برخصة CC BY-SA 4.0 لشرط المشاركة بالمثل، ونص الرخصة متاح من روابط الاعتماد أعلاه.</p>
+        )}
       </section>
 
       <section className="panel license-section private-recordings" dir="rtl">
@@ -209,28 +212,30 @@ export default function LicensesView() {
         </ul>
       </section>
 
-      <section className="panel license-section" dir="rtl">
-        <h2><Headphones size={18}/> نغمات التنبيه المرخّصة</h2>
-        <p className="muted small">
-          نغمات قصيرة تُشغَّل كصوت إشعار، كل واحدة بترخيصها الموثّق وقت الإضافة. الملفات بترخيصها الأصلي بعد تحويل الصيغة وتوحيد الذروة.
-        </p>
-        <ul className="license-recordings">
-          {creditedTones.map(tone => (
-            <li key={tone.soundId}>
-              <strong>{tone.name}</strong>: «{tone.credit!.title}» — {tone.credit!.author}،{' '}
-              <a href={tone.credit!.licenseUrl} target="_blank" rel="noopener noreferrer">{tone.credit!.licenseName}</a>،{' '}
-              <a href={tone.credit!.sourceUrl} target="_blank" rel="noopener noreferrer">المصدر</a>. {tone.credit!.changes}
-            </li>
-          ))}
-          {publicDomainTones.length > 0 && (
-            <li>
-              <strong>الباقي ({publicDomainTones.map(tone => tone.name).join('، ')})</strong>: مرفوعة برخصة CC0 / Public Domain Dedication،
-              فلا تحتاج نسبة. <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener noreferrer">نص الرخصة</a>.
-            </li>
-          )}
-        </ul>
-        <p className="muted small"><Scale size={13}/> المقطعان المرخّصان بـCC BY-SA يخضعان لشرط المشاركة بالمثل، ونص الرخصة الكامل متاح من روابط الاعتماد أعلاه.</p>
-      </section>
+      {thirdPartyTones.length > 0 && (
+        <section className="panel license-section" dir="rtl">
+          <h2><Headphones size={18}/> نغمات التنبيه المرخّصة</h2>
+          <p className="muted small">
+            نغمات قصيرة تُشغَّل كصوت إشعار، كل واحدة بترخيصها الموثّق وقت الإضافة. الملفات بترخيصها الأصلي بعد تحويل الصيغة وتوحيد الذروة.
+          </p>
+          <ul className="license-recordings">
+            {creditedTones.map(tone => (
+              <li key={tone.soundId}>
+                <strong>{tone.name}</strong>: «{tone.credit!.title}» — {tone.credit!.author}،{' '}
+                <a href={tone.credit!.licenseUrl} target="_blank" rel="noopener noreferrer">{tone.credit!.licenseName}</a>،{' '}
+                <a href={tone.credit!.sourceUrl} target="_blank" rel="noopener noreferrer">المصدر</a>. {tone.credit!.changes}
+              </li>
+            ))}
+            {publicDomainTones.length > 0 && (
+              <li>
+                <strong>الباقي ({publicDomainTones.map(tone => tone.name).join('، ')})</strong>: مرفوعة برخصة CC0 / Public Domain Dedication،
+                فلا تحتاج نسبة. <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener noreferrer">نص الرخصة</a>.
+              </li>
+            )}
+          </ul>
+          <p className="muted small"><Scale size={13}/> المقطعان المرخّصان بـCC BY-SA يخضعان لشرط المشاركة بالمثل، ونص الرخصة الكامل متاح من روابط الاعتماد أعلاه.</p>
+        </section>
+      )}
     </div>
   );
 }

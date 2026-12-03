@@ -1404,3 +1404,200 @@
   outline: 2px solid var(--color-gold-ink);
   outline-offset: 2px;
 }
+
+/* شاشة الدخول المبسطة لقسم «يومي مع الله» */
+#root .app .day-entry-screen {
+  display: grid;
+  gap: 18px;
+  max-width: 560px;
+  margin: 16px auto 0;
+  padding: 24px 18px;
+  border: 1px solid #d5dfd7;
+  border-radius: 18px;
+  background: #fffdf9;
+  box-shadow: 0 4px 18px rgba(24, 56, 46, .06);
+}
+
+#root .app .day-entry-title {
+  margin: 0;
+  text-align: center;
+  font-size: 24px;
+  font-weight: 800;
+  color: #193129;
+}
+
+#root .app .day-entry-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+#root .app .day-entry-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 112px;
+  padding: 18px 14px;
+  border-radius: 14px;
+  border: 1px solid #cbd8cf;
+  background: #eef4f0;
+  color: #163d34;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform .14s ease, background-color .16s ease, border-color .16s ease;
+}
+
+#root .app .day-entry-btn:hover {
+  background: #e1ede6;
+  border-color: #9ab9a8;
+}
+
+#root .app .day-entry-btn:active {
+  transform: scale(.985);
+}
+
+#root .app .day-entry-btn-primary {
+  background: #163d34;
+  border-color: #163d34;
+  color: #ffffff;
+}
+
+#root .app .day-entry-btn-primary :is(span, svg) {
+  color: #ffffff;
+}
+
+#root .app .day-entry-btn-primary:hover {
+  background: #1d4e42;
+  border-color: #1d4e42;
+}
+
+#root .app .day-view-switch-compact {
+  margin-bottom: 14px;
+}
+
+/* تنبيه تفعيل الموقع لحساب أوقات الصلوات */
+#root .app .day-location-alert {
+  display: grid;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  border: 1px solid #d9b66a;
+  background: #fdf6e4;
+  color: #4f380d;
+}
+
+#root .app .day-location-alert-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+#root .app .day-location-alert-head svg {
+  flex: none;
+  margin-top: 2px;
+  color: #8c5c0c;
+}
+
+#root .app .day-location-alert-head strong {
+  display: block;
+  font-size: 14.5px;
+  font-weight: 800;
+  color: #4a330a;
+  margin-bottom: 2px;
+}
+
+#root .app .day-location-alert-head p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.65;
+  color: #634614;
+}
+
+#root .app .day-location-alert-err {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #8e2d24;
+}
+
+#root .app .day-location-alert-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+#root .app .day-location-alert-actions button {
+  min-height: 44px;
+}
+
+#root .app .day-location-manual-wrap {
+  padding-top: 6px;
+  border-top: 1px solid rgba(140, 92, 12, .2);
+}
+
+html[data-theme="dark"] #root .app .day-entry-screen {
+  background: #16241f;
+  border-color: #2f4b41;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, .35);
+}
+
+html[data-theme="dark"] #root .app .day-entry-title {
+  color: #e9f3ee;
+}
+
+html[data-theme="dark"] #root .app .day-entry-btn {
+  background: #1e332c;
+  border-color: #365a4d;
+  color: #dceee5;
+}
+
+html[data-theme="dark"] #root .app .day-entry-btn:hover {
+  background: #254037;
+}
+
+html[data-theme="dark"] #root .app .day-entry-btn-primary {
+  background: #245c49;
+  border-color: #3e856d;
+  color: #ffffff;
+}
+
+html[data-theme="dark"] #root .app .day-entry-btn-primary:hover {
+  background: #2c6d57;
+}
+
+html[data-theme="dark"] #root .app .day-location-alert {
+  background: #2d2515;
+  border-color: #7c6028;
+  color: #f3dfb3;
+}
+
+html[data-theme="dark"] #root .app .day-location-alert-head svg {
+  color: #ebc56d;
+}
+
+html[data-theme="dark"] #root .app .day-location-alert-head strong {
+  color: #fae8be;
+}
+
+html[data-theme="dark"] #root .app .day-location-alert-head p {
+  color: #e5cfa0;
+}
+
+html[data-theme="dark"] #root .app .day-location-alert-err {
+  color: #f4a49c;
+}
+
+@media (max-width: 420px) {
+  #root .app .day-entry-actions {
+    grid-template-columns: 1fr;
+  }
+  #root .app .day-entry-btn {
+    min-height: 76px;
+    flex-direction: row;
+  }
+}
+

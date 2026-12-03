@@ -2,31 +2,31 @@
    اللون يتبع الإنجاز مقابل المقرر فقط، وكل حالة مقترنة بنص وأيقونة دلالية. */
 
 .ach-page {
-  --ach-good: #1e6f5c;
-  --ach-good-soft: #e6f4ee;
-  --ach-steady: #8a5e10;
+  --ach-good: #16604d;
+  --ach-good-soft: #e4f3ec;
+  --ach-steady: #7c5209;
   --ach-steady-soft: #f8efd9;
-  --ach-behind: #b5422e;
+  --ach-behind: #a63421;
   --ach-behind-soft: #faeae5;
-  --ach-none: #5c6785;
-  --ach-none-soft: #eef2fa;
-  --ach-excused: #3b6ea5;
+  --ach-none: #465370;
+  --ach-none-soft: #eaf0fa;
+  --ach-excused: #2a5c91;
 
   --ach-card: var(--surface-card, #ffffff);
   --ach-card-subtle: var(--surface-nested, #f4f7fd);
-  --ach-line: var(--border-default, #d0d8e8);
-  --ach-divider: var(--border-subtle, #e4eaf5);
+  --ach-line: var(--border-default, #c8d2e6);
+  --ach-divider: var(--border-subtle, #dde4f2);
   --ach-ink: var(--text-primary, #121833);
-  --ach-body: var(--text-secondary, #4a5476);
-  --ach-muted: var(--text-muted, #5c6785);
-  --ach-track: #e6ecf6;
-  --ach-tab-track: rgba(18, 24, 51, 0.06);
+  --ach-body: var(--text-secondary, #3b4668);
+  --ach-muted: var(--text-muted, #4f5b7a);
+  --ach-track: #dfe6f2;
+  --ach-tab-track: #d4dceb;
   --ach-tab-active-bg: #ffffff;
-  --ach-tab-active-shadow: 0 2px 8px rgba(18, 24, 51, 0.1);
-  --ach-shadow: 0 1px 3px rgba(18, 24, 51, 0.05), 0 6px 18px rgba(18, 24, 51, 0.04);
-  --ach-shadow-hover: 0 4px 12px rgba(18, 24, 51, 0.08), 0 12px 26px rgba(18, 24, 51, 0.07);
-  --ach-primary: #1e6f5c;
-  --ach-primary-hover: #17594a;
+  --ach-tab-active-shadow: 0 2px 8px rgba(18, 24, 51, 0.12);
+  --ach-shadow: 0 1px 3px rgba(18, 24, 51, 0.06), 0 6px 18px rgba(18, 24, 51, 0.04);
+  --ach-shadow-hover: 0 4px 12px rgba(18, 24, 51, 0.09), 0 12px 26px rgba(18, 24, 51, 0.08);
+  --ach-primary: #16604d;
+  --ach-primary-hover: #114d3d;
   --ach-on-primary: #ffffff;
 
   display: flex;
@@ -39,32 +39,32 @@
 }
 
 [data-theme="dark"] .ach-page {
-  --ach-good: #6fd3b0;
-  --ach-good-soft: rgba(111, 211, 176, 0.14);
-  --ach-steady: #e6c26e;
-  --ach-steady-soft: rgba(230, 194, 110, 0.15);
-  --ach-behind: #f2a08b;
-  --ach-behind-soft: rgba(242, 160, 139, 0.14);
-  --ach-none: #9aa9c4;
-  --ach-none-soft: rgba(154, 169, 196, 0.13);
-  --ach-excused: #7eb5ec;
+  --ach-good: #7ae0bc;
+  --ach-good-soft: rgba(122, 224, 188, 0.16);
+  --ach-steady: #f0cc75;
+  --ach-steady-soft: rgba(240, 204, 117, 0.16);
+  --ach-behind: #f7aa96;
+  --ach-behind-soft: rgba(247, 170, 150, 0.16);
+  --ach-none: #b0bfd8;
+  --ach-none-soft: rgba(176, 191, 216, 0.16);
+  --ach-excused: #8ac0f4;
 
   --ach-card: var(--surface-card, #202c45);
   --ach-card-subtle: var(--surface-nested, #161e2e);
-  --ach-line: var(--border-default, #33415a);
-  --ach-divider: var(--border-subtle, #2a3750);
+  --ach-line: var(--border-default, #354563);
+  --ach-divider: var(--border-subtle, #2b3954);
   --ach-ink: var(--text-primary, #f4f7ff);
-  --ach-body: var(--text-secondary, #aebbd4);
-  --ach-muted: var(--text-muted, #8e9bb5);
+  --ach-body: var(--text-secondary, #c2cee4);
+  --ach-muted: #a9b7d0;
   --ach-track: #151f33;
   --ach-tab-track: #161e2e;
-  --ach-tab-active-bg: #263554;
-  --ach-tab-active-shadow: 0 2px 10px rgba(0, 0, 0, 0.32);
-  --ach-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
-  --ach-shadow-hover: 0 8px 24px rgba(0, 0, 0, 0.36);
-  --ach-primary: #21765f;
-  --ach-primary-hover: #298b71;
-  --ach-on-primary: #f4f7ff;
+  --ach-tab-active-bg: #2a3b5e;
+  --ach-tab-active-shadow: 0 2px 10px rgba(0, 0, 0, 0.36);
+  --ach-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
+  --ach-shadow-hover: 0 8px 24px rgba(0, 0, 0, 0.4);
+  --ach-primary: #1b6953;
+  --ach-primary-hover: #217d63;
+  --ach-on-primary: #ffffff;
 }
 
 .ach-page [data-tone="good"] {
@@ -147,7 +147,7 @@
 
 .ach-tabs {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 4px;
   padding: 4px;
   border-radius: 14px;
@@ -385,9 +385,10 @@
   padding-top: 10px;
   border-top: 1px solid var(--ach-divider);
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 8px 10px;
 }
 
 .ach-status {
@@ -402,6 +403,307 @@
 
 .ach-status svg {
   flex-shrink: 0;
+}
+
+/* ---------- Mini 7-Day Presence Strip ---------- */
+.ach-mini-presence {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-inline-start: auto;
+}
+
+.ach-mini-bars {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 14px;
+}
+
+.ach-mini-bar {
+  display: block;
+  width: 5px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--ach-track);
+  transition: height 180ms cubic-bezier(0.16, 1, 0.3, 1), background-color 180ms ease;
+}
+
+.ach-mini-bar[data-active="1"] {
+  height: 14px;
+  background: var(--ach-good);
+}
+
+.ach-mini-bar[data-today="1"][data-active="0"] {
+  background: transparent;
+  border: 1.5px solid var(--ach-good);
+  height: 10px;
+}
+
+.ach-mini-caption {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--ach-muted);
+  white-space: nowrap;
+}
+
+/* ---------- Reality Spotlight Hero ---------- */
+.ach-spotlight {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 16px;
+  padding: 16px 18px;
+  border-radius: 18px;
+  background: var(--ach-card);
+  border: 1px solid var(--ach-line);
+  box-shadow: var(--ach-shadow);
+}
+
+.ach-spotlight-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  flex: 1 1 240px;
+  min-width: 0;
+}
+
+.ach-spotlight-lead {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--ach-ink);
+  text-wrap: balance;
+}
+
+.ach-spotlight-lead strong {
+  font-weight: 800;
+}
+
+.ach-spotlight-accent {
+  color: var(--ach-good);
+}
+
+.ach-spotlight-next {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--ach-body);
+}
+
+.ach-spotlight-label {
+  font-weight: 700;
+  color: var(--ach-muted);
+}
+
+.ach-spotlight-cta {
+  flex-shrink: 0;
+  min-height: 40px;
+  padding: 0 15px;
+  font-size: 12px;
+}
+
+/* ---------- Reflection Strip ---------- */
+.ach-reflect-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 14px;
+  padding: 14px 16px;
+  border-radius: 18px;
+  background: var(--ach-card);
+  border: 1px solid var(--ach-line);
+  box-shadow: var(--ach-shadow);
+}
+
+.ach-reflect-main {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  flex: 1 1 220px;
+  min-width: 0;
+}
+
+.ach-reflect-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.ach-reflect-copy strong {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ach-ink);
+}
+
+.ach-reflect-copy span {
+  font-size: 11.5px;
+  color: var(--ach-muted);
+  line-height: 1.5;
+}
+
+.ach-reflect-btn {
+  min-height: 40px;
+  padding: 0 14px;
+  font-size: 12px;
+  flex-shrink: 0;
+}
+
+/* ---------- Real Activity Feed ---------- */
+.ach-feed-section {
+  background: var(--ach-card);
+  border: 1px solid var(--ach-line);
+  border-radius: 20px;
+  padding: 18px 20px;
+  box-shadow: var(--ach-shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ach-feed-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.ach-feed-head h2 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--ach-ink);
+}
+
+.ach-feed-count {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ach-muted);
+  white-space: nowrap;
+}
+
+.ach-feed-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.ach-feed-list li + li {
+  border-top: 1px solid var(--ach-divider);
+}
+
+.ach-feed-item {
+  all: unset;
+  box-sizing: border-box;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 4px;
+  min-height: 52px;
+  cursor: pointer;
+  text-align: start;
+  border-radius: 10px;
+  transition: background-color 150ms ease;
+}
+
+.ach-feed-item:hover {
+  background: var(--ach-card-subtle);
+}
+
+.ach-feed-item:focus-visible {
+  outline: 2px solid var(--ach-good);
+  outline-offset: 2px;
+}
+
+.ach-feed-ico {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  background: var(--ach-good-soft);
+  color: var(--ach-good);
+}
+
+.ach-feed-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+
+.ach-feed-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ach-ink);
+  line-height: 1.45;
+}
+
+.ach-feed-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--ach-muted);
+}
+
+.ach-feed-chev {
+  color: var(--ach-muted);
+  flex-shrink: 0;
+  transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.ach-feed-item:hover .ach-feed-chev {
+  transform: translateX(-2px);
+  color: var(--ach-ink);
+}
+
+.ach-feed-toggle {
+  all: unset;
+  box-sizing: border-box;
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ach-good);
+  cursor: pointer;
+  transition: background-color 150ms ease;
+}
+
+.ach-feed-toggle:hover {
+  background: var(--ach-good-soft);
+}
+
+.ach-feed-toggle .ach-rot {
+  transform: rotate(180deg);
+}
+
+.ach-feed-empty {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 4px 0 2px;
+}
+
+.ach-feed-empty p {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.65;
+  color: var(--ach-body);
 }
 
 /* ---------- Detail View Header & Hero ---------- */
@@ -735,9 +1037,8 @@
 
 .ach-day[data-kind="future"] {
   background: transparent;
-  border: 1px solid var(--ach-divider);
+  border: 1px solid var(--ach-line);
   color: var(--ach-muted);
-  opacity: 0.7;
 }
 
 .ach-day[data-kind="future"][data-sched="0"] {
@@ -919,12 +1220,107 @@
   border: 0;
 }
 
+/* Guarantee WCAG AA+ contrast on all Achievement buttons & interactive surfaces,
+   beating global #root .app button (1,1,1) color / hover / active rules in theme-engine.css */
+#root .app .ach-page .ach-btn-primary {
+  background-color: var(--ach-primary);
+  color: var(--ach-on-primary);
+  border-color: transparent;
+}
+
+#root .app .ach-page .ach-btn-primary :is(span, svg) {
+  color: var(--ach-on-primary);
+}
+
+#root .app .ach-page .ach-btn-primary:hover,
+#root .app .ach-page .ach-btn-primary:active {
+  background-color: var(--ach-primary-hover);
+  color: var(--ach-on-primary);
+}
+
+#root .app .ach-page .ach-btn-secondary,
+#root .app .ach-page .ach-back {
+  background-color: var(--ach-card);
+  color: var(--ach-ink);
+  border-color: var(--ach-line);
+}
+
+#root .app .ach-page .ach-btn-secondary:hover,
+#root .app .ach-page .ach-btn-secondary:active,
+#root .app .ach-page .ach-back:hover,
+#root .app .ach-page .ach-back:active {
+  background-color: var(--ach-card-subtle);
+  border-color: var(--ach-good);
+  color: var(--ach-good);
+}
+
+#root .app .ach-page .ach-card {
+  background-color: var(--ach-card);
+  color: var(--ach-ink);
+}
+
+#root .app .ach-page .ach-card:hover,
+#root .app .ach-page .ach-card:active {
+  background-color: var(--ach-card);
+  border-color: var(--c, var(--ach-good));
+  color: var(--ach-ink);
+}
+
+#root .app .ach-page .ach-feed-item {
+  background-color: transparent;
+  color: var(--ach-ink);
+}
+
+#root .app .ach-page .ach-feed-item:hover,
+#root .app .ach-page .ach-feed-item:active {
+  background-color: var(--ach-card-subtle);
+  color: var(--ach-ink);
+}
+
+#root .app .ach-page .ach-feed-toggle {
+  background-color: transparent;
+  color: var(--ach-good);
+}
+
+#root .app .ach-page .ach-feed-toggle:hover,
+#root .app .ach-page .ach-feed-toggle:active {
+  background-color: var(--ach-good-soft);
+  color: var(--ach-good);
+}
+
+#root .app .ach-page .ach-tabs button {
+  background-color: transparent;
+  color: var(--ach-body);
+}
+
+#root .app .ach-page .ach-tabs button:hover:not(.active),
+#root .app .ach-page .ach-tabs button:active:not(.active) {
+  background-color: transparent;
+  color: var(--ach-ink);
+}
+
+#root .app .ach-page .ach-tabs button.active,
+#root .app .ach-page .ach-tabs button.active:hover,
+#root .app .ach-page .ach-tabs button.active:active {
+  background-color: var(--ach-tab-active-bg);
+  color: var(--ach-good);
+}
+
 @media (max-width: 420px) {
   .ach-card {
     padding: 16px;
   }
-  .ach-block {
+  .ach-block,
+  .ach-feed-section {
     padding: 16px;
+  }
+  .ach-spotlight,
+  .ach-reflect-bar {
+    padding: 14px 16px;
+  }
+  .ach-spotlight-cta,
+  .ach-reflect-btn {
+    width: 100%;
   }
   .ach-kpi-grid {
     gap: 8px;
@@ -947,6 +1343,8 @@
 @media (prefers-reduced-motion: reduce) {
   .ach-card,
   .ach-chev,
+  .ach-feed-chev,
+  .ach-mini-bar,
   .ach-bar i,
   .ach-ring-fill,
   .ach-details-chev,

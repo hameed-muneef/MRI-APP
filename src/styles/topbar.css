@@ -1,0 +1,426 @@
+/* ==========================================================================
+   Al-Rabbaniyyun — Unified Global Top Bar (header.topbar)
+   --------------------------------------------------------------------------
+   Single source of truth across EVERY screen in Light & Dark modes.
+   Aesthetic: Serene frosted glass + subtle emerald-gold architectural hairline,
+   refined Arabic calligraphy wordmark, smart back-to-home navigation, quiet
+   unboxed Hijri date (desktop), and crisp tactile utility controls.
+   ========================================================================== */
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main header.topbar {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 1000 !important;
+  width: 100% !important;
+  min-height: 58px !important;
+  height: auto !important;
+  padding: max(8px, env(safe-area-inset-top)) 16px 8px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 12px !important;
+  flex-wrap: nowrap !important;
+  box-sizing: border-box !important;
+  background: rgba(255, 255, 255, 0.92) !important;
+  -webkit-backdrop-filter: saturate(165%) blur(18px) !important;
+  backdrop-filter: saturate(165%) blur(18px) !important;
+  border: 0 !important;
+  border-bottom: 1px solid rgba(15, 92, 69, 0.14) !important;
+  box-shadow: 0 2px 14px rgba(15, 55, 38, 0.06) !important;
+  color: var(--rb-text-primary) !important;
+}
+
+html:root:root:root:root:root[data-theme="dark"] #root .app.app main.main header.topbar {
+  background: rgba(14, 28, 22, 0.90) !important;
+  border-bottom: 1px solid rgba(143, 224, 196, 0.16) !important;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.36) !important;
+  color: var(--rb-text-primary) !important;
+}
+
+/* Signature 2px emerald-gold architectural hairline along the top edge */
+html:root:root:root:root:root[data-theme] #root .app.app main.main header.topbar::before {
+  content: "" !important;
+  display: block !important;
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 0;
+  height: 2px;
+  background: linear-gradient(90deg, #0F5C45 0%, #C89B2B 50%, #1B7F5E 100%);
+  opacity: 0.85;
+  pointer-events: none;
+}
+
+html:root:root:root:root:root[data-theme="dark"] #root .app.app main.main header.topbar::before {
+  background: linear-gradient(90deg, #1B7F5E 0%, #E4C061 50%, #269B74 100%);
+  opacity: 0.72;
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main header.topbar::after {
+  display: none !important;
+}
+
+/* ---------- Zone 1: Brand Lockup & Smart Breadcrumb ---------- */
+html:root:root:root:root:root[data-theme] #root .app.app main.main header.topbar > .crumb {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  min-width: 0 !important;
+  flex: 1 1 auto !important;
+  overflow: hidden !important;
+  color: var(--rb-text-primary) !important;
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main header.topbar .crumb-home {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 9px !important;
+  padding: 3px 6px 3px 4px !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 11px !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: var(--rb-text-primary) !important;
+  cursor: pointer;
+  flex-shrink: 0;
+  white-space: nowrap;
+  transition: background-color 160ms ease;
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main header.topbar .crumb-home:hover {
+  background: rgba(15, 92, 69, 0.07) !important;
+}
+
+html:root:root:root:root:root[data-theme="dark"] #root .app.app main.main header.topbar .crumb-home:hover {
+  background: rgba(116, 228, 188, 0.10) !important;
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main header.topbar .topbar-brand-mark {
+  width: 32px !important;
+  height: 32px !important;
+  border-radius: 10px !important;
+  display: grid !important;
+  place-items: center !important;
+  flex-shrink: 0;
+  background: linear-gradient(135deg, #EDF7F1 0%, #E1F1E9 100%) !important;
+  border: 1px solid rgba(15, 92, 69, 0.22) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8) !important;
+}
+
+html:root:root:root:root:root[data-theme="dark"] #root .app.app main.main header.topbar .topbar-brand-mark {
+  background: linear-gradient(135deg, rgba(27, 127, 94, 0.28) 0%, rgba(15, 92, 69, 0.22) 100%) !important;
+  border: 1px solid rgba(228, 192, 97, 0.34) !important;
+  box-shadow: none !important;
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main header.topbar .topbar-brand-mark img {
+  width: 20px;
+  height: 20px;
+  display: block;
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main header.topbar .topbar-brand-text {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main header.topbar .topbar-brand-name {
+  font-family: 'Noto Naskh Arabic', 'IBM Plex Sans Arabic', serif !important;
+  font-size: 1.06rem !important;
+  font-weight: 700 !important;
+  line-height: 1.25 !important;
+  letter-spacing: 0 !important;
+  color: #0F5C45 !important;
+}
+
+html:root:root:root:root:root[data-theme="dark"] #root .app.app main.main header.topbar .topbar-brand-name {
+  color: #F2F8F5 !important;
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main header.topbar .topbar-brand-sub {
+  font-size: 0.76rem !important;
+  font-weight: 500 !important;
+  color: var(--rb-text-secondary) !important;
+  padding-inline-start: 8px;
+  border-inline-start: 1px solid var(--rb-border-divider);
+}
+
+/* Visible refined breadcrumb separator */
+html:root:root:root:root:root[data-theme] #root .app.app main.main header.topbar > .crumb > svg.crumb-sep {
+  display: inline-flex !important;
+  flex-shrink: 0;
+  color: var(--rb-chevron) !important;
+  stroke: var(--rb-chevron) !important;
+  opacity: 0.7;
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main header.topbar > .crumb strong.crumb-current {
+  font-size: 0.95rem !important;
+  font-weight: 700 !important;
+  line-height: 1.35 !important;
+  color: var(--rb-text-primary) !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  min-width: 0;
+}
+
+/* ---------- Zone 2: Quiet Unboxed Hijri Context (Desktop/Tablet) ---------- */
+html:root:root:root:root:root[data-theme] #root .app.app main.main header.topbar .topbar-date-context {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8rem !important;
+  font-weight: 500 !important;
+  color: var(--rb-text-secondary) !important;
+  white-space: nowrap;
+  flex-shrink: 0;
+  background: transparent !important;
+  border: 0 !important;
+  padding: 0 8px !important;
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main header.topbar .topbar-date-context .topbar-date-sep {
+  color: var(--rb-gold) !important;
+  font-weight: 700;
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main header.topbar .topbar-date-context .topbar-date-hijri {
+  color: var(--rb-text-accent) !important;
+  font-weight: 600;
+}
+
+/* ---------- Zone 3: Tactile Utility Actions ---------- */
+html:root:root:root:root:root[data-theme] #root .app.app main.main header.topbar .top-actions {
+  display: flex !important;
+  align-items: center !important;
+  gap: 7px !important;
+  flex-wrap: nowrap !important;
+  flex-shrink: 0 !important;
+  min-width: 0;
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main header.topbar :is(.icon-btn, .notif-bell, .topbar-settings, .topbar-back):not(.notif-panel *) {
+  position: relative;
+  width: 38px !important;
+  height: 38px !important;
+  min-width: 38px !important;
+  min-height: 38px !important;
+  padding: 0 !important;
+  border-radius: 11px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background: #F3F7F4 !important;
+  border: 1px solid #D4E4DC !important;
+  color: #144F3D !important;
+  box-shadow: none !important;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease, transform 140ms ease;
+}
+
+html:root:root:root:root:root[data-theme="dark"] #root .app.app main.main header.topbar :is(.icon-btn, .notif-bell, .topbar-settings, .topbar-back):not(.notif-panel *) {
+  background: rgba(255, 255, 255, 0.06) !important;
+  border: 1px solid rgba(143, 224, 196, 0.18) !important;
+  color: #D9EFE5 !important;
+}
+
+/* Keep comfortable 44px touch target without bloating the 38px visual tile */
+html:root:root:root:root:root[data-theme] #root .app.app main.main header.topbar :is(.icon-btn, .notif-bell, .topbar-settings, .topbar-back):not(.notif-panel *)::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main header.topbar :is(.icon-btn, .notif-bell, .topbar-settings, .topbar-back):not(.notif-panel *) :is(svg, path, circle, line, polyline, rect) {
+  color: inherit !important;
+  stroke: currentColor !important;
+}
+
+html:root:root:root:root:root[data-theme="light"] #root .app.app main.main header.topbar :is(.icon-btn, .notif-bell, .topbar-settings, .topbar-back):not(.notif-panel *):hover {
+  background: #E6F5EE !important;
+  border-color: #96CEB4 !important;
+  color: #0E6248 !important;
+}
+
+html:root:root:root:root:root[data-theme="dark"] #root .app.app main.main header.topbar :is(.icon-btn, .notif-bell, .topbar-settings, .topbar-back):not(.notif-panel *):hover {
+  background: rgba(116, 228, 188, 0.16) !important;
+  border-color: rgba(116, 228, 188, 0.42) !important;
+  color: #8AF0CA !important;
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main header.topbar :is(.icon-btn, .notif-bell, .topbar-settings, .topbar-back):not(.notif-panel *):active {
+  transform: scale(0.96);
+}
+
+/* Warm sun accent in Light mode & serene moon tint in Dark mode */
+html:root:root:root:root:root[data-theme="light"] #root .app.app main.main header.topbar .appearance-toggle {
+  color: #A66E0C !important;
+  background: #FDF8EC !important;
+  border-color: #E7D5A8 !important;
+}
+html:root:root:root:root:root[data-theme="light"] #root .app.app main.main header.topbar .appearance-toggle:hover {
+  background: #F9EED2 !important;
+  border-color: #D4B46A !important;
+  color: #855505 !important;
+}
+
+html:root:root:root:root:root[data-theme="dark"] #root .app.app main.main header.topbar .appearance-toggle {
+  color: #F4DB86 !important;
+  background: rgba(244, 219, 134, 0.10) !important;
+  border-color: rgba(244, 219, 134, 0.28) !important;
+}
+html:root:root:root:root:root[data-theme="dark"] #root .app.app main.main header.topbar .appearance-toggle:hover {
+  background: rgba(244, 219, 134, 0.18) !important;
+  border-color: rgba(244, 219, 134, 0.46) !important;
+}
+
+/* Active Settings button state */
+html:root:root:root:root:root[data-theme="light"] #root .app.app main.main header.topbar .topbar-settings.active {
+  background: #E2F3EB !important;
+  border-color: #7BBFA1 !important;
+  color: #0E6248 !important;
+}
+
+html:root:root:root:root:root[data-theme="dark"] #root .app.app main.main header.topbar .topbar-settings.active {
+  background: rgba(116, 228, 188, 0.22) !important;
+  border-color: rgba(116, 228, 188, 0.52) !important;
+  color: #8AF0CA !important;
+}
+
+/* Profile chip */
+html:root:root:root:root:root[data-theme] #root .app.app main.main header.topbar .user-chip {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 7px !important;
+  height: 38px !important;
+  padding: 3px 10px 3px 4px !important;
+  border-radius: 11px !important;
+  background: #F3F7F4 !important;
+  border: 1px solid #D4E4DC !important;
+  color: var(--rb-text-primary) !important;
+  font-size: 0.82rem !important;
+  font-weight: 600 !important;
+  box-shadow: none !important;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+html:root:root:root:root:root[data-theme="dark"] #root .app.app main.main header.topbar .user-chip {
+  background: rgba(255, 255, 255, 0.06) !important;
+  border-color: rgba(143, 224, 196, 0.18) !important;
+  color: var(--rb-text-primary) !important;
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main header.topbar .user-chip-avatar {
+  width: 28px !important;
+  height: 28px !important;
+  border-radius: 8px !important;
+  display: grid !important;
+  place-items: center !important;
+  background: #16795A !important;
+  color: #FFFFFF !important;
+  font-size: 0.8rem !important;
+  font-weight: 700 !important;
+  flex-shrink: 0;
+}
+
+html:root:root:root:root:root[data-theme="dark"] #root .app.app main.main header.topbar .user-chip-avatar {
+  background: rgba(116, 228, 188, 0.24) !important;
+  color: #8AF0CA !important;
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main header.topbar .user-chip-name {
+  color: var(--rb-text-primary) !important;
+  max-width: 110px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Admin entry link */
+html:root:root:root:root:root[data-theme] #root .app.app main.main header.topbar .admin-entry {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  height: 36px !important;
+  padding: 0 10px !important;
+  border-radius: 10px !important;
+  background: var(--rb-chip-emerald-bg) !important;
+  border: 1px solid var(--rb-border-card-hover) !important;
+  color: var(--rb-text-accent) !important;
+  font-size: 0.78rem !important;
+  font-weight: 700 !important;
+  text-decoration: none !important;
+  white-space: nowrap;
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main header.topbar .admin-entry :is(svg, path) {
+  color: var(--rb-text-accent) !important;
+  stroke: var(--rb-text-accent) !important;
+}
+
+/* Cloud sync retry button (only visible if offline/saving) */
+html:root:root:root:root:root[data-theme] #root .app.app main.main header.topbar .top-date {
+  display: flex;
+  align-items: center;
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main header.topbar .cloud-status.saved {
+  display: none !important;
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main header.topbar .cloud-status.saving {
+  font-size: 0.74rem !important;
+  font-weight: 600 !important;
+  color: var(--rb-text-secondary) !important;
+  white-space: nowrap;
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main header.topbar .cloud-status.offline {
+  padding: 5px 9px !important;
+  border-radius: 9px !important;
+  background: var(--rb-danger-bg) !important;
+  border: 1px solid var(--rb-danger-border) !important;
+  color: var(--rb-danger-text) !important;
+  font-size: 0.74rem !important;
+  font-weight: 700 !important;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+/* ---------- Responsive Rules ---------- */
+@media (max-width: 879px) {
+  html:root:root:root:root:root[data-theme] #root .app.app main.main header.topbar .topbar-date-context {
+    display: none !important;
+  }
+}
+
+@media (max-width: 640px) {
+  html:root:root:root:root:root[data-theme] #root .app.app main.main header.topbar .topbar-brand-sub {
+    display: none !important;
+  }
+  html:root:root:root:root:root[data-theme] #root .app.app main.main header.topbar .user-chip {
+    padding: 3px !important;
+  }
+  html:root:root:root:root:root[data-theme] #root .app.app main.main header.topbar .user-chip-name {
+    display: none !important;
+  }
+}
+
+@media (max-width: 540px) {
+  html:root:root:root:root:root[data-theme] #root .app.app main.main header.topbar {
+    min-height: 54px !important;
+    padding: max(7px, env(safe-area-inset-top)) 12px 7px !important;
+    gap: 8px !important;
+  }
+  /* On inner screens on narrow phones: show [Back Arrow] + [Page Title] cleanly */
+  html:root:root:root:root:root[data-theme] #root .app.app main.main header.topbar.is-inner .crumb-home,
+  html:root:root:root:root:root[data-theme] #root .app.app main.main header.topbar.is-inner .crumb-sep {
+    display: none !important;
+  }
+  html:root:root:root:root:root[data-theme] #root .app.app main.main header.topbar .top-actions {
+    gap: 6px !important;
+  }
+}

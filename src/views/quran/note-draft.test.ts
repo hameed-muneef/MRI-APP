@@ -1,6 +1,6 @@
 // المسودة اللي المستخدم بيكتبها على آية مالهاش علاقة بحذف ملاحظة آية تانية.
 import {describe, expect, it} from 'vitest';
-import {autoScrollSpeedLabel, noteTextAfterDelete} from './MushafPages';
+import {autoScrollPxPerSec, autoScrollSpeedLabel, noteTextAfterDelete, stepAutoScrollSpeed} from './MushafPages';
 
 const notes = [
   {id: 'a', surah: 2, ayahStart: 5, body: 'ملاحظة الآية ٥'},
@@ -35,5 +35,15 @@ describe('autoScrollSpeedLabel', () => {
     expect(autoScrollSpeedLabel(360)).toBe('متوسط');
     expect(autoScrollSpeedLabel(700)).toBe('سريع');
     expect(autoScrollSpeedLabel(1400)).toBe('الأسرع');
+  });
+
+  it('يحول شريط السرعة إلى وتيرة قراءة مريحة متصاعدة ويبدّل الدرجات بدقة', () => {
+    expect(autoScrollPxPerSec(90)).toBeGreaterThanOrEqual(10);
+    expect(autoScrollPxPerSec(360)).toBeGreaterThan(autoScrollPxPerSec(180));
+    expect(autoScrollPxPerSec(1200)).toBeGreaterThan(autoScrollPxPerSec(700));
+    expect(stepAutoScrollSpeed(180, 1)).toBe(360);
+    expect(stepAutoScrollSpeed(180, -1)).toBe(90);
+    expect(stepAutoScrollSpeed(90, -1)).toBe(90);
+    expect(stepAutoScrollSpeed(1200, 1)).toBe(1200);
   });
 });

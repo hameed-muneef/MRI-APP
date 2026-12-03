@@ -19,12 +19,12 @@ export default function QiblaScreen({ notify }: Props) {
   const geo = useGeolocation(true);
   const central = useCentralLocation();
   // المدينة اليدوية مشتركة مركزيًا: تنعكس على المواقيت والمساجد وتبقى بعد إعادة الفتح.
-  const manualCity = central.manual ? { name: central.manual.label, lat: central.manual.latitude, lon: central.manual.longitude } : null;
+  const manualCity = central.manual
+    ? { name: central.manual.label, lat: central.manual.latitude, lon: central.manual.longitude }
+    : null;
   const [query, setQuery] = useState('');
   const [showPicker, setShowPicker] = useState(false);
   const [digitalOnly, setDigitalOnly] = useState(false);
-  // بطاقة الخطوات تظهر أول مرة فقط: إخفاؤها يُحفظ محليًا فلا تتكرر مع كل زيارة،
-  // بينما تبقى إرشادات الإذن السياقية (لوحة إذن الموقع) ظاهرة عند الحاجة.
   const [showSteps, setShowSteps] = useState(() => {
     try { return localStorage.getItem(QIBLA_STEPS_KEY) !== '1'; } catch { return true; }
   });
@@ -34,44 +34,53 @@ export default function QiblaScreen({ notify }: Props) {
   };
   useBackHandler(() => setShowPicker(false), showPicker);
 
-  // Effective coordinates: manual overrides GPS
-  const coords = manualCity
-    ? { latitude: manualCity.lat, longitude: manualCity.lon }
-    : geo.coords;
+  // الإحداثيات الفعالة (مُثبّتة بالـ useMemo لتفادي إعادة الحساب غير الضرورية)
+  const effectiveLat = manualCity ? manualCity.lat : (geo.coords?.latitude ?? null);
+  const effectiveLon = manualCity ? manualCity.lon : (geo.coords?.longitude ?? null);
+  const coords = useMemo(
+    () => (effectiveLat !== null && effectiveLon !== null ? { latitude: effectiveLat, longitude: effectiveLon } : null),
+    [effectiveLat, effectiveLon],
+  );
 
   const compass = useCompassHeading(true, coords);
 
   const qibla = useMemo(() => (coords ? qiblaBearing(coords.latitude, coords.longitude) : 0), [coords]);
   const distance = useMemo(() => (coords ? distanceToKaabaKm(coords.latitude, coords.longitude) : 0), [coords]);
-  const nearest = useMemo(() => (coords && !manualCity ? findNearestCity(coords.latitude, coords.longitude) : null), [coords, manualCity]);
-  // بدون موقع مفيش زاوية قبلة أصلًا: ما نعرضش 0° ولا نسيب المؤشر يقف على الشمال.
-  const hasLocation = coords !== null;
-  const turn = useMemo(
-    () => (compass.heading === null || !hasLocation ? null : turnInstruction(compass.heading, qibla)),
-    [compass.heading, qibla, hasLocation],
+  const nearest = useMemo(
+    () => (coords && !manualCity ? findNearestCity(coords.latitude, coords.longitude) : null),
+    [coords, manualCity],
   );
-  const aligned = turn?.direction === 'aligned';
 
-  useEffect(() => {
-    if (!compass.hasSensor) setDigitalOnly(true);
-  }, [compass.hasSensor]);
+  const hasLocation = coords !== null;
+  // لا نعتمد القراءة النسبية كاتجاه شمال حقيقي حتى لا نضلّل المستخدم باتجاه خاطئ
+  const liveReliableHeading = compass.isReliable ? compass.heading : null;
+  const turn = useMemo(
+    () => (liveReliableHeading === null || !hasLocation ? null : turnInstruction(liveReliableHeading, qibla)),
+    [liveReliableHeading, qibla, hasLocation],
+  );
+  const aligned = turn?.direction === 'aligned' && compass.status === 'ready';
 
-  // Haptic feedback on alignment
+  // اهتزاز خفيف عند المحاذاة الحقيقية فقط
   useEffect(() => {
     if (!aligned) return;
     try { navigator.vibrate?.([90, 60, 160]); } catch { /* ignore */ }
   }, [aligned]);
 
   const headingSourceLabel = (source: typeof compass.source, accuracy: number | null): string => {
+    if (compass.permissionState === 'prompt') return 'بانتظار تفعيل البوصلة';
     if (source === null) return '—';
     if (source === 'native') {
       if (accuracy !== null && accuracy <= 1) return 'مستشعر الجهاز · يحتاج معايرة';
       if (accuracy === 2) return 'مستشعر الجهاز · دقة متوسطة';
       return 'مستشعر الجهاز · دقة عالية';
     }
-    if (source === 'webkit') return 'بوصلة النظام';
+    if (source === 'webkit') {
+      return compass.status === 'needs-calibration'
+        ? 'بوصلة النظام · تحتاج معايرة'
+        : 'بوصلة النظام (شمال حقيقي)';
+    }
     if (source === 'absolute') return 'اتجاه مطلق (شمال حقيقي)';
-    return 'اتجاه نسبي (مش مطلق)';
+    return 'اتجاه نسبي (لا يعتمد الشمال)';
   };
 
   const statusText = (s: GeoStatus): string => {
@@ -96,6 +105,16 @@ export default function QiblaScreen({ notify }: Props) {
     geo.request();
   };
 
+  const handleEnableCompass = async () => {
+    const granted = await compass.requestPermission();
+    if (granted) {
+      setDigitalOnly(false);
+      notify?.('تم تفعيل البوصلة');
+    } else {
+      notify?.('لم يُمنح إذن البوصلة — تظهر زاوية القبلة الثابتة من الشمال');
+    }
+  };
+
   const filtered = searchCities(query);
 
   return (
@@ -115,25 +134,39 @@ export default function QiblaScreen({ notify }: Props) {
         <div className="qibla-steps" role="note">
           <div className="qibla-steps-head">
             <strong>3 خطوات سريعة</strong>
-            <button className="qibla-steps-close" onClick={dismissSteps} aria-label="إخفاء"><X size={16} aria-hidden="true" /></button>
+            <button className="qibla-steps-close" onClick={dismissSteps} aria-label="إخفاء">
+              <X size={16} aria-hidden="true" />
+            </button>
           </div>
           <ol>
-            <li>فعّل الموقع (أو اختر مدينتك).</li>
-            <li>ضع الهاتف مسطحًا (أفقيًا) قدر الإمكان.</li>
-            <li>دُر حتى يصير المؤشر أخضر.</li>
+            <li>فعّل الموقع (أو اختر مدينتك) لحساب الزاوية بدقة.</li>
+            <li>أمسك الهاتف أفقيًا أو بزاوية مريحة بعيدًا عن المعادن.</li>
+            <li>دُر حتى يصبح سهم الكعبة تحت المؤشر العلوي مباشرة.</li>
           </ol>
         </div>
       )}
 
       <div className="qibla-card">
         {hasLocation ? (
-          <CompassDial heading={compass.heading} qibla={qibla} digitalOnly={digitalOnly} />
+          <CompassDial
+            heading={liveReliableHeading}
+            qibla={qibla}
+            digitalOnly={digitalOnly}
+            aligned={aligned}
+            live={liveReliableHeading !== null}
+          />
         ) : (
           <div className="qibla-nolocation" role="status">
             <MapPin size={24} aria-hidden="true" />
-            <strong>مفيش موقع بعد</strong>
-            <span>فعّل الموقع أو اختر مدينتك، وبعدها نحسب اتجاه القبلة من مكانك.</span>
+            <strong>لم يُحدَّد الموقع بعد</strong>
+            <span>فعّل الموقع أو اختر مدينتك، وبعدها نحسب اتجاه القبلة بدقة من مكانك.</span>
           </div>
+        )}
+
+        {compass.permissionState === 'prompt' && (
+          <button className="soft-btn qibla-enable-btn" onClick={() => void handleEnableCompass()}>
+            <Compass size={16} /> تفعيل البوصلة المباشرة
+          </button>
         )}
 
         <div className={`qibla-status ${aligned ? 'aligned' : ''}`}>
@@ -141,13 +174,19 @@ export default function QiblaScreen({ notify }: Props) {
             <span className="qibla-aligned">أنت الآن باتجاه القبلة ✓</span>
           ) : !hasLocation ? (
             <span>بانتظار الموقع…</span>
+          ) : compass.permissionState === 'prompt' ? (
+            <span>اضغط «تفعيل البوصلة المباشرة» أو اتبع الزاوية {Math.round(qibla)}° من الشمال.</span>
+          ) : compass.source === 'relative' ? (
+            <span>زاوية القبلة {Math.round(qibla)}° ({bearingToCardinal(qibla)}) من الشمال الحقيقي</span>
           ) : !compass.hasSensor ? (
-            <span>لا يوجد مستشعر بوصلة، فاتبع زاوية القبلة أدناه.</span>
-          ) : compass.heading === null ? (
-            <span>في انتظار اتجاه الجهاز…</span>
+            <span>زاوية القبلة {Math.round(qibla)}° ({bearingToCardinal(qibla)}) من الشمال الحقيقي</span>
+          ) : liveReliableHeading === null ? (
+            <span>جارٍ قراءة مستشعر البوصلة…</span>
           ) : turn ? (
             <span>
-              دُر {turn.direction === 'right' ? 'يمينًا' : 'يسارًا'} {turn.degrees}°
+              {turn.direction === 'aligned'
+                ? 'أنت باتجاه القبلة (يُرجى معايرة البوصلة للتأكيد)'
+                : `دُر ${turn.direction === 'right' ? 'يمينًا' : 'يسارًا'} ${turn.degrees}°`}
             </span>
           ) : null}
         </div>
@@ -159,7 +198,7 @@ export default function QiblaScreen({ notify }: Props) {
           </div>
           <div className="qibla-info-row">
             <span>اتجاه جهازك</span>
-            <strong>{compass.heading === null ? '—' : `${Math.round(compass.heading)}°`}</strong>
+            <strong>{liveReliableHeading === null ? '—' : `${Math.round(liveReliableHeading)}° · ${bearingToCardinal(liveReliableHeading)}`}</strong>
           </div>
           <div className="qibla-info-row">
             <span>مصدر الاتجاه</span>
@@ -178,29 +217,32 @@ export default function QiblaScreen({ notify }: Props) {
                   accuracy: manualCity ? null : geo.coords?.accuracy,
                   label: manualCity?.name,
                 })}
-                <small> ({coords.latitude.toFixed(3)}°, {coords.longitude.toFixed(3)}°{!manualCity && nearest ? ` · ${nearest.name}` : ''})</small>
+                <small>
+                  {' '}({coords.latitude.toFixed(3)}°, {coords.longitude.toFixed(3)}°
+                  {!manualCity && nearest ? ` · ${nearest.name}` : ''})
+                </small>
               </strong>
             </div>
           )}
         </div>
       </div>
 
-      {compass.tooTilted && !digitalOnly && (
-        <div className="qibla-banner warn">ضع الهاتف مسطحًا (أفقيًا) للحصول على دقة أفضل.</div>
+      {compass.tooTilted && !digitalOnly && liveReliableHeading !== null && (
+        <div className="qibla-banner warn">أمسك الهاتف باعتدال (أفقيًا أو قائمًا) دون ميل جانبي شديد للحصول على أدق قراءة.</div>
       )}
-      {!compass.hasSensor && (
+      {!compass.hasSensor && compass.permissionState !== 'prompt' && (
         <div className="qibla-banner info">
-          لا يوجد مستشعر بوصلة في هذا الجهاز أو المتصفح، فعُرضت زاوية القبلة رقميًا. وجّه الهاتف من الشمال بمقدار الزاوية أدناه.
+          لا يتوفر مستشعر بوصلة حي في هذا الجهاز أو المتصفح؛ القرص أعلاه ثابت على الشمال الحقيقي (N) ويُظهر سهم القبلة بزاوية {Math.round(qibla)}°.
         </div>
       )}
       {compass.source === 'relative' && (
         <div className="qibla-banner warn">
-          المتصفح بيبعت اتجاه نسبي مش مطلق، فالتوجيه تقديري وممكن يكون مائل. استخدم تطبيق أندرويد لدقة أعلى.
+          المتصفح يرسل اتجاهًا نسبيًا لا يشير للشمال الحقيقي، لذلك ثبّتنا القرص على الشمال (N) لتفادي أي اتجاه خاطئ. وجّه نفسك بزاوية {Math.round(qibla)}° ({bearingToCardinal(qibla)}) من الشمال أو استخدم تطبيق الهاتف للبوصلة المباشرة.
         </div>
       )}
       {compass.status === 'needs-calibration' && (
         <div className="qibla-banner warn">
-          حرّك الهاتف على شكل ∞ (رقم 8) لمعايرة البوصلة.
+          دقة المستشعر منخفضة — حرّك الهاتف على شكل ∞ (رقم 8) عدة مرات بعيدًا عن المعادن والمغناطيس لمعايرة البوصلة.
           <div className="qibla-calib-anim" aria-hidden="true" />
         </div>
       )}
@@ -267,7 +309,8 @@ export default function QiblaScreen({ notify }: Props) {
       )}
 
       <p className="muted small qibla-note">
-        ابتعد عن المعادن، وحرّك الهاتف على شكل ∞ للمعايرة.</p>
+        ابتعد عن المعادن والأغطية المغناطيسية، وحرّك الهاتف على شكل ∞ للمعايرة.
+      </p>
     </div>
   );
 }

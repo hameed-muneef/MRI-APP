@@ -1,6 +1,13 @@
 // سجل إنجاز مؤرّخ يبدأ من تفعيل الميزة فقط. لا يُنشأ منه أي تاريخ سابق.
 // يُحفظ داخل State (achievementLog) فيدخل في النسخة الاحتياطية والمزامنة السحابية.
-export type AchievementKind = 'bilquran_step' | 'adhkar_category' | 'wird_complete';
+export type AchievementKind =
+  | 'bilquran_step'
+  | 'adhkar_category'
+  | 'wird_complete'
+  | 'task_complete'
+  | 'quran_page'
+  | 'day_item_complete'
+  | 'reflection_entry';
 export type AchievementEntry = {id: string; kind: AchievementKind; date: string; refId: string; label?: string; at: string};
 
 export const ACHIEVEMENT_LOG_LIMIT = 4000;
@@ -19,6 +26,13 @@ export function appendEntry(log: AchievementEntry[] | undefined, entry: Achievem
   const current = log ?? [];
   if (current.some(item => item.id === entry.id)) return current;
   return trim([...current, entry]);
+}
+
+/** يحذف سجلًا بالمعرّف (مثلاً عند التراجع عن تأشير مهمة في اليوم نفسه). */
+export function removeEntry(log: AchievementEntry[] | undefined, id: string): AchievementEntry[] {
+  const current = log ?? [];
+  if (!current.some(item => item.id === id)) return current;
+  return current.filter(item => item.id !== id);
 }
 
 /** دمج بالمعرّف: يُبقى الأقدم زمنًا عند التعارض، ويُحذف الأقدم تاريخًا عند تجاوز الحد. */

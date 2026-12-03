@@ -44,6 +44,7 @@ import {
 import {playAudio, stopAudio, unlockAudioPlayback} from '../../notifications/audio';
 import {BUILTIN_SOUNDS, playBuiltInTone} from '../../notifications/builtin-sounds';
 import {BUNDLED_ADHAN_SOUNDS, EID_TAKBEERAT_SOUNDS} from '../../sounds/adhan-catalog';
+import {findNotificationTone} from '../../sounds/notification-tones';
 import {soundPlanForReminder} from '../../notifications/sound-selection';
 import {
   decodeImportBytes,
@@ -129,6 +130,8 @@ function soundTitleOf(soundId: string | undefined): string {
   if (adhan) return adhan.name.startsWith('أذان') ? adhan.name : `أذان ${adhan.name}`;
   const takbeer = EID_TAKBEERAT_SOUNDS.find(sound => sound.soundId === soundId);
   if (takbeer) return takbeer.name;
+  const tone = findNotificationTone(soundId);
+  if (tone) return tone.name;
   const builtin = BUILTIN_SOUNDS.find(sound => sound.id === soundId);
   if (builtin) return builtin.title;
   return 'صوت مخصص';
@@ -142,11 +145,7 @@ function extrasSummaryParts(draft: Draft): string[] {
     if (!isNaN(at.getTime())) parts.push(dayMonthFmt.format(at));
   }
   if (draft.recurrence !== 'none') parts.push(RECURRENCE_LABELS[draft.recurrence]);
-  if (draft.category !== 'reminder' && CATEGORY_LABELS[draft.category]) parts.push(CATEGORY_LABELS[draft.category]);
-  const sound = soundTitleOf(draft.soundId);
-  if (sound) parts.push(sound);
   if (draft.alarmMode) parts.push('نمط منبه');
-  if (draft.description.trim()) parts.push('ملاحظة');
   return parts;
 }
 
@@ -268,7 +267,6 @@ function clockReadout(reminder: Reminder, now: Date): {clock: string; dueText: s
 
 export default function RemindersPanel({
   notify,
-  goals = [],
 }: {
   notify: (message: string) => void;
   goals?: {id: string; title: string}[];
@@ -768,6 +766,9 @@ export default function RemindersPanel({
               onChange={event => setDraft({...draft, title: event.target.value})}
             />
           </label>
+          <label>نغمة التنبيه
+            <SoundSelectField value={draft.soundId} onChange={id => setDraft({...draft, soundId: id})} hideTakbeer/>
+          </label>
 
           <details
             className="notif-extras"
@@ -775,16 +776,6 @@ export default function RemindersPanel({
             onToggle={event => setExtrasOpen((event.target as HTMLDetailsElement).open)}
           >
             <summary><ChevronDown size={15}/> خيارات إضافية</summary>
-
-          <label>ملاحظة أو وصف (اختياري)
-            <input
-              type="text"
-              value={draft.description}
-              maxLength={1000}
-              placeholder="تذكير مختصر يظهر مع التنبيه"
-              onChange={event => setDraft({...draft, description: event.target.value})}
-            />
-          </label>
 
           <label>التاريخ
             <input
@@ -874,19 +865,6 @@ export default function RemindersPanel({
             </label>
           )}
 
-          <div className="form-grid">
-            <label>التصنيف
-              <select value={draft.category} onChange={event => setDraft({...draft, category: event.target.value})}>
-                {Object.entries(CATEGORY_LABELS).map(([value, label]) => (
-                  <option key={value} value={value}>{label}</option>
-                ))}
-              </select>
-            </label>
-            <label>صوت المنبه
-              <SoundSelectField value={draft.soundId} onChange={id => setDraft({...draft, soundId: id})} hideTakbeer/>
-            </label>
-          </div>
-
           <label className="notif-alarm-mode">
             <input
               type="checkbox"
@@ -896,18 +874,6 @@ export default function RemindersPanel({
             <span>نمط منبه (رنين متكرر نحو دقيقة)</span>
           </label>
           {draft.alarmMode && <p className="muted notif-alarm-mode-hint">مغلق افتراضيًا.</p>}
-
-          {goals.length > 0 && (
-            <label>ربط بهدف (اختياري)
-              <select
-                value={draft.linkedGoalId ?? ''}
-                onChange={event => setDraft({...draft, linkedGoalId: event.target.value || undefined})}
-              >
-                <option value="">بلا ربط</option>
-                {goals.map(goal => <option key={goal.id} value={goal.id}>{goal.title}</option>)}
-              </select>
-            </label>
-          )}
           </details>
 
           {!extrasOpen && extrasSummaryParts(draft).length > 0 && (

@@ -1,7 +1,6 @@
-// نغمات تنبيه مرخّصة (8 مقاطع OGG) تُشحن داخل التطبيق كخيارات صوت إشعار.
-// البيانات (المصدر، الترخيص، المدة، sha256) من manifest.json المرفق بالحزمة،
-// والملفات نفسها في public/sounds/tones/ وفي android res/raw باسم tone_*.
-// رخصتان منها CC BY-SA وتحتاجان نسبة (credit)؛ الستة الباقية CC0 بلا نسبة.
+// نغمات تنبيه إسلامية أصلية (6 مقاطع OGG) مُنتَجة ومولَّدة خصيصًا لهذا التطبيق (بدون أي تسجيلات طرف ثالث)،
+// آمنة تمامًا للنشر على Google Play بلا أي قيود حقوق ملكية أو متطلبات نسبة.
+// الملفات في public/sounds/tones/ وفي android/app/src/main/res/raw/ باسم tone_*.ogg.
 
 export interface ToneCredit {
   author: string;
@@ -25,107 +24,77 @@ export interface NotificationTone {
   rawName: string;
   fileName: string;
   url: string;
+  /** true للنغمات الأصلية المولَّدة خصيصًا للتطبيق بلا حقوق طرف ثالث. */
+  isOriginal?: boolean;
   credit?: ToneCredit;
 }
 
-const CHANGES = 'حُوّل إلى OGG Vorbis (q1) بقناة واحدة و44100 هرتز، ووُحّدت الذروة إلى نحو -1 dBFS، بلا قص أو حذف صمت.';
-
 export const NOTIFICATION_TONES: readonly NotificationTone[] = [
   {
-    soundId: 'tone:takbir-short',
-    id: 'takbir-short',
-    name: 'تكبيرة عربية قصيرة',
-    description: 'تكبيرة بصوت عربي، ثانيتان ونصف.',
-    durationSec: 2.55,
-    rawName: 'tone_takbir_short',
-    fileName: 'takbir-short.ogg',
-    url: '/sounds/tones/takbir-short.ogg',
+    soundId: 'tone:hijaz-dawn',
+    id: 'hijaz-dawn',
+    name: 'ندى الفجر',
+    description: 'نسائم هادئة ولطيفة لبداية اليوم والتنبيهات الصباحية.',
+    durationSec: 3.5,
+    rawName: 'tone_hijaz_dawn',
+    fileName: 'hijaz-dawn.ogg',
+    url: '/sounds/tones/hijaz-dawn.ogg',
+    isOriginal: true,
   },
   {
-    soundId: 'tone:takbirat-al-ihram',
-    id: 'takbirat-al-ihram',
-    name: 'تكبيرة الإحرام',
-    description: 'تسجيل قصير لتكبيرة الإحرام، أربع ثوان.',
-    durationSec: 3.96,
-    rawName: 'tone_takbirat_al_ihram',
-    fileName: 'takbirat-al-ihram.ogg',
-    url: '/sounds/tones/takbirat-al-ihram.ogg',
+    soundId: 'tone:madinah-breeze',
+    id: 'madinah-breeze',
+    name: 'نسيم السحر',
+    description: 'رنّة دافئة ومريحة للتنبيهات اليومية والأذكار.',
+    durationSec: 3.6,
+    rawName: 'tone_madinah_breeze',
+    fileName: 'madinah-breeze.ogg',
+    url: '/sounds/tones/madinah-breeze.ogg',
+    isOriginal: true,
   },
   {
-    soundId: 'tone:bismillah',
-    id: 'bismillah',
-    name: 'بسم الله الرحمن الرحيم',
-    description: 'بسملة بصوت واضح، عشر ثوان تقريبًا.',
-    durationSec: 9.69,
-    rawName: 'tone_bismillah',
-    fileName: 'bismillah.ogg',
-    url: '/sounds/tones/bismillah.ogg',
+    soundId: 'tone:dhikr-chime',
+    id: 'dhikr-chime',
+    name: 'رنين الهدوء',
+    description: 'رنين ناعم ومتوازن يناسب المهام والتذكيرات.',
+    durationSec: 3.0,
+    rawName: 'tone_dhikr_chime',
+    fileName: 'dhikr-chime.ogg',
+    url: '/sounds/tones/dhikr-chime.ogg',
+    isOriginal: true,
   },
   {
-    soundId: 'tone:allahu-akbar',
-    id: 'allahu-akbar',
-    name: 'الله أكبر',
-    description: 'تكبير متصل، إحدى عشرة ثانية.',
-    durationSec: 11.12,
-    rawName: 'tone_allahu_akbar',
-    fileName: 'allahu-akbar.ogg',
-    url: '/sounds/tones/allahu-akbar.ogg',
+    soundId: 'tone:quran-wird',
+    id: 'quran-wird',
+    name: 'إشراقة',
+    description: 'تنبيه رقيق ومهيب بوضوح لطيف دون إزعاج.',
+    durationSec: 3.4,
+    rawName: 'tone_quran_wird',
+    fileName: 'quran-wird.ogg',
+    url: '/sounds/tones/quran-wird.ogg',
+    isOriginal: true,
   },
   {
-    soundId: 'tone:dua-iftitah',
-    id: 'dua-iftitah',
-    name: 'دعاء الافتتاح',
-    description: 'دعاء الافتتاح كاملًا، أربع وثلاثون ثانية.',
-    durationSec: 34.55,
-    rawName: 'tone_dua_iftitah',
-    fileName: 'dua-iftitah.ogg',
-    url: '/sounds/tones/dua-iftitah.ogg',
+    soundId: 'tone:qiyam-serene',
+    id: 'qiyam-serene',
+    name: 'طمأنينة',
+    description: 'همسة هادئة ومريحة جدًا للتنبيهات الليلية.',
+    durationSec: 3.8,
+    rawName: 'tone_qiyam_serene',
+    fileName: 'qiyam-serene.ogg',
+    url: '/sounds/tones/qiyam-serene.ogg',
+    isOriginal: true,
   },
   {
-    soundId: 'tone:dua-between-sujud',
-    id: 'dua-between-sujud',
-    name: 'أدعية بين السجدتين',
-    description: 'أدعية بين السجدتين، ثلاثون ثانية.',
-    durationSec: 30.32,
-    rawName: 'tone_dua_between_sujud',
-    fileName: 'dua-between-sujud.ogg',
-    url: '/sounds/tones/dua-between-sujud.ogg',
-  },
-  {
-    soundId: 'tone:salawat-ibrahimiyya',
-    id: 'salawat-ibrahimiyya',
-    name: 'الصلاة الإبراهيمية',
-    description: 'الصلاة الإبراهيمية، ست عشرة ثانية.',
-    durationSec: 16.43,
-    rawName: 'tone_salawat_ibrahimiyya',
-    fileName: 'salawat-ibrahimiyya.ogg',
-    url: '/sounds/tones/salawat-ibrahimiyya.ogg',
-    credit: {
-      author: 'أحمد ناجي',
-      title: 'الصلاة الإبراهيمية',
-      licenseName: 'CC BY-SA 4.0',
-      licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/',
-      sourceUrl: 'https://commons.wikimedia.org/wiki/File:%D8%A7%D9%84%D8%B5%D9%84%D8%A7%D8%A9_%D8%A7%D9%84%D8%A5%D8%A8%D8%B1%D8%A7%D9%87%D9%8A%D9%85%D9%8A%D8%A9.mp3',
-      changes: CHANGES,
-    },
-  },
-  {
-    soundId: 'tone:shahada',
-    id: 'shahada',
-    name: 'الشهادة',
-    description: 'تسجيل الشهادة، سبع ثوان.',
-    durationSec: 6.92,
-    rawName: 'tone_shahada',
-    fileName: 'shahada.ogg',
-    url: '/sounds/tones/shahada.ogg',
-    credit: {
-      author: 'iSurrender',
-      title: 'Shahada',
-      licenseName: 'CC BY-SA 3.0',
-      licenseUrl: 'https://creativecommons.org/licenses/by-sa/3.0/',
-      sourceUrl: 'https://commons.wikimedia.org/wiki/File:Shahadah.ogg',
-      changes: CHANGES,
-    },
+    soundId: 'tone:masjid-serenity',
+    id: 'masjid-serenity',
+    name: 'نور الصباح',
+    description: 'رنّة قصيرة وصافية للتنبيهات السريعة والمنبهات.',
+    durationSec: 2.7,
+    rawName: 'tone_masjid_serenity',
+    fileName: 'masjid-serenity.ogg',
+    url: '/sounds/tones/masjid-serenity.ogg',
+    isOriginal: true,
   },
 ];
 

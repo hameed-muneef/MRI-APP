@@ -1,10 +1,11 @@
 import {Fragment, useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent} from 'react';
-import {Bell, BellOff, BellRing, CalendarClock, CheckCircle2, Clock3} from 'lucide-react';
-import {type Period, type Task, type TaskSchedule, type Wird, today} from '../../app-state';
+import {AlertCircle, Bell, BellOff, BellRing, CalendarClock, CheckCircle2, Clock3, RotateCcw} from 'lucide-react';
+import type {Period, Task, TaskSchedule, Wird} from '../../app-state';
 import type {Goal} from '../../goal-plan';
-import {goalStepCompletionKey, goalStepDueDate, goalStepOccurrence, goalSteps, isGoalDateInRange} from '../../goal-plan';
+import {goalStepCompletionKey, goalSteps} from '../../goal-plan';
 import {TaskTimeSelect} from '../../TaskTimeSelect';
 import {dateLabel, timeLabel} from '../../day-timing';
+import {localDateKey} from '../../day-tracking';
 import '../../weekly-planning.css';
 import {isTaskDone, markTaskDone} from '../../task-periods';
 import {NOTIFICATIONS_CHANGED_EVENT, notifyNativePrefsChanged} from '../../notifications/native-prayer-scheduler';
@@ -16,8 +17,20 @@ import {
 } from '../../notifications/types';
 import type {CourseCoach} from '../../coach/course';
 import {isAgendaScheduleMissed, orderTodayAgendaItems} from './agenda-order';
+import {
+  type AgendaTab,
+  type DailySubFilter,
+  dateAfterKey,
+  effectiveTaskScheduleDate,
+  filterGoalTasksForAgenda,
+  filterTasksForAgenda,
+  filterWirdsForAgenda,
+  formatAgendaSourceLabel,
+  goalCompletionDateFor,
+  sortNonTodayAgendaItems,
+} from './agenda-logic';
 import TodayRemindersBlock from './TodayRemindersBlock';
-import TodayWirdsBlock, {wirdsForAgendaPeriod} from './TodayWirdsBlock';
+import TodayWirdsBlock from './TodayWirdsBlock';
 import type {CoachSettings} from '../../coach/types';
 import type {WirdWithCoach} from '../../coach/habit';
 import type {AchievementEntry} from '../../achievement/log';
@@ -25,9 +38,6 @@ import type {DayPlan} from '../../DayPlanner';
 import type {DayRecords} from '../../day-tracking';
 import type {MemorizationPassage} from '../../quran/types';
 import {toLatinDigits} from '../../lib/ui-numbers';
-
-type AgendaTab = Period; // 'daily' | 'weekly' | 'monthly'
-type DailySubFilter = 'today' | 'tomorrow' | 'overdue' | 'upcoming';
 
 const toAr = (n: number | string) => toLatinDigits(n);
 
@@ -53,12 +63,6 @@ const AGENDA_TAB_IDS: Record<AgendaTab, string> = {
   monthly: 'agenda-tab-monthly',
 };
 const AGENDA_PANEL_ID = 'agenda-panel';
-
-const dateAfter = (date: string, days: number) => {
-  const value = new Date(`${date}T12:00:00`);
-  value.setDate(value.getDate() + days);
-  return new Intl.DateTimeFormat('en-CA').format(value);
-};
 
 type Props = {
   tasks: Task[];
@@ -88,16 +92,6 @@ type Props = {
   onUpdateWird?: (wird: WirdWithCoach) => void;
   onOpenQuran?: () => void;
   onOpenWirds?: () => void;
-};
-
-type AgendaGoalItem = {
-  id: string;
-  title: string;
-  period: 'goal';
-  scheduledDate: string;
-  sourceLabel: string;
-  goalId: string;
-  stepId: string;
 };
 
 export default function TodayTasksView({
@@ -148,8 +142,17 @@ export default function TodayTasksView({
 
   const taskSettings = getTaskNotificationSettings(prefs);
 
-  const now = today();
-  const tomorrow = dateAfter(now, 1);
+  // الساعة الحية تُحدّث كل 20 ثانية ويُشتق منها اليوم والغد لتجاوز منتصف الليل تلقائيًا
+  const [clock, setClock] = useState(() => Date.now());
+  useEffect(() => {
+    const id = window.setInterval(() => setClock(Date.now()), 20000);
+    return () => window.clearInterval(id);
+  }, []);
+
+  const nowDate = useMemo(() => new Date(clock), [clock]);
+  const now = localDateKey(nowDate);
+  const tomorrow = useMemo(() => dateAfterKey(now, 1), [now]);
+
   const currentTime = () => {
     const d = new Date();
     return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
@@ -157,164 +160,59 @@ export default function TodayTasksView({
   const timeOfTask = (schedule?: {initialTime?: string; confirmedTime?: string}) =>
     schedule?.confirmedTime ?? schedule?.initialTime ?? '';
 
-  const formatSourceLabel = (task: Task) =>
-    task.plan && task.sourceLabel
-      ? task.sourceLabel
-      : task.sourceLabel
-        ? task.sourceLabel
-        : task.period === 'daily'
-          ? 'يومي مع الله'
-          : task.period === 'weekly'
-            ? 'أسبوعي مع الله'
-            : 'شهري مع الله';
-
-  const matchesDailySubFilter = (date: string, sub: DailySubFilter) =>
-    sub === 'today'
-      ? date === now
-      : sub === 'tomorrow'
-        ? date === tomorrow
-        : sub === 'upcoming'
-          ? date > tomorrow
-          : date < now;
-
-  // Build tasks for any period tab (also used for tab count badges)
-  const buildTasksForTab = (tab: AgendaTab, sub: DailySubFilter) =>
-    tasks
-      .filter(task => {
-        if (isTaskDone(task)) return false;
-        const savedDate = taskSchedules[task.id]?.confirmedDate ?? taskSchedules[task.id]?.initialDate;
-        if (tab === 'weekly') return task.period === 'weekly';
-        if (tab === 'monthly') return task.period === 'monthly';
-        // Daily tab
-        if (savedDate) return matchesDailySubFilter(savedDate, sub);
-        if (sub === 'today') return task.period === 'daily' || task.scheduledDate === now;
-        if (sub === 'tomorrow') return task.scheduledDate === tomorrow;
-        if (sub === 'upcoming') return Boolean(task.scheduledDate && task.scheduledDate > tomorrow);
-        return Boolean(task.scheduledDate && task.scheduledDate < now);
-      })
-      .map(task => ({
-        ...task,
-        sourceLabel: formatSourceLabel(task),
-      }));
-
-  // Build goal steps for any period tab
-  const buildGoalTasksForTab = (tab: AgendaTab, sub: DailySubFilter): AgendaGoalItem[] =>
-    goals.flatMap(goal =>
-      goalSteps(goal).flatMap(step => {
-        if (tab === 'weekly' || tab === 'monthly') {
-          if (step.period !== tab) return [];
-          if (!isGoalDateInRange(goal, now)) return [];
-          const key = goalStepCompletionKey(step, new Date(`${now}T12:00:00`));
-          if (step.done[key]) return [];
-          const dueDate = goalStepDueDate(step, new Date(`${now}T12:00:00`));
-          return [
-            {
-              id: `goal:${goal.id}:${step.id}`,
-              title: step.title,
-              period: 'goal' as const,
-              scheduledDate: dueDate,
-              sourceLabel: `المؤمن القوي · ${goal.title}`,
-              goalId: goal.id,
-              stepId: step.id,
-            },
-          ];
-        }
-
-        // Daily tab (today / tomorrow / overdue / upcoming)
-        let dueDate = sub === 'today' ? now : tomorrow;
-        if (sub === 'upcoming') {
-          // A goal step lands after tomorrow only when it carries its own date.
-          if (step.period !== 'custom' || !step.customDate || step.customDate <= tomorrow) return [];
-          dueDate = step.customDate;
-        }
-        if (sub === 'overdue') {
-          if (!isGoalDateInRange(goal, now)) return [];
-          if (step.period === 'daily') {
-            if (!goal.createdAt || goal.createdAt >= now) return [];
-            dueDate = goal.createdAt;
-          } else if (step.period === 'custom') {
-            if (!step.customDate || step.customDate >= now) return [];
-            dueDate = step.customDate;
-          } else {
-            const upcoming = goalStepDueDate(step, new Date(`${now}T12:00:00`));
-            const previous = new Date(`${upcoming}T12:00:00`);
-            if (step.period === 'weekly') previous.setDate(previous.getDate() - 7);
-            else if (step.period === 'monthly') previous.setDate(0);
-            else previous.setFullYear(previous.getFullYear() - 1);
-            dueDate = new Intl.DateTimeFormat('en-CA').format(previous);
-            if (dueDate >= now) return [];
-          }
-        }
-        if (!dueDate || !goalStepOccurrence(goal, step, dueDate)) return [];
-        const id = `goal:${goal.id}:${step.id}`;
-        if (step.period !== 'custom' && step.period !== 'daily') {
-          const saved = taskSchedules[id]?.confirmedDate ?? taskSchedules[id]?.initialDate;
-          if (saved && saved !== dueDate) return [];
-        }
-        return [
-          {
-            id,
-            title: step.title,
-            period: 'goal' as const,
-            scheduledDate: dueDate,
-            sourceLabel: `المؤمن القوي · ${goal.title}${sub === 'overdue' ? ' · متأخرة' : ''}`,
-            goalId: goal.id,
-            stepId: step.id,
-          },
-        ];
-      }),
-    );
+  const safeWirds = useMemo(() => wirds ?? [], [wirds]);
 
   const items = useMemo(
-    () => buildTasksForTab(agendaTab, dailyFilter),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [tasks, agendaTab, dailyFilter, now, tomorrow, taskSchedules],
+    () => filterTasksForAgenda(tasks, taskSchedules, agendaTab, dailyFilter, now, tomorrow, nowDate),
+    [tasks, taskSchedules, agendaTab, dailyFilter, now, tomorrow, nowDate],
   );
 
   const goalTasks = useMemo(
-    () => buildGoalTasksForTab(agendaTab, dailyFilter),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [goals, agendaTab, dailyFilter, now, tomorrow, taskSchedules],
+    () => filterGoalTasksForAgenda(goals, taskSchedules, agendaTab, dailyFilter, now, tomorrow),
+    [goals, taskSchedules, agendaTab, dailyFilter, now, tomorrow],
   );
 
-  const safeWirds = wirds ?? [];
+  const activeWirds = useMemo(
+    () => filterWirdsForAgenda(safeWirds, tasks, taskSchedules, agendaTab, dailyFilter, now, tomorrow, nowDate),
+    [safeWirds, tasks, taskSchedules, agendaTab, dailyFilter, now, tomorrow, nowDate],
+  );
+
   const tabCounts = useMemo(() => {
     const dailyCount =
-      buildTasksForTab('daily', 'today').length +
-      buildGoalTasksForTab('daily', 'today').length +
-      wirdsForAgendaPeriod(safeWirds, tasks, 'daily').length;
-    const weeklyCount =
-      buildTasksForTab('weekly', 'today').length +
-      buildGoalTasksForTab('weekly', 'today').length +
-      wirdsForAgendaPeriod(safeWirds, tasks, 'weekly').length;
-    const monthlyCount =
-      buildTasksForTab('monthly', 'today').length +
-      buildGoalTasksForTab('monthly', 'today').length +
-      wirdsForAgendaPeriod(safeWirds, tasks, 'monthly').length;
+      filterTasksForAgenda(tasks, taskSchedules, 'daily', 'today', now, tomorrow, nowDate).length +
+      filterGoalTasksForAgenda(goals, taskSchedules, 'daily', 'today', now, tomorrow).length +
+      filterWirdsForAgenda(safeWirds, tasks, taskSchedules, 'daily', 'today', now, tomorrow, nowDate).length;
+    const tomorrowCount =
+      filterTasksForAgenda(tasks, taskSchedules, 'daily', 'tomorrow', now, tomorrow, nowDate).length +
+      filterGoalTasksForAgenda(goals, taskSchedules, 'daily', 'tomorrow', now, tomorrow).length +
+      filterWirdsForAgenda(safeWirds, tasks, taskSchedules, 'daily', 'tomorrow', now, tomorrow, nowDate).length;
     const overdueCount =
-      buildTasksForTab('daily', 'overdue').length +
-      buildGoalTasksForTab('daily', 'overdue').length;
+      filterTasksForAgenda(tasks, taskSchedules, 'daily', 'overdue', now, tomorrow, nowDate).length +
+      filterGoalTasksForAgenda(goals, taskSchedules, 'daily', 'overdue', now, tomorrow).length +
+      filterWirdsForAgenda(safeWirds, tasks, taskSchedules, 'daily', 'overdue', now, tomorrow, nowDate).length;
     const upcomingCount =
-      buildTasksForTab('daily', 'upcoming').length +
-      buildGoalTasksForTab('daily', 'upcoming').length;
-    return {daily: dailyCount, weekly: weeklyCount, monthly: monthlyCount, overdue: overdueCount, upcoming: upcomingCount};
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [tasks, goals, safeWirds, taskSchedules, now, tomorrow]);
+      filterTasksForAgenda(tasks, taskSchedules, 'daily', 'upcoming', now, tomorrow, nowDate).length +
+      filterGoalTasksForAgenda(goals, taskSchedules, 'daily', 'upcoming', now, tomorrow).length +
+      filterWirdsForAgenda(safeWirds, tasks, taskSchedules, 'daily', 'upcoming', now, tomorrow, nowDate).length;
+    const weeklyCount =
+      filterTasksForAgenda(tasks, taskSchedules, 'weekly', 'today', now, tomorrow, nowDate).length +
+      filterGoalTasksForAgenda(goals, taskSchedules, 'weekly', 'today', now, tomorrow).length +
+      filterWirdsForAgenda(safeWirds, tasks, taskSchedules, 'weekly', 'today', now, tomorrow, nowDate).length;
+    const monthlyCount =
+      filterTasksForAgenda(tasks, taskSchedules, 'monthly', 'today', now, tomorrow, nowDate).length +
+      filterGoalTasksForAgenda(goals, taskSchedules, 'monthly', 'today', now, tomorrow).length +
+      filterWirdsForAgenda(safeWirds, tasks, taskSchedules, 'monthly', 'today', now, tomorrow, nowDate).length;
+    return {
+      daily: dailyCount,
+      tomorrow: tomorrowCount,
+      overdue: overdueCount,
+      upcoming: upcomingCount,
+      weekly: weeklyCount,
+      monthly: monthlyCount,
+    };
+  }, [tasks, goals, safeWirds, taskSchedules, now, tomorrow, nowDate]);
 
-  const activeWirdsCount = useMemo(
-    () => (agendaTab === 'daily' && dailyFilter !== 'today' ? 0 : wirdsForAgendaPeriod(safeWirds, tasks, agendaTab).length),
-    [safeWirds, tasks, agendaTab, dailyFilter],
-  );
-
-  const baseItems = [...items, ...goalTasks];
-
-  // «الأقرب الآن»: أقرب 4 مهام قادمة إلى الساعة الحالية، والمهام التي فات وقتها تُنقل تلقائيًا للأسفل
-  const [clock, setClock] = useState(() => Date.now());
-  useEffect(() => {
-    const id = window.setInterval(() => setClock(Date.now()), 20000);
-    return () => window.clearInterval(id);
-  }, []);
-
+  const baseItems = useMemo(() => [...items, ...goalTasks], [items, goalTasks]);
   const isTodayView = agendaTab === 'daily' && dailyFilter === 'today';
 
   const orderedToday = useMemo(() => {
@@ -324,28 +222,28 @@ export default function TodayTasksView({
         const sch = taskSchedules[item.id];
         return {id: item.id, time: sch?.confirmedTime ?? sch?.initialTime ?? ''};
       }),
-      new Date(clock),
+      nowDate,
       4,
     );
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isTodayView, baseItems.map(i => i.id).join('|'), taskSchedules, clock]);
+  }, [isTodayView, baseItems, taskSchedules, nowDate]);
 
-  const itemById = new Map(baseItems.map(item => [item.id, item]));
+  const itemById = useMemo(() => new Map(baseItems.map(item => [item.id, item])), [baseItems]);
   const nextUpItems = orderedToday ? orderedToday.nextUp.map(r => itemById.get(r.id)!).filter(Boolean) : [];
   const laterTodayItems = orderedToday ? orderedToday.laterToday.map(r => itemById.get(r.id)!).filter(Boolean) : [];
   const untimedItems = orderedToday ? orderedToday.untimedIds.map(id => itemById.get(id)!).filter(Boolean) : [];
   const missedItems = orderedToday ? orderedToday.missed.map(r => itemById.get(r.id)!).filter(Boolean) : [];
 
-  const allItems = isTodayView
-    ? [...nextUpItems, ...laterTodayItems, ...untimedItems, ...missedItems]
-    : baseItems;
+  const allItems = useMemo(
+    () => (isTodayView ? [...nextUpItems, ...laterTodayItems, ...untimedItems, ...missedItems] : sortNonTodayAgendaItems(baseItems, taskSchedules)),
+    [isTodayView, nextUpItems, laterTodayItems, untimedItems, missedItems, baseItems, taskSchedules],
+  );
 
   const laterHeadingAt = nextUpItems.length;
   const untimedHeadingAt = nextUpItems.length + laterTodayItems.length;
   const missedHeadingAt = nextUpItems.length + laterTodayItems.length + untimedItems.length;
 
   const source = (task: Task & {sourceLabel?: string}) =>
-    task.sourceLabel ?? formatSourceLabel(task);
+    task.sourceLabel ?? formatAgendaSourceLabel(task);
 
   const needsConfirm = (task: Task) => task.plan?.kind === 'day' || Boolean(task.hifz);
   const confirmTriggerRef = useRef<HTMLElement | null>(null);
@@ -391,7 +289,7 @@ export default function TodayTasksView({
         return;
       }
     }
-    if (task.plan?.kind !== 'day') onTasks(tasks.map(item => (item.id === task.id ? markTaskDone(item, true) : item)));
+    if (task.plan?.kind !== 'day') onTasks(tasks.map(item => (item.id === task.id ? markTaskDone(item, true, nowDate) : item)));
     notifyNativePrefsChanged();
     setNotice(task.plan?.kind === 'day'
       ? `تم تسجيل إنجاز «${task.title}» وتقدّمت الخطة.`
@@ -400,13 +298,14 @@ export default function TodayTasksView({
 
   const complete = (task: Task) => {
     setUndo({label: task.title, before: tasks});
-    onTasks(tasks.map(item => (item.id === task.id ? markTaskDone(item, true) : item)));
+    onTasks(tasks.map(item => (item.id === task.id ? markTaskDone(item, true, nowDate) : item)));
     if (task.id.startsWith('quran:')) onQuranTaskComplete?.(task.id);
-    if (openScheduleId === task.id) setOpenScheduleId(null);
+    if (openScheduleId === task.id) closeSchedule(task.id);
     notifyNativePrefsChanged();
   };
 
-  const completeGoal = (goalId: string, stepId: string, stepTitle: string) => {
+  const completeGoal = (goalId: string, stepId: string, stepTitle: string, scheduledDate?: string) => {
+    const completionDate = goalCompletionDateFor(scheduledDate, nowDate);
     setUndo({label: stepTitle, beforeGoals: goals});
     onGoals(
       goals.map(goal =>
@@ -414,13 +313,15 @@ export default function TodayTasksView({
           ? {
               ...goal,
               steps: goalSteps(goal).map(step =>
-                step.id === stepId ? {...step, done: {...step.done, [goalStepCompletionKey(step)]: true}} : step,
+                step.id === stepId
+                  ? {...step, done: {...step.done, [goalStepCompletionKey(step, completionDate)]: true}}
+                  : step,
               ),
             }
           : goal,
       ),
     );
-    if (openScheduleId === `goal:${goalId}:${stepId}`) setOpenScheduleId(null);
+    if (openScheduleId === `goal:${goalId}:${stepId}`) closeSchedule(`goal:${goalId}:${stepId}`);
     notifyNativePrefsChanged();
   };
 
@@ -458,33 +359,29 @@ export default function TodayTasksView({
     setNotice(`تمت جدولة «${title}» بتاريخ ${dateLabel(payload.date)} الساعة ${timeLabel(payload.time)}.`);
   };
 
-  // إغلاق لوحة الجدولة يمسح المسودة، عشان إعادة الفتح تبدأ من الحالة الحالية
+  // إغلاق لوحة الجدولة يمسح جميع المسودات، فتبدأ إعادة الفتح من الحالة المحفوظة بدقة
   const closeSchedule = (id: string) => {
     setOpenScheduleId(null);
-    setDateByTask(current => {
-      const next = {...current};
-      delete next[id];
-      return next;
-    });
-    setTimeByTask(current => {
-      const next = {...current};
-      delete next[id];
-      return next;
-    });
+    setDateByTask(current => { const next = {...current}; delete next[id]; return next; });
+    setTimeByTask(current => { const next = {...current}; delete next[id]; return next; });
+    setNotifyDraftByTask(current => { const next = {...current}; delete next[id]; return next; });
+    setLeadDraftByTask(current => { const next = {...current}; delete next[id]; return next; });
+    setAlarmDraftByTask(current => { const next = {...current}; delete next[id]; return next; });
   };
 
-  const confirmSchedule = (id: string, title: string, sourceLabel: string) => {
+  const confirmSchedule = (id: string, title: string, sourceLabel: string, fallbackDate?: string) => {
     const existing = taskSchedules[id];
-    // مهمة فات موعدها: المسودة تبدأ من الآن، مش من التاريخ القديم
+    const existingDate = fallbackDate ?? existing?.confirmedDate ?? existing?.initialDate;
     const missed = isAgendaScheduleMissed(
-      existing?.confirmedDate ?? existing?.initialDate,
+      existingDate,
       existing?.confirmedTime ?? existing?.initialTime,
       now,
-      new Date(clock),
+      nowDate,
     );
-    const date = dateByTask[id]
-      ?? (missed ? now : existing?.initialDate ?? existing?.confirmedDate)
-      ?? (dailyFilter === 'tomorrow' && agendaTab === 'daily' ? tomorrow : now);
+    const date =
+      dateByTask[id] ??
+      (missed ? now : existingDate) ??
+      (dailyFilter === 'tomorrow' && agendaTab === 'daily' ? tomorrow : now);
     const time = timeByTask[id] ?? ((missed ? '' : timeOfTask(existing)) || currentTime());
     const notifyEnabled = notifyDraftByTask[id] ?? existing?.notifyEnabled ?? true;
     const remindBeforeMinutes = id in leadDraftByTask ? leadDraftByTask[id] : existing?.remindBeforeMinutes;
@@ -524,7 +421,6 @@ export default function TodayTasksView({
       notifyNativePrefsChanged();
       setNotice(next ? `تم تفعيل تنبيه «${title}».` : `تم إيقاف تنبيه «${title}».`);
     } else {
-      // مهمة من غير جدولة: الاختيار بيتحفظ مع الموعد لما يتحدد
       setNotice(next ? `سيُفعَّل تنبيه «${title}» عند حفظ موعده.` : `سيُوقف تنبيه «${title}» عند حفظ موعده.`);
     }
   };
@@ -576,11 +472,19 @@ export default function TodayTasksView({
         ? `تذكير قبل الموعد بـ ${toAr(taskSettings.remind_before_minutes)} دقيقة`
         : 'تذكير عند حلول الموعد';
 
-  const doneInActivePeriod = tasks.filter(
-    task => task.period === agendaTab && isTaskDone(task) && !task.plan && !task.hifz && !task.id.startsWith('quran:'),
+  const doneInActivePeriod = useMemo(
+    () =>
+      tasks.filter(
+        task => task.period === agendaTab && isTaskDone(task, nowDate) && !task.plan && !task.hifz && !task.id.startsWith('quran:'),
+      ),
+    [tasks, agendaTab, nowDate],
   );
 
-  const showWirdsBlock = agendaTab !== 'daily' || dailyFilter === 'today';
+  const remainingInView = allItems.length + activeWirds.length;
+  const showProgressStrip = agendaTab !== 'daily' || dailyFilter === 'today';
+  const progressDone = doneInActivePeriod.length;
+  const progressTotal = remainingInView + progressDone;
+  const progressRatio = progressTotal > 0 ? Math.min(1, progressDone / progressTotal) : 0;
 
   const selectAgendaTab = (next: AgendaTab) => {
     setAgendaTab(next);
@@ -588,7 +492,6 @@ export default function TodayTasksView({
     setNotice('');
   };
 
-  // تبويبات بنمط ARIA: الأسهم تنقل التركيز والاختيار. الواجهة عربية (RTL) فالسهم الأيسر ينتقل للتبويب التالي بصريًا
   const onAgendaTabKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
     const index = AGENDA_TABS.indexOf(agendaTab);
     let nextIndex = index;
@@ -659,7 +562,7 @@ export default function TodayTasksView({
       </div>
 
       <section
-        className="panel agenda-panel"
+        className="agenda-panel"
         id={AGENDA_PANEL_ID}
         role="tabpanel"
         aria-labelledby={AGENDA_TAB_IDS[agendaTab]}
@@ -670,60 +573,103 @@ export default function TodayTasksView({
               type="button"
               aria-pressed={dailyFilter === 'today'}
               className={dailyFilter === 'today' ? 'active' : ''}
-              onClick={() => {setDailyFilter('today'); setNotice('');}}
+              onClick={() => {setDailyFilter('today'); setOpenScheduleId(null); setNotice('');}}
             >
-              مهام اليوم
+              <span>مهام اليوم</span>
+              {tabCounts.daily > 0 && <span className="agenda-sub-count">{toAr(tabCounts.daily)}</span>}
             </button>
             <button
               type="button"
               aria-pressed={dailyFilter === 'tomorrow'}
               className={dailyFilter === 'tomorrow' ? 'active' : ''}
-              onClick={() => {setDailyFilter('tomorrow'); setNotice('');}}
+              onClick={() => {setDailyFilter('tomorrow'); setOpenScheduleId(null); setNotice('');}}
             >
-              غدًا
+              <span>غدًا</span>
+              {tabCounts.tomorrow > 0 && <span className="agenda-sub-count">{toAr(tabCounts.tomorrow)}</span>}
             </button>
             <button
               type="button"
               aria-pressed={dailyFilter === 'overdue'}
-              className={dailyFilter === 'overdue' ? 'active' : ''}
-              onClick={() => {setDailyFilter('overdue'); setNotice('');}}
+              className={`${dailyFilter === 'overdue' ? 'active' : ''}${tabCounts.overdue > 0 ? ' has-alert' : ''}`.trim()}
+              onClick={() => {setDailyFilter('overdue'); setOpenScheduleId(null); setNotice('');}}
             >
-              متأخرة{tabCounts.overdue > 0 ? ` (${toAr(tabCounts.overdue)})` : ''}
+              <span>متأخرة</span>
+              {tabCounts.overdue > 0 && <span className="agenda-sub-count">{toAr(tabCounts.overdue)}</span>}
             </button>
             <button
               type="button"
               aria-pressed={dailyFilter === 'upcoming'}
               className={dailyFilter === 'upcoming' ? 'active' : ''}
-              onClick={() => {setDailyFilter('upcoming'); setNotice('');}}
+              onClick={() => {setDailyFilter('upcoming'); setOpenScheduleId(null); setNotice('');}}
             >
-              قادمة{tabCounts.upcoming > 0 ? ` (${toAr(tabCounts.upcoming)})` : ''}
+              <span>قادمة</span>
+              {tabCounts.upcoming > 0 && <span className="agenda-sub-count">{toAr(tabCounts.upcoming)}</span>}
             </button>
           </div>
         )}
 
+        {showProgressStrip && progressTotal > 0 && (
+          <div className="agenda-summary-strip" aria-label="ملخص إنجاز الفترة">
+            <div className="agenda-summary-row">
+              <div className="agenda-summary-copy">
+                <strong className="agenda-nums">
+                  {remainingInView === 0
+                    ? 'أتممت كل مهام هذه الفترة'
+                    : `متبقّي ${toAr(remainingInView)} ${remainingInView === 1 ? 'مهمة' : 'مهام'}`}
+                </strong>
+                <span className="agenda-summary-meta agenda-nums">
+                  <span>أُنجز {toAr(progressDone)} من {toAr(progressTotal)}</span>
+                  {isTodayView && missedItems.length > 0 && (
+                    <>
+                      <span aria-hidden="true">·</span>
+                      <span className="agenda-summary-warn">فات وقت {toAr(missedItems.length)} اليوم</span>
+                    </>
+                  )}
+                </span>
+              </div>
+              {isTodayView && tabCounts.overdue > 0 && (
+                <button
+                  type="button"
+                  className="agenda-overdue-jump"
+                  onClick={() => {setDailyFilter('overdue'); setOpenScheduleId(null); setNotice('');}}
+                >
+                  <AlertCircle size={14} aria-hidden="true"/>
+                  <span>متأخرة ({toAr(tabCounts.overdue)})</span>
+                </button>
+              )}
+            </div>
+            <div className="progress-track agenda-progress-track" aria-hidden="true">
+              <div style={{width: `${Math.round(progressRatio * 100)}%`}} />
+            </div>
+          </div>
+        )}
+
         {undo && (
-          <p className="hint agenda-undo-notice" role="status">
-            تم تسجيل إنجاز «{undo.label}» في سجل الإنجاز.{' '}
-            <button
-              type="button"
-              className="soft-btn"
-              onClick={() => {
-                if (undo.before) onTasks(undo.before);
-                if (undo.beforeGoals) onGoals(undo.beforeGoals);
-                setUndo(null);
-                notifyNativePrefsChanged();
-              }}
-            >
-              تراجع
-            </button>{' '}
-            <button type="button" className="soft-btn" aria-label="إغلاق" onClick={() => setUndo(null)}>✕</button>
-          </p>
+          <div className="agenda-banner agenda-undo-notice" role="status">
+            <span>تم تسجيل إنجاز «{undo.label}» في سجل الإنجاز.</span>
+            <div className="agenda-banner-actions">
+              <button
+                type="button"
+                className="soft-btn"
+                onClick={() => {
+                  if (undo.before) onTasks(undo.before);
+                  if (undo.beforeGoals) onGoals(undo.beforeGoals);
+                  setUndo(null);
+                  notifyNativePrefsChanged();
+                }}
+              >
+                <RotateCcw size={14} aria-hidden="true"/>
+                <span>تراجع</span>
+              </button>
+              <button type="button" className="soft-btn agenda-dismiss-btn" aria-label="إغلاق" onClick={() => setUndo(null)}>✕</button>
+            </div>
+          </div>
         )}
 
         {confirmDone && (
           <div
             ref={confirmBoxRef}
-            className="notif-confirm"
+            className="notif-confirm agenda-confirm-box"
             role="alertdialog"
             aria-modal="true"
             aria-label="تأكيد إنجاز المقرر"
@@ -741,13 +687,14 @@ export default function TodayTasksView({
           </div>
         )}
 
-        {notice && <p className="hint" role="status">{notice}</p>}
+        {notice && <p className="agenda-banner agenda-notice" role="status">{notice}</p>}
 
         {isTodayView && <TodayRemindersBlock/>}
 
-        {showWirdsBlock && (
+        {activeWirds.length > 0 && (
           <TodayWirdsBlock
             wirds={safeWirds}
+            filteredWirds={activeWirds}
             tasks={tasks}
             period={agendaTab}
             todayDate={now}
@@ -760,9 +707,22 @@ export default function TodayTasksView({
         )}
 
         {allItems.length === 0 ? (
-          activeWirdsCount === 0 && (
+          activeWirds.length === 0 && (
             <div className="agenda-empty">
-              <CheckCircle2 size={24} aria-hidden="true"/>
+              <CheckCircle2 size={26} aria-hidden="true"/>
+              <strong>
+                {agendaTab === 'daily'
+                  ? dailyFilter === 'today'
+                    ? 'يومك منجز ومرتب'
+                    : dailyFilter === 'tomorrow'
+                      ? 'غدًا خالٍ من المهام'
+                      : dailyFilter === 'upcoming'
+                        ? 'لا مواعيد قادمة بعد غدٍ'
+                        : 'لا توجد مهام متأخرة'
+                  : agendaTab === 'weekly'
+                    ? 'أسبوعك منجز ومرتب'
+                    : 'شهرك منجز ومرتب'}
+              </strong>
               <p className="muted">
                 {agendaTab === 'daily'
                   ? dailyFilter === 'today'
@@ -771,7 +731,7 @@ export default function TodayTasksView({
                       ? 'لا توجد مهام مجدولة لغدٍ بعد.'
                       : dailyFilter === 'upcoming'
                         ? 'لا توجد مهام مجدولة بعد غدٍ.'
-                        : 'لا توجد مهام متأخرة.'
+                        : 'كل مواعيدك السابقة في مسارها الصحيح.'
                   : agendaTab === 'weekly'
                     ? 'أحسنت! لا توجد مهام متبقية لهذا الأسبوع.'
                     : 'أحسنت! لا توجد مهام متبقية لهذا الشهر.'}
@@ -788,16 +748,18 @@ export default function TodayTasksView({
               const itemLeadMinutes = item.id in leadDraftByTask ? leadDraftByTask[item.id] : schedule?.remindBeforeMinutes;
               const itemAlarmMode = alarmDraftByTask[item.id] ?? schedule?.alarmMode === true;
               const effectiveLead = itemLeadMinutes ?? taskSettings.remind_before_minutes;
-              const scheduledDate = schedule?.confirmedDate ?? schedule?.initialDate;
+              const scheduledDate = isGoal
+                ? (schedule?.confirmedDate ?? schedule?.initialDate ?? item.scheduledDate)
+                : (effectiveTaskScheduleDate(item as Task, schedule, now) ?? (item as Task).scheduledDate);
               const scheduledTime = schedule?.confirmedTime ?? schedule?.initialTime;
-              const hasSchedule = Boolean(scheduledDate);
+              const hasSchedule = Boolean(schedule?.confirmedDate ?? schedule?.initialDate ?? (isGoal && item.scheduledDate) ?? (!isGoal && (item as Task).scheduledDate));
               const isOpen = openScheduleId === item.id;
 
               const agendaMeta = isTodayView ? orderedToday?.metaById.get(item.id) : undefined;
               const isMissed =
                 agendaMeta?.state === 'missed' ||
                 (agendaTab === 'daily' && dailyFilter === 'overdue') ||
-                (!isTodayView && isAgendaScheduleMissed(scheduledDate, scheduledTime, now, new Date(clock)));
+                (!isTodayView && isAgendaScheduleMissed(scheduledDate, scheduledTime, now, nowDate));
 
               return (
                 <Fragment key={item.id}>
@@ -833,22 +795,24 @@ export default function TodayTasksView({
                       </div>
                     </div>
 
-                    {hasSchedule && (
+                    {hasSchedule && scheduledDate && (
                       <div className="today-task-meta">
                         <span className="today-task-meta-item is-confirmed">
                           <CalendarClock size={13} aria-hidden="true"/>
-                          <span>مجدول: <span>{dateLabel(scheduledDate)}{scheduledTime ? ` · ${timeLabel(scheduledTime)}` : ''}</span></span>
+                          <span>مجدول: <span className="agenda-nums">{dateLabel(scheduledDate)}{scheduledTime ? ` · ${timeLabel(scheduledTime)}` : ''}</span></span>
                         </span>
-                        <span className={`today-task-meta-item task-notify-meta ${itemNotifyEnabled ? 'active' : 'muted'}`}>
-                          {itemNotifyEnabled ? <Bell size={13} aria-hidden="true"/> : <BellOff size={13} aria-hidden="true"/>}
-                          <span>
-                            {!itemNotifyEnabled
-                              ? 'التنبيه موقوف'
-                              : effectiveLead > 0
-                                ? `تنبيه قبل ${toAr(effectiveLead)} د`
-                                : 'تنبيه عند الموعد'}{itemNotifyEnabled && itemAlarmMode ? ' · منبه' : ''}
+                        {schedule && (
+                          <span className={`today-task-meta-item task-notify-meta ${itemNotifyEnabled ? 'active' : 'muted'}`}>
+                            {itemNotifyEnabled ? <Bell size={13} aria-hidden="true"/> : <BellOff size={13} aria-hidden="true"/>}
+                            <span>
+                              {!itemNotifyEnabled
+                                ? 'التنبيه موقوف'
+                                : effectiveLead > 0
+                                  ? `تنبيه قبل ${toAr(effectiveLead)} د`
+                                  : 'تنبيه عند الموعد'}{itemNotifyEnabled && itemAlarmMode ? ' · منبه' : ''}
+                            </span>
                           </span>
-                        </span>
+                        )}
                       </div>
                     )}
 
@@ -856,8 +820,8 @@ export default function TodayTasksView({
                       <button
                         type="button"
                         className="today-task-complete-btn"
-                        aria-label="إنجاز"
-                        onClick={() => (isGoal ? completeGoal(item.goalId, item.stepId, item.title) : requestComplete(item as Task))}
+                        aria-label={`إنجاز ${item.title}`}
+                        onClick={() => (isGoal ? completeGoal(item.goalId, item.stepId, item.title, item.scheduledDate) : requestComplete(item as Task))}
                       >
                         <CheckCircle2 size={16} aria-hidden="true"/>
                         <span className="today-task-btn-label">إنجاز</span>
@@ -876,12 +840,12 @@ export default function TodayTasksView({
                       </button>
 
                       {(item as Task).plan && onOpenPlanTask && (
-                        <button type="button" className="soft-btn" onClick={() => onOpenPlanTask(item as Task)}>
+                        <button type="button" className="soft-btn agenda-extra-btn" onClick={() => onOpenPlanTask(item as Task)}>
                           {(item as Task).plan!.kind === 'day' ? 'ابدأ المقرر' : 'ابدأ المراجعة'}
                         </button>
                       )}
                       {(item as Task).hifz && onOpenHifzTask && (
-                        <button type="button" className="soft-btn" onClick={() => onOpenHifzTask((item as Task).hifz!)}>
+                        <button type="button" className="soft-btn agenda-extra-btn" onClick={() => onOpenHifzTask((item as Task).hifz!)}>
                           ابدأ التسميع
                         </button>
                       )}
@@ -896,7 +860,7 @@ export default function TodayTasksView({
                               type="date"
                               aria-label={`تاريخ جدولة ${item.title}`}
                               min={now}
-                              value={dateByTask[item.id] ?? (isMissed ? now : schedule?.initialDate ?? schedule?.confirmedDate) ?? (dailyFilter === 'tomorrow' && agendaTab === 'daily' ? tomorrow : now)}
+                              value={dateByTask[item.id] ?? (isMissed ? now : scheduledDate) ?? (dailyFilter === 'tomorrow' && agendaTab === 'daily' ? tomorrow : now)}
                               onChange={event => setDateByTask(current => ({...current, [item.id]: event.target.value}))}
                             />
                           </label>
@@ -906,7 +870,7 @@ export default function TodayTasksView({
                             <TaskTimeSelect
                               value={timeByTask[item.id] ?? ((isMissed ? '' : timeOfTask(taskSchedules[item.id])) || currentTime())}
                               label={`وقت جدولة ${item.title}`}
-                                                            onChange={value => setTimeByTask(current => ({...current, [item.id]: value}))}
+                              onChange={value => setTimeByTask(current => ({...current, [item.id]: value}))}
                             />
                           </label>
 
@@ -959,7 +923,7 @@ export default function TodayTasksView({
                           <button
                             type="button"
                             className="primary today-task-confirm-btn"
-                            onClick={() => confirmSchedule(item.id, item.title, itemSource)}
+                            onClick={() => confirmSchedule(item.id, item.title, itemSource, scheduledDate)}
                           >
                             تأكيد الجدولة
                           </button>
@@ -975,17 +939,20 @@ export default function TodayTasksView({
 
         {doneInActivePeriod.length > 0 && (
           <details className="today-tasks-done">
-            <summary>المنجزة ({toAr(doneInActivePeriod.length)})</summary>
+            <summary>
+              <CheckCircle2 size={16} aria-hidden="true"/>
+              <span>المنجزة ({toAr(doneInActivePeriod.length)})</span>
+            </summary>
             <ul>
               {doneInActivePeriod.map(task => (
                 <li key={task.id}>
-                  <span>{task.title}</span>{' '}
+                  <span className="agenda-done-title">{task.title}</span>
                   <button
                     type="button"
-                    className="soft-btn"
+                    className="soft-btn agenda-undo-item-btn"
                     aria-label={`إلغاء إنجاز ${task.title}`}
                     onClick={() => {
-                      onTasks(tasks.map(item => (item.id === task.id ? markTaskDone(item, false) : item)));
+                      onTasks(tasks.map(item => (item.id === task.id ? markTaskDone(item, false, nowDate) : item)));
                       notifyNativePrefsChanged();
                     }}
                   >
@@ -1003,7 +970,8 @@ export default function TodayTasksView({
           onClick={() => onOpenNotificationSettings?.()}
           aria-label="ضبط تذكيرات الأجندة من التنبيهات"
         >
-          <BellRing size={15}/> {activeSummary} · إعدادات التذكير
+          <BellRing size={15} aria-hidden="true"/>
+          <span>{activeSummary} · إعدادات التذكير</span>
         </button>
 
         <div className="today-tasks-back">

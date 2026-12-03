@@ -12,7 +12,7 @@ describe('SoundStopButton', () => {
   });
   it('stays available for every way an adhan or alarm actually plays', () => {
     // ملف الأذان من أصول التطبيق على المتصفح
-    expect(isStoppableAudio({paused: false, ended: false, currentSrc: 'http://localhost:3000/sounds/adhan/adhan_hadrawi.ogg'})).toBe(true);
+    expect(isStoppableAudio({paused: false, ended: false, currentSrc: 'http://localhost:3000/sounds/adhan/adhan_almulla.ogg'})).toBe(true);
     // نفس الملف داخل WebView أندرويد يُحمَّل عبر blob:
     expect(isStoppableAudio({paused: false, ended: false, currentSrc: 'blob:http://localhost/0d1f'})).toBe(true);
     // تسجيل من مكتبة السحابة

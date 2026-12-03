@@ -51,3 +51,45 @@ body:has(.qm-steps) .qm-footer small { flex-basis: 100%; font-size: 12px; }
 .qm-workspace .qm-journey-steps summary { min-height: 36px; cursor: pointer; font-size: 13px; }
 .qm-workspace .qm-guidance { margin-block: 12px; padding: 12px; }
 .qm-workspace .qm-heading h2 { margin-block: 10px; }
+
+.quran-hub-sub {
+  margin: 4px 0 0;
+  font-size: 13px;
+}
+
+.quran-section-header-row {
+  display: flex;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+#root .app .quran-back-hub-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid #6C907D;
+  background: #E0EEE5;
+  color: #163D34;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+#root .app .quran-back-hub-btn:hover {
+  background: #C8E1D2;
+}
+
+html[data-theme="dark"] #root .app .quran-back-hub-btn {
+  border-color: #6E9D88;
+  background: #203F35;
+  color: #D9F2E4;
+}
+
+html[data-theme="dark"] #root .app .quran-back-hub-btn:hover {
+  background: #2C5747;
+}
+

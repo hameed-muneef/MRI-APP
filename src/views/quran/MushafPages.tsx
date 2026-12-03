@@ -5,7 +5,7 @@ import {useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState} from
 import {
   Bookmark, BookmarkCheck, ChevronLeft, Copy, Loader2, Pause, Play, Search,
   Share2, Square, StickyNote, Trash2, X, WifiOff, CheckCircle2, Users, ChevronRight, MoreHorizontal,
-  RotateCcw, RotateCw, ChevronsLeft
+  RotateCcw, RotateCw, ChevronsLeft, SlidersHorizontal, Minus, Plus, ChevronUp
 } from 'lucide-react';
 import type {QuranAsset, QuranLearningState, QuranVerse} from '../../quran/types';
 import {
@@ -27,6 +27,8 @@ import {backgroundAudio, formatAudioClock} from '../../audio/background-player';
 import {useBackgroundAudio} from '../../audio/useBackgroundAudio';
 import type {AudioTrack} from '../../audio/types';
 import {InternetBadge, useOnline} from '../../online';
+import {emitAchievement, makeEntry} from '../../achievement/log';
+import {dayKey} from '../../achievement/dates';
 import {copyText, shareText} from './ui';
 import {useBackHandler} from '../../navigation/useBackHandler';
 import {toLatinDigits} from '../../lib/ui-numbers';
@@ -51,6 +53,27 @@ export function autoScrollSpeedLabel(speed: number): string {
     }
   }
   return closest.label;
+}
+
+/** تحويل قيمة شريط السرعة (40..1400) إلى سرعة تمرير مريحة بالبكسل/ثانية لقراءة المصحف. */
+export function autoScrollPxPerSec(speed: number): number {
+  const clamped = Math.max(40, Math.min(1400, Number.isFinite(speed) ? speed : 240));
+  return Math.max(10, Math.round(clamped * 0.13 + 6));
+}
+
+/** الانتقال درجة للأسرع أو للأبطأ بين درجات سرعة التمرير التلقائي. */
+export function stepAutoScrollSpeed(current: number, dir: -1 | 1): number {
+  let closestIdx = 0;
+  let bestDiff = Math.abs(current - AUTO_SCROLL_SPEEDS[0].value);
+  for (let i = 1; i < AUTO_SCROLL_SPEEDS.length; i += 1) {
+    const diff = Math.abs(current - AUTO_SCROLL_SPEEDS[i].value);
+    if (diff < bestDiff) {
+      closestIdx = i;
+      bestDiff = diff;
+    }
+  }
+  const nextIdx = Math.max(0, Math.min(AUTO_SCROLL_SPEEDS.length - 1, closestIdx + dir));
+  return AUTO_SCROLL_SPEEDS[nextIdx].value;
 }
 
 const TOOLBAR_OFFSET = 92;
@@ -183,6 +206,8 @@ export default function MushafPages({asset, state, onState, notify, autoPlayToke
   const [content, setContent] = useState<FetchState<string>>({status: 'idle', data: null});
   const [noteText, setNoteText] = useState('');
   const [autoScroll, setAutoScroll] = useState(false);
+  const [toolsOpen, setToolsOpen] = useState(false);
+  const toolbarRef = useRef<HTMLElement | null>(null);
   const [autoSpeed, setAutoSpeed] = useState<number>(() => {
     try { const v = Number(localStorage.getItem('quran-autoscroll-speed')); return Number.isFinite(v) && v > 0 ? v : 240; } catch { return 240; }
   });
@@ -443,6 +468,16 @@ export default function MushafPages({asset, state, onState, notify, autoPlayToke
     return () => window.clearTimeout(timer);
   }, [page, pages, patch]);
 
+  // تسجيل الصفحة المقروءة في سجل الإنجاز بعد مكث فعلي (٣ ثوانٍ) لتجنب التمرير السريع.
+  useEffect(() => {
+    if (anchorPageRef.current !== null || !pages[page - 1]) return;
+    const timer = window.setTimeout(() => {
+      if (anchorPageRef.current !== null) return;
+      emitAchievement(makeEntry('quran_page', String(page), dayKey(new Date()), `صفحة ${page}`));
+    }, 3000);
+    return () => window.clearTimeout(timer);
+  }, [page, pages]);
+
   // قياس الارتفاع الفعلي للصفحات المرسومة وتصحيح التقدير، حتى يبقى موضع
   // التمرير مطابقًا للمحتوى بعد أن تُرسم صفحات جديدة.
   useEffect(() => {
@@ -555,15 +590,16 @@ export default function MushafPages({asset, state, onState, notify, autoPlayToke
     setActive(null);
   }, []);
 
-  // الرجوع يغلق الطبقة المفتوحة في المصحف: بطاقة الآية، ثم قائمة القراء، ثم الختمة، ثم العلامات، ثم البحث، ثم المزيد.
+  // الرجوع يغلق الطبقة الأعلى المفتوحة في المصحف: قائمة القراء أولًا ثم بطاقة الآية، ثم الختمة، ثم العلامات، ثم البحث، ثم المزيد، ثم أدوات التمرير.
   useBackHandler(() => {
-    if (active) { closePopover(); return; }
     if (recitersModalOpen) { setRecitersModalOpen(false); return; }
+    if (active) { closePopover(); return; }
     if (khatmahOpen) { setKhatmahOpen(false); setConfirmKhatmahReset(false); return; }
     if (bookmarksOpen) { setBookmarksOpen(false); return; }
     if (searchOpen) { setSearchOpen(false); return; }
-    if (moreOpen) { setMoreOpen(false); }
-  }, Boolean(active || recitersModalOpen || khatmahOpen || bookmarksOpen || searchOpen || moreOpen));
+    if (moreOpen) { setMoreOpen(false); return; }
+    if (toolsOpen) { setToolsOpen(false); }
+  }, Boolean(active || recitersModalOpen || khatmahOpen || bookmarksOpen || searchOpen || moreOpen || toolsOpen));
 
   const pauseContinuous = useCallback(() => {
     void backgroundAudio.pause();
@@ -690,7 +726,7 @@ export default function MushafPages({asset, state, onState, notify, autoPlayToke
     return () => controller.abort();
   }, [active, sheetTab, tafsirId, translationId]);
 
-  // التمرير التلقائي: سلس، قابل للإيقاف، ويُبقي الشاشة مستيقظة إن أمكن.
+  // التمرير التلقائي: سلس، قابل لتعديل السرعة حيًّا دون توقف، يُحدّث الصفحات المعروضة تلقائيًا، ويُبقي الشاشة مستيقظة.
   useEffect(() => {
     if (!autoScroll) {
       if (autoScrollingRef.current) {
@@ -713,13 +749,24 @@ export default function MushafPages({asset, state, onState, notify, autoPlayToke
     void acquire();
     let frame = 0;
     let last = performance.now();
+    let lastPageSync = last;
     let acc = root.scrollTop;
+    let lastWrittenTop: number | null = null;
     const tick = (now: number) => {
       const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
       last = now;
-      if (modeRef.current !== 'read') { acc = root.scrollTop; frame = requestAnimationFrame(tick); return; }
-      const speed = speedRef.current;
-      acc += speed * dt;
+      if (modeRef.current !== 'read') {
+        acc = root.scrollTop;
+        lastWrittenTop = null;
+        frame = requestAnimationFrame(tick);
+        return;
+      }
+      // إذا صحّحت نافذة الرسم ارتفاع صفحة جديدة فوق القارئ، نُحافظ على ثبات السطر المقروء بلا قفزة.
+      if (lastWrittenTop !== null && Math.abs(root.scrollTop - lastWrittenTop) > 2) {
+        acc += root.scrollTop - lastWrittenTop;
+      }
+      const pxPerSec = autoScrollPxPerSec(speedRef.current);
+      acc += pxPerSec * dt;
       const maxScroll = root.scrollHeight - window.innerHeight;
       if (acc >= maxScroll - 2) {
         acc = maxScroll;
@@ -728,9 +775,21 @@ export default function MushafPages({asset, state, onState, notify, autoPlayToke
         return;
       }
       root.scrollTop = acc;
+      lastWrittenTop = root.scrollTop;
+      // تحديث الصفحة الحالية دوريًا حتى تُرسم الصفحات التالية باستمرار عبر كامل المصحف (٦٠٤ صفحة).
+      if (now - lastPageSync >= 260) {
+        lastPageSync = now;
+        const found = pageAtScroll(acc);
+        setPage(current => (current === found ? current : found));
+      }
       frame = requestAnimationFrame(tick);
     };
-    const pause = () => setAutoScroll(false);
+    const pause = (event: Event) => {
+      const target = event.target as Node | null;
+      // التفاعل مع أزرار شريط التمرير والسرعة لا يوقف التمرير؛ لمس نص المصحف نفسه يوقفه فورًا.
+      if (target && toolbarRef.current?.contains(target)) return;
+      setAutoScroll(false);
+    };
     window.addEventListener('wheel', pause, {passive: true});
     window.addEventListener('touchstart', pause, {passive: true});
     window.addEventListener('rabbani:scroll-top', pause);
@@ -744,7 +803,7 @@ export default function MushafPages({asset, state, onState, notify, autoPlayToke
       root.style.scrollBehavior = prevBehavior;
       if (wakeLock) void wakeLock.release().catch(() => undefined);
     };
-  }, [autoScroll]);
+  }, [autoScroll, pageAtScroll]);
 
   // تتبّع أقصى صفحة وصل إليها القارئ (لتقدم الختمة).
   useEffect(() => {
@@ -919,7 +978,10 @@ export default function MushafPages({asset, state, onState, notify, autoPlayToke
   useEffect(() => {
     if (!active) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') { closePopover(); }
+      if (e.key === 'Escape') {
+        if (recitersModalOpen) { setRecitersModalOpen(false); return; }
+        closePopover();
+      }
     };
     document.addEventListener('keydown', onKey);
     const t = setTimeout(() => {
@@ -948,7 +1010,7 @@ export default function MushafPages({asset, state, onState, notify, autoPlayToke
         handle.removeEventListener('touchend', onTouchEnd);
       }
     };
-  }, [active, closePopover]);
+  }, [active, closePopover, recitersModalOpen]);
 
   const meta = pageMeta.get(page);
 
@@ -1006,30 +1068,114 @@ export default function MushafPages({asset, state, onState, notify, autoPlayToke
           wrapRef={wrapRef}
         />
 
-        <section className="mf-toolbar" aria-label="أدوات القراءة">
-          <div className="mf-tools-row">
-            <div className="mf-tool">
-              <span className="mf-tool-label">تمرير تلقائي</span>
-              <button type="button" role="switch" aria-checked={autoScroll} aria-label="تمرير تلقائي" className={`mf-switch${autoScroll ? ' on' : ''}`} onClick={() => setAutoScroll(value => !value)}/>
-            </div>
-            <span className="mf-vsep" aria-hidden="true"/>
-            <div className="mf-tool">
-              <span className="mf-tool-label">حجم الخط</span>
-              <div className="mf-stepper">
-                <button type="button" aria-label="تصغير الخط" onClick={() => setFontSize(value => Math.max(18, value - 1))}>−</button>
-                <b>{toLatinDigits(fontSize)}</b>
-                <button type="button" aria-label="تكبير الخط" onClick={() => setFontSize(value => Math.min(42, value + 1))}>+</button>
+        <section
+          ref={toolbarRef}
+          className={`mf-toolbar mf-reading-dock${autoScroll ? ' is-scrolling' : ''}${toolsOpen ? ' is-expanded' : ''}${audioState.status !== 'idle' && audioState.currentTrack ? ' has-mini-player' : ''}`}
+          aria-label="أدوات القراءة"
+        >
+          {toolsOpen && (
+            <div className="mf-dock-drawer">
+              <div className="mf-speed">
+                <div className="mf-speed-head">
+                  <span className="mf-tool-label">سرعة التمرير التلقائي</span>
+                  <span className="mf-speed-val">{autoScrollSpeedLabel(autoSpeed)}</span>
+                </div>
+                <div className="mf-speed-presets" role="group" aria-label="درجات سرعة التمرير">
+                  {AUTO_SCROLL_SPEEDS.map(preset => {
+                    const isActive = autoScrollSpeedLabel(autoSpeed) === preset.label;
+                    return (
+                      <button
+                        key={preset.value}
+                        type="button"
+                        aria-pressed={isActive}
+                        className={`mf-speed-chip${isActive ? ' on' : ''}`}
+                        onClick={() => setAutoSpeed(preset.value)}
+                      >
+                        {preset.label}
+                      </button>
+                    );
+                  })}
+                </div>
+                <input
+                  type="range"
+                  min={40}
+                  max={1400}
+                  step={20}
+                  value={autoSpeed}
+                  onChange={event => setAutoSpeed(Number(event.target.value))}
+                  aria-label="سرعة التمرير التلقائي"
+                  className="mf-slider"
+                />
               </div>
+
+              <div className="mf-dock-font-row">
+                <span className="mf-tool-label">حجم خط المصحف</span>
+                <div className="mf-stepper">
+                  <button type="button" aria-label="تصغير الخط" onClick={() => setFontSize(value => Math.max(18, value - 1))}>−</button>
+                  <b>{toLatinDigits(fontSize)}</b>
+                  <button type="button" aria-label="تكبير الخط" onClick={() => setFontSize(value => Math.min(42, value + 1))}>+</button>
+                </div>
+              </div>
+
+              {autoScroll && <p className="mf-dock-hint">المس أي موضع في نص المصحف للإيقاف المؤقت</p>}
+              {offlineHere && <span className="mf-offline-pill"><CheckCircle2 size={13}/> السورة متاحة دون إنترنت</span>}
             </div>
-          </div>
-          <div className="mf-speed">
-            <div className="mf-speed-head">
-              <span className="mf-tool-label">سرعة التمرير</span>
-              <span className="mf-speed-val">{autoScrollSpeedLabel(autoSpeed)}</span>
+          )}
+
+          <div className="mf-dock-bar">
+            <button
+              type="button"
+              role="switch"
+              aria-checked={autoScroll}
+              aria-label="تمرير تلقائي"
+              className={`mf-as-btn${autoScroll ? ' on' : ''}`}
+              onClick={() => setAutoScroll(value => !value)}
+            >
+              {autoScroll ? <Pause size={16} aria-hidden="true"/> : <Play size={16} aria-hidden="true"/>}
+              <span>{autoScroll ? 'إيقاف التمرير' : 'تمرير تلقائي'}</span>
+              {autoScroll && <i className="mf-as-pulse" aria-hidden="true"/>}
+            </button>
+
+            <div className="mf-as-quick" aria-label="التحكم السريع بالسرعة">
+              <button
+                type="button"
+                className="mf-as-step"
+                aria-label="إبطاء التمرير"
+                disabled={autoSpeed <= AUTO_SCROLL_SPEEDS[0].value}
+                onClick={() => setAutoSpeed(v => stepAutoScrollSpeed(v, -1))}
+              >
+                <Minus size={15} aria-hidden="true"/>
+              </button>
+              <button
+                type="button"
+                className="mf-as-speed-btn"
+                aria-expanded={toolsOpen}
+                aria-label={`سرعة التمرير: ${autoScrollSpeedLabel(autoSpeed)}`}
+                onClick={() => setToolsOpen(open => !open)}
+              >
+                <span className="mf-speed-val">{autoScrollSpeedLabel(autoSpeed)}</span>
+              </button>
+              <button
+                type="button"
+                className="mf-as-step"
+                aria-label="تسريع التمرير"
+                disabled={autoSpeed >= AUTO_SCROLL_SPEEDS[AUTO_SCROLL_SPEEDS.length - 1].value}
+                onClick={() => setAutoSpeed(v => stepAutoScrollSpeed(v, 1))}
+              >
+                <Plus size={15} aria-hidden="true"/>
+              </button>
             </div>
-            <input type="range" min={40} max={1400} step={20} value={autoSpeed} onChange={event => setAutoSpeed(Number(event.target.value))} aria-label="سرعة التمرير التلقائي" className="mf-slider"/>
+
+            <button
+              type="button"
+              className={`mf-dock-tools-btn${toolsOpen ? ' on' : ''}`}
+              aria-expanded={toolsOpen}
+              aria-label={toolsOpen ? 'إغلاق أدوات القراءة' : 'الخط وسرعة التمرير'}
+              onClick={() => setToolsOpen(open => !open)}
+            >
+              {toolsOpen ? <ChevronUp size={17} aria-hidden="true"/> : <SlidersHorizontal size={16} aria-hidden="true"/>}
+            </button>
           </div>
-          {offlineHere && <span className="mf-offline-pill"><CheckCircle2 size={13}/> السورة متاحة دون إنترنت</span>}
         </section>
       </>
     ) : (
@@ -1200,6 +1346,35 @@ export default function MushafPages({asset, state, onState, notify, autoPlayToke
           <button type="button" className="mf-icon-btn" onClick={() => { closePopover(); }} aria-label="إغلاق"><X size={18}/></button>
         </div>
 
+        <div className="mf-sheet-reciter-bar">
+          <label className="mf-sheet-reciter-select">
+            <span className="mf-sheet-reciter-label"><Users size={14} aria-hidden="true"/> القارئ</span>
+            <select
+              value={reciterId}
+              aria-label="اختيار القارئ لتلاوة الآية أو المواصلة من هنا"
+              onChange={event => {
+                const id = Number(event.target.value);
+                setReciterId(id);
+                const picked = reciters.find(r => r.id === id);
+                const m = picked ? defaultMoshaf(picked) : undefined;
+                if (m) setMoshafId(m.id);
+              }}
+            >
+              {selectOptionsReciters.map(r => (
+                <option key={r.id} value={r.id}>{r.name}</option>
+              ))}
+            </select>
+          </label>
+          <button
+            type="button"
+            className="mf-btn soft mf-sheet-reciter-more"
+            onClick={() => setRecitersModalOpen(true)}
+            aria-label="فتح قائمة كل القراء"
+          >
+            <Users size={15} aria-hidden="true"/> كل القراء
+          </button>
+        </div>
+
         <div className="mf-sheet-actions">
           <button type="button" className={sheetTab === 'tafsir' ? 'mf-btn selected' : 'mf-btn soft'} onClick={() => setSheetTab('tafsir')}>تفسير</button>
           <button type="button" className={sheetTab === 'translation' ? 'mf-btn selected' : 'mf-btn soft'} onClick={() => setSheetTab('translation')}>ترجمة</button>
@@ -1335,16 +1510,19 @@ export default function MushafPages({asset, state, onState, notify, autoPlayToke
             notify={notify}
             selectedReciterId={reciterId}
             selectedMoshafId={currentMoshaf?.id}
-            currentSurah={pages[page - 1]?.verses[0]?.s ?? 1}
+            currentSurah={active?.s ?? pages[page - 1]?.verses[0]?.s ?? 1}
             compact
             onSelectReciter={(picked, pickedMoshaf, autoPlay) => {
               setReciterId(picked.id);
               setMoshafId(pickedMoshaf.id);
               setRecitersModalOpen(false);
               if (autoPlay) {
-                const curSurah = pages[page - 1]?.verses[0]?.s ?? 1;
-                const startIdx = Math.max(0, asset.verses.findIndex(v => v.s === curSurah && v.a === 1));
+                const curSurah = active?.s ?? pages[page - 1]?.verses[0]?.s ?? 1;
+                const startIdx = active
+                  ? Math.max(0, asset.verses.findIndex(v => v.s === active.s && v.a === active.a))
+                  : Math.max(0, asset.verses.findIndex(v => v.s === curSurah && v.a === 1));
                 const stopS = playScope === 'surah' ? curSurah : undefined;
+                if (active) setActive(null);
                 void playContinuousFrom(startIdx, stopS, {reciter: picked, moshaf: pickedMoshaf});
               }
             }}

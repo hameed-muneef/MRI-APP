@@ -75,8 +75,8 @@ export default function TodayRemindersBlock() {
   };
 
   return (
-    <section className="today-reminders" aria-label="تذكيرات النهاردة">
-      <div className="today-task-heading" role="heading" aria-level={3}>تذكيرات النهاردة</div>
+    <section className="today-reminders" aria-label="تذكيرات اليوم">
+      <div className="today-task-heading" role="heading" aria-level={3}>تذكيرات اليوم</div>
       <ul className="today-task-list">
         {rows.map(({reminder, at}) => (
           <li key={reminder.id} className="today-task-card today-reminder-row">

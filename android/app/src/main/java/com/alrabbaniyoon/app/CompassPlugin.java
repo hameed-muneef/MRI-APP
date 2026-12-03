@@ -99,23 +99,34 @@ public class CompassPlugin extends Plugin implements SensorEventListener {
         if (type != Sensor.TYPE_ROTATION_VECTOR && type != Sensor.TYPE_GEOMAGNETIC_ROTATION_VECTOR) {
             return;
         }
+        if (event.accuracy >= 0) {
+            sensorAccuracy = event.accuracy;
+        }
         SensorManager.getRotationMatrixFromVector(rotationMatrix, event.values);
         SensorManager.getOrientation(rotationMatrix, orientation);
-        // The azimuth above assumes the phone lies flat. Held upright (the usual way people hold it to find the qibla),
-        // it is wrong by tens of degrees, so remap the axes so the heading follows where the back of the phone points.
+        // When held upright with the top edge pointing UP toward the sky, Android pitch is NEGATIVE (-55..-90 deg).
+        // Remapping (AXIS_X, AXIS_Z) aligns the new Y-axis with the back of the phone (-Z) so azimuth matches
+        // the direction the user is facing. Positive pitch (top tilted downward) must NOT remap or it flips 180 deg.
         double rawPitch = Math.toDegrees(orientation[1]);
-        // Hysteresis (45/55 degrees) so the heading does not flip between the two modes near the threshold.
-        double absPitch = Math.abs(rawPitch);
-        if (upright) { if (absPitch < 45.0) upright = false; } else if (absPitch > 55.0) { upright = true; }
+        if (upright) {
+            if (rawPitch > -45.0) upright = false;
+        } else if (rawPitch < -55.0) {
+            upright = true;
+        }
         if (upright) {
             SensorManager.remapCoordinateSystem(rotationMatrix, SensorManager.AXIS_X, SensorManager.AXIS_Z, remapped);
             SensorManager.getOrientation(remapped, orientation);
         }
         double azimuthDeg = Math.toDegrees(orientation[0]);
-        if (azimuthDeg < 0) azimuthDeg += 360.0;
-        double trueHeading = azimuthDeg + declination;
-        if (trueHeading >= 360.0) trueHeading -= 360.0;
-        if (trueHeading < 0) trueHeading += 360.0;
+        // Compensate for display rotation when flat (portrait=0, landscape-left=90, reverse=180, landscape-right=270)
+        if (!upright && getActivity() != null && getActivity().getWindowManager() != null) {
+            int rot = getActivity().getWindowManager().getDefaultDisplay().getRotation();
+            if (rot == android.view.Surface.ROTATION_90) azimuthDeg += 90.0;
+            else if (rot == android.view.Surface.ROTATION_180) azimuthDeg += 180.0;
+            else if (rot == android.view.Surface.ROTATION_270) azimuthDeg += 270.0;
+        }
+        azimuthDeg = ((azimuthDeg % 360.0) + 360.0) % 360.0;
+        double trueHeading = ((azimuthDeg + declination) % 360.0 + 360.0) % 360.0;
         double pitch = Math.toDegrees(orientation[1]);
         double roll = Math.toDegrees(orientation[2]);
 

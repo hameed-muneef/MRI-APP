@@ -1,9 +1,50 @@
+import { sortNearestFirst } from '../../lib/geo';
 import { buildGridIndex, rankCountriesByCoordinates, searchGridIndex, type GridIndex } from './grid-index';
 import type { WorkerRequest, WorkerResponse } from './mosques.worker';
-import type { FindNearbyResult, MosqueMeta, MosqueTuple } from './types';
+import type { CountryMeta, FindNearbyResult, MosqueMeta, MosqueTuple, NearbyMosque } from './types';
 
 type DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;
 type WorkerRequestPayload = DistributiveOmit<WorkerRequest, 'id'>;
+
+const MAX_CACHED_COUNTRIES = 3;
+/**
+ * Maximum geographic span (degrees) for an overlapping bounding box to be considered
+ * a true local neighbor rather than a transcontinental overseas-territory bbox (e.g. FR).
+ */
+const MAX_OVERLAP_BBOX_SPAN_DEG = 25;
+const MAX_OVERLAP_CENTER_DIST_METERS = 1_200_000;
+
+function bboxSpanDeg(bbox: readonly [number, number, number, number]): number {
+  const [minLat, minLon, maxLat, maxLon] = bbox;
+  return Math.max(Math.abs(maxLat - minLat), Math.abs(maxLon - minLon));
+}
+
+function shouldMergeNeighborCountry(
+  candidate: { country: CountryMeta; edgeDistMeters: number; centerDistMeters: number },
+  radiusMeters: number,
+): boolean {
+  if (candidate.edgeDistMeters > radiusMeters) return false;
+  // Directly adjacent to this country's border (within search radius)
+  if (candidate.edgeDistMeters > 0) return true;
+  // Overlapping bounding box: only merge genuine regional neighbors, never distant overseas bboxes
+  return (
+    candidate.centerDistMeters <= MAX_OVERLAP_CENTER_DIST_METERS &&
+    bboxSpanDeg(candidate.country.bbox) <= MAX_OVERLAP_BBOX_SPAN_DEG
+  );
+}
+
+function mergeMosqueLists(lists: readonly (readonly NearbyMosque[])[], limit: number): NearbyMosque[] {
+  const byId = new Map<string, NearbyMosque>();
+  for (const list of lists) {
+    for (const mosque of list) {
+      const existing = byId.get(mosque.id);
+      if (!existing || mosque.distanceMeters < existing.distanceMeters) {
+        byId.set(mosque.id, mosque);
+      }
+    }
+  }
+  return sortNearestFirst(Array.from(byId.values())).slice(0, limit);
+}
 
 export interface MosqueProvider {
   getMeta(): Promise<MosqueMeta>;
@@ -28,9 +69,8 @@ export class LocalFileProvider implements MosqueProvider {
   private nextReqId = 1;
   private pending = new Map<number, { resolve: (r: WorkerResponse) => void; reject: (e: Error) => void }>();
 
-  // Main-thread fallback cache (used only if Worker API is unavailable, e.g. Node/Vitest)
-  private fallbackCountry: string | null = null;
-  private fallbackIndex: GridIndex | null = null;
+  // Bounded LRU main-thread cache (used when Worker API is unavailable or on fallback)
+  private fallbackCache = new Map<string, GridIndex>();
 
   constructor(basePath = '/data') {
     this.basePath = basePath.replace(/\/$/, '');
@@ -100,21 +140,28 @@ export class LocalFileProvider implements MosqueProvider {
     limit: number,
   ): Promise<{ mosques: FindNearbyResult['mosques']; widenedBeyondRadius: boolean; parseMs: number; searchMs: number }> {
     let parseMs = 0;
-    if (this.fallbackCountry !== countryCode || !this.fallbackIndex) {
-      this.fallbackIndex = null;
-      this.fallbackCountry = null;
+    let index = this.fallbackCache.get(countryCode);
+    if (index) {
+      // Refresh LRU position
+      this.fallbackCache.delete(countryCode);
+      this.fallbackCache.set(countryCode, index);
+    } else {
       const res = await fetch(fileUrl);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const text = await res.text();
       const t0 = performance.now();
       const tuples = JSON.parse(text) as MosqueTuple[];
-      this.fallbackIndex = buildGridIndex(tuples);
-      this.fallbackCountry = countryCode;
+      index = buildGridIndex(tuples);
       parseMs = Math.round((performance.now() - t0) * 10) / 10;
+      if (this.fallbackCache.size >= MAX_CACHED_COUNTRIES) {
+        const oldestKey = this.fallbackCache.keys().next().value;
+        if (oldestKey !== undefined) this.fallbackCache.delete(oldestKey);
+      }
+      this.fallbackCache.set(countryCode, index);
     }
 
     const t1 = performance.now();
-    const { items, widenedBeyondRadius } = searchGridIndex(this.fallbackIndex, lat, lng, radiusMeters, limit);
+    const { items, widenedBeyondRadius } = searchGridIndex(index, lat, lng, radiusMeters, limit);
     const searchMs = Math.round((performance.now() - t1) * 10) / 10;
     return { mosques: items, widenedBeyondRadius, parseMs, searchMs };
   }
@@ -142,7 +189,7 @@ export class LocalFileProvider implements MosqueProvider {
         throw new Error(reply.error);
       }
       return {
-        mosques: reply.mosques,
+        mosques: sortNearestFirst(reply.mosques),
         countryCode,
         countryNameAr,
         outsideCoveredRegion: false,
@@ -155,6 +202,7 @@ export class LocalFileProvider implements MosqueProvider {
         const res = await this.runOnMainThread(countryCode, fileUrl, lat, lng, radiusMeters, limit);
         return {
           ...res,
+          mosques: sortNearestFirst(res.mosques),
           countryCode,
           countryNameAr,
           outsideCoveredRegion: false,
@@ -202,30 +250,64 @@ export class LocalFileProvider implements MosqueProvider {
       limit,
     );
 
-    if (primaryResult.mosques.length > 0 || countryOverride) {
+    if (countryOverride) {
       return primaryResult;
     }
 
-    // If coordinates fall in an overlapping bounding box or border zone, check adjacent candidate(s).
-    const borderMarginMeters = Math.max(radiusMeters, 15_000);
-    for (const candidate of candidates.slice(1, 3)) {
-      if (candidate.edgeDistMeters > borderMarginMeters) break;
+    // Check genuine border/overlapping neighbors whose bounding box intersects the search radius
+    // (or fallback neighbors up to 15 km if primary returned 0 mosques).
+    const secondaryCandidates = candidates.slice(1, 4).filter((c) => {
+      if (shouldMergeNeighborCountry(c, radiusMeters)) return true;
+      return primaryResult.mosques.length === 0 && c.edgeDistMeters <= Math.max(radiusMeters, 15_000);
+    });
+
+    if (secondaryCandidates.length === 0) {
+      return primaryResult;
+    }
+
+    const allLists: NearbyMosque[][] = [primaryResult.mosques];
+    let totalParseMs = primaryResult.parseMs;
+    let totalSearchMs = primaryResult.searchMs;
+    let bestCountryCode = primaryResult.countryCode;
+    let bestCountryNameAr = primaryResult.countryNameAr;
+    let bestClosestDist = primaryResult.mosques[0]?.distanceMeters ?? Infinity;
+
+    for (const candidate of secondaryCandidates.slice(0, 2)) {
       const alt = candidate.country;
-      const altResult = await this.queryCountry(
-        alt.code,
-        alt.nameAr,
-        `${this.basePath}/${alt.file}`,
-        lat,
-        lng,
-        radiusMeters,
-        limit,
-      );
-      if (altResult.mosques.length > 0) {
-        return altResult;
+      try {
+        const altResult = await this.queryCountry(
+          alt.code,
+          alt.nameAr,
+          `${this.basePath}/${alt.file}`,
+          lat,
+          lng,
+          radiusMeters,
+          limit,
+        );
+        totalParseMs += altResult.parseMs;
+        totalSearchMs += altResult.searchMs;
+        if (altResult.mosques.length > 0) {
+          allLists.push(altResult.mosques);
+          if (altResult.mosques[0].distanceMeters < bestClosestDist) {
+            bestClosestDist = altResult.mosques[0].distanceMeters;
+            bestCountryCode = altResult.countryCode;
+            bestCountryNameAr = altResult.countryNameAr;
+          }
+        }
+      } catch {
+        /* ignore single-neighbor load failure so primary results still display */
       }
     }
 
-    return primaryResult;
+    return {
+      mosques: mergeMosqueLists(allLists, limit),
+      countryCode: bestCountryCode,
+      countryNameAr: bestCountryNameAr,
+      outsideCoveredRegion: false,
+      widenedBeyondRadius: primaryResult.widenedBeyondRadius,
+      parseMs: Math.round(totalParseMs * 10) / 10,
+      searchMs: Math.round(totalSearchMs * 10) / 10,
+    };
   }
 
   dispose(): void {
@@ -237,7 +319,6 @@ export class LocalFileProvider implements MosqueProvider {
       this.worker.terminate();
       this.worker = null;
     }
-    this.fallbackIndex = null;
-    this.fallbackCountry = null;
+    this.fallbackCache.clear();
   }
 }

@@ -51,10 +51,8 @@ export const QIBLA_CITIES: QiblaCity[] = [
   { name: 'الجزائر', country: 'الجزائر', lat: 36.7538, lon: 3.0588 },
   { name: 'تونس', country: 'تونس', lat: 36.8065, lon: 10.1815 },
   { name: 'طرابلس', country: 'ليبيا', lat: 32.8872, lon: 13.1913 },
-  { name: 'القاهرة', country: 'مصر', lat: 30.0444, lon: 31.2357 },
   { name: 'نيامي', country: 'النيجر', lat: 13.5116, lon: 2.1254 },
   { name: 'أبوجا', country: 'نيجيريا', lat: 9.0765, lon: 7.3986 },
-  { name: 'القاهرة', country: 'مصر', lat: 30.0444, lon: 31.2357 },
   { name: 'لندن', country: 'المملكة المتحدة', lat: 51.5074, lon: -0.1278 },
   { name: 'باريس', country: 'فرنسا', lat: 48.8566, lon: 2.3522 },
   { name: 'برلين', country: 'ألمانيا', lat: 52.52, lon: 13.405 },
@@ -69,7 +67,6 @@ export const QIBLA_CITIES: QiblaCity[] = [
   { name: 'ملبورن', country: 'أستراليا', lat: -37.8136, lon: 144.9631 },
   { name: 'طوكيو', country: 'اليابان', lat: 35.6762, lon: 139.6503 },
   { name: 'بكين', country: 'الصين', lat: 39.9042, lon: 116.4074 },
-  { name: 'جاكرتا', country: 'إندونيسيا', lat: -6.2088, lon: 106.8456 },
 ];
 
 export function findNearestCity(lat: number, lon: number): QiblaCity | null {

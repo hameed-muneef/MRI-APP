@@ -19,7 +19,7 @@ describe('unified prayer Adhan & device notification helpers', () => {
     const prefs = structuredClone(DEFAULT_NOTIFICATION_PREFERENCE);
     expect(summarizePerPrayerExtras(prefs, 'مشاري راشد العفاسي')).toBe('جميع الصلوات مفعّلة بصوت «مشاري راشد العفاسي»');
 
-    prefs.prayer_settings['الفجر'].sound_id = 'adhan:hadrawi';
+    prefs.prayer_settings['الفجر'].sound_id = 'adhan:madinah';
     prefs.prayer_settings['العصر'].enabled = false;
     const mixed = summarizePerPrayerExtras(prefs, 'مشاري راشد العفاسي');
     expect(mixed).toContain('صلوات متوقفة: العصر');

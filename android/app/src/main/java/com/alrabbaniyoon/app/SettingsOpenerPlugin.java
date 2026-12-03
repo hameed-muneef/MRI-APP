@@ -36,9 +36,8 @@ public class SettingsOpenerPlugin extends Plugin {
         "adhan_alafasy",
         "adhan_qatami",
         "adhan_hamathani",
-        "adhan_hadrawi",
-        "adhan_zubaidi",
-        "adhan_aqsa"
+        "adhan_aqsa",
+        "adhan_nabawi"
     };
 
     @Override

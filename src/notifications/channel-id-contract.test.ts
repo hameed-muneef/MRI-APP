@@ -31,7 +31,7 @@ describe('notification channel id contract (JS ↔ Android)', () => {
   it('scheduled reminders and tasks target that same channel', () => {
     const {prefix, suffix} = javaChannelTemplate();
     expect(resolveNativeReminderChannel('adhan:alafasy', GENERAL_CHANNEL_ID)).toBe(`${prefix}adhan_alafasy${suffix}`);
-    expect(resolveNativeReminderChannel('adhan_hadrawi', GENERAL_CHANNEL_ID)).toBe(`${prefix}adhan_hadrawi${suffix}`);
+    expect(resolveNativeReminderChannel('adhan_madinah', GENERAL_CHANNEL_ID)).toBe(`${prefix}adhan_madinah${suffix}`);
   });
 
   it('silent and plain tones keep their own channels', () => {

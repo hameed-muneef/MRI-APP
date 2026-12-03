@@ -1,14 +1,14 @@
 import {useEffect,useLayoutEffect,useRef,useState} from 'react';
 import {useBackHandler} from '../../navigation/useBackHandler';
 import {
-  BookOpen, Brain, Library, ScrollText, CalendarClock, 
-  Flower2, BookType, Languages, Volume2
+  BookOpen, Brain, Library, ScrollText, CalendarClock,
+  Flower2, BookType, Languages, Volume2, ChevronRight
 } from 'lucide-react';
 import '../../quran.css';
 import '../../quran-navigation.css';
 import type {QuranAsset, QuranLearningState} from '../../quran/types';
 import type {Task, TaskSchedule} from '../../app-state';
-import {loadQuran} from '../../quran/content';
+import {loadQuran, toArabicNumber} from '../../quran/content';
 import MushafPages from '../../views/quran/MushafPages';
 import OfflineLibrary from '../../views/quran/OfflineLibrary';
 import RecitersAudioLibrary from '../../views/quran/RecitersAudioLibrary';
@@ -36,6 +36,7 @@ type Props = {
   notify: (text: string) => void;
   onOpenTasks: () => void;
   initialSection?: QuranSection;
+  hubResetToken?: number;
 };
 
 const SECTIONS: {id: QuranSection; title: string; description: string; icon: typeof BookOpen}[] = [
@@ -52,8 +53,8 @@ const SECTIONS: {id: QuranSection; title: string; description: string; icon: typ
   {id: 'azkar', title: 'أذكار', description: 'حصن المسلم — أذكار الصباح والمساء وسائر الأوقات، مع عداد تكرار وصوت.', icon: Flower2}
 ];
 
-export default function QuranSunnahView({state, onState, tasks, onTasks, taskSchedules, onTaskSchedules, notify, onOpenTasks, initialSection, onBackToPrevious}: Props) {
-  const [section, setSection] = useState<QuranSection>(initialSection === 'revision' ? 'hifz' : initialSection ?? 'mushaf');
+export default function QuranSunnahView({state, onState, tasks, onTasks, taskSchedules, onTaskSchedules, notify, onOpenTasks, initialSection, hubResetToken, onBackToPrevious}: Props) {
+  const [section, setSection] = useState<QuranSection | null>(initialSection === 'revision' ? 'hifz' : initialSection ?? null);
   const [masteryPurpose, setMasteryPurpose] = useState<'new' | 'revision'>(initialSection === 'revision' ? 'revision' : 'new');
   const [autoPlayToken, setAutoPlayToken] = useState(0);
   const sectionHeaderRef = useRef<HTMLDivElement>(null);
@@ -61,17 +62,35 @@ export default function QuranSunnahView({state, onState, tasks, onTasks, taskSch
   const [error, setError] = useState('');
   const firstRender = useRef(true);
   const [navToken, setNavToken] = useState(0);
+  const lastHubResetRef = useRef(hubResetToken ?? 0);
 
-  // الرجوع من أي قسم داخلي (تفسير، حفظ، أذكار...) يعود إلى المصحف.
-  // الرجوع يعيد إلى القسم السابق فعلًا. إن لم يكن هناك قسم سابق داخل القرآن
-  // (فُتح القسم من الرئيسية أو المهام مثلًا) يعود التطبيق إلى الشاشة السابقة.
-  const sectionStack = useRef<QuranSection[]>([]);
+  // الرجوع يعيد إلى القسم السابق فعلًا (أو إلى شاشة أقسام القرآن والسنة الرئيسية).
+  // إن لم يكن هناك قسم سابق داخل القرآن (فُتح القسم مباشرة من الرئيسية أو المهام) يعود التطبيق إلى الشاشة السابقة.
+  const sectionStack = useRef<Array<QuranSection | null>>([]);
   const goBackSection = () => {
-    const prev = sectionStack.current.pop();
-    if (prev) { setSection(prev); setNavToken(value => value + 1); return true; }
+    if (sectionStack.current.length > 0) {
+      const prev = sectionStack.current.pop() ?? null;
+      setSection(prev);
+      setNavToken(value => value + 1);
+      if (prev === null) window.scrollTo({top: 0, behavior: 'auto'});
+      return true;
+    }
+    if (section !== null && !initialSection) {
+      setSection(null);
+      setNavToken(value => value + 1);
+      window.scrollTo({top: 0, behavior: 'auto'});
+      return true;
+    }
     return false;
   };
-  useBackHandler(() => { goBackSection(); }, sectionStack.current.length > 0 && section !== 'mushaf');
+  useBackHandler(() => { goBackSection(); }, section !== null && (sectionStack.current.length > 0 || !initialSection));
+
+  const openHub = () => {
+    sectionStack.current = [];
+    setSection(null);
+    setNavToken(value => value + 1);
+    window.scrollTo({top: 0, behavior: 'smooth'});
+  };
 
   const handleSectionChange = (id: QuranSection) => {
     if (id === 'hifz' || id === 'revision') setMasteryPurpose(id === 'revision' ? 'revision' : 'new');
@@ -83,7 +102,7 @@ export default function QuranSunnahView({state, onState, tasks, onTasks, taskSch
 
   useLayoutEffect(() => {
     if (firstRender.current) { firstRender.current = false; return; }
-    if (section === 'mushaf') return;
+    if (section === null || section === 'mushaf') return;
     const frame = requestAnimationFrame(() => {
       if (sectionHeaderRef.current) {
         const top = sectionHeaderRef.current.offsetTop - 80;
@@ -102,39 +121,61 @@ export default function QuranSunnahView({state, onState, tasks, onTasks, taskSch
   }, [initialSection]);
 
   useEffect(() => {
+    const next = hubResetToken ?? 0;
+    if (next !== lastHubResetRef.current) {
+      lastHubResetRef.current = next;
+      sectionStack.current = [];
+      setSection(null);
+      setNavToken(value => value + 1);
+      window.scrollTo({top: 0, behavior: 'smooth'});
+    }
+  }, [hubResetToken]);
+
+  useEffect(() => {
     let active = true;
     loadQuran().then(value => { if (active) setAsset(value); }).catch(() => { if (active) setError('تعذر تحميل أصل المصحف المعتمد. تحقق من الاتصال ثم أعد المحاولة؛ لا يُعرض نص بديل.'); });
     return () => { active = false; };
   }, []);
 
-  const current = SECTIONS.find(item => item.id === section) ?? SECTIONS[0];
+  const current = section ? SECTIONS.find(item => item.id === section) ?? SECTIONS[0] : null;
+  const savedPage = state.readingPosition?.page;
 
-  return <div className="quran-page">
+  return <div className="quran-page" data-quran-hub={section === null ? 'true' : undefined}>
     <div className="page-intro quran-intro">
       <span className="eyebrow">القرآن والسنة</span>
       <h1>القرآن والسنة</h1>
+      {section === null && <p className="muted small quran-hub-sub">اختر القسم الذي تريد البدء به</p>}
     </div>
 
     <nav className="quran-section-grid" aria-label="أقسام القرآن والسنة">
       {SECTIONS.map(item => {
         const Icon = item.icon;
+        const desc = item.id === 'mushaf' && savedPage
+          ? `${item.description} · آخر قراءة: صفحة ${toArabicNumber(savedPage)}`
+          : item.description;
         return <button key={item.id} data-quran-tab={item.id} aria-current={section === item.id ? 'page' : undefined} className={section === item.id ? 'active' : ''} onClick={() => handleSectionChange(item.id)}>
           <span className="quran-section-icon"><Icon size={22}/></span>
           <strong>{item.title}</strong>
-          <small>{item.description}</small>
+          <small>{desc}</small>
         </button>;
       })}
     </nav>
 
-    <div className="quran-section-header" ref={sectionHeaderRef} hidden={section === 'mushaf'}>
+    {current && <div className="quran-section-header" ref={sectionHeaderRef} hidden={section === 'mushaf'}>
+      <div className="quran-section-header-row">
+        <button type="button" className="quran-back-hub-btn" onClick={openHub}>
+          <ChevronRight size={17} aria-hidden="true"/>
+          <span>أقسام القرآن والسنة</span>
+        </button>
+      </div>
       <h2>{current.title}</h2>
       {current.description && <p>{current.description}</p>}
-    </div>
+    </div>}
 
-    {error ? <section className="panel quran-error" role="alert"><h3>تعذر فتح المصحف</h3><p>{error}</p><button className="soft-btn" onClick={() => { setError(''); loadQuran().then(setAsset).catch(() => setError('تعذر تحميل أصل المصحف المعتمد مرة أخرى.')); }}>إعادة المحاولة</button></section>
+    {section !== null && (error ? <section className="panel quran-error" role="alert"><h3>تعذر فتح المصحف</h3><p>{error}</p><button className="soft-btn" onClick={() => { setError(''); loadQuran().then(setAsset).catch(() => setError('تعذر تحميل أصل المصحف المعتمد مرة أخرى.')); }}>إعادة المحاولة</button></section>
       : !asset ? <section className="panel"><EmptyNote>جارٍ تحميل النص العثماني والبيانات الوصفية…</EmptyNote></section>
       : <>
-        {section === 'mushaf' && <MushafPages asset={asset} state={state} onState={onState} notify={notify} autoPlayToken={autoPlayToken} onBack={onBackToPrevious}/>}
+        {section === 'mushaf' && <MushafPages asset={asset} state={state} onState={onState} notify={notify} autoPlayToken={autoPlayToken} onBack={() => { if (!goBackSection()) onBackToPrevious?.(); }}/>}
         {section === 'tafsir' && <OfflineLibrary kind="tafsir" asset={asset} notify={notify}/>}
         {section === 'translations' && <OfflineLibrary kind="translation" asset={asset} notify={notify}/>}
         {section === 'reciters' && (
@@ -155,7 +196,7 @@ export default function QuranSunnahView({state, onState, tasks, onTasks, taskSch
         {section === 'sunnah' && <HadithLibrary collectionKey="bukhari" mode="memorization" state={state} onState={onState} notify={notify}/>}
         {section === 'routine' && <QuranRoutine asset={asset} state={state} onState={onState} tasks={tasks} onTasks={onTasks} notify={notify} onOpenTasks={onOpenTasks}/>}
         {section === 'azkar' && <AzkarLibrary/>}
-      </>}
+      </>)}
 
   </div>;
 }

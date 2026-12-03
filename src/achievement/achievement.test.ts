@@ -1,7 +1,21 @@
 import {afterEach, describe, expect, it, vi} from 'vitest';
-import {appendEntry, makeEntry, mergeLogs, ACHIEVEMENT_LOG_LIMIT} from './log';
-import {periodRange} from './dates';
-import {goalStats, insufficientRecords, planWindow, prayerStats, readingIn, toneOf, verseCoverage} from './selectors';
+import {appendEntry, makeEntry, mergeLogs, removeEntry, ACHIEVEMENT_LOG_LIMIT} from './log';
+import {lastNDays, periodRange} from './dates';
+import {
+  attendanceStripFor,
+  buildActivityFeed,
+  domainActiveDays,
+  goalStats,
+  historicalTaskStats,
+  insufficientRecords,
+  mushafReadingSummary,
+  planWindow,
+  prayerStats,
+  readingIn,
+  reflectionStats,
+  toneOf,
+  verseCoverage,
+} from './selectors';
 import {createEmptyMasteryState} from '../quran-mastery/storage';
 import {parseStoredState} from '../state-schema';
 import {exportLocalBackup, importLocalBackup} from '../local-backup';
@@ -22,6 +36,7 @@ describe('achievement log', () => {
     expect(appendEntry([a], b)).toHaveLength(1);
     expect(mergeLogs([b], [a])[0].at).toBe(a.at);
     expect(mergeLogs([a], [makeEntry('adhkar_category', '2', '2026-11-25')])).toHaveLength(2);
+    expect(removeEntry([a], a.id)).toHaveLength(0);
   });
   it('trims to the newest dates when over the limit', () => {
     const many = Array.from({length: ACHIEVEMENT_LOG_LIMIT + 5}, (_, i) => makeEntry('wird_complete', String(i), `2026-01-${String((i % 28) + 1).padStart(2, '0')}`));
@@ -30,8 +45,10 @@ describe('achievement log', () => {
 });
 
 describe('periods and tones', () => {
-  it('week starts Monday and spans 7 days', () => {
+  it('today returns single-day range and week starts Monday and spans 7 days', () => {
+    expect(periodRange('today', NOW)).toEqual({start: '2026-11-25', end: '2026-11-25', today: '2026-11-25'});
     expect(periodRange('week', NOW)).toEqual({start: '2026-11-23', end: '2026-11-29', today: '2026-11-25'});
+    expect(lastNDays(7, NOW)).toEqual(['2026-11-19', '2026-11-20', '2026-11-21', '2026-11-22', '2026-11-23', '2026-11-24', '2026-11-25']);
   });
   it('tone follows achievement vs plan; nothing planned is neutral, not failure', () => {
     expect(toneOf(5, 5)).toBe('good'); expect(toneOf(8, 10)).toBe('steady'); expect(toneOf(7, 10)).toBe('behind'); expect(toneOf(1, 5)).toBe('behind'); expect(toneOf(12, 10)).toBe('good'); expect(toneOf(0, 0)).toBe('none');
@@ -88,6 +105,21 @@ describe('reading, goals and prayers', () => {
     expect(readingIn({history}, {start: '2026-11-01', end: '2026-11-30'}).truncated).toBe(true);
     expect(readingIn({history: history.slice(0, 3)}, {start: '2026-11-23', end: '2026-11-29'})).toMatchObject({sessions: 3, verses: 7, truncated: false});
   });
+  it('summarizes Mushaf pages read and Khatmah progress accurately', () => {
+    const logs = [
+      makeEntry('quran_page', '12', '2026-11-25', 'صفحة 12'),
+      makeEntry('quran_page', '13', '2026-11-25', 'صفحة 13'),
+      makeEntry('quran_page', '10', '2026-11-24', 'صفحة 10'),
+    ];
+    const summary = mushafReadingSummary(
+      {readingPosition: {surah: 2, ayah: 80, page: 13, updatedAt: '2026-11-25T10:00:00Z'}, history: []},
+      logs,
+      {start: '2026-11-23', end: '2026-11-29'},
+      40,
+    );
+    expect(summary).toMatchObject({pagesInPeriod: 3, activeDays: 2, currentPage: 13, khatmahPage: 40});
+    expect(summary.khatmahRatio).toBeCloseTo(40 / 604);
+  });
   it('goal steps only count inside the goal range up to today', () => {
     const goals = [{id: 'g', title: 't', benefit: '', createdAt: '2026-11-24', steps: [{id: 's', title: 'x', period: 'daily', done: {'2026-11-24': true}}]}] as never;
     expect(goalStats(goals, 'week', NOW)).toEqual({planned: 2, done: 1});
@@ -96,13 +128,168 @@ describe('reading, goals and prayers', () => {
     const p = prayerStats({'2026-11-25': {date: '2026-11-25', savedAt: '', items: [], prayers: {الفجر: 'ontime', الظهر: 'late'}}}, 'week', NOW);
     expect(p).toMatchObject({ontime: 1, late: 1, missed: 0, recorded: 2, expected: 15, unknown: 13});
   });
+  it('aggregates historical tasks, standalone day items, reflections, attendance, and feed without double counting', () => {
+    const tasks = [
+      {id: 't1', title: 'قراءة كتاب', period: 'daily', done: true, doneKey: '2026-11-25', optional: false},
+      {id: 't2', title: 'مراسلة الأهل', period: 'daily', done: false, optional: false},
+    ] as never;
+    const wirds = [{id: 'w1', title: 'استغفار', target: 100, count: 100, period: 'daily', periodKey: '2026-11-25'}] as never;
+    const log = [
+      makeEntry('task_complete', 't1', '2026-11-25', 'قراءة كتاب', NOW),
+      makeEntry('task_complete', 't-prev', '2026-11-24', 'مهمة أمس', NOW),
+      makeEntry('adhkar_category', '1', '2026-11-25', 'أذكار الصباح', NOW),
+      makeEntry('quran_page', '5', '2026-11-25', 'صفحة 5', NOW),
+    ];
+    const dayRecords = {
+      '2026-11-25': {
+        date: '2026-11-25',
+        savedAt: '2026-11-25T11:00:00Z',
+        items: [
+          {id: 'd1', title: 'مشي صباحي', period: 'الفجر', start: '06:00', end: '06:30', startDay: '2026-11-25', endDay: '2026-11-25', duration: 30, status: 'done' as const},
+          {id: 'extra:t1', title: 'قراءة كتاب', period: 'الضحى', start: '09:00', end: '09:30', startDay: '2026-11-25', endDay: '2026-11-25', duration: 30, status: 'done' as const},
+        ],
+        prayers: {الفجر: 'ontime' as const, الظهر: 'ontime' as const},
+        review: {gratitude: 'الحمد لله على التوفيق', improvement: 'النوم مبكرًا', savedAt: '2026-11-25T21:00:00Z'},
+      },
+    };
+    const hist = historicalTaskStats(tasks, wirds, log, dayRecords, 'week', NOW);
+    expect(hist.historicalTasksDone).toBe(2); // t1 today (not double counted) + t-prev yesterday
+    expect(hist.dayItemsDone).toBe(1); // d1 only (extra:t1 excluded)
+    expect(hist.historicalWirdsDone).toBe(1); // live completed wird counted once
+    expect(hist.totalCompleted).toBe(4);
+
+    const refl = reflectionStats([{id: 'r1', date: '2026-11-24', text: 'مراجعة الأمس'}], dayRecords, log, 'week', NOW);
+    expect(refl.count).toBe(2);
+    expect(refl.days.size).toBe(2);
+
+    const mockState = {
+      tasks,
+      goals: [],
+      wirds,
+      reflections: [{id: 'r1', date: '2026-11-24', text: 'مراجعة الأمس'}],
+      lessonStep: 0,
+      prayers: {},
+      dayRecords,
+      achievementLog: log,
+      quran: {passages: [], plans: [], history: [], revisionEvents: [], activityLog: [], bookmarks: [], notes: [], reflections: [], routine: [], hadithBookmarks: []},
+    } as never;
+
+    const active = domainActiveDays(mockState, null, NOW);
+    expect(active.prayer.has('2026-11-25')).toBe(true);
+    expect(active.adhkar.has('2026-11-25')).toBe(true);
+    expect(active.quran.has('2026-11-25')).toBe(true);
+    expect(active.tasks.has('2026-11-24')).toBe(true);
+
+    const strip = attendanceStripFor(active.tasks, 'today', NOW);
+    expect(strip.cells).toHaveLength(7);
+    expect(strip.activeCount).toBe(2);
+
+    const feed = buildActivityFeed(mockState, null, periodRange('week', NOW), NOW);
+    expect(feed.some(i => i.domain === 'prayer')).toBe(true);
+    expect(feed.some(i => i.domain === 'adhkar' && i.title.includes('أذكار الصباح'))).toBe(true);
+    expect(feed.some(i => i.domain === 'quran' && i.title.includes('صفحة 5'))).toBe(true);
+    expect(feed.some(i => i.domain === 'reflect')).toBe(true);
+    expect(feed.some(i => i.domain === 'tasks' && i.title.includes('استغفار'))).toBe(true);
+  });
+
+  it('does not credit stale daily wirds from yesterday or Monday weekly tasks to today', () => {
+    const tasks = [
+      {id: 'tw', title: 'مهمة أسبوعية', period: 'weekly', weekStart: '2026-11-23', done: true, doneKey: '2026-11-23', optional: false},
+      {id: 'td', title: 'مهمة يومية', period: 'daily', done: false, optional: false},
+    ] as never;
+    const staleWirds = [
+      {id: 'w1', title: 'ورد الأمس', target: 100, count: 100, period: 'daily', periodKey: '2026-11-24'},
+    ] as never;
+    const todayStats = historicalTaskStats(tasks, staleWirds, [], {}, 'today', NOW);
+    expect(todayStats.todayTotal).toBe(1);
+    expect(todayStats.todayDone).toBe(0);
+    expect(todayStats.dailyWirdsTotal).toBe(1);
+    expect(todayStats.dailyWirdsComplete).toBe(0);
+    expect(todayStats.historicalTasksDone).toBe(0);
+    expect(todayStats.historicalWirdsDone).toBe(0);
+    expect(todayStats.totalCompleted).toBe(0);
+
+    const mockState = {
+      tasks,
+      goals: [],
+      wirds: staleWirds,
+      reflections: [],
+      lessonStep: 0,
+      prayers: {},
+      dayRecords: {},
+      achievementLog: [],
+      quran: {passages: [], plans: [], history: [], revisionEvents: [], activityLog: [], bookmarks: [], notes: [], reflections: [], routine: [], hadithBookmarks: []},
+    } as never;
+    expect(domainActiveDays(mockState, null, NOW).tasks.has('2026-11-25')).toBe(false);
+    expect(buildActivityFeed(mockState, null, periodRange('today', NOW), NOW)).toHaveLength(0);
+
+    // أما إذا أُنجزت المهمة الأسبوعية اليوم وسُجّلت بتاريخ اليوم فتُحتسب لإنجاز اليوم
+    const loggedToday = [makeEntry('task_complete', 'tw', '2026-11-25', 'مهمة أسبوعية', NOW)];
+    const withBonusToday = historicalTaskStats(tasks, staleWirds, loggedToday, {}, 'today', NOW);
+    expect(withBonusToday.historicalTasksDone).toBe(1);
+    expect(withBonusToday.totalCompleted).toBe(1);
+  });
+
+  it('does not let Monday task log hide an unlogged completion of the same daily task today', () => {
+    const tasks = [{id: 't1', title: 'قراءة', period: 'daily', done: true, doneKey: '2026-11-25', optional: false}] as never;
+    const mondayLog = [makeEntry('task_complete', 't1', '2026-11-23', 'قراءة', new Date('2026-11-23T12:00:00'))];
+    const weekStats = historicalTaskStats(tasks, [], mondayLog, {}, 'week', NOW);
+    expect(weekStats.historicalTasksDone).toBe(2);
+  });
+
+  it('excludes excused prayers from accountable ratio so valid excuses are never penalized', () => {
+    const mixed = prayerStats(
+      {'2026-11-25': {date: '2026-11-25', savedAt: '', items: [], prayers: {الفجر: 'ontime', الظهر: 'ontime', العصر: 'excused', المغرب: 'excused', العشاء: 'excused'}}},
+      'today',
+      NOW,
+    );
+    expect(mixed).toMatchObject({ontime: 2, excused: 3, accountable: 2, recorded: 5, expected: 5, unknown: 0});
+
+    const excusedOnly = prayerStats(
+      {'2026-11-25': {date: '2026-11-25', savedAt: '', items: [], prayers: {الفجر: 'excused', الظهر: 'excused'}}},
+      'today',
+      NOW,
+    );
+    expect(excusedOnly).toMatchObject({ontime: 0, excused: 2, accountable: 0, recorded: 2});
+  });
+
+  it('ignores default Mushaf page 1 when no real reading progress exists', () => {
+    const emptySummary = mushafReadingSummary(
+      {readingPosition: {surah: 1, ayah: 1, page: 1, updatedAt: '2026-11-25T10:00:00Z'}, history: []},
+      [],
+      periodRange('today', NOW),
+      1,
+    );
+    expect(emptySummary).toMatchObject({pagesInPeriod: 0, activeDays: 0, currentPage: 0, khatmahPage: 0, khatmahRatio: undefined});
+
+    const mockState = {
+      tasks: [],
+      goals: [],
+      wirds: [],
+      reflections: [],
+      lessonStep: 0,
+      prayers: {},
+      dayRecords: {},
+      achievementLog: [],
+      quran: {
+        readingPosition: {surah: 1, ayah: 1, page: 1, updatedAt: '2026-11-25T10:00:00Z'},
+        passages: [], plans: [], history: [], revisionEvents: [], activityLog: [], bookmarks: [], notes: [], reflections: [], routine: [], hadithBookmarks: [],
+      },
+    } as never;
+    expect(domainActiveDays(mockState, null, NOW).quran.has('2026-11-25')).toBe(false);
+  });
 });
 
 describe('persistence boundaries', () => {
   afterEach(() => vi.unstubAllGlobals());
-  it('schema keeps achievementLog instead of stripping it', () => {
-    const e = makeEntry('bilquran_step', 'plan', '2026-11-25', '3');
-    expect(parseStoredState(JSON.stringify({tasks: [], achievementLog: [e]})).achievementLog).toEqual([e]);
+  it('schema keeps achievementLog including new kinds instead of stripping it', () => {
+    const entries = [
+      makeEntry('bilquran_step', 'plan', '2026-11-25', '3'),
+      makeEntry('task_complete', 't1', '2026-11-25', 'قراءة'),
+      makeEntry('quran_page', '12', '2026-11-25', 'صفحة 12'),
+      makeEntry('reflection_entry', 'r1', '2026-11-25', 'مراجعة'),
+    ];
+    expect(parseStoredState(JSON.stringify({tasks: [], achievementLog: entries})).achievementLog).toEqual(entries);
   });
   it('log survives a local backup export and import via rabbani-v1', () => {
     const store = new Map<string, string>();

@@ -119,6 +119,7 @@ function Workspace({user,admin}:{user:User|null;admin:boolean}){
   const goals=visible.goals;
   const [view,setView]=useState<View>('home');
   const [quranSection,setQuranSection]=useState<QuranSection|undefined>(undefined);
+  const [quranHubToken,setQuranHubToken]=useState(0);
   const [featureAccess,setFeatureAccess]=useState<FeatureAccess>({view:'home',status:'allowed',price_amount:null,currency_code:null,billing_interval:null});
   const [paymentFeature,setPaymentFeature]=useState<string|null>(null);
   const [retryFeatureAccess,setRetryFeatureAccess]=useState(0);
@@ -166,6 +167,7 @@ function Workspace({user,admin}:{user:User|null;admin:boolean}){
   viewNow.current=view;
   const goTo=(v:View,record:boolean)=>{const target=retiredViews.has(v)?'home':v;if(target==='home')viewHistory.current=[];else if(record&&target!==viewNow.current){viewHistory.current.push(viewNow.current);if(viewHistory.current.length>30)viewHistory.current.shift()}if(v!=='quran')setQuranSection(undefined);setView(target);window.scrollTo({top:0,behavior:'smooth'})};
   const navigate=(v:View)=>goTo(v,true);
+  const navigateFromShell=(v:View)=>{if(v==='quran'){setQuranSection(undefined);setQuranHubToken(t=>t+1);}navigate(v)};
   const navigateBack=()=>{const prev=viewHistory.current.pop();goTo(prev&&prev!==viewNow.current?prev:'home',false)};
   const openAudioCategory=(category:AudioCategory)=>{if(category==='haramain'){navigate('haramain');return}setQuranSection(category==='azkar'?'azkar':'mushaf');navigate('quran')};
   const onLeave=()=>{void authClient?.auth.signOut()};
@@ -262,13 +264,14 @@ function Workspace({user,admin}:{user:User|null;admin:boolean}){
     entitlement,
     quranSection,
     setQuranSection,
+    quranHubToken,
     completePlanDayTask,
     openPlanTask,
     completeQuranTask,
     paymentFeature,
   };
   if(!cloudReady)return <div className="auth-loading" dir="rtl">جارٍ تحميل بيانات حسابك…</div>;
-  const shell:AppShellContext={view,navigate,user,admin,profile,state,notify,syncStatus,retrySync,isOnline,toast,openAudioCategory,crumbs,onLeave};
+  const shell:AppShellContext={view,navigate:navigateFromShell,user,admin,profile,state,notify,syncStatus,retrySync,isOnline,toast,openAudioCategory,crumbs,onLeave};
   return <AppShell shell={shell} canRenderView={canRenderView}>{view!=='home'&&<div className="page-top-nav">{inDailySuite(view)&&<nav className="section-subnav" aria-label="أقسام حياتي مع الله">{dailySuiteViews.map(item=><button key={item.id} type="button" className={view===item.id?'active':''} aria-current={view===item.id?'page':undefined} onClick={()=>navigate(item.id)}>{item.label}</button>)}</nav>}</div>}
     {checkingFeature&&<div className="auth-loading" dir="rtl" role="status">جارٍ التحقق من استحقاق الميزة…</div>}
     {deniedFeature&&<FeatureDeniedPanel featureAccess={featureAccess} requiredFeature={requiredFeature} navigate={navigate} setPaymentFeature={setPaymentFeature} user={user}/>}

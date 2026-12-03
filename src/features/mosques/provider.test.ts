@@ -140,6 +140,63 @@ describe('LocalFileProvider', () => {
     provider.dispose();
   });
 
+  it('merges overlapping border countries and ranks closer neighbor mosque #1 even when primary has farther mosques', async () => {
+    const meta: MosqueMeta = {
+      version: 1,
+      dataDate: '2026-11-21',
+      attribution: '© OpenStreetMap',
+      totalCount: 3,
+      fields: ['id', 'name', 'lat', 'lon'],
+      countries: {
+        PS: {
+          code: 'PS',
+          nameAr: 'فلسطين',
+          count: 1,
+          file: 'ps.json',
+          rawBytes: 100,
+          gzipBytes: 60,
+          bbox: [31.148, 34.238, 33.349, 35.81],
+          center: [32.355, 35.194],
+        },
+        EG: {
+          code: 'EG',
+          nameAr: 'مصر',
+          count: 2,
+          file: 'eg.json',
+          rawBytes: 100,
+          gzipBytes: 60,
+          bbox: [22.0, 25.05, 31.612, 36.726],
+          center: [30.425, 31.357],
+        },
+      },
+    };
+    // User at Rafah, Egypt (31.2969, 34.2435): PS center is closer so PS is primary,
+    // but an Egyptian mosque (eg-near) is 120m away while PS mosque (ps-mid) is ~1.8km away.
+    const psTuples: MosqueTuple[] = [['ps-mid', 'مسجد رفح الشرق', 31.312, 34.25]];
+    const egTuples: MosqueTuple[] = [
+      ['eg-near', 'مسجد قريب جدًا', 31.2979, 34.2436],
+      ['eg-far', 'مسجد أبعد', 31.27, 34.2435],
+    ];
+
+    const fetchMock = vi.fn(async (url: string) => {
+      if (url === '/data/meta.json') return new Response(JSON.stringify(meta), { status: 200 });
+      if (url === '/data/ps.json') return new Response(JSON.stringify(psTuples), { status: 200 });
+      if (url === '/data/eg.json') return new Response(JSON.stringify(egTuples), { status: 200 });
+      return new Response('Not found', { status: 404 });
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    const provider = new LocalFileProvider('/data');
+    const res = await provider.findNearby(31.2969, 34.2435, 5000, 10);
+    expect(res.mosques.map((m) => m.id)).toEqual(['eg-near', 'ps-mid', 'eg-far']);
+    expect(res.countryCode).toBe('EG');
+    // Verify strictly ascending distances
+    for (let i = 1; i < res.mosques.length; i++) {
+      expect(res.mosques[i].distanceMeters).toBeGreaterThanOrEqual(res.mosques[i - 1].distanceMeters);
+    }
+    provider.dispose();
+  });
+
   it('falls back to main thread when module Worker emits an error (older WebViews)', async () => {
     const meta: MosqueMeta = {
       version: 1,

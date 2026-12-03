@@ -7,7 +7,8 @@ import HomeView from '../home/HomeView.tsx';
 import AchievementView from '../achievement/AchievementView.tsx';
 import {canCreateGoal, mergeGoalEdits, visibleGoals} from '../../subscription/gates';
 import type {useEntitlement} from '../../subscription/useEntitlement';
-import {appendEntry, makeEntry} from '../../achievement/log';
+import {appendEntry, entryId, makeEntry, removeEntry} from '../../achievement/log';
+import {isTaskDone} from '../../task-periods';
 import {replacePeriodTasks, updateDayRecords} from '../../weekly-planning';
 import {slotClockTime} from '../../day-timing';
 import {today, type State, type Task, type View} from '../../app-state';
@@ -38,6 +39,23 @@ const PaymentHistory=lazy(()=>import('../account/PaymentHistory.tsx'));
 
 const newReflection=(text:string)=>({id:uid(),date:today(),text});
 
+function syncTaskAchievementLog(prevTasks:Task[],nextTasks:Task[],log:State['achievementLog']):State['achievementLog']{
+  const now=new Date();
+  const date=today();
+  const prevById=new Map(prevTasks.map(t=>[t.id,isTaskDone(t,now)]));
+  let nextLog=log;
+  for(const task of nextTasks){
+    const wasDone=prevById.get(task.id)??false;
+    const nowDone=isTaskDone(task,now);
+    if(!wasDone&&nowDone){
+      nextLog=appendEntry(nextLog,makeEntry('task_complete',task.id,date,task.title,now));
+    }else if(wasDone&&!nowDone){
+      nextLog=removeEntry(nextLog,entryId('task_complete',task.id,date));
+    }
+  }
+  return nextLog;
+}
+
 export type ScreenContext={
   view:View;
   state:State;
@@ -56,6 +74,7 @@ export type ScreenContext={
   entitlement:ReturnType<typeof useEntitlement>;
   quranSection:QuranSection|undefined;
   setQuranSection:(section?:QuranSection)=>void;
+  quranHubToken:number;
   completePlanDayTask:(task:Task)=>Promise<'advanced'|'stale'|'failed'>;
   openPlanTask:(task:Task)=>Promise<void>;
   completeQuranTask:(taskId:string)=>void;
@@ -63,23 +82,24 @@ export type ScreenContext={
 };
 
 export function ViewRouter({ctx}:{ctx:ScreenContext}){
-  const {view,state,setState,update,navigate,navigateBack,notify,admin,user,profile,mergedTaskPrayers,goals,currentDate,entitlement,quranSection,setQuranSection,completePlanDayTask,openPlanTask,completeQuranTask,paymentFeature}=ctx;
+  const {view,state,setState,update,navigate,navigateBack,notify,admin,user,profile,mergedTaskPrayers,goals,currentDate,entitlement,quranSection,setQuranSection,quranHubToken,completePlanDayTask,openPlanTask,completeQuranTask,paymentFeature}=ctx;
   const visible={goals,hidden:ctx.hiddenGoals};
+  const applyTasks=(tasks:Task[])=>update(s=>({...s,tasks,achievementLog:syncTaskAchievementLog(s.tasks,tasks,s.achievementLog)}));
   return (<>
-      {view==='home'&&<HomeView navigate={navigate} admin={admin} prayers={mergedTaskPrayers} prayerLocation={state.prayerLocation} currentDate={currentDate} tasks={state.tasks} onTasks={tasks=>update(s=>({...s,tasks}))} taskSchedules={state.taskSchedules??{}} dayPlan={state.dayPlan} dayRecords={state.dayRecords} goals={goals} wirds={state.wirds} courseCoach={state.courseCoach} coachSettings={state.coachSettings}/>}
-      {view==='tasks'&&<TodayTasksView onCompletePlanDay={completePlanDayTask} onOpenPlanTask={t=>{void openPlanTask(t)}} onOpenHifzTask={h=>{try{localStorage.setItem('rabbani-hifz-pending-task-v1',JSON.stringify(h))}catch{/* ignore */}setQuranSection('hifz');navigate('quran');setQuranSection('hifz')}} tasks={state.tasks} goals={goals} wirds={state.wirds} courseCoach={state.courseCoach} coachSettings={state.coachSettings} prayers={mergedTaskPrayers} dayPlan={state.dayPlan} dayRecords={state.dayRecords} achievementLog={state.achievementLog} quranPassages={state.quran?.passages??[]} onCourseCoach={courseCoach=>update(s=>({...s,courseCoach}))} onCoachSettings={coachSettings=>update(s=>({...s,coachSettings}))} onCompleteWird={id=>update(s=>{const before=normalizeWirds(s.wirds).find(w=>w.id===id);if(!before)return s;const delta=Math.max(1,before.target-before.count);const wirds=changeWirdCount(s.wirds,id,delta);const after=wirds.find(w=>w.id===id);const completed=!!after&&after.target>0&&before.count<before.target&&after.count>=after.target;return {...s,wirds,achievementLog:completed?appendEntry(s.achievementLog,makeEntry('wird_complete',id,today(),after.title)):s.achievementLog}})} onUpdateWird={nextWird=>update(s=>({...s,wirds:normalizeWirds(s.wirds.map(w=>w.id===nextWird.id?nextWird:w))}))} onOpenQuran={()=>{setQuranSection('hifz');navigate('quran')}} onOpenWirds={()=>navigate('wird')} taskSchedules={state.taskSchedules??{}} onTaskSchedules={taskSchedules=>update(s=>({...s,taskSchedules}))} onTasks={tasks=>update(s=>({...s,tasks}))} onGoals={next=>update(s=>({...s,goals:mergeGoalEdits(s.goals,visibleGoals(s.goals,entitlement.premium,entitlement.enforced),next)}))} onQuranTaskComplete={completeQuranTask} onBack={()=>navigate('day')} notify={notify} onOpenNotificationSettings={()=>{requestNotificationSection('tasks');navigate('settings')}}/>}
+      {view==='home'&&<HomeView navigate={navigate} admin={admin} prayers={mergedTaskPrayers} prayerLocation={state.prayerLocation} currentDate={currentDate} tasks={state.tasks} onTasks={applyTasks} taskSchedules={state.taskSchedules??{}} dayPlan={state.dayPlan} dayRecords={state.dayRecords} goals={goals} wirds={state.wirds} courseCoach={state.courseCoach} coachSettings={state.coachSettings}/>}
+      {view==='tasks'&&<TodayTasksView onCompletePlanDay={completePlanDayTask} onOpenPlanTask={t=>{void openPlanTask(t)}} onOpenHifzTask={h=>{try{localStorage.setItem('rabbani-hifz-pending-task-v1',JSON.stringify(h))}catch{/* ignore */}setQuranSection('hifz');navigate('quran');setQuranSection('hifz')}} tasks={state.tasks} goals={goals} wirds={state.wirds} courseCoach={state.courseCoach} coachSettings={state.coachSettings} prayers={mergedTaskPrayers} dayPlan={state.dayPlan} dayRecords={state.dayRecords} achievementLog={state.achievementLog} quranPassages={state.quran?.passages??[]} onCourseCoach={courseCoach=>update(s=>({...s,courseCoach}))} onCoachSettings={coachSettings=>update(s=>({...s,coachSettings}))} onCompleteWird={id=>update(s=>{const before=normalizeWirds(s.wirds).find(w=>w.id===id);if(!before)return s;const delta=Math.max(1,before.target-before.count);const wirds=changeWirdCount(s.wirds,id,delta);const after=wirds.find(w=>w.id===id);const completed=!!after&&after.target>0&&before.count<before.target&&after.count>=after.target;return {...s,wirds,achievementLog:completed?appendEntry(s.achievementLog,makeEntry('wird_complete',id,today(),after.title)):s.achievementLog}})} onUpdateWird={nextWird=>update(s=>({...s,wirds:normalizeWirds(s.wirds.map(w=>w.id===nextWird.id?nextWird:w))}))} onOpenQuran={()=>{setQuranSection('hifz');navigate('quran')}} onOpenWirds={()=>navigate('wird')} taskSchedules={state.taskSchedules??{}} onTaskSchedules={taskSchedules=>update(s=>({...s,taskSchedules}))} onTasks={applyTasks} onGoals={next=>update(s=>({...s,goals:mergeGoalEdits(s.goals,visibleGoals(s.goals,entitlement.premium,entitlement.enforced),next)}))} onQuranTaskComplete={completeQuranTask} onBack={()=>navigate('day')} notify={notify} onOpenNotificationSettings={()=>{requestNotificationSection('tasks');navigate('settings')}}/>}
       {view==='day'&&<DayPlanner scheduledTasks={state.tasks.filter(task=>task.period==='weekly'||task.period==='monthly')} confirmedTasks={Object.entries(state.taskSchedules??{}).flatMap(([id,schedule])=>{const date=schedule.confirmedDate??schedule.initialDate;const time=schedule.confirmedTime??schedule.initialTime??slotClockTime(schedule.confirmedSlot??schedule.initialSlot,{...((profile?.prayer_settings?.times as Record<string,string>|undefined)??{}),...state.prayers});if(!date||!time)return [];return [{id,title:schedule.title,date,time,confirmed:Boolean(schedule.confirmedDate)}]})} onWeek={()=>navigate('week')} onMonth={()=>navigate('month')} records={state.dayRecords} dailyTasks={state.tasks.filter(task=>task.period==='daily')} onRecords={dayRecords=>update(s=>updateDayRecords(s,dayRecords))} plan={state.dayPlan} prayers={{...((profile?.prayer_settings?.times as Record<string,string>|undefined)??{}),...state.prayers}} onPlan={dayPlan=>update(s=>({...s,dayPlan}))} onPrayer={(name,time)=>update(s=>({...s,prayers:{...s.prayers,[name]:time}}))} prayerLocation={state.prayerLocation} onPrayerLocation={prayerLocation=>update(s=>({...s,prayerLocation}))} onReflect={()=>navigate('reflect')}/>}
-      {view==='week'&&<WeeklyPlanner tasks={state.tasks.filter(t=>t.period==='weekly')} onTasks={tasks=>update(s=>replacePeriodTasks(s,'weekly',tasks))}/>}
-      {view==='month'&&<MonthlyPlanner tasks={state.tasks.filter(t=>t.period==='monthly')} onTasks={tasks=>update(s=>replacePeriodTasks(s,'monthly',tasks))}/>}
+      {view==='week'&&<WeeklyPlanner tasks={state.tasks.filter(t=>t.period==='weekly')} onTasks={tasks=>update(s=>{const next=replacePeriodTasks(s,'weekly',tasks);return {...next,achievementLog:syncTaskAchievementLog(s.tasks,next.tasks,next.achievementLog)}})}/>}
+      {view==='month'&&<MonthlyPlanner tasks={state.tasks.filter(t=>t.period==='monthly')} onTasks={tasks=>update(s=>{const next=replacePeriodTasks(s,'monthly',tasks);return {...next,achievementLog:syncTaskAchievementLog(s.tasks,next.tasks,next.achievementLog)}})}/>}
       {view==='goals'&&<StrongGoals goals={goals} hiddenCount={visible.hidden} canCreate={canCreateGoal(state.goals.length,entitlement.premium,entitlement.enforced)} coachSettings={state.coachSettings} onGoals={next=>update(s=>({...s,goals:mergeGoalEdits(s.goals,visibleGoals(s.goals,entitlement.premium,entitlement.enforced),next)}))}/>}
       {view==='achievement'&&<AchievementView state={visible.hidden>0?{...state,goals}:state} onQuran={quran=>update(s=>({...s,quran}))} notify={notify} onOpenQuranSection={section=>{setQuranSection(section);navigate('quran')}} onOpenView={target=>navigate(target)}/>}
-      {view==='quran'&&<QuranSunnahView state={state.quran} onState={quran=>update(s=>({...s,quran}))} tasks={state.tasks} onTasks={tasks=>update(s=>({...s,tasks}))} taskSchedules={state.taskSchedules??{}} onTaskSchedules={taskSchedules=>update(s=>({...s,taskSchedules}))} notify={notify} onOpenTasks={()=>navigate('tasks')} initialSection={quranSection} onBackToPrevious={navigateBack}/>}
+      {view==='quran'&&<QuranSunnahView state={state.quran} onState={quran=>update(s=>({...s,quran}))} tasks={state.tasks} onTasks={applyTasks} taskSchedules={state.taskSchedules??{}} onTaskSchedules={taskSchedules=>update(s=>({...s,taskSchedules}))} notify={notify} onOpenTasks={()=>navigate('tasks')} initialSection={quranSection} hubResetToken={quranHubToken} onBackToPrevious={navigateBack}/>}
       {view==='haramain'&&<HaramainLive/>}
   {view==='qibla'&&<QiblaScreen notify={notify}/>}
       {view==='mosques'&&<MosquesScreen notify={notify} onOpenLicenses={()=>navigate('licenses')}/>}
-      {view==='reflect'&&<ReflectionView reflections={state.reflections} onAdd={text=>{update(s=>({...s,reflections:[newReflection(text),...s.reflections]}));notify('حُفظت المراجعة')}} onDelete={id=>update(s=>({...s,reflections:s.reflections.filter(x=>x.id!==id)}))} navigate={navigate}/>}
+      {view==='reflect'&&<ReflectionView reflections={state.reflections} onAdd={text=>{const refl=newReflection(text);update(s=>({...s,reflections:[refl,...s.reflections],achievementLog:appendEntry(s.achievementLog,makeEntry('reflection_entry',refl.id,refl.date,text.trim().slice(0,60)))}));notify('حُفظت المراجعة')}} onDelete={id=>update(s=>{const removed=s.reflections.find(x=>x.id===id);return {...s,reflections:s.reflections.filter(x=>x.id!==id),achievementLog:removed?removeEntry(s.achievementLog,entryId('reflection_entry',removed.id,removed.date)):s.achievementLog}})} navigate={navigate}/>}
 
-      {view==='wird'&&<WirdsView wirds={state.wirds} coachSettings={state.coachSettings} onCountChange={(id,delta)=>update(s=>{const before=normalizeWirds(s.wirds).find(w=>w.id===id);const wirds=changeWirdCount(s.wirds,id,delta);const after=wirds.find(w=>w.id===id);const completed=!!before&&!!after&&after.target>0&&before.count<before.target&&after.count>=after.target;return {...s,wirds,achievementLog:completed?appendEntry(s.achievementLog,makeEntry('wird_complete',id,today(),after.title)):s.achievementLog}})} onWirds={wirds=>update(s=>({...s,wirds:normalizeWirds(wirds)}))} notify={notify} navigate={navigate} onAddTask={(task,schedule)=>update(s=>({...s,tasks:[...s.tasks,task],taskSchedules:schedule?{...(s.taskSchedules??{}),[task.id]:schedule}:s.taskSchedules}))}/>}
+      {view==='wird'&&<WirdsView wirds={state.wirds} coachSettings={state.coachSettings} onCountChange={(id,delta)=>update(s=>{const before=normalizeWirds(s.wirds).find(w=>w.id===id);const wirds=changeWirdCount(s.wirds,id,delta);const after=wirds.find(w=>w.id===id);const completed=!!before&&!!after&&after.target>0&&before.count<before.target&&after.count>=after.target;const uncompleted=!!before&&!!after&&after.target>0&&before.count>=before.target&&after.count<after.target;return {...s,wirds,achievementLog:completed?appendEntry(s.achievementLog,makeEntry('wird_complete',id,today(),after.title)):uncompleted?removeEntry(s.achievementLog,entryId('wird_complete',id,today())):s.achievementLog}})} onWirds={wirds=>update(s=>({...s,wirds:normalizeWirds(wirds)}))} notify={notify} navigate={navigate} onAddTask={(task,schedule)=>update(s=>({...s,tasks:[...s.tasks,task],taskSchedules:schedule?{...(s.taskSchedules??{}),[task.id]:schedule}:s.taskSchedules}))}/>}
       {!LOCAL_ONLY&&view==='profile'&&<ProfileView user={user!} notify={notify} onProfileSaved={()=>{}}/>}
       {view==='settings'&&<SettingsView state={state} onReplace={setState} notify={notify} onOpenProfile={()=>navigate('profile')} onOpenLicenses={()=>navigate('licenses')}/>}
       {view==='licenses'&&<LicensesView/>}
