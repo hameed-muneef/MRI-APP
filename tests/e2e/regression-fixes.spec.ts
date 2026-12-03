@@ -64,7 +64,10 @@ test.describe('task reminder toggle before the task is scheduled', () => {
     await page.goto('/');
     await page.locator('.mobile-nav').getByRole('button', {name: 'حياتي'}).click();
     await page.getByRole('button', {name: 'الأجندة'}).first().click();
-    await page.getByRole('button', {name: /^إيقاف التنبيه لـ/}).first().click();
+    // زر التنبيه جوه لوحة الجدولة، فبنفتحها الأول من غير ما نحفظ (ونتجاهل كارت الورد لأنه مالوش نفس الزر)
+    const taskCard = page.locator('.today-task-card:not(.today-wird-row)').first();
+    await taskCard.getByRole('button', {name: /^(جدولة|تعديل الموعد|إعادة جدولة)/}).first().click();
+    await taskCard.getByRole('button', {name: /^(إيقاف|تفعيل) التنبيه لـ/}).first().click();
     await expect(page.getByText(/عند حفظ موعده/).first()).toBeVisible();
   });
 });

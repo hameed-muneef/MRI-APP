@@ -523,6 +523,9 @@ export default function TodayTasksView({
       });
       notifyNativePrefsChanged();
       setNotice(next ? `تم تفعيل تنبيه «${title}».` : `تم إيقاف تنبيه «${title}».`);
+    } else {
+      // مهمة من غير جدولة: الاختيار بيتحفظ مع الموعد لما يتحدد
+      setNotice(next ? `سيُفعَّل تنبيه «${title}» عند حفظ موعده.` : `سيُوقف تنبيه «${title}» عند حفظ موعده.`);
     }
   };
 
@@ -534,6 +537,8 @@ export default function TodayTasksView({
       onTaskSchedules({...taskSchedules, [id]: {...existing, alarmMode: next ? true : undefined}});
       notifyNativePrefsChanged();
       setNotice(next ? `سيرنّ تنبيه «${title}» بنمط منبه.` : `عاد تنبيه «${title}» إلى الإشعار العادي.`);
+    } else {
+      setNotice(next ? `سيرنّ تنبيه «${title}» بنمط منبه عند حفظ موعده.` : `سيعود تنبيه «${title}» إلى الإشعار العادي عند حفظ موعده.`);
     }
   };
 
@@ -553,6 +558,12 @@ export default function TodayTasksView({
           : parsed === 0
             ? `سيُنبّه لـ «${title}» عند الموعد.`
             : `سيُنبّه لـ «${title}» قبل الموعد بـ ${toAr(parsed)} دقيقة.`,
+      );
+    } else {
+      setNotice(
+        parsed === undefined
+          ? `سيُطبَّق توقيت التنبيه الافتراضي لـ «${title}» عند حفظ موعده.`
+          : `سيُطبَّق توقيت التنبيه لـ «${title}» عند حفظ موعده.`,
       );
     }
   };
@@ -916,6 +927,7 @@ export default function TodayTasksView({
                               type="button"
                               className={`today-task-notify-btn${itemNotifyEnabled ? ' is-on' : ''}`}
                               aria-pressed={itemNotifyEnabled}
+                              aria-label={itemNotifyEnabled ? `إيقاف التنبيه لـ ${item.title}` : `تفعيل التنبيه لـ ${item.title}`}
                               onClick={() => toggleItemNotify(item.id, item.title)}
                             >
                               {itemNotifyEnabled ? <Bell size={15} aria-hidden="true"/> : <BellOff size={15} aria-hidden="true"/>}
