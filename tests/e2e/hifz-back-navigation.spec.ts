@@ -74,8 +74,8 @@ test.describe('hifz hardware back navigation', () => {
     });
     await page.reload();
     await page.locator('.mobile-nav button', {hasText: 'حياتي'}).click();
-    await page.locator('button', {hasText: 'مهام اليوم'}).first().click();
-    await expect(page.getByText('مركز المهام').first()).toBeVisible();
+    await page.locator('button', {hasText: 'الأجندة'}).first().click();
+    await expect(page.getByText('الأجندة').first()).toBeVisible();
     await page.locator('button', {hasText: 'ابدأ التسميع'}).first().click();
     await expect(page.locator('.hf-screen').first()).toBeVisible({timeout: 15_000});
     // أول رجوع يغلق جلسة التسميع المفتوحة (تُحفظ كمتوقفة)، والثاني يغادر مصحف الحفظ إلى المهام.
@@ -87,10 +87,10 @@ test.describe('hifz hardware back navigation', () => {
       await back(page);
     }
     await expect(page.locator('.hf-entry')).toBeVisible();
-    await expect(page.getByText('مركز المهام')).toHaveCount(0);
+    await expect(page.getByText('الأجندة')).toHaveCount(0);
     await back(page);
     await expect(page.locator('.hf-screen')).toHaveCount(0);
-    await expect(page.getByText('مركز المهام').first()).toBeVisible();
+    await expect(page.getByText('الأجندة').first()).toBeVisible();
     await expect(page.locator('.quran-section-grid')).toHaveCount(0);
   });
 });

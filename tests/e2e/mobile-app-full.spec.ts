@@ -46,7 +46,7 @@ test.describe('Full Mobile App Walkthrough (All Views & Scenarios)', () => {
 
     // 2. Today Tasks -> verify view & overflow
     await page.locator('.home-today-entry.home-today-list').click();
-    await expect(page.locator('h1', { hasText: 'مركز المهام' })).toBeVisible();
+    await expect(page.locator('h1', { hasText: 'الأجندة' })).toBeVisible();
     await assertNoPageOverflow(page, 'tasks');
 
     // 3. Mobile nav -> حياتي (Day Planner) -> week / month / goals

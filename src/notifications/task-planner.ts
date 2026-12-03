@@ -142,7 +142,7 @@ export function collectScheduledTasks(
     entries.push({
       id,
       title: schedule.title || ctx.tasks.find(t => t.id === id)?.title || 'مهمة مجدولة',
-      sourceLabel: schedule.sourceLabel || 'مركز المهام',
+      sourceLabel: schedule.sourceLabel || 'الأجندة',
       date,
       time,
       confirmed,

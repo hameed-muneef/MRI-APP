@@ -39,7 +39,7 @@ const categories:[NotificationCategory|'all',string][] = [
 ];
 
 const viewLabels:Record<string,string>={
-  home:'الرئيسية',day:'حياتي مع الله',tasks:'مركز المهام',week:'أسبوعي مع الله',month:'شهري مع الله',
+  home:'الرئيسية',day:'حياتي مع الله',tasks:'الأجندة',week:'أسبوعي مع الله',month:'شهري مع الله',
   goals:'المؤمن القوي',reflect:'محاسبة النفس',wird:'زكِّ نفسك',profile:'حسابي',settings:'الإعدادات',
   quran:'القرآن والسنة',haramain:'من الحرمين الشريفين',qibla:'اتجاه القبلة',mosques:'المساجد القريبة',
 };

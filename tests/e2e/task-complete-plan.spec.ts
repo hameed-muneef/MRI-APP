@@ -19,7 +19,7 @@ const state = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getIte
 
 async function openTasks(page: Page) {
   await page.locator('.mobile-nav').getByRole('button', {name: 'حياتي'}).click();
-  await page.getByRole('button', {name: 'مهام اليوم'}).first().click();
+  await page.getByRole('button', {name: 'الأجندة'}).first().click();
 }
 const planDayButton = (page: Page) =>
   page.locator('.today-tasks-view').locator('li, article, div')

@@ -61,7 +61,7 @@ test.describe('full-system audit',()=>{
     }
     // daily suite subnav
     await sideNav(page,'حياتي');
-    for(const [name,label] of [['tasks','مهام اليوم'],['week','أسبوعي'],['month','شهري'],['goals','المؤمن القوي']] as const){
+    for(const [name,label] of [['tasks','الأجندة'],['week','أسبوعي'],['month','شهري'],['goals','المؤمن القوي']] as const){
       await page.locator('.section-subnav').getByRole('button',{name:label}).click();
       await page.waitForTimeout(400);
       await shot(page,info,`view-${name}`);
