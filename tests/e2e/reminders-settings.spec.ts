@@ -233,6 +233,8 @@ test.describe('Upcoming Reminders, Alarms & Settings Mobile Redesign', () => {
     const late = page.locator('.today-task-card').filter({hasText: 'مهمة فات موعدها'}).first();
     await late.getByRole('button', {name: 'إعادة جدولة'}).click();
     await expect(late.locator('input[type="date"]')).toHaveValue('2026-12-03');
-    await expect(late.locator('.task-time-selects select').nth(0)).toHaveValue('10');
+    // الساعة المتوقعة تُحسب من الساعة المثبّتة في المتصفح، لا رقمًا ثابتًا يعتمد على توقيت الرانر
+    const expectedHour = await page.evaluate(() => String(new Date().getHours()).padStart(2, '0'));
+    await expect(late.locator('.task-time-selects select').nth(0)).toHaveValue(expectedHour);
   });
 });
