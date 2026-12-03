@@ -166,9 +166,9 @@ body:has(.learning-content) body::before{opacity:.18}
 #root .app .goal-item>.ornament,.ornament-separator{display:none}
 
 /* ---------- 6) مبدّل المظهر والسبانكت ---------- */
-#root .app .appearance-seg{display:inline-flex;gap:6px;flex-wrap:wrap}
-#root .app .appearance-seg button{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;font-weight:700}
-#root .app .appearance-seg button.selected{
+#root .app .appearance-seg,#root .app .font-scale-seg{display:inline-flex;gap:6px;flex-wrap:wrap}
+#root .app .appearance-seg button,#root .app .font-scale-seg button{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;font-weight:700}
+#root .app .appearance-seg button.selected,#root .app .font-scale-seg button.selected{
   background:linear-gradient(160deg,var(--section-strong,var(--color-primary)),color-mix(in srgb,var(--section-strong,var(--color-primary)) 82%,#0A2119));
   color:var(--section-on-strong,#fff);border-color:transparent;box-shadow:var(--shadow-1);
 }

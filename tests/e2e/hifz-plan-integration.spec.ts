@@ -11,15 +11,22 @@ async function openHifz(page: Page) {
   await expect(page.locator('.hf-entry')).toBeVisible({timeout: 15_000});
 }
 
+// شرح الخطوات (hf-tip) بقى بيغطي منتصف الشاشة على الهواتف القصيرة، فالضغط على
+// الـ scrim من نصّه مش مضمون. الإغلاق الموثوق: زر «فهمت»، أو النقر أعلى الشرح.
+async function dismissTip(page: Page) {
+  const ok = page.locator('.hf-tip-ok');
+  if (await ok.count()) await ok.first().click({timeout: 5000});
+}
+
 async function finishDay(page: Page) {
-  const scrim = page.locator('.hf-scrim');
-  if (await scrim.count()) await scrim.click();
-  for (let i = 0; i < 5; i += 1) {
-    await page.locator('.hf-next').click();
+  await dismissTip(page);
+  for (let i = 0; i < 8; i += 1) {
     const startRecite = page.locator('.hf-ask .hf-ok');
-    if (await startRecite.count()) await startRecite.click();
-    const dismiss = page.locator('.hf-scrim');
-    if (await dismiss.count()) { try { await dismiss.click({timeout: 3000}); } catch { /* gone */ } }
+    if (await startRecite.count()) await startRecite.first().click({timeout: 5000});
+    const next = page.locator('.hf-next');
+    if (!(await next.count())) break;
+    await next.first().click({timeout: 5000});
+    await dismissTip(page);
   }
   await page.locator('.hf-assess button').first().click();
 }
@@ -82,12 +89,14 @@ test.describe('hifz plan integration', () => {
         const t = document.querySelector('.hf-tip') as HTMLElement;
         const b = document.querySelector('.hf-tip-ok') as HTMLElement;
         const br = b.getBoundingClientRect();
-        const el = document.elementFromPoint(160, 284);
-        return {inner: t.scrollHeight > t.clientHeight, inView: br.top >= 0 && br.bottom <= window.innerHeight, centre: el?.className ?? '', sw: document.documentElement.scrollWidth, iw: window.innerWidth};
+        const tr = t.getBoundingClientRect();
+        // الشرح بيغطي منتصف الشاشة، فالـ scrim المتاح هو المساحة فوقه.
+        const el = document.elementFromPoint(160, Math.max(2, Math.round(tr.top) - 6));
+        return {inner: t.scrollHeight > t.clientHeight, inView: br.top >= 0 && br.bottom <= window.innerHeight, above: el?.className ?? '', sw: document.documentElement.scrollWidth, iw: window.innerWidth};
       });
       expect(m.inner).toBe(false);
       expect(m.inView).toBe(true);
-      expect(m.centre).toContain('hf-scrim');
+      expect(m.above).toContain('hf-scrim');
       expect(m.sw).toBeLessThanOrEqual(m.iw + 1);
       await page.locator('.hf-scrim').click({position: {x: 8, y: 8}});
       await expect(page.locator('.hf-tip')).toHaveCount(0);
@@ -103,8 +112,7 @@ test.describe('hifz plan integration', () => {
       await page.locator('.hf-plan-card button', {hasText: 'معاينة الجدول'}).first().click();
       await page.locator('.hf-plan-preview-actions .hf-ok').click();
       await expect(page.locator('.hf-reading')).toBeVisible({timeout: 15_000});
-      const scrim = page.locator('.hf-scrim');
-      if (await scrim.count()) await scrim.click();
+      await dismissTip(page);
       await page.locator('.hf-top-actions button[aria-label="إعدادات التشغيل"]').click();
       const sheet = page.locator('.hf-sheet');
       await expect(sheet).toBeVisible();
