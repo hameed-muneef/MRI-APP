@@ -548,6 +548,9 @@ html #root .hf-assess{display:flex;flex-direction:column;gap:8px;width:100%}
 html #root .hf-assess div{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 html #root .hf-assess button{min-height:44px;border-radius:12px;background:var(--hm-surface-2);border:1px solid var(--hm-border);color:#1E6F5C;font-size:13px;font-weight:600;padding:6px 8px}
 html #root .hf-tip{position:absolute;left:0;right:0;bottom:100%;z-index:8;margin:0 auto 10px;max-width:500px;width:calc(100% - 24px);max-height:44dvh;overflow-y:auto;padding:12px 14px;border-radius:16px;background:#fff;color:#6b5a1e;text-align:center;box-shadow:0 8px 26px rgba(0,0,0,.26)}
+/* التلميح إرشادي: ما يمنعش الكليك على اللي تحته (سكريم الشرح). زر «فهمت» بس هو اللي بيستقبل اللمس */
+html #root .hf-tip{pointer-events:none}
+html #root .hf-tip .hf-tip-ok{pointer-events:auto}
 html #root .hf-tip h3{margin:0 0 4px;color:#1E6F5C;font-size:18px}
 html #root .hf-tip p{margin:0;font-size:14px;line-height:1.7}
 html #root .hf-tip i{display:none}
