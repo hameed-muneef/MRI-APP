@@ -209,4 +209,30 @@ test.describe('Upcoming Reminders, Alarms & Settings Mobile Redesign', () => {
     expect(meta).not.toMatch(/AM|PM/);
     expect(meta).toMatch(/[٠-٩]/);
   });
+
+  test('a missed task restarts its reschedule draft from now', async ({page}) => {
+    await page.clock.install({time: new Date('2026-12-03T10:00:00+02:00')});
+    await page.addInitScript(() => {
+      if (!localStorage.getItem('rabbani-v1')) {
+        localStorage.setItem('rabbani-v1', JSON.stringify({tasks: [{id: 'late-1', title: 'مهمة فات موعدها', period: 'daily', done: false, optional: true}]}));
+      }
+    });
+    await page.goto('/');
+    await page.locator('.home-today-list').click();
+    const card = page.locator('.today-task-card').filter({hasText: 'مهمة فات موعدها'}).first();
+    await card.getByRole('button', {name: /^(جدولة|تعديل الموعد|إعادة جدولة)/}).first().click();
+    await card.locator('input[type="date"]').first().fill('2026-12-02');
+    const selects = card.locator('.task-time-selects select');
+    await selects.nth(0).selectOption('09');
+    await selects.nth(1).selectOption('00');
+    await selects.nth(2).selectOption('AM');
+    await card.getByRole('button', {name: 'تأكيد الجدولة'}).click();
+
+    // المهمة بقت متأخرة؛ إعادة فتح إعادة الجدولة لازم تبدأ من الآن لا من 2026-12-02
+    await page.locator('.agenda-subfilters button', {hasText: 'متأخرة'}).first().click();
+    const late = page.locator('.today-task-card').filter({hasText: 'مهمة فات موعدها'}).first();
+    await late.getByRole('button', {name: 'إعادة جدولة'}).click();
+    await expect(late.locator('input[type="date"]')).toHaveValue('2026-12-03');
+    await expect(late.locator('.task-time-selects select').nth(0)).toHaveValue('10');
+  });
 });

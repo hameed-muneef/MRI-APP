@@ -449,10 +449,34 @@ export default function TodayTasksView({
     setNotice(`تمت جدولة «${title}» بتاريخ ${dateLabel(payload.date)} الساعة ${timeLabel(payload.time)}.`);
   };
 
+  // إغلاق لوحة الجدولة يمسح المسودة، عشان إعادة الفتح تبدأ من الحالة الحالية
+  const closeSchedule = (id: string) => {
+    setOpenScheduleId(null);
+    setDateByTask(current => {
+      const next = {...current};
+      delete next[id];
+      return next;
+    });
+    setTimeByTask(current => {
+      const next = {...current};
+      delete next[id];
+      return next;
+    });
+  };
+
   const confirmSchedule = (id: string, title: string, sourceLabel: string) => {
     const existing = taskSchedules[id];
-    const date = dateByTask[id] ?? existing?.initialDate ?? existing?.confirmedDate ?? (dailyFilter === 'tomorrow' && agendaTab === 'daily' ? tomorrow : now);
-    const time = timeByTask[id] ?? (timeOfTask(existing) || currentTime());
+    // مهمة فات موعدها: المسودة تبدأ من الآن، مش من التاريخ القديم
+    const missed = isAgendaScheduleMissed(
+      existing?.confirmedDate ?? existing?.initialDate,
+      existing?.confirmedTime ?? existing?.initialTime,
+      now,
+      new Date(clock),
+    );
+    const date = dateByTask[id]
+      ?? (missed ? now : existing?.initialDate ?? existing?.confirmedDate)
+      ?? (dailyFilter === 'tomorrow' && agendaTab === 'daily' ? tomorrow : now);
+    const time = timeByTask[id] ?? ((missed ? '' : timeOfTask(existing)) || currentTime());
     const notifyEnabled = notifyDraftByTask[id] ?? existing?.notifyEnabled ?? true;
     const remindBeforeMinutes = id in leadDraftByTask ? leadDraftByTask[id] : existing?.remindBeforeMinutes;
     const alarmMode = alarmDraftByTask[id] ?? existing?.alarmMode === true;
@@ -474,7 +498,7 @@ export default function TodayTasksView({
       },
     });
     notifyNativePrefsChanged();
-    setOpenScheduleId(null);
+    closeSchedule(id);
     setNotice(`تم تأكيد جدولة «${title}» بتاريخ ${dateLabel(date)} الساعة ${timeLabel(time)}.`);
   };
 
@@ -798,7 +822,7 @@ export default function TodayTasksView({
                         className={`soft-btn agenda-schedule-btn${isOpen ? ' is-open' : ''}`}
                         aria-expanded={isOpen}
                         aria-controls={`task-schedule-${item.id}`}
-                        onClick={() => setOpenScheduleId(current => (current === item.id ? null : item.id))}
+                        onClick={() => (openScheduleId === item.id ? closeSchedule(item.id) : setOpenScheduleId(item.id))}
                       >
                         <CalendarClock size={15} aria-hidden="true"/>
                         <span>{isMissed ? 'إعادة جدولة' : hasSchedule ? 'تعديل الموعد' : 'جدولة'}</span>
@@ -825,7 +849,7 @@ export default function TodayTasksView({
                               type="date"
                               aria-label={`تاريخ جدولة ${item.title}`}
                               min={now}
-                              value={dateByTask[item.id] ?? schedule?.initialDate ?? schedule?.confirmedDate ?? (dailyFilter === 'tomorrow' && agendaTab === 'daily' ? tomorrow : now)}
+                              value={dateByTask[item.id] ?? (isMissed ? now : schedule?.initialDate ?? schedule?.confirmedDate) ?? (dailyFilter === 'tomorrow' && agendaTab === 'daily' ? tomorrow : now)}
                               onChange={event => setDateByTask(current => ({...current, [item.id]: event.target.value}))}
                             />
                           </label>
@@ -833,9 +857,9 @@ export default function TodayTasksView({
                           <label className="today-task-field today-task-field-time">
                             <span>الوقت</span>
                             <TaskTimeSelect
-                              value={timeByTask[item.id] ?? (timeOfTask(taskSchedules[item.id]) || currentTime())}
+                              value={timeByTask[item.id] ?? ((isMissed ? '' : timeOfTask(taskSchedules[item.id])) || currentTime())}
                               label={`وقت جدولة ${item.title}`}
-                              format="en"
+                              format="ar"
                               onChange={value => setTimeByTask(current => ({...current, [item.id]: value}))}
                             />
                           </label>
@@ -881,7 +905,7 @@ export default function TodayTasksView({
                           <button
                             type="button"
                             className="today-task-draft-btn"
-                            onClick={() => setOpenScheduleId(null)}
+                            onClick={() => closeSchedule(item.id)}
                           >
                             إلغاء
                           </button>

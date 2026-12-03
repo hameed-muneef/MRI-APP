@@ -96,11 +96,11 @@ export default function TodayWirdsBlock({
           const scheduledDate = schedule?.confirmedDate ?? schedule?.initialDate;
           const scheduledTime = schedule?.confirmedTime ?? schedule?.initialTime;
           const isOpen = openScheduleId === wird.id;
-          const dateValue = draftDate[wird.id] ?? scheduledDate ?? todayDate;
-          const timeValue = draftTime[wird.id] ?? scheduledTime ?? currentClock();
-          const notifyEnabled = draftNotify[wird.id] ?? schedule?.notifyEnabled ?? true;
-
           const isMissed = isWirdMissed(wird);
+          // ورد فات وقته: المسودة تبدأ من الآن، مش من الموعد القديم
+          const dateValue = draftDate[wird.id] ?? (isMissed ? todayDate : scheduledDate ?? todayDate);
+          const timeValue = draftTime[wird.id] ?? ((isMissed ? '' : scheduledTime) || currentClock());
+          const notifyEnabled = draftNotify[wird.id] ?? schedule?.notifyEnabled ?? true;
 
           return (
             <li key={wird.id} className={`today-task-card today-wird-row${isMissed ? ' is-missed' : ''}${isOpen ? ' is-schedule-open' : ''}`}>
@@ -177,7 +177,7 @@ export default function TodayWirdsBlock({
                       <TaskTimeSelect
                         value={timeValue}
                         label={`وقت جدولة ${wird.title}`}
-                        format="en"
+                        format="ar"
                         onChange={value => setDraftTime(prev => ({...prev, [wird.id]: value}))}
                       />
                     </label>
