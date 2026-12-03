@@ -15,6 +15,7 @@ import {
   formatStepSummary,
   loadActiveBilQuranPlan,
 } from '../../quran-mastery/bilquran-plans';
+import {toLatinDigits} from '../../lib/ui-numbers';
 
 type Props = {asset: QuranAsset; state: QuranLearningState; onState: (next: QuranLearningState) => void; notify: (text: string) => void; onOpen: (section: JourneySection) => void; onOpenHifz: () => void};
 
@@ -74,7 +75,7 @@ export default function QuranPlansCard({asset, state, notify, onOpen, onOpenHifz
   return <section className="qm-workspace quran-plans-card" dir="rtl" aria-label="خطتي ومواضعي في الحفظ">
     {bilQuranPlan && bilQuranSpec && bilQuranStep ? <div className="qm-card">
       <h3>خطتي في مصحف الحفظ والإتقان: {bilQuranSpec.title}</h3>
-      <p>{bilQuranSpec.durationLabel} · {bilQuranPlan.direction === 'nas' ? 'من الناس ← البقرة' : 'من البقرة ← الناس'} · اليوم {toArabicNumber(bilQuranStep.dayNumber)} من {toArabicNumber(bilQuranSteps.length)} ({toArabicNumber(bilQuranPlan.completedIndices.length)} مكتمل)</p>
+      <p>{bilQuranSpec.durationLabel} · {bilQuranPlan.direction === 'nas' ? 'من الناس ← البقرة' : 'من البقرة ← الناس'} · اليوم {toLatinDigits(bilQuranStep.dayNumber)} من {toLatinDigits(bilQuranSteps.length)} ({toLatinDigits(bilQuranPlan.completedIndices.length)} مكتمل)</p>
       <p>مقرر اليوم: <strong>{formatStepSummary(asset, bilQuranStep)}</strong></p>
       <button type="button" className="qm-primary" onClick={openBilQuranToday}>ابدأ مقرر اليوم في مصحف الحفظ</button>
     </div> : <div className="qm-card">
@@ -84,11 +85,11 @@ export default function QuranPlansCard({asset, state, notify, onOpen, onOpenHifz
     </div>}
     {last && <div className="qm-card"><h3>موضعي الحالي في الحفظ</h3><p>{referenceLabel(asset, last.surah, last.from, last.to)} · صفحة المقطع {toArabicNumber(last.page + 1)}</p><button type="button" className="primary" onClick={onOpenHifz}>استئناف</button></div>}
     {hasRootData ? <section className="quran-journey" aria-label="ملخص تقدمي في الحفظ"><dl className="quran-journey-stats">
-      <div><dt>بدأت حفظه</dt><dd>{toArabicNumber(metrics.started)} آية</dd></div>
-      <div><dt>الراسخ</dt><dd>{toArabicNumber(metrics.mastered)} آية</dd></div>
-      <div><dt>مراجعات اليوم</dt><dd>{toArabicNumber(metrics.due)}{metrics.overdue > 0 && <small> · متأخر {toArabicNumber(metrics.overdue)}</small>}</dd></div>
-      <div><dt>يحتاج تثبيتًا</dt><dd>{toArabicNumber(metrics.weak)}</dd></div>
-      <div><dt>جلسات مكتملة اليوم</dt><dd>{toArabicNumber(metrics.completedToday)}</dd></div>
+      <div><dt>بدأت حفظه</dt><dd>{toLatinDigits(metrics.started)} آية</dd></div>
+      <div><dt>الراسخ</dt><dd>{toLatinDigits(metrics.mastered)} آية</dd></div>
+      <div><dt>مراجعات اليوم</dt><dd>{toLatinDigits(metrics.due)}{metrics.overdue > 0 && <small> · متأخر {toLatinDigits(metrics.overdue)}</small>}</dd></div>
+      <div><dt>يحتاج تثبيتًا</dt><dd>{toLatinDigits(metrics.weak)}</dd></div>
+      <div><dt>جلسات مكتملة اليوم</dt><dd>{toLatinDigits(metrics.completedToday)}</dd></div>
     </dl><p className="qm-muted">«بدأت حفظه» لا يعني الإتقان. الراسخ لا يُمنح إلا بتقييم ذاتي متتابع على مراجعات متباعدة.</p></section> : <QuranJourney asset={asset} state={state} onOpen={onOpen}/>}
     <div className="qm-card"><h3>خططي ومراجعات اليوم والتقدم</h3><MasteryPlanning asset={asset} root={root} commit={commit} open={open as never}/></div>
   </section>;

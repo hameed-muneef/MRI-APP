@@ -18,9 +18,9 @@ type PermissionStatus={
 
 const pageSize=25;
 const roleOptions:[RoleFilter,string][]=[['all','كل المستخدمين'],['admin','مشرفو المنصة'],['member','الأعضاء']];
-const dateFormat=new Intl.DateTimeFormat('ar-EG',{dateStyle:'medium'});
-const dateTimeFormat=new Intl.DateTimeFormat('ar-EG',{dateStyle:'medium',timeStyle:'short'});
-const dateTime=(value:string)=>new Intl.DateTimeFormat('ar-EG',{dateStyle:'medium',timeStyle:'short'}).format(new Date(value));
+const dateFormat=new Intl.DateTimeFormat('ar-EG-u-nu-latn',{dateStyle:'medium'});
+const dateTimeFormat=new Intl.DateTimeFormat('ar-EG-u-nu-latn',{dateStyle:'medium',timeStyle:'short'});
+const dateTime=(value:string)=>new Intl.DateTimeFormat('ar-EG-u-nu-latn',{dateStyle:'medium',timeStyle:'short'}).format(new Date(value));
 
 function formatDate(value:string|null,time=false){
   if(!value)return 'لم يسجل دخولًا بعد';

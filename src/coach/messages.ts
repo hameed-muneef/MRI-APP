@@ -3,7 +3,7 @@
 // an answer, or addresses the user as a conversation partner. Tests enforce this
 // (messages.test.ts). Add new messages here, never inline.
 
-const n = (value: number): string => value.toLocaleString('ar-EG');
+const n = (value: number): string => value.toLocaleString('ar-EG-u-nu-latn');
 
 type Entry<P> = {sample: P; text: (p: P) => string};
 const define = <P>(sample: P, text: (p: P) => string): Entry<P> => ({sample, text});
@@ -35,7 +35,7 @@ export const COACH_MESSAGES = {
   // Weekly recommendations
   lightenTitle: define({step: '«خطوة»'}, ({step}: {step: string}) => `تخفيف خطوة ${step}`),
   lightenBody: define({step: '«خطوة»', goal: 'هدف', to: 'أسبوعيًا'}, ({step, goal, to}: {step: string; goal: string; to: string}) =>
-    `الالتزام بخطوة ${step} في «${goal}» دون ٤٠٪ مؤخرًا. يمكنك تحويلها إلى ${to} لتحافظ على الاستمرار.`),
+    `الالتزام بخطوة ${step} في «${goal}» دون 40٪ مؤخرًا. يمكنك تحويلها إلى ${to} لتحافظ على الاستمرار.`),
   increaseTitle: define({step: '«خطوة»'}, ({step}: {step: string}) => `ترقية وتيرة ${step}`),
   increaseBody: define({step: '«خطوة»', goal: 'هدف', to: 'يوميًا'}, ({step, goal, to}: {step: string; goal: string; to: string}) =>
     `أداؤك منتظم في ${step} ضمن «${goal}». يمكنك رفعها إلى ${to}.`),
@@ -60,7 +60,7 @@ export const COACH_MESSAGES = {
 
   // Home card subtitle
   homeRecovery: define({day: 1, count: 3, slot: 'بعد العصر' as string | null}, ({day, count, slot}: {day: number; count: number; slot: string | null}) =>
-    `عودة هادئة (اليوم ${n(day)} من ٣ · نصف الحمل) · ${n(count)} خطوات مقترحة${slot ? ` · الأنسب ${slot}` : ''}`),
+    `عودة هادئة (اليوم ${n(day)} من 3 · نصف الحمل) · ${n(count)} خطوات مقترحة${slot ? ` · الأنسب ${slot}` : ''}`),
   homeSuggested: define({count: 3, slot: 'بعد العصر' as string | null}, ({count, slot}: {count: number; slot: string | null}) =>
     `${n(count)} خطوات مقترحة اليوم${slot ? ` · الأنسب الآن ${slot}` : ''} · والتقرير الأسبوعي`),
   homeAllDone: define({}, () => 'خطوات اليوم المفعّلة منجزة · افتح التقرير الأسبوعي الذكي'),
@@ -90,7 +90,7 @@ export const COACH_MESSAGES = {
   todayNextSlot: define({label: 'بعد العصر', minutes: 60}, ({label, minutes}: {label: string; minutes: number}) =>
     `أقرب وقت فراغ: ${label} · ${n(minutes)} د`),
   // tasks.* (Part A)
-  tasksScheduledOn: define({date: '٢٠٢٦-١١-٢٨'}, ({date}: {date: string}) => `مجدولة بتاريخ ${date}`),
+  tasksScheduledOn: define({date: '2026-11-28'}, ({date}: {date: string}) => `مجدولة بتاريخ ${date}`),
   tasksScheduleAt: define({label: 'بعد العصر'}, ({label}: {label: string}) => `جدولة في وقت مقترح (${label})`),
   // goals.* (Part B)
   goalsBehind: define({}, () => 'وتيرة هذا الهدف أبطأ من المعتاد في الفترات الأخيرة.'),

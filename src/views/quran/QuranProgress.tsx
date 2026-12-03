@@ -6,8 +6,9 @@ import type {QuranAsset, QuranLearningState} from '../../quran/types';
 import {
   consistency, masteredJuzCount, memorizationStats, planProgress, readingStats, dateKey, ROUTINE_KINDS
 } from '../../quran/learning';
-import {referenceLabel, toArabicNumber} from '../../quran/content';
+import {referenceLabel} from '../../quran/content';
 import {EmptyNote, ProgressBar} from './ui';
+import {toLatinDigits} from '../../lib/ui-numbers';
 
 type Props = {
   rootMemorization?: {memorizedVerses: number; masteredVerses: number};
@@ -40,18 +41,18 @@ export default function QuranProgress({asset, state, onState, notify, rootMemori
     </div>
 
     <div className="quran-stat-grid">
-      <div className="panel"><BookOpen size={20}/><span>جلسات القراءة</span><strong>{toArabicNumber(reading.sessions)}</strong><small>{toArabicNumber(reading.surahs)} سورة · {toArabicNumber(reading.verses)} آية مقروءة</small></div>
-      <div className="panel"><Brain size={20}/><span>آيات قيد الحفظ</span><strong>{toArabicNumber(memorization.memorizedVerses)}</strong><small>{toArabicNumber(memorization.masteredVerses)} راسخة</small></div>
-      <div className="panel"><TrendingUp size={20}/><span>الأجزاء المكتملة إتقانًا</span><strong>{toArabicNumber(juz)}</strong><small>من {toArabicNumber(30)} جزءًا</small></div>
-      <div className="panel"><Clock3 size={20}/><span>الانتظام</span><strong>{toArabicNumber(streak.last7)}/{toArabicNumber(7)}</strong><small>آخر ٣٠ يومًا: {toArabicNumber(streak.last30)} يومًا</small></div>
+      <div className="panel"><BookOpen size={20}/><span>جلسات القراءة</span><strong>{toLatinDigits(reading.sessions)}</strong><small>{toLatinDigits(reading.surahs)} سورة · {toLatinDigits(reading.verses)} آية مقروءة</small></div>
+      <div className="panel"><Brain size={20}/><span>آيات قيد الحفظ</span><strong>{toLatinDigits(memorization.memorizedVerses)}</strong><small>{toLatinDigits(memorization.masteredVerses)} راسخة</small></div>
+      <div className="panel"><TrendingUp size={20}/><span>الأجزاء المكتملة إتقانًا</span><strong>{toLatinDigits(juz)}</strong><small>من {toLatinDigits(30)} جزءًا</small></div>
+      <div className="panel"><Clock3 size={20}/><span>الانتظام</span><strong>{toLatinDigits(streak.last7)}/{toLatinDigits(7)}</strong><small>آخر 30 يومًا: {toLatinDigits(streak.last30)} يومًا</small></div>
     </div>
 
     <section className="panel quran-separation">
-      <div><h3>الفرق بين القراءة والإتقان</h3><p>«الراسخ» = نجاح المراجعة بعد ١ و٣ و٧ و١٤ و٣٠ يومًا.</p></div>
+      <div><h3>الفرق بين القراءة والإتقان</h3><p>«الراسخ» = نجاح المراجعة بعد 1 و3 و7 و14 و30 يومًا.</p></div>
       <div className="quran-separation-columns">
-        <div><strong>قراءة</strong><span>{toArabicNumber(reading.verses)} آية</span><small>سجل قراءة شخصي</small></div>
-        <div><strong>حفظ</strong><span>{toArabicNumber(memorization.memorizedVerses)} آية</span><small>مقاطع بدأت حفظها</small></div>
-        <div><strong>إتقان</strong><span>{toArabicNumber(memorization.masteredVerses)} آية</span><small>مراجعة ناجحة متتابعة</small></div>
+        <div><strong>قراءة</strong><span>{toLatinDigits(reading.verses)} آية</span><small>سجل قراءة شخصي</small></div>
+        <div><strong>حفظ</strong><span>{toLatinDigits(memorization.memorizedVerses)} آية</span><small>مقاطع بدأت حفظها</small></div>
+        <div><strong>إتقان</strong><span>{toLatinDigits(memorization.masteredVerses)} آية</span><small>مراجعة ناجحة متتابعة</small></div>
       </div>
     </section>
 
@@ -62,7 +63,7 @@ export default function QuranProgress({asset, state, onState, notify, rootMemori
           {plans.map(plan => {
             const progress = planProgress(plan, state.passages);
             return <li key={plan.id}>
-              <div><strong>{plan.title}</strong><small>{plan.status === 'active' ? 'نشطة' : plan.status === 'paused' ? 'موقوفة' : 'مكتملة'} · {toArabicNumber(progress.mastered)}/{toArabicNumber(progress.total)} مقطعًا راسخًا</small></div>
+              <div><strong>{plan.title}</strong><small>{plan.status === 'active' ? 'نشطة' : plan.status === 'paused' ? 'موقوفة' : 'مكتملة'} · {toLatinDigits(progress.mastered)}/{toLatinDigits(progress.total)} مقطعًا راسخًا</small></div>
               <ProgressBar value={progress.ratio} label={`إتقان ${plan.title}`}/>
             </li>;
           })}
@@ -76,7 +77,7 @@ export default function QuranProgress({asset, state, onState, notify, rootMemori
             const passage = state.passages.find(item => item.id === event.passageId);
             return <li key={event.id}>
               <span>{passage?.surah != null && passage.ayahStart != null ? referenceLabel(asset, passage.surah, passage.ayahStart, passage.ayahEnd) : 'مقطع'}</span>
-              <small className={event.outcome}>{event.outcome === 'passed' ? 'ناجحة' : 'متعثرة'} · {dateKey(new Date(event.reviewedAt))} · التالي بعد {toArabicNumber(event.intervalDays)} يومًا</small>
+              <small className={event.outcome}>{event.outcome === 'passed' ? 'ناجحة' : 'متعثرة'} · {dateKey(new Date(event.reviewedAt))} · التالي بعد {toLatinDigits(event.intervalDays)} يومًا</small>
             </li>;
           })}
         </ul>}
@@ -119,7 +120,7 @@ export default function QuranProgress({asset, state, onState, notify, rootMemori
     {state.hadithBookmarks.length > 0 && <section className="panel">
       <h3>علامات الحديث</h3>
       <ul className="quran-mini-list">{state.hadithBookmarks.map(bookmark => <li key={bookmark.id}>
-        <span>{bookmark.collectionKey === 'bukhari' ? 'صحيح البخاري' : 'صحيح مسلم'} · حديث {toArabicNumber(bookmark.hadithNumber)}</span>
+        <span>{bookmark.collectionKey === 'bukhari' ? 'صحيح البخاري' : 'صحيح مسلم'} · حديث {toLatinDigits(bookmark.hadithNumber)}</span>
         <button className="icon-btn" aria-label="حذف علامة الحديث" onClick={() => patch({hadithBookmarks: state.hadithBookmarks.filter(item => item.id !== bookmark.id)})}><Trash2 size={14}/></button>
       </li>)}</ul>
     </section>}

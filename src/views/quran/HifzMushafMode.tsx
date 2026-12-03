@@ -36,6 +36,7 @@ import {
 } from '../../quran-mastery/bilquran-plans';
 import BilQuranPlansBrowser from './BilQuranPlansBrowser';
 import {useScrollLock} from '../../navigation/useScrollLock';
+import {toLatinDigits} from '../../lib/ui-numbers';
 
 // واجهة الحفظ الجديدة: الصفحة الكاملة من المصحف أولًا، وتحتها ثلاثة أزرار: إخفاء/إظهار، تشغيل القارئ، تسجيل التسميع.
 // لا تغيّر نص القرآن ولا بيانات الإتقان القديمة؛ الوضع المفصّل ما زال متاحًا.
@@ -257,7 +258,7 @@ export default function HifzMushafMode({asset, notify, onDetailed, onExit, tasks
       for (const g of all) {
         const gmax = asset.surahs.find(x => x.n === g.surah)?.ayahs ?? 1;
         if (!selectRange(asset, {surah: g.surah, ayahStart: g.from, ayahEnd: g.to}).length || g.from < 1 || g.to > gmax || g.to < g.from) {
-          setValidation(`اختر نطاقًا صحيحًا من ١ إلى ${toArabicNumber(gmax)}، والنهاية بعد البداية.`);
+          setValidation(`اختر نطاقًا صحيحًا من ١ إلى ${toLatinDigits(gmax)}، والنهاية بعد البداية.`);
           return false;
         }
       }
@@ -342,7 +343,7 @@ export default function HifzMushafMode({asset, notify, onDetailed, onExit, tasks
         due.push(result.outcome.schedule.dueDate);
         if (!i) firstState = MASTERY_STATES.find(x => x.value === result.outcome.projection.state)?.label ?? '';
       }
-      message = `أتممت الجلسة · تقييمك: ${ASSESSMENT_LABELS.find(x => x.value === label)?.label}. الحالة: ${firstState}. المراجعة: ${due[0]}.${tailIds.length ? ` سُجّل التقييم لكل مقطع (${toArabicNumber(tailIds.length + 1)} مقاطع).` : ''}`;
+      message = `أتممت الجلسة · تقييمك: ${ASSESSMENT_LABELS.find(x => x.value === label)?.label}. الحالة: ${firstState}. المراجعة: ${due[0]}.${tailIds.length ? ` سُجّل التقييم لكل مقطع (${toLatinDigits(tailIds.length + 1)} مقاطع).` : ''}`;
       return cur;
     });
     if (!ok) return;
@@ -352,7 +353,7 @@ export default function HifzMushafMode({asset, notify, onDetailed, onExit, tasks
       const updated = completeBilQuranStep(activePlan, completedPlanStep, activePlanSteps.length);
       setActivePlan(updated);
       emitAchievement(makeEntry('bilquran_step', `${activePlan.planId}#${completedPlanStep}`, localDay(new Date(), Intl.DateTimeFormat().resolvedOptions().timeZone || 'Africa/Cairo'), String(completedPlanStep + 1)));
-      message += ` · اكتمل مقرر اليوم ${toArabicNumber(completedPlanStep + 1)} من خطة الحفظ.`;
+      message += ` · اكتمل مقرر اليوم ${toLatinDigits(completedPlanStep + 1)} من خطة الحفظ.`;
     }
     recorder.current?.discard('finished');
     setIds(null); setTailIds([]);
@@ -392,10 +393,10 @@ export default function HifzMushafMode({asset, notify, onDetailed, onExit, tasks
             const verse = step.verse;
             setPlayingAyah(verse.a); setPlayingSurah(verse.s);
             if (cfg.follow) { const idx = pageNums.indexOf(verse.p); if (idx >= 0) setPageIdx(idx); }
-            const cycleSuffix = cfg.passageRepeat > 1 ? ` · المقطع ${toArabicNumber(p + 1)}/${toArabicNumber(cfg.passageRepeat)}` : '';
+            const cycleSuffix = cfg.passageRepeat > 1 ? ` · المقطع ${toLatinDigits(p + 1)}/${toLatinDigits(cfg.passageRepeat)}` : '';
             setStatus(
               step.phase === 'solo'
-                ? `الآية ${toArabicNumber(verse.a)} (وحدها) · تكرار ${toArabicNumber(step.repeatIndex)}/${toArabicNumber(step.repeatTotal)}${cycleSuffix}`
+                ? `الآية ${toArabicNumber(verse.a)} (وحدها) · تكرار ${toLatinDigits(step.repeatIndex)}/${toLatinDigits(step.repeatTotal)}${cycleSuffix}`
                 : `ربط ${toArabicNumber(step.linkFromAyah)}–${toArabicNumber(step.linkToAyah)} · الآية ${toArabicNumber(verse.a)}${cycleSuffix}`,
             );
             const result = await sessionAudio.playVerse({reciterId: cfg.reciterId, surah: verse.s, ayah: verse.a, title: referenceLabel(asset, verse.s, verse.a, verse.a), playbackRate: cfg.speed});
@@ -412,7 +413,7 @@ export default function HifzMushafMode({asset, notify, onDetailed, onExit, tasks
               if (token !== generation.current) return;
               setPlayingAyah(verse.a); setPlayingSurah(verse.s);
               if (cfg.follow) { const idx = pageNums.indexOf(verse.p); if (idx >= 0) setPageIdx(idx); }
-              setStatus(`الآية ${toArabicNumber(verse.a)} · تكرار الآية ${toArabicNumber(a + 1)}/${toArabicNumber(cfg.ayahRepeat)} · المقطع ${toArabicNumber(p + 1)}/${toArabicNumber(cfg.passageRepeat)}`);
+              setStatus(`الآية ${toArabicNumber(verse.a)} · تكرار الآية ${toLatinDigits(a + 1)}/${toLatinDigits(cfg.ayahRepeat)} · المقطع ${toLatinDigits(p + 1)}/${toLatinDigits(cfg.passageRepeat)}`);
               const result = await sessionAudio.playVerse({reciterId: cfg.reciterId, surah: verse.s, ayah: verse.a, title: referenceLabel(asset, verse.s, verse.a, verse.a), playbackRate: cfg.speed});
               if (token !== generation.current || result === 'cancelled') return;
               if (result !== 'ended') {
@@ -560,8 +561,8 @@ export default function HifzMushafMode({asset, notify, onDetailed, onExit, tasks
               </span>
               <strong>{activePlanSpec.title} ({activePlanSpec.durationLabel})</strong>
               <p className="hf-active-plan-meta">
-                اليوم {toArabicNumber(activeCurrentStep.dayNumber)} من {toArabicNumber(activePlanSteps.length)}
-                {' · '}أُنجز {toArabicNumber(activePlan.completedIndices.length)} مقررًا
+                اليوم {toLatinDigits(activeCurrentStep.dayNumber)} من {toLatinDigits(activePlanSteps.length)}
+                {' · '}أُنجز {toLatinDigits(activePlan.completedIndices.length)} مقررًا
                 {activeCurrentStep.isWeeklyMilestone ? ' · محطة ربط أسبوعي' : ''}
               </p>
             </div>
@@ -570,7 +571,7 @@ export default function HifzMushafMode({asset, notify, onDetailed, onExit, tasks
             </div>
             <div className="hf-active-plan-portion">
               <span>مقرر اليوم: <strong>{formatStepSummary(asset, activeCurrentStep)}</strong></span>
-              <small>صفحة {activeCurrentStep.pageStart === activeCurrentStep.pageEnd ? toArabicNumber(activeCurrentStep.pageStart) : `${toArabicNumber(activeCurrentStep.pageStart)}–${toArabicNumber(activeCurrentStep.pageEnd)}`} · {toArabicNumber(activeCurrentStep.verseCount)} آية</small>
+              <small>صفحة {activeCurrentStep.pageStart === activeCurrentStep.pageEnd ? toArabicNumber(activeCurrentStep.pageStart) : `${toArabicNumber(activeCurrentStep.pageStart)}–${toArabicNumber(activeCurrentStep.pageEnd)}`} · {toLatinDigits(activeCurrentStep.verseCount)} آية</small>
             </div>
             <div className="hf-active-plan-actions">
               <button type="button" className="hf-ok" onClick={() => launchPlanStep(activeCurrentStep, 'new')}>
@@ -628,7 +629,7 @@ export default function HifzMushafMode({asset, notify, onDetailed, onExit, tasks
         <button type="button" className="hf-plan-launch" onClick={() => setPhase('plans')}>
           <div>
             <strong>خطط الحفظ والمراجعة</strong>
-            <small>اختر من ١٢ خطة للمبتدئين ومن البقرة ومن الناس (٥ إلى ٤٨ شهرًا) بأي اتجاه</small>
+            <small>اختر من 12 خطة للمبتدئين ومن البقرة ومن الناس (5 إلى 48 شهرًا) بأي اتجاه</small>
           </div>
           <span>استعراض الخطط</span>
         </button>
@@ -648,7 +649,7 @@ export default function HifzMushafMode({asset, notify, onDetailed, onExit, tasks
           </div>
           {rangeKind === 'ayah' ? <div className="hf-fields">
             <label className="hf-wide">السورة<select value={surah} onChange={e => { const n = Number(e.target.value); setSurah(n); setFrom(1); setTo(Math.min(3, asset.surahs.find(x => x.n === n)?.ayahs ?? 1)); }}>
-              {asset.surahs.map(x => <option key={x.n} value={x.n}>{toArabicNumber(x.n)}. {x.name}</option>)}
+              {asset.surahs.map(x => <option key={x.n} value={x.n}>{toLatinDigits(x.n)}. {x.name}</option>)}
             </select></label>
             <label>من الآية<input type="number" inputMode="numeric" min={1} max={max} value={from} onChange={e => setFrom(Number(e.target.value))}/></label>
             <label>إلى الآية<input type="number" inputMode="numeric" min={from} max={max} value={to} onChange={e => setTo(Number(e.target.value))}/></label>
@@ -668,8 +669,8 @@ export default function HifzMushafMode({asset, notify, onDetailed, onExit, tasks
   const label = segs.map(g => referenceLabel(asset, g.surah, g.from, g.to)).join(' + ');
   const stepNo = Math.max(0, steps.indexOf(stage)) + 1;
   const isRepStep = stage === 'listen' || stage === 'memorize' || stage === 'connect';
-  const stepTitle = `${toArabicNumber(stepNo)} - ${STEP_LABEL[stage]}`;
-  const stepCount = isRepStep ? ` (${toArabicNumber(reps)} - ${toArabicNumber(settings.passageRepeat)})` : '';
+  const stepTitle = `${toLatinDigits(stepNo)} - ${STEP_LABEL[stage]}`;
+  const stepCount = isRepStep ? ` (${toLatinDigits(reps)} - ${toLatinDigits(settings.passageRepeat)})` : '';
   const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Africa/Cairo';
   const dayKey = (offset: number) => { const d = new Date(); d.setDate(d.getDate() + offset); return localDay(d, tz); };
   const confirmSchedule = () => {
@@ -727,7 +728,7 @@ export default function HifzMushafMode({asset, notify, onDetailed, onExit, tasks
   };
   const stepper = (key: 'ayahRepeat' | 'passageRepeat', title: string) => <div className="hf-field"><span>{title}</span><div className="hf-stepper">
     <button type="button" aria-label={`زيادة ${title}`} onClick={() => setDraft(d => ({...d, settings: {...d.settings, [key]: Math.min(50, d.settings[key] + 1)}}))}><Plus size={18}/></button>
-    <b>{toArabicNumber(draft.settings[key])}</b>
+    <b>{toLatinDigits(draft.settings[key])}</b>
     <button type="button" aria-label={`إنقاص ${title}`} onClick={() => setDraft(d => ({...d, settings: {...d.settings, [key]: Math.max(1, d.settings[key] - 1)}}))}><Minus size={18}/></button>
   </div></div>;
   const ayahOptions = Array.from({length: max}, (_, i) => i + 1);
@@ -735,7 +736,7 @@ export default function HifzMushafMode({asset, notify, onDetailed, onExit, tasks
   return <section className="hf-screen hf-reading" dir="rtl" aria-label="الحفظ على صفحة المصحف">
     <header className="hf-top">
       <button type="button" className="hf-icon-btn" aria-label="إغلاق الجلسة" onClick={leave}><X size={22}/></button>
-      <strong className="hf-title">{segs.length > 2 ? `${surahInfo(asset, segs[0].surah)?.name} ← ${surahInfo(asset, segs[segs.length - 1].surah)?.name} (${toArabicNumber(segs.length)} سور)` : label}</strong>
+      <strong className="hf-title">{segs.length > 2 ? `${surahInfo(asset, segs[0].surah)?.name} ← ${surahInfo(asset, segs[segs.length - 1].surah)?.name} (${toLatinDigits(segs.length)} سور)` : label}</strong>
       <span className="hf-top-actions">
         <button type="button" className="hf-icon-btn" aria-label={hidden ? 'إظهار النص' : 'إخفاء النص'} aria-pressed={hidden} onClick={toggleHidden}>{hidden ? <Eye size={20}/> : <EyeOff size={20}/>}</button>
         {rec.status === 'recording' && (
@@ -752,7 +753,7 @@ export default function HifzMushafMode({asset, notify, onDetailed, onExit, tasks
       onTouchStart={e => { touchX.current = e.touches[0].clientX; }}
       onTouchEnd={e => onTouchEnd(e.changedTouches[0].clientX)}>
       {activePage != null && <div className="qm-page-bar">
-        <span>صفحة {toArabicNumber(activePage)} من المصحف{pageNums.length > 1 ? ` · ${toArabicNumber(safeIdx + 1)}/${toArabicNumber(pageNums.length)} من مقطعك` : ''}</span>
+        <span>صفحة {toArabicNumber(activePage)} من المصحف{pageNums.length > 1 ? ` · ${toLatinDigits(safeIdx + 1)}/${toLatinDigits(pageNums.length)} من مقطعك` : ''}</span>
         <span className="qm-page-nav">
           <button type="button" aria-label="الصفحة السابقة" disabled={safeIdx <= 0} onClick={() => goPage(-1)}><ChevronRight size={18}/></button>
           <button type="button" aria-label="الصفحة التالية" disabled={safeIdx >= pageNums.length - 1} onClick={() => goPage(1)}><ChevronLeft size={18}/></button>
@@ -797,7 +798,7 @@ export default function HifzMushafMode({asset, notify, onDetailed, onExit, tasks
             : stage === 'recite'
               ? <div className="hf-step hf-recite"><span>{stepTitle}</span><button type="button" className="hf-chip" aria-pressed={hidden} onClick={toggleHidden}>{hidden ? <Eye size={18}/> : <EyeOff size={18}/>}{hidden ? 'إظهار الآيات' : 'إخفاء الآيات'}</button><button type="button" className="hf-chip" onClick={() => void toggleRecord()}><Mic size={18}/>{rec.status === 'recording' ? 'إيقاف' : 'تسجيل'}</button></div>
               : stage === 'memorize'
-                ? <div className="hf-step hf-counter"><button type="button" className="hf-plus" aria-label="عدّ تكرارًا" onClick={() => setReps(n => n + 1)}><Plus size={22}/></button><i/><span>{stepTitle} ({toArabicNumber(reps)})</span></div>
+                ? <div className="hf-step hf-counter"><button type="button" className="hf-plus" aria-label="عدّ تكرارًا" onClick={() => setReps(n => n + 1)}><Plus size={22}/></button><i/><span>{stepTitle} ({toLatinDigits(reps)})</span></div>
                 : <button type="button" className="hf-step" aria-pressed={playing} aria-haspopup={playing ? undefined : 'dialog'} onClick={() => { if (playing) void play(); else openSheet(); }}>{playing ? <Square size={22}/> : <Play size={24}/>}<i/><span>{stepTitle}{stepCount}</span></button>}
           <button type="button" className="hf-next" onClick={next}>التالي</button>
         </>}
@@ -816,7 +817,7 @@ export default function HifzMushafMode({asset, notify, onDetailed, onExit, tasks
         </> : <>
           <h3>جدولة التسميع</h3>
           <p className="hf-list-sub">{label}</p>
-          <div className="hf-speeds">{[['اليوم', 0], ['غدًا', 1], ['بعد ٣ أيام', 3], ['بعد أسبوع', 7]].map(([n, o]) => <button key={n as string} type="button" className={schedDate === dayKey(o as number) ? 'on' : ''} onClick={() => setSchedDate(dayKey(o as number))}>{n}</button>)}</div>
+          <div className="hf-speeds">{[['اليوم', 0], ['غدًا', 1], ['بعد 3 أيام', 3], ['بعد أسبوع', 7]].map(([n, o]) => <button key={n as string} type="button" className={schedDate === dayKey(o as number) ? 'on' : ''} onClick={() => setSchedDate(dayKey(o as number))}>{n}</button>)}</div>
           <div className="hf-pair">
             <label className="hf-field"><span>اليوم</span><input type="date" min={dayKey(0)} value={schedDate} onChange={e => setSchedDate(e.target.value)}/></label>
             <label className="hf-field"><span>الوقت</span><input type="time" value={schedTime} onChange={e => setSchedTime(e.target.value)}/></label>
@@ -852,18 +853,18 @@ export default function HifzMushafMode({asset, notify, onDetailed, onExit, tasks
             )}
           </small>}
         </div>
-        <div className="hf-field hf-full hf-reciter"><span>اختر المقرئ ({toArabicNumber(VERSE_RECITERS.length)} قارئًا · رواية حفص عن عاصم)</span>
+        <div className="hf-field hf-full hf-reciter"><span>اختر المقرئ ({toLatinDigits(VERSE_RECITERS.length)} قارئًا · رواية حفص عن عاصم)</span>
           <input type="search" className="hf-rsearch" aria-label="ابحث عن قارئ بالاسم" placeholder="ابحث عن قارئ بالاسم" value={rq} onChange={e => setRq(e.target.value)}/>
           <select aria-label="القارئ" value={draft.settings.reciterId} onChange={e => setDraft(d => ({...d, settings: {...d.settings, reciterId: Number(e.target.value)}}))}>
             {(() => { const cur = verseReciterById(draft.settings.reciterId); const list = searchVerseReciters(rq); const shown = cur && !list.includes(cur) ? [cur, ...list] : list; return shown.length ? shown.map(r => <option key={r.id} value={r.id}>{verseReciterLabel(r)}</option>) : <option value="" disabled>لا يوجد قارئ بهذا الاسم</option>; })()}
           </select>
-          <small className="hf-rnote">{(() => { const cur = verseReciterById(draft.settings.reciterId); return cur ? `الصوت آية بآية من ${cur.source === 'qurancom' ? 'Quran.com' : 'EveryAyah.com'} · ${cur.riwaya}` : ''; })()}{rq ? (searchVerseReciters(rq).length === 0 ? ' · لا يوجد قارئ بهذا الاسم' : ` · ${toArabicNumber(searchVerseReciters(rq).length)} نتيجة`) : ''}</small>
+          <small className="hf-rnote">{(() => { const cur = verseReciterById(draft.settings.reciterId); return cur ? `الصوت آية بآية من ${cur.source === 'qurancom' ? 'Quran.com' : 'EveryAyah.com'} · ${cur.riwaya}` : ''; })()}{rq ? (searchVerseReciters(rq).length === 0 ? ' · لا يوجد قارئ بهذا الاسم' : ` · ${toLatinDigits(searchVerseReciters(rq).length)} نتيجة`) : ''}</small>
         </div>
         <div className="hf-field hf-full"><span>سرعة التشغيل</span><div className="hf-speeds">{SPEEDS.map(v => <button key={v} type="button" aria-pressed={draft.settings.speed === v} className={draft.settings.speed === v ? 'on' : ''} onClick={() => setDraft(d => ({...d, settings: {...d.settings, speed: v}}))}>{v.toFixed(v === 1 ? 1 : v === 0.75 || v === 1.25 || v === 1.75 ? 2 : 1).replace(/0$/, v === 1 ? '0' : '')}x</button>)}</div></div>
         <label className="hf-follow"><input type="checkbox" checked={draft.settings.follow} onChange={e => setDraft(d => ({...d, settings: {...d.settings, follow: e.target.checked}}))}/> تتبع القارئ بقلب الصفحات تلقائيًا</label>
         {passageRecordings.length > 0 && <div className="hf-saved"><h3>تسجيلاتي المحفوظة لهذا المقطع</h3>
           {passageRecordings.map(meta => <div className="qm-passage" key={meta.id}>
-            <span>{new Date(meta.createdAt).toLocaleString('ar-EG')} · {toArabicNumber(Math.round(meta.durationMs / 1000))} ثانية</span>
+            <span>{new Date(meta.createdAt).toLocaleString('ar-EG-u-nu-latn')} · {toLatinDigits(Math.round(meta.durationMs / 1000))} ثانية</span>
             <button type="button" onClick={() => void readRecording(meta.id).then(v => { if (v) setSavedUrl(URL.createObjectURL(v.blob)); else notify('ملف التسجيل غير موجود على هذا الجهاز.'); }).catch(() => notify('تعذر فتح التسجيل المحلي.'))}>استماع</button>
             <button type="button" onClick={() => void deleteRecording(meta.id).then(() => { setSavedUrl(''); commit(r => ({...r, recordings: r.recordings.filter(x => x.id !== meta.id)})); }).catch(() => notify('تعذر حذف التسجيل. أعد المحاولة.'))}>حذف</button>
           </div>)}

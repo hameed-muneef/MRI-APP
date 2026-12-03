@@ -4,7 +4,7 @@ import { loadPlans, refreshEntitlement, startPurchase, type BasePlanId, type Bil
 import './subscription.css';
 
 // أسعار العرض الاحتياطية. المرجع الحقيقي هو Play Console، ويظهر سعر Play متى توفّر.
-const FALLBACK: Record<BasePlanId, string> = { monthly: '١٠٠ جنيه / شهر', yearly: '٥٠٠ جنيه / سنة' };
+const FALLBACK: Record<BasePlanId, string> = { monthly: '100 جنيه / شهر', yearly: '500 جنيه / سنة' };
 
 const REASON: Record<'goals' | 'mosques', string> = {
   goals: 'الهدفان الأولان مجانيان. للمزيد اشترك.',
@@ -46,7 +46,7 @@ export default function SubscriptionPrompt({ reason, onClose }: { reason: 'goals
   return (
     <section className="panel sub-prompt" role="region" aria-label="الاشتراك">
       <h2><Crown size={20} aria-hidden="true" /> الاشتراك</h2>
-      <p>{REASON[reason]}{trial ? ' تجربة مجانية ٧ أيام.' : ''}</p>
+      <p>{REASON[reason]}{trial ? ' تجربة مجانية 7 أيام.' : ''}</p>
       <div className="sub-plans">
         <button type="button" className="primary" disabled={busy} onClick={() => void buy('monthly')}>شهري · {price('monthly')}</button>
         <button type="button" className="primary" disabled={busy} onClick={() => void buy('yearly')}>سنوي · {price('yearly')}</button>

@@ -6,9 +6,9 @@ const at = (h: number, m: number) => new Date(2026, 10, 27, h, m, 0, 0);
 describe('next up', () => {
   it('labels now, soon, later and late in Arabic', () => {
     expect(relativeLabel(0)).toBe('الآن');
-    expect(relativeLabel(15)).toBe('بعد ١٥ د');
-    expect(relativeLabel(75)).toBe('بعد ١ س و١٥ د');
-    expect(relativeLabel(-10)).toBe('متأخرة ١٠ د');
+    expect(relativeLabel(15)).toBe('بعد 15 د');
+    expect(relativeLabel(75)).toBe('بعد 1 س و15 د');
+    expect(relativeLabel(-10)).toBe('متأخرة 10 د');
   });
   it('picks the 3 nearest, pins the most recent late one, untimed last', () => {
     const items = [

@@ -70,8 +70,8 @@ test('deadline counts calendar days, including same day and overdue',()=>{
 test('history labels use Arabic month names and ISO week numbers across years',()=>{
   assert.match(goalPeriodLabel('monthly','2026-10'),/أكتوبر/);
   assert.match(goalPeriodLabel('daily','2026-10-22'),/أكتوبر/);
-  assert.match(goalPeriodLabel('weekly','2026-10-19'),/٤٣/);
-  assert.match(goalPeriodLabel('weekly','2025-12-29'),/١.*٢٠٢٦/);
+  assert.match(goalPeriodLabel('weekly','2026-10-19'),/43/);
+  assert.match(goalPeriodLabel('weekly','2025-12-29'),/1.*2026/);
 });
 test('week selector uses ISO weeks, including a week that belongs to the next year',()=>{
   assert.deepEqual(goalIsoWeek('2025-12-29'),{year:2026,week:1});

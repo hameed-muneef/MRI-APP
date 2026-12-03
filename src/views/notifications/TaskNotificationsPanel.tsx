@@ -35,8 +35,8 @@ const LEAD_PRESETS = [
   {minutes: 60, label: 'قبل ساعة'},
 ];
 
-const timeFmt = new Intl.DateTimeFormat('ar-EG', {hour: 'numeric', minute: '2-digit'});
-const dayFmt = new Intl.DateTimeFormat('ar-EG', {weekday: 'short', day: 'numeric', month: 'short'});
+const timeFmt = new Intl.DateTimeFormat('ar-EG-u-nu-latn', {hour: 'numeric', minute: '2-digit'});
+const dayFmt = new Intl.DateTimeFormat('ar-EG-u-nu-latn', {weekday: 'short', day: 'numeric', month: 'short'});
 
 type Props = {
   notify: (message: string) => void;

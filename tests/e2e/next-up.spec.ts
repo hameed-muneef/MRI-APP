@@ -25,7 +25,7 @@ for (const theme of ['light', 'dark'] as const) {
     await expect(page.locator('.today-task-heading').first()).toHaveText('الأقرب الآن');
     await expect(page.locator('[data-nextup]')).toHaveCount(3);
     await expect(cards.nth(0)).toContainText('مهمة أ');
-    await expect(cards.nth(0)).toContainText('بعد ٣٠ د');
+    await expect(cards.nth(0)).toContainText('بعد 30 د');
     await expect(cards.nth(1)).toContainText('مهمة ب');
     await expect(cards.nth(2)).toContainText('مهمة ج');
     await expect(page.locator('.today-task-heading').nth(1)).toHaveText('مجدول النهاردة');
@@ -35,9 +35,9 @@ for (const theme of ['light', 'dark'] as const) {
     await page.screenshot({ path: `/tmp/shots/nextup-${theme}-1900.png` });
     // time passes: the label updates without a reload
     await page.clock.runFor('20:00');
-    await expect(cards.nth(0)).toContainText('بعد ١٠ د');
+    await expect(cards.nth(0)).toContainText('بعد 10 د');
     await page.clock.runFor('15:00');
-    await expect(cards.nth(0)).toContainText('متأخرة ٥ د');
+    await expect(cards.nth(0)).toContainText('متأخرة 5 د');
     // complete the first: the next one is pulled in, order stays by time
     await cards.nth(0).getByRole('button', { name: 'إنجاز' }).first().click();
     await expect(page.locator('[data-nextup]')).toHaveCount(3);
@@ -57,12 +57,12 @@ for (const theme of ['light', 'dark'] as const) {
     const card = page.locator('.home-today-list');
     await expect(card.locator('.home-tasks-row')).toHaveCount(3);
     await expect(card.locator('.home-tasks-row').nth(0)).toContainText('مهمة أ');
-    await expect(card.locator('.home-tasks-row').nth(0)).toContainText('بعد ٣٠ د');
+    await expect(card.locator('.home-tasks-row').nth(0)).toContainText('بعد 30 د');
     await expect(card.locator('.home-tasks-row').nth(2)).toContainText('مهمة ج');
     await card.scrollIntoViewIfNeeded();
     await page.screenshot({ path: `/tmp/shots/home-nextup-${theme}.png` });
     await page.clock.runFor('35:00');
-    await expect(card.locator('.home-tasks-row').nth(0)).toContainText('متأخرة ٥ د');
+    await expect(card.locator('.home-tasks-row').nth(0)).toContainText('متأخرة 5 د');
     await card.click();
     await expect(page.locator('.today-task-card').first()).toBeVisible();
   });

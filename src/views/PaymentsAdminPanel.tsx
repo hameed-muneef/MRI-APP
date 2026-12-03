@@ -135,7 +135,7 @@ export default function PaymentsAdminPanel({onNotify}: Props) {
       ))}</ul>
       <h2>آخر الطلبات</h2>
       <ul>{orders.map(o => (
-        <li key={o.order_id}>{new Date(o.created_at).toLocaleDateString('ar-EG')} — {o.amount} {o.currency_code} — {o.status} — {o.user_id.slice(0, 8)}</li>
+        <li key={o.order_id}>{new Date(o.created_at).toLocaleDateString('ar-EG-u-nu-latn')} — {o.amount} {o.currency_code} — {o.status} — {o.user_id.slice(0, 8)}</li>
       ))}</ul>
     </section>
   );

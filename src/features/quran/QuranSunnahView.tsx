@@ -42,7 +42,7 @@ const SECTIONS: {id: QuranSection; title: string; description: string; icon: typ
   {id: 'mushaf', title: 'المصحف الشريف', description: 'المصحف كاملًا بالتفسير والترجمة.', icon: BookOpen},
   {id: 'tafsir', title: 'مكتبة التفسير', description: 'نزّل التفاسير على جهازك مرة واحدة، ثم اقرأها كاملة دون إنترنت.', icon: BookType},
   {id: 'translations', title: 'مكتبة الترجمات', description: 'ترجمات معتمدة قابلة للتنزيل والقراءة دون اتصال، مع حفظ المصدر.', icon: Languages},
-  {id: 'reciters', title: 'مكتبة القراء والتلاوات', description: '٢٤٠+ قارئًا.', icon: Volume2},
+  {id: 'reciters', title: 'مكتبة القراء والتلاوات', description: '240+ قارئًا.', icon: Volume2},
   {id: 'hifz', title: 'مصحف الحفظ والإتقان', description: 'الحفظ والمراجعة والاسترجاع في رحلة واحدة، مع خطط وأدلة إتقان محفوظة على جهازك.', icon: Brain},
   {id: 'legacy', title: 'الخطط والسجلات السابقة', description: 'خطط الحفظ والمراجعة القديمة وسجلاتها، محفوظة دون تغيير.', icon: Library},
   {id: 'bukhari', title: 'صحيح البخاري', description: '', icon: Library},

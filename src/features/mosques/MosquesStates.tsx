@@ -84,7 +84,7 @@ export function ManualRegionPicker({
             </option>
             {countries.map((c) => (
               <option key={c.code} value={c.code}>
-                {c.nameAr} ({c.count.toLocaleString('ar-EG')} مسجد)
+                {c.nameAr} ({c.count.toLocaleString('ar-EG-u-nu-latn')} مسجد)
               </option>
             ))}
           </select>

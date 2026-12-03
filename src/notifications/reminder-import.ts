@@ -56,7 +56,7 @@ const MODE_WORDS: Record<string, ImportMode> = {
 /** يحوّل بايتات الملف إلى نص، ويرفض الملفات الكبيرة أو غير الصالحة بترميز UTF-8. */
 export function decodeImportBytes(bytes: Uint8Array): {text?: string; fileProblem?: string} {
   if (!bytes || !bytes.length) return {fileProblem: 'الملف فارغ.'};
-  if (bytes.length > MAX_IMPORT_BYTES) return {fileProblem: 'الملف أكبر من ٥١٢ كيلوبايت. قسّمه إلى ملفات أصغر.'};
+  if (bytes.length > MAX_IMPORT_BYTES) return {fileProblem: 'الملف أكبر من 512 كيلوبايت. قسّمه إلى ملفات أصغر.'};
   try {
     const text = new TextDecoder('utf-8', {fatal: true}).decode(bytes).replace(/^\uFEFF/, '');
     if (!text.trim()) return {fileProblem: 'الملف فارغ.'};

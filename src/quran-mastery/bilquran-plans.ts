@@ -1,5 +1,6 @@
-import {referenceLabel, surahInfo, toArabicNumber} from '../quran/content';
+import {referenceLabel, surahInfo} from '../quran/content';
 import type {QuranAsset, QuranVerse} from '../quran/types';
+import {toLatinDigits} from '../lib/ui-numbers';
 
 export type BilQuranTrack = 'all' | 'beginner' | 'baqarah' | 'nas';
 export type BilQuranDirection = 'baqarah' | 'nas';
@@ -64,7 +65,7 @@ export const BILQURAN_PLANS: BilQuranPlanSpec[] = [
     id: 'beginner-10m',
     track: 'beginner',
     title: 'الخطة الثالثة للمبتدئين',
-    durationLabel: '١٠ أشهر',
+    durationLabel: '10 أشهر',
     durationMonths: 10,
     subtitle: 'للمبتدئين — الأسرع',
     dailyPaceLabel: 'وجهان يوميًا (بعد تدرّج تمهيدي)',
@@ -77,7 +78,7 @@ export const BILQURAN_PLANS: BilQuranPlanSpec[] = [
     id: 'beginner-14m',
     track: 'beginner',
     title: 'الخطة الثانية للمبتدئين',
-    durationLabel: '١٤ شهرًا',
+    durationLabel: '14 شهرًا',
     durationMonths: 14,
     subtitle: 'للمبتدئين — متوازنة',
     dailyPaceLabel: 'وجه ونصف يوميًا',
@@ -90,7 +91,7 @@ export const BILQURAN_PLANS: BilQuranPlanSpec[] = [
     id: 'beginner-26m',
     track: 'beginner',
     title: 'الخطة الأولى للمبتدئين',
-    durationLabel: '٢٦ شهرًا',
+    durationLabel: '26 شهرًا',
     durationMonths: 26,
     subtitle: 'للمبتدئين — بنفس هادئ',
     dailyPaceLabel: 'نحو ثلاثة أرباع وجه يوميًا',
@@ -103,10 +104,10 @@ export const BILQURAN_PLANS: BilQuranPlanSpec[] = [
     id: 'beginner-48m',
     track: 'beginner',
     title: 'خطة المبتدئين الممتدة',
-    durationLabel: '٤٨ شهرًا',
+    durationLabel: '48 شهرًا',
     durationMonths: 48,
     subtitle: 'أطول مدة وأخف حمل',
-    dailyPaceLabel: 'نحو ٥–٧ أسطر (٠.٤ وجه) يوميًا',
+    dailyPaceLabel: 'نحو 5–7 أسطر (0.4 وجه) يوميًا',
     pagesPerDay: 0.4,
     daysPerWeek: 5,
     defaultDirection: 'baqarah',
@@ -115,11 +116,11 @@ export const BILQURAN_PLANS: BilQuranPlanSpec[] = [
   {
     id: 'baqarah-5m',
     track: 'baqarah',
-    title: 'خطة الختم المكثفة (٥ أوجه)',
-    durationLabel: '٥ أشهر',
+    title: 'خطة الختم المكثفة (5 أوجه)',
+    durationLabel: '5 أشهر',
     durationMonths: 5,
     subtitle: 'من البقرة — مكثفة',
-    dailyPaceLabel: '٥ أوجه يوميًا',
+    dailyPaceLabel: '5 أوجه يوميًا',
     pagesPerDay: 5,
     daysPerWeek: 6,
     defaultDirection: 'baqarah',
@@ -129,7 +130,7 @@ export const BILQURAN_PLANS: BilQuranPlanSpec[] = [
     id: 'baqarah-10m',
     track: 'baqarah',
     title: 'خطة الوجهين اليومية',
-    durationLabel: '١٠ أشهر',
+    durationLabel: '10 أشهر',
     durationMonths: 10,
     subtitle: 'من البقرة — وجهان يوميًا',
     dailyPaceLabel: 'وجهان يوميًا',
@@ -142,7 +143,7 @@ export const BILQURAN_PLANS: BilQuranPlanSpec[] = [
     id: 'baqarah-14m',
     track: 'baqarah',
     title: 'خطة الوجه ونصف يوميًا',
-    durationLabel: '١٤ شهرًا',
+    durationLabel: '14 شهرًا',
     durationMonths: 14,
     subtitle: 'من البقرة — وجه ونصف يوميًا',
     dailyPaceLabel: 'وجه ونصف يوميًا',
@@ -155,7 +156,7 @@ export const BILQURAN_PLANS: BilQuranPlanSpec[] = [
     id: 'baqarah-19m',
     track: 'baqarah',
     title: 'خطة الوجه الواحد يوميًا',
-    durationLabel: '١٩ شهرًا',
+    durationLabel: '19 شهرًا',
     durationMonths: 19,
     subtitle: 'من البقرة — وجه يوميًا',
     dailyPaceLabel: 'وجه واحد يوميًا',
@@ -168,7 +169,7 @@ export const BILQURAN_PLANS: BilQuranPlanSpec[] = [
     id: 'baqarah-24m',
     track: 'baqarah',
     title: 'الخطة التفاعلية (نصف وجه)',
-    durationLabel: '٢٠–٢٧ شهرًا',
+    durationLabel: '20–27 شهرًا',
     durationMonths: 24,
     subtitle: 'من البقرة — نصف وجه يوميًا',
     dailyPaceLabel: 'نصف وجه يوميًا',
@@ -180,11 +181,11 @@ export const BILQURAN_PLANS: BilQuranPlanSpec[] = [
   {
     id: 'nas-6m',
     track: 'nas',
-    title: 'خطة ٦ أشهر من الناس',
-    durationLabel: '٦ أشهر',
+    title: 'خطة 6 أشهر من الناس',
+    durationLabel: '6 أشهر',
     durationMonths: 6,
-    subtitle: 'من الناس — ٣ أوجه وربع يوميًا',
-    dailyPaceLabel: '٣ أوجه وربع يوميًا',
+    subtitle: 'من الناس — 3 أوجه وربع يوميًا',
+    dailyPaceLabel: '3 أوجه وربع يوميًا',
     pagesPerDay: 3.25,
     daysPerWeek: 6,
     defaultDirection: 'nas',
@@ -193,8 +194,8 @@ export const BILQURAN_PLANS: BilQuranPlanSpec[] = [
   {
     id: 'nas-10m',
     track: 'nas',
-    title: 'خطة ١٠ أشهر من الناس',
-    durationLabel: '١٠ أشهر',
+    title: 'خطة 10 أشهر من الناس',
+    durationLabel: '10 أشهر',
     durationMonths: 10,
     subtitle: 'من الناس — وجهان يوميًا',
     dailyPaceLabel: 'وجهان يوميًا',
@@ -206,8 +207,8 @@ export const BILQURAN_PLANS: BilQuranPlanSpec[] = [
   {
     id: 'nas-19m',
     track: 'nas',
-    title: 'خطة ١٩ شهرًا من الناس',
-    durationLabel: '١٩ شهرًا',
+    title: 'خطة 19 شهرًا من الناس',
+    durationLabel: '19 شهرًا',
     durationMonths: 19,
     subtitle: 'من الناس — وجه يوميًا',
     dailyPaceLabel: 'وجه واحد يوميًا',
@@ -341,7 +342,7 @@ export function formatStepSummary(asset: QuranAsset, step: BilQuranDailyStep): s
   }
   const first = surahInfo(asset, segs[0].surah)?.name ?? `سورة ${segs[0].surah}`;
   const last = surahInfo(asset, segs[segs.length - 1].surah)?.name ?? `سورة ${segs[segs.length - 1].surah}`;
-  return `${first} ← ${last} (${toArabicNumber(segs.length)} سور · ${toArabicNumber(step.verseCount)} آية)`;
+  return `${first} ← ${last} (${toLatinDigits(segs.length)} سور · ${toLatinDigits(step.verseCount)} آية)`;
 }
 
 export function buildWeeklyReviewSegments(steps: BilQuranDailyStep[], currentIndex: number, lookback = 6): HifzSegment[] {

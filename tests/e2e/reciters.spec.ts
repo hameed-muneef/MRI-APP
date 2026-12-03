@@ -46,7 +46,7 @@ test.describe('Quran Reciters Library (244+) & Mobile Offline Download', () => {
     // 1. Open dedicated 'مكتبة القراء والتلاوات' tab
     await page.locator('.quran-section-grid button[data-quran-tab="reciters"]').click();
     await expect(page.locator('.reciters-library')).toBeVisible({ timeout: 10_000 });
-    await expect(page.locator('.reciters-library .ol-head h3')).toContainText('٢٤٤');
+    await expect(page.locator('.reciters-library .ol-head h3')).toContainText('244');
 
     // Verify no horizontal overflow on 360px
     const overflowTab = await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
@@ -66,7 +66,7 @@ test.describe('Quran Reciters Library (244+) & Mobile Offline Download', () => {
     await yasserCard.locator('.reciter-toggle').click(); // expand the collapsed card to reach its actions
     await yasserCard.getByRole('button', { name: 'تحميل', exact: true }).click();
 
-    await expect(yasserCard).toContainText('١ سورة', { timeout: 10_000 });
+    await expect(yasserCard).toContainText('1 سورة', { timeout: 10_000 });
     await expect(yasserCard.getByRole('button', { name: 'مكتمل', exact: true })).toBeVisible();
 
     // 4. Filter by 'المنزّلون' tab and verify downloaded reciter persists
@@ -168,18 +168,18 @@ test.describe('Quran Reciters Library (244+) & Mobile Offline Download', () => {
     await firstCard.locator('.reciter-toggle').click(); // cards are collapsed by default; expand to reach the download actions
     const fullBtn = firstCard.locator('.reciter-btn-full');
     await expect(fullBtn).toBeVisible();
-    await expect(fullBtn).toContainText('تحميل المصحف كاملًا (١١٤ سورة)');
+    await expect(fullBtn).toContainText('تحميل المصحف كاملًا (114 سورة)');
 
     // Two-tap confirm protects against accidental multi-hundred-MB downloads
     await fullBtn.click();
     const confirmBtn = firstCard.locator('.reciter-full-confirm .soft-btn').first();
-    await expect(confirmBtn).toContainText('تأكيد تنزيل ١١٤ سورة');
+    await expect(confirmBtn).toContainText('تأكيد تنزيل 114 سورة');
     await confirmBtn.click();
 
     // Progress covers the whole mushaf, then the card shows a saved state
-    await expect(firstCard.locator('.reciter-dl-progress')).toContainText('/١١٤', { timeout: 10_000 });
+    await expect(firstCard.locator('.reciter-dl-progress')).toContainText('/114', { timeout: 10_000 });
     await expect(firstCard.locator('.reciter-btn-full.done')).toContainText('المصحف كاملًا محفوظ', { timeout: 45_000 });
-    await expect(firstCard).toContainText('١١٤ سورة');
+    await expect(firstCard).toContainText('114 سورة');
 
     // Contrast of the active tab stays readable in the standalone library too (light + dark)
     const activeTabPair = await page.evaluate(() => {

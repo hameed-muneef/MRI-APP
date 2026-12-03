@@ -16,6 +16,7 @@ import {
   type BilQuranPlanSpec,
   type BilQuranTrack,
 } from '../../quran-mastery/bilquran-plans';
+import {toLatinDigits} from '../../lib/ui-numbers';
 
 type Props = {
   asset: QuranAsset;
@@ -93,7 +94,7 @@ export default function BilQuranPlansBrowser({asset, activePlan, onActivatePlan}
           </div>
           <div className="hf-plan-preview-actions">
             <button type="button" className="hf-ok" onClick={() => onActivatePlan(previewPlan, direction, 0)}>
-              اعتماد الخطة والبدء من اليوم ١ ({toArabicNumber(previewSteps.length)} يومًا)
+              اعتماد الخطة والبدء من اليوم 1 ({toLatinDigits(previewSteps.length)} يومًا)
             </button>
           </div>
         </div>
@@ -102,12 +103,12 @@ export default function BilQuranPlansBrowser({asset, activePlan, onActivatePlan}
           {shown.map(step => (
             <div key={step.index} className={`hf-schedule-row${step.isWeeklyMilestone ? ' is-milestone' : ''}`}>
               <div className="hf-schedule-meta">
-                <strong>اليوم {toArabicNumber(step.dayNumber)}</strong>
+                <strong>اليوم {toLatinDigits(step.dayNumber)}</strong>
                 <span>{formatStepSummary(asset, step)}</span>
                 <small>
                   صفحة {step.pageStart === step.pageEnd ? toArabicNumber(step.pageStart) : `${toArabicNumber(step.pageStart)}–${toArabicNumber(step.pageEnd)}`}
                   {' · '}
-                  {toArabicNumber(step.verseCount)} آية
+                  {toLatinDigits(step.verseCount)} آية
                   {step.isWeeklyMilestone ? ' · يُستحسن بعده يوم الهمة للمراجعة والربط الأسبوعي' : ''}
                 </small>
               </div>
@@ -128,7 +129,7 @@ export default function BilQuranPlansBrowser({asset, activePlan, onActivatePlan}
             className="hf-ghost"
             onClick={() => setPreviewLimit(n => n + 30)}
           >
-            عرض المزيد ({toArabicNumber(previewSteps.length - previewLimit)} يومًا متبقيًا)
+            عرض المزيد ({toLatinDigits(previewSteps.length - previewLimit)} يومًا متبقيًا)
           </button>
         )}
       </div>
@@ -199,9 +200,9 @@ export default function BilQuranPlansBrowser({asset, activePlan, onActivatePlan}
                 <CalendarDays size={15} aria-hidden="true"/>
                 <span>
                   {sample?.firstStep
-                    ? `اليوم ١: ${formatStepSummary(asset, sample.firstStep)}`
+                    ? `اليوم 1: ${formatStepSummary(asset, sample.firstStep)}`
                     : `المدة: ${plan.durationLabel}`}
-                  {sample?.totalDays ? ` · ${toArabicNumber(sample.totalDays)} مقررًا` : ''}
+                  {sample?.totalDays ? ` · ${toLatinDigits(sample.totalDays)} مقررًا` : ''}
                 </span>
               </div>
 

@@ -2,10 +2,11 @@ import {ArrowLeft, BookOpenCheck, Sprout} from 'lucide-react';
 import type {QuranAsset, QuranLearningState} from '../../quran/types';
 import {journeySummary, type JourneySection} from '../../quran/journey';
 import {toArabicNumber} from '../../quran/content';
+import {toLatinDigits} from '../../lib/ui-numbers';
 
 type Props = {asset: QuranAsset | null; state: QuranLearningState; onOpen: (section: JourneySection) => void};
 
-const dayLabel = (index: number) => index === 0 ? 'اليوم' : index === 1 ? 'غدًا' : `بعد ${toArabicNumber(index)} أيام`;
+const dayLabel = (index: number) => index === 0 ? 'اليوم' : index === 1 ? 'غدًا' : `بعد ${toLatinDigits(index)} أيام`;
 
 export default function QuranJourney({asset, state, onOpen}: Props) {
   const summary = journeySummary(state, asset ?? undefined);
@@ -20,13 +21,13 @@ export default function QuranJourney({asset, state, onOpen}: Props) {
       <button className="quran-journey-cta" onClick={() => onOpen(step.section)}>{step.title}<ArrowLeft size={18}/></button>
     </div>
     <dl className="quran-journey-stats">
-      <div><dt>المحفوظ</dt><dd>{toArabicNumber(summary.memorizedVerses)} آية</dd></div>
-      <div><dt>الراسخ</dt><dd>{toArabicNumber(summary.masteredVerses)} آية</dd></div>
-      <div><dt>مراجعات اليوم</dt><dd>{toArabicNumber(summary.dueCount)}{summary.overdueCount > 0 && <small> · متأخر {toArabicNumber(summary.overdueCount)}</small>}</dd></div>
-      <div><dt>يحتاج تثبيتًا</dt><dd>{toArabicNumber(summary.weakCount)}</dd></div>
-      <div><dt>آخر نشاط</dt><dd>{lastActivity ? new Intl.DateTimeFormat('ar-EG', {day: 'numeric', month: 'long'}).format(new Date(lastActivity)) : 'لم يبدأ بعد'}</dd></div>
+      <div><dt>المحفوظ</dt><dd>{toLatinDigits(summary.memorizedVerses)} آية</dd></div>
+      <div><dt>الراسخ</dt><dd>{toLatinDigits(summary.masteredVerses)} آية</dd></div>
+      <div><dt>مراجعات اليوم</dt><dd>{toLatinDigits(summary.dueCount)}{summary.overdueCount > 0 && <small> · متأخر {toLatinDigits(summary.overdueCount)}</small>}</dd></div>
+      <div><dt>يحتاج تثبيتًا</dt><dd>{toLatinDigits(summary.weakCount)}</dd></div>
+      <div><dt>آخر نشاط</dt><dd>{lastActivity ? new Intl.DateTimeFormat('ar-EG-u-nu-latn', {day: 'numeric', month: 'long'}).format(new Date(lastActivity)) : 'لم يبدأ بعد'}</dd></div>
       {position && asset && <div><dt>آخر قراءة</dt><dd>{asset.surahs.find(surah => surah.n === position.surah)?.name} · {toArabicNumber(position.ayah)}</dd></div>}
     </dl>
-    {summary.backlogPlan.length > 0 && <p className="quran-journey-backlog"><BookOpenCheck size={16}/> اقتراح هادئ لتوزيع المراجعات: {summary.backlogPlan.map((count, index) => `${dayLabel(index)} ${toArabicNumber(count)}`).join(' · ')}. ابدأ بما تستطيع، والباقي لا يضيع.</p>}
+    {summary.backlogPlan.length > 0 && <p className="quran-journey-backlog"><BookOpenCheck size={16}/> اقتراح هادئ لتوزيع المراجعات: {summary.backlogPlan.map((count, index) => `${dayLabel(index)} ${toLatinDigits(count)}`).join(' · ')}. ابدأ بما تستطيع، والباقي لا يضيع.</p>}
   </section>;
 }

@@ -14,8 +14,8 @@ import {localDateKey,type DayRecords} from '../../day-tracking';
 import {type SectionId} from '../../section-theme';
 import {markTaskDone} from '../../task-periods';
 
-const agendaTimeFmt = new Intl.DateTimeFormat('ar-EG-u-nu-arab', {hour: 'numeric', minute: '2-digit'});
-const dayFmt = new Intl.DateTimeFormat('ar-EG-u-nu-arab', {day: 'numeric', month: 'short'});
+const agendaTimeFmt = new Intl.DateTimeFormat('ar-EG-u-nu-latn', {hour: 'numeric', minute: '2-digit'});
+const dayFmt = new Intl.DateTimeFormat('ar-EG-u-nu-latn', {day: 'numeric', month: 'short'});
 
 function homeTaskWhen(date: string, overdue: boolean, todayKey: string, tomorrowKey: string): string {
   const day = date === todayKey ? 'اليوم' : date === tomorrowKey ? 'غدًا' : dayFmt.format(new Date(`${date}T12:00:00`));
@@ -34,7 +34,7 @@ const menu:Array<{id:'day'|'week'|'month'|'goals'|'qibla'|'mosques';title:string
 export default function HomeView({navigate,admin=false,prayers={},prayerLocation,currentDate,tasks=[],taskSchedules={},onTasks,dayPlan,dayRecords,goals:_goals=[],wirds:_wirds=[],courseCoach:_courseCoach,coachSettings:_coachSettings}:{goals?:Goal[];wirds?:Wird[];courseCoach?:CourseCoach;coachSettings?:CoachSettings;dayPlan?:DayPlan;dayRecords?:DayRecords;navigate:(view:View)=>void;admin?:boolean;prayers?:Record<string,string>;prayerLocation?:PrayerLocation;currentDate?:string;tasks?:Task[];taskSchedules?:Record<string,TaskSchedule>;onTasks?:(tasks:Task[])=>void}) {
   const dateObj = currentDate ? new Date(`${currentDate}T12:00:00`) : new Date();
   const hijri = hijriDate(dateObj);
-  const gregorian = new Intl.DateTimeFormat('ar-EG', {weekday:'long', day:'numeric', month:'long'}).format(dateObj);
+  const gregorian = new Intl.DateTimeFormat('ar-EG-u-nu-latn', {weekday:'long', day:'numeric', month:'long'}).format(dateObj);
   const [clock,setClock]=useState(()=>Date.now());
   useEffect(()=>{const id=window.setInterval(()=>setClock(Date.now()),20000);return()=>window.clearInterval(id)},[]);
   const now = new Date(clock);

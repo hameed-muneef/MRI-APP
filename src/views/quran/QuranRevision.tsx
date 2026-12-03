@@ -2,9 +2,10 @@ import {useMemo,useState} from 'react';
 import {CalendarClock, CheckCircle2, RotateCcw, BookOpen, Shield, Target} from 'lucide-react';
 import type {QuranAsset, QuranLearningState} from '../../quran/types';
 import {applyReview, dateKey, duePassages, memorizationStats, WEEK_DAYS} from '../../quran/learning';
-import {referenceLabel, toArabicNumber} from '../../quran/content';
+import {referenceLabel} from '../../quran/content';
 import {uid} from '../../id';
 import PassagePractice from './PassagePractice';
+import {toLatinDigits} from '../../lib/ui-numbers';
 
 type Props = {
   asset: QuranAsset;
@@ -35,7 +36,7 @@ export default function QuranRevision({asset, state, onState, notify}: Props) {
     setSelected(null);
     notify(result.event.outcome === 'failed'
       ? 'أُعيد المقطع إلى قائمة المراجعة اليوم.'
-      : `نجح الاسترجاع؛ المراجعة القادمة بعد ${toArabicNumber(result.passage.intervalDays)} يومًا.`);
+      : `نجح الاسترجاع؛ المراجعة القادمة بعد ${toLatinDigits(result.passage.intervalDays)} يومًا.`);
   };
 
   const markAgain = (passageId: string) => {
@@ -52,11 +53,11 @@ export default function QuranRevision({asset, state, onState, notify}: Props) {
 
   return <div className="quran-revision">
     <div className="quran-section-head">
-      <div><span className="eyebrow">مراجعة القرآن</span><h2>المراجعة المتباعدة</h2><p>فور الحفظ، ثم بعد يوم و٣ و٧ و١٤ و٣٠ يومًا.</p></div>
+      <div><span className="eyebrow">مراجعة القرآن</span><h2>المراجعة المتباعدة</h2><p>فور الحفظ، ثم بعد يوم و3 و7 و14 و30 يومًا.</p></div>
     </div>
 
     <div className="rev-schedule-strip" aria-label="جدول المراجعة">
-      {['فور الحفظ','يوم','٣ أيام','٧','١٤','٣٠'].map((step, index, arr) => (
+      {['فور الحفظ','يوم','3 أيام','7','14','30'].map((step, index, arr) => (
         <div className="rev-schedule-step" key={step}>
           <span className="rev-schedule-dot" aria-hidden="true"/>
           <span className="rev-schedule-label">{step}</span>
@@ -69,19 +70,19 @@ export default function QuranRevision({asset, state, onState, notify}: Props) {
       <div className="panel rev-stat-card">
         <div className="rev-stat-icon" aria-hidden="true"><CalendarClock size={20}/></div>
         <span className="rev-stat-label">مستحق اليوم</span>
-        <strong className="rev-stat-value">{toArabicNumber(due.length)}</strong>
+        <strong className="rev-stat-value">{toLatinDigits(due.length)}</strong>
         <small className="rev-stat-caption">مقطعًا</small>
       </div>
       <div className="panel rev-stat-card">
         <div className="rev-stat-icon" aria-hidden="true"><BookOpen size={20}/></div>
         <span className="rev-stat-label">آيات محفوظة</span>
-        <strong className="rev-stat-value">{toArabicNumber(stats.memorizedVerses)}</strong>
+        <strong className="rev-stat-value">{toLatinDigits(stats.memorizedVerses)}</strong>
         <small className="rev-stat-caption">آية</small>
       </div>
       <div className="panel rev-stat-card">
         <div className="rev-stat-icon" aria-hidden="true"><Shield size={20}/></div>
         <span className="rev-stat-label">راسخ</span>
-        <strong className="rev-stat-value">{toArabicNumber(stats.masteredVerses)}</strong>
+        <strong className="rev-stat-value">{toLatinDigits(stats.masteredVerses)}</strong>
         <small className="rev-stat-caption">آية</small>
         {stats.memorizedVerses > 0 && (
           <div className="rev-progress-bar" aria-hidden="true">
@@ -97,9 +98,9 @@ export default function QuranRevision({asset, state, onState, notify}: Props) {
             <circle className="rev-ring-track" cx="32" cy="32" r="26"/>
             <circle className="rev-ring-fill" cx="32" cy="32" r="26" style={{strokeDasharray: `${2 * Math.PI * 26}`, strokeDashoffset: `${2 * Math.PI * 26 * (1 - successRate / 100)}`}}/>
           </svg>
-          <strong className="rev-ring-value">{toArabicNumber(successRate)}٪</strong>
+          <strong className="rev-ring-value">{toLatinDigits(successRate)}%</strong>
         </div>
-        <small className="rev-stat-caption">{stats.totalEvents ? `${toArabicNumber(stats.totalEvents)} محاولة` : 'لا توجد محاولات بعد'}</small>
+        <small className="rev-stat-caption">{stats.totalEvents ? `${toLatinDigits(stats.totalEvents)} محاولة` : 'لا توجد محاولات بعد'}</small>
       </div>
     </div>
 
@@ -116,7 +117,7 @@ export default function QuranRevision({asset, state, onState, notify}: Props) {
           {due.map(passage => <li key={passage.id}>
             <button className={active?.id === passage.id ? 'active' : ''} onClick={() => setSelected(passage.id)}>
               <span><strong>{passage.surah != null && passage.ayahStart != null ? referenceLabel(asset, passage.surah, passage.ayahStart, passage.ayahEnd) : 'مقطع'}</strong>
-                <small>{passage.state === 'needs_revision' ? 'يحتاج مراجعة' : passage.state === 'learning' ? 'مراجعة أولى' : 'مراجعة'} · تكرر {toArabicNumber(passage.reviewCount)} مرة · تعثر {toArabicNumber(passage.lapses)}</small></span>
+                <small>{passage.state === 'needs_revision' ? 'يحتاج مراجعة' : passage.state === 'learning' ? 'مراجعة أولى' : 'مراجعة'} · تكرر {toLatinDigits(passage.reviewCount)} مرة · تعثر {toLatinDigits(passage.lapses)}</small></span>
             </button>
             <div className="rev-row-actions">
               <button className="rev-btn-success" onClick={() => rate(passage.id, 4)}><CheckCircle2 size={15}/> راجعته</button>

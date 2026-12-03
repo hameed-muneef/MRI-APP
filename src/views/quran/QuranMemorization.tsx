@@ -6,6 +6,7 @@ import {toArabicNumber} from '../../quran/content';
 import {uid} from '../../id';
 import {EmptyNote, ProgressBar} from './ui';
 import PassagePractice from './PassagePractice';
+import {toLatinDigits} from '../../lib/ui-numbers';
 
 type Props = {
   asset: QuranAsset;
@@ -16,9 +17,9 @@ type Props = {
 
 type Preset = '3' | '5' | '10' | 'half' | 'page' | 'custom';
 const PRESETS: {value: Preset; label: string; target: number; unit: TargetUnit}[] = [
-  {value: '3', label: '٣ آيات يوميًا', target: 3, unit: 'verses'},
-  {value: '5', label: '٥ آيات يوميًا', target: 5, unit: 'verses'},
-  {value: '10', label: '١٠ آيات يوميًا', target: 10, unit: 'verses'},
+  {value: '3', label: '3 آيات يوميًا', target: 3, unit: 'verses'},
+  {value: '5', label: '5 آيات يوميًا', target: 5, unit: 'verses'},
+  {value: '10', label: '10 آيات يوميًا', target: 10, unit: 'verses'},
   {value: 'half', label: 'نصف صفحة يوميًا', target: 1, unit: 'half_pages'},
   {value: 'page', label: 'صفحة يوميًا', target: 1, unit: 'pages'},
   {value: 'custom', label: 'هدف مخصص', target: 7, unit: 'verses'}
@@ -77,7 +78,7 @@ export default function QuranMemorization({asset, state, onState, notify}: Props
     setSelectedPlan(plan.id);
     setCreating(false);
     setTitle('');
-    notify(`أُنشئت الخطة بـ ${toArabicNumber(passages.length)} مقطعًا. الحفظ يبدأ بالمراجعة المباشرة.`);
+    notify(`أُنشئت الخطة بـ ${toLatinDigits(passages.length)} مقطعًا. الحفظ يبدأ بالمراجعة المباشرة.`);
   };
 
   const updatePlan = (plan: MemorizationPlan, status: MemorizationPlan['status']) => {
@@ -145,7 +146,7 @@ export default function QuranMemorization({asset, state, onState, notify}: Props
             const progress = planProgress(plan, state.passages);
             return <li key={plan.id} className={selectedPlanValue?.id === plan.id ? 'active' : ''}>
               <button className="quran-plan-main" onClick={() => { setSelectedPlan(plan.id); setSelectedPassage(null); }}>
-                <div><strong>{plan.title}</strong><small>{plan.status === 'active' ? 'نشطة' : plan.status === 'paused' ? 'موقوفة' : 'مكتملة'} · {toArabicNumber(progress.total)} مقطعًا · {toArabicNumber(progress.mastered)} راسخ</small></div>
+                <div><strong>{plan.title}</strong><small>{plan.status === 'active' ? 'نشطة' : plan.status === 'paused' ? 'موقوفة' : 'مكتملة'} · {toLatinDigits(progress.total)} مقطعًا · {toLatinDigits(progress.mastered)} راسخ</small></div>
                 <ProgressBar value={progress.ratio} label={`تقدم ${plan.title}`}/>
               </button>
               <div className="quran-plan-actions">
@@ -170,8 +171,8 @@ export default function QuranMemorization({asset, state, onState, notify}: Props
         {!selectedPlanValue ? <EmptyNote>اختر خطة لعرض مقاطعها.</EmptyNote> : planPassages.length === 0 ? <EmptyNote>لا مقاطع في هذه الخطة.</EmptyNote> : <ul className="quran-passage-list">
           {planPassages.map((item, index) => <li key={item.id}>
             <button className={passage?.id === item.id ? 'active' : ''} onClick={() => setSelectedPassage(item.id)}>
-              <span className="quran-passage-index">{toArabicNumber(index + 1)}</span>
-              <span><strong>آية {toArabicNumber(item.ayahStart ?? 0)}{item.ayahEnd !== item.ayahStart ? `–${toArabicNumber(item.ayahEnd ?? 0)}` : ''}</strong><small>{item.state === 'mastered' ? 'راسخ' : item.state === 'good' ? 'جيد' : item.state === 'needs_revision' ? 'يحتاج مراجعة' : item.state === 'learning' ? 'يتعلم' : 'لم يبدأ'}{item.dueDate ? ` · استحقاق ${item.dueDate}` : ''}</small></span>
+              <span className="quran-passage-index">{toLatinDigits(index + 1)}</span>
+              <span><strong>آية {toLatinDigits(item.ayahStart ?? 0)}{item.ayahEnd !== item.ayahStart ? `–${toArabicNumber(item.ayahEnd ?? 0)}` : ''}</strong><small>{item.state === 'mastered' ? 'راسخ' : item.state === 'good' ? 'جيد' : item.state === 'needs_revision' ? 'يحتاج مراجعة' : item.state === 'learning' ? 'يتعلم' : 'لم يبدأ'}{item.dueDate ? ` · استحقاق ${item.dueDate}` : ''}</small></span>
             </button>
           </li>)}
         </ul>}

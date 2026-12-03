@@ -1,6 +1,6 @@
 // منتقي الوقت المشترك: ساعة ١٢ + دقيقة + AM/PM، يُخزَّن داخليًا بصيغة 24 ساعة HH:MM.
-const ARABIC_DIGITS = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
-const toArabicDigits = (input: string) => input.replace(/\d/g, d => ARABIC_DIGITS[Number(d)]);
+import {toLatinDigits} from './lib/ui-numbers';
+const toArabicDigits = (input: string) => toLatinDigits(input);
 const clockMinutes=(value:string)=>{const match=/^(\d{1,2}):(\d{2})$/.exec(value);if(!match)return 0;return Math.min(1439,Number(match[1])*60+Number(match[2]))};
 const clockValue=(minutes:number)=>`${String(Math.floor(minutes/60)).padStart(2,'0')}:${String(minutes%60).padStart(2,'0')}`;
 export function TaskTimeSelect({value,label,onChange}:{value:string;label:string;onChange:(value:string)=>void}){

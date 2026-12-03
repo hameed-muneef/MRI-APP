@@ -1,6 +1,7 @@
 import type {ReactNode} from 'react';
 import {ChevronLeft} from 'lucide-react';
 import {toArabicNumber, verseBody, verseMarker} from '../../quran/content';
+import {toLatinDigits} from '../../lib/ui-numbers';
 
 export function copyText(text: string): Promise<void> {
   if (navigator.clipboard?.writeText) return navigator.clipboard.writeText(text);
@@ -52,7 +53,7 @@ export function ProgressBar({value,label}:{value:number;label:string}) {
   return (
     <div className="quran-progress" role="progressbar" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100} aria-label={label}>
       <div className="quran-progress-track"><span style={{width: `${percent}%`}}/></div>
-      <small>{toArabicNumber(percent)}٪</small>
+      <small>{toLatinDigits(percent)}%</small>
     </div>
   );
 }

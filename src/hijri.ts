@@ -7,7 +7,7 @@ const HIJRI_MONTHS=['محرم','صفر','ربيع الأول','ربيع الآخ
 type Formatters={text:Intl.DateTimeFormat;numeric:Intl.DateTimeFormat};
 const formatters=((): Formatters|undefined=>{
   try{
-    const text=new Intl.DateTimeFormat('ar-EG-u-ca-islamic-umalqura',{day:'numeric',month:'long'});
+    const text=new Intl.DateTimeFormat('ar-EG-u-ca-islamic-umalqura-nu-latn',{day:'numeric',month:'long'});
     const numeric=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn',{month:'numeric'});
     // Old system WebViews may ignore the calendar and format Gregorian. Only use the engine when it really applies Umm al-Qura.
     if(text.resolvedOptions().calendar!=='islamic-umalqura'||numeric.resolvedOptions().calendar!=='islamic-umalqura')return undefined;

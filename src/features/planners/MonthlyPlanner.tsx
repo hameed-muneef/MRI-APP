@@ -9,14 +9,14 @@ import {uid} from '../../id';
 import '../../weekly-planning.css';
 
 type Props={tasks:Task[];onTasks:(tasks:Task[])=>void};
-const dateLabel=(date:string)=>new Intl.DateTimeFormat('ar-EG',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(new Date(`${date}T12:00:00`));
+const dateLabel=(date:string)=>new Intl.DateTimeFormat('ar-EG-u-nu-latn',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(new Date(`${date}T12:00:00`));
 
 export default function MonthlyPlanner({tasks,onTasks}:Props){
   const [monthKey,setMonthKey]=useState(()=>goalPeriodKey('monthly'));
   const [title,setTitle]=useState('');
   const [day,setDay]=useState('');
   const [year,month]=monthKey.split('-').map(Number);
-  const monthNames=Array.from({length:12},(_,i)=>new Intl.DateTimeFormat('ar-EG',{month:'long',calendar:'gregory'}).format(new Date(2026,i,1))); 
+  const monthNames=Array.from({length:12},(_,i)=>new Intl.DateTimeFormat('ar-EG-u-nu-latn',{month:'long',calendar:'gregory'}).format(new Date(2026,i,1))); 
   const days=monthDays(monthKey);
   const visible=tasks.filter(task=>task.monthKey===monthKey);
   const unscheduled=tasks.filter(task=>!task.monthKey);
@@ -27,7 +27,7 @@ export default function MonthlyPlanner({tasks,onTasks}:Props){
     <section className="panel" aria-label="اختيار الشهر">
       <div className="panel-head"><CalendarDays size={22}/><h2>خطّة الشهر</h2></div>
       <div className="week-picker"><label>السنة<input aria-label="سنة الشهر" type="number" min="1970" max="9998" value={year} onChange={event=>{const value=Number(event.target.value);if(Number.isInteger(value)&&value>=1970&&value<=9998)changeMonth(String(value)+'-'+String(month).padStart(2,'0'))}}/></label>
-        <label>الشهر<select aria-label="الشهر" value={month} onChange={event=>changeMonth(String(year)+'-'+event.target.value.padStart(2,'0'))}>{monthNames.map((name,i)=><option key={i+1} value={i+1}>{name} · {(i+1).toLocaleString('ar-EG')}</option>)}</select></label>
+        <label>الشهر<select aria-label="الشهر" value={month} onChange={event=>changeMonth(String(year)+'-'+event.target.value.padStart(2,'0'))}>{monthNames.map((name,i)=><option key={i+1} value={i+1}>{name} · {(i+1).toLocaleString('ar-EG-u-nu-latn')}</option>)}</select></label>
         <button type="button" className="soft-btn" onClick={()=>changeMonth(goalPeriodKey('monthly'))}>الشهر الحالي</button>
       </div>
       <div className="week-range-box">

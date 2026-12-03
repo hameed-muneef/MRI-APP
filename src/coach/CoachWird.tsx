@@ -5,7 +5,7 @@ import {coachEntitled} from './engine';
 import type {CoachSettings} from './types';
 
 type Props={wird:WirdWithCoach;coachSettings?:CoachSettings;onChange:(wird:WirdWithCoach)=>void};
-const n=(v:number)=>v.toLocaleString('ar-EG');
+const n=(v:number)=>v.toLocaleString('ar-EG-u-nu-latn');
 const unit={daily:'اليومي',weekly:'الأسبوعي',monthly:'الشهري'} as const;
 function text(w:WirdWithCoach,s:HabitSuggestion){
   if(s.kind==='early-warning')return `انقطعت عن «${w.title}» في الفترات الأخيرة. ابدأ به اليوم بما تستطيع.`;
