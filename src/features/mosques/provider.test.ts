@@ -189,4 +189,140 @@ describe('LocalFileProvider', () => {
       vi.unstubAllGlobals();
     }
   });
+
+  it('retries with a fresh worker after a transient error instead of disabling it for the session', async () => {
+    const meta: MosqueMeta = {
+      version: 1,
+      dataDate: '2026-11-22',
+      attribution: '© OpenStreetMap',
+      totalCount: 1,
+      fields: ['id', 'name', 'lat', 'lon'],
+      countries: {
+        EG: {
+          code: 'EG',
+          nameAr: 'مصر',
+          count: 1,
+          file: 'eg.json',
+          rawBytes: 80,
+          gzipBytes: 50,
+          bbox: [22, 24.7, 31.6, 36.9],
+          center: [26.82, 30.8],
+        },
+      },
+    };
+    const egTuples: MosqueTuple[] = [['m1', 'مسجد النور', 30.0445, 31.2358]];
+    const fetchMock = vi.fn(async (url: string) => {
+      if (url === '/data/meta.json') return new Response(JSON.stringify(meta), { status: 200 });
+      if (url === '/data/eg.json') return new Response(JSON.stringify(egTuples), { status: 200 });
+      return new Response('Not found', { status: 404 });
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    let constructed = 0;
+    class FlakyWorker {
+      private listeners: Record<string, Array<(event: unknown) => void>> = {};
+      constructor() {
+        constructed += 1;
+      }
+      addEventListener(type: string, cb: (event: unknown) => void) {
+        (this.listeners[type] ??= []).push(cb);
+      }
+      postMessage(msg: { id: number }) {
+        const listeners = this.listeners;
+        if (constructed === 1) {
+          for (const cb of listeners.error ?? []) cb(new Error('boom'));
+          return;
+        }
+        setTimeout(() => {
+          for (const cb of listeners.message ?? []) {
+            cb({
+              data: {
+                id: msg.id,
+                ok: true,
+                mosques: [{ id: 'w1', name: 'مسجد من العامل', lat: 30.04, lng: 31.23 }],
+                widenedBeyondRadius: false,
+                parseMs: 1,
+                searchMs: 1,
+              },
+            });
+          }
+        }, 0);
+      }
+      terminate() { /* no-op */ }
+    }
+    vi.stubGlobal('Worker', FlakyWorker);
+    try {
+      const provider = new LocalFileProvider('/data');
+      const first = await provider.findNearby(30.0444, 31.2357, 1000, 10);
+      expect(constructed).toBe(1);
+      // الطلب الأول فشل في العامل فذهب للمسار على الخيط الرئيسي
+      expect(first.mosques.map((m) => m.id)).toEqual(['m1']);
+
+      const second = await provider.findNearby(30.0444, 31.2357, 1000, 10);
+      // خطأ واحد لا يعطّل العامل للأبد: المرة الثانية تُنشئ عاملًا جديدًا
+      expect(constructed).toBe(2);
+      expect(second.mosques.map((m) => m.id)).toEqual(['w1']);
+      provider.dispose();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('stops creating workers after repeated failures', async () => {
+    const meta: MosqueMeta = {
+      version: 1,
+      dataDate: '2026-11-23',
+      attribution: '© OpenStreetMap',
+      totalCount: 1,
+      fields: ['id', 'name', 'lat', 'lon'],
+      countries: {
+        EG: {
+          code: 'EG',
+          nameAr: 'مصر',
+          count: 1,
+          file: 'eg.json',
+          rawBytes: 80,
+          gzipBytes: 50,
+          bbox: [22, 24.7, 31.6, 36.9],
+          center: [26.82, 30.8],
+        },
+      },
+    };
+    const egTuples: MosqueTuple[] = [['m1', 'مسجد النور', 30.0445, 31.2358]];
+    const fetchMock = vi.fn(async (url: string) => {
+      if (url === '/data/meta.json') return new Response(JSON.stringify(meta), { status: 200 });
+      if (url === '/data/eg.json') return new Response(JSON.stringify(egTuples), { status: 200 });
+      return new Response('Not found', { status: 404 });
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    let constructed = 0;
+    class AlwaysFailingWorker {
+      private listeners: Record<string, Array<(event: unknown) => void>> = {};
+      constructor() {
+        constructed += 1;
+      }
+      addEventListener(type: string, cb: (event: unknown) => void) {
+        (this.listeners[type] ??= []).push(cb);
+      }
+      postMessage() {
+        for (const cb of this.listeners.error ?? []) cb(new Error('boom'));
+      }
+      terminate() { /* no-op */ }
+    }
+    vi.stubGlobal('Worker', AlwaysFailingWorker);
+    try {
+      const provider = new LocalFileProvider('/data');
+      await provider.findNearby(30.0444, 31.2357, 1000, 10);
+      await provider.findNearby(30.0444, 31.2357, 1000, 10);
+      expect(constructed).toBe(2);
+      // بعد تكرار الفشل لا نُنشئ عاملًا ثالثًا، والنتيجة تيجي من الخيط الرئيسي
+      const third = await provider.findNearby(30.0444, 31.2357, 1000, 10);
+      expect(constructed).toBe(2);
+      expect(third.mosques.map((m) => m.id)).toEqual(['m1']);
+      provider.dispose();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
 });
