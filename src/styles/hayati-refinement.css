@@ -434,7 +434,7 @@ html:root:root:root:root:root[data-theme] #root .app.app main.main .agenda-view 
 }
 
 html:root:root:root:root:root[data-theme] #root .app.app main.main .agenda-view .agenda-period-tabs button.selected .agenda-tab-badge {
-  background: rgba(255, 255, 255, 0.22) !important;
+  background: rgba(0, 0, 0, 0.24) !important;
   color: #FFFFFF !important;
 }
 
