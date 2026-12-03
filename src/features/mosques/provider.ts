@@ -22,6 +22,9 @@ export class LocalFileProvider implements MosqueProvider {
   private metaPromise: Promise<MosqueMeta> | null = null;
   private worker: Worker | null = null;
   private workerDisabled = false;
+  // خطأ عابر في الـ Worker (مثل خطأ تحميل لمرة واحدة) لا يعطّله للأبد: نعيد المحاولة بعدد محدود قبل الاستسلام
+  private workerFailures = 0;
+  private static readonly MAX_WORKER_FAILURES = 2;
   private nextReqId = 1;
   private pending = new Map<number, { resolve: (r: WorkerResponse) => void; reject: (e: Error) => void }>();
 
@@ -58,7 +61,9 @@ export class LocalFileProvider implements MosqueProvider {
           entry.resolve(event.data);
         });
         this.worker.addEventListener('error', () => {
-          this.workerDisabled = true;
+          this.workerFailures += 1;
+          // بعد تكرار الفشل نتوقف عن إنشاء Workers جديدة ونتحول للمسار على الخيط الرئيسي
+          this.workerDisabled = this.workerFailures >= LocalFileProvider.MAX_WORKER_FAILURES;
           for (const entry of this.pending.values()) {
             entry.reject(new Error('worker-unavailable'));
           }
