@@ -2,7 +2,8 @@ import {useState} from 'react';
 import {Bell, BellOff, CalendarClock, CheckCircle2, Clock3} from 'lucide-react';
 import type {Period, Task, TaskSchedule, Wird} from '../../app-state';
 import {periodKey} from '../../wird-periods';
-import {TaskTimeSelect, timeOfDayClock12En} from '../../TaskTimeSelect';
+import {TaskTimeSelect} from '../../TaskTimeSelect';
+import {dateLabel, timeLabel} from '../../day-timing';
 import {isAgendaScheduleMissed} from './agenda-order';
 
 const PERIOD_LABEL: Record<Period, string> = {daily: 'يومي', weekly: 'أسبوعي', monthly: 'شهري'};
@@ -123,7 +124,7 @@ export default function TodayWirdsBlock({
                 <div className="today-task-meta">
                   <span className="today-task-meta-item is-confirmed">
                     <CalendarClock size={13} aria-hidden="true"/>
-                    <span>مجدول: <span dir="ltr">{scheduledDate}{scheduledTime ? ` · ${timeOfDayClock12En(scheduledTime)}` : ''}</span></span>
+                    <span>مجدول: <span>{dateLabel(scheduledDate)}{scheduledTime ? ` · ${timeLabel(scheduledTime)}` : ''}</span></span>
                   </span>
                   <span className={`today-task-meta-item task-notify-meta ${schedule?.notifyEnabled !== false ? 'active' : 'muted'}`}>
                     {schedule?.notifyEnabled !== false ? <Bell size={13} aria-hidden="true"/> : <BellOff size={13} aria-hidden="true"/>}

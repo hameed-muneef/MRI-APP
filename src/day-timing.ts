@@ -18,6 +18,10 @@ export function offsetTime(time: string | undefined, offset: number) {
   const minutes=((h*60+m+offset)%1440+1440)%1440;
   return `${String(Math.floor(minutes/60)).padStart(2,'0')}:${String(minutes%60).padStart(2,'0')}`;
 }
+export const dateLabel = (date?: string) => {
+  if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return date ?? '';
+  return new Intl.DateTimeFormat('ar-EG-u-nu-arab', {day: 'numeric', month: 'long'}).format(new Date(`${date}T12:00:00`));
+};
 export const timeLabel = (time?: string) => time && offsetTime(time,0) ? new Intl.DateTimeFormat('ar-EG-u-nu-arab',{hour:'numeric',minute:'2-digit'}).format(new Date(`2000-01-01T${time}:00`)) : '';
 export function defaultActivityTiming(slot:string,index:number):ActivityTiming {
   if(slot==='before-fajr-30')return {anchor:'الفجر',offset:-30};

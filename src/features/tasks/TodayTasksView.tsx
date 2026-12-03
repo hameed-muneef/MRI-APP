@@ -3,7 +3,8 @@ import {Bell, BellOff, BellRing, CalendarClock, CheckCircle2, Clock3} from 'luci
 import {type Period, type Task, type TaskSchedule, type Wird, today} from '../../app-state';
 import type {Goal} from '../../goal-plan';
 import {goalStepCompletionKey, goalStepDueDate, goalStepOccurrence, goalSteps, isGoalDateInRange} from '../../goal-plan';
-import {TaskTimeSelect, timeOfDayClock12En} from '../../TaskTimeSelect';
+import {TaskTimeSelect} from '../../TaskTimeSelect';
+import {dateLabel, timeLabel} from '../../day-timing';
 import '../../weekly-planning.css';
 import {isTaskDone, markTaskDone} from '../../task-periods';
 import {NOTIFICATIONS_CHANGED_EVENT, notifyNativePrefsChanged} from '../../notifications/native-prayer-scheduler';
@@ -445,7 +446,7 @@ export default function TodayTasksView({
       },
     });
     notifyNativePrefsChanged();
-    setNotice(`تمت جدولة «${title}» بتاريخ ${payload.date} الساعة ${timeOfDayClock12En(payload.time)}.`);
+    setNotice(`تمت جدولة «${title}» بتاريخ ${dateLabel(payload.date)} الساعة ${timeLabel(payload.time)}.`);
   };
 
   const confirmSchedule = (id: string, title: string, sourceLabel: string) => {
@@ -474,7 +475,7 @@ export default function TodayTasksView({
     });
     notifyNativePrefsChanged();
     setOpenScheduleId(null);
-    setNotice(`تم تأكيد جدولة «${title}» بتاريخ ${date} الساعة ${timeOfDayClock12En(time)}.`);
+    setNotice(`تم تأكيد جدولة «${title}» بتاريخ ${dateLabel(date)} الساعة ${timeLabel(time)}.`);
   };
 
   const toggleItemNotify = (id: string, title: string) => {
@@ -767,7 +768,7 @@ export default function TodayTasksView({
                       <div className="today-task-meta">
                         <span className="today-task-meta-item is-confirmed">
                           <CalendarClock size={13} aria-hidden="true"/>
-                          <span>مجدول: <span dir="ltr">{scheduledDate}{scheduledTime ? ` · ${timeOfDayClock12En(scheduledTime)}` : ''}</span></span>
+                          <span>مجدول: <span>{dateLabel(scheduledDate)}{scheduledTime ? ` · ${timeLabel(scheduledTime)}` : ''}</span></span>
                         </span>
                         <span className={`today-task-meta-item task-notify-meta ${itemNotifyEnabled ? 'active' : 'muted'}`}>
                           {itemNotifyEnabled ? <Bell size={13} aria-hidden="true"/> : <BellOff size={13} aria-hidden="true"/>}
