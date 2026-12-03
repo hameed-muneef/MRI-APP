@@ -506,6 +506,35 @@ html:root:root:root:root:root[data-theme] #root .app.app main.main .agenda-view 
   stroke: var(--rb-text-accent) !important;
 }
 
+/* Card actions are icon-only 44x44 circles; the label stays in the DOM for assistive tech. */
+html:root:root:root:root:root[data-theme] #root .app.app main.main .agenda-view .today-task-card .today-task-actions :is(.today-task-complete-btn, .agenda-schedule-btn) {
+  flex: 0 0 44px !important;
+  width: 44px !important;
+  min-width: 44px !important;
+  max-width: 44px !important;
+  height: 44px !important;
+  min-height: 44px !important;
+  max-height: 44px !important;
+  padding: 0 !important;
+  gap: 0 !important;
+  border-radius: 50% !important;
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main .agenda-view .today-task-card .today-task-actions :is(.today-task-complete-btn, .agenda-schedule-btn) svg {
+  width: 18px !important;
+  height: 18px !important;
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main .agenda-view .today-task-card .today-task-btn-label {
+  display: none !important;
+}
+
+/* No action in an Agenda card sits below the 44px touch minimum. */
+html:root:root:root:root:root[data-theme] #root .app.app main.main .agenda-view .today-task-card .today-task-actions button,
+html:root:root:root:root:root[data-theme] #root .app.app main.main .today-tasks-done li button {
+  min-height: 44px !important;
+}
+
 /* Agenda task state: a 14px dot in the card's top-left corner carries the state, the card surface stays normal. */
 html:root:root:root:root:root[data-theme] #root .app.app main.main .agenda-view .today-task-card,
 html:root:root:root:root:root[data-theme] #root .app.app main.main .today-tasks-done li {

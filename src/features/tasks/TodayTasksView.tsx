@@ -856,21 +856,23 @@ export default function TodayTasksView({
                       <button
                         type="button"
                         className="today-task-complete-btn"
+                        aria-label="إنجاز"
                         onClick={() => (isGoal ? completeGoal(item.goalId, item.stepId, item.title) : requestComplete(item as Task))}
                       >
                         <CheckCircle2 size={16} aria-hidden="true"/>
-                        <span>إنجاز</span>
+                        <span className="today-task-btn-label">إنجاز</span>
                       </button>
 
                       <button
                         type="button"
                         className={`soft-btn agenda-schedule-btn${isOpen ? ' is-open' : ''}`}
+                        aria-label={isMissed ? 'إعادة جدولة' : hasSchedule ? 'تعديل الموعد' : 'جدولة'}
                         aria-expanded={isOpen}
                         aria-controls={`task-schedule-${item.id}`}
                         onClick={() => (openScheduleId === item.id ? closeSchedule(item.id) : setOpenScheduleId(item.id))}
                       >
                         <CalendarClock size={15} aria-hidden="true"/>
-                        <span>{isMissed ? 'إعادة جدولة' : hasSchedule ? 'تعديل الموعد' : 'جدولة'}</span>
+                        <span className="today-task-btn-label">{isMissed ? 'إعادة جدولة' : hasSchedule ? 'تعديل الموعد' : 'جدولة'}</span>
                       </button>
 
                       {(item as Task).plan && onOpenPlanTask && (
