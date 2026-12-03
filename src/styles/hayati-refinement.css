@@ -474,6 +474,16 @@ html:root:root:root:root:root[data-theme] #root .app.app main.main .agenda-view 
   flex: 1 1 auto !important;
 }
 
+html:root:root:root:root:root[data-theme] #root .app.app main.main .agenda-view .today-task-actions .today-task-open-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-height: 38px !important;
+  padding: 0 14px !important;
+  border-radius: 11px !important;
+  flex: 0 0 auto !important;
+}
+
 html:root:root:root:root:root[data-theme] #root .app.app main.main .agenda-view .today-task-actions .agenda-schedule-btn {
   display: inline-flex !important;
   align-items: center !important;

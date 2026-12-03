@@ -107,6 +107,7 @@ export default function TodayTasksView({
   onBack,
   onOpenNotificationSettings,
   onCompletePlanDay,
+  onOpenWirds,
 }: Props) {
   const [agendaTab, setAgendaTab] = useState<AgendaTab>('daily');
   const [dailyFilter, setDailyFilter] = useState<DailySubFilter>('today');
@@ -711,6 +712,7 @@ export default function TodayTasksView({
             taskSchedules={taskSchedules}
             onScheduleWird={handleScheduleWird}
             onComplete={handleCompleteWird}
+            onOpenWirds={onOpenWirds}
           />
         )}
 
