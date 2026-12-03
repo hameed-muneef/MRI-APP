@@ -702,7 +702,7 @@ export default function TodayTasksView({
         )}
 
         {undo && (
-          <p className="hint" role="status">
+          <p className="hint agenda-undo-notice" role="status">
             تم تسجيل إنجاز «{undo.label}» في سجل الإنجاز.{' '}
             <button
               type="button"
