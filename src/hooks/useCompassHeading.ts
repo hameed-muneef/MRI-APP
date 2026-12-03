@@ -164,6 +164,8 @@ export function useCompassHeading(enabled: boolean, coords: { latitude: number; 
   const providerRef = useRef<CompassProvider | null>(null);
   const declRef = useRef<number>(0);
   const mountedRef = useRef(true);
+  // المستشعر بيبعت ~٦٠ حدث/ثانية؛ الحارس ده يمنع نداء setHasSensor في كل حدث
+  const hasSensorRef = useRef(false);
   const eventCountRef = useRef(0);
   const lastUpdateRef = useRef(0);
   const noSensorTimerRef = useRef<number | null>(null);
@@ -194,6 +196,7 @@ export function useCompassHeading(enabled: boolean, coords: { latitude: number; 
     if (!enabled) return;
     mountedRef.current = true;
     eventCountRef.current = 0;
+    hasSensorRef.current = false;
     smoothedRef.current = null;
 
     let cancelled = false;
@@ -232,7 +235,10 @@ export function useCompassHeading(enabled: boolean, coords: { latitude: number; 
       provider.start((h, beta, gamma, source, accuracy) => {
         eventCountRef.current += 1;
         if (!mountedRef.current) return;
-        setHasSensor((prev) => (prev ? prev : true));
+        if (!hasSensorRef.current) {
+          hasSensorRef.current = true;
+          setHasSensor(true);
+        }
 
         const flat = (Math.abs(beta) < 30) || (Math.abs(beta) > 150);
         const tooTilted = source === 'native' ? false : (!flat || Math.abs(gamma) > 45); // الأصلي يعالج الإمالة داخليًا
