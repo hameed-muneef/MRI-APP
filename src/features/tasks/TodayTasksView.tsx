@@ -25,7 +25,7 @@ import type {DayRecords} from '../../day-tracking';
 import type {MemorizationPassage} from '../../quran/types';
 
 type AgendaTab = Period; // 'daily' | 'weekly' | 'monthly'
-type DailySubFilter = 'today' | 'tomorrow' | 'overdue';
+type DailySubFilter = 'today' | 'tomorrow' | 'overdue' | 'upcoming';
 
 const ARABIC_DIGITS = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
 const toAr = (n: number | string) => String(n).replace(/\d/g, d => ARABIC_DIGITS[Number(d)]);
@@ -159,7 +159,13 @@ export default function TodayTasksView({
             : 'شهري مع الله';
 
   const matchesDailySubFilter = (date: string, sub: DailySubFilter) =>
-    sub === 'today' ? date === now : sub === 'tomorrow' ? date === tomorrow : date < now;
+    sub === 'today'
+      ? date === now
+      : sub === 'tomorrow'
+        ? date === tomorrow
+        : sub === 'upcoming'
+          ? date > tomorrow
+          : date < now;
 
   // Build tasks for any period tab (also used for tab count badges)
   const buildTasksForTab = (tab: AgendaTab, sub: DailySubFilter) =>
@@ -173,6 +179,7 @@ export default function TodayTasksView({
         if (savedDate) return matchesDailySubFilter(savedDate, sub);
         if (sub === 'today') return task.period === 'daily' || task.scheduledDate === now;
         if (sub === 'tomorrow') return task.scheduledDate === tomorrow;
+        if (sub === 'upcoming') return Boolean(task.scheduledDate && task.scheduledDate > tomorrow);
         return Boolean(task.scheduledDate && task.scheduledDate < now);
       })
       .map(task => ({
@@ -203,8 +210,13 @@ export default function TodayTasksView({
           ];
         }
 
-        // Daily tab (today / tomorrow / overdue)
+        // Daily tab (today / tomorrow / overdue / upcoming)
         let dueDate = sub === 'today' ? now : tomorrow;
+        if (sub === 'upcoming') {
+          // A goal step lands after tomorrow only when it carries its own date.
+          if (step.period !== 'custom' || !step.customDate || step.customDate <= tomorrow) return [];
+          dueDate = step.customDate;
+        }
         if (sub === 'overdue') {
           if (!isGoalDateInRange(goal, now)) return [];
           if (step.period === 'daily') {
@@ -272,7 +284,10 @@ export default function TodayTasksView({
     const overdueCount =
       buildTasksForTab('daily', 'overdue').length +
       buildGoalTasksForTab('daily', 'overdue').length;
-    return {daily: dailyCount, weekly: weeklyCount, monthly: monthlyCount, overdue: overdueCount};
+    const upcomingCount =
+      buildTasksForTab('daily', 'upcoming').length +
+      buildGoalTasksForTab('daily', 'upcoming').length;
+    return {daily: dailyCount, weekly: weeklyCount, monthly: monthlyCount, overdue: overdueCount, upcoming: upcomingCount};
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tasks, goals, safeWirds, taskSchedules, now, tomorrow]);
 
@@ -605,6 +620,15 @@ export default function TodayTasksView({
             >
               متأخرة{tabCounts.overdue > 0 ? ` (${toAr(tabCounts.overdue)})` : ''}
             </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={dailyFilter === 'upcoming'}
+              className={dailyFilter === 'upcoming' ? 'active' : ''}
+              onClick={() => {setDailyFilter('upcoming'); setNotice('');}}
+            >
+              قادمة{tabCounts.upcoming > 0 ? ` (${toAr(tabCounts.upcoming)})` : ''}
+            </button>
           </div>
         )}
 
@@ -675,7 +699,9 @@ export default function TodayTasksView({
                     ? 'أحسنت! لا توجد مهام متبقية لليوم.'
                     : dailyFilter === 'tomorrow'
                       ? 'لا توجد مهام مجدولة لغدٍ بعد.'
-                      : 'لا توجد مهام متأخرة.'
+                      : dailyFilter === 'upcoming'
+                        ? 'لا توجد مهام مجدولة بعد غدٍ.'
+                        : 'لا توجد مهام متأخرة.'
                   : agendaTab === 'weekly'
                     ? 'أحسنت! لا توجد مهام متبقية لهذا الأسبوع.'
                     : 'أحسنت! لا توجد مهام متبقية لهذا الشهر.'}
