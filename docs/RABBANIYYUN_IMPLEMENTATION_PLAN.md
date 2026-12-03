@@ -234,3 +234,13 @@
   - تطوير شاشات التفاصيل عبر بطاقة ملخص علوية، وشبكات مؤشرات (`KPI tiles`) لمسار الحفظ والأهداف والمهام، وشريط توزيع نسبي متعدد المقاطع للصلوات، وتقويم انتظام متكيّف حسب الفترة (شريط أسبوعي ٧ أيام، شبكة شهرية، وخريطة حرارية مدمجة للسنة)، وأزرار إجراءات وقوائم طي واضحة.
 - **التحقق**: اجتياز `vite build` (`compile_applet`)، و`tsc --noEmit` (`lint_applet`)، واختبارات وحدة الإنجاز (`npx vitest run src/achievement` — ملفان، 20/20 اختبارًا).
 
+
+### JOURNEY-BOOKS-CODE-REMOVAL — حذف ما تبقّى من كود ومسارات كتب «السير إلى الله» (2026-12-03)
+- **التحديث**:
+  - حذف قارئ الكتب النصي `src/BookReader.tsx` (كان يطلب `/books/book-text.json` والملف غير موجود، ولم يكن مستوردًا في أي شاشة)، و`src/book-reader.css`، و`src/book-topics.ts`، و`src/book-upload.css`، و`src/reading-progress.ts` (كان يستخدمه القارئ المحذوف فقط) مع اختباره `tests/reading-progress.test.mjs`.
+  - حذف أدوات إنتاج بيانات الكتب: `scripts/generate-book-manifest.mjs` (وسكربتاته `prebuild` و`manifest` في `package.json`) و`scripts/import-shamela.ps1`.
+  - إزالة مسار `/books/` من البناء: `scripts/prepare-cloudflare-pages.mjs` بقى فحص الحجم فقط بعد أن كان يوزّع تحويلات PDF إلى تخزين Supabase (وكان يفشل بـ ENOENT بعد حذف `public/books`)، وحذف `VITE_BOOKS_FROM_SUPABASE` من `scripts/build-cloudflare.mjs` و`capacitor.config.ts`، وحذف إزالة `dist/books` من `scripts/build-android.mjs`، وحذف التحقق من حاوية `journey-books` من `scripts/apply-cloud-schema.mjs`.
+  - إزالة تنظيف ملفات الكتب من لوحة الإدارة: حذف `src/resource-cleanup.ts` وزر «إعادة محاولة تنظيف الملفات غير المستخدمة» من `src/AdminDashboard.tsx`.
+  - تنظيف المراجع: `.gitignore`، وقسم متن الكتاب في `README.md`، وتعليمات PDF في `CLOUDFLARE_DEPLOY.md`.
+- **ما لم يُحذف**: ترحيلات قاعدة البيانات (`20261024_journey_books.sql`، `202610240005_resource_cleanup.sql`) لأنها سجل تغييرات مطبّق فعليًا، واختبار `tests/database-schema.test.mjs` الذي يتحقق من كائناتها.
+- **التحقق**: اجتياز `tsc --noEmit`، و`vite build`، و`npm run test:unit`، و`npm test`، وفحوص CI الثمانية.

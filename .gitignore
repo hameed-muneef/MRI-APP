@@ -6,8 +6,6 @@ tmp/
 .env.local
 .env.*.local
 *.local.png
-book-page-5.png
-book-reader-preview.png
 learning-preview.png
 
 # Capacitor Android (مخرجات البناء والملفات المولَّدة)
