@@ -859,8 +859,7 @@ export default function TodayTasksView({
                             <TaskTimeSelect
                               value={timeByTask[item.id] ?? ((isMissed ? '' : timeOfTask(taskSchedules[item.id])) || currentTime())}
                               label={`وقت جدولة ${item.title}`}
-                              format="ar"
-                              onChange={value => setTimeByTask(current => ({...current, [item.id]: value}))}
+                                                            onChange={value => setTimeByTask(current => ({...current, [item.id]: value}))}
                             />
                           </label>
 

@@ -177,7 +177,6 @@ export default function TodayWirdsBlock({
                       <TaskTimeSelect
                         value={timeValue}
                         label={`وقت جدولة ${wird.title}`}
-                        format="ar"
                         onChange={value => setDraftTime(prev => ({...prev, [wird.id]: value}))}
                       />
                     </label>

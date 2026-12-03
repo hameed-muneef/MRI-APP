@@ -3,14 +3,14 @@ const ARABIC_DIGITS = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩
 const toArabicDigits = (input: string) => input.replace(/\d/g, d => ARABIC_DIGITS[Number(d)]);
 const clockMinutes=(value:string)=>{const match=/^(\d{1,2}):(\d{2})$/.exec(value);if(!match)return 0;return Math.min(1439,Number(match[1])*60+Number(match[2]))};
 const clockValue=(minutes:number)=>`${String(Math.floor(minutes/60)).padStart(2,'0')}:${String(minutes%60).padStart(2,'0')}`;
-export function TaskTimeSelect({value,label,onChange,format='ar'}:{value:string;label:string;onChange:(value:string)=>void;format?:'ar'|'en'}){
+export function TaskTimeSelect({value,label,onChange}:{value:string;label:string;onChange:(value:string)=>void}){
   const selected=clockMinutes(value);
   const hour24=Math.floor(selected/60),minute=selected%60;
   const isPm=hour24>=12;
   const hour12=hour24%12===0?12:hour24%12;
   const hours=Array.from({length:12},(_,index)=>index+1);
   const minutes=Array.from({length:60},(_,index)=>index);
-  const fmtDigit=(n:number)=>{const s=String(n).padStart(2,'0');return format==='en'?s:toArabicDigits(s)};
+  const fmtDigit=(n:number)=>String(n).padStart(2,'0');
   const setTimeValue=(nextHour12:number,nextMinute:number,nextPm:boolean)=>onChange(clockValue(((nextHour12%12)+(nextPm?12:0))*60+nextMinute));
   return <span className="task-time-selects" dir="ltr" aria-label={label}>
     <select aria-label={`${label} - الساعة`} value={String(hour12).padStart(2,'0')} onChange={event=>setTimeValue(Number(event.target.value),minute,isPm)}>

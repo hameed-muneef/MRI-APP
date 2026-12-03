@@ -76,3 +76,25 @@
 #root .app .task-quick-field select{width:100%;min-width:0;max-width:100%;min-height:44px;padding:8px 12px;border:1px solid #cfc7b6;border-radius:10px;background:#ffffff;color:#193129;font:inherit;font-size:14px;box-sizing:border-box}
 #root .app .task-notif-quick-save{display:flex;justify-content:stretch;padding-top:2px}
 #root .app .task-notif-quick-save button{width:100%;min-height:44px;justify-content:center;border-radius:10px;font-size:14px;font-weight:700}
+
+/* منتقي الوقت على الهواتف: الساعة والدقيقة في سطر، والفترة في سطر تحته */
+@media (max-width: 430px) {
+  #root .app .today-task-field-time .task-time-selects {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    row-gap: 6px;
+  }
+  #root .app .today-task-field-time .task-time-selects select.task-time-period {
+    grid-column: 1 / -1;
+    justify-self: center;
+    width: 60%;
+    min-width: 120px;
+  }
+}
+#root .app .today-task-field-time .task-time-selects select:nth-of-type(1) {
+  text-align: right;
+  padding-right: 12px;
+}
+#root .app .today-task-field-time .task-time-selects select:nth-of-type(2) {
+  text-align: left;
+  padding-left: 12px;
+}
