@@ -121,7 +121,7 @@ html[data-theme="dark"]:root #root .app.app .mobile-nav { background: var(--hm-n
 html body, html body button, html body input, html body select, html body textarea { font-family: 'Cairo', Tajawal, Arial, sans-serif; }
 
 /* زر البدء: ذهبي هادئ بنص كحلي */
-html #root .app.app .hero .hero-btn { background:#C99A45 !important; color:#0D1722 !important; border:0 !important; box-shadow:0 4px 12px rgba(0,0,0,.18) !important; }
+html #root .app.app .hero .hero-btn { background:#C99A45 !important; color:#12211B !important; border:0 !important; box-shadow:0 4px 12px rgba(0,0,0,.18) !important; }
 html[data-theme="dark"] #root .app.app .hero .hero-btn { background:#D4A349 !important; }
 /* الشريط الزمني: هجري | ميلادي */
 html #root .app .home-date-text { display:flex; align-items:center; }
@@ -141,7 +141,7 @@ html:root[data-theme="dark"] #root .app.app main.main .home-dashboard .home-next
 html:root[data-theme="dark"] #root .app.app main.main .feature-card,
 html:root[data-theme="dark"] #root .app.app main.main .wide-card { box-shadow: 0 6px 18px rgba(4,12,22,.35) !important; border-color: var(--hm-border) !important; }
 /* التنقل: اللون النشط أزرق في النهاري وزمردي في الليلي */
-html:root { --hm-active: #1B5694; --hm-active-bg: rgba(27,86,148,.10); }
+html:root { --hm-active: #244638; --hm-active-bg: rgba(36,70,56,.10); }
 html:root[data-theme="dark"] { --hm-active: #7AD6B8; --hm-active-bg: rgba(122,214,184,.18); }
 html #root .app.app .mobile-nav button.active { color: var(--hm-active) !important; background: var(--hm-active-bg) !important; }
 html #root .app.app .mobile-nav button.active svg, html #root .app.app .mobile-nav button.active span { color: var(--hm-active) !important; }
@@ -172,22 +172,22 @@ html[data-theme="dark"]:root {
   --dark-surface-page: var(--hm-bg);
   --dark-surface: var(--hm-surface);
   --dark-surface-raised: var(--hm-surface-2);
-  --dark-surface-sunken: #11283F;
+  --dark-surface-sunken: #241F1A;
   --dark-line-card: var(--hm-border);
-  --dark-line-soft: #3F6389;
+  --dark-line-soft: #5A5044;
   --dark-body: var(--hm-text);
   --dark-muted: var(--hm-text-muted);
   --dark-ink: var(--hm-text);
   --grad-surface: linear-gradient(165deg, var(--hm-surface-2) 0%, var(--hm-surface) 100%);
 }
 html[data-theme="light"]:root {
-  --section-accent: #1B5694; --section-soft: var(--hm-surface-2); --section-strong: #1B5694; --section-strong-hover: #144273; --section-on-strong: #FFFFFF;
+  --section-accent: #244638; --section-soft: var(--hm-surface-2); --section-strong: #244638; --section-strong-hover: #1D3B2F; --section-on-strong: #FFFFFF;
 }
 html[data-theme="light"]:root #root .app main.main[data-section] {
-  --section-accent: #1B5694 !important; --section-soft: var(--hm-surface-2) !important; --section-strong: #1B5694 !important; --section-strong-hover: #144273 !important;
+  --section-accent: #244638 !important; --section-soft: var(--hm-surface-2) !important; --section-strong: #244638 !important; --section-strong-hover: #1D3B2F !important;
 }
 html[data-theme="dark"]:root #root .app main.main[data-section] {
-  --section-accent: #7AD6B8 !important; --section-soft: var(--hm-surface-2) !important; --section-strong: #7AD6B8 !important; --section-strong-hover: #A6E6D0 !important; --section-on-strong: #0D1722 !important;
+  --section-accent: #7AD6B8 !important; --section-soft: var(--hm-surface-2) !important; --section-strong: #7AD6B8 !important; --section-strong-hover: #A6E6D0 !important; --section-on-strong: #12211B !important;
 }
 html[data-theme="dark"]:root:root #root .app .icon-btn, html[data-theme="dark"]:root:root #root .app .notif-bell,
 html[data-theme="dark"]:root:root #root .app .panel, html[data-theme="dark"]:root:root #root .app .section-subnav,
@@ -224,18 +224,24 @@ html:root:root #root .app .section-subnav { -webkit-mask-image: linear-gradient(
 
 /* Hifz entry and mastery text in dark: readable on the lifted surfaces */
 html[data-theme="dark"]:root:root #root .hf-link { color: #7AD6B8; }
-html[data-theme="dark"]:root:root #root .hf-screen :is(p, small, .qm-muted, .hf-link-quiet) { color: #CBD5E1; opacity: 1; }
-html[data-theme="dark"]:root:root #root .hf-choice small { color: #CBD5E1; opacity: 1; }
-html[data-theme="dark"]:root:root .qm-workspace .qm-muted { color: #CBD5E1; }
+html[data-theme="dark"]:root:root #root .hf-screen :is(p, small, .qm-muted, .hf-link-quiet) { color: #C9C1B2; opacity: 1; }
+html[data-theme="dark"]:root:root #root .hf-choice small { color: #C9C1B2; opacity: 1; }
+html[data-theme="dark"]:root:root .qm-workspace .qm-muted { color: #C9C1B2; }
 
 /* Light mode: crisp blue borders & icons (reading surfaces stay paper) */
-html[data-theme="light"]:root:root #root .app .ol-row { border: 1.5px solid #528AC7 !important; background: #FFFFFF !important; }
+html[data-theme="light"]:root:root #root .app .ol-row { border: 1.5px solid #C9BEA4 !important; background: #FFFFFF !important; }
 html[data-theme="light"]:root:root #root .app :is(.icon-btn, .notif-bell) { border-color: var(--hm-border) !important; background: #FFFFFF !important; }
-html[data-theme="light"]:root:root #root .app :is(.icon-btn, .notif-bell) svg { color: #1B5694; stroke: currentColor; }
+html[data-theme="light"]:root:root #root .app :is(.icon-btn, .notif-bell) svg { color: #244638; stroke: currentColor; }
 html[data-theme="light"]:root:root #root .app button.active:not(.mobile-nav button) { border-color: var(--hm-border); }
-html[data-theme="light"]:root:root #root .app main[data-section="quran"] .ol-list:not(.reciters-list) .ol-row:nth-child(3n+2) { background: #F4F8FE !important; border: 1.5px solid #528AC7 !important; }
+html[data-theme="light"]:root:root #root .app main[data-section="quran"] .ol-list:not(.reciters-list) .ol-row:nth-child(3n+2) { background: #F4F8FE !important; border: 1.5px solid #C9BEA4 !important; }
 html[data-theme="light"]:root:root #root .app .mobile-nav button.active, html[data-theme="light"]:root:root #root .app .mobile-nav button[data-section].active { border-color: var(--hm-border) !important; }
 
 /* Muted small text: at least 4.5:1 on the final surfaces */
-html[data-theme="dark"]:root:root .quran-hadith-summary span, html[data-theme="dark"]:root:root :is(.rev-stat-label, .rev-stat-caption) { color: #CBD5E1; }
+html[data-theme="dark"]:root:root .quran-hadith-summary span, html[data-theme="dark"]:root:root :is(.rev-stat-label, .rev-stat-caption) { color: #C9C1B2; }
 html[data-theme="light"]:root:root #root .hf-choice small { color: var(--hm-text-muted); opacity: 1; }
+
+/* البند 25: نقش الخلفية خلف نص الآية في بطاقة الرئيسية كان مزدحمًا ويشتت القراءة.
+   خفّفناه إلى نصف كثافته السابقة وأضفنا ستارة ناعمة بنفس لون البطاقة خلف النص فقط. */
+#root .app .hero .hero-pattern{opacity:.05 !important}
+#root .app .hero .hero-content{position:relative;z-index:1}
+#root .app .hero .hero-content::before{content:'';position:absolute;inset:-10px -14px;border-radius:18px;background:radial-gradient(120% 100% at 60% 50%,rgba(23,76,60,.62) 0%,rgba(23,76,60,.34) 55%,rgba(23,76,60,0) 100%);z-index:-1;pointer-events:none}

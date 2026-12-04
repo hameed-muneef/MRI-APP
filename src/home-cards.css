@@ -589,7 +589,6 @@ html[data-theme="dark"] #root .hf-bottom{background:var(--hm-surface-2);border-t
 html[data-theme="dark"] #root .hf-range-card,html[data-theme="dark"] #root .hf-choice{background:var(--hm-surface-2);border-color:var(--hm-border);color:#F3EFE4}
 html[data-theme="dark"] #root .hf-entry{background:var(--hm-surface);color:#F3EFE4}
 html #root .hf-fields input,html #root .hf-fields select{width:100%;min-width:0;box-sizing:border-box}
-html #root:has(.hf-screen) .mobile-nav,html #root:has(.hf-screen) .scroll-top-fab-dock{display:none!important}
 html #root .hf-ask h3{text-align:center;font-size:19px;margin:0}
 html #root .hf-ask p{text-align:center;margin:0;font-size:14px;line-height:1.6}
 html #root .hf-ghost{min-height:46px;border-radius:12px;background:#fff;border:1px solid #1E6F5C;color:#1E6F5C;font-size:15px;font-weight:700;padding:8px 14px;cursor:pointer}

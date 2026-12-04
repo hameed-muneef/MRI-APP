@@ -19,9 +19,9 @@ export const SECTION_THEMES: SectionTheme[] = [
   {id: 'journey', label: 'السير إلى الله', accent: '#527F8B', soft: '#D3E2E0', views: []},
   {id: 'daily', label: 'يومي مع الله', accent: '#32412F', soft: '#B99A5D', views: ['day', 'tasks', 'qibla', 'mosques']},
   {id: 'tazkiya', label: 'زكِّ نفسك', accent: '#294039', soft: '#A8B9A0', views: ['wird']},
-  {id: 'accountability', label: 'حاسب نفسك', accent: '#3A6F7D', soft: '#C5DDE4', views: ['reflect']},
+  {id: 'accountability', label: 'حاسب نفسك', accent: '#3C6E5A', soft: '#CFDDD2', views: ['reflect']},
   {id: 'planning', label: 'أسبوعي مع الله / شهري مع الله', accent: '#477A70', soft: '#C1D9DC', views: ['week', 'month']},
-  {id: 'strong', label: 'المؤمن القوي', accent: '#344C83', soft: '#D5DFD1', views: ['goals']},
+  {id: 'strong', label: 'المؤمن القوي', accent: '#5C6B33', soft: '#DDE1C9', views: ['goals']},
 ];
 
 export const LIGHT_SURFACE = '#F3F0E7';
@@ -69,17 +69,21 @@ function tune(color: string, toward: string, against: string[], min = MIN_TEXT_C
 
 export type SectionPalette = {accent: string; soft: string; strong: string; strongHover: string; onStrong: string};
 
-/** accent للأيقونات والتقدم والحدود؛ strong (أقل تغميق ممكن) للنص والأزرار */
+/* الأسطح والأزرار بهوية واحدة (أخضر العلامة + كريمي) في كل الأقسام.
+   لون القسم يبقى لمسة صغيرة فقط: الأيقونة وشريط التقدم والتبويب النشط.
+   القرار من صاحب المنتج (2026-12-04): لا خلفيات ولا حدود كروت بألوان الأقسام. */
+const BRAND_LIGHT = {soft: '#EFE9DA', strong: '#244638', strongHover: '#1D3B2F', onStrong: '#FFFFFF'};
+const BRAND_DARK = {soft: '#3A332B', strong: '#9BDCC4', strongHover: '#B4E8D4', onStrong: '#12211B'};
+
+/** accent (لمسة القسم) للأيقونات والتقدم؛ soft/strong بهوية العلامة */
 export function lightPalette(theme: SectionTheme): SectionPalette {
-  const strong = tune(theme.accent, '#000000', ['#FFFFFF', theme.soft, LIGHT_SURFACE]);
-  return {accent: theme.accent, soft: theme.soft, strong, strongHover: mix(strong, '#000000', 0.18), onStrong: '#FFFFFF'};
+  const accent = tune(theme.accent, '#000000', ['#FFFFFF', BRAND_LIGHT.soft, LIGHT_SURFACE], 3);
+  return {accent, soft: BRAND_LIGHT.soft, strong: BRAND_LIGHT.strong, strongHover: BRAND_LIGHT.strongHover, onStrong: BRAND_LIGHT.onStrong};
 }
 
 export function darkPalette(theme: SectionTheme): SectionPalette {
-  const soft = mix(DARK_SURFACE, theme.accent, 0.22);
-  const accent = tune(theme.accent, '#FFFFFF', [DARK_SURFACE, soft, DARK_RAISED], 3);
-  const strong = tune(theme.accent, '#FFFFFF', [DARK_SURFACE, soft, DARK_RAISED]);
-  return {accent, soft, strong, strongHover: mix(strong, '#FFFFFF', 0.15), onStrong: DARK_SURFACE};
+  const accent = tune(theme.accent, '#FFFFFF', [DARK_SURFACE, BRAND_DARK.soft, DARK_RAISED], 3);
+  return {accent, soft: BRAND_DARK.soft, strong: BRAND_DARK.strong, strongHover: BRAND_DARK.strongHover, onStrong: BRAND_DARK.onStrong};
 }
 
 const declarations = (palette: SectionPalette) =>

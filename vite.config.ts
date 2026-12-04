@@ -4,6 +4,7 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import {VitePWA} from 'vite-plugin-pwa';
 import {quranAssetRevision} from './scripts/quran-revision.mjs';
+import {readFileSync} from 'node:fs';
 
 // public/assets/aistudio holds raw upload files nothing references. Keep them in the repo but out of dist (web build and APK).
 const stripChatUploadsPlugin = {
@@ -14,7 +15,12 @@ const stripChatUploadsPlugin = {
     } catch { /* ignore */ }
   },
 };
-export default defineConfig({plugins:[react(),stripChatUploadsPlugin,VitePWA({
+// مصدر الإصدار الوحيد هو package.json؛ يُحقن في الشيفرة وقت البناء ويقرأه اختبار tests/version-consistency.test.mjs.
+const appVersion = JSON.parse(readFileSync(resolve(process.cwd(), 'package.json'), 'utf8')).version as string;
+
+export default defineConfig({
+  define: {__APP_VERSION__: JSON.stringify(appVersion)},
+  plugins:[react(),stripChatUploadsPlugin,VitePWA({
   registerType:'autoUpdate',
   // لاحقنة تسجيل تلقائية: التسجيل يدوي في src/sw-register.ts مع إعادة تحميل تلقائية
   // عند جاهزية النسخة الجديدة (controllerchange) بدل إجبار المستخدم على refresh يدوي.
