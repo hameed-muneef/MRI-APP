@@ -20,7 +20,7 @@ import {
   DEFAULT_MP3QURAN_RECITER_ID, resolveSingleAyahUrl
 } from '../../quran/ayah-audio';
 import {
-  getSelectedReciterPref, isSurahOfflineDownloaded, offlineTrackId, saveSelectedReciterPref
+  downloadReciterAudioPack, getSelectedReciterPref, isSurahOfflineDownloaded, offlineTrackId, saveSelectedReciterPref
 } from '../../quran/offline-audio';
 import RecitersAudioLibrary from './RecitersAudioLibrary';
 import {backgroundAudio, formatAudioClock} from '../../audio/background-player';
@@ -215,6 +215,9 @@ export default function MushafPages({asset, state, onState, notify, autoPlayToke
   });
   const audioState = useBackgroundAudio();
   const [ayahLoading, setAyahLoading] = useState(false);
+  const [offlineAudioNote, setOfflineAudioNote] = useState<{surah: number} | null>(null);
+  const [surahDownloading, setSurahDownloading] = useState(false);
+  const offlineNoteTimer = useRef<number | null>(null);
   const [reciters, setReciters] = useState<Reciter[]>([]);
   const [reciterId, setReciterId] = useState<number>(() => getSelectedReciterPref()?.reciterId ?? DEFAULT_MP3QURAN_RECITER_ID);
   const [moshafId, setMoshafId] = useState<number>(() => getSelectedReciterPref()?.moshafId ?? 0);
@@ -622,6 +625,38 @@ export default function MushafPages({asset, state, onState, notify, autoPlayToke
     void backgroundAudio.resume();
   }, []);
 
+  // رسالة قصيرة (٥ ثوانٍ) عند محاولة التشغيل دون اتصال وسورة غير منزَّلة.
+  const showOfflineAudioNote = useCallback((surah: number) => {
+    if (offlineNoteTimer.current !== null) window.clearTimeout(offlineNoteTimer.current);
+    setOfflineAudioNote({surah});
+    offlineNoteTimer.current = window.setTimeout(() => {
+      offlineNoteTimer.current = null;
+      setOfflineAudioNote(null);
+    }, 5000);
+  }, []);
+  useEffect(() => () => { if (offlineNoteTimer.current !== null) window.clearTimeout(offlineNoteTimer.current); }, []);
+
+  const downloadNoteSurah = useCallback(async () => {
+    if (!offlineAudioNote || !currentReciter || !currentMoshaf || surahDownloading) return;
+    setSurahDownloading(true);
+    try {
+      const controller = new AbortController();
+      await downloadReciterAudioPack({
+        reciter: currentReciter,
+        moshaf: currentMoshaf,
+        chapters: [offlineAudioNote.surah],
+        signal: controller.signal,
+        onProgress: () => { /* لا شريط تقدم هنا */ },
+      });
+      setOfflineAudioNote(null);
+      notify('نُزِّلت السورة ويمكن تشغيلها الآن دون إنترنت.');
+    } catch {
+      notify('تعذّر تنزيل السورة؛ أعد المحاولة عند استقرار الاتصال.');
+    } finally {
+      setSurahDownloading(false);
+    }
+  }, [offlineAudioNote, currentReciter, currentMoshaf, surahDownloading, notify]);
+
   const playContinuousFrom = useCallback(async (
     startIndex: number,
     stopSurah?: number,
@@ -655,7 +690,7 @@ export default function MushafPages({asset, state, onState, notify, autoPlayToke
     if(moshafCategory(activeMoshaf.name)!=='hafs'){notify('هذه الرواية للاستماع فقط من مكتبة القراء، ولا تُربط بنص حفص المعروض.');return;}
     const firstOfflineReady = isSurahOfflineDownloaded(activeMoshaf.id, startSurah);
     if (!online && !firstOfflineReady) {
-      notify('هذه السورة غير منزَّلة لهذا القارئ؛ يمكنك تنزيلها عند توفر الإنترنت أو اختيار قارئ منزَّل.');
+      showOfflineAudioNote(startSurah);
       return;
     }
 
@@ -679,7 +714,7 @@ export default function MushafPages({asset, state, onState, notify, autoPlayToke
     }
 
     await backgroundAudio.playQueue(tracks, 0, 'quran');
-  }, [asset, currentMoshaf, currentReciter, notify, online, playScope]);
+  }, [asset, currentMoshaf, currentReciter, notify, online, playScope, showOfflineAudioNote]);
 
   // reciterIdRef sync
   const reciterIdRef = useRef<number>(reciterId);
@@ -698,7 +733,8 @@ export default function MushafPages({asset, state, onState, notify, autoPlayToke
   const playAyah = async (verse: QuranVerse) => {
     const targetKey = `${verse.s}:${verse.a}`;
     if (playingKey === targetKey) { stopAudio(); return; }
-    if (!online) { notify('تلاوة الآية الواحدة تحتاج اتصالًا بالإنترنت؛ أو شغّل السورة الكاملة إن كانت منزَّلة.'); return; }
+    // تشغيل الآية الواحدة يجلب مقطعًا خاصًا بالآية (خارج التخزين المحلي للسور)، فيحتاج اتصالًا دائمًا.
+    if (!online) { showOfflineAudioNote(verse.s); return; }
     if(!currentMoshaf||moshafCategory(currentMoshaf.name)!=='hafs'){notify('هذه الرواية للاستماع فقط في المكتبة، وليست متوافقة مع النص المعروض.');return;}
     setAyahLoading(true);
     const requestedReciter=reciterId;
@@ -1551,6 +1587,14 @@ export default function MushafPages({asset, state, onState, notify, autoPlayToke
             }}
           />
         </div>
+      </div>
+    </div>}
+
+    {offlineAudioNote && <div className="mf-audio-offline-note" role="status">
+      <p><WifiOff size={14} aria-hidden="true"/> أنت غير متصل بالإنترنت. اتصل بالإنترنت لتشغيل هذه التلاوة، أو حمّل السورة مسبقًا لتسمعها بدون إنترنت.</p>
+      <div className="mf-audio-offline-actions">
+        {online && <button type="button" className="primary" disabled={surahDownloading} onClick={() => void downloadNoteSurah()}>{surahDownloading ? 'جارٍ التحميل…' : 'تحميل السورة'}</button>}
+        <button type="button" className="soft-btn" onClick={() => { if (offlineNoteTimer.current !== null) { window.clearTimeout(offlineNoteTimer.current); offlineNoteTimer.current = null; } setOfflineAudioNote(null); }}>حسنًا</button>
       </div>
     </div>}
 
