@@ -9,7 +9,9 @@
 .haramain-head p{margin:0;color:var(--color-body);font-size:14.5px;max-width:70ch}
 
 /* تبويبات القنوات */
-.haramain-tabs{display:flex;gap:10px;flex-wrap:wrap}
+.haramain-tabs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.haramain-tabs .haramain-tab{width:100%;box-sizing:border-box;justify-content:center;text-align:center}
+.haramain-tabs .haramain-tab span{align-items:center}
 .haramain-tab{display:inline-flex;align-items:center;gap:10px;padding:10px 14px;border:1.5px solid var(--border,rgba(0,0,0,.12));border-radius:14px;background:var(--surface-card,#fff);color:inherit;cursor:pointer;text-align:start;transition:border-color .15s,box-shadow .15s}
 .haramain-tab svg{color:var(--section-accent);flex:none}
 .haramain-tab span{display:flex;flex-direction:column;gap:1px}

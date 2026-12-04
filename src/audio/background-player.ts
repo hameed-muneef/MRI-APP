@@ -61,6 +61,16 @@ class BackgroundAudioEngine {
 
   constructor() {
     this.initNativeSync();
+    // انقطاع الاتصال أثناء التشغيل: إيقاف هادئ برسالة هادئة، لا خطأ أحمر ولا لفّ تحميل.
+    if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+      window.addEventListener('offline', () => {
+        const track = this.state.currentTrack;
+        if (this.state.status === 'playing' && track && !isLocalOrBundledAudioUrl(track.url)) {
+          try { this.audioEl?.pause(); } catch { /* ignore */ }
+          this.setState({ ...this.state, status: 'error', error: 'انقطع الاتصال بالإنترنت؛ توقف الصوت مؤقتًا. أعد التشغيل عند عودة الاتصال.' });
+        }
+      });
+    }
   }
 
   private initNativeSync() {
@@ -478,7 +488,7 @@ class BackgroundAudioEngine {
         ...this.state,
         status: 'error',
         error: offline
-          ? 'لا يوجد اتصال بالإنترنت لتشغيل هذا المقطع.'
+          ? 'انقطع الاتصال بالإنترنت؛ توقف الصوت مؤقتًا. أعد التشغيل عند عودة الاتصال.'
           : errName === 'NotAllowedError'
             ? 'اضغط زر التشغيل لبدء الاستماع.'
             : 'تعذر تحميل أو تشغيل الصوت. تحقق من الاتصال ثم أعد المحاولة.',

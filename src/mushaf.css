@@ -707,3 +707,11 @@ html:not([data-theme="dark"]):root:root #root .app .mf-page-text{color:#1E2A24!i
 
 /* mushaf redesign */
 .mf-search .mf-quick-jumps li button{border-color:var(--border);font-weight:700}
+
+/* رسالة تشغيل الصوت دون اتصال: بطاقة هادئة تختفي بعد ٥ ثوانٍ، ليست شريطًا دائمًا ولا حبة أوفلاين. */
+.mf-audio-offline-note { position: fixed; inset-inline: 12px; bottom: calc(76px + env(safe-area-inset-bottom, 0px)); z-index: 1400 !important; max-width: 480px; margin-inline: auto; background: #fdf9ec; color: #3a3223; border: 1px solid #e3d7b8; border-radius: 14px; padding: 12px 14px; box-shadow: 0 10px 28px rgba(0,0,0,.18); display: grid; gap: 10px; }
+.mf-audio-offline-note p { margin: 0; font-size: 13.5px; line-height: 1.7; display: flex; align-items: flex-start; gap: 6px; }
+.mf-audio-offline-note p svg { flex: 0 0 auto; margin-top: 3px; }
+.mf-audio-offline-actions { display: flex; gap: 8px; justify-content: flex-end; }
+.mf-audio-offline-actions .primary, .mf-audio-offline-actions .soft-btn { min-height: 36px; padding: 6px 14px; font-size: 13px; border-radius: 10px; }
+html[data-theme="dark"]:root:root #root .mf-audio-offline-note { background: #132d46 !important; color: #dcebe4 !important; border-color: #31516b !important; box-shadow: 0 10px 28px rgba(0,0,0,.5) !important; }
