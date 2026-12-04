@@ -23,8 +23,8 @@ import {requestDeviceLocation, requestLocationPermission} from './device-locatio
 
 beforeEach(() => {
   mocks.native = true;
-  mocks.checkPermissions.mockReset().mockResolvedValue({coarseLocation: 'prompt'});
-  mocks.requestPermissions.mockReset().mockResolvedValue({coarseLocation: 'granted'});
+  mocks.checkPermissions.mockReset().mockResolvedValue({coarseLocation: 'prompt', location: 'prompt'});
+  mocks.requestPermissions.mockReset().mockResolvedValue({coarseLocation: 'granted', location: 'granted'});
   mocks.getCurrentPosition.mockReset().mockResolvedValue({
     coords: {latitude: 30.04, longitude: 31.23, accuracy: 1200},
   });
@@ -38,14 +38,14 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe('Android approximate location', () => {
-  it('requests only the coarse location permission', async () => {
+describe('Android precise location', () => {
+  it('requests both coarse and fine location permissions', async () => {
     await expect(requestLocationPermission()).resolves.toBe('granted');
-    expect(mocks.requestPermissions).toHaveBeenCalledWith({permissions: ['coarseLocation']});
+    expect(mocks.requestPermissions).toHaveBeenCalledWith({permissions: ['coarseLocation', 'location']});
   });
 
-  it('reads location without requesting fine accuracy', async () => {
-    mocks.checkPermissions.mockResolvedValue({coarseLocation: 'granted'});
+  it('reads location with high accuracy', async () => {
+    mocks.checkPermissions.mockResolvedValue({coarseLocation: 'granted', location: 'granted'});
 
     await expect(requestDeviceLocation()).resolves.toMatchObject({
       ok: true,
@@ -55,7 +55,7 @@ describe('Android approximate location', () => {
 
     expect(mocks.requestPermissions).not.toHaveBeenCalled();
     expect(mocks.getCurrentPosition).toHaveBeenCalledWith({
-      enableHighAccuracy: false,
+      enableHighAccuracy: true,
       timeout: 15000,
       maximumAge: 0,
     });
