@@ -57,7 +57,7 @@ html:root:root:root:root:root:root:root:root:root:root:root:root:root #root .app
   content: ""; position: absolute; inset-block: -9px; inset-inline: -4px;
 }
 
-/* أزرار الأجندة: حجم بصري متناسق وهادئ مع الحفاظ على راحة اللمس بامتداد غير مرئي */
+/* أزرار الأجندة: 44×44 بصريًا (لا امتداد غير مرئي)، فتطابق مساحة اللمس ما يُرى وتُقاس */
 html:root:root:root:root:root:root:root:root:root:root:root:root:root #root .app.app main.main .agenda-view :is(
   .today-task-filters button,
   .today-task-actions button,
@@ -65,46 +65,65 @@ html:root:root:root:root:root:root:root:root:root:root:root:root:root #root .app
   .agenda-undo-notice button,
   .today-task-footer button,
   .agenda-notif-footer,
-  .today-tasks-back .soft-btn
+  .today-tasks-back .soft-btn,
+  .agenda-period-tabs button
 ) {
-  min-height: 36px !important;
-  min-width: auto !important;
+  min-height: 44px !important;
+  min-width: 44px !important;
   position: relative;
 }
-html:root:root:root:root:root:root:root:root:root:root:root:root:root #root .app.app main.main .agenda-view :is(
-  .today-task-filters button,
-  .today-tasks-done li button,
-  .agenda-undo-notice button
-) {
-  min-height: 32px !important;
-}
-html:root:root:root:root:root:root:root:root:root:root:root:root:root #root .app.app main.main .agenda-view :is(
-  .today-task-filters button,
-  .today-task-actions button,
-  .today-tasks-done li button,
-  .agenda-undo-notice button
-)::after {
-  content: "";
-  position: absolute;
-  inset-block: -5px;
-  inset-inline: -2px;
-}
 
-/* أزرار شاشة المساجد («فتح في الخريطة» وأزرار الموقع): ارتفاع بصري موحّد 38px مع مساحة لمس مريحة 44px */
+/* أزرار شاشة المساجد («فتح في الخريطة» وأزرار الموقع): 44px بصريًا ومساحة لمس مطابقة */
 html:root:root:root:root:root:root:root:root:root:root:root:root:root #root .app.app main.main .mosque-card .mosque-maps-btn {
-  min-height: 38px !important;
-  height: 38px !important;
+  min-height: 44px !important;
+  height: 44px !important;
   min-width: 108px !important;
   position: relative;
 }
 html:root:root:root:root:root:root:root:root:root:root:root:root:root #root .app.app main.main .mosques-action-row .soft-btn {
-  min-height: 38px !important;
-  height: 38px !important;
+  min-height: 44px !important;
+  height: 44px !important;
   position: relative;
 }
-html:root:root:root:root:root:root:root:root:root:root:root:root:root #root .app.app main.main :is(.mosque-card .mosque-maps-btn, .mosques-action-row .soft-btn)::after {
-  content: "";
-  position: absolute;
-  inset-block: -3px;
-  inset-inline: 0;
+
+/* ── تغطية كاملة لعناصر التحكم الصغيرة (تقرير 2026-12-04، البند 14) ──
+   الشريط العلوي، شرائح المساجد وأزرارها، تبويبات الأجندة وأزرار مهامها،
+   وروابط النصوص. الشكل البصري كما هو، ومساحة اللمس 44×44 على الأقل. */
+html:root:root:root:root:root:root:root:root:root:root:root:root:root #root .app.app :is(
+  .topbar .icon-btn,
+  .topbar .crumb-home,
+  .topbar .notif-bell,
+  .topbar .appearance-toggle,
+  .topbar .topbar-back,
+  .topbar .topbar-settings,
+  .scroll-top-fab,
+  .agenda-period-tabs button,
+  .agenda-subfilters button,
+  .today-task-actions button,
+  .today-tasks-view button.soft-btn,
+  .agenda-notif-footer,
+  .mosques-chip-btn,
+  .mosque-maps-btn,
+  .mosques-action-row button,
+  .mosques-mode-group button,
+  .mosques-radius-custom input,
+  .mosques-radius-num-wrap input,
+  .link-btn
+) {
+  min-height: 44px !important;
+  min-width: 44px !important;
+  box-sizing: border-box !important;
+}
+html:root:root:root:root:root:root:root:root:root:root:root:root:root #root .app.app :is(.topbar .icon-btn, .topbar .notif-bell, .topbar .appearance-toggle) {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+html:root:root:root:root:root:root:root:root:root:root:root:root:root #root .app.app :is(.link-btn, .settings-collapsible .link-btn) {
+  display: inline-flex !important;
+  align-items: center !important;
+}
+/* حقول الأرقام لا تحتاج عرضًا أدنى 44px، والارتفاع وحده يكفي */
+html:root:root:root:root:root:root:root:root:root:root:root:root:root #root .app.app :is(.mosques-radius-custom input, .mosques-radius-num-wrap input) {
+  min-width: 0 !important;
 }
