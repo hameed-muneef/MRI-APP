@@ -39,7 +39,7 @@ const PaymentHistory=lazy(()=>import('../account/PaymentHistory.tsx'));
 
 const newReflection=(text:string)=>({id:uid(),date:today(),text});
 
-function syncTaskAchievementLog(prevTasks:Task[],nextTasks:Task[],log:State['achievementLog']):State['achievementLog']{
+export function syncTaskAchievementLog(prevTasks:Task[],nextTasks:Task[],log:State['achievementLog']):State['achievementLog']{
   const now=new Date();
   const date=today();
   const prevById=new Map(prevTasks.map(t=>[t.id,isTaskDone(t,now)]));
