@@ -718,6 +718,53 @@ html[data-theme="dark"]:root:root:root #root .app :is(.quran-search,.quran-searc
   color: var(--text-muted, #afc0bb) !important;
   opacity: 1 !important;
 }
+/* ورقة البحث والانتقال في المصحف (.mf-search-sheet) داكنة فعلًا في الوضع الداكن، بنفس
+   سطح باقي الثيم. mushaf.css يعيد تعريف --dark-* وألوان select/input إلى قيم فاتحة داخل
+   .mf-sheet، فنعيدها هنا إلى قيم داكنة خاصة بهذه الورقة فقط (بقية أوراق المصحف لم تتغير).
+   سطح الورقة #132D46، الحقول #102C3F بحدود #5F8FA6 (4.10:1)، النص #F1EFE5، الثانوي #AFC0BB. */
+html[data-theme="dark"]:root:root:root #root .app .mf-sheet.mf-search-sheet {
+  color-scheme: dark;
+  background: #132d46 !important;
+  color: #f1efe5 !important;
+  border-color: #31516b !important;
+  --text: #f1efe5; --text-primary: #f1efe5; --text-secondary: #d2ddd7; --muted: #afc0bb;
+  --dark-ink: #f1efe5; --dark-body: #f1efe5; --dark-muted: #afc0bb;
+  --border: rgba(255,255,255,.16);
+  --primary: #7fd2ae; --primary-soft: rgba(127,210,174,.14);
+}
+html[data-theme="dark"]:root:root:root #root .app .mf-search-sheet :is(li,strong,em,small,p,label,h2,h3) {
+  color: #f1efe5 !important;
+}
+html[data-theme="dark"]:root:root:root #root .app .mf-search-sheet li :is(span,small) {
+  color: #afc0bb !important;
+}
+html[data-theme="dark"]:root:root:root #root .app .mf-search-sheet :is(select,input,textarea) {
+  color-scheme: dark;
+  background: #102c3f !important;
+  color: #f1efe5 !important;
+  border-color: #5f8fa6 !important;
+}
+html[data-theme="dark"]:root:root:root #root .app .mf-search-sheet :is(input,textarea)::placeholder {
+  color: #afc0bb !important; opacity: 1 !important;
+}
+html[data-theme="dark"]:root:root:root #root .app .mf-search-sheet option {
+  background: #102c3f; color: #f1efe5;
+}
+html[data-theme="dark"]:root:root:root #root .app .mf-search-sheet .mf-sheet-tabs button[role="tab"] {
+  color: #d2ddd7 !important; background: transparent !important;
+}
+html[data-theme="dark"]:root:root:root #root .app .mf-search-sheet .mf-sheet-tabs button[aria-selected="true"] {
+  color: #7fd2ae !important; border-color: #7fd2ae !important;
+}
+html[data-theme="dark"]:root:root:root #root .app .mf-search-sheet .mf-btn.primary {
+  background: #2a725e !important; border-color: #2a725e !important; color: #f3efe4 !important;
+}
+html[data-theme="dark"]:root:root:root #root .app .mf-search-sheet li {
+  background: #102c3f !important; border-color: #31516b !important;
+}
+html[data-theme="dark"]:root:root:root #root .app .mf-search-sheet .mf-icon-btn {
+  background: #102c3f !important; color: #f1efe5 !important; border: 1px solid #5f8fa6 !important;
+}
 /* placeholder منتقي الدولة كان #98A49A على #F8F6EF = 2.39:1 (تحت AA) */
 html[data-theme="light"]:root:root:root #root .app .country-selector-control>input::placeholder {
   color: #52686a !important;
