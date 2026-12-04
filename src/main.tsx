@@ -51,6 +51,7 @@ import '@fontsource/noto-naskh-arabic/600.css';
 import '@fontsource/noto-naskh-arabic/700.css';
 import './styles/typography.css';
 import './touch-targets.css';
+import './styles/topbar-brand-a.css';
 import {installSectionTheme} from './section-theme';
 import {installAppearance} from './appearance';
 import {installFontScale} from './font-scale';

@@ -1,0 +1,142 @@
+/* ==========================================================================
+   الشريط العلوي — الخيار (أ) المعتمد من صاحب التطبيق (ديسمبر 2026)
+   --------------------------------------------------------------------------
+   1) اسم التطبيق أكبر بخط نسخي مشكول مع علامة المصحف.
+   2) أزرار (المظهر، التنبيهات، الإعدادات) داخل كبسولة ناعمة واحدة بدل ثلاث
+      صناديق منفصلة.
+   3) خط ذهبي رفيع أسفل الشريط يربطه ببطاقة الآية.
+   كل القواعد هنا متأخرة في ترتيب الاستيراد عشان تكسب على topbar.css.
+   ========================================================================== */
+
+/* ---------- 1) الاسم ---------- */
+html:root:root:root:root:root[data-theme] #root .app.app main.main header.topbar .topbar-brand-name {
+  font-family: Amiri, 'Noto Naskh Arabic', serif !important;
+  font-size: 1.5rem !important;
+  font-weight: 700 !important;
+  line-height: 1.5 !important;
+  letter-spacing: 0 !important;
+  padding-block: 1px !important;
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main header.topbar .topbar-brand-mark {
+  width: 34px !important;
+  height: 34px !important;
+  border-radius: 11px !important;
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main header.topbar .topbar-brand-mark img {
+  width: 21px !important;
+  height: 21px !important;
+}
+
+/* ---------- 2) الكبسولة ---------- */
+html:root:root:root:root:root[data-theme] #root .app.app main.main header.topbar .top-actions-pill {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 0 !important;
+  padding: 0 !important;
+  border-radius: 999px !important;
+  background: #EFE9DA !important;
+  border: 1px solid rgba(176, 133, 53, 0.30) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65), 0 1px 2px rgba(15, 55, 38, 0.05) !important;
+  flex: 0 0 auto !important;
+}
+
+html:root:root:root:root:root[data-theme="dark"] #root .app.app main.main header.topbar .top-actions-pill {
+  background: #332C25 !important;
+  border-color: rgba(213, 183, 123, 0.26) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05) !important;
+}
+
+/* الأزرار داخل الكبسولة: بلا صندوق ولا حدود، هدف لمس 44px كما هو */
+html:root:root:root:root:root[data-theme] #root .app.app main.main header.topbar .top-actions-pill :is(.icon-btn, .notif-bell, .topbar-settings, .appearance-toggle) {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  border-radius: 999px !important;
+  width: 44px !important;
+  height: 44px !important;
+  min-width: 44px !important;
+  min-height: 44px !important;
+  padding: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  color: #3A4A42 !important;
+}
+
+html:root:root:root:root:root[data-theme="dark"] #root .app.app main.main header.topbar .top-actions-pill :is(.icon-btn, .notif-bell, .topbar-settings, .appearance-toggle) {
+  color: #D9D0C0 !important;
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main header.topbar .top-actions-pill :is(.icon-btn, .notif-bell, .topbar-settings, .appearance-toggle):hover {
+  background: rgba(15, 92, 69, 0.09) !important;
+}
+
+html:root:root:root:root:root[data-theme="dark"] #root .app.app main.main header.topbar .top-actions-pill :is(.icon-btn, .notif-bell, .topbar-settings, .appearance-toggle):hover {
+  background: rgba(213, 183, 123, 0.14) !important;
+}
+
+/* حالة (الإعدادات) المفتوحة: مربّع ناعم صغير داخل الكبسولة، مش دائرة تلمس حافة الكبسولة */
+html:root:root:root:root:root[data-theme] #root .app.app main.main header.topbar .top-actions-pill .topbar-settings.active {
+  background: transparent !important;
+  color: #0F5C45 !important;
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main header.topbar .top-actions-pill .topbar-settings.active::after {
+  content: "" !important;
+  position: absolute !important;
+  inset: auto !important;
+  top: 50% !important;
+  left: 50% !important;
+  transform: translate(-50%, -50%) !important;
+  width: 30px !important;
+  height: 30px !important;
+  border-radius: 10px !important;
+  background: rgba(15, 92, 69, 0.14) !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  pointer-events: none !important;
+}
+
+html:root:root:root:root:root[data-theme="dark"] #root .app.app main.main header.topbar .top-actions-pill .topbar-settings.active::after {
+  background: rgba(213, 183, 123, 0.20) !important;
+}
+
+html:root:root:root:root:root[data-theme="dark"] #root .app.app main.main header.topbar .top-actions-pill .topbar-settings.active {
+  color: #F2E7CB !important;
+}
+
+/* فاصل شعري رفيع بين الأزرار */
+html:root:root:root:root:root[data-theme] #root .app.app main.main header.topbar .top-actions-pill > * + * {
+  position: relative !important;
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main header.topbar .top-actions-pill > * + *::before {
+  content: "" !important;
+  position: absolute;
+  inset-inline-start: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 1px;
+  height: 18px;
+  background: rgba(176, 133, 53, 0.34);
+  pointer-events: none;
+}
+
+html:root:root:root:root:root[data-theme="dark"] #root .app.app main.main header.topbar .top-actions-pill > * + *::before {
+  background: rgba(213, 183, 123, 0.26);
+}
+
+/* ---------- 3) الخط الذهبي أسفل الشريط ---------- */
+html:root:root:root:root:root[data-theme] #root .app.app main.main header.topbar {
+  border-bottom: 0 !important;
+  background-image: linear-gradient(90deg, rgba(176, 133, 53, 0) 0%, rgba(176, 133, 53, 0.85) 14%, rgba(176, 133, 53, 0.85) 86%, rgba(176, 133, 53, 0) 100%) !important;
+  background-repeat: no-repeat !important;
+  background-size: 100% 1.5px !important;
+  background-position: bottom left !important;
+}
+
+html:root:root:root:root:root[data-theme="dark"] #root .app.app main.main header.topbar {
+  background-image: linear-gradient(90deg, rgba(213, 183, 123, 0) 0%, rgba(213, 183, 123, 0.75) 14%, rgba(213, 183, 123, 0.75) 86%, rgba(213, 183, 123, 0) 100%) !important;
+}
