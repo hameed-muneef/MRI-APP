@@ -22,8 +22,6 @@ public class CompassPlugin extends Plugin implements SensorEventListener {
     private double declination = 0.0;
     private final float[] rotationMatrix = new float[9];
     private final float[] orientation = new float[3];
-    private final float[] remapped = new float[9];
-    private boolean upright = false;
     private volatile int sensorAccuracy = SensorManager.SENSOR_STATUS_ACCURACY_HIGH;
 
     @Override
@@ -103,30 +101,68 @@ public class CompassPlugin extends Plugin implements SensorEventListener {
             sensorAccuracy = event.accuracy;
         }
         SensorManager.getRotationMatrixFromVector(rotationMatrix, event.values);
-        SensorManager.getOrientation(rotationMatrix, orientation);
-        // When held upright with the top edge pointing UP toward the sky, Android pitch is NEGATIVE (-55..-90 deg).
-        // Remapping (AXIS_X, AXIS_Z) aligns the new Y-axis with the back of the phone (-Z) so azimuth matches
-        // the direction the user is facing. Positive pitch (top tilted downward) must NOT remap or it flips 180 deg.
-        double rawPitch = Math.toDegrees(orientation[1]);
-        if (upright) {
-            if (rawPitch > -45.0) upright = false;
-        } else if (rawPitch < -55.0) {
-            upright = true;
-        }
-        if (upright) {
-            SensorManager.remapCoordinateSystem(rotationMatrix, SensorManager.AXIS_X, SensorManager.AXIS_Z, remapped);
-            SensorManager.getOrientation(remapped, orientation);
-        }
-        double azimuthDeg = Math.toDegrees(orientation[0]);
-        // Compensate for display rotation when flat (portrait=0, landscape-left=90, reverse=180, landscape-right=270)
-        if (!upright && getActivity() != null && getActivity().getWindowManager() != null) {
+
+        // أعمدة R هي محاور الجهاز في إحداثيات الأرض (شرق، شمال، أعلى):
+        // X يمين الشاشة، Y أعلى الشاشة، Z خارج الشاشة نحو وجه المستخدم.
+        final double xe = rotationMatrix[0], ye = rotationMatrix[1], ze = rotationMatrix[2];
+        final double xn = rotationMatrix[3], yn = rotationMatrix[4], zn = rotationMatrix[5];
+        final double yu = rotationMatrix[7];
+
+        // (1) ظهر الهاتف (-Z): هو الاتجاه الذي يُصوَّب إليه الجهاز عند الإمالة أو القيام.
+        //     مستقل عن لفّ الهاتف حول محوره وعن دوران الشاشة، ولا يتلاشى إلا في الوضع المسطح تمامًا.
+        final double aimEast = -ze;
+        final double aimNorth = -zn;
+        final double sinTilt = Math.hypot(ze, zn);
+
+        // (2) أعلى واجهة المستخدم: الحافة العلوية للشاشة بعد تعويض دوران العرض.
+        //     هذا هو المرجع الصحيح فقط عندما يكون الهاتف مسطحًا تقريبًا.
+        double sX = 0.0, sY = 1.0;
+        if (getActivity() != null && getActivity().getWindowManager() != null) {
             int rot = getActivity().getWindowManager().getDefaultDisplay().getRotation();
-            if (rot == android.view.Surface.ROTATION_90) azimuthDeg += 90.0;
-            else if (rot == android.view.Surface.ROTATION_180) azimuthDeg += 180.0;
-            else if (rot == android.view.Surface.ROTATION_270) azimuthDeg += 270.0;
+            double rotDeg = rot == android.view.Surface.ROTATION_90 ? 90.0
+                    : rot == android.view.Surface.ROTATION_180 ? 180.0
+                    : rot == android.view.Surface.ROTATION_270 ? 270.0 : 0.0;
+            sX = Math.sin(Math.toRadians(rotDeg));
+            sY = Math.cos(Math.toRadians(rotDeg));
+        }
+        final double topEast = xe * sX + ye * sY;
+        final double topNorth = xn * sX + yn * sY;
+
+        // (3) وزن ظهر الهاتف بين المرجعين: بوابتان متصلتان
+        //     أ) الحافة العلوية تشير للأعلى (yu > 0): وضع "تصويب كالكاميرا". إذا كانت تشير للأسفل
+        //        فالمستخدم يقرأ الشاشة، والمرجع هو الحافة العلوية، وإلا انقلب الاتجاه 180°.
+        //     ب) مقدار الميل من الإسقاط الأفقي لظهر الهاتف نفسه (sinTilt): الوزن يصعد من 0 (≤25°)
+        //        إلى 1 (≥45°). لأن المعيار هو إسقاط الظهر، لا يفشل التبديل عند إمساك مائل (لفّ)
+        //        ولا عند دوران الشاشة، ولا توجد قفزة عند أي عتبة.
+        final double topMag = Math.hypot(topEast, topNorth);
+        double azimuthDeg;
+        if (sinTilt < 1e-6) {
+            azimuthDeg = topMag < 1e-6 ? -Math.toDegrees(Math.atan2(ye, yn))
+                    : Math.toDegrees(Math.atan2(topEast, topNorth));
+        } else {
+            double backBearing = Math.toDegrees(Math.atan2(aimEast, aimNorth));
+            if (topMag < 1e-6) {
+                azimuthDeg = backBearing;
+            } else {
+                double topBearing = Math.toDegrees(Math.atan2(topEast, topNorth));
+                double gate = yu / 0.3;
+                if (gate < 0.0) gate = 0.0;
+                else if (gate > 1.0) gate = 1.0;
+                double ramp = (sinTilt - 0.423) / 0.284;
+                if (ramp < 0.0) ramp = 0.0;
+                else if (ramp > 1.0) ramp = 1.0;
+                double w = gate * ramp;
+                double delta = backBearing - topBearing;
+                if (delta > 180.0) delta -= 360.0;
+                if (delta < -180.0) delta += 360.0;
+                azimuthDeg = topBearing + w * delta;
+            }
         }
         azimuthDeg = ((azimuthDeg % 360.0) + 360.0) % 360.0;
         double trueHeading = ((azimuthDeg + declination) % 360.0 + 360.0) % 360.0;
+
+        // الميل واللفّ للعرض فقط (الإطار الأصلي للجهاز، بلا remap)
+        SensorManager.getOrientation(rotationMatrix, orientation);
         double pitch = Math.toDegrees(orientation[1]);
         double roll = Math.toDegrees(orientation[2]);
 
