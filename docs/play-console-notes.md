@@ -40,8 +40,11 @@ Record a 30–60s video showing:
 3. Scheduled Adhan alarm firing at prayer time with locked screen, playing the selected Adhan with notification "إيقاف الأذان" stop action.
 4. Stopping/disabling prayer alerts in app settings.
 
-## 8) Location permission (approximate only)
-The Android build declares only `ACCESS_COARSE_LOCATION`. Location is used on-device for prayer times, Qibla and the bundled nearby-mosques dataset. Prayer times are computed locally with the `adhan` library; no coordinates are sent to any server. The city search box sends only the text the user types to Open-Meteo geocoding. Users may decline location and pick a city manually or enter times manually.
+## 8) Location permission (precise, on-device only)
+The Android build declares `ACCESS_COARSE_LOCATION` and `ACCESS_FINE_LOCATION`. Location is used on-device for prayer times, Qibla and the bundled nearby-mosques dataset. Qibla needs a true bearing, so the app requests a high-accuracy fix when the user opens the Qibla screen or picks their location; it never requests location in the background. Prayer times are computed locally with the `adhan` library; no coordinates are sent to any server. The city search box sends only the text the user types to Open-Meteo geocoding. Users may decline location and pick a city manually or enter times manually.
+
+## 8b) Microphone permission (`RECORD_AUDIO`)
+`RECORD_AUDIO` is used by one feature only: «سمّع من الذاكرة» in the Quran memorisation screen, where the user records their own recitation to compare with the passage. The recording is held in the WebView's memory and in an on-device IndexedDB store (`src/quran-mastery/recording-store.ts`) and is never uploaded: neither `recorder.ts` nor `recording-store.ts` contains any network call. The permission is requested at the moment the user taps record, not at launch, and the app works fully if it is denied. The microphone is not used in the background and no audio is captured without an explicit tap.
 
 ## 9) Media Playback Foreground Service (P1b — background audio)
 
@@ -89,3 +92,11 @@ The Android build declares only `ACCESS_COARSE_LOCATION`. Location is used on-de
 - Audio focus: duck on transient loss, pause on loss, resume on gain (already implemented).
 - Noisy receiver: pause on headphones unplugged (already implemented).
 - Wake lock + WifiLock: acquired during playback (already implemented).
+
+## 10) Data safety answers (draft)
+- **Does your app collect or share any of the required user data types?** No. Location, voice recordings, reflections, goals, tasks and reading progress are processed and stored on the device only. Nothing is transmitted to us or to a third party for storage or analysis.
+- **Location:** used on-device for prayer times, Qibla and nearby mosques; not collected, not shared.
+- **Audio (voice recordings):** created only when the user taps record in the memorisation screen; stored on the device; not collected, not shared.
+- **Data encrypted in transit:** not applicable, because the app sends no user data. Third-party requests (Quran audio, live streams, city geocoding, fonts) use HTTPS and receive the user's IP address transiently; this is disclosed in the privacy policy section 4.
+- **Data deletion:** the user deletes everything from «الإعدادات ← بياناتك على هذا الجهاز ← حذف البيانات المحلية» or by uninstalling.
+- **Privacy policy URL:** https://alrabbaniyun.com/privacy.html (update the published page before submitting: it must mention the microphone and precise location, as the updated `public/privacy.html` in this repo does).
