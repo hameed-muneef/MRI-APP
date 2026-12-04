@@ -239,3 +239,9 @@ html[data-theme="light"]:root:root #root .app .mobile-nav button.active, html[da
 /* Muted small text: at least 4.5:1 on the final surfaces */
 html[data-theme="dark"]:root:root .quran-hadith-summary span, html[data-theme="dark"]:root:root :is(.rev-stat-label, .rev-stat-caption) { color: #CBD5E1; }
 html[data-theme="light"]:root:root #root .hf-choice small { color: var(--hm-text-muted); opacity: 1; }
+
+/* البند 25: نقش الخلفية خلف نص الآية في بطاقة الرئيسية كان مزدحمًا ويشتت القراءة.
+   خفّفناه إلى نصف كثافته السابقة وأضفنا ستارة ناعمة بنفس لون البطاقة خلف النص فقط. */
+#root .app .hero .hero-pattern{opacity:.05 !important}
+#root .app .hero .hero-content{position:relative;z-index:1}
+#root .app .hero .hero-content::before{content:'';position:absolute;inset:-10px -14px;border-radius:18px;background:radial-gradient(120% 100% at 60% 50%,rgba(23,76,60,.62) 0%,rgba(23,76,60,.34) 55%,rgba(23,76,60,0) 100%);z-index:-1;pointer-events:none}
