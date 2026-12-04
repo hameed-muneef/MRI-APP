@@ -1463,7 +1463,7 @@ export default function MushafPages({asset, state, onState, notify, autoPlayToke
 
         <div className="mf-sheet-note">
           <label>ملاحظة شخصية على هذه الآية
-            <textarea value={noteText} onChange={event => setNoteText(event.target.value)} maxLength={4000} placeholder="تأمل أو فائدة خاصة بك… تبقى على هذا الجهاز."/>
+            <textarea aria-label="تأمل أو فائدة خاصة بك على هذه الآية" value={noteText} onChange={event => setNoteText(event.target.value)} maxLength={4000} placeholder="تأمل أو فائدة خاصة بك… تبقى على هذا الجهاز."/>
           </label>
           <button type="button" className="mf-btn primary mf-btn-full" onClick={addNote}><StickyNote size={18}/> {existingNote ? 'تحديث الملاحظة' : 'حفظ الملاحظة'}</button>
           {notesForActive.length > 0 && <ul className="mf-note-list">

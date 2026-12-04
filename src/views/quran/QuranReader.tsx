@@ -695,7 +695,7 @@ useEffect(() => { try { localStorage.setItem('quran-autoscroll-speed', String(au
                 </div>
               )}
               {noteAyah === verse.a && <div className="quran-inline-form">
-                <textarea value={noteText} onChange={event => setNoteText(event.target.value)} maxLength={4000} placeholder="ملاحظة شخصية خاصة بك على هذه الآية…"/>
+                <textarea aria-label="ملاحظة شخصية على هذه الآية" value={noteText} onChange={event => setNoteText(event.target.value)} maxLength={4000} placeholder="ملاحظة شخصية خاصة بك على هذه الآية…"/>
                 <div><button className="primary" onClick={addNote}><Save size={15}/> حفظ الملاحظة</button><button className="soft-btn" onClick={() => { setNoteAyah(null); setNoteText(''); }}>إلغاء</button></div>
               </div>}
               {reflectAyah === verse.a && <div className="quran-inline-form quran-reflection-form">
