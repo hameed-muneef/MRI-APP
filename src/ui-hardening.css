@@ -673,6 +673,57 @@ html[data-theme="dark"] #root .app .topbar .topbar-settings.active {
   max-width: calc(100vw - 24px);
 }
 
+/* شريط القراءة في المصحف (وفيه زر التمرير التلقائي .mf-as-btn) مثبّت في نفس الشريط
+   السفلي للشارة (bottom:72px) و z-index الشارة 960 أعلى من 910، فكانت تغطيه.
+   والحميد طلب ألا تظهر شارة عدم الاتصال في المصحف إطلاقًا، فتُخفى هناك بالكامل
+   (display:none يخرجها أيضًا من قارئ الشاشة)، ورسائل النجاح (toast) تصعد فوق الشريط
+   حتى لا تغطي أي زر: 132px، و202px مع مشغّل الصوت المصغّر (الشريط نفسه يصعد إلى 142px). */
+html:root:root #root .app:has(.mf-reading-dock) > .offline-pill {
+  display: none !important;
+}
+html:root:root #root .app:has(.mf-reading-dock) > .toast {
+  bottom: calc(132px + env(safe-area-inset-bottom, 0px)) !important;
+}
+html:root:root #root .app:has(.mf-reading-dock.has-mini-player) > .toast {
+  bottom: calc(202px + env(safe-area-inset-bottom, 0px)) !important;
+}
+
+/* حقول البحث في الوضع الداكن: سطح واحد ولون نص واحد وحدود مرئية.
+   قبل: حاويات البحث كانت على ثلاثة أسطح مختلفة في الداكن (--dark-surface-raised #1B3A56،
+   #213640، وشفاف) وحدودها 1.96:1-2.02:1 على سطحها (WCAG 1.4.11 يطلب 3:1).
+   بعد: السطح #102C3F، النص #F1EFE5 = 12.53:1، placeholder #AFC0BB = 7.62:1،
+   الحدود #5F8FA6 = 4.10:1. */
+html[data-theme="dark"]:root:root:root #root .app :is(.quran-search,.quran-search label,.azkar-search,.goal-search,.reciters-search-box,.quran-surah-filter,.country-selector-search,.country-selector-control,.mf-search,.hf-rsearch,.admin-users-search>div) {
+  background: var(--surface-input, #102c3f) !important;
+  border-color: #5f8fa6 !important;
+  color: var(--text-primary, #f1efe5) !important;
+}
+html[data-theme="dark"]:root:root:root #root .app :is(.quran-search,.quran-search label,.azkar-search,.goal-search,.reciters-search-box,.quran-surah-filter,.country-selector-search,.country-selector-control,.mf-search,.hf-rsearch,.admin-users-search>div) :is(input,textarea,span) {
+  background: transparent !important;
+  color: var(--text-primary, #f1efe5) !important;
+  border-color: transparent !important;
+}
+/* شريط بحث الحديث <form> من ٤ أعمدة (حقل + كتاب + باب + زر)، فتلوين الـform نفسه
+   كان يرسم كتلة خلف العنوان والزر. التلوين على الحقل والـselect فقط. */
+html[data-theme="dark"]:root:root:root #root .app .quran-hadith-search :is(input,select) {
+  background: var(--surface-input, #102c3f) !important;
+  border-color: #5f8fa6 !important;
+  color: var(--text-primary, #f1efe5) !important;
+}
+html[data-theme="dark"]:root:root:root #root .app .quran-hadith-search :is(input,textarea)::placeholder {
+  color: var(--text-muted, #afc0bb) !important;
+  opacity: 1 !important;
+}
+html[data-theme="dark"]:root:root:root #root .app :is(.quran-search,.quran-search label,.azkar-search,.goal-search,.reciters-search-box,.quran-surah-filter,.country-selector-search,.country-selector-control,.mf-search,.hf-rsearch,.admin-users-search>div) :is(input,textarea)::placeholder {
+  color: var(--text-muted, #afc0bb) !important;
+  opacity: 1 !important;
+}
+/* placeholder منتقي الدولة كان #98A49A على #F8F6EF = 2.39:1 (تحت AA) */
+html[data-theme="light"]:root:root:root #root .app .country-selector-control>input::placeholder {
+  color: #52686a !important;
+  opacity: 1 !important;
+}
+
 .ios-install-backdrop {
   position: fixed;
   inset: 0;
@@ -2311,275 +2362,275 @@ html:not([data-theme="dark"]) #root .app .home-upcoming-row {
 }
 
 /* 6) Quran & Sunnah — Distinct Palette for Every Section Card & Sub-Card (Light + Dark) */
-html[data-theme="light"] #root .app main[data-section="quran"] .quran-intro {
+html[data-theme="light"]:root:root:root #root .app main[data-section="quran"] .quran-intro {
   background: linear-gradient(135deg, #FDF9EE 0%, #F4ECDA 100%) !important;
   border-color: #D7C394 !important;
 }
 
-html[data-theme="dark"] #root .app main[data-section="quran"] .quran-intro {
+html[data-theme="dark"]:root:root:root #root .app main[data-section="quran"] .quran-intro {
   background: linear-gradient(135deg, #172B3C 0%, #122230 100%) !important;
   border-color: rgba(216, 189, 121, 0.38) !important;
 }
 
 /* 11 Section Cards inside .quran-section-grid */
-html[data-theme="light"] #root .app main[data-section="quran"] .quran-section-grid button[data-quran-tab] {
+html[data-theme="light"]:root:root:root #root .app main[data-section="quran"] .quran-section-grid button[data-quran-tab] {
   background: var(--qtab-bg, #FFFFFF) !important;
   border: 1px solid var(--qtab-border, #D6CFC0) !important;
   color: #1B302C !important;
   box-shadow: 0 2px 8px rgba(24, 38, 34, .05) !important;
 }
 
-html[data-theme="light"] #root .app main[data-section="quran"] .quran-section-grid button[data-quran-tab] .quran-section-icon {
+html[data-theme="light"]:root:root:root #root .app main[data-section="quran"] .quran-section-grid button[data-quran-tab] .quran-section-icon {
   background: var(--qtab-icon-bg, #EAEFE9) !important;
   color: var(--qtab-icon-fg, #1E4B3B) !important;
 }
 
-html[data-theme="light"] #root .app main[data-section="quran"] .quran-section-grid button[data-quran-tab] strong {
+html[data-theme="light"]:root:root:root #root .app main[data-section="quran"] .quran-section-grid button[data-quran-tab] strong {
   color: #172B27 !important;
 }
 
-html[data-theme="light"] #root .app main[data-section="quran"] .quran-section-grid button[data-quran-tab].active {
+html[data-theme="light"]:root:root:root #root .app main[data-section="quran"] .quran-section-grid button[data-quran-tab].active {
   background: var(--qtab-active-bg, #DCECE3) !important;
   border-color: var(--qtab-icon-fg, #1E4B3B) !important;
   box-shadow: inset 0 0 0 1px var(--qtab-icon-fg, #1E4B3B), 0 4px 12px rgba(24, 38, 34, .10) !important;
 }
 
-html[data-theme="light"] #root .app main[data-section="quran"] .quran-section-grid button[data-quran-tab].active .quran-section-icon {
+html[data-theme="light"]:root:root:root #root .app main[data-section="quran"] .quran-section-grid button[data-quran-tab].active .quran-section-icon {
   background: var(--qtab-icon-fg, #1E4B3B) !important;
   color: #FFFFFF !important;
 }
 
-html[data-theme="light"] #root .app main[data-section="quran"] .quran-section-grid button[data-quran-tab].active strong {
+html[data-theme="light"]:root:root:root #root .app main[data-section="quran"] .quran-section-grid button[data-quran-tab].active strong {
   color: var(--qtab-icon-fg, #1E4B3B) !important;
 }
 
-html[data-theme="dark"] #root .app main[data-section="quran"] .quran-section-grid button[data-quran-tab] {
+html[data-theme="dark"]:root:root:root #root .app main[data-section="quran"] .quran-section-grid button[data-quran-tab] {
   background: var(--qtab-bg, #1C3143) !important;
   border: 1px solid var(--qtab-border, #34526A) !important;
   color: #F1F5F8 !important;
   box-shadow: 0 4px 12px rgba(0, 0, 0, .24) !important;
 }
 
-html[data-theme="dark"] #root .app main[data-section="quran"] .quran-section-grid button[data-quran-tab] .quran-section-icon {
+html[data-theme="dark"]:root:root:root #root .app main[data-section="quran"] .quran-section-grid button[data-quran-tab] .quran-section-icon {
   background: var(--qtab-icon-bg, #233E54) !important;
   color: var(--qtab-icon-fg, #9ED3B7) !important;
 }
 
-html[data-theme="dark"] #root .app main[data-section="quran"] .quran-section-grid button[data-quran-tab] strong {
+html[data-theme="dark"]:root:root:root #root .app main[data-section="quran"] .quran-section-grid button[data-quran-tab] strong {
   color: #F1F5F8 !important;
 }
 
-html[data-theme="dark"] #root .app main[data-section="quran"] .quran-section-grid button[data-quran-tab].active {
+html[data-theme="dark"]:root:root:root #root .app main[data-section="quran"] .quran-section-grid button[data-quran-tab].active {
   background: var(--qtab-active-bg, #22473E) !important;
   border-color: var(--qtab-icon-fg, #8CE2C0) !important;
   box-shadow: inset 0 0 0 1px var(--qtab-icon-fg, #8CE2C0), 0 6px 16px rgba(0, 0, 0, .34) !important;
 }
 
-html[data-theme="dark"] #root .app main[data-section="quran"] .quran-section-grid button[data-quran-tab].active .quran-section-icon {
+html[data-theme="dark"]:root:root:root #root .app main[data-section="quran"] .quran-section-grid button[data-quran-tab].active .quran-section-icon {
   background: var(--qtab-icon-fg, #8CE2C0) !important;
   color: #0D1924 !important;
 }
 
-html[data-theme="dark"] #root .app main[data-section="quran"] .quran-section-grid button[data-quran-tab].active strong {
+html[data-theme="dark"]:root:root:root #root .app main[data-section="quran"] .quran-section-grid button[data-quran-tab].active strong {
   color: #FFFFFF !important;
 }
 
 /* Light tokens for the 12 Quran & Sunnah tabs */
-html[data-theme="light"] #root .app main[data-section="quran"] [data-quran-tab="mushaf"]       { --qtab-bg: #EDF7F2; --qtab-border: #AED3C2; --qtab-icon-bg: #D2ECE0; --qtab-icon-fg: #145C46; --qtab-active-bg: #DCF0E6; }
-html[data-theme="light"] #root .app main[data-section="quran"] [data-quran-tab="tafsir"]       { --qtab-bg: #FCF6E6; --qtab-border: #DFC586; --qtab-icon-bg: #F3E3B8; --qtab-icon-fg: #82590F; --qtab-active-bg: #F7ECCD; }
-html[data-theme="light"] #root .app main[data-section="quran"] [data-quran-tab="translations"] { --qtab-bg: #EDF5FB; --qtab-border: #A9CBE2; --qtab-icon-bg: #D1E5F5; --qtab-icon-fg: #1F5A82; --qtab-active-bg: #DCEBF7; }
-html[data-theme="light"] #root .app main[data-section="quran"] [data-quran-tab="reciters"]     { --qtab-bg: #EBF7F4; --qtab-border: #9FCFC3; --qtab-icon-bg: #CBEAE1; --qtab-icon-fg: #13594B; --qtab-active-bg: #D7EFE9; }
-html[data-theme="light"] #root .app main[data-section="quran"] [data-quran-tab="hifz"]         { --qtab-bg: #EFF1FA; --qtab-border: #B3BBE2; --qtab-icon-bg: #D7DDF5; --qtab-icon-fg: #34478A; --qtab-active-bg: #E0E5F7; }
-html[data-theme="light"] #root .app main[data-section="quran"] [data-quran-tab="revision"]     { --qtab-bg: #EDF6F8; --qtab-border: #A8CED9; --qtab-icon-bg: #D0EAEF; --qtab-icon-fg: #185D6E; --qtab-active-bg: #DCEFF3; }
-html[data-theme="light"] #root .app main[data-section="quran"] [data-quran-tab="bukhari"]      { --qtab-bg: #FBF1EB; --qtab-border: #DFBBA8; --qtab-icon-bg: #F2DACE; --qtab-icon-fg: #874525; --qtab-active-bg: #F6E2D7; }
-html[data-theme="light"] #root .app main[data-section="quran"] [data-quran-tab="muslim"]       { --qtab-bg: #FAEDF0; --qtab-border: #DDB1BA; --qtab-icon-bg: #F2D2D9; --qtab-icon-fg: #842E3F; --qtab-active-bg: #F5DCE2; }
-html[data-theme="light"] #root .app main[data-section="quran"] [data-quran-tab="sunnah"]       { --qtab-bg: #F2F6EA; --qtab-border: #BFCFA3; --qtab-icon-bg: #DCE7C8; --qtab-icon-fg: #445E21; --qtab-active-bg: #E6EED6; }
-html[data-theme="light"] #root .app main[data-section="quran"] [data-quran-tab="routine"]      { --qtab-bg: #EBF6F7; --qtab-border: #A5D1D6; --qtab-icon-bg: #CBE8EC; --qtab-icon-fg: #196169; --qtab-active-bg: #D8EEF1; }
-html[data-theme="light"] #root .app main[data-section="quran"] [data-quran-tab="progress"]     { --qtab-bg: #FCF3E8; --qtab-border: #E0BE93; --qtab-icon-bg: #F4DEC1; --qtab-icon-fg: #8B5014; --qtab-active-bg: #F8E6CF; }
-html[data-theme="light"] #root .app main[data-section="quran"] [data-quran-tab="azkar"]        { --qtab-bg: #F3EFFA; --qtab-border: #C3B4E2; --qtab-icon-bg: #DFD5F5; --qtab-icon-fg: #534185; --qtab-active-bg: #E7DFF7; }
+html[data-theme="light"]:root:root:root #root .app main[data-section="quran"] [data-quran-tab="mushaf"]       { --qtab-bg: #EDF7F2; --qtab-border: #AED3C2; --qtab-icon-bg: #D2ECE0; --qtab-icon-fg: #145C46; --qtab-active-bg: #DCF0E6; }
+html[data-theme="light"]:root:root:root #root .app main[data-section="quran"] [data-quran-tab="tafsir"]       { --qtab-bg: #FCF6E6; --qtab-border: #DFC586; --qtab-icon-bg: #F3E3B8; --qtab-icon-fg: #82590F; --qtab-active-bg: #F7ECCD; }
+html[data-theme="light"]:root:root:root #root .app main[data-section="quran"] [data-quran-tab="translations"] { --qtab-bg: #EDF5FB; --qtab-border: #A9CBE2; --qtab-icon-bg: #D1E5F5; --qtab-icon-fg: #1F5A82; --qtab-active-bg: #DCEBF7; }
+html[data-theme="light"]:root:root:root #root .app main[data-section="quran"] [data-quran-tab="reciters"]     { --qtab-bg: #EBF7F4; --qtab-border: #9FCFC3; --qtab-icon-bg: #CBEAE1; --qtab-icon-fg: #13594B; --qtab-active-bg: #D7EFE9; }
+html[data-theme="light"]:root:root:root #root .app main[data-section="quran"] [data-quran-tab="hifz"]         { --qtab-bg: #EFF1FA; --qtab-border: #B3BBE2; --qtab-icon-bg: #D7DDF5; --qtab-icon-fg: #34478A; --qtab-active-bg: #E0E5F7; }
+html[data-theme="light"]:root:root:root #root .app main[data-section="quran"] [data-quran-tab="revision"]     { --qtab-bg: #EDF6F8; --qtab-border: #A8CED9; --qtab-icon-bg: #D0EAEF; --qtab-icon-fg: #185D6E; --qtab-active-bg: #DCEFF3; }
+html[data-theme="light"]:root:root:root #root .app main[data-section="quran"] [data-quran-tab="bukhari"]      { --qtab-bg: #FBF1EB; --qtab-border: #DFBBA8; --qtab-icon-bg: #F2DACE; --qtab-icon-fg: #874525; --qtab-active-bg: #F6E2D7; }
+html[data-theme="light"]:root:root:root #root .app main[data-section="quran"] [data-quran-tab="muslim"]       { --qtab-bg: #FAEDF0; --qtab-border: #DDB1BA; --qtab-icon-bg: #F2D2D9; --qtab-icon-fg: #842E3F; --qtab-active-bg: #F5DCE2; }
+html[data-theme="light"]:root:root:root #root .app main[data-section="quran"] [data-quran-tab="sunnah"]       { --qtab-bg: #F2F6EA; --qtab-border: #BFCFA3; --qtab-icon-bg: #DCE7C8; --qtab-icon-fg: #445E21; --qtab-active-bg: #E6EED6; }
+html[data-theme="light"]:root:root:root #root .app main[data-section="quran"] [data-quran-tab="routine"]      { --qtab-bg: #EBF6F7; --qtab-border: #A5D1D6; --qtab-icon-bg: #CBE8EC; --qtab-icon-fg: #196169; --qtab-active-bg: #D8EEF1; }
+html[data-theme="light"]:root:root:root #root .app main[data-section="quran"] [data-quran-tab="progress"]     { --qtab-bg: #FCF3E8; --qtab-border: #E0BE93; --qtab-icon-bg: #F4DEC1; --qtab-icon-fg: #8B5014; --qtab-active-bg: #F8E6CF; }
+html[data-theme="light"]:root:root:root #root .app main[data-section="quran"] [data-quran-tab="azkar"]        { --qtab-bg: #F3EFFA; --qtab-border: #C3B4E2; --qtab-icon-bg: #DFD5F5; --qtab-icon-fg: #534185; --qtab-active-bg: #E7DFF7; }
 
 /* Dark tokens for the 12 Quran & Sunnah tabs */
-html[data-theme="dark"] #root .app main[data-section="quran"] [data-quran-tab="mushaf"]       { --qtab-bg: #16332D; --qtab-border: #357662; --qtab-icon-bg: #1E4D42; --qtab-icon-fg: #8CE2C0; --qtab-active-bg: #1D4A40; }
-html[data-theme="dark"] #root .app main[data-section="quran"] [data-quran-tab="tafsir"]       { --qtab-bg: #2C2617; --qtab-border: #7A6332; --qtab-icon-bg: #41361E; --qtab-icon-fg: #ECCB79; --qtab-active-bg: #3D331D; }
-html[data-theme="dark"] #root .app main[data-section="quran"] [data-quran-tab="translations"] { --qtab-bg: #162C3D; --qtab-border: #39698C; --qtab-icon-bg: #20405A; --qtab-icon-fg: #8BC7EE; --qtab-active-bg: #1D3B53; }
-html[data-theme="dark"] #root .app main[data-section="quran"] [data-quran-tab="reciters"]     { --qtab-bg: #14322F; --qtab-border: #34776E; --qtab-icon-bg: #1B4A45; --qtab-icon-fg: #84DFD2; --qtab-active-bg: #1A4641; }
-html[data-theme="dark"] #root .app main[data-section="quran"] [data-quran-tab="hifz"]         { --qtab-bg: #1D2642; --qtab-border: #475A94; --qtab-icon-bg: #293761; --qtab-icon-fg: #A4B7F5; --qtab-active-bg: #27345C; }
-html[data-theme="dark"] #root .app main[data-section="quran"] [data-quran-tab="revision"]     { --qtab-bg: #15303A; --qtab-border: #387282; --qtab-icon-bg: #1D4654; --qtab-icon-fg: #7EC8E3; --qtab-active-bg: #1C424F; }
-html[data-theme="dark"] #root .app main[data-section="quran"] [data-quran-tab="bukhari"]      { --qtab-bg: #31221C; --qtab-border: #80503B; --qtab-icon-bg: #493127; --qtab-icon-fg: #E9A889; --qtab-active-bg: #442E24; }
-html[data-theme="dark"] #root .app main[data-section="quran"] [data-quran-tab="muslim"]       { --qtab-bg: #311E24; --qtab-border: #7F4452; --qtab-icon-bg: #482A33; --qtab-icon-fg: #EA98A8; --qtab-active-bg: #442830; }
-html[data-theme="dark"] #root .app main[data-section="quran"] [data-quran-tab="sunnah"]       { --qtab-bg: #212E1D; --qtab-border: #557140; --qtab-icon-bg: #304328; --qtab-icon-fg: #B3D18C; --qtab-active-bg: #2D4025; }
-html[data-theme="dark"] #root .app main[data-section="quran"] [data-quran-tab="routine"]      { --qtab-bg: #143038; --qtab-border: #37737E; --qtab-icon-bg: #1C4650; --qtab-icon-fg: #7FD5DF; --qtab-active-bg: #1B424D; }
-html[data-theme="dark"] #root .app main[data-section="quran"] [data-quran-tab="progress"]     { --qtab-bg: #312418; --qtab-border: #825A34; --qtab-icon-bg: #493420; --qtab-icon-fg: #ECB374; --qtab-active-bg: #44311E; }
-html[data-theme="dark"] #root .app main[data-section="quran"] [data-quran-tab="azkar"]        { --qtab-bg: #25213B; --qtab-border: #5B4D8C; --qtab-icon-bg: #352F57; --qtab-icon-fg: #BBA8EE; --qtab-active-bg: #322C52; }
+html[data-theme="dark"]:root:root:root #root .app main[data-section="quran"] [data-quran-tab="mushaf"]       { --qtab-bg: #16332D; --qtab-border: #357662; --qtab-icon-bg: #1E4D42; --qtab-icon-fg: #8CE2C0; --qtab-active-bg: #1D4A40; }
+html[data-theme="dark"]:root:root:root #root .app main[data-section="quran"] [data-quran-tab="tafsir"]       { --qtab-bg: #2C2617; --qtab-border: #7A6332; --qtab-icon-bg: #41361E; --qtab-icon-fg: #ECCB79; --qtab-active-bg: #3D331D; }
+html[data-theme="dark"]:root:root:root #root .app main[data-section="quran"] [data-quran-tab="translations"] { --qtab-bg: #162C3D; --qtab-border: #39698C; --qtab-icon-bg: #20405A; --qtab-icon-fg: #8BC7EE; --qtab-active-bg: #1D3B53; }
+html[data-theme="dark"]:root:root:root #root .app main[data-section="quran"] [data-quran-tab="reciters"]     { --qtab-bg: #14322F; --qtab-border: #34776E; --qtab-icon-bg: #1B4A45; --qtab-icon-fg: #84DFD2; --qtab-active-bg: #1A4641; }
+html[data-theme="dark"]:root:root:root #root .app main[data-section="quran"] [data-quran-tab="hifz"]         { --qtab-bg: #1D2642; --qtab-border: #475A94; --qtab-icon-bg: #293761; --qtab-icon-fg: #A4B7F5; --qtab-active-bg: #27345C; }
+html[data-theme="dark"]:root:root:root #root .app main[data-section="quran"] [data-quran-tab="revision"]     { --qtab-bg: #15303A; --qtab-border: #387282; --qtab-icon-bg: #1D4654; --qtab-icon-fg: #7EC8E3; --qtab-active-bg: #1C424F; }
+html[data-theme="dark"]:root:root:root #root .app main[data-section="quran"] [data-quran-tab="bukhari"]      { --qtab-bg: #31221C; --qtab-border: #80503B; --qtab-icon-bg: #493127; --qtab-icon-fg: #E9A889; --qtab-active-bg: #442E24; }
+html[data-theme="dark"]:root:root:root #root .app main[data-section="quran"] [data-quran-tab="muslim"]       { --qtab-bg: #311E24; --qtab-border: #7F4452; --qtab-icon-bg: #482A33; --qtab-icon-fg: #EA98A8; --qtab-active-bg: #442830; }
+html[data-theme="dark"]:root:root:root #root .app main[data-section="quran"] [data-quran-tab="sunnah"]       { --qtab-bg: #212E1D; --qtab-border: #557140; --qtab-icon-bg: #304328; --qtab-icon-fg: #B3D18C; --qtab-active-bg: #2D4025; }
+html[data-theme="dark"]:root:root:root #root .app main[data-section="quran"] [data-quran-tab="routine"]      { --qtab-bg: #143038; --qtab-border: #37737E; --qtab-icon-bg: #1C4650; --qtab-icon-fg: #7FD5DF; --qtab-active-bg: #1B424D; }
+html[data-theme="dark"]:root:root:root #root .app main[data-section="quran"] [data-quran-tab="progress"]     { --qtab-bg: #312418; --qtab-border: #825A34; --qtab-icon-bg: #493420; --qtab-icon-fg: #ECB374; --qtab-active-bg: #44311E; }
+html[data-theme="dark"]:root:root:root #root .app main[data-section="quran"] [data-quran-tab="azkar"]        { --qtab-bg: #25213B; --qtab-border: #5B4D8C; --qtab-icon-bg: #352F57; --qtab-icon-fg: #BBA8EE; --qtab-active-bg: #322C52; }
 
 
 /* Offline Library Cards (Tafsir & Translations — exclude Reciters list so modal sheet stays crisp) */
-html[data-theme="light"] #root .app main[data-section="quran"] .ol-list:not(.reciters-list) .ol-row:nth-child(3n+1) { background: #FDF8EC !important; border-color: #DEC894 !important; }
-html[data-theme="light"] #root .app main[data-section="quran"] .ol-list:not(.reciters-list) .ol-row:nth-child(3n+2) { background: #F0F6FB !important; border-color: #B7CFE2 !important; }
-html[data-theme="light"] #root .app main[data-section="quran"] .ol-list:not(.reciters-list) .ol-row:nth-child(3n)   { background: #F1F8F4 !important; border-color: #B7D6C5 !important; }
-html[data-theme="dark"] #root .app main[data-section="quran"] .ol-list:not(.reciters-list) .ol-row:nth-child(3n+1)  { background: #27231A !important; border-color: #6B5B37 !important; }
-html[data-theme="dark"] #root .app main[data-section="quran"] .ol-list:not(.reciters-list) .ol-row:nth-child(3n+2)  { background: #172B3C !important; border-color: #396588 !important; }
-html[data-theme="dark"] #root .app main[data-section="quran"] .ol-list:not(.reciters-list) .ol-row:nth-child(3n)    { background: #16302B !important; border-color: #36705E !important; }
+html[data-theme="light"]:root:root:root #root .app main[data-section="quran"] .ol-list:not(.reciters-list) .ol-row:nth-child(3n+1) { background: #FDF8EC !important; border-color: #DEC894 !important; }
+html[data-theme="light"]:root:root:root #root .app main[data-section="quran"] .ol-list:not(.reciters-list) .ol-row:nth-child(3n+2) { background: #F0F6FB !important; border-color: #B7CFE2 !important; }
+html[data-theme="light"]:root:root:root #root .app main[data-section="quran"] .ol-list:not(.reciters-list) .ol-row:nth-child(3n)   { background: #F1F8F4 !important; border-color: #B7D6C5 !important; }
+html[data-theme="dark"]:root:root:root #root .app main[data-section="quran"] .ol-list:not(.reciters-list) .ol-row:nth-child(3n+1)  { background: #27231A !important; border-color: #6B5B37 !important; }
+html[data-theme="dark"]:root:root:root #root .app main[data-section="quran"] .ol-list:not(.reciters-list) .ol-row:nth-child(3n+2)  { background: #172B3C !important; border-color: #396588 !important; }
+html[data-theme="dark"]:root:root:root #root .app main[data-section="quran"] .ol-list:not(.reciters-list) .ol-row:nth-child(3n)    { background: #16302B !important; border-color: #36705E !important; }
 
 /* Standalone Reciters Cards in Dark Mode (Modal inside .mf-sheet keeps its light-paper tokens) */
-html[data-theme="dark"] #root .app main[data-section="quran"] .reciters-library:not(.mf-sheet .reciters-library) .reciter-card {
+html[data-theme="dark"]:root:root:root #root .app main[data-section="quran"] .reciters-library:not(.mf-sheet .reciters-library) .reciter-card {
   background: #172A38 !important;
   border-color: #32526B !important;
 }
-html[data-theme="dark"] #root .app main[data-section="quran"] .reciters-library:not(.mf-sheet .reciters-library) .reciter-card.reciter-selected {
+html[data-theme="dark"]:root:root:root #root .app main[data-section="quran"] .reciters-library:not(.mf-sheet .reciters-library) .reciter-card.reciter-selected {
   background: #1A3A35 !important;
   border-color: #7FD2AE !important;
 }
-html[data-theme="dark"] #root .app main[data-section="quran"] .reciters-library:not(.mf-sheet .reciters-library) .reciters-search-box,
-html[data-theme="dark"] #root .app main[data-section="quran"] .reciters-library:not(.mf-sheet .reciters-library) .reciter-inline-moshaf,
-html[data-theme="dark"] #root .app main[data-section="quran"] .reciters-library:not(.mf-sheet .reciters-library) .reciters-single-surah select {
+html[data-theme="dark"]:root:root:root #root .app main[data-section="quran"] .reciters-library:not(.mf-sheet .reciters-library) .reciters-search-box,
+html[data-theme="dark"]:root:root:root #root .app main[data-section="quran"] .reciters-library:not(.mf-sheet .reciters-library) .reciter-inline-moshaf,
+html[data-theme="dark"]:root:root:root #root .app main[data-section="quran"] .reciters-library:not(.mf-sheet .reciters-library) .reciters-single-surah select {
   background: #11212E !important;
   border-color: #3B5B75 !important;
   color: #F1F5F8 !important;
 }
-html[data-theme="dark"] #root .app main[data-section="quran"] .reciters-library:not(.mf-sheet .reciters-library) .reciters-tabs button:not(.active),
-html[data-theme="dark"] #root .app main[data-section="quran"] .reciters-library:not(.mf-sheet .reciters-library) .reciters-scope-chip:not(.active),
-html[data-theme="dark"] #root .app main[data-section="quran"] .reciters-library:not(.mf-sheet .reciters-library) .reciter-btn-dl {
+html[data-theme="dark"]:root:root:root #root .app main[data-section="quran"] .reciters-library:not(.mf-sheet .reciters-library) .reciters-tabs button:not(.active),
+html[data-theme="dark"]:root:root:root #root .app main[data-section="quran"] .reciters-library:not(.mf-sheet .reciters-library) .reciters-scope-chip:not(.active),
+html[data-theme="dark"]:root:root:root #root .app main[data-section="quran"] .reciters-library:not(.mf-sheet .reciters-library) .reciter-btn-dl {
   background: #172A38 !important;
   border-color: #32526B !important;
   color: #E9F1EE !important;
 }
-html[data-theme="dark"] #root .app main[data-section="quran"] .reciters-library:not(.mf-sheet .reciters-library) .reciters-mini-refresh {
+html[data-theme="dark"]:root:root:root #root .app main[data-section="quran"] .reciters-library:not(.mf-sheet .reciters-library) .reciters-mini-refresh {
   background: #172A38 !important;
   border-color: #32526B !important;
   color: #E9F1EE !important;
 }
-html[data-theme="dark"] #root .app .mf-sheet-reciters .soft-btn {
+html[data-theme="dark"]:root:root:root #root .app .mf-sheet-reciters .soft-btn {
   background: rgba(22, 61, 52, .08) !important;
   color: #163d34 !important;
   border: 1px solid rgba(22, 61, 52, .18) !important;
 }
-html[data-theme="dark"] #root .app .mf-sheet-reciters .soft-btn.selected {
+html[data-theme="dark"]:root:root:root #root .app .mf-sheet-reciters .soft-btn.selected {
   background: #163d34 !important;
   color: #ffffff !important;
 }
-html[data-theme="dark"] #root .app .mf-sheet-reciters .reciter-card {
+html[data-theme="dark"]:root:root:root #root .app .mf-sheet-reciters .reciter-card {
   background: #fffdf8 !important;
   border-color: rgba(22, 61, 52, .18) !important;
   color: #1a2a24 !important;
 }
-html[data-theme="dark"] #root .app .mf-sheet-reciters .reciter-card.reciter-selected {
+html[data-theme="dark"]:root:root:root #root .app .mf-sheet-reciters .reciter-card.reciter-selected {
   background: #EAF5EE !important;
   border-color: #163d34 !important;
 }
 
 /* Quran Journey & Mini Stats */
-html[data-theme="light"] #root .app main[data-section="quran"] .quran-journey { background: #F5F7F3 !important; border-color: #C7D4C7 !important; }
-html[data-theme="dark"] #root .app main[data-section="quran"] .quran-journey  { background: #162B3A !important; border-color: #345972 !important; }
+html[data-theme="light"]:root:root:root #root .app main[data-section="quran"] .quran-journey { background: #F5F7F3 !important; border-color: #C7D4C7 !important; }
+html[data-theme="dark"]:root:root:root #root .app main[data-section="quran"] .quran-journey  { background: #162B3A !important; border-color: #345972 !important; }
 
-html[data-theme="light"] #root .app main[data-section="quran"] .quran-journey-stats > div:nth-child(1) { background: #EDF7F2 !important; border-color: #AED3C2 !important; }
-html[data-theme="light"] #root .app main[data-section="quran"] .quran-journey-stats > div:nth-child(2) { background: #FCF6E6 !important; border-color: #DFC586 !important; }
-html[data-theme="light"] #root .app main[data-section="quran"] .quran-journey-stats > div:nth-child(3) { background: #EFF1FA !important; border-color: #B3BBE2 !important; }
-html[data-theme="light"] #root .app main[data-section="quran"] .quran-journey-stats > div:nth-child(4) { background: #FBF2EB !important; border-color: #DFBEA6 !important; }
+html[data-theme="light"]:root:root:root #root .app main[data-section="quran"] .quran-journey-stats > div:nth-child(1) { background: #EDF7F2 !important; border-color: #AED3C2 !important; }
+html[data-theme="light"]:root:root:root #root .app main[data-section="quran"] .quran-journey-stats > div:nth-child(2) { background: #FCF6E6 !important; border-color: #DFC586 !important; }
+html[data-theme="light"]:root:root:root #root .app main[data-section="quran"] .quran-journey-stats > div:nth-child(3) { background: #EFF1FA !important; border-color: #B3BBE2 !important; }
+html[data-theme="light"]:root:root:root #root .app main[data-section="quran"] .quran-journey-stats > div:nth-child(4) { background: #FBF2EB !important; border-color: #DFBEA6 !important; }
 
-html[data-theme="dark"] #root .app main[data-section="quran"] .quran-journey-stats > div:nth-child(1)  { background: #16332D !important; border-color: #357662 !important; }
-html[data-theme="dark"] #root .app main[data-section="quran"] .quran-journey-stats > div:nth-child(2)  { background: #2C2617 !important; border-color: #7A6332 !important; }
-html[data-theme="dark"] #root .app main[data-section="quran"] .quran-journey-stats > div:nth-child(3)  { background: #1D2642 !important; border-color: #475A94 !important; }
-html[data-theme="dark"] #root .app main[data-section="quran"] .quran-journey-stats > div:nth-child(4)  { background: #2F231B !important; border-color: #7C5339 !important; }
+html[data-theme="dark"]:root:root:root #root .app main[data-section="quran"] .quran-journey-stats > div:nth-child(1)  { background: #16332D !important; border-color: #357662 !important; }
+html[data-theme="dark"]:root:root:root #root .app main[data-section="quran"] .quran-journey-stats > div:nth-child(2)  { background: #2C2617 !important; border-color: #7A6332 !important; }
+html[data-theme="dark"]:root:root:root #root .app main[data-section="quran"] .quran-journey-stats > div:nth-child(3)  { background: #1D2642 !important; border-color: #475A94 !important; }
+html[data-theme="dark"]:root:root:root #root .app main[data-section="quran"] .quran-journey-stats > div:nth-child(4)  { background: #2F231B !important; border-color: #7C5339 !important; }
 
 /* Revision Stat Cards (4 Distinct Cards) */
-html[data-theme="light"] #root .app main[data-section="quran"] .rev-stat-grid .rev-stat-card:nth-child(1) { background: #EDF7F2 !important; border-color: #AED3C2 !important; }
-html[data-theme="light"] #root .app main[data-section="quran"] .rev-stat-grid .rev-stat-card:nth-child(1)::before { background: #16684E !important; }
-html[data-theme="light"] #root .app main[data-section="quran"] .rev-stat-grid .rev-stat-card:nth-child(2) { background: #FCF6E6 !important; border-color: #DFC586 !important; }
-html[data-theme="light"] #root .app main[data-section="quran"] .rev-stat-grid .rev-stat-card:nth-child(2)::before { background: #9C7018 !important; }
-html[data-theme="light"] #root .app main[data-section="quran"] .rev-stat-grid .rev-stat-card:nth-child(3) { background: #EDF5FB !important; border-color: #A9CBE2 !important; }
-html[data-theme="light"] #root .app main[data-section="quran"] .rev-stat-grid .rev-stat-card:nth-child(3)::before { background: #22638E !important; }
-html[data-theme="light"] #root .app main[data-section="quran"] .rev-stat-grid .rev-stat-card:nth-child(4) { background: #FBF2EB !important; border-color: #DFBEA6 !important; }
-html[data-theme="light"] #root .app main[data-section="quran"] .rev-stat-grid .rev-stat-card:nth-child(4)::before { background: #874723 !important; }
+html[data-theme="light"]:root:root:root #root .app main[data-section="quran"] .rev-stat-grid .rev-stat-card:nth-child(1) { background: #EDF7F2 !important; border-color: #AED3C2 !important; }
+html[data-theme="light"]:root:root:root #root .app main[data-section="quran"] .rev-stat-grid .rev-stat-card:nth-child(1)::before { background: #16684E !important; }
+html[data-theme="light"]:root:root:root #root .app main[data-section="quran"] .rev-stat-grid .rev-stat-card:nth-child(2) { background: #FCF6E6 !important; border-color: #DFC586 !important; }
+html[data-theme="light"]:root:root:root #root .app main[data-section="quran"] .rev-stat-grid .rev-stat-card:nth-child(2)::before { background: #9C7018 !important; }
+html[data-theme="light"]:root:root:root #root .app main[data-section="quran"] .rev-stat-grid .rev-stat-card:nth-child(3) { background: #EDF5FB !important; border-color: #A9CBE2 !important; }
+html[data-theme="light"]:root:root:root #root .app main[data-section="quran"] .rev-stat-grid .rev-stat-card:nth-child(3)::before { background: #22638E !important; }
+html[data-theme="light"]:root:root:root #root .app main[data-section="quran"] .rev-stat-grid .rev-stat-card:nth-child(4) { background: #FBF2EB !important; border-color: #DFBEA6 !important; }
+html[data-theme="light"]:root:root:root #root .app main[data-section="quran"] .rev-stat-grid .rev-stat-card:nth-child(4)::before { background: #874723 !important; }
 
-html[data-theme="dark"] #root .app main[data-section="quran"] .rev-stat-grid .rev-stat-card:nth-child(1)  { background: #16332D !important; border-color: #357662 !important; }
-html[data-theme="dark"] #root .app main[data-section="quran"] .rev-stat-grid .rev-stat-card:nth-child(1)::before { background: #74D1AF !important; }
-html[data-theme="dark"] #root .app main[data-section="quran"] .rev-stat-grid .rev-stat-card:nth-child(2)  { background: #2C2617 !important; border-color: #7A6332 !important; }
-html[data-theme="dark"] #root .app main[data-section="quran"] .rev-stat-grid .rev-stat-card:nth-child(2)::before { background: #E8C673 !important; }
-html[data-theme="dark"] #root .app main[data-section="quran"] .rev-stat-grid .rev-stat-card:nth-child(3)  { background: #162C3D !important; border-color: #39698C !important; }
-html[data-theme="dark"] #root .app main[data-section="quran"] .rev-stat-grid .rev-stat-card:nth-child(3)::before { background: #84C0EB !important; }
-html[data-theme="dark"] #root .app main[data-section="quran"] .rev-stat-grid .rev-stat-card:nth-child(4)  { background: #2F231B !important; border-color: #7C5339 !important; }
-html[data-theme="dark"] #root .app main[data-section="quran"] .rev-stat-grid .rev-stat-card:nth-child(4)::before { background: #E9A98A !important; }
+html[data-theme="dark"]:root:root:root #root .app main[data-section="quran"] .rev-stat-grid .rev-stat-card:nth-child(1)  { background: #16332D !important; border-color: #357662 !important; }
+html[data-theme="dark"]:root:root:root #root .app main[data-section="quran"] .rev-stat-grid .rev-stat-card:nth-child(1)::before { background: #74D1AF !important; }
+html[data-theme="dark"]:root:root:root #root .app main[data-section="quran"] .rev-stat-grid .rev-stat-card:nth-child(2)  { background: #2C2617 !important; border-color: #7A6332 !important; }
+html[data-theme="dark"]:root:root:root #root .app main[data-section="quran"] .rev-stat-grid .rev-stat-card:nth-child(2)::before { background: #E8C673 !important; }
+html[data-theme="dark"]:root:root:root #root .app main[data-section="quran"] .rev-stat-grid .rev-stat-card:nth-child(3)  { background: #162C3D !important; border-color: #39698C !important; }
+html[data-theme="dark"]:root:root:root #root .app main[data-section="quran"] .rev-stat-grid .rev-stat-card:nth-child(3)::before { background: #84C0EB !important; }
+html[data-theme="dark"]:root:root:root #root .app main[data-section="quran"] .rev-stat-grid .rev-stat-card:nth-child(4)  { background: #2F231B !important; border-color: #7C5339 !important; }
+html[data-theme="dark"]:root:root:root #root .app main[data-section="quran"] .rev-stat-grid .rev-stat-card:nth-child(4)::before { background: #E9A98A !important; }
 
 /* Progress Stat Cards & Separation Columns */
-html[data-theme="light"] #root .app main[data-section="quran"] .quran-stat-grid > .panel:nth-child(1) { background: #EDF7F2 !important; border-color: #AED3C2 !important; }
-html[data-theme="light"] #root .app main[data-section="quran"] .quran-stat-grid > .panel:nth-child(2) { background: #FCF6E6 !important; border-color: #DFC586 !important; }
-html[data-theme="light"] #root .app main[data-section="quran"] .quran-stat-grid > .panel:nth-child(3) { background: #EDF5FB !important; border-color: #A9CBE2 !important; }
-html[data-theme="light"] #root .app main[data-section="quran"] .quran-stat-grid > .panel:nth-child(4) { background: #FBF2EB !important; border-color: #DFBEA6 !important; }
+html[data-theme="light"]:root:root:root #root .app main[data-section="quran"] .quran-stat-grid > .panel:nth-child(1) { background: #EDF7F2 !important; border-color: #AED3C2 !important; }
+html[data-theme="light"]:root:root:root #root .app main[data-section="quran"] .quran-stat-grid > .panel:nth-child(2) { background: #FCF6E6 !important; border-color: #DFC586 !important; }
+html[data-theme="light"]:root:root:root #root .app main[data-section="quran"] .quran-stat-grid > .panel:nth-child(3) { background: #EDF5FB !important; border-color: #A9CBE2 !important; }
+html[data-theme="light"]:root:root:root #root .app main[data-section="quran"] .quran-stat-grid > .panel:nth-child(4) { background: #FBF2EB !important; border-color: #DFBEA6 !important; }
 
-html[data-theme="dark"] #root .app main[data-section="quran"] .quran-stat-grid > .panel:nth-child(1)  { background: #16332D !important; border-color: #357662 !important; }
-html[data-theme="dark"] #root .app main[data-section="quran"] .quran-stat-grid > .panel:nth-child(2)  { background: #2C2617 !important; border-color: #7A6332 !important; }
-html[data-theme="dark"] #root .app main[data-section="quran"] .quran-stat-grid > .panel:nth-child(3)  { background: #162C3D !important; border-color: #39698C !important; }
-html[data-theme="dark"] #root .app main[data-section="quran"] .quran-stat-grid > .panel:nth-child(4)  { background: #2F231B !important; border-color: #7C5339 !important; }
+html[data-theme="dark"]:root:root:root #root .app main[data-section="quran"] .quran-stat-grid > .panel:nth-child(1)  { background: #16332D !important; border-color: #357662 !important; }
+html[data-theme="dark"]:root:root:root #root .app main[data-section="quran"] .quran-stat-grid > .panel:nth-child(2)  { background: #2C2617 !important; border-color: #7A6332 !important; }
+html[data-theme="dark"]:root:root:root #root .app main[data-section="quran"] .quran-stat-grid > .panel:nth-child(3)  { background: #162C3D !important; border-color: #39698C !important; }
+html[data-theme="dark"]:root:root:root #root .app main[data-section="quran"] .quran-stat-grid > .panel:nth-child(4)  { background: #2F231B !important; border-color: #7C5339 !important; }
 
-html[data-theme="light"] #root .app main[data-section="quran"] .quran-separation-columns > div:nth-child(1) { background: #EDF7F2 !important; border-color: #AED3C2 !important; }
-html[data-theme="light"] #root .app main[data-section="quran"] .quran-separation-columns > div:nth-child(2) { background: #FCF6E6 !important; border-color: #DFC586 !important; }
-html[data-theme="light"] #root .app main[data-section="quran"] .quran-separation-columns > div:nth-child(3) { background: #EDF5FB !important; border-color: #A9CBE2 !important; }
-html[data-theme="dark"] #root .app main[data-section="quran"] .quran-separation-columns > div:nth-child(1)  { background: #16332D !important; border-color: #357662 !important; }
-html[data-theme="dark"] #root .app main[data-section="quran"] .quran-separation-columns > div:nth-child(2)  { background: #2C2617 !important; border-color: #7A6332 !important; }
-html[data-theme="dark"] #root .app main[data-section="quran"] .quran-separation-columns > div:nth-child(3)  { background: #162C3D !important; border-color: #39698C !important; }
+html[data-theme="light"]:root:root:root #root .app main[data-section="quran"] .quran-separation-columns > div:nth-child(1) { background: #EDF7F2 !important; border-color: #AED3C2 !important; }
+html[data-theme="light"]:root:root:root #root .app main[data-section="quran"] .quran-separation-columns > div:nth-child(2) { background: #FCF6E6 !important; border-color: #DFC586 !important; }
+html[data-theme="light"]:root:root:root #root .app main[data-section="quran"] .quran-separation-columns > div:nth-child(3) { background: #EDF5FB !important; border-color: #A9CBE2 !important; }
+html[data-theme="dark"]:root:root:root #root .app main[data-section="quran"] .quran-separation-columns > div:nth-child(1)  { background: #16332D !important; border-color: #357662 !important; }
+html[data-theme="dark"]:root:root:root #root .app main[data-section="quran"] .quran-separation-columns > div:nth-child(2)  { background: #2C2617 !important; border-color: #7A6332 !important; }
+html[data-theme="dark"]:root:root:root #root .app main[data-section="quran"] .quran-separation-columns > div:nth-child(3)  { background: #162C3D !important; border-color: #39698C !important; }
 
 /* Hadith Book Cards & Hadith Result Cards (Unified theme to maintain focus and avoid distraction) */
-html[data-theme="light"] #root .app main[data-section="quran"] .quran-hadith-book-grid button {
+html[data-theme="light"]:root:root:root #root .app main[data-section="quran"] .quran-hadith-book-grid button {
   background: #FCFAF6 !important;
   border-color: #E2DDD3 !important;
 }
-html[data-theme="light"] #root .app main[data-section="quran"] .quran-hadith-book-grid button:hover {
+html[data-theme="light"]:root:root:root #root .app main[data-section="quran"] .quran-hadith-book-grid button:hover {
   background: #F4F1E8 !important;
   border-color: #CBC4B5 !important;
 }
-html[data-theme="light"] #root .app main[data-section="quran"] .quran-hadith-book-grid button.active {
+html[data-theme="light"]:root:root:root #root .app main[data-section="quran"] .quran-hadith-book-grid button.active {
   background: #DCECE4 !important;
   border-color: #165B43 !important;
   box-shadow: inset 0 0 0 1px #165B43 !important;
 }
 
-html[data-theme="dark"] #root .app main[data-section="quran"] .quran-hadith-book-grid button {
+html[data-theme="dark"]:root:root:root #root .app main[data-section="quran"] .quran-hadith-book-grid button {
   background: #182823 !important;
   border-color: #2F4D42 !important;
 }
-html[data-theme="dark"] #root .app main[data-section="quran"] .quran-hadith-book-grid button:hover {
+html[data-theme="dark"]:root:root:root #root .app main[data-section="quran"] .quran-hadith-book-grid button:hover {
   background: #20352F !important;
   border-color: #3E6457 !important;
 }
-html[data-theme="dark"] #root .app main[data-section="quran"] .quran-hadith-book-grid button.active {
+html[data-theme="dark"]:root:root:root #root .app main[data-section="quran"] .quran-hadith-book-grid button.active {
   background: #20493E !important;
   border-color: #84DBB8 !important;
   box-shadow: inset 0 0 0 1px #84DBB8 !important;
 }
 
 /* Hadith text cards: unified tranquil card color and accent border for all hadiths */
-html[data-theme="light"] #root .app main[data-section="quran"] .quran-hadith-list li {
+html[data-theme="light"]:root:root:root #root .app main[data-section="quran"] .quran-hadith-list li {
   background: #FCFAF6 !important;
   border-color: #E2DDD3 !important;
   border-inline-start: 4px solid #1C6650 !important;
 }
 
-html[data-theme="dark"] #root .app main[data-section="quran"] .quran-hadith-list li {
+html[data-theme="dark"]:root:root:root #root .app main[data-section="quran"] .quran-hadith-list li {
   background: #182823 !important;
   border-color: #2F4D42 !important;
   border-inline-start: 4px solid #57A388 !important;
 }
 
 /* Routine, Plans & Reflections Cards */
-html[data-theme="light"] #root .app main[data-section="quran"] :is(.quran-today-list, .quran-routine-list, .quran-plan-list, .quran-reflection-list) > li:nth-child(odd)  { background: #FDF9F0 !important; border-color: #DFD2B8 !important; }
-html[data-theme="light"] #root .app main[data-section="quran"] :is(.quran-today-list, .quran-routine-list, .quran-plan-list, .quran-reflection-list) > li:nth-child(even) { background: #F2F7FB !important; border-color: #C0D3E4 !important; }
-html[data-theme="light"] #root .app main[data-section="quran"] .quran-today-list > li.done { background: #EAF5EE !important; border-color: #9CC7AE !important; }
+html[data-theme="light"]:root:root:root #root .app main[data-section="quran"] :is(.quran-today-list, .quran-routine-list, .quran-plan-list, .quran-reflection-list) > li:nth-child(odd)  { background: #FDF9F0 !important; border-color: #DFD2B8 !important; }
+html[data-theme="light"]:root:root:root #root .app main[data-section="quran"] :is(.quran-today-list, .quran-routine-list, .quran-plan-list, .quran-reflection-list) > li:nth-child(even) { background: #F2F7FB !important; border-color: #C0D3E4 !important; }
+html[data-theme="light"]:root:root:root #root .app main[data-section="quran"] .quran-today-list > li.done { background: #EAF5EE !important; border-color: #9CC7AE !important; }
 
-html[data-theme="dark"] #root .app main[data-section="quran"] :is(.quran-today-list, .quran-routine-list, .quran-plan-list, .quran-reflection-list) > li:nth-child(odd)   { background: #192D3E !important; border-color: #365671 !important; }
-html[data-theme="dark"] #root .app main[data-section="quran"] :is(.quran-today-list, .quran-routine-list, .quran-plan-list, .quran-reflection-list) > li:nth-child(even)  { background: #23263B !important; border-color: #49527E !important; }
-html[data-theme="dark"] #root .app main[data-section="quran"] .quran-today-list > li.done  { background: #18362D !important; border-color: #3D7C66 !important; }
+html[data-theme="dark"]:root:root:root #root .app main[data-section="quran"] :is(.quran-today-list, .quran-routine-list, .quran-plan-list, .quran-reflection-list) > li:nth-child(odd)   { background: #192D3E !important; border-color: #365671 !important; }
+html[data-theme="dark"]:root:root:root #root .app main[data-section="quran"] :is(.quran-today-list, .quran-routine-list, .quran-plan-list, .quran-reflection-list) > li:nth-child(even)  { background: #23263B !important; border-color: #49527E !important; }
+html[data-theme="dark"]:root:root:root #root .app main[data-section="quran"] .quran-today-list > li.done  { background: #18362D !important; border-color: #3D7C66 !important; }
 
 /* Azkar Category Cards (Higher specificity than theme-engine.css) */
-html[data-theme="light"] #root .app main[data-section="quran"] .azkar-page .azkar-category:nth-child(4n+1) { background: #EDF7F2 !important; border-color: #AED3C2 !important; }
-html[data-theme="light"] #root .app main[data-section="quran"] .azkar-page .azkar-category:nth-child(4n+2) { background: #FCF6E6 !important; border-color: #DFC586 !important; }
-html[data-theme="light"] #root .app main[data-section="quran"] .azkar-page .azkar-category:nth-child(4n+3) { background: #EDF5FB !important; border-color: #A9CBE2 !important; }
-html[data-theme="light"] #root .app main[data-section="quran"] .azkar-page .azkar-category:nth-child(4n)   { background: #F5EFF9 !important; border-color: #CBB8E0 !important; }
+html[data-theme="light"]:root:root:root #root .app main[data-section="quran"] .azkar-page .azkar-category:nth-child(4n+1) { background: #EDF7F2 !important; border-color: #AED3C2 !important; }
+html[data-theme="light"]:root:root:root #root .app main[data-section="quran"] .azkar-page .azkar-category:nth-child(4n+2) { background: #FCF6E6 !important; border-color: #DFC586 !important; }
+html[data-theme="light"]:root:root:root #root .app main[data-section="quran"] .azkar-page .azkar-category:nth-child(4n+3) { background: #EDF5FB !important; border-color: #A9CBE2 !important; }
+html[data-theme="light"]:root:root:root #root .app main[data-section="quran"] .azkar-page .azkar-category:nth-child(4n)   { background: #F5EFF9 !important; border-color: #CBB8E0 !important; }
 
-html[data-theme="dark"] #root .app main[data-section="quran"] .azkar-page .azkar-category:nth-child(4n+1)  { background: #16322C !important; border-color: #357360 !important; }
-html[data-theme="dark"] #root .app main[data-section="quran"] .azkar-page .azkar-category:nth-child(4n+2)  { background: #2B2517 !important; border-color: #776132 !important; }
-html[data-theme="dark"] #root .app main[data-section="quran"] .azkar-page .azkar-category:nth-child(4n+3)  { background: #162B3D !important; border-color: #38688C !important; }
-html[data-theme="dark"] #root .app main[data-section="quran"] .azkar-page .azkar-category:nth-child(4n)    { background: #262038 !important; border-color: #5C4D88 !important; }
+html[data-theme="dark"]:root:root:root #root .app main[data-section="quran"] .azkar-page .azkar-category:nth-child(4n+1)  { background: #16322C !important; border-color: #357360 !important; }
+html[data-theme="dark"]:root:root:root #root .app main[data-section="quran"] .azkar-page .azkar-category:nth-child(4n+2)  { background: #2B2517 !important; border-color: #776132 !important; }
+html[data-theme="dark"]:root:root:root #root .app main[data-section="quran"] .azkar-page .azkar-category:nth-child(4n+3)  { background: #162B3D !important; border-color: #38688C !important; }
+html[data-theme="dark"]:root:root:root #root .app main[data-section="quran"] .azkar-page .azkar-category:nth-child(4n)    { background: #262038 !important; border-color: #5C4D88 !important; }
 
 #root .app .azkar-category-head {
   min-height: 52px;
@@ -3702,8 +3753,8 @@ html[data-theme="dark"] #root .app main[data-section="quran"] .azkar-page .azkar
   #root .app .topbar > .crumb strong {
     max-width: 100%;
   }
-  html[data-theme="light"] #root .app .topbar,
-  html[data-theme="dark"] #root .app .topbar {
+  html[data-theme="light"]:root:root:root #root .app .topbar,
+  html[data-theme="dark"]:root:root:root #root .app .topbar {
     padding-right: 8px;
     padding-left: 8px;
   }
@@ -3728,8 +3779,8 @@ html[data-theme="dark"] #root .app main[data-section="quran"] .azkar-page .azkar
 /* Very narrow handsets (~320px): let the topbar wrap so the crumb takes a full
    row; every title fits and no control or the date is lost. */
 @media (max-width: 340px) {
-  html[data-theme="light"] #root .app .topbar,
-  html[data-theme="dark"] #root .app .topbar {
+  html[data-theme="light"]:root:root:root #root .app .topbar,
+  html[data-theme="dark"]:root:root:root #root .app .topbar {
     flex-wrap: wrap;
     row-gap: 4px;
   }
