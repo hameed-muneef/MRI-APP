@@ -5,8 +5,8 @@
 
 #root .app main[data-section] .strong-goals .soft-btn {
   background: #edf2f6;
-  color: #233b6b;
-  border: 1px solid #c9d5e4;
+  color: #244638;
+  border: 1px solid #D5CBB6;
   border-radius: 10px;
   min-height: 44px;
   font-weight: 700;
@@ -57,8 +57,8 @@
   place-items: center;
   flex-shrink: 0;
   background: #eaf0f6;
-  border: 1px solid #cdd9e7;
-  color: #233b6b;
+  border: 1px solid #D5CBB6;
+  color: #244638;
   border-radius: 10px;
   font-weight: 800;
   font-size: 15px;
@@ -138,7 +138,7 @@
   border-radius: 12px;
   padding: 4px 12px;
   margin-bottom: 14px;
-  color: #233b6b;
+  color: #244638;
 }
 
 #root .app .goal-search input {
@@ -165,7 +165,7 @@
   border: 1px dashed #c8d5cd;
   border-radius: 16px;
   padding: 26px 18px;
-  color: #233b6b;
+  color: #244638;
   text-align: center;
 }
 
@@ -192,8 +192,8 @@
 }
 
 #root .app .goal-plan-card.is-expanded {
-  border-color: #9cb2c9;
-  box-shadow: 0 4px 14px rgba(35, 59, 107, .08);
+  border-color: #D5CBB6;
+  box-shadow: 0 4px 14px rgba(36,70,56, .08);
 }
 
 #root .app .goal-plan-head {
@@ -221,7 +221,7 @@
 }
 
 #root .app .goal-plan-head p strong {
-  color: #233b6b;
+  color: #244638;
 }
 
 #root .app .goal-summary-count {
@@ -229,7 +229,7 @@
   margin-top: 8px;
   font-size: 12.5px;
   font-weight: 700;
-  color: #233b6b;
+  color: #244638;
 }
 
 #root .app .goal-head-actions {
@@ -326,7 +326,7 @@
 }
 
 #root .app .goal-meta span:last-child {
-  color: #233b6b;
+  color: #244638;
   font-weight: 700;
 }
 
@@ -389,7 +389,7 @@
   height: 20px;
   margin-top: 3px;
   flex-shrink: 0;
-  accent-color: #233b6b;
+  accent-color: #244638;
 }
 
 #root .app .goal-step-actions {
@@ -531,7 +531,7 @@
 }
 
 #root .app .goal-period-card-yearly {
-  --period-accent: #233b6b;
+  --period-accent: #244638;
   --period-tint: #edf1f7;
 }
 
@@ -677,7 +677,7 @@
   height: 40px;
   flex-shrink: 0;
   background: #edf1f7;
-  color: #233b6b;
+  color: #244638;
   border-radius: 11px;
 }
 
@@ -696,7 +696,7 @@
 
 #root .app .goal-history-total {
   margin-inline-start: auto;
-  color: #233b6b;
+  color: #244638;
   font-weight: 800;
   font-size: 13px;
   white-space: nowrap;
@@ -711,9 +711,9 @@
 
 #root .app .goal-history-filters button {
   min-height: 40px;
-  border: 1px solid #ccd7e3;
+  border: 1px solid #D5CBB6;
   background: #f5f7fa;
-  color: #364964;
+  color: #4A5A50;
   border-radius: 10px;
   padding: 7px 12px;
   font: inherit;
@@ -723,9 +723,9 @@
 }
 
 #root .app .goal-history-filters button.active {
-  background: #233b6b;
+  background: #244638;
   color: #ffffff;
-  border-color: #233b6b;
+  border-color: #244638;
 }
 
 #root .app .goal-history-period-picker {
@@ -762,7 +762,7 @@
 }
 
 #root .app .goal-history-selected {
-  color: #233b6b;
+  color: #244638;
   font-size: 13.5px;
   line-height: 1.6;
 }
@@ -826,7 +826,7 @@
 #root .app .goal-history-list li > span {
   font-size: 12px;
   font-weight: 700;
-  color: #233b6b;
+  color: #244638;
   padding-inline-start: 29px;
   width: 100%;
 }
