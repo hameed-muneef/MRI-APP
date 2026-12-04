@@ -382,10 +382,13 @@ export default function MushafPages({asset, state, onState, notify, autoPlayToke
   }, [doScrollToPage, reanchor, settleAnchor]);
 
   // الانتقالات بطلب المستخدم (سورة/جزء/صفحة/آية) تُلغي أي تثبيت قائم.
+  // نثبّت الهدف حتى يستقر التخطيط: الصفحات حول الهدف تُرسم وتُقاس بعد القفزة فتتغير
+  // الإزاحات (التقدير الافتراضي للارتفاع ≠ الفعلي)، وبدون التثبيت كان الانتقال يقف على
+  // صفحة قبل الهدف (الكهف ← ص٢٩٢ بدل ٢٩٣). أي لمس/عجلة من المستخدم يحرّر التثبيت.
   const scrollToPage = useCallback((target: number) => {
     releaseAnchor();
-    doScrollToPage(target);
-  }, [releaseAnchor, doScrollToPage]);
+    armAnchor(target);
+  }, [releaseAnchor, armAnchor]);
 
   // أي تغيّر في حجم حاوية الصفحات (إعادة تدفّق الخط، content-visibility) يُعيد
   // التمرير إلى الصفحة المثبّتة ويؤجّل الاستقرار حتى يهدأ التخطيط.
