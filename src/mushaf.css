@@ -706,3 +706,4 @@ html:not([data-theme="dark"]):root:root #root .app .mf-page{background:#F6F8F3!i
 html:not([data-theme="dark"]):root:root #root .app .mf-page-text{color:#1E2A24!important}
 
 /* mushaf redesign */
+.mf-search .mf-quick-jumps li button{border-color:var(--border);font-weight:700}

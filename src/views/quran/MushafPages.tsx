@@ -32,6 +32,7 @@ import {dayKey} from '../../achievement/dates';
 import {copyText, shareText} from './ui';
 import {useBackHandler} from '../../navigation/useBackHandler';
 import {toLatinDigits} from '../../lib/ui-numbers';
+import {resolveQuickJumps} from '../../quran/quick-jump';
 
 
 const AUTO_SCROLL_SPEEDS = [
@@ -188,6 +189,7 @@ export default function MushafPages({asset, state, onState, notify, autoPlayToke
   // تمرير من المستخدم (عجلة/لمس/مفاتيح تمرير/شريط التمرير) تُنهي التثبيت فورًا
   // فيُستأنف التتبع من الموضع الذي اختاره.
   const anchorPageRef = useRef<number | null>(null);
+  const surahTargetRef = useRef<{page: number; surah: number} | null>(null);
   const anchorArmedAtRef = useRef(0);
   const settleTimerRef = useRef<number | null>(null);
   const programmaticScrollRef = useRef(false);
@@ -346,7 +348,13 @@ export default function MushafPages({asset, state, onState, notify, autoPlayToke
     const wrap = wrapRef.current;
     if (!wrap) return;
     const base = wrap.getBoundingClientRect().top + window.scrollY;
-    const top = Math.max(0, base + (offsetsRef.current[target - 1] ?? 0) - TOOLBAR_OFFSET);
+    let top = Math.max(0, base + (offsetsRef.current[target - 1] ?? 0) - TOOLBAR_OFFSET);
+    // انتقال لسورة: نقف على عنوان السورة نفسه (يبدأ غالبًا في منتصف الصفحة) لا على أول الصفحة.
+    const st = surahTargetRef.current;
+    if (st && st.page === target) {
+      const band = wrap.querySelector<HTMLElement>(`.mf-page[data-page="${target}"] [data-surah-start="${st.surah}"]`);
+      if (band) top = Math.max(0, band.getBoundingClientRect().top + window.scrollY - TOOLBAR_OFFSET - 8);
+    }
     programmaticTopRef.current = top;
     programmaticScrollRef.current = true;
     window.scrollTo({top, behavior: 'auto'});
@@ -362,6 +370,7 @@ export default function MushafPages({asset, state, onState, notify, autoPlayToke
       if (anchor === null) return;
       anchorPageRef.current = null;
       doScrollToPage(anchor);
+      surahTargetRef.current = null;
     }, 250);
   }, [doScrollToPage]);
 
@@ -385,8 +394,9 @@ export default function MushafPages({asset, state, onState, notify, autoPlayToke
   // نثبّت الهدف حتى يستقر التخطيط: الصفحات حول الهدف تُرسم وتُقاس بعد القفزة فتتغير
   // الإزاحات (التقدير الافتراضي للارتفاع ≠ الفعلي)، وبدون التثبيت كان الانتقال يقف على
   // صفحة قبل الهدف (الكهف ← ص٢٩٢ بدل ٢٩٣). أي لمس/عجلة من المستخدم يحرّر التثبيت.
-  const scrollToPage = useCallback((target: number) => {
+  const scrollToPage = useCallback((target: number, surah?: number) => {
     releaseAnchor();
+    surahTargetRef.current = surah ? {page: target, surah} : null;
     armAnchor(target);
   }, [releaseAnchor, armAnchor]);
 
@@ -411,7 +421,7 @@ export default function MushafPages({asset, state, onState, notify, autoPlayToke
   // إنهاء التثبيت عند أي نيّة تمرير من المستخدم حتى لا يُفقد تمريره أثناء إعادة التخطيط.
   useEffect(() => {
     const SCROLL_KEYS = new Set(['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' ']);
-    const onAny = () => { if (anchorPageRef.current !== null) releaseAnchor(); };
+    const onAny = () => { if (anchorPageRef.current !== null) { releaseAnchor(); surahTargetRef.current = null; } };
     const onKey = (e: KeyboardEvent) => { if (SCROLL_KEYS.has(e.key)) onAny(); };
     window.addEventListener('wheel', onAny, {passive: true});
     window.addEventListener('touchstart', onAny, {passive: true});
@@ -847,14 +857,16 @@ export default function MushafPages({asset, state, onState, notify, autoPlayToke
   // انتقال واحد لكل الحالات: صفحات المصحف بتتشال من DOM في الاستماع، فالانتقال
   // بيتسجّل في pendingPage وبيتنفّذ بعد ما الوضع يبقى قراءة.
   const [pendingPage, setPendingPage] = useState<number | null>(null);
-  const goToPage = useCallback((target: number) => {
-    if (modeRef.current === 'read') { scrollToPage(target); return; }
+  const pendingSurahRef = useRef<number | undefined>(undefined);
+  const goToPage = useCallback((target: number, surah?: number) => {
+    if (modeRef.current === 'read') { scrollToPage(target, surah); return; }
+    pendingSurahRef.current = surah;
     setPendingPage(target);
     setMode('read');
   }, [scrollToPage]);
   useEffect(() => {
     if (mode !== 'read' || pendingPage === null) return;
-    const id = requestAnimationFrame(() => { scrollToPage(pendingPage); setPendingPage(null); });
+    const id = requestAnimationFrame(() => { scrollToPage(pendingPage, pendingSurahRef.current); pendingSurahRef.current = undefined; setPendingPage(null); });
     return () => cancelAnimationFrame(id);
   }, [mode, pendingPage, scrollToPage]);
 
@@ -877,7 +889,7 @@ export default function MushafPages({asset, state, onState, notify, autoPlayToke
   const jump = () => {
     if (jumpKind === 'surah') {
       const target = surahFirstPage.get(Number(jumpValue));
-      if (target) { goToPage(target); setSearchOpen(false); }
+      if (target) { goToPage(target, Number(jumpValue)); setSearchOpen(false); }
       return;
     }
     if (jumpKind === 'page') {
@@ -975,6 +987,7 @@ export default function MushafPages({asset, state, onState, notify, autoPlayToke
     }
   }, [active]);
 
+  const quickJumps = useMemo(() => resolveQuickJumps(asset.surahs, n => surahFirstPage.get(n), search, pages.length), [asset, surahFirstPage, search, pages.length]);
   const results = useMemo(() => (search.trim().length >= 2 ? searchVerses(asset, search, 30) : []), [asset, search]);
 
   // Esc / initial focus / swipe down for mobile ayah sheet.
@@ -1280,6 +1293,13 @@ export default function MushafPages({asset, state, onState, notify, autoPlayToke
         {searchTab === 'search' ? (
           <div className="mf-search">
             <label><Search size={15}/><input autoFocus value={search} onChange={event => setSearch(event.target.value)} placeholder="ابحث بالكلمة (بحث إملائي منفصل عن نص المصحف)"/></label>
+            {quickJumps.length > 0 && <ul className="mf-quick-jumps" aria-label="انتقال مباشر">{quickJumps.map(q => (
+              <li key={q.kind === 'surah' ? `s${q.surah}` : `p${q.page}`}>
+                <button type="button" className="mf-quick-jump" onClick={() => { setSearchOpen(false); setSearch(''); if (q.kind === 'surah') goToPage(q.page, q.surah); else goToPage(q.page); }}>
+                  <strong>{q.kind === 'surah' ? `اذهب إلى سورة ${q.name} · صفحة ${toArabicNumber(q.page)}` : `اذهب إلى صفحة ${toArabicNumber(q.page)}`}</strong>
+                </button>
+              </li>
+            ))}</ul>}
             {search.trim().length >= 2 && <p className="muted small">{toLatinDigits(results.length)} نتيجة{results.length >= 30 ? ' (أول 30)' : ''}</p>}
             <ul>{results.map(result => (
               <li key={`${result.verse.s}:${result.verse.a}`}>
@@ -1309,7 +1329,7 @@ export default function MushafPages({asset, state, onState, notify, autoPlayToke
                 </select>
               </div>
             </div>
-            <button type="button" className="mf-btn primary" onClick={jump} aria-label="انتقال">انتقال</button>
+            <button type="button" className="mf-btn primary" onClick={jump} aria-label="اذهب">اذهب</button>
           </div>
         )}
       </div>
@@ -1575,7 +1595,7 @@ const MushafPageList = function MushafPageList({asset, pages, surahStarts, sajda
             const key = `${verse.s}:${verse.a}`;
             const startsSurah = Boolean(starts?.has(verse.s) && verse.a === 1);
             return <span key={key}>
-              {startsSurah && <span className="mf-surah-band"><span className="mf-surah-band-inner">سُورَةُ {surahInfo(asset, verse.s)?.name ?? ''}</span></span>}
+              {startsSurah && <span className="mf-surah-band" data-surah-start={verse.s}><span className="mf-surah-band-inner">سُورَةُ {surahInfo(asset, verse.s)?.name ?? ''}</span></span>}
               {startsSurah && showsBasmala(verse.s) && <span className="mf-basmala">{basmala}</span>}
               <span
                 role="button"
