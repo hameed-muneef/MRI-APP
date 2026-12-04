@@ -765,6 +765,34 @@ html[data-theme="dark"]:root:root:root #root .app .mf-search-sheet li {
 html[data-theme="dark"]:root:root:root #root .app .mf-search-sheet .mf-icon-btn {
   background: #102c3f !important; color: #f1efe5 !important; border: 1px solid #5f8fa6 !important;
 }
+/* بقية أوراق المصحف (الآية، علاماتي، الختمة، المزيد، مكتبة القراء، القوائم المنبثقة) داكنة
+   فعلًا في الوضع الداكن بنفس سطح ورقة البحث، بدل ورقة بيضاء بحقول كحلية وعناوين باهتة. */
+html[data-theme="dark"]:root:root:root #root .app :is(.mf-sheet,.mf-sheet-mobile,.mf-popover) {
+  color-scheme: dark;
+  background: #132d46 !important;
+  color: #f1efe5 !important;
+  border-color: #31516b !important;
+  --text: #f1efe5; --text-primary: #f1efe5; --text-secondary: #d2ddd7; --muted: #afc0bb; --color-muted: #afc0bb;
+  --dark-ink: #f1efe5; --dark-body: #f1efe5; --dark-muted: #afc0bb;
+  --surface: #132d46; --surface-2: #102c3f;
+  --dark-surface: #132d46; --dark-surface-raised: #102c3f; --dark-surface-sunken: #0f2638;
+  --dark-line-card: #31516b; --dark-line-soft: #284761;
+  --border: rgba(255,255,255,.16);
+  --primary: #7fd2ae; --primary-soft: rgba(127,210,174,.14);
+}
+html[data-theme="dark"]:root:root:root #root .app :is(.mf-sheet,.mf-sheet-mobile,.mf-popover) :is(strong,em,small,p,label,h2,h3,h4,li,dt,dd,summary) { color: #f1efe5 !important; }
+html[data-theme="dark"]:root:root:root #root .app :is(.mf-sheet,.mf-sheet-mobile,.mf-popover) :is(.muted,small,.mf-sheet-foot,.mf-bm-meta) { color: #afc0bb !important; }
+html[data-theme="dark"]:root:root:root #root .app :is(.mf-sheet,.mf-sheet-mobile,.mf-popover) :is(select,input,textarea) {
+  color-scheme: dark;
+  background: #102c3f !important;
+  color: #f1efe5 !important;
+  border-color: #5f8fa6 !important;
+}
+html[data-theme="dark"]:root:root:root #root .app :is(.mf-sheet,.mf-sheet-mobile,.mf-popover) :is(input,textarea)::placeholder { color: #afc0bb !important; opacity: 1 !important; }
+html[data-theme="dark"]:root:root:root #root .app :is(.mf-sheet,.mf-sheet-mobile,.mf-popover) option { background: #102c3f; color: #f1efe5; }
+html[data-theme="dark"]:root:root:root #root .app :is(.mf-sheet,.mf-sheet-mobile,.mf-popover) :is(.mf-icon-btn,.icon-btn) { background: #102c3f !important; color: #f1efe5 !important; border: 1px solid #5f8fa6 !important; }
+html[data-theme="dark"]:root:root:root #root .app :is(.mf-sheet,.mf-sheet-mobile,.mf-popover) .mf-sheet-reciter-bar { background: rgba(127,210,174,.10) !important; border-color: rgba(127,210,174,.28) !important; }
+html[data-theme="dark"]:root:root:root #root .app :is(.mf-sheet,.mf-sheet-mobile,.mf-popover) .mf-sheet-reciter-label { color: #7fd2ae !important; }
 /* placeholder منتقي الدولة كان #98A49A على #F8F6EF = 2.39:1 (تحت AA) */
 html[data-theme="light"]:root:root:root #root .app .country-selector-control>input::placeholder {
   color: #52686a !important;
