@@ -11,12 +11,12 @@ html:root:root:root[data-theme="light"] #root .app.app main.main .feature-card[d
 html:root:root:root[data-theme="light"] #root .app.app main.main .feature-card[data-view="qibla"],
 html:root:root:root[data-theme="light"] #root .app.app main.main .home-achievement-entry,
 html:root:root:root[data-theme="light"] #root .app.app main.main .wide-card[data-section="haramain"],
-html:root:root:root[data-theme="light"] #root .app.app main.main .wide-card[data-section="accountability"] { --ac:#528AC7; --ac-ink:#1B5694; --ac-bg:#FFFFFF; }
+html:root:root:root[data-theme="light"] #root .app.app main.main .wide-card[data-section="accountability"] { --ac:#C9BEA4; --ac-ink:#244638; --ac-bg:#FFFDF7; }
 
 html:root:root:root[data-theme="light"] #root .app.app main.main :is(.home-next-card, .feature-card, .wide-card, .home-achievement-entry, .home-today-list, .home-today-entry, .home-admin-entry, .home-date-bar, .panel, .coach-today, .goal-coach-card, .goal-card, .wird-card, .today-task-card, .weekly-task, .weekly-unscheduled-card, .qibla-card, .qibla-steps, .qm-card):not(.quran-mushaf):not(.quran-search):not(.quran-reader-toolbar) {
-  border: 1.5px solid #528AC7 !important;
-  border-inline-start: 1.5px solid #528AC7 !important;
-  background: #FFFFFF !important;
+  border: 1.5px solid #C9BEA4 !important;
+  border-inline-start: 1.5px solid #C9BEA4 !important;
+  background: #FFFDF7 !important;
 }
 
 html:root:root:root[data-theme="light"] #root .app.app main.main :is(.coach-today, .goal-coach-card, .home-date-bar) {
@@ -25,22 +25,22 @@ html:root:root:root[data-theme="light"] #root .app.app main.main :is(.coach-toda
 
 html:root:root:root[data-theme="light"] #root .app.app main.main :is(.home-next-card, .feature-card, .wide-card, .home-achievement-entry, .home-today-list, .home-today-entry, .home-admin-entry, .today-task-card):hover {
   background: #F4F8FE !important;
-  border-color: #2B6CB0 !important;
+  border-color: #244638 !important;
 }
 
 html:root:root:root[data-theme="dark"] #root .app.app main.main .home-today-list,
 html:root:root:root[data-theme="dark"] #root .app.app main.main .feature-card[data-view="day"],
-html:root:root:root[data-theme="dark"] #root .app.app main.main .feature-card[data-view="mosques"] { --ac:#8CC5A8; --ac-ink:#8CC5A8; --ac-bg:#34586E; }
+html:root:root:root[data-theme="dark"] #root .app.app main.main .feature-card[data-view="mosques"] { --ac:#8CC5A8; --ac-ink:#8CC5A8; --ac-bg:#3A332B; }
 html:root:root:root[data-theme="dark"] #root .app.app main.main .home-next-card-prayer,
 html:root:root:root[data-theme="dark"] #root .app.app main.main .feature-card[data-view="week"],
-html:root:root:root[data-theme="dark"] #root .app.app main.main .wide-card[data-section="quran"] { --ac:#6CC4CB; --ac-ink:#6CC4CB; --ac-bg:#2F5874; }
+html:root:root:root[data-theme="dark"] #root .app.app main.main .wide-card[data-section="quran"] { --ac:#6CC4CB; --ac-ink:#6CC4CB; --ac-bg:#3A332B; }
 html:root:root:root[data-theme="dark"] #root .app.app main.main .home-next-card-reminders,
-html:root:root:root[data-theme="dark"] #root .app.app main.main .feature-card[data-view="goals"] { --ac:#E59A78; --ac-ink:#E59A78; --ac-bg:#425166; }
+html:root:root:root[data-theme="dark"] #root .app.app main.main .feature-card[data-view="goals"] { --ac:#E59A78; --ac-ink:#E59A78; --ac-bg:#3A332B; }
 html:root:root:root[data-theme="dark"] #root .app.app main.main .feature-card[data-view="month"],
-html:root:root:root[data-theme="dark"] #root .app.app main.main .feature-card[data-view="qibla"] { --ac:#8FB0DA; --ac-ink:#8FB0DA; --ac-bg:#345476; }
+html:root:root:root[data-theme="dark"] #root .app.app main.main .feature-card[data-view="qibla"] { --ac:#A9C7B4; --ac-ink:#A9C7B4; --ac-bg:#3A332B; }
 html:root:root:root[data-theme="dark"] #root .app.app main.main .home-achievement-entry,
-html:root:root:root[data-theme="dark"] #root .app.app main.main .wide-card[data-section="haramain"] { --ac:#E2C06E; --ac-ink:#E2C06E; --ac-bg:#425765; }
-html:root:root:root[data-theme="dark"] #root .app.app main.main .wide-card[data-section="accountability"] { --ac:#7EC8E3; --ac-ink:#7EC8E3; --ac-bg:#2E526E; }
+html:root:root:root[data-theme="dark"] #root .app.app main.main .wide-card[data-section="haramain"] { --ac:#E2C06E; --ac-ink:#E2C06E; --ac-bg:#3A332B; }
+html:root:root:root[data-theme="dark"] #root .app.app main.main .wide-card[data-section="accountability"] { --ac:#9BDCC4; --ac-ink:#9BDCC4; --ac-bg:#3A332B; }
 html[data-theme="dark"]:root:root:root #root .app.app main.main .home-next-card-prayer,
 html[data-theme="dark"]:root:root:root #root .app.app main.main .feature-card[data-view="week"],
 html[data-theme="dark"]:root:root:root #root .app.app main.main .wide-card[data-section="quran"],
@@ -85,9 +85,9 @@ html[data-theme="dark"]:root:root:root #root .app.app main.main .feature-card[da
 html[data-theme="dark"]:root:root:root #root .app.app main.main .feature-card[data-view="qibla"] :is(.home-next-icon,.feature-icon,.wide-icon,.home-today-icon),
 html[data-theme="dark"]:root:root:root #root .app.app main.main .wide-card[data-section="accountability"] :is(.home-next-icon,.feature-icon,.wide-icon,.home-today-icon) { color:var(--ac-ink) !important; border-color:color-mix(in srgb,var(--ac) 45%,transparent) !important; }
 html[data-theme="light"]:root:root:root #root .app.app main.main :is(.home-next-card, .feature-card, .wide-card, .home-achievement-entry, .home-today-list, .home-today-entry, .home-admin-entry) :is(.home-next-icon,.feature-icon,.wide-icon,.home-today-icon,.home-admin-icon) {
-  background:#EEF5FC !important;
-  color:#1B5694 !important;
-  border:1px solid #B5D1EE !important;
+  background:#EFE9DA !important;
+  color:#244638 !important;
+  border:1px solid #D5CBB6 !important;
 }
 /* الثلاثية المتناسقة للأيقونات في الوضع النهاري (أزرق ملكي + تيل بحري للقرآن والعبادة + ذهبي دافئ للإنجاز والحرمين والتنبيهات) */
 html[data-theme="light"]:root:root:root #root .app.app main.main :is(.home-next-card-prayer, .wide-card[data-section="quran"], .feature-card[data-view="mosques"]) :is(.home-next-icon,.feature-icon,.wide-icon),
@@ -102,26 +102,26 @@ html[data-theme="light"]:root:root:root #root .app.app main.main .coach-today-ic
   color:#8F6210 !important;
   border:1px solid #E4CFA0 !important;
 }
-html[data-theme="light"]:root:root:root #root .app.app main.main .home-date-bar svg { color:#1B5694 !important; }
+html[data-theme="light"]:root:root:root #root .app.app main.main .home-date-bar svg { color:#244638 !important; }
 html[data-theme="light"]:root:root:root #root .app.app main.main .home-greg-date::before { color:#C8A04A !important; }
-html[data-theme="light"]:root:root:root #root .app.app main.main .home-task-dot { background:#1B5694 !important; }
+html[data-theme="light"]:root:root:root #root .app.app main.main .home-task-dot { background:#244638 !important; }
 html[data-theme="light"]:root:root:root #root .app.app main.main .home-tasks-row-overdue .home-task-dot { background:#B8423B !important; }
 html[data-theme="light"]:root:root:root #root .app.app main.main .home-task-overdue { color:#B8423B !important; }
-html[data-theme="light"]:root:root:root #root .app.app main.main .progress-track { background:#E6EFF9 !important; }
-html[data-theme="light"]:root:root:root #root .app.app main.main .progress-track > div { background:#2B6CB0 !important; }
+html[data-theme="light"]:root:root:root #root .app.app main.main .progress-track { background:#EFE9DA !important; }
+html[data-theme="light"]:root:root:root #root .app.app main.main .progress-track > div { background:#244638 !important; }
 html[data-theme="light"]:root:root:root #root .app.app main.main :is(.wird-card.is-complete, .goal-card.is-complete) .progress-track > div { background:#1E6F5C !important; }
 html[data-theme="light"]:root:root:root #root .app.app main.main .wird-done-label { color:#1E6F5C !important; font-weight:700; background:transparent !important; border:0 !important; padding:0; }
 /* قوائم القرآن: في النهاري أبيض مع إطار أزرق 1.5px، وأيقونات من الثلاثية المتناسقة، وفي الليلي تيل كما هو */
-html[data-theme="light"]:root:root:root #root .app .quran-section-grid button:not(.active) { --qt:#528AC7; --qt-ink:#1B5694; --qt-bg:#FFFFFF; }
-html[data-theme="dark"]:root:root:root #root .app .quran-section-grid button:not(.active) { --qt:#6CC4CB; --qt-ink:#6CC4CB; --qt-bg:#2A4F6C; }
+html[data-theme="light"]:root:root:root #root .app .quran-section-grid button:not(.active) { --qt:#C9BEA4; --qt-ink:#244638; --qt-bg:#FFFFFF; }
+html[data-theme="dark"]:root:root:root #root .app .quran-section-grid button:not(.active) { --qt:#6CC4CB; --qt-ink:#6CC4CB; --qt-bg:#A9C7B4; }
 html[data-theme="light"]:root:root:root #root .app .quran-section-grid button:not(.active) {
-  border:1.5px solid #528AC7 !important;
-  border-inline-start:1.5px solid #528AC7 !important;
+  border:1.5px solid #C9BEA4 !important;
+  border-inline-start:1.5px solid #C9BEA4 !important;
   background:var(--qt-bg) !important;
 }
 html[data-theme="light"]:root:root:root #root .app .quran-section-grid button:not(.active):hover {
   background:#F4F8FE !important;
-  border-color:#2B6CB0 !important;
+  border-color:#244638 !important;
 }
 html[data-theme="dark"]:root:root:root #root .app .quran-section-grid button:not(.active) {
   border:1.5px solid color-mix(in srgb,var(--qt) 45%,transparent) !important;
@@ -129,8 +129,8 @@ html[data-theme="dark"]:root:root:root #root .app .quran-section-grid button:not
 }
 html:root:root:root #root .app .quran-section-grid button:not(.active) .quran-section-icon { color:var(--qt-ink) !important; }
 html[data-theme="light"]:root:root:root #root .app .quran-section-grid button:not(.active) .quran-section-icon {
-  background:#EEF5FC !important;
-  border:1px solid #B5D1EE !important;
+  background:#EFE9DA !important;
+  border:1px solid #D5CBB6 !important;
 }
 html[data-theme="light"]:root:root:root #root .app .quran-section-grid button:is([data-quran-tab="mushaf"],[data-quran-tab="reciters"],[data-quran-tab="hifz"],[data-quran-tab="revision"],[data-quran-tab="routine"]):not(.active) .quran-section-icon {
   background:#EAF6F6 !important;
@@ -142,9 +142,9 @@ html[data-theme="light"]:root:root:root #root .app .quran-section-grid button:is
   color:#8F6210 !important;
   border-color:#E4CFA0 !important;
 }
-html[data-theme="light"]:root:root:root #root .app.app main.main .home-today-list .home-task-meta { color:#46607A !important; }
-html[data-theme="light"]:root:root:root #root .app.app main.main .wide-card .inline-link { color:#1B5694 !important; }
-html[data-theme="dark"]:root:root:root #root .app.app main.main .home-today-list .home-task-meta { color:#D3DEEA !important; }
+html[data-theme="light"]:root:root:root #root .app.app main.main .home-today-list .home-task-meta { color:#5C655E !important; }
+html[data-theme="light"]:root:root:root #root .app.app main.main .wide-card .inline-link { color:#244638 !important; }
+html[data-theme="dark"]:root:root:root #root .app.app main.main .home-today-list .home-task-meta { color:#5A5044 !important; }
 html[data-theme="dark"]:root:root:root #root .app.app main.main .wide-card .inline-link { color:#F3EFE4 !important; }
 
 /* البار العلوي والبار السفلي في الوضع النهاري فقط: خلفية بيضاء ناصعة مع إطار أزرق 1.5px متناسق مع البطاقات (دون المساس بالوضع الليلي) */
@@ -154,45 +154,45 @@ html[data-theme="light"]:root:root:root #root .app.app > .topbar {
   background: rgba(255, 255, 255, 0.96) !important;
   -webkit-backdrop-filter: saturate(150%) blur(14px);
   backdrop-filter: saturate(150%) blur(14px);
-  border-bottom: 1.5px solid #528AC7 !important;
+  border-bottom: 1.5px solid #C9BEA4 !important;
   box-shadow: 0 3px 12px rgba(20, 48, 90, 0.06) !important;
-  color: #0F2942 !important;
+  color: #1F2A2A !important;
 }
 html[data-theme="light"]:root:root:root #root .app.app .topbar > .crumb,
 html[data-theme="light"]:root:root:root #root .app.app .topbar > .crumb strong {
-  color: #0F2942 !important;
+  color: #1F2A2A !important;
 }
 html[data-theme="light"]:root:root:root #root .app.app .topbar > .crumb .crumb-home {
-  color: #1B5694 !important;
+  color: #244638 !important;
 }
 html[data-theme="light"]:root:root:root #root .app.app .topbar > .crumb .crumb-home:hover {
-  background: #EEF5FC !important;
-  color: #144273 !important;
+  background: #EFE9DA !important;
+  color: #1D3B2F !important;
 }
 html[data-theme="light"]:root:root:root #root .app.app .topbar .top-actions .top-date {
-  color: #46607A !important;
+  color: #5C655E !important;
 }
 html[data-theme="light"]:root:root:root #root .app.app .topbar .top-date .hijri-inline {
-  color: #1B5694 !important;
+  color: #244638 !important;
 }
 html[data-theme="light"]:root:root:root #root .app.app .topbar .top-actions .top-clock {
-  color: #0F2942 !important;
+  color: #1F2A2A !important;
 }
 html[data-theme="light"]:root:root:root #root .app.app .topbar :is(.icon-btn, .notif-bell, .topbar-settings) {
-  background: #FFFFFF !important;
-  border: 1.5px solid #6095CE !important;
-  color: #1B5694 !important;
+  background: #FFFDF7 !important;
+  border: 1.5px solid #C9BEA4 !important;
+  color: #244638 !important;
 }
 html[data-theme="light"]:root:root:root #root .app.app .topbar :is(.icon-btn, .notif-bell, .topbar-settings) svg {
-  color: #1B5694 !important;
+  color: #244638 !important;
 }
 html[data-theme="light"]:root:root:root #root .app.app .topbar :is(.icon-btn, .notif-bell, .topbar-settings):hover {
-  background: #EEF5FC !important;
-  border-color: #1B5694 !important;
+  background: #EFE9DA !important;
+  border-color: #244638 !important;
 }
 html[data-theme="light"]:root:root:root #root .app.app .topbar .topbar-settings.active {
-  background: #1B5694 !important;
-  border-color: #144273 !important;
+  background: #244638 !important;
+  border-color: #1D3B2F !important;
   color: #FFFFFF !important;
 }
 html[data-theme="light"]:root:root:root #root .app.app .topbar .topbar-settings.active svg {
@@ -203,22 +203,22 @@ html[data-theme="light"]:root:root:root #root .app.app .topbar .notif-badge {
   color: #FFFFFF !important;
 }
 html[data-theme="light"]:root:root:root #root .app.app .topbar .user-chip {
-  background: #FFFFFF !important;
-  border: 1.5px solid #6095CE !important;
-  color: #0F2942 !important;
+  background: #FFFDF7 !important;
+  border: 1.5px solid #C9BEA4 !important;
+  color: #1F2A2A !important;
 }
 html[data-theme="light"]:root:root:root #root .app.app .topbar .user-chip:hover {
-  background: #EEF5FC !important;
-  border-color: #1B5694 !important;
+  background: #EFE9DA !important;
+  border-color: #244638 !important;
 }
 html[data-theme="light"]:root:root:root #root .app.app .topbar .user-chip-avatar {
-  background: #1B5694 !important;
+  background: #244638 !important;
   color: #FFFFFF !important;
 }
 html[data-theme="light"]:root:root:root #root .app.app .topbar .admin-entry {
-  background: #EEF5FC !important;
-  border: 1px solid #B5D1EE !important;
-  color: #1B5694 !important;
+  background: #EFE9DA !important;
+  border: 1px solid #D5CBB6 !important;
+  color: #244638 !important;
 }
 html[data-theme="light"]:root:root:root #root .app.app .topbar .top-date .cloud-status.offline {
   background: #FDF0EE !important;
@@ -230,63 +230,63 @@ html[data-theme="light"]:root:root:root #root .app.app .mobile-nav {
   background: rgba(255, 255, 255, 0.96) !important;
   -webkit-backdrop-filter: saturate(150%) blur(14px);
   backdrop-filter: saturate(150%) blur(14px);
-  border-top: 1.5px solid #528AC7 !important;
+  border-top: 1.5px solid #C9BEA4 !important;
   box-shadow: 0 -4px 18px rgba(20, 48, 90, 0.08) !important;
 }
 html[data-theme="light"]:root:root:root #root .app.app .mobile-nav button {
-  color: #46607A !important;
+  color: #5C655E !important;
   border: 1.5px solid transparent;
   border-radius: 12px;
 }
 html[data-theme="light"]:root:root:root #root .app.app .mobile-nav button svg,
 html[data-theme="light"]:root:root:root #root .app.app .mobile-nav button span {
-  color: #46607A !important;
+  color: #5C655E !important;
 }
 html[data-theme="light"]:root:root:root #root .app.app .mobile-nav button:hover {
   background: #F4F8FE !important;
-  color: #1B5694 !important;
+  color: #244638 !important;
 }
 html[data-theme="light"]:root:root:root #root .app.app .mobile-nav button:hover svg,
 html[data-theme="light"]:root:root:root #root .app.app .mobile-nav button:hover span {
-  color: #1B5694 !important;
+  color: #244638 !important;
 }
 html[data-theme="light"]:root:root:root #root .app.app .mobile-nav button.active,
 html[data-theme="light"]:root:root:root #root .app.app .mobile-nav button[data-section].active {
-  background: #EEF5FC !important;
-  border: 1.5px solid #528AC7 !important;
-  color: #1B5694 !important;
+  background: #EFE9DA !important;
+  border: 1.5px solid #C9BEA4 !important;
+  color: #244638 !important;
   border-radius: 12px;
-  box-shadow: 0 2px 6px rgba(27, 86, 148, 0.08) !important;
+  box-shadow: 0 2px 6px rgba(36,70,56, 0.08) !important;
 }
 html[data-theme="light"]:root:root:root #root .app.app .mobile-nav button.active svg,
 html[data-theme="light"]:root:root:root #root .app.app .mobile-nav button.active span,
 html[data-theme="light"]:root:root:root #root .app.app .mobile-nav button[data-section].active svg,
 html[data-theme="light"]:root:root:root #root .app.app .mobile-nav button[data-section].active span {
-  color: #1B5694 !important;
+  color: #244638 !important;
 }
 
 /* مهام اليوم (وضع التقرير + التعديل) في الوضع النهاري فقط بالأبيض والأزرق */
 html[data-theme="light"]:root:root:root #root .app.app main.main .today-task-card.is-editing,
 html[data-theme="light"]:root:root:root #root .app.app main.main .today-task-card.is-editing:hover {
-  background: #FFFFFF !important;
-  border-color: #1B5694 !important;
-  box-shadow: 0 6px 18px rgba(27, 86, 148, 0.10) !important;
+  background: #FFFDF7 !important;
+  border-color: #244638 !important;
+  box-shadow: 0 6px 18px rgba(36,70,56, 0.10) !important;
 }
 html[data-theme="light"]:root:root:root #root .app.app main.main .today-task-title {
-  color: #0F2942 !important;
+  color: #1F2A2A !important;
 }
 html[data-theme="light"]:root:root:root #root .app.app main.main .today-task-source,
 html[data-theme="light"]:root:root:root #root .app.app main.main .today-task-meta,
 html[data-theme="light"]:root:root:root #root .app.app main.main .today-task-time-chip.is-empty,
 html[data-theme="light"]:root:root:root #root .app.app main.main .today-task-notify-tag.is-off {
-  color: #46607A !important;
+  color: #5C655E !important;
 }
 html[data-theme="light"]:root:root:root #root .app.app main.main .today-task-time-chip {
-  color: #2B5480 !important;
+  color: #3C5A4B !important;
 }
 html[data-theme="light"]:root:root:root #root .app.app main.main .today-task-time-chip.is-confirmed,
 html[data-theme="light"]:root:root:root #root .app.app main.main .today-task-meta-item.is-confirmed {
-  color: #1B5694 !important;
+  color: #244638 !important;
 }
 html[data-theme="light"]:root:root:root #root .app.app main.main .task-notify-meta.active {
   color: #136F75 !important;
@@ -295,17 +295,17 @@ html[data-theme="light"]:root:root:root #root .app.app main.main .today-task-ala
   color: #8F6210 !important;
 }
 html[data-theme="light"]:root:root:root #root .app.app main.main .today-task-edit-btn {
-  background: #EEF5FC !important;
-  border: 1.5px solid #6095CE !important;
-  color: #1B5694 !important;
+  background: #EFE9DA !important;
+  border: 1.5px solid #C9BEA4 !important;
+  color: #244638 !important;
 }
 html[data-theme="light"]:root:root:root #root .app.app main.main .today-task-edit-btn:hover {
-  background: #DFECFA !important;
-  border-color: #1B5694 !important;
+  background: #EFE9DA !important;
+  border-color: #244638 !important;
 }
 html[data-theme="light"]:root:root:root #root .app.app main.main .today-task-edit-btn.is-open {
-  background: #1B5694 !important;
-  border-color: #144273 !important;
+  background: #244638 !important;
+  border-color: #1D3B2F !important;
   color: #FFFFFF !important;
 }
 html[data-theme="light"]:root:root:root #root .app.app main.main .today-task-complete-btn {
@@ -319,43 +319,43 @@ html[data-theme="light"]:root:root:root #root .app.app main.main .today-task-com
 }
 html[data-theme="light"]:root:root:root #root .app.app main.main .today-task-meta,
 html[data-theme="light"]:root:root:root #root .app.app main.main .today-task-schedule {
-  border-top-color: #D7E6F5 !important;
+  border-top-color: #E7DFCC !important;
 }
 html[data-theme="light"]:root:root:root #root .app.app main.main .today-task-field {
-  color: #0F2942 !important;
+  color: #1F2A2A !important;
 }
 html[data-theme="light"]:root:root:root #root .app.app main.main .today-task-field :is(input[type=date], select) {
-  border: 1.5px solid #6095CE !important;
-  background: #FFFFFF !important;
-  color: #0F2942 !important;
+  border: 1.5px solid #C9BEA4 !important;
+  background: #FFFDF7 !important;
+  color: #1F2A2A !important;
 }
 html[data-theme="light"]:root:root:root #root .app.app main.main .today-task-notify-btn {
   background: #F4F8FE !important;
-  border: 1.5px solid #B5D1EE !important;
-  color: #46607A !important;
+  border: 1.5px solid #D5CBB6 !important;
+  color: #5C655E !important;
 }
 html[data-theme="light"]:root:root:root #root .app.app main.main .today-task-notify-btn.is-on {
-  background: #EEF5FC !important;
-  border-color: #528AC7 !important;
-  color: #1B5694 !important;
+  background: #EFE9DA !important;
+  border-color: #C9BEA4 !important;
+  color: #244638 !important;
 }
 html[data-theme="light"]:root:root:root #root .app.app main.main .today-task-draft-btn {
-  background: #EEF5FC !important;
-  border: 1.5px solid #6095CE !important;
-  color: #1B5694 !important;
+  background: #EFE9DA !important;
+  border: 1.5px solid #C9BEA4 !important;
+  color: #244638 !important;
 }
 html[data-theme="light"]:root:root:root #root .app.app main.main .today-task-draft-btn:hover {
-  background: #DFECFA !important;
+  background: #EFE9DA !important;
 }
 html[data-theme="light"]:root:root:root #root .app.app main.main .today-tasks-view .soft-btn {
-  background: #EEF5FC !important;
-  border: 1.5px solid #B5D1EE !important;
-  color: #1B5694 !important;
+  background: #EFE9DA !important;
+  border: 1.5px solid #D5CBB6 !important;
+  color: #244638 !important;
 }
 html[data-theme="light"]:root:root:root #root .app.app main.main .today-tasks-view .task-notif-link.soft-btn {
-  background: #FFFFFF !important;
-  border: 1.5px solid #528AC7 !important;
-  color: #1B5694 !important;
+  background: #FFFDF7 !important;
+  border: 1.5px solid #C9BEA4 !important;
+  color: #244638 !important;
 }
 
 /* ===== المؤمن القوي (الوضع النهاري فقط): أبيض نقي + إطار أزرق 1.5px + تدرج لوني هادئ ===== */
@@ -366,10 +366,10 @@ html[data-theme="light"]:root:root:root #root .app.app main.main .goal-empty,
 html[data-theme="light"]:root:root:root #root .app.app main.main .goal-plan-card,
 html[data-theme="light"]:root:root:root #root .app.app main.main .goal-period-card,
 html[data-theme="light"]:root:root:root #root .app.app main.main .goal-history {
-  background: #FFFFFF !important;
-  border: 1.5px solid #528AC7 !important;
+  background: #FFFDF7 !important;
+  border: 1.5px solid #C9BEA4 !important;
   border-radius: 16px !important;
-  box-shadow: 0 3px 12px rgba(27, 86, 148, 0.06) !important;
+  box-shadow: 0 3px 12px rgba(36,70,56, 0.06) !important;
 }
 html[data-theme="light"]:root:root:root #root .app.app main.main .strong-goals-overview {
   background: linear-gradient(180deg, #FFFFFF 0%, #F4F8FE 100%) !important;
@@ -379,44 +379,44 @@ html[data-theme="light"]:root:root:root #root .app.app main.main .strong-goals-o
   color: #136F75 !important;
 }
 html[data-theme="light"]:root:root:root #root .app.app main.main .strong-goals-overview h1 {
-  color: #0F2942 !important;
+  color: #1F2A2A !important;
   font-size: 21px !important;
   font-weight: 800 !important;
 }
 html[data-theme="light"]:root:root:root #root .app.app main.main .strong-goals-summary-line {
-  color: #46607A !important;
+  color: #5C655E !important;
   font-weight: 500 !important;
 }
 html[data-theme="light"]:root:root:root #root .app.app main.main .strong-goals-add-toggle {
-  background: #1B5694 !important;
-  border: 1.5px solid #144273 !important;
+  background: #244638 !important;
+  border: 1.5px solid #1D3B2F !important;
   color: #FFFFFF !important;
   border-radius: 12px !important;
 }
 html[data-theme="light"]:root:root:root #root .app.app main.main .strong-goals-add-toggle.is-open {
-  background: #EEF5FC !important;
-  border-color: #6095CE !important;
-  color: #1B5694 !important;
+  background: #EFE9DA !important;
+  border-color: #C9BEA4 !important;
+  color: #244638 !important;
 }
 html[data-theme="light"]:root:root:root #root .app.app main.main .strong-goals .soft-btn {
-  background: #EEF5FC !important;
-  border: 1.5px solid #6095CE !important;
-  color: #1B5694 !important;
+  background: #EFE9DA !important;
+  border: 1.5px solid #C9BEA4 !important;
+  color: #244638 !important;
   border-radius: 11px !important;
 }
 html[data-theme="light"]:root:root:root #root .app.app main.main .strong-goals .soft-btn:hover {
-  background: #DFECFA !important;
-  border-color: #528AC7 !important;
+  background: #EFE9DA !important;
+  border-color: #C9BEA4 !important;
 }
 html[data-theme="light"]:root:root:root #root .app.app main.main .strong-goals button.primary {
-  background: #1B5694 !important;
+  background: #244638 !important;
   background-image: none !important;
-  border: 1.5px solid #144273 !important;
+  border: 1.5px solid #1D3B2F !important;
   color: #FFFFFF !important;
   border-radius: 12px !important;
 }
 html[data-theme="light"]:root:root:root #root .app.app main.main .strong-goals button.primary:hover {
-  background: #144273 !important;
+  background: #1D3B2F !important;
 }
 html[data-theme="light"]:root:root:root #root .app.app main.main .goal-step-number {
   background: #EAF6F6 !important;
@@ -427,35 +427,35 @@ html[data-theme="light"]:root:root:root #root .app.app main.main .goal-step-numb
 html[data-theme="light"]:root:root:root #root .app.app main.main .goal-section-heading h2,
 html[data-theme="light"]:root:root:root #root .app.app main.main .goal-period-heading h2,
 html[data-theme="light"]:root:root:root #root .app.app main.main .goal-history-heading h2 {
-  color: #0F2942 !important;
+  color: #1F2A2A !important;
 }
 html[data-theme="light"]:root:root:root #root .app.app main.main .goal-section-heading p,
 html[data-theme="light"]:root:root:root #root .app.app main.main .goal-period-heading p,
 html[data-theme="light"]:root:root:root #root .app.app main.main .goal-history-heading p {
-  color: #46607A !important;
+  color: #5C655E !important;
 }
 html[data-theme="light"]:root:root:root #root .app.app main.main .goal-period-heading .eyebrow {
   color: #136F75 !important;
 }
 html[data-theme="light"]:root:root:root #root .app.app main.main :is(.goal-create-form, .goal-edit-form, .goal-add-step, .goal-step-edit, .goal-history-period-picker) :is(input, textarea, select) {
-  background: #FFFFFF !important;
-  border: 1.5px solid #9AC0E7 !important;
-  color: #0F2942 !important;
+  background: #FFFDF7 !important;
+  border: 1.5px solid #D5CBB6 !important;
+  color: #1F2A2A !important;
   border-radius: 11px !important;
 }
 html[data-theme="light"]:root:root:root #root .app.app main.main :is(.goal-create-form, .goal-edit-form, .goal-add-step, .goal-step-edit, .goal-history-period-picker) label {
-  color: #0F2942 !important;
+  color: #1F2A2A !important;
 }
 html[data-theme="light"]:root:root:root #root .app.app main.main .goal-search {
   border-radius: 12px !important;
-  color: #1B5694 !important;
+  color: #244638 !important;
 }
 html[data-theme="light"]:root:root:root #root .app.app main.main .goal-search span {
-  color: #46607A !important;
+  color: #5C655E !important;
 }
 html[data-theme="light"]:root:root:root #root .app.app main.main .goal-plan-card.is-expanded {
-  border-color: #1B5694 !important;
-  box-shadow: 0 6px 18px rgba(27, 86, 148, 0.1) !important;
+  border-color: #244638 !important;
+  box-shadow: 0 6px 18px rgba(36,70,56, 0.1) !important;
 }
 html[data-theme="light"]:root:root:root #root .app.app main.main .goal-plan-kicker-row {
   color: #136F75 !important;
@@ -464,22 +464,22 @@ html[data-theme="light"]:root:root:root #root .app.app main.main .goal-plan-kick
   color: #A83B2A !important;
 }
 html[data-theme="light"]:root:root:root #root .app.app main.main .goal-plan-head h3 {
-  color: #0F2942 !important;
+  color: #1F2A2A !important;
   font-weight: 700 !important;
 }
 html[data-theme="light"]:root:root:root #root .app.app main.main .goal-plan-head p {
-  color: #46607A !important;
+  color: #5C655E !important;
 }
 html[data-theme="light"]:root:root:root #root .app.app main.main .goal-plan-head p strong,
 html[data-theme="light"]:root:root:root #root .app.app main.main .goal-summary-count,
 html[data-theme="light"]:root:root:root #root .app.app main.main .goal-progress-pct {
-  color: #1B5694 !important;
+  color: #244638 !important;
 }
 html[data-theme="light"]:root:root:root #root .app.app main.main .goal-progress-track {
-  background: #E3EEF9 !important;
+  background: #E7DFCC !important;
 }
 html[data-theme="light"]:root:root:root #root .app.app main.main .goal-progress-fill {
-  background: #1B5694 !important;
+  background: #244638 !important;
 }
 html[data-theme="light"]:root:root:root #root .app.app main.main .goal-plan-card.is-complete .goal-progress-fill {
   background: #1E6F5C !important;
@@ -490,56 +490,56 @@ html[data-theme="light"]:root:root:root #root .app.app main.main .goal-plan-card
 html[data-theme="light"]:root:root:root #root .app.app main.main .goal-details,
 html[data-theme="light"]:root:root:root #root .app.app main.main .goal-meta,
 html[data-theme="light"]:root:root:root #root .app.app main.main .goal-step-wrap {
-  border-color: #DFECFA !important;
+  border-color: #EFE9DA !important;
 }
 html[data-theme="light"]:root:root:root #root .app.app main.main .goal-meta span {
-  color: #46607A !important;
+  color: #5C655E !important;
 }
 html[data-theme="light"]:root:root:root #root .app.app main.main .goal-meta span:last-child {
-  color: #1B5694 !important;
+  color: #244638 !important;
 }
 html[data-theme="light"]:root:root:root #root .app.app main.main .goal-plan-body,
 html[data-theme="light"]:root:root:root #root .app.app main.main .goal-edit-form,
 html[data-theme="light"]:root:root:root #root .app.app main.main .goal-history-period-picker,
 html[data-theme="light"]:root:root:root #root .app.app main.main .goal-history-list li {
   background: #F4F8FE !important;
-  border: 1px solid #C4D9F0 !important;
+  border: 1px solid #DCD2BE !important;
 }
 html[data-theme="light"]:root:root:root #root .app.app main.main .goal-plan-body h4,
 html[data-theme="light"]:root:root:root #root .app.app main.main .goal-step-top label {
-  color: #0F2942 !important;
+  color: #1F2A2A !important;
 }
 html[data-theme="light"]:root:root:root #root .app.app main.main .goal-period-badge,
 html[data-theme="light"]:root:root:root #root .app.app main.main .goal-step-history {
-  color: #46607A !important;
+  color: #5C655E !important;
 }
 html[data-theme="light"]:root:root:root #root .app.app main.main .goal-step-top input[type="checkbox"],
 html[data-theme="light"]:root:root:root #root .app.app main.main .goal-period-item input[type="checkbox"] {
-  accent-color: #1B5694 !important;
+  accent-color: #244638 !important;
 }
 
 /* بطاقات الفترات (الوضع النهاري): نفس الإطار الأزرق الموحد 1.5px مع تمييز أيقونة كل فترة */
 html[data-theme="light"]:root:root:root #root .app.app main.main .goal-period-card-head {
-  border-bottom-color: #E3EEF9 !important;
+  border-bottom-color: #E7DFCC !important;
 }
 html[data-theme="light"]:root:root:root #root .app.app main.main .goal-period-card-head h3,
 html[data-theme="light"]:root:root:root #root .app.app main.main .goal-period-item strong {
-  color: #0F2942 !important;
+  color: #1F2A2A !important;
 }
 html[data-theme="light"]:root:root:root #root .app.app main.main .goal-period-card-head small,
 html[data-theme="light"]:root:root:root #root .app.app main.main .goal-period-item small,
 html[data-theme="light"]:root:root:root #root .app.app main.main .goal-period-count span {
-  color: #46607A !important;
+  color: #5C655E !important;
 }
 html[data-theme="light"]:root:root:root #root .app.app main.main .goal-period-item {
-  border-bottom-color: #EEF5FC !important;
+  border-bottom-color: #EFE9DA !important;
 }
 html[data-theme="light"]:root:root:root #root .app.app main.main .goal-period-card-daily .goal-period-icon {
-  background: #EEF5FC !important;
-  color: #1B5694 !important;
+  background: #EFE9DA !important;
+  color: #244638 !important;
 }
 html[data-theme="light"]:root:root:root #root .app.app main.main .goal-period-card-daily .goal-period-count {
-  color: #1B5694 !important;
+  color: #244638 !important;
 }
 html[data-theme="light"]:root:root:root #root .app.app main.main .goal-period-card-weekly .goal-period-icon {
   background: #EAF6F6 !important;
@@ -558,107 +558,107 @@ html[data-theme="light"]:root:root:root #root .app.app main.main .goal-period-ca
 html[data-theme="light"]:root:root:root #root .app.app main.main .goal-period-card-yearly .goal-period-icon,
 html[data-theme="light"]:root:root:root #root .app.app main.main .goal-period-card-custom .goal-period-icon {
   background: #EFF3FB !important;
-  color: #2E4D8D !important;
+  color: #244638 !important;
 }
 html[data-theme="light"]:root:root:root #root .app.app main.main .goal-period-card-yearly .goal-period-count,
 html[data-theme="light"]:root:root:root #root .app.app main.main .goal-period-card-custom .goal-period-count {
-  color: #2E4D8D !important;
+  color: #244638 !important;
 }
 html[data-theme="light"]:root:root:root #root .app.app main.main .goal-period-empty-summary,
 html[data-theme="light"]:root:root:root #root .app.app main.main .goal-history-empty {
   background: #F4F8FE !important;
-  border: 1px dashed #9AC0E7 !important;
-  color: #46607A !important;
+  border: 1px dashed #D5CBB6 !important;
+  color: #5C655E !important;
 }
 
 /* أرشيف خطوات الأهداف */
 html[data-theme="light"]:root:root:root #root .app.app main.main .goal-history-icon {
-  background: #EEF5FC !important;
-  color: #1B5694 !important;
+  background: #EFE9DA !important;
+  color: #244638 !important;
 }
 html[data-theme="light"]:root:root:root #root .app.app main.main .goal-history-filters button {
   background: #F4F8FE !important;
-  border: 1.5px solid #B5D1EE !important;
-  color: #0F2942 !important;
+  border: 1.5px solid #D5CBB6 !important;
+  color: #1F2A2A !important;
   border-radius: 10px !important;
 }
 html[data-theme="light"]:root:root:root #root .app.app main.main .goal-history-filters button.active {
-  background: #1B5694 !important;
-  border-color: #144273 !important;
+  background: #244638 !important;
+  border-color: #1D3B2F !important;
   color: #FFFFFF !important;
 }
 html[data-theme="light"]:root:root:root #root .app.app main.main .goal-history-selected,
 html[data-theme="light"]:root:root:root #root .app.app main.main .goal-history-list li > span {
-  color: #1B5694 !important;
+  color: #244638 !important;
 }
 html[data-theme="light"]:root:root:root #root .app.app main.main .goal-history-list strong {
-  color: #0F2942 !important;
+  color: #1F2A2A !important;
 }
 html[data-theme="light"]:root:root:root #root .app.app main.main .goal-history-list small {
-  color: #46607A !important;
+  color: #5C655E !important;
 }
 html[data-theme="light"]:root:root:root #root .app.app main.main .goal-history-list li > svg {
   color: #136F75 !important;
 }
 html[data-theme="light"]:root:root:root #root .app.app main.main .goal-period-tab {
   background: #F4F8FE !important;
-  border: 1.5px solid #B5D1EE !important;
-  color: #0F2942 !important;
+  border: 1.5px solid #D5CBB6 !important;
+  color: #1F2A2A !important;
   border-radius: 10px !important;
 }
 html[data-theme="light"]:root:root:root #root .app.app main.main .goal-period-tab:hover {
-  background: #EEF5FC !important;
-  border-color: #528AC7 !important;
+  background: #EFE9DA !important;
+  border-color: #C9BEA4 !important;
 }
 html[data-theme="light"]:root:root:root #root .app.app main.main .goal-period-tab.active {
-  background: #1B5694 !important;
-  border-color: #144273 !important;
+  background: #244638 !important;
+  border-color: #1D3B2F !important;
   color: #FFFFFF !important;
 }
 html[data-theme="light"]:root:root:root #root .app.app main.main .goal-period-tab small {
-  color: #1B5694 !important;
+  color: #244638 !important;
 }
 html[data-theme="light"]:root:root:root #root .app.app main.main .goal-period-tab.active small {
-  color: #DCEBFA !important;
+  color: #F6F1E7 !important;
 }
 
 /* ===== مخطط اليوم حول الصلوات (الوضع النهاري فقط): شريط صلاة أزرق ملكي واضح + فترات بيضاء بإطار 1.5px + صفوف أعمال نظيفة بلا تداخل ===== */
 html[data-theme="light"]:root:root:root #root .app.app main.main .day-plan-content .prayer-jump-btn {
-  background: #FFFFFF !important;
-  border: 1.5px solid #B5D1EE !important;
-  color: #0F2942 !important;
-  box-shadow: 0 1px 4px rgba(27, 86, 148, 0.06) !important;
+  background: #FFFDF7 !important;
+  border: 1.5px solid #D5CBB6 !important;
+  color: #1F2A2A !important;
+  box-shadow: 0 1px 4px rgba(36,70,56, 0.06) !important;
 }
 html[data-theme="light"]:root:root:root #root .app.app main.main .day-plan-content .prayer-jump-btn small {
-  color: #1B5694 !important;
+  color: #244638 !important;
   opacity: 1 !important;
 }
 html[data-theme="light"]:root:root:root #root .app.app main.main .day-plan-content .prayer-jump-btn:hover {
-  background: #EEF5FC !important;
-  border-color: #528AC7 !important;
+  background: #EFE9DA !important;
+  border-color: #C9BEA4 !important;
 }
 html[data-theme="light"]:root:root:root #root .app.app main.main .day-plan-content .prayer-jump-btn.active {
-  background: #1B5694 !important;
-  border-color: #144273 !important;
+  background: #244638 !important;
+  border-color: #1D3B2F !important;
   color: #FFFFFF !important;
-  box-shadow: 0 3px 10px rgba(27, 86, 148, 0.22) !important;
+  box-shadow: 0 3px 10px rgba(36,70,56, 0.22) !important;
 }
 html[data-theme="light"]:root:root:root #root .app.app main.main .day-plan-content .prayer-jump-btn.active small {
-  color: #DCEBFA !important;
+  color: #F6F1E7 !important;
 }
 
 html[data-theme="light"]:root:root:root #root .app.app main.main .day-plan-content .prayer-interval {
-  background: #FFFFFF !important;
-  border: 1.5px solid #528AC7 !important;
+  background: #FFFDF7 !important;
+  border: 1.5px solid #C9BEA4 !important;
   border-radius: 16px !important;
-  box-shadow: 0 4px 14px rgba(27, 86, 148, 0.08) !important;
+  box-shadow: 0 4px 14px rgba(36,70,56, 0.08) !important;
   padding: 0 0 14px !important;
 }
 
 html[data-theme="light"]:root:root:root #root .app.app main.main .day-plan-content .fixed-prayer-bar {
-  background: linear-gradient(115deg, #1B5694 0%, #144273 100%) !important;
+  background: linear-gradient(115deg, #244638 0%, #1D3B2F 100%) !important;
   color: #FFFFFF !important;
-  border-bottom: 1px solid #123B67 !important;
+  border-bottom: 1px solid #1D3B2F !important;
   padding: 14px 16px !important;
 }
 html[data-theme="light"]:root:root:root #root .app.app main.main .day-plan-content .fixed-prayer-bar > svg {
@@ -676,32 +676,32 @@ html[data-theme="light"]:root:root:root #root .app.app main.main .day-plan-conte
   font-weight: 700 !important;
 }
 html[data-theme="light"]:root:root:root #root .app.app main.main .day-plan-content .fixed-prayer-bar > .prayer-bar-duration {
-  color: #DCEBFA !important;
+  color: #F6F1E7 !important;
   font-weight: 700 !important;
 }
 
 html[data-theme="light"]:root:root:root #root .app.app main.main .day-plan-content .prayer-interval-heading {
   background: #F0F6FC !important;
-  border-bottom: 1px solid #D5E4F4 !important;
+  border-bottom: 1px solid #E7DFCC !important;
   padding: 11px 16px !important;
 }
 html[data-theme="light"]:root:root:root #root .app.app main.main .day-plan-content .prayer-interval-heading.is-standalone {
-  background: #E8F2FC !important;
-  border-bottom: 1.5px solid #B5D1EE !important;
+  background: #F2ECDE !important;
+  border-bottom: 1.5px solid #D5CBB6 !important;
 }
 html[data-theme="light"]:root:root:root #root .app.app main.main .day-plan-content .prayer-interval-title-row > svg {
-  color: #1B5694 !important;
+  color: #244638 !important;
   flex-shrink: 0;
 }
 html[data-theme="light"]:root:root:root #root .app.app main.main .day-plan-content .prayer-interval-heading h3 {
-  color: #0F2942 !important;
+  color: #1F2A2A !important;
   font-weight: 800 !important;
 }
 html[data-theme="light"]:root:root:root #root .app.app main.main .day-plan-content .prayer-interval-heading span {
-  color: #46607A !important;
+  color: #5C655E !important;
 }
 html[data-theme="light"]:root:root:root #root .app.app main.main .day-plan-content .prayer-interval-count {
-  color: #1B5694 !important;
+  color: #244638 !important;
   font-weight: 700 !important;
 }
 
@@ -726,9 +726,9 @@ html[data-theme="light"]:root:root:root #root .app.app main.main .day-plan-conte
   gap: 0 !important;
 }
 html[data-theme="light"]:root:root:root #root .app.app main.main .day-plan-content .planned-activity-card {
-  background: #FFFFFF !important;
+  background: #FFFDF7 !important;
   border: 0 !important;
-  border-bottom: 1px solid #E3EEF9 !important;
+  border-bottom: 1px solid #E7DFCC !important;
   border-radius: 0 !important;
   box-shadow: none !important;
   padding: 11px 16px !important;
@@ -738,20 +738,20 @@ html[data-theme="light"]:root:root:root #root .app.app main.main .day-plan-conte
 }
 html[data-theme="light"]:root:root:root #root .app.app main.main .day-plan-content .planned-activity-card.is-expanded {
   background: #F4F8FE !important;
-  border-top: 1px solid #B5D1EE !important;
-  border-bottom: 1.5px solid #528AC7 !important;
+  border-top: 1px solid #D5CBB6 !important;
+  border-bottom: 1.5px solid #C9BEA4 !important;
   padding: 13px 16px !important;
 }
 html[data-theme="light"]:root:root:root #root .app.app main.main .day-plan-content .planned-activity-time {
-  background: #EEF5FC !important;
-  border: 1px solid #C8DCF2 !important;
-  color: #1B5694 !important;
+  background: #EFE9DA !important;
+  border: 1px solid #DCD2BE !important;
+  color: #244638 !important;
 }
 html[data-theme="light"]:root:root:root #root .app.app main.main .day-plan-content .planned-activity-title-wrap > strong {
-  color: #0F2942 !important;
+  color: #1F2A2A !important;
 }
 html[data-theme="light"]:root:root:root #root .app.app main.main .day-plan-content .planned-activity-meta {
-  color: #46607A !important;
+  color: #5C655E !important;
 }
 html[data-theme="light"]:root:root:root #root .app.app main.main .day-plan-content .schedule-badge.confirmed {
   color: #136F75 !important;
@@ -766,17 +766,17 @@ html[data-theme="light"]:root:root:root #root .app.app main.main .day-plan-conte
   background: #C89228 !important;
 }
 html[data-theme="light"]:root:root:root #root .app.app main.main .day-plan-content .planned-activity-edit-btn {
-  background: #EEF5FC !important;
-  border: 1.5px solid #6095CE !important;
-  color: #1B5694 !important;
+  background: #EFE9DA !important;
+  border: 1.5px solid #C9BEA4 !important;
+  color: #244638 !important;
 }
 html[data-theme="light"]:root:root:root #root .app.app main.main .day-plan-content .planned-activity-edit-btn:hover {
-  background: #DFECFA !important;
-  border-color: #1B5694 !important;
+  background: #EFE9DA !important;
+  border-color: #244638 !important;
 }
 html[data-theme="light"]:root:root:root #root .app.app main.main .day-plan-content .planned-activity-edit-btn.is-open {
-  background: #1B5694 !important;
-  border-color: #144273 !important;
+  background: #244638 !important;
+  border-color: #1D3B2F !important;
   color: #FFFFFF !important;
 }
 html[data-theme="light"]:root:root:root #root .app.app main.main .day-plan-content .planned-activity-head-actions .icon-btn.danger {
@@ -789,53 +789,53 @@ html[data-theme="light"]:root:root:root #root .app.app main.main .day-plan-conte
 }
 
 html[data-theme="light"]:root:root:root #root .app.app main.main .day-plan-content .planned-activity-controls {
-  border-top-color: #C8DCF2 !important;
+  border-top-color: #DCD2BE !important;
 }
 html[data-theme="light"]:root:root:root #root .app.app main.main .day-plan-content .planned-activity-controls > label {
-  color: #0F2942 !important;
+  color: #1F2A2A !important;
 }
 html[data-theme="light"]:root:root:root #root .app.app main.main .day-plan-content .planned-activity-controls > label .time-text {
-  color: #1B5694 !important;
+  color: #244638 !important;
 }
 html[data-theme="light"]:root:root:root #root .app.app main.main .day-plan-content .task-time-selects select,
 html[data-theme="light"]:root:root:root #root .app.app main.main .day-plan-content .planned-activity-controls input,
 html[data-theme="light"]:root:root:root #root .app.app main.main .day-plan-content .group-activity-add input {
-  background: #FFFFFF !important;
-  border: 1.5px solid #6095CE !important;
-  color: #0F2942 !important;
+  background: #FFFDF7 !important;
+  border: 1.5px solid #C9BEA4 !important;
+  color: #1F2A2A !important;
 }
 html[data-theme="light"]:root:root:root #root .app.app main.main .day-plan-content .planned-activity-controls .soft-btn,
 html[data-theme="light"]:root:root:root #root .app.app main.main .day-plan-content .group-activity-add .soft-btn {
-  background: #EEF5FC !important;
-  border: 1.5px solid #6095CE !important;
-  color: #1B5694 !important;
+  background: #EFE9DA !important;
+  border: 1.5px solid #C9BEA4 !important;
+  color: #244638 !important;
 }
 html[data-theme="light"]:root:root:root #root .app.app main.main .day-plan-content .planned-activity-controls .primary,
 html[data-theme="light"]:root:root:root #root .app.app main.main .day-plan-content .group-activity-add .primary {
-  background: #1B5694 !important;
+  background: #244638 !important;
   background-image: none !important;
-  border: 1.5px solid #144273 !important;
+  border: 1.5px solid #1D3B2F !important;
   color: #FFFFFF !important;
 }
 
 html[data-theme="light"]:root:root:root #root .app.app main.main .day-plan-content .group-add-trigger {
   background: #F4F8FE !important;
-  border: 1.5px dashed #6095CE !important;
-  color: #1B5694 !important;
+  border: 1.5px dashed #C9BEA4 !important;
+  color: #244638 !important;
   margin: 12px 14px 0 !important;
   width: calc(100% - 28px) !important;
   border-radius: 12px !important;
 }
 html[data-theme="light"]:root:root:root #root .app.app main.main .day-plan-content .group-add-trigger:hover {
-  background: #E8F2FC !important;
-  border-color: #1B5694 !important;
+  background: #F2ECDE !important;
+  border-color: #244638 !important;
 }
 html[data-theme="light"]:root:root:root #root .app.app main.main .day-plan-content .group-activity-add {
   background: #F4F8FE !important;
-  border: 1.5px solid #6095CE !important;
+  border: 1.5px solid #C9BEA4 !important;
   margin: 12px 14px 0 !important;
 }
 html[data-theme="light"]:root:root:root #root .app.app main.main .day-plan-content .group-activity-add label {
-  color: #0F2942 !important;
+  color: #1F2A2A !important;
 }
 
