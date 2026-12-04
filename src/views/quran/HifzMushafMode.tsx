@@ -835,8 +835,8 @@ export default function HifzMushafMode({asset, notify, onDetailed, onExit, tasks
         <button type="button" className="hf-icon-btn hf-sheet-x" aria-label="إغلاق" onClick={() => setSheet(false)}><X size={26}/></button>
         <p className="hf-sheet-surah">{surahInfo(asset, surah)?.name}</p>
         <div className="hf-pair">
-          <div className="hf-field"><span>من الآية</span><select disabled={tail.length > 0} value={draft.from} onChange={e => { const v = Number(e.target.value); setDraft(d => ({...d, from: v, to: Math.max(d.to, v)})); }}>{ayahOptions.map(n => <option key={n} value={n}>{n}</option>)}</select></div>
-          <div className="hf-field"><span>إلى الآية</span><select disabled={tail.length > 0} value={draft.to} onChange={e => setDraft(d => ({...d, to: Number(e.target.value)}))}>{ayahOptions.filter(n => n >= draft.from).map(n => <option key={n} value={n}>{n}</option>)}</select></div>
+          <div className="hf-field"><span>من الآية</span><select aria-label="من الآية" disabled={tail.length > 0} value={draft.from} onChange={e => { const v = Number(e.target.value); setDraft(d => ({...d, from: v, to: Math.max(d.to, v)})); }}>{ayahOptions.map(n => <option key={n} value={n}>{n}</option>)}</select></div>
+          <div className="hf-field"><span>إلى الآية</span><select aria-label="إلى الآية" disabled={tail.length > 0} value={draft.to} onChange={e => setDraft(d => ({...d, to: Number(e.target.value)}))}>{ayahOptions.filter(n => n >= draft.from).map(n => <option key={n} value={n}>{n}</option>)}</select></div>
         </div>
         <div className="hf-pair">{stepper('ayahRepeat', 'تكرار الآية')}{stepper('passageRepeat', 'تكرار المقطع')}</div>
         <div className="hf-field hf-full">

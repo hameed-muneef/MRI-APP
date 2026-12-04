@@ -376,7 +376,7 @@ export default function HadithLibrary({collectionKey, mode, state, onState, noti
                 {item.reference_url && <a className="soft-btn hdl-icon" href={item.reference_url} target="_blank" rel="noopener noreferrer" aria-label="المصدر على sunnah.com" title="المصدر"><ExternalLink size={17}/></a>}
               </div>
               {reflectingId === item.id && <div className="quran-inline-form">
-                <textarea value={reflectionDraft} onChange={event => setReflectionDraft(event.target.value)} maxLength={2000} placeholder="تأمل شخصي خاص (ما العمل الذي ستطبقه؟)"/>
+                <textarea aria-label="تأمل شخصي في الحديث" value={reflectionDraft} onChange={event => setReflectionDraft(event.target.value)} maxLength={2000} placeholder="تأمل شخصي خاص (ما العمل الذي ستطبقه؟)"/>
                 <div>
                   <button className="primary" type="button" onClick={() => saveReflection(item)}>حفظ التأمل</button>
                   <button className="soft-btn" type="button" onClick={() => { setReflectingId(null); setReflectionDraft(''); }}>إلغاء</button>
