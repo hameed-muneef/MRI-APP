@@ -1,61 +1,62 @@
 /* ==========================================================================
-   Daytime palette: unified white + blue language (user request 2026-11-24).
-   The user approved adopting the homepage's white-background / pale-blue-card
-   language across all pages in LIGHT mode: white backgrounds, pale-blue
-   surfaces, navy text, blue accents, with gold kept as a small accent.
+   Daytime palette: unified brand cream + green language (user decision 2026-12-04).
+   The white-and-blue language approved on 2026-11-24 was superseded: page
+   backgrounds are warm cream, cards are off-white cream, text is warm ink and
+   the primary accent is the brand green. Section hues stay as small accents
+   only (icons and tabs), never as page backgrounds or card borders.
    Colors and coherence only - no layout, spacing, shape or behavior changes.
    Semantic status colors (success/warning/error/info) are preserved, and the
    Quran/mushaf reading surfaces keep their warm paper palettes for reading
-   comfort (their own !important rules are not touched here). Dark mode is
-   entirely untouched. Loaded last in main.tsx.
+   comfort (their own !important rules are not touched here). Dark mode follows
+   the approved soft-dark palette. Loaded last in main.tsx.
    ========================================================================== */
 
 html[data-theme="light"] {
   /* Background hierarchy: warm paper -> clean white / cool tints */
-  --bg-app: #FFFFFF;
-  --bg-page: #FFFFFF;
+  --bg-app: #F4F0E6;
+  --bg-page: #F4F0E6;
   --bg-secondary: var(--hm-surface-2);
-  --bg-elevated: #FFFFFF;
+  --bg-elevated: #FFFDF7;
   --bg-sidebar: var(--hm-surface);
   --bg-header: var(--hm-surface-2);
-  --bg-image-overlay: linear-gradient(135deg, rgba(255, 255, 255, .84), rgba(234, 243, 252, .72));
+  --bg-image-overlay: linear-gradient(135deg, rgba(255, 253, 247, .84), rgba(237, 230, 214, .72));
 
   /* Surfaces: warm cream -> white and pale blue (one step above the cards) */
   --surface-card: var(--hm-surface);
-  --surface-card-elevated: #FFFFFF;
+  --surface-card-elevated: #FFFDF7;
   --surface-nested: var(--hm-surface-2);
   --surface-panel: var(--hm-surface);
-  --surface-modal: #FFFFFF;
-  --surface-dropdown: #FFFFFF;
-  --surface-input: #FFFFFF;
+  --surface-modal: #FFFDF7;
+  --surface-dropdown: #FFFDF7;
+  --surface-input: #FFFDF7;
 
   /* Typography: existing values already cool; link and on-accent go blue/white */
-  --text-link: #1E6F5C;
+  --text-link: #244638;
   --text-inverse: #FFFFFF;
   --text-on-accent: #FFFFFF;
 
   /* Accents: dark teal -> navy blue; gold (--accent-cream) stays as accent */
-  --accent-primary: #1E6F5C;
-  --accent-primary-hover: #175A4A;
+  --accent-primary: #244638;
+  --accent-primary-hover: #1D3B2F;
   --accent-secondary: #566360;
-  --accent-blue: #2A7B67;
-  --accent-hero-start: #1E3A56;
-  --accent-hero-end: #2F5B85;
+  --accent-blue: #3C5A4B;
+  --accent-hero-start: #244638;
+  --accent-hero-end: #1D3B2F;
 
   /* Borders and states: warm grays -> blue-grays */
   --border-subtle: var(--hm-border);
   --border-default: var(--hm-border);
-  --border-strong: #CDBE98;
+  --border-strong: #C9BEA4;
   --border-focus: #2A7B67;
-  --state-hover: rgba(31, 86, 117, .08);
-  --state-active: rgba(31, 86, 117, .14);
+  --state-hover: rgba(36, 70, 56, .08);
+  --state-active: rgba(36, 70, 56, .14);
   --state-selected: var(--hm-surface-2);
-  --state-focus: rgba(32, 83, 122, .24);
+  --state-focus: rgba(36, 70, 56, .24);
   --state-disabled: #ECE5D6;
   --state-pressed: var(--hm-border);
 
   /* Legacy brand tokens consumed by older components */
-  --color-canvas: #FFFFFF;
+  --color-canvas: #FFFDF7;
   --color-surface: var(--hm-surface);
   --color-surface-warm: var(--hm-surface-2);
   --color-ivory: var(--hm-surface);
@@ -65,16 +66,16 @@ html[data-theme="light"] {
   --color-border: var(--hm-border);
   --color-border-strong: #CDBE98;
   --color-selected: var(--hm-surface-2);
-  --surface-glass: rgba(255, 255, 255, .94);
+  --surface-glass: rgba(255, 253, 247, .94);
   --line-soft: var(--hm-border);
-  --grad-canvas: linear-gradient(180deg, #FFFFFF 0%, var(--hm-surface-2) 100%);
+  --grad-canvas: linear-gradient(180deg, #FFFDF7 0%, var(--hm-surface-2) 100%);
 }
 
 /* The mobile shell pins literal warm backgrounds (#EFEAE0) that token changes
    cannot reach; pin them to white in light mode. */
 html[data-theme="light"] #root .app,
 html[data-theme="light"] #root .app .main {
-  background: #FFFFFF !important;
+  background: #FFFDF7 !important;
 }
 
 html[data-theme="light"] #root .app {
@@ -148,13 +149,13 @@ html[data-theme="light"] #root .app .soft-btn {
 
 html[data-theme="light"] #root .app .lesson-banner,
 html[data-theme="light"] #root .app .toast {
-  background: #1E3A56 !important;
+  background: #332C25 !important;
 }
 
 /* Hero: keep the original zakhareph artwork, swap only the green tint to navy */
 html[data-theme="light"] #root .app .hero {
   background:
-    linear-gradient(115deg, rgba(16,38,58,.92) 0%, rgba(20,46,70,.78) 55%, rgba(24,52,78,.55) 100%),
+    linear-gradient(115deg, rgba(43, 37, 31,.92) 0%, rgba(43, 37, 31,.78) 55%, rgba(51, 44, 37,.55) 100%),
     var(--art-hero) center/cover no-repeat !important;
 }
 
@@ -202,7 +203,7 @@ html[data-theme="light"] #root .app .quran-journey {
   --q-forest: #1E6F5C;
   --q-ivory: var(--hm-surface-2);
   --q-sand: var(--hm-border);
-  --q-charcoal: #0F2C44;
+  --q-charcoal: #2B251F;
   --q-pale: #566360;
 }
 
@@ -228,8 +229,8 @@ html[data-theme="light"] #root .app .switch-row button.selected {
 
 /* ---------- Feature banners: deep green -> navy blue ---------- */
 html[data-theme="light"] #root .app .intention-card {
-  background: linear-gradient(155deg, #24486B 0%, #1B3A56 100%) !important;
-  border-color: #3A5F81 !important;
+  background: linear-gradient(155deg, #332C25 0%, #332C25 100%) !important;
+  border-color: #3A332B !important;
 }
 
 /* ---------- Mosques page leftovers ---------- */
@@ -268,7 +269,7 @@ html[data-theme="light"] #root .app .day-start-bar {
 /* ==========================================================================
    Dark-mode coherence pass (user request 2026-11-24): the navy dark shell was
    mixed with leftover green/brown accents. These pins unify dark accents into
-   the approved dark-blue family (cards #1B3A56, pill #26486B, sky #AED3EE).
+   the approved dark-blue family (cards #332C25, pill #332C25, sky #C9C1B2).
    Colors only; mushaf reading surfaces keep their own palettes.
    ========================================================================== */
 
@@ -346,7 +347,7 @@ html[data-theme="dark"] body #root .app .quran-intro {
 /* Day planner header: green -> navy in both modes */
 html[data-theme="light"] #root .app .day-planner .day-page-header {
   background: #F0F6FB !important;
-  border-color: #C9DEF0 !important;
+  border-color: #E7DFCC !important;
 }
 
 html[data-theme="dark"] #root .app .day-planner .day-page-header {
@@ -358,60 +359,60 @@ html[data-theme="dark"] #root .app .day-planner .day-page-header {
 
 html[data-theme="light"] #root .app .notif-switch {
   background: #EAF3FC !important;
-  border-color: #9FC4E6 !important;
+  border-color: #C9C1B2 !important;
 }
 
 html[data-theme="light"] #root .app .notif-switch input[type="checkbox"] {
-  accent-color: #20537A;
+  accent-color: #3A332B;
 }
 
 html[data-theme="light"] #root .app .notif-sound-list li,
 html[data-theme="light"] #root .app .notif-day {
   background: #F4F8FC !important;
-  border-color: #9FC4E6 !important;
+  border-color: #C9C1B2 !important;
 }
 
 html[data-theme="light"] #root .app .notif-upload {
   background: #F4F8FC !important;
-  border-color: #9FC4E6 !important;
-  color: #20537A !important;
+  border-color: #C9C1B2 !important;
+  color: #3A332B !important;
 }
 
 html[data-theme="light"] #root .app :is(.task-notif-quick-save, .notif-form-actions) button.primary:disabled {
-  background: #DCE8F4 !important;
-  border-color: #9FC4E6 !important;
-  color: #4A6A86 !important;
+  background: #E7DFCC !important;
+  border-color: #C9C1B2 !important;
+  color: #5A5044 !important;
 }
 
 /* Topbar settings chip + user avatar: teal -> blue */
 html[data-theme="light"] #root .app .topbar .topbar-settings {
-  border-color: #C9DEF0 !important;
-  color: #20537A !important;
+  border-color: #E7DFCC !important;
+  color: #3A332B !important;
 }
 
 html[data-theme="light"] #root .app .topbar .topbar-settings:hover {
-  border-color: #9FC4E6 !important;
+  border-color: #C9C1B2 !important;
 }
 
 html[data-theme="light"] #root .app .topbar .topbar-settings.active {
-  background: #20537A !important;
-  border-color: #1A4265 !important;
+  background: #3A332B !important;
+  border-color: #332C25 !important;
   color: #FFFFFF !important;
 }
 
 html[data-theme="light"] #root .app .topbar .user-chip {
-  border-color: #C9DEF0 !important;
-  color: #1A4265 !important;
+  border-color: #E7DFCC !important;
+  color: #332C25 !important;
 }
 
 html[data-theme="light"] #root .app .topbar .user-chip-avatar {
-  background: #20537A !important;
+  background: #3A332B !important;
 }
 
 /* Dark mode: align the same surfaces to the navy palette */
 html[data-theme="dark"] #root .app .notif-switch {
   background: var(--hm-surface) !important;
-  border-color: #34526A !important;
+  border-color: #3A332B !important;
 }
 
 html[data-theme="dark"] #root .app .notif-switch input[type="checkbox"] {
@@ -421,7 +422,7 @@ html[data-theme="dark"] #root .app .notif-switch input[type="checkbox"] {
 html[data-theme="dark"] #root .app .notif-sound-list li,
 html[data-theme="dark"] #root .app .notif-day {
   background: var(--hm-surface) !important;
-  border-color: #34526A !important;
+  border-color: #3A332B !important;
 }
 
 html[data-theme="dark"] #root .app .topbar .topbar-settings.active {
