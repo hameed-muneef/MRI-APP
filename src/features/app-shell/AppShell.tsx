@@ -1,7 +1,7 @@
 // قوقعة الواجهة (PR-21): الشريط الجانبي، الشريط العلوي، شريط التنقل السفلي،
 // التذييل، وشريط عدم الاتصال، والرسائل القصيرة. تُستقبل ككائن واحد بدل عشرات
 // الـprops، والمحتوى يُمرَّر كأبناء. لا منطق هنا: عرض فقط.
-import type {ReactNode} from 'react';
+import {useEffect, useState, type ReactNode} from 'react';
 import {ArrowRight, Check, ChevronLeft, CreditCard, Settings2, ShieldCheck, UserRound, WifiOff} from 'lucide-react';
 import {AppearanceToggle} from '../../AppearanceToggle';
 import {InstallAppButton} from '../../InstallApp';
@@ -29,6 +29,15 @@ function todayWeekdayAr(): string {
 export function AppShell({shell, canRenderView, children}: {shell: AppShellContext; canRenderView: boolean; children: ReactNode}) {
   const {view, navigate, user, admin, profile, state, notify, syncStatus, retrySync, isOnline, toast, openAudioCategory, crumbs, onLeave} = shell;
   const isHome = view === 'home';
+  // إشعار عدم الاتصال مؤقت: يظهر عند انقطاع الاتصال ويختفي بعد 5 ثوانٍ،
+  // ولا يظهر إطلاقًا في شاشة المصحف (القراءة والتمرير التلقائي) — انظر ui-hardening.css.
+  const [offlineNotice, setOfflineNotice] = useState(false);
+  useEffect(() => {
+    if (isOnline) { setOfflineNotice(false); return; }
+    setOfflineNotice(true);
+    const timer = window.setTimeout(() => setOfflineNotice(false), 5000);
+    return () => window.clearTimeout(timer);
+  }, [isOnline]);
   const hijri = hijriDate(new Date());
   const weekday = todayWeekdayAr();
 
@@ -206,7 +215,7 @@ export function AppShell({shell, canRenderView, children}: {shell: AppShellConte
         <footer>© 2026 الربانيون — جميع الحقوق محفوظة </footer>
       </main>
 
-      {!isOnline && (
+      {offlineNotice && (
         <div className="offline-pill" role="status" aria-live="polite">
           <WifiOff size={14} aria-hidden="true" />
           <span>وضع عدم الاتصال · التخزين المحلي نشط</span>
