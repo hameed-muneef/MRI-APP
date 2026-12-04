@@ -131,3 +131,23 @@ html[data-theme]:root:root:root #root .app.app main.main [class$="-card"],
 html[data-theme]:root:root:root #root .app.app main.main .panel {
   font-size: var(--ts-body);
 }
+
+/* ── حد أدنى 12px لكل نص صغير (تقرير 2026-12-04، البند 22) ── */
+html #root .app { --ts-eyebrow: 12px; }
+html[data-theme]:root:root:root #root .app.app :is(
+  .agenda-tab-badge,
+  .internet-badge,
+  .internet-badge span,
+  .mosques-privacy-note,
+  .mosques-privacy-note span,
+  .ach-mini-caption,
+  .ach-ring-val,
+  .ach-reflect-copy span,
+  .ach-feed-count
+) { font-size: 12px !important; }
+
+/* الحالات التي تغلب فيها قاعدة أقدم أكثر خصوصية (0.72rem = 11.52px) */
+html[data-theme]:root:root:root:root:root:root:root:root:root:root:root:root #root .app.app main.main .agenda-view .agenda-period-tabs .agenda-tab-badge,
+html[data-theme]:root:root:root:root:root:root:root:root:root:root:root:root #root .app.app main.main :is(.ach-ring-val, .ach-mini-caption, .ach-reflect-copy span, .ach-feed-count) {
+  font-size: 12px !important;
+}
