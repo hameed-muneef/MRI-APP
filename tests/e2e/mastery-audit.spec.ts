@@ -7,7 +7,7 @@ async function enter(page:import('@playwright/test').Page,tab='hifz'){
 test('progressive visible recall records self assessment without spaced evidence',async({page},info)=>{
  const ui=await enter(page,'revision');await ui.getByRole('button',{name:'ابدأ الاسترجاع',exact:true}).click();
  await ui.getByRole('button',{name:'إخفاء تدريجي',exact:true}).click();await expect(ui.locator('.quran-verse-hidden')).toHaveCount(0);
- await expect(ui).toContainText('ولا يبني دليل إتقان مستقلًا');await page.screenshot({path:`/downloads/audit-progressive-${info.project.name}.png`});
+ await expect(ui).toContainText('مساعدة في هذه المحاولة، وليس دليل استرجاع مستقلًا');await page.screenshot({path:`/downloads/audit-progressive-${info.project.name}.png`});
  await ui.getByRole('button',{name:'أنهيت محاولة الاسترجاع، انتقل للتقييم',exact:true}).click();await ui.getByRole('button',{name:'متقن',exact:true}).click();
  const root=await page.evaluate(()=>JSON.parse(localStorage.getItem('rabbani-mastery-v1')!));expect(root.assessments).toHaveLength(1);expect(root.projections[0].evidence).toEqual([]);expect(root.schedules[0].intervalIndex).toBe(0);
 });

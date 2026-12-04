@@ -10,7 +10,7 @@ async function open(page:Page,wird:string){
     localStorage.setItem('rabbani-v1',JSON.stringify(state));
   },wird);
   await page.reload();
-  await page.locator('.mobile-nav').getByRole('button',{name:'المحاسبة'}).click();
+  await page.locator('.mobile-nav').getByRole('button',{name:'حاسب نفسك'}).click();
   await page.getByRole('tab',{name:'زكِّ نفسك'}).click();
 }
 const wirds=(page:Page)=>page.evaluate(()=>JSON.parse(localStorage.getItem('rabbani-v1')!).wirds);

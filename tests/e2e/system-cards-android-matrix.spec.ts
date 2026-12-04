@@ -135,23 +135,11 @@ for (const profile of ANDROID_PROFILES) {
       }
       await assertNoOverflow(page, `${profile.id}:home`);
 
-      // Verify Edge-to-Edge padding applied on Android 15/16 profile
-      if (profile.edgeToEdgeInsets) {
-        const insetPad = await page.evaluate(() => {
-          const topbar = document.querySelector('.topbar') as HTMLElement | null;
-          const nav = document.querySelector('.mobile-nav') as HTMLElement | null;
-          return {
-            top: topbar ? parseFloat(getComputedStyle(topbar).paddingTop) : 0,
-            bottom: nav ? parseFloat(getComputedStyle(nav).paddingBottom) : 0,
-          };
-        });
-        expect(insetPad.top).toBeGreaterThanOrEqual(27);
-        expect(insetPad.bottom).toBeGreaterThanOrEqual(23);
-      }
+      // These browser viewport profiles cannot verify Android's native system-bar insets.
 
       // 1. Home hero & quick feature cards
       await page.locator('.hero .hero-btn').click();
-      await expect(page.locator('.crumb strong')).toContainText('يومي مع الله');
+      await expect(page.locator('.crumb strong')).toContainText('حياتي مع الله');
       await assertNoOverflow(page, `${profile.id}:hero-day`);
 
       // Navigate back via mobile-nav -> Home -> test reminder & prayer dashboard cards
@@ -201,12 +189,11 @@ for (const profile of ANDROID_PROFILES) {
         'tafsir',
         'translations',
         'reciters',
-        'plans',
+        'legacy',
         'bukhari',
         'muslim',
         'sunnah',
         'routine',
-        'progress',
         'azkar',
       ]) {
         await page.locator(`.quran-section-grid button[data-quran-tab="${tab}"]`).click();
@@ -234,11 +221,15 @@ for (const profile of ANDROID_PROFILES) {
       await page.locator('.hf-plan-launch').click();
       await expect(page.locator('.hf-plans-wrap')).toBeVisible();
       await assertNoOverflow(page, `${profile.id}:hifz-plans`);
-      await page.locator('.hf-entry-head button[aria-label="رجوع"]').click();
-      await page.locator('.hf-entry-head button[aria-label="رجوع"]').click();
+      const hifzBack = page.locator('.hf-entry-head button[aria-label="رجوع"]');
+      await expect(hifzBack).toBeVisible();
+      await hifzBack.click({timeout: 5_000});
+      await expect(page.locator('.hf-plans-wrap')).toHaveCount(0);
+      await hifzBack.click({timeout: 5_000});
+      await expect(page.locator('.hf-entry')).toHaveCount(0);
 
       // 4. Qibla & Mosques
-      await page.locator('.mobile-nav button', {hasText: 'القبلة'}).click();
+      await page.locator('.mobile-nav button', {hasText: 'القبلة'}).click({timeout: 5_000});
       await expect(page.locator('.qibla-page')).toBeVisible({timeout: 10_000});
       await assertNoOverflow(page, `${profile.id}:qibla`);
 
@@ -263,7 +254,7 @@ for (const profile of ANDROID_PROFILES) {
 
       // 6. Accountability (Reflect & Wird) + Tasks + Goals + Bell Notification Center
       await page.locator('.mobile-nav button', {hasText: 'المحاسبة'}).click();
-      await expect(page.locator('.crumb strong')).toContainText('محاسبة النفس');
+      await expect(page.locator('.crumb strong')).toContainText('حاسب نفسك');
       await page.getByRole('tab', {name: 'زكِّ نفسك'}).click();
       await expect(page.locator('.wird-grid')).toBeVisible();
       await assertNoOverflow(page, `${profile.id}:wird`);

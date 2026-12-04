@@ -414,7 +414,7 @@ export default function SettingsView({state, onReplace, notify, onOpenProfile, o
 
       <div className="hint settings-version-bar">
         <span ref={versionRef} className="muted small">
-          الربانيون · إصدار Android 1.0.1
+          الربانيون · إصدار Android 1.0.2
         </span>
       </div>
     </div>

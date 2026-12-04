@@ -12,7 +12,7 @@ for(const width of [360,1280]){
   await ui.getByRole('button',{name:'ابدأ الحفظ',exact:true}).click();
   await expect(ui.locator('h2')).toHaveText('استمع');
   await ui.getByRole('button',{name:'التالي: افهم',exact:true}).click();
-  await expect(ui).toContainText('يمكنك فتح لوحة فهم الآية للاطلاع على التفسير والترجمة ومعاني الكلمات');
+  await expect(ui).toContainText('اقرأ الآيات وافتح فهم الآية عند الحاجة.');
   await ui.getByRole('button',{name:'التالي: احفظ',exact:true}).click();
   for(const label of ['إخفاء الكل','إخفاء فردي','إخفاء تدريجي','اختبار استرجاع كامل']){
    await ui.getByRole('button',{name:label,exact:true}).click();
@@ -20,7 +20,7 @@ for(const width of [360,1280]){
    await expect(ui.getByRole('status').filter({hasText:'المخفي:'})).toHaveText('المخفي: لا توجد آيات مخفية');
   }
   await ui.getByRole('button',{name:'التالي: اربط',exact:true}).click();
-  await expect(ui).toContainText('تُربط بما قبلها من أول المقطع');
+  await expect(ui).toContainText('تُربط كل آية بما قبلها من أول المقطع.');
   await ui.getByRole('button',{name:'رجوع وحفظ الموضع',exact:true}).click();
   await page.reload();
   await page.locator('.mobile-nav button').filter({hasText:'القرآن'}).first().click();await page.locator('[data-quran-tab="hifz"]').click();await page.locator('[data-hifz-detailed]').click();

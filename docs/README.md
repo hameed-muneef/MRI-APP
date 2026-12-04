@@ -22,7 +22,11 @@
 | `GOOGLE_PLAY_READINESS_AUDIT.md` | تقرير بتاريخ 2026-11-21 — أرقامه وحالته من ذلك التاريخ |
 | `PRODUCTION_READINESS_AUDIT.md` | تقرير بتاريخ 2026-10-31 — تاريخي |
 | `FULL-SYSTEM-HEALTH-CHECK.md` | فحص تاريخي — يصف خادمًا غير قائم |
-| `quality-assurance/*` | تقارير فحص بتواريخها — تاريخية |
+| `quality-assurance/system-audit-report.md` | حالي — تدقيق Android محلي بتاريخ 2026-12-04؛ لا يمنح موافقة إنتاج |
+| `quality-assurance/regression-test-report.md` | حالي — نتائج الاختبارات المحلية وحدود التحقق |
+| `quality-assurance/test-inventory.md` | حالي — جرد أعداد ونطاق الاختبارات |
+| `quality-assurance/EXECUTION-TRACKER.md` | حالي — تقدم التدقيق ونقاط التحقق المتبقية |
+| بقية `quality-assurance/*` | تقارير فحص مؤرخة — تاريخية ما لم يُذكر خلاف ذلك |
 | `QURAN_MASTERY_*` | خطط ومراحل — بعضها منفَّذ وبعضها لا؛ راجع الكود |
 | بقية الملفات | خطط تنفيذ ومقترحات — ليست وصفًا للحالة |
 

@@ -40,7 +40,7 @@ test.describe('wird delete asks first', () => {
   test.use({viewport: {width: 390, height: 844}});
   test('cancel keeps the wird, confirm removes it', async ({page}) => {
     await page.goto('/');
-    await page.locator('.mobile-nav').getByRole('button', {name: 'المحاسبة'}).click();
+    await page.locator('.mobile-nav').getByRole('button', {name: 'حاسب نفسك'}).click();
     await page.getByRole('tab', {name: 'زكِّ نفسك'}).click();
     const cards = page.locator('.wird-card');
     await expect(cards.first()).toBeVisible();

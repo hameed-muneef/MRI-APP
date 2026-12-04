@@ -69,17 +69,8 @@ test.describe('Upcoming Reminders, Alarms & Settings Mobile Redesign', () => {
     await expect(page.locator('.notif-reminder-form')).toBeVisible();
     await page.locator('.notif-reminder-form input[placeholder*="ورد القرآن"]').fill('صلاة الضحى');
     await openExtras(page);
-    await page.locator('.notif-reminder-form select').first().selectOption('daily');
+    await page.locator('.notif-reminder-form select').filter({has: page.locator('option[value="daily"]')}).selectOption('daily');
     await page.locator('.notif-reminder-form button[type="submit"]').click();
-    await page.waitForTimeout(300);
-    const diag = await page.evaluate(() => ({
-      ls: localStorage.getItem('rabbani-notif-reminders-v1'),
-      alerts: [...document.querySelectorAll('[role="alert"], .toast')].map(e => e.textContent),
-      cards: document.querySelectorAll('.notif-reminder-card').length,
-      forms: document.querySelectorAll('.notif-reminder-form').length,
-    }));
-    console.log('DIAG AFTER SUBMIT:', JSON.stringify(diag));
-
     const firstCard = page.locator('.notif-reminder-card').filter({has: page.locator('.notif-reminder-title-row strong').filter({hasText: /^صلاة الضحى$/})});
     await expect(firstCard).toBeVisible();
     await assertMinTouchTargets(page, '.notif-reminder-actions button, .notif-power-switch', 'reminder-card-actions');
@@ -88,7 +79,7 @@ test.describe('Upcoming Reminders, Alarms & Settings Mobile Redesign', () => {
     await page.locator('.notif-template', {hasText: 'أذكار المساء'}).click();
     await expect(page.locator('.notif-reminder-form input[placeholder*="ورد القرآن"]')).toHaveValue('أذكار المساء');
     await openExtras(page);
-    await page.locator('.notif-reminder-form select').first().selectOption('weekdays');
+    await page.locator('.notif-reminder-form select').filter({has: page.locator('option[value="weekdays"]')}).selectOption('weekdays');
     await expect(page.locator('.notif-days-grid .notif-day').first()).toBeVisible();
     await page.locator('.notif-days-grid .notif-day', {hasText: 'الخميس'}).click();
     await page.locator('.notif-reminder-form button[type="submit"]').click();
@@ -214,24 +205,27 @@ test.describe('Upcoming Reminders, Alarms & Settings Mobile Redesign', () => {
     await page.clock.install({time: new Date('2026-12-03T10:00:00+02:00')});
     await page.addInitScript(() => {
       if (!localStorage.getItem('rabbani-v1')) {
-        localStorage.setItem('rabbani-v1', JSON.stringify({tasks: [{id: 'late-1', title: 'مهمة فات موعدها', period: 'daily', done: false, optional: true}]}));
+        localStorage.setItem('rabbani-v1', JSON.stringify({
+          tasks: [{id: 'late-1', title: 'مهمة فات موعدها', period: 'weekly', done: false, optional: true}],
+          taskSchedules: {
+            'late-1': {
+              title: 'مهمة فات موعدها',
+              sourceLabel: 'أسبوعي مع الله',
+              initialDate: '2026-12-02',
+              initialTime: '09:00',
+              confirmedDate: '2026-12-02',
+              confirmedTime: '09:00',
+              notifyEnabled: true,
+            },
+          },
+        }));
       }
     });
     await page.goto('/');
     await page.locator('.home-today-list').click();
-    const card = page.locator('.today-task-card').filter({hasText: 'مهمة فات موعدها'}).first();
-    await card.getByRole('button', {name: /^(جدولة|تعديل الموعد|إعادة جدولة)/}).first().click();
-    await card.locator('input[type="date"]').first().fill('2026-12-02');
-    const selects = card.locator('.task-time-selects select');
-    await selects.nth(0).selectOption('09');
-    await selects.nth(1).selectOption('00');
-    await selects.nth(2).selectOption('AM');
-    await card.getByRole('button', {name: 'تأكيد الجدولة'}).click();
-
-    // المهمة بقت متأخرة؛ إعادة فتح إعادة الجدولة لازم تبدأ من الآن لا من 2026-12-02
     await page.locator('.agenda-subfilters button', {hasText: 'متأخرة'}).first().click();
     const late = page.locator('.today-task-card').filter({hasText: 'مهمة فات موعدها'}).first();
-    await late.getByRole('button', {name: 'إعادة جدولة'}).click();
+    await late.getByRole('button', {name: /^(جدولة|تعديل الموعد|إعادة جدولة)/}).first().click();
     await expect(late.locator('input[type="date"]')).toHaveValue('2026-12-03');
     // الساعة المتوقعة تُحسب من الساعة المثبّتة في المتصفح، لا رقمًا ثابتًا يعتمد على توقيت الرانر
     const expectedHour = await page.evaluate(() => String(new Date().getHours()).padStart(2, '0'));

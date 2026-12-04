@@ -47,7 +47,7 @@ test.describe('unified coach: course tasks',()=>{
     await expect.poll(async()=>(await read(page)).courseCoach?.log?.week).toEqual(['2026-11-30']);
     await openTasks(page);
     await expect(page.locator('.coach-today')).toHaveCount(0);
-    const box=await page.locator('.today-task-list').boundingBox();
+    const box=await page.getByRole('region',{name:'الأوراد'}).getByRole('list').boundingBox();
     expect(box!.x).toBeGreaterThanOrEqual(0);expect(box!.x+box!.width).toBeLessThanOrEqual(400);
     await page.screenshot({path:'/tmp/coach-course.png'});
     await page.reload();await page.waitForTimeout(1200);

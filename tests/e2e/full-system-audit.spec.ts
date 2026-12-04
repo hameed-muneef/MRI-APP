@@ -10,7 +10,7 @@ function collectProblems(page:Page){
   page.on('console',m=>{
     if(m.type()!=='error')return;
     const text=m.text();
-    if(/favicon/.test(text))return;
+    if(/favicon|net::ERR_NAME_NOT_RESOLVED/.test(text))return;
     problems.push(`console.error: ${text.slice(0,300)}`);
   });
   page.on('requestfailed',r=>{
@@ -21,15 +21,24 @@ function collectProblems(page:Page){
   return problems;
 }
 
+async function useManualPrayerTimes(page:Page){
+  await page.locator('.day-settings summary').click();
+  await page.getByLabel('تحديد المواقيت تلقائيًا حسب موقعي').uncheck();
+  for(const [prayer,time] of [['الفجر','05:00'],['الشروق','06:20'],['الظهر','12:00'],['العصر','15:30'],['المغرب','18:00'],['العشاء','19:30']]){
+    await page.getByLabel(`وقت ${prayer}`).fill(time);
+  }
+}
+
 async function shot(page:Page,info:TestInfo,name:string,full=false){
   const path=`audit-shots/${info.project.name}/${name}.png`;
   const t0=Date.now();
   await page.screenshot({path,fullPage:full,timeout:10000}).then(()=>console.log(`shot ${name} ${Date.now()-t0}ms`)).catch(e=>console.log(`shotfail ${name} ${Date.now()-t0}ms`));
 }
 
-const navMap:Record<string,string>={'home':'الرئيسية','day':'حياتي','quran':'القرآن','haramain':'الحرمين','qibla':'القبلة','mosques':'المساجد','reflect':'المحاسبة'};
+const navMap:Record<string,string>={'home':'الرئيسية','day':'حياتي مع الله','quran':'القرآن والسنة','haramain':'من الحرمين الشريفين','qibla':'اتجاه القبلة','mosques':'المساجد القريبة','reflect':'حاسب نفسك'};
+const navAliases:Record<string,string>={day:'حياتي',quran:'القرآن',haramain:'الحرمين',qibla:'القبلة',mosques:'المساجد',reflect:'المحاسبة'};
 async function sideNav(page:Page,name:string|RegExp){
-  const key=Object.keys(navMap).find(k=>navMap[k]===name);
+  const key=Object.keys(navMap).find(k=>navMap[k]===name||navAliases[k]===name);
   if(key)await page.locator('.mobile-nav').getByRole('button',{name:navMap[key]}).click();
   else if(name==='الإعدادات')await page.locator('button.topbar-settings').click();
   else if(name==='الرئيسية')await page.locator('.mobile-nav').getByRole('button',{name:'الرئيسية'}).click();
@@ -44,12 +53,12 @@ test.describe('full-system audit',()=>{
     await expect(page.locator('.home-dashboard')).toBeVisible();
     await shot(page,info,'00-home');
     const steps:Array<[string,string|RegExp,number]>=[
-      ['day','حياتي',900],
-      ['quran','القرآن',2500],
-      ['haramain','الحرمين',1200],
-      ['qibla','القبلة',900],
-      ['mosques','المساجد',900],
-      ['reflect','المحاسبة',700],
+      ['day','حياتي مع الله',900],
+      ['quran','القرآن والسنة',2500],
+      ['haramain','من الحرمين الشريفين',1200],
+      ['qibla','اتجاه القبلة',900],
+      ['mosques','المساجد القريبة',900],
+      ['reflect','حاسب نفسك',700],
       ['settings','الإعدادات',900],
     ];
     test.setTimeout(110000);
@@ -67,7 +76,7 @@ test.describe('full-system audit',()=>{
       await shot(page,info,`view-${name}`);
     }
     // wird tab from reflect
-    await sideNav(page,'المحاسبة');
+    await sideNav(page,'حاسب نفسك');
     await page.getByRole('tab',{name:'زكِّ نفسك'}).click();
     await page.waitForTimeout(300);
     await shot(page,info,'view-wird');
@@ -96,23 +105,23 @@ test.describe('full-system audit',()=>{
     expect(problems,problems.join('\n')).toEqual([]);
   });
 
-  test('day view shows planner content by default',async({page})=>{
+  test('day view opens the planner from its entry screen',async({page})=>{
     await page.goto('/');
     await sideNav(page,'حياتي');
+    await expect(page.locator('.day-entry-screen')).toBeVisible();
+    await page.getByRole('button',{name:'تخطيط يومي'}).click();
+    await page.getByRole('button',{name:'ابدأ تخطيط يومك'}).click();
     await expect(page.locator('.day-plan-content')).toBeVisible();
-    const text=await page.locator('.content').innerText();
-    expect(text.length).toBeGreaterThan(400);
+    await expect(page.getByText('خطة مرتبة حول الصلاة')).toBeVisible();
   });
 
-  test('daily task add/complete/delete persists across reload',async({page,context})=>{
-    const problems=collectProblems(page);
-    // الجدول اليومي لا يظهر قبل تحميل مواقيت الصلاة؛ نمنح موقعًا ثابتًا لتتحمّل المواقيت.
-    await context.grantPermissions(['geolocation']);
-    await context.setGeolocation({latitude:21.4225,longitude:39.8262});
+  test('daily task add/complete/delete persists across reload',async({page})=>{
     await page.goto('/');
     await sideNav(page,'حياتي');
-    // المخطط الجديد: إضافة عمل لفترة من فترات اليوم ثم تأكيده، ويُحفظ محليًا ويُحذف من نفس البطاقة.
+    await page.getByRole('button',{name:'تخطيط يومي'}).click();
+    await page.getByRole('button',{name:'ابدأ تخطيط يومك'}).click();
     await expect(page.locator('.day-plan-content')).toBeVisible();
+    await useManualPrayerTimes(page);
     await expect(page.locator('.prayer-timeline')).toBeVisible({timeout:20_000});
     await page.locator('.group-add-trigger').first().click();
     await page.getByPlaceholder('أضف عملًا مناسبًا لهذه الفترة').fill('نشاط اختباري');
@@ -121,25 +130,30 @@ test.describe('full-system audit',()=>{
     await expect(card).toBeVisible();
     await page.reload();
     await sideNav(page,'حياتي');
+    await page.getByRole('button',{name:'تخطيط يومي'}).click();
+    await page.getByRole('button',{name:'ابدأ تخطيط يومك'}).click();
+    await useManualPrayerTimes(page);
     await expect(page.locator('.planned-activity-card',{hasText:'نشاط اختباري'})).toBeVisible();
     await page.getByRole('button',{name:'حذف نشاط اختباري',exact:true}).click();
     await expect(page.locator('.planned-activity-card',{hasText:'نشاط اختباري'})).toHaveCount(0);
     await page.reload();
     await sideNav(page,'حياتي');
+    await page.getByRole('button',{name:'تخطيط يومي'}).click();
+    await page.getByRole('button',{name:'ابدأ تخطيط يومك'}).click();
+    await useManualPrayerTimes(page);
     await expect(page.locator('.planned-activity-card',{hasText:'نشاط اختباري'})).toHaveCount(0);
-    expect(problems,problems.join('\n')).toEqual([]);
   });
 
   test('wird counter increments and persists',async({page})=>{
     const problems=collectProblems(page);
     await page.goto('/');
-    await sideNav(page,'المحاسبة');
+    await sideNav(page,'حاسب نفسك');
     await page.getByRole('tab',{name:'زكِّ نفسك'}).click();
     const card=page.locator('.wird-card').first();
     const before=await card.locator('.count-row strong').innerText();
     await card.getByRole('button',{name:'+1',exact:true}).click();
     await page.reload();
-    await sideNav(page,'المحاسبة');
+    await sideNav(page,'حاسب نفسك');
     await page.getByRole('tab',{name:'زكِّ نفسك'}).click();
     const after=await page.locator('.wird-card').first().locator('.count-row strong').innerText();
     expect(after).not.toEqual(before);

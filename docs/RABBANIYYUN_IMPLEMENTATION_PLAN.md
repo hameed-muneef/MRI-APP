@@ -3,14 +3,14 @@
 - **المشكلة**: على أندرويد، طلب geolocation في WebView كان يطلب `ACCESS_COARSE_LOCATION` + `ACCESS_FINE_LOCATION` معًا؛ وبما أن `ACCESS_FINE_LOCATION` مُزال من Manifest (الدقة التقريبية فقط)، كان `granted=false` في `permissionCallback` (الذي يتطلب نجاح كل الأذونات) على Android 11 وما دون، فتُرفض geolocation حتى مع منح التقريبي. كما لم تكن هناك معالجة «مرفوض بشكل دائم» أو فتح إعدادات التطبيق، ولم يكن هناك استخدام أصلي لـ `@capacitor/geolocation`.
 - **الحل**:
   - إضافة `@capacitor/geolocation@8.2.5` (4 إضافات الآن) و`cap sync`؛ إضافته لا تُضيف `ACCESS_FINE_LOCATION` إلى Manifest (يبقى coarse-only).
-  - مُساعد موحّد `src/lib/device-location.ts` (check/request/openSettings) يطلب `permissions: ['coarseLocation']` على native وgeolocation API على web، مع `enableHighAccuracy:false`.
+  - مُساعد موحّد `src/lib/device-location.ts` (check/request/openSettings) يطلب `permissions: ['coarseLocation']` على native وgeolocation API على web. فحوصات التدقيق اللاحقة أعادت تثبيت هذا القيد في manifest وطلبات الموقع الأصلية (`enableHighAccuracy:false`) واختبارته.
   - تحديث `useGeolocation`, `usePrayerTimes`, `PrayerLocationPicker`, `useNearbyMosques` لاستخدام المُساعد بدل `navigator.geolocation` مباشرة.
   - معالجة `denied` / `permanently-denied` (بناءً على حالة `hasAskedLocation`) مع rationale و زر «فتح إعدادات التطبيق» في شاشات المساجد، القبلة، ومنتقي المدينة.
   - Location persisted via localStorage/app-state; notifications reschedule on prayerLocation change (existing App.tsx effect).
   - Manual city/country fallback kept in MosquesScreen and QiblaScreen.
 - **الملفات**: `src/lib/device-location.ts`, `src/hooks/useGeolocation.ts`, `src/hooks/useNearbyMosques.ts`, `src/usePrayerTimes.ts`, `src/PrayerLocationPicker.tsx`, `src/features/qibla/QiblaScreen.tsx`, `package.json`, `android/app/src/main/assets/capacitor.plugins.json`.
 - **التحقق**: `npx tsc --noEmit` ناجح؛ `npm run test:unit` 102/102؛ `npm test` 148/148؛ `npm run build:android` ناجح مع `@capacitor/geolocation@8.2.5` مُسجّل؛ e2e mosques 8/8 وqibla 4/4 ناجحة.
-- **غير متحقق على جهاز**: dialog الإذن الأصلي، مسار «مرفوض بشكل دائم» + فتح الإعدادات، دقة التقريبي على أجهزة حقيقية، وإعادة الجدولة بعد تغيير الموقع.
+- **غير متحقق على جهاز**: dialog الإذن الأصلي، مسار «مرفوض بشكل دائم» + فتح الإعدادات، دقة التقريبي على أجهزة حقيقية، وإعادة الجدولة بعد تغيير الموقع. لا يوجد هدف iOS في المستودع.
 
 ### MOBILE-QIBLA-ACCURACY — دقة القبلة (بوصلة أصلية) (2026-11-22)
 - **المشكلة**: على Android WebView، حدث `deviceorientation` قد يكون نسبيًا (وليس مطلقًا) → اتجاه خاطئ؛ دقة البوصلة غير متحقق منها. التصحيح (declination) كان يُطبق via مكتبة `geomagnetism` (WMM) على web.
@@ -244,3 +244,14 @@
   - تنظيف المراجع: `.gitignore`، وقسم متن الكتاب في `README.md`، وتعليمات PDF في `CLOUDFLARE_DEPLOY.md`.
 - **ما لم يُحذف**: ترحيلات قاعدة البيانات (`20261024_journey_books.sql`، `202610240005_resource_cleanup.sql`) لأنها سجل تغييرات مطبّق فعليًا، واختبار `tests/database-schema.test.mjs` الذي يتحقق من كائناتها.
 - **التحقق**: اجتياز `tsc --noEmit`، و`vite build`، و`npm run test:unit`، و`npm test`، وفحوص CI الثمانية.
+
+
+### MOBILE-RELEASE-READINESS-REVIEW — مراجعة جاهزية Android وإصلاح الانحدارات (2026-12-04)
+- **النطاق**: التحقق من Android فقط. لا يوجد هدف iOS في المستودع، وقد اختار المستخدم إبقاء الإصدار Android-only.
+- **الإصلاحات**:
+  - إزالة طلب الموقع الدقيق المتعارض مع سياسة الخصوصية؛ أصبح Manifest وCapacitor وقراءات الموقع الأصلية تقتصر على الإذن التقريبي (`coarseLocation`, `enableHighAccuracy: false`).
+  - إضافة اختبارات انحدار لطلب الإذن وقراءة الموقع وManifest.
+  - تصحيح اختبارات Playwright المتقادمة لتطابق مسارات التنقل وتسميات الأجندة الحالية ونسخة Android 1.0.2.
+  - إضافة السماح المحدد لمصدر Haramain الرسمي في سياسات CSP للتطبيق والاستضافة.
+- **التحقق**: `npm test` (196/196)، Vitest (786/786 عبر 124 ملفًا)، وTypeScript lint نجحوا. 38 سيناريو هاتف مركزًا و4 ملفات/أحجام مصفوفة Android عبر Chromium اجتازت؛ نتيجة إعادة المجموعة الهاتفية الكاملة مسجلة في تقارير الجودة.
+- **القيود/المتابعة**: بناء Gradle/JUnit الأصلي محجوب بسبب Java 27 وغياب Android SDK في بيئة التدقيق؛ محاكاة Pixel/Android في Playwright ليست جهاز Android فعليًا. لم يُختبر الإطلاق/الإشعار/الصوت/الموقع على جهاز حقيقي، ولا يوصى باعتبار التطبيق جاهزًا للإنتاج حتى التحقق الأصلي والخصوصية والأداء.

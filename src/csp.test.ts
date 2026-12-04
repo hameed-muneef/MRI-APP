@@ -69,6 +69,7 @@ describe('PR-04 · سياسة CSP فعّالة ومطابقة بين index.html 
     expect(meta.get('media-src')).toEqual(expect.arrayContaining(["'self'",'https:','blob:']));
     expect(meta.get('connect-src')).toEqual(expect.arrayContaining(["'self'",'https:']));
     expect(meta.get('img-src')).toEqual(expect.arrayContaining(["'self'",'https:','data:']));
+    expect(meta.get('frame-src')).toEqual(["'self'",'https://aloula.sba.sa']);
     expect(meta.get('object-src')).toEqual(["'none'"]);
     expect(meta.get('base-uri')).toEqual(["'self'"]);
   });

@@ -11,6 +11,7 @@ for (const width of [320, 360, 390]) {
     }));
     await page.goto('/');
     await page.locator('.mobile-nav button', { hasText: 'القرآن' }).click();
+    await page.locator('.quran-section-grid button', { hasText: 'المصحف الشريف' }).click();
     await page.locator('.mf-tabbar button', { hasText: 'الاستماع' }).click();
     await page.locator('.mf-play-big').click();
     const player = page.locator('.mini-audio-player');

@@ -1,7 +1,6 @@
 // src/lib/device-location.ts
 // Unified device-location helper for native (Capacitor Geolocation) and web.
-// Native Android requests fine + coarse location (declared in AndroidManifest.xml)
-// for accurate nearby-mosque distances and Qibla bearing.
+// Native Android uses approximate location only; users can select a city manually.
 
 import { Capacitor } from '@capacitor/core';
 
@@ -81,9 +80,7 @@ export async function checkLocationPermission(): Promise<LocationPermissionState
     try {
       const { Geolocation } = await import('@capacitor/geolocation');
       const s = await Geolocation.checkPermissions();
-      if (s.coarseLocation === 'granted' || s.location === 'granted') return 'granted';
-      if (s.coarseLocation === 'denied' && s.location === 'denied') return 'denied';
-      // coarse denied but location prompt etc.
+      if (s.coarseLocation === 'granted') return 'granted';
       if (s.coarseLocation === 'denied') return 'denied';
       return 'prompt';
     } catch {
@@ -108,10 +105,9 @@ export async function requestLocationPermission(): Promise<LocationPermissionSta
     markLocationAsked();
     try {
       const { Geolocation } = await import('@capacitor/geolocation');
-      // الموقع الدقيق مطلوب: شاشات المساجد والقبلة بتحتاج مسافة واتجاه مضبوطين،
-      // والمانيفست بيعلن ACCESS_FINE_LOCATION أصلًا.
-      const s = await Geolocation.requestPermissions({ permissions: ['coarseLocation', 'location'] });
-      if (s.coarseLocation === 'granted' || s.location === 'granted') return 'granted';
+      // Android deliberately requests approximate location only.
+      const s = await Geolocation.requestPermissions({ permissions: ['coarseLocation'] });
+      if (s.coarseLocation === 'granted') return 'granted';
       return 'denied';
     } catch {
       return 'denied';
@@ -151,12 +147,11 @@ export async function requestDeviceLocation(options?: { timeout?: number; maximu
         withGuard(Geolocation.getCurrentPosition(opts), opts.timeout + 4000);
       let pos;
       try {
-        // قراءة دقيقة أولًا، عشان المسافات وترتيب المساجد ما يبقوش على مستوى المدينة.
-        pos = await readOnce({ enableHighAccuracy: true, timeout, maximumAge });
+        pos = await readOnce({ enableHighAccuracy: false, timeout, maximumAge });
       } catch (first) {
         // محاولة ثانية تقبل آخر موقع معروف (حتى 10 دقائق)، ثم قراءة أخيرة أخف قبل إعلان الفشل.
         try {
-          pos = await readOnce({ enableHighAccuracy: true, timeout: 8000, maximumAge: 600000 });
+          pos = await readOnce({ enableHighAccuracy: false, timeout: 8000, maximumAge: 600000 });
         } catch {
           pos = await readOnce({ enableHighAccuracy: false, timeout: 12000, maximumAge: 0 }).catch(() => { throw first; });
         }
@@ -179,7 +174,7 @@ export async function requestDeviceLocation(options?: { timeout?: number; maximu
     }
   }
 
-  // Web fallback.
+  // Web fallback; native Android uses the coarse-only Capacitor path above.
   if (typeof navigator === 'undefined' || !navigator.geolocation) {
     return { ok: false, reason: 'unsupported', message: 'تحديد الموقع غير مدعوم في هذا المتصفح.' };
   }

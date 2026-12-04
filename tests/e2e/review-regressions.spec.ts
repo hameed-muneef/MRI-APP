@@ -1,15 +1,39 @@
 import {test, expect, type Page} from '@playwright/test';
 
-async function seed(page: Page, mutate: string) {
+type PassageFixture = {
+  id: string;
+  planId: string;
+  contentType: 'quran';
+  surah: number;
+  ayahStart: number;
+  ayahEnd: number;
+  state: 'learning' | 'mastered';
+  ease: number;
+  intervalDays: number;
+  reviewCount: number;
+  lapses: number;
+  dueDate: string;
+  createdAt: string;
+  updatedAt: string;
+};
+
+type Fixture =
+  | {kind: 'passages'; passages: PassageFixture[]}
+  | {kind: 'wird'; count: number; periodKey: string};
+
+async function seed(page: Page, fixture: Fixture) {
   await page.goto('/');
-  await page.evaluate(async source => {
+  await page.evaluate(async data => {
     const modulePath = '/src/app-state.ts';
     const {createSeed} = await import(/* @vite-ignore */ modulePath);
     const state = createSeed();
-    // Test fixtures only, never evaluated by the application.
-    new Function('state', source)(state);
+    if (data.kind === 'passages') state.quran.passages = data.passages;
+    else {
+      state.wirds[0].count = data.count;
+      state.wirds[0].periodKey = data.periodKey;
+    }
     localStorage.setItem('rabbani-v1', JSON.stringify(state));
-  }, mutate);
+  }, fixture);
   await page.reload();
 }
 
@@ -23,11 +47,11 @@ test.describe('review and midnight regressions', () => {
   test.use({viewport: {width: 400, height: 850}, timezoneId: 'Africa/Cairo'});
 
   test('reviewing the second row updates only the second passage', async ({page}) => {
-    await seed(page, `state.quran.passages = ['first','second'].map((id,index) => ({
-      id, planId:'plan', contentType:'quran', surah:1, ayahStart:index+1, ayahEnd:index+1,
-      state:'learning', ease:2.5, intervalDays:0, reviewCount:0, lapses:0,
+    await seed(page, {kind: 'passages', passages: ['first','second'].map((id,index) => ({
+      id, planId:'plan', contentType:'quran' as const, surah:1, ayahStart:index+1, ayahEnd:index+1,
+      state:'learning' as const, ease:2.5, intervalDays:0, reviewCount:0, lapses:0,
       dueDate:'2026-01-01', createdAt:'2026-01-01T00:00:00Z', updatedAt:'2026-01-01T00:00:00Z'
-    }));`);
+    }))});
     await openRevision(page);
     await expect(page.locator('.quran-passage-list li')).toHaveCount(2);
     await page.locator('.quran-passage-list li').nth(1).locator('.rev-btn-success').click();
@@ -37,9 +61,9 @@ test.describe('review and midnight regressions', () => {
 
   test('mastered passages appear in upcoming, become due, and produce review notifications', async ({page}) => {
     await page.clock.install({time: new Date('2026-11-23T10:00:00+02:00')});
-    await seed(page, `state.quran.passages = [{id:'mastered', planId:'plan', contentType:'quran',
+    await seed(page, {kind: 'passages', passages: [{id:'mastered', planId:'plan', contentType:'quran',
       surah:1, ayahStart:1, ayahEnd:3, state:'mastered', ease:2.5, intervalDays:30,
-      reviewCount:5, lapses:0, dueDate:'2026-11-24', createdAt:'', updatedAt:''}];`);
+      reviewCount:5, lapses:0, dueDate:'2026-11-24', createdAt:'', updatedAt:''}]});
     await openRevision(page);
     await expect(page.locator('.quran-mini-list')).toContainText('2026-11-24');
     await page.clock.fastForward(24 * 60 * 60 * 1000);
@@ -59,7 +83,7 @@ test.describe('review and midnight regressions', () => {
 
   test('midnight edits use the new daily key and survive reload', async ({page}) => {
     await page.clock.install({time: new Date('2026-11-23T23:59:00+02:00')});
-    await seed(page, `state.wirds[0].count=30; state.wirds[0].periodKey='2026-11-23';`);
+    await seed(page, {kind: 'wird', count: 30, periodKey: '2026-11-23'});
     await page.locator('.wide-card').filter({hasText:'حاسب نفسك'}).click();
     await page.getByRole('tab', {name:'زكِّ نفسك'}).click();
     await expect(page.locator('.count-row strong').first()).toHaveText('30');

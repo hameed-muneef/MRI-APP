@@ -4,7 +4,7 @@ import {test, expect, type Page} from '@playwright/test';
 // التشغيل هنا في متصفح Chromium فعلي عبر خادم التطوير، وليس على جهاز أندرويد.
 
 const PREFS_KEY = 'rabbani-notif-prefs-v1';
-const ADHAN_SOUND_ID = 'adhan:hadrawi';
+const ADHAN_SOUND_ID = 'adhan:almulla';
 
 async function openQuietTab(page: Page) {
   await page.goto('/');
@@ -82,7 +82,7 @@ test.describe('إيقاف الأذان أو المنبه', () => {
       return el ? {src: el.currentSrc, paused: el.paused} : null;
     });
     expect(playing, 'an audio element was used').not.toBeNull();
-    expect(playing!.src).toContain('adhan_hadrawi.ogg');
+    expect(playing!.src).toContain('adhan_almulla.ogg');
     expect(playing!.paused).toBe(false);
 
     // زر حقيقي يمكن لمسه على الهاتف

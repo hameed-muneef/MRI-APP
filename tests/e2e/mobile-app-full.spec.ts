@@ -51,20 +51,23 @@ test.describe('Full Mobile App Walkthrough (All Views & Scenarios)', () => {
 
     // 3. Mobile nav -> حياتي (Day Planner) -> week / month / goals
     await page.locator('.mobile-nav button', { hasText: 'حياتي' }).click();
-    await expect(page.locator('.crumb strong')).toContainText('يومي مع الله');
+    await expect(page.locator('.crumb strong')).toHaveText('حياتي مع الله');
+    await page.getByRole('button', { name: 'تخطيط يومي' }).click();
+    await page.getByRole('button', { name: 'ابدأ تخطيط يومك' }).click();
+    await expect(page.locator('.day-plan-content')).toBeVisible();
     await assertNoPageOverflow(page, 'day');
 
-    await page.getByRole('button',{name:'العودة للرئيسية',exact:true}).click();
+    await page.getByRole('button',{name:'العودة إلى الرئيسية',exact:true}).first().click();
     await page.locator('.feature-card', { hasText: 'أسبوعي مع الله' }).click();
     await expect(page.locator('.crumb strong')).toContainText('أسبوعي مع الله');
     await assertNoPageOverflow(page, 'week');
 
-    await page.getByRole('button',{name:'العودة للرئيسية',exact:true}).click();
+    await page.getByRole('button',{name:'العودة إلى الرئيسية',exact:true}).first().click();
     await page.locator('.feature-card', { hasText: 'شهري مع الله' }).click();
     await expect(page.locator('.crumb strong')).toContainText('شهري مع الله');
     await assertNoPageOverflow(page, 'month');
 
-    await page.getByRole('button',{name:'العودة للرئيسية',exact:true}).click();
+    await page.getByRole('button',{name:'العودة إلى الرئيسية',exact:true}).first().click();
     await page.locator('.feature-card', { hasText: 'المؤمن القوي' }).click();
     await expect(page.locator('.crumb strong')).toContainText('المؤمن القوي');
     await assertNoPageOverflow(page, 'goals');
@@ -105,7 +108,7 @@ test.describe('Full Mobile App Walkthrough (All Views & Scenarios)', () => {
     const reflectBtn = page.locator('.mobile-nav button', { hasText: 'المحاسبة' });
     await reflectBtn.scrollIntoViewIfNeeded();
     await reflectBtn.click();
-    await expect(page.locator('.crumb strong')).toContainText('محاسبة النفس');
+    await expect(page.locator('.crumb strong')).toContainText('حاسب نفسك');
     await assertNoPageOverflow(page, 'reflect');
 
     const wirdEntry = page.locator('button', { hasText: 'زكِّ نفسك' }).first();

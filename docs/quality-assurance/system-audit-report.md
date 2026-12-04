@@ -1,60 +1,90 @@
-# System Audit Report
+> آخر تحقق مقابل الكود: 2026-12-04 — تدقيق Android محلي فقط؛ لا يمثل موافقة للإطلاق.
 
-**Audit date:** 2026-11-01  
-**Status:** In progress — this report is not production-readiness approval.
+# تقرير تدقيق MRI-APP
 
-## Scope and method
+**الحالة:** Android المحلي قيد تحقق أوسع. لا يوجد هدف iOS في المستودع، وإصدار iOS خارج النطاق باتفاق المستخدم. لا يُستنتج من هذا التقرير أن التطبيق جاهز للإنتاج.
 
-This pass reviewed the repository architecture and existing audit documentation, ran the complete automated test suite, the TypeScript/production build, the database migration dry run, and the deployment configuration check. It also exercised the local landing and `/admin` routes in a browser, then used a user-provided authenticated admin browser session for read-only inspection of the archive panel and reviewed its PGlite authorization tests.
+## النطاق وطريقة التدقيق
 
-No live database writes, production content changes, real payment attempts, or secret values were used. This is not a full end-to-end acceptance run, penetration test, load test, recovery drill, or certification of the deployed environment.
+تم فحص المستودع المحلي، وضع التشغيل الحالي، اختبارات الوحدة، بناء الإنتاج، وواجهات هاتفية محلية في Chromium. لم تُجرَ كتابات على إنتاج أو حساب مستخدم، ولم تُستخدم بيانات شخصية أو مدفوعات حقيقية. لم يُختبر تطبيق Android على جهاز فعلي، ولا خدمة منشورة أو بث حي أو دقة مواقيت في موقع حقيقي. اقتصر التحقق البصري على واجهات الهاتف؛ مصفوفة Chromium لا تحاكي نظام Android الأصلي.
 
-## Architecture inventory
+## البنية الحالية
 
-- **Client:** React 19, TypeScript, Vite, Arabic RTL UI, and PWA service worker.
-- **Authentication and data:** Supabase Auth, Postgres/PostgREST RPCs, row-level security, and Supabase Storage. Personal planner state still includes a user-owned JSON payload; relational migrations support the newer domain features.
-- **Server-side operations:** No general-purpose application API server is present. Database RPCs enforce sensitive business rules; a Supabase Edge Function exists for payment webhooks.
-- **Features represented in source/tests:** personal planning, goals and tracking, learning journey, reading progress, adhkar, reflections, reports, groups/circles, courses and sessions, study tracks, invitations/notifications, mentorship, sharing, admin management, resource management, and payment readiness scaffolding.
-- **Payments:** A production-verified provider flow is not established. Provider-specific Sandbox verification, merchant approval, and live activation remain outstanding.
-- **Deployment:** Vite builds for the configured static deployment targets; `npm run deploy:check` validates local browser-safe Supabase settings.
-- **Automated tests:** 50 Node test files are present. No `.github/workflows` files were found in the repository.
+- React وTypeScript وVite، واجهة عربية RTL، PWA وتكامل Capacitor/Android.
+- `src/config.ts` يفعّل `LOCAL_ONLY`; لذلك لا ينشئ `src/auth.ts` عميل Supabase في المسار الحالي. توجد أجزاء سحابية قديمة/اختيارية في المستودع، لكنها ليست مسار المستخدم الحالي.
+- حالة المستخدم والتخطيط محفوظة محليًا. التخزين المحلي غير مشفر، ولا يضمن مزامنة أو نسخة احتياطية تلقائية.
+- `src/usePrayerTimes.ts` يحسب المواقيت على الجهاز بمكتبة `adhan` بعد اختيار الموقع، مع دعم المدينة أو الإدخال اليدوي؛ لا تُرسل الإحداثيات لخادم حساب.
+- المنصة الأصلية الوحيدة في المستودع هي Android (`android/`); لا توجد حزمة `@capacitor/ios` أو مجلد iOS. بناء/اختبار iOS غير مدعوم حاليًا بناءً على قرار المستخدم بإبقاء هذا الإصدار Android-only.
+- بيانات القرآن والأذكار والأحاديث المعبأة اجتازت فحوصات الأصول. التشغيل الصوتي والبث ومواقيت الجهاز ما زالت تتطلب تحققًا على الشبكات والأجهزة المستهدفة.
 
-## Verified results
+## النتائج المؤكدة
 
-| Check | Result | Evidence |
-|---|---|---|
-| Full automated suite | Passed; final count recorded in [regression-test-report.md](./regression-test-report.md) | `npm test` |
-| TypeScript and production build | Passed; Vite reports a 612.18 kB main JS chunk (172.23 kB gzip), above its 500 kB warning threshold | `npm run build` |
-| Archive authorization and privacy | Passed in local PGlite fixtures | Admin-only archive RPCs, private-note exclusion, meeting-link exclusion, member visibility, restore behavior |
-| Archive empty-page regression | Fixed and covered by tests | Empty out-of-range result now returns the UI to page 1 |
-| Migration plan | Passed as a local dry run; no migration was applied | `npm run db:plan` |
-| Deployment config | Passed | `npm run deploy:check` |
-| Local browser smoke | Passed for landing; authenticated admin archive view loaded, archived tab showed an empty state, and a non-platform-admin account had no admin link and was denied direct `/admin` navigation | Read-only browser inspection; the non-admin account is a founder in its study circle; no archive/restore operation; backend identity not independently established |
+### إصلاح — سياسة CSP كانت تمنع بث الحرمين المضمّن
 
-## Findings
+**الأثر:** الصفحة تحاول تضمين `https://aloula.sba.sa/live/...` من `src/haramain/channels.ts`، لكن سياسة `default-src 'self'` لم تسمح بإطار خارجي. أظهر Chromium رسالة CSP صريحة عند فتح «من الحرمين الشريفين»، ما منع تحميل الإطار حتى قبل التحقق من البث الخارجي.
 
-### Confirmed and fixed
+**إعادة الإنتاج قبل الإصلاح:** تشغيل التطبيق محليًا، فتح «من الحرمين الشريفين»، ثم فحص وحدة التحكم بحثًا عن `Framing 'https://aloula.sba.sa/' violates ... default-src 'self'`.
 
-- **Archive pagination edge case:** When an action emptied the current final page, the RPC returned no rows (and therefore no `total_count` row); the UI then hid pagination and could strand the administrator. The UI now returns to the first page after a successful empty result on a later page. A focused regression test covers the empty-page transition and preserves valid-page behavior.
+**الإصلاح:** إضافة `frame-src 'self' https://aloula.sba.sa` إلى `index.html` و`netlify.toml` و`public/_headers`، مع اختبار يحافظ على تطابق السياسات. اجتاز اختبار CSP، واجتازت جولة الهاتف المحلية بعد ذلك. لا يثبت ذلك أن مزود البث يسمح بالتضمين أو أن البث متاح خارج بيئة الاختبار.
 
-### Member-facing observations
+### إصلاح — Android كان يطلب الموقع الدقيق خلافًا لوعد الخصوصية
 
-- Read-only navigation covered the member home, daily/weekly/monthly planning, goals, learning journey, reflection, adhkar, Tawasi, study circles, course entitlement gate, payment history, member sharing, notifications, profile, and settings. Detailed results and limits are in the [member-facing browser matrix](./regression-test-report.md#member-facing-browser-matrix-2026-11-01).
-- After the initial read-only pass, the user confirmed that the connected backend is isolated staging with editable test data and designated the current account disposable. Limited temporary daily/weekly planner, goal, and adhkar records were created, verified after reload, and cleaned up; a temporary local reflection was also saved/reloaded/deleted. The staging identity and user-provided disposable-account status were not independently checked.
-- The member session represented a platform non-admin but had founder privileges in its circle; it does not establish ordinary circle-member behavior.
-- In a follow-up session, the user signed in with a separate ordinary non-admin account. Direct `/admin` navigation was denied; the account had no study circles or Tawasi groups, the live invitation RPC returned no pending invitations, the notification invitation category was empty, and member sharing required creating a username. No invitation, group creation, or profile setup was submitted. Thus the admin boundary and empty states were observed, but ordinary participant permissions inside an existing circle remain unverified. Username-based invitations cannot target this account until a discoverable username is set; a join-code request must be submitted and approved.
-- Source review found that pending study-circle invitation loading ignored RPC errors, which could make a failed load look like no invitations. The UI now displays a visible error; a mocked RPC 500 was confirmed to display it. Afterward, the current account's live RPC completed successfully and returned no pending invitations. This does not change membership assignment or establish whether a previously accepted/rejected invitation or approved join request created membership.
+**الأثر:** وثائق Play Console والسياسة الداخلية تقصر إذن Android على الموقع التقريبي (`ACCESS_COARSE_LOCATION`)، لكن `AndroidManifest.xml` أعلن أيضًا `ACCESS_FINE_LOCATION`، وكان مسار Capacitor يطلب coarse + location وقراءة عالية الدقة. كان ذلك يطلب بيانات أدق مما تصفه السياسة.
 
-### Confirmed residual risks / incomplete verification
+**الإصلاح:** إزالة `ACCESS_FINE_LOCATION`، قصر Capacitor على alias `coarseLocation`، واستخدام `enableHighAccuracy: false` في كل محاولات الموقع الأصلية. بقي مسار اختيار المدينة اليدوي متاحًا؛ المسافات والقبلة قد تكون تقريبية.
 
-- **Role coverage is incomplete:** The admin archive panel loaded in an authenticated administrator session. Both the founder account and a separate ordinary non-admin account were denied direct `/admin`; the latter had no circle memberships, so ordinary participant permissions inside an existing circle were not exercised. No teacher session was tested. The archive was empty, so member visibility after an actual archived item could not be checked.
-- **Member writes and persistence are only partially verified:** Daily/weekly planner entries, a goal, a custom adhkar counter, and a local reflection passed limited create/reload/delete checks. Temporary profile-name and notification-preference changes persisted across reload and were restored. Goal-step completion, notification read-state changes, sharing, invitations, group member actions, and payment checkout remain untested.
-- **Prayer-time schedule is only partially validated:** The daily plan displayed prayer-period intervals and suggested activities. The browser pass did not verify the source or accuracy of prayer times, location settings, or saved schedule changes.
-- **Production behavior is not inferred from local results:** The migration dry run only listed local migrations; this audit did not connect to or alter Supabase.
-- **Performance is not fully measured:** The main bundle warning is confirmed by the build. No request-latency, database-load, or concurrent-user benchmark was run.
-- **Operational readiness is not established:** Backup restoration, rate limits, monitoring, production headers, provider Sandbox checkout, and deployment behavior were not exercised in this pass. The previous [production readiness audit](../PRODUCTION_READINESS_AUDIT.md) records related open checks; those historical checks were not repeated here.
-- **CI automation:** No workflow files were found; automated tests were run locally rather than in a CI pipeline.
+**تغطية الانحدار:** `src/lib/device-location.test.ts` يثبت أن native يطلب coarse فقط ولا يطلب دقة عالية؛ `tests/android-location-permission.test.mjs` يمنع عودة fine permission إلى manifest.
 
-## Assessment
+### إصلاحات موثقة للاختبارات والوثائق
 
-The local codebase passes its automated suite, TypeScript build, and the checked configuration commands. Read-only navigation covered a broad set of member screens, and the archive regression found during this pass is fixed and covered. The application is **not declared production-ready**: member write/persistence journeys, ordinary circle-member and teacher role coverage, and operational checks remain outstanding. See the [execution tracker](./EXECUTION-TRACKER.md) and [known issues](./known-issues.md).
+- عُدّلت توقعات Playwright القديمة لتطابق الخط الفعلي IBM Plex Sans Arabic، فتح شاشة التخطيط اليومية الجديدة قبل فحصها، وتسمية حالات الأجندة الحالية.
+- أزيل `new Function` من تجهيز بيانات اختبار مراجعة القرآن؛ كان يتعارض مع منع `unsafe-eval` الصحيح في CSP.
+- صُححت تسميات أزرار الرجوع والإنجاز ورسائل التأكيد القديمة في اختبارات الهاتف والخطة.
+- حُدّث `README.md` ليصف حساب مواقيت الصلاة على الجهاز، ودعم التذكيرات، وحدود التخزين/التنبيه بدل وصف ميزات موجودة بأنها مستقبلية.
+
+هذه التعديلات تعالج انجراف الاختبارات والوثائق، ولا تُعد إصلاحات لعيوب منطقية في المنتج.
+
+## التحقق والقيود
+
+| الفحص | النتيجة |
+|---|---|
+| `npm test` | 196/196 ناجحة |
+| `npm run test:unit -- --maxWorkers=2 --reporter=dot` | 124 ملفًا، 786/786 ناجحة |
+| `npm run lint` | ناجح (`tsc --noEmit`) |
+| `npm run build:android` | ناجح؛ ولّد أصول Android وبنى Vite ونجح Capacitor sync |
+| Playwright mobile-light الموجّه | 38/38 سيناريو في مجموعتين مستهدفتين، إضافة إلى 4/4 ملفات شاشة في مصفوفة Chromium (320–412px). هذا ليس اختبار جهاز Android أصليًا. |
+| Playwright mobile-light الكامل | أُوقف تشغيل واحد للمجموعة ذات 192 اختبارًا بعد أن تجاوز عدة دقائق بلا نتيجة نهائية؛ لا توجد حصيلة كاملة. التشغيل السابق لمجموعة فرعية كان 33 ناجحًا و25 فاشلًا، قبل تصحيحات التنقل والتوقعات. |
+| Android Gradle/JUnit | لم يُبنَ محليًا: البيئة تستخدم Java 27، ولا تتوفر متغيرات/مجلد Android SDK. يلزم تحقق CI أو جهاز Android. |
+| `npm run prayer:check` | تعذّر بسبب فشل DNS في بيئة الجلسة؛ لا يثبت خللًا في الحساب المحلي الذي يستخدمه التطبيق. |
+
+من أمثلة انحرافات الاختبارات التي صُححت: تسميات التنقل والتبويبات، عدد/ترتيب بطاقات الأجندة، نصوص الإتقان، توقع نسخة التطبيق، وfixtures لا تطابق بيانات التذكير. اجتازت الملفات المتأثرة في التشغيل الموجّه الأخير؛ لم تكتمل إعادة المجموعة كلها، لذلك لا يمكن الجزم بخلو كل التدفقات من عيوب.
+
+## مخاطر وحدود باقية
+
+- **وضع محلي فقط:** لا تسجيل دخول أو مزامنة متعددة الأجهزة في المسار الحالي؛ بيانات `localStorage` غير مشفرة. لا تحفظ أسرارًا أو يوميات شديدة الحساسية.
+- **iOS غير مدعوم حاليًا:** لا يوجد هدف iOS أصلًا في المستودع، لذا لا يمكن تقييم iOS UI أو الإشعارات/الموقع/الصوت الأصلية؛ المستخدم اختار إبقاء هذا الإصدار Android-only.
+- **الإشعارات والجهاز:** صلاحيات نظام التشغيل، توفير الطاقة، ومساندة المتصفح تحدد وصول التنبيهات. لم يُختبر التسليم على أجهزة Android فعلية.
+- **البث والصوت:** تم إزالة حجب CSP المحلي عن مصدر الإطار الرسمي، لكن مصدر البث/الصوت الخارجي غير متحقق بسبب حدود الشبكة وغياب جهاز فعلي.
+- **أحجام الإنتاج:** حزم Vite: `index` نحو 823.14 kB، `QuranSunnahView` نحو 985.49 kB، و`hls` نحو 599.28 kB؛ كل منها يتجاوز حد التحذير 500 kB. الـPWA يجهز 94 موردًا بحوالي 3,574.90 KiB. لم يُجرَ قياس زمن تحميل أو ذاكرة على جهاز حقيقي.
+- **الإطلاق:** لا اختبار اختراق، أو اختبار حمل، أو استعادة نسخة احتياطية، أو مراجعة محتوى شرعي، أو تحقق من بيئة نشر فعلية.
+
+## درجات الجودة
+
+الدرجات تقدير أدلة محلية (10 تعني تحققًا واسعًا على البيئات المقصودة)، وليست شهادة. الثقة منخفضة إلى متوسطة بسبب عدم إعادة مجموعة E2E كاملة.
+
+| البعد | الدرجة | الأساس |
+|---|---:|---|
+| الوظائف الأساسية | 6/10 | تغطية منطقية واسعة واختبارات وحدات ناجحة؛ تشغيل E2E كامل ما زال يحوي إخفاقات غير مفروزة. |
+| سلامة الحالة والاستمرارية | 7/10 | تغطية استعادة الحالة والنسخ الاحتياطي المحلي، مع اجتياز تدفق تخطيط محلي وإعادة تحميل. لا اختبار استعادة على جهاز/نسخة فعلية. |
+| تجربة المستخدم والاستجابة | 6/10 | 4 ملفات هاتف عبر Chromium ومسارات موجّهة؛ لا تغطية شاملة لقارئ شاشة أو جهاز فعلي. |
+| الخصوصية والأمن الأساسي | 6/10 | CSP صارمة بلا `unsafe-eval`، وبيانات محلية؛ لكن التخزين غير مشفر ولم يُجرَ اختبار اختراق. |
+| الأداء | 5/10 | بناء ناجح، لكن ثلاث حزم كبيرة وتحميل مسبق كبير؛ لا قياس أداء حقيقي. |
+| الجاهزية للإنتاج | 3/10 | مجموعة E2E الكاملة لم تكتمل، التشغيل محلي فقط، ولا تحقق منشور/أجهزة/حمل/استعادة. |
+
+**التقييم الإجمالي للأدلة الحالية: 5.3/10 (ثقة منخفضة إلى متوسطة).** لا أوصي باعتباره جاهزًا للإطلاق العام حتى إكمال مجموعة E2E الهاتفية وتصنيف الإخفاقات، واختبار APK على أجهزة Android، وفحص التنبيهات/الصوت/الموقع والنسخ الاحتياطي والأداء ومراجعة الخصوصية والمحتوى.
+
+## ملفات الأدلة
+
+- [تقرير الاختبارات والانحدار](./regression-test-report.md)
+- [جرد الاختبارات](./test-inventory.md)
+- [متتبع التنفيذ](./EXECUTION-TRACKER.md)

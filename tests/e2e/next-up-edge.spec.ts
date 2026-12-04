@@ -27,16 +27,21 @@ test('next up: a done task is never pinned or listed in the nearest group', asyn
     { id: 'b', title: 'مهمة ب', time: '19:20', date: d },
   ]);
   await expect(page.locator('[data-nextup]')).toHaveCount(2);
-  await page.locator('.today-task-card').first().getByRole('button', { name: 'إنجاز' }).first().click();
+  await page.locator('.today-task-card').filter({hasText: 'مهمة منجزة'}).getByRole('button', { name: 'إنجاز' }).click();
+  await expect.poll(() => page.evaluate(() => {
+    const task = JSON.parse(localStorage.getItem('rabbani-v1') || '{}').tasks.find((item: {id: string}) => item.id === 'a');
+    return {done: task?.done, doneKey: task?.doneKey};
+  })).toEqual({done: true, doneKey: d});
   await expect(page.locator('[data-nextup]')).toHaveCount(1);
   await expect(page.locator('.today-task-card').first()).toContainText('مهمة ب');
   await expect(page.locator('.today-task-card').filter({ hasText: 'مهمة منجزة' })).toHaveCount(0);
 });
 
-test('next up: five tasks in the same minute show exactly three chips', async ({ page }) => {
+test('next up: five tasks in the same minute show four nearest and one later label', async ({ page }) => {
   const d = '2026-11-27';
   await open(page, '2026-11-27T19:00:00+02:00', ['a', 'b', 'c', 'd', 'e'].map(id => ({ id, title: `م${id}`, time: '19:30', date: d })));
-  await expect(page.locator('[data-nextup]')).toHaveCount(3);
+  await expect(page.locator('[data-nextup="soon"]')).toHaveCount(4);
+  await expect(page.locator('[data-nextup="later"]')).toHaveCount(1);
 });
 
 test('next up: label refreshes within the 20s tick without a reload', async ({ page }) => {
@@ -48,20 +53,21 @@ test('next up: label refreshes within the 20s tick without a reload', async ({ p
   await expect(card).toContainText('بعد 1 د');
 });
 
-test('next up: a task dated today stays visible and flips to late after its time passes', async ({ page }) => {
+test('next up: a task dated today moves to missed after its time passes', async ({ page }) => {
   const d = '2026-11-27';
   await open(page, '2026-11-27T19:00:00+02:00', [{ id: 'a', title: 'مهمة أ', time: '19:05', date: d }]);
   await page.clock.runFor('10:00');
-  await expect(page.locator('[data-nextup="late"]')).toHaveCount(1);
+  await expect(page.locator('[data-nextup="missed"]')).toHaveCount(1);
 });
 
-test('next up: midnight rollover drops yesterday-dated daily tasks from today and shows tomorrow-dated ones', async ({ page }) => {
+test('next up: midnight rollover advances recurring daily schedules and shows tomorrow-dated tasks', async ({ page }) => {
   await open(page, '2026-11-27T23:58:00+02:00', [
     { id: 'a', title: 'مهمة اليوم', time: '23:59', date: '2026-11-27' },
     { id: 'b', title: 'مهمة الغد', time: '00:30', date: '2026-11-28' },
   ]);
   await expect(page.locator('[data-nextup]')).toHaveCount(1);
   await page.clock.runFor('03:00');
+  await expect(page.locator('.today-task-card').filter({ hasText: 'مهمة اليوم' })).toBeVisible();
   await expect(page.locator('.today-task-card').filter({ hasText: 'مهمة الغد' })).toBeVisible();
-  await expect(page.locator('.today-task-card').filter({ hasText: 'مهمة اليوم' })).toHaveCount(0);
+  await expect(page.locator('.today-task-card').filter({ hasText: 'مهمة اليوم' })).toContainText('28 نوفمبر');
 });

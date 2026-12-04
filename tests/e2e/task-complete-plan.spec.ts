@@ -23,8 +23,8 @@ async function openTasks(page: Page) {
 }
 const planDayButton = (page: Page) =>
   page.locator('.today-tasks-view').locator('li, article, div')
-    .filter({hasText: /مقرر اليوم \d+/}).filter({has: page.getByRole('button', {name: 'إنجاز', exact: true})}).last()
-    .getByRole('button', {name: 'إنجاز', exact: true});
+    .filter({hasText: /مقرر اليوم \d+/}).filter({has: page.getByRole('button', {name: /^إنجاز/})}).last()
+    .getByRole('button', {name: /^إنجاز/});
 
 test.describe('manual completion of a plan day', () => {
   test.use({viewport: {width: 390, height: 800}});
@@ -100,8 +100,8 @@ test.describe('stale undo', () => {
     });
     await page.reload();
     await openTasks(page);
-    const goalRow = page.locator('.today-tasks-view').locator('li, article, div').filter({hasText: 'خطوة اختبارية'}).filter({has: page.getByRole('button', {name: 'إنجاز', exact: true})}).last();
-    await goalRow.getByRole('button', {name: 'إنجاز', exact: true}).click();
+    const goalRow = page.locator('.today-tasks-view li').filter({hasText: 'خطوة اختبارية'});
+    await goalRow.getByRole('button', {name: /إنجاز/}).click();
     await expect(page.getByRole('button', {name: 'تراجع'})).toBeVisible();
     await planDayButton(page).click();
     await expect(confirmDialog(page)).toBeVisible();
@@ -121,12 +121,12 @@ test.describe('hifz task completion', () => {
     });
     await page.reload();
     await openTasks(page);
-    const row = page.locator('.today-tasks-view').locator('li, article, div').filter({hasText: 'تسميع اختباري'}).filter({has: page.getByRole('button', {name: 'إنجاز', exact: true})}).last();
-    await row.getByRole('button', {name: 'إنجاز', exact: true}).click();
-    await expect(confirmDialog(page)).toContainText('لن تتغيّر خطة الحفظ');
+    const row = page.locator('.today-tasks-view li').filter({hasText: 'تسميع اختباري'});
+    await row.getByRole('button', {name: /إنجاز/}).click();
+    await expect(confirmDialog(page)).toContainText('لن تُسجَّل جلسة تسميع ولن تُجدول مراجعة');
     await expect(confirmDialog(page)).not.toContainText('سيتقدّم مقرر الخطة');
     await page.getByRole('button', {name: 'نعم، اعتبره منجزًا'}).click();
-    await expect(page.getByText(/لم تُسجَّل جلسة تسميع/).first()).toBeVisible();
+    await expect(page.getByText('تم تسجيل إنجاز «تسميع اختباري» في سجل الإنجاز.')).toBeVisible();
     await expect.poll(async () => (await state(page)).tasks.find((t: {id: string}) => t.id === 'h-e2e').done).toBe(true);
     expect(await plan(page)).toBeNull();
   });
@@ -149,9 +149,9 @@ test.describe('goal step completion can be undone', () => {
 
   test('إنجاز then تراجع restores the step', async ({page}) => {
     await seedGoal(page);
-    const row = page.locator('.today-tasks-view').locator('li, article, div').filter({hasText: 'خطوة اختبارية'}).filter({has: page.getByRole('button', {name: 'إنجاز', exact: true})}).last();
-    await row.getByRole('button', {name: 'إنجاز', exact: true}).click();
-    await expect(page.getByText(/أُنجزت «هدف اختباري»/)).toBeVisible();
+    const row = page.locator('.today-tasks-view li').filter({hasText: 'خطوة اختبارية'});
+    await row.getByRole('button', {name: /إنجاز/}).click();
+    await expect(page.getByText('تم تسجيل إنجاز «خطوة اختبارية» في سجل الإنجاز.')).toBeVisible();
     expect(await stepDone(page)).not.toBe('{}');
     await page.getByRole('button', {name: 'تراجع'}).click();
     expect(await stepDone(page)).toBe('{}');

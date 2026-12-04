@@ -1,38 +1,34 @@
-# Quality Audit Execution Tracker
+> آخر تحقق مقابل الكود: 2026-12-04 — تدقيق Android محلي؛ لا يشمل الإنتاج أو جهازًا فعليًا.
 
-**Started:** 2026-11-01  
-**Overall status:** In progress — local regression suite passes; end-to-end and operational acceptance are outstanding.
+# متتبع تدقيق MRI-APP
 
-| Phase | Status | Evidence / remaining work |
+| المرحلة | الحالة | الدليل/المتبقي |
 |---|---|---|
-| 1. System discovery | Partial | Reviewed architecture and requirements docs, source entry points, migrations, tests, and existing production audit. A complete operation-by-operation trace of all features remains. |
-| 2. Functional testing | Partial | Authenticated browser pass covered most member sections. On user-confirmed staging, limited daily/weekly planner, goal, local reflection, adhkar, profile-name, and notification-preference state changes were verified, restored, or cleaned up; full matrix and remaining gaps are in the regression report. |
-| 3. Business logic validation | Partial | Existing focused tests cover many domain rules. Full business-rule matrix, edge-case and cross-feature validation remains. |
-| 4. End-to-end integration | Partial | Admin archive panel inspected read-only. Separate non-admin sessions were denied direct `/admin`; the founder session had a circle, while the ordinary account had none. Limited personal data persistence was verified on user-confirmed staging. Participant-inside-circle, teacher, sharing/group, and archive/visibility round trips remain to be tested. |
-| 5. Regression testing | Complete locally | `npm test`: 119 passed, 0 failed; no live-browser or staging regression coverage. |
-| 6. Security assessment | Partial | Read-only check showed no admin home link and denied direct `/admin` to a non-platform-admin; archive authorization tests pass. No complete source audit or penetration test. |
-| 7. Database integrity | Partial | PGlite authorization and lifecycle tests passed; migration plan dry-run passed. No live integrity query, migration, or restore test. |
-| 8. Performance and reliability | Not run | Build-size warning observed; no profiling, latency, load, concurrency, or operational recovery checks. |
-| 9. UI/UX and accessibility | Partial | Read-only member navigation covered home, planning, goals, learning, reflection, adhkar, Tawasi, sharing, notifications, profile/settings, and payment gate/history. Ordinary participant view, mobile, keyboard and screen-reader coverage remain. |
-| 10. Fixing and verification | Complete for confirmed issue | Fixed empty archive-page navigation; focused regression tests passed; TypeScript/build passed. |
-| 11. Final complete verification | Partial | Local full suite/build/config checks passed; environment-level and authenticated checks remain. |
-| 12. Documentation and reporting | Complete for this checkpoint | Reports are maintained in this directory; update findings and statuses as additional phases are run. |
+| اكتشاف البنية ووضع التشغيل | مكتمل محليًا | React/TypeScript/Vite/Capacitor؛ `LOCAL_ONLY=true`، وبيانات الواجهة محلية |
+| الاختبارات الآلية | مكتمل محليًا | `npm test`: 196/196؛ Vitest: 786/786 عبر 124 ملفًا |
+| بناء وفحص أنواع | مكتمل محليًا | `npm run lint` و`npm run build:android` ناجحان |
+| مراجعة مسارات الهاتف في Chromium | جزئي | 38 سيناريو موجّهًا + 4 ملفات مصفوفة اجتازت؛ مجموعة 192 كاملة أُوقفت ولم تكتمل |
+| مراجعة التخزين والاستعادة | جزئي | اختبارات استعادة schema/backup/import ناجحة؛ لم تُجرَ استعادة نسخة على جهاز فعلي |
+| مراجعة CSP | تم الإصلاح محليًا | السماح فقط بـ`https://aloula.sba.sa` كإطار؛ اختبارات التطابق وواجهة الهاتف ناجحة |
+| مراجعة الأمن/الخصوصية | جزئي | CSP تمنع `unsafe-eval`; بيانات المتصفح غير مشفرة؛ لا اختبار اختراق أو تقييم نشر |
+| الواجهة المتجاوبة | جزئي | اختبارات Chromium لأحجام هاتف صغيرة وخط/تمدد؛ لا اختبار Android فعلي أو قارئ شاشة |
+| الأداء | ملاحظة مفتوحة | حزم 599–985 kB وملفات PWA مسبقة 3.57 MiB؛ لا profiling أو قياس على جهاز فعلي |
+| مصادر الشبكة | غير متحقق | تعذر فحص خارجي/بث حي؛ فشل DNS في `npm run prayer:check` داخل البيئة |
+| التوثيق والتسليم | محدث، غير اعتماد إنتاج | تحديث التقرير والجرد والمتتبع وREADME وخطة التنفيذ؛ يلزم إكمال E2E وAndroid الأصلي |
 
-## Commands executed
+## أوامر التحقق
 
 - `npm test`
-- `node --test tests/admin-content-archive.test.mjs tests/admin-content-archive-pagination.test.mjs`
+- `npm run test:unit -- --maxWorkers=2 --reporter=dot`
+- `npm run lint`
 - `npm run build`
-- `npm run db:plan` — dry run only
-- `npm run deploy:check`
-- `git diff --check`
+- `npx vitest run src/csp.test.ts --reporter=dot`
+- Playwright المستهدف لملفات التدفق المتأثرة؛ النتائج التفصيلية في [regression-test-report.md](./regression-test-report.md).
 
-Latest follow-up: fixed silent errors while loading study invitations in `StudyCirclesView`; a mocked RPC 500 displayed an accessible error, then the live invitation query returned successfully with no pending invitations. `npm test` passed 119/119, `npm run build` passed, and `git diff --check` passed.
+## المتابعة اللازمة قبل إعلان الجاهزية
 
-## Next actions
-
-1. Seed an isolated test circle and join the ordinary non-admin test account, then verify participant-specific visibility, requests, and sharing without founder privileges.
-2. Obtain a teacher test session and execute critical cross-role journeys and date-boundary scenarios; record each result here and in the test report.
-3. Perform staging database integrity, backup restore, and deployment-header checks.
-4. Run provider Sandbox tests only after an approved provider and credentials are available; never use real payment credentials or money in automated tests.
-5. Re-run the complete regression suite after any further fixes and refresh all result counts in these reports.
+1. إعادة `npx playwright test --project=mobile-light` كاملًا، وفرز الإخفاقات المتبقية إلى عيوب تطبيق أو اختبارات قديمة أو قيود شبكة.
+2. اختبار مصادر الصوت والبث والمواقيت على شبكة وأجهزة/مواقع مصرح بها.
+3. اختبار تثبيت PWA/Android، وصول الإشعارات، النسخ والاستعادة، وإمكانية الوصول.
+4. تحليل أحجام الحزم وقياس زمن التشغيل على جهاز مستهدف.
+5. مراجعة الخصوصية والأمن ومحتوى التطبيق قبل إطلاق عام؛ لا تُجرَ مدفوعات أو كتابات إنتاجية ضمن هذا التدقيق.

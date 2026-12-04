@@ -42,7 +42,7 @@ test.describe('hifz hardware back navigation', () => {
     await expect(page.locator('.hf-entry')).toHaveCount(0);
     await expect(tab(page, 'tafsir')).toHaveAttribute('aria-current', 'page');
     await back(page);
-    await expect(tab(page, 'mushaf')).toHaveAttribute('aria-current', 'page');
+    await expect(page.locator('.quran-section-grid')).toBeVisible();
     await back(page);
     await expect(page.locator('.quran-section-grid')).toHaveCount(0);
   });
@@ -50,12 +50,15 @@ test.describe('hifz hardware back navigation', () => {
   test('Quran page then hifz: back goes to the Quran page, then to the home screen', async ({page}) => {
     await page.goto('/');
     await page.locator('.mobile-nav button', {hasText: 'القرآن'}).click();
+    await tab(page, 'mushaf').click();
     await expect(tab(page, 'mushaf')).toHaveAttribute('aria-current', 'page');
     await tab(page, 'hifz').click();
     await expect(page.locator('.hf-entry')).toBeVisible({timeout: 15_000});
     await back(page);
     await expect(page.locator('.hf-entry')).toHaveCount(0);
     await expect(tab(page, 'mushaf')).toHaveAttribute('aria-current', 'page');
+    await back(page);
+    await expect(page.locator('.quran-section-grid')).toBeVisible();
     await back(page);
     await expect(page.locator('.quran-section-grid')).toHaveCount(0);
     await expect(page.locator('.mobile-nav button', {hasText: 'الرئيسية'})).toHaveAttribute('aria-current', 'page');

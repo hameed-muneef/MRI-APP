@@ -99,6 +99,7 @@ test.describe('تغيّر التاريخ', () => {
     await openReminders(page);
     await page.locator('.notif-add-btn').click();
     await page.getByLabel('العنوان').fill('منبه يومي عند منتصف الليل');
+    await page.locator('.notif-reminder-form input[type="date"]').fill('2026-11-27');
     await page.getByLabel('الوقت').fill('23:55');
     await page.locator('select').filter({has: page.locator('option[value="daily"]')}).selectOption('daily');
     await page.getByRole('button', {name: /إضافة المنبه/}).first().click();

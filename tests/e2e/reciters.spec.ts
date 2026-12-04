@@ -63,6 +63,7 @@ test.describe('Quran Reciters Library (244+) & Mobile Offline Download', () => {
     // 3. Switch scope chip to 'سورة محددة' (سورة الفاتحة) and download offline to browser Cache Storage
     await page.locator('.reciters-scope-chips button[role="radio"]', { hasText: 'سورة محددة' }).click();
     await expect(page.locator('.reciters-single-surah select')).toBeVisible();
+    await page.locator('.reciters-single-surah select').selectOption('1');
     await yasserCard.locator('.reciter-toggle').click(); // expand the collapsed card to reach its actions
     await yasserCard.getByRole('button', { name: 'تحميل', exact: true }).click();
 
@@ -78,6 +79,7 @@ test.describe('Quran Reciters Library (244+) & Mobile Offline Download', () => {
     if ((await yCard.locator('.reciter-toggle').getAttribute('aria-expanded')) !== 'true') await yCard.locator('.reciter-toggle').click();
     await yCard.getByRole('button', { name: /اعتماد للمصحف/ }).click(); // 'استماع' now plays in place; 'اعتماد للمصحف' selects the reciter and opens the Mushaf
     await expect(page.locator('.mf-toolbar')).toBeVisible({ timeout: 10_000 });
+    await page.locator('.mf-tabbar button', { hasText: 'الاستماع' }).click();
     await expect(page.locator('.mf-offline-pill')).toContainText('السورة متاحة دون إنترنت');
 
     // 6. Verify Mushaf bottom-sheet opens cleanly on 320px dark theme (edge-to-edge, compact, above-the-fold)
