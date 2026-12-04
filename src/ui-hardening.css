@@ -3974,3 +3974,68 @@ html[data-theme="dark"]:root:root:root #root .app main[data-section="quran"] .az
 #root .app .notif-import-input {
   display: none;
 }
+
+/* ===== عرض صفحة المصحف أثناء القراءة (تغيير شكل فقط، لا وظائف ولا تقسيم أسطر) =====
+   1) حبر أدفأ وأغمق وأثقل قليلًا (text-stroke لا يغيّر عرض الحروف فلا يتغير تقسيم الأسطر)
+   2) علامة نهاية الآية أكبر وأوضح، في نفس السطر
+   3) شريط سورة بعرض الصفحة بزخرفة مرسومة بـCSS، إطار أقوى، ورأس صفحة أهدأ (رقم الصفحة في الدائرة السفلية) */
+html:not([data-theme="dark"]):root:root #root .app .mf-page {
+  background: linear-gradient(180deg, #faf4e3 0%, #f5ecd3 100%) !important;
+  border: 1px solid rgba(122, 90, 18, .55) !important;
+  box-shadow: 0 0 0 1px rgba(122, 90, 18, .3), 0 1px 0 rgba(255, 255, 255, .6) inset !important; /* حلقة خارجية: لا تُنقص عرض النص فلا يتغير تقسيم الأسطر */
+  border-radius: 4px;
+}
+html:not([data-theme="dark"]):root:root #root .app .mf-page::before { border: 1px solid rgba(122, 90, 18, .3) !important; }
+html:not([data-theme="dark"]):root:root #root .app .mf-page-text {
+  color: #17110a !important;
+  -webkit-text-stroke: .3px currentColor;
+}
+html[data-theme="dark"]:root:root #root .app .mf-page {
+  border: 1px solid rgba(226, 192, 110, .4) !important;
+  box-shadow: 0 0 0 1px rgba(226, 192, 110, .2), 0 3px 10px rgba(0, 0, 0, .45) !important;
+  border-radius: 4px;
+}
+html[data-theme="dark"]:root:root #root .app .mf-page::before { border-color: rgba(226, 192, 110, .2) !important; }
+html[data-theme="dark"]:root:root #root .app .mf-page-text {
+  color: #f1e9d3 !important;
+  -webkit-text-stroke: .25px currentColor;
+}
+#root .app .mf-page .mf-marker {
+  font-size: .9em;
+  padding: 0 1px;
+  -webkit-text-stroke: 0;
+}
+html:not([data-theme="dark"]):root:root #root .app .mf-page .mf-marker { color: #7a5a12; }
+#root .app .mf-page-head .mf-page-juz { display: none; }
+#root .app .mf-page-head { opacity: .75; font-weight: 500; }
+html:root:root #root .app .mf-page .mf-surah-band { margin: 8px 0 6px; }
+html:root:root #root .app .mf-page .mf-surah-band-inner {
+  position: relative;
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 7px 40px;
+  font-size: .7em;
+  font-weight: 800;
+  letter-spacing: .04em;
+  border: 1px solid rgba(176, 138, 40, .85);
+  border-radius: 3px;
+  background: linear-gradient(180deg, rgba(196, 166, 74, .26), rgba(196, 166, 74, .1));
+  box-shadow: inset 0 0 0 3px transparent, inset 0 0 0 4px rgba(176, 138, 40, .45);
+  text-align: center;
+}
+html:root:root #root .app .mf-page .mf-surah-band-inner::before,
+html:root:root #root .app .mf-page .mf-surah-band-inner::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  width: 9px;
+  height: 9px;
+  margin-top: -4.5px;
+  background: rgba(176, 138, 40, .9);
+  transform: rotate(45deg);
+  box-shadow: 0 0 0 3px rgba(176, 138, 40, .25);
+}
+html:root:root #root .app .mf-page .mf-surah-band-inner::before { inset-inline-start: 16px; }
+html:root:root #root .app .mf-page .mf-surah-band-inner::after { inset-inline-end: 16px; }
+html:not([data-theme="dark"]):root:root #root .app .mf-page .mf-surah-band-inner { color: #4a300a; }
