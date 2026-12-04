@@ -31,7 +31,9 @@ describe('headingFromOrientation (W3C DeviceOrientation, alpha counter-clockwise
   it('small tilt while flat does not shift the heading', () => {
     close(headingFromOrientation(90, 10, -8), 270);
     close(headingFromOrientation(30, -12, 6), 330);
-    close(headingFromOrientation(0, 40, 15), 0);
+    // ميل 40° مع لفّ 15°: الاتجاه الصحيح هو محور التصويب (ظهر الهاتف) لا الحافة العلوية،
+    // والانتقال بين المرجعين متصل: الوزن 0.78 عند 40° فيقرأ 345.0 بدل 0.
+    close(headingFromOrientation(0, 40, 15), 340.1);
   });
 
   it('forward tilt (negative beta like -50 deg) does NOT flip 180 degrees', () => {

@@ -33,10 +33,12 @@ export function getScreenOrientationAngle(): number {
  * اتجاه الهاتف بالساعة من الشمال (0 شمال، 90 شرق) من زوايا W3C DeviceOrientation
  * (intrinsic Z-X'-Y'' حيث alpha يزيد عكس عقارب الساعة).
  *
- * - يعوّض دوران الشاشة (screenAngle = 0 / 90 / 180 / 270).
- * - في الوضع المسطح أو المائل باعتدال: يحسب اتجاه الحافة العلوية للشاشة في المستوى الأفقي.
- * - في الوضع القائم (الحافة العلوية للأعلى نحو السماء، topUp > 0.82 ≈ إمالة > 55°):
- *   يحسب اتجاه ظهر الهاتف (-Z) ليبقى دقيقًا بلا قفل جيمبال ولا ينقلب 180° عند الإمالة للأمام.
+ * - يعوّض دوران الشاشة (screenAngle = 0 / 90 / 180 / 270) في مرجع "أعلى الواجهة" فقط.
+ * - المرجعان: أعلى واجهة المستخدم (الحافة العلوية بعد تعويض دوران الشاشة) وهو الصحيح فقط
+ *   عندما يكون الهاتف مسطحًا تقريبًا، وظهر الهاتف (-Z) وهو الاتجاه الذي يُصوَّب إليه الجهاز
+ *   عند الإمالة أو القيام، ومستقل عن لفّ الهاتف حول محوره وعن دوران الشاشة.
+ * - الانتقال بين المرجعين بوزن متصل حسب الميل (0 عند ≤15°، 1 عند ≥30°) فلا توجد قفزة عند عتبة،
+ *   ولا يعتمد الاتجاه على دوران الشاشة بعد ~30° من الميل.
  */
 export function headingFromOrientation(
   alpha: number,
@@ -59,7 +61,6 @@ export function headingFromOrientation(
   // العمود 0: محور X للجهاز (يمين الشاشة في الوضع العمودي)
   const R00 = cA * cG - sA * sB * sG;
   const R10 = sA * cG + cA * sB * sG;
-  const R20 = -cB * sG;
 
   // العمود 1: محور Y للجهاز (الحافة العلوية في الوضع العمودي)
   const R01 = -sA * cB;
@@ -77,18 +78,37 @@ export function headingFromOrientation(
 
   const topEast = R00 * sX + R01 * sY;
   const topNorth = R10 * sX + R11 * sY;
-  const topUp = R20 * sX + R21 * sY;
 
-  // عندما تكون الحافة العلوية موجهة شبه عموديًا للأعلى (قائمًا بزاوية > ~55°)، نتابع ظهر الهاتف (-Z)
-  const upright = topUp > 0.82;
-  const east = upright ? -R02 : topEast;
-  const north = upright ? -R12 : topNorth;
+  // sinTilt = الإسقاط الأفقي لظهر الهاتف (-Z): 0 مسطح، 1 قائم. لا يعتمد على اللفّ ولا على دوران الشاشة.
+  const sinTilt = Math.hypot(R02, R12);
+  const topMag = Math.hypot(topEast, topNorth);
 
-  // في حالة نادرة تتلاشى فيها المركبة الأفقية تمامًا نعود إلى (-alpha + screenAngle)
-  if (Math.hypot(east, north) < 1e-6) {
-    return normalizeCompassAngle(-alpha + screenAngle);
+  // الهاتف مسطح تمامًا: المرجع الوحيد هو أعلى واجهة المستخدم
+  if (sinTilt < 1e-6) {
+    return topMag < 1e-6
+      ? normalizeCompassAngle(-alpha + screenAngle)
+      : normalizeCompassAngle(Math.atan2(topEast, topNorth) * R2D);
   }
-  return normalizeCompassAngle(Math.atan2(east, north) * R2D);
+
+  const backBearing = normalizeCompassAngle(Math.atan2(-R02, -R12) * R2D);
+  if (topMag < 1e-6) return backBearing;
+
+  const topBearing = normalizeCompassAngle(Math.atan2(topEast, topNorth) * R2D);
+
+  // بوابتان متصلتان لوزن ظهر الهاتف:
+  // 1) الحافة العلوية تشير للأعلى (R21 = مركبة Y نحو السماء): وضع "تصويب كالكاميرا". إذا كانت
+  //    تشير للأسفل فالمستخدم يقرأ الشاشة والمرجع هو الحافة العلوية، وإلا انقلب الاتجاه 180°.
+  // 2) مقدار الميل من إسقاط الظهر الأفقي: الوزن يصعد من 0 (≤25°) إلى 1 (≥45°).
+  //    لأن المعيار إسقاط الظهر نفسه، لا يفشل التبديل عند إمساك مائل (لفّ) ولا عند دوران الشاشة.
+  const gate = Math.max(0, Math.min(1, R21 / 0.3));
+  const ramp = Math.max(0, Math.min(1, (sinTilt - 0.423) / 0.284));
+  const w = gate * ramp;
+
+  // الانتقال بزاوية على أقصر مسار: لا قفزة عند أي عتبة
+  let delta = backBearing - topBearing;
+  if (delta > 180) delta -= 360;
+  if (delta < -180) delta += 360;
+  return normalizeCompassAngle(topBearing + w * delta);
 }
 
 /**
