@@ -6,6 +6,7 @@ export type HadithNarration = {
   text_arabic: string;
   narrator: string;
   grading_text: string;
+  reference_url?: string;
 };
 
 export type HadithAsset = {
