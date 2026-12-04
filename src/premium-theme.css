@@ -517,7 +517,7 @@ body:has(.learning-content) body::before{opacity:.18}
 /* عروض متوسطة: تخفيف حجم المحتوى بدل التفاف الرأس */
 @media(max-width:975px){
   #root .app .topbar>.crumb>span:first-child,
-  #root .app .topbar>.crumb svg{display:none}
+  #root .app .topbar>.crumb>svg{display:none}
   #root .app .topbar .top-actions{gap:6px}
   #root .app .topbar .user-chip-name{max-width:96px}
 }

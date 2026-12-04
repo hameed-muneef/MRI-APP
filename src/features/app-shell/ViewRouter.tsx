@@ -7,7 +7,7 @@ import HomeView from '../home/HomeView.tsx';
 import AchievementView from '../achievement/AchievementView.tsx';
 import {canCreateGoal, mergeGoalEdits, visibleGoals} from '../../subscription/gates';
 import type {useEntitlement} from '../../subscription/useEntitlement';
-import {appendEntry, entryId, makeEntry, removeEntry} from '../../achievement/log';
+import {appendEntry, entryId, makeEntry, removeEntry, type AchievementEntry} from '../../achievement/log';
 import {isTaskDone} from '../../task-periods';
 import {replacePeriodTasks, updateDayRecords} from '../../weekly-planning';
 import {slotClockTime} from '../../day-timing';
@@ -50,7 +50,9 @@ function syncTaskAchievementLog(prevTasks:Task[],nextTasks:Task[],log:State['ach
     if(!wasDone&&nowDone){
       nextLog=appendEntry(nextLog,makeEntry('task_complete',task.id,date,task.title,now));
     }else if(wasDone&&!nowDone){
-      nextLog=removeEntry(nextLog,entryId('task_complete',task.id,date));
+      // التراجع قد يحصل بعد يوم من التأشير: نحذف أحدث سطر لنفس المهمة بغض النظر عن تاريخه.
+      const latest=(nextLog??[]).filter(e=>e.kind==='task_complete'&&e.refId===task.id).reduce<AchievementEntry|undefined>((a,e)=>!a||e.date>a.date||(e.date===a.date&&e.at>a.at)?e:a,undefined);
+      nextLog=removeEntry(nextLog,latest?latest.id:entryId('task_complete',task.id,date));
     }
   }
   return nextLog;
