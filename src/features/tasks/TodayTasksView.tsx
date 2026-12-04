@@ -22,6 +22,7 @@ import {
   type DailySubFilter,
   dateAfterKey,
   effectiveTaskScheduleDate,
+  effectiveWirdScheduleDate,
   filterGoalTasksForAgenda,
   filterTasksForAgenda,
   filterWirdsForAgenda,
@@ -38,6 +39,7 @@ import type {DayPlan} from '../../DayPlanner';
 import type {DayRecords} from '../../day-tracking';
 import type {MemorizationPassage} from '../../quran/types';
 import {toLatinDigits} from '../../lib/ui-numbers';
+import {periodKey} from '../../wird-periods';
 
 const toAr = (n: number | string) => toLatinDigits(n);
 
@@ -480,9 +482,20 @@ export default function TodayTasksView({
     [tasks, agendaTab, nowDate],
   );
 
+  const doneWirdsInView = useMemo(() => {
+    const withTask = new Set(tasks.map(task => task.id));
+    return safeWirds.filter(wird => {
+      if (wird.period !== agendaTab || wird.target < 1 || withTask.has(`wird-task-${wird.id}`)) return false;
+      if (wird.periodKey !== periodKey(wird.period, nowDate) || wird.count < wird.target) return false;
+      if (agendaTab !== 'daily') return true;
+      const effDate = effectiveWirdScheduleDate(wird, taskSchedules[`wird-task-${wird.id}`], now);
+      return !effDate || effDate === now;
+    });
+  }, [safeWirds, tasks, agendaTab, nowDate, taskSchedules, now]);
+
   const remainingInView = allItems.length + activeWirds.length;
   const showProgressStrip = agendaTab !== 'daily' || dailyFilter === 'today';
-  const progressDone = doneInActivePeriod.length;
+  const progressDone = doneInActivePeriod.length + doneWirdsInView.length;
   const progressTotal = remainingInView + progressDone;
   const progressRatio = progressTotal > 0 ? Math.min(1, progressDone / progressTotal) : 0;
 
@@ -752,7 +765,7 @@ export default function TodayTasksView({
                 ? (schedule?.confirmedDate ?? schedule?.initialDate ?? item.scheduledDate)
                 : (effectiveTaskScheduleDate(item as Task, schedule, now) ?? (item as Task).scheduledDate);
               const scheduledTime = schedule?.confirmedTime ?? schedule?.initialTime;
-              const hasSchedule = Boolean(schedule?.confirmedDate ?? schedule?.initialDate ?? (isGoal && item.scheduledDate) ?? (!isGoal && (item as Task).scheduledDate));
+              const hasSchedule = Boolean(schedule?.confirmedDate ?? schedule?.initialDate ?? item.scheduledDate);
               const isOpen = openScheduleId === item.id;
 
               const agendaMeta = isTodayView ? orderedToday?.metaById.get(item.id) : undefined;
