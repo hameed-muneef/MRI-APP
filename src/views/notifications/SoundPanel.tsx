@@ -149,7 +149,7 @@ export function SoundSelectField({value, onChange, allowNone = true, defaultLabe
   const legacyAlarm = localCustom.find(item => item.id === 'custom:alarm');
 
   return (
-    <select value={value ?? ''} onChange={event => onChange(event.target.value || undefined)}>
+    <select aria-label="نغمة التنبيه" value={value ?? ''} onChange={event => onChange(event.target.value || undefined)}>
       {allowNone && <option value="">{defaultLabel}</option>}
       <optgroup label="أذان">
         {BUNDLED_ADHAN_SOUNDS.map(sound => <option key={sound.soundId} value={sound.soundId}>{sound.name}</option>)}

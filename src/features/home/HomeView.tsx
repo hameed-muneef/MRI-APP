@@ -13,6 +13,7 @@ import type {DayPlan} from '../../DayPlanner';
 import {localDateKey,type DayRecords} from '../../day-tracking';
 import {type SectionId} from '../../section-theme';
 import {markTaskDone} from '../../task-periods';
+import {dailyAyah} from './daily-ayah';
 
 const agendaTimeFmt = new Intl.DateTimeFormat('ar-EG-u-nu-latn', {hour: 'numeric', minute: '2-digit'});
 const dayFmt = new Intl.DateTimeFormat('ar-EG-u-nu-latn', {day: 'numeric', month: 'short'});
@@ -33,6 +34,7 @@ const menu:Array<{id:'day'|'week'|'month'|'goals'|'qibla'|'mosques';title:string
 
 export default function HomeView({navigate,admin=false,prayers={},prayerLocation,currentDate,tasks=[],taskSchedules={},onTasks,dayPlan,dayRecords,goals:_goals=[],wirds:_wirds=[],courseCoach:_courseCoach,coachSettings:_coachSettings}:{goals?:Goal[];wirds?:Wird[];courseCoach?:CourseCoach;coachSettings?:CoachSettings;dayPlan?:DayPlan;dayRecords?:DayRecords;navigate:(view:View)=>void;admin?:boolean;prayers?:Record<string,string>;prayerLocation?:PrayerLocation;currentDate?:string;tasks?:Task[];taskSchedules?:Record<string,TaskSchedule>;onTasks?:(tasks:Task[])=>void}) {
   const dateObj = currentDate ? new Date(`${currentDate}T12:00:00`) : new Date();
+  const ayah = dailyAyah(dateObj);
   const hijri = hijriDate(dateObj);
   const gregorian = new Intl.DateTimeFormat('ar-EG-u-nu-latn', {weekday:'long', day:'numeric', month:'long'}).format(dateObj);
   const [clock,setClock]=useState(()=>Date.now());
@@ -64,7 +66,7 @@ export default function HomeView({navigate,admin=false,prayers={},prayerLocation
         <span className="home-greg-date">{gregorian}</span>
       </div>
     </div>
-    <section className="hero"><div className="hero-pattern"/><div className="hero-content"><span className="hero-tag"><Flower2 size={15}/> بسم الله الرحمن الرحيم</span><p className="hero-copy hero-ayah"><span className="hero-ayah-text">﴿يَٰٓأَيُّهَا ٱلَّذِينَ ءَامَنُواْ ٱصۡبِرُواْ وَصَابِرُواْ وَرَابِطُواْ وَٱتَّقُواْ ٱللَّهَ لَعَلَّكُمۡ تُفۡلِحُونَ﴾</span><span className="hero-ayah-ref">آل عمران: ٢٠٠</span></p><button className="hero-btn" onClick={()=>navigate('day')}>ابدأ يومك <ArrowRight size={18}/></button></div><div className="hero-art"><div className="arch"><BookOpen size={64} strokeWidth={1.1}/><span>وَكُونُوا رَبَّانِيِّينَ</span></div></div></section>
+    <section className="hero"><div className="hero-pattern"/><div className="hero-content"><span className="hero-tag"><Flower2 size={15}/> بسم الله الرحمن الرحيم</span><p className="hero-copy hero-ayah"><span className="hero-ayah-text">{ayah.text}</span><span className="hero-ayah-ref">{ayah.ref}</span></p><button className="hero-btn" onClick={()=>navigate('day')}>ابدأ يومك <ArrowRight size={18}/></button></div><div className="hero-art"><div className="arch"><BookOpen size={64} strokeWidth={1.1}/><span>وَكُونُوا رَبَّانِيِّينَ</span></div></div></section>
     <HomeDashboard prayers={prayers} prayerLocation={prayerLocation} navigate={navigate}/>
     <button className="home-today-entry home-achievement-entry" data-section="journey" data-view="achievement" onClick={()=>navigate('achievement')}><span className="home-tasks-head"><span className="home-today-icon"><Trophy size={19} aria-hidden="true"/></span><span><strong>الإنجاز</strong><small>القرآن، السنة، الأهداف، الأذكار، الصلاة</small></span></span><ChevronLeft size={18} aria-hidden="true"/></button>
     <section className="home-today-entry home-today-list" onClick={()=>navigate('tasks')}>
