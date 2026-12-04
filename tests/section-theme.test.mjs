@@ -16,9 +16,9 @@ test('eight sections with the specified accents', () => {
   assert.deepEqual(accents.journey, ['#527F8B', '#D3E2E0']);
   assert.deepEqual(accents.daily, ['#32412F', '#B99A5D']);
   assert.deepEqual(accents.tazkiya, ['#294039', '#A8B9A0']);
-  assert.deepEqual(accents.accountability, ['#3A6F7D', '#C5DDE4']);
+  assert.deepEqual(accents.accountability, ['#3C6E5A', '#CFDDD2']);
   assert.deepEqual(accents.planning, ['#477A70', '#C1D9DC']);
-  assert.deepEqual(accents.strong, ['#344C83', '#D5DFD1']);
+  assert.deepEqual(accents.strong, ['#5C6B33', '#DDE1C9']);
 });
 
 test('no view belongs to two sections', () => {
