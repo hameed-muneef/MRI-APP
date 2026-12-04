@@ -171,7 +171,6 @@ export function AppShell({shell, canRenderView, children}: {shell: AppShellConte
               </div>
             )}
             {(user || LOCAL_ONLY) && <InstallAppButton />}
-            {(user || LOCAL_ONLY) && <AppearanceToggle />}
             <LiveNotifications
               prayers={{...((profile?.prayer_settings?.times as Record<string, string> | undefined) ?? {}), ...state.prayers}}
               prayerLocation={state.prayerLocation}
@@ -182,7 +181,6 @@ export function AppShell({shell, canRenderView, children}: {shell: AppShellConte
               dayPlan={state.dayPlan}
               onToast={notify}
             />
-            <NotificationCenter user={user} profile={profile} onNavigate={navigate} />
             {user && (
               <button
                 type="button"
@@ -197,16 +195,20 @@ export function AppShell({shell, canRenderView, children}: {shell: AppShellConte
                 <span className="user-chip-name">{displayName(profile, user.email)}</span>
               </button>
             )}
-            <button
-              type="button"
-              className={`icon-btn topbar-settings${view === 'settings' ? ' active' : ''}`}
-              aria-label="الإعدادات"
-              title="الإعدادات"
-              aria-current={view === 'settings' ? 'page' : undefined}
-              onClick={() => navigate('settings')}
-            >
-              <Settings2 size={18} aria-hidden="true" />
-            </button>
+            <div className="top-actions-pill">
+              {(user || LOCAL_ONLY) && <AppearanceToggle />}
+              <NotificationCenter user={user} profile={profile} onNavigate={navigate} />
+              <button
+                type="button"
+                className={`icon-btn topbar-settings${view === 'settings' ? ' active' : ''}`}
+                aria-label="الإعدادات"
+                title="الإعدادات"
+                aria-current={view === 'settings' ? 'page' : undefined}
+                onClick={() => navigate('settings')}
+              >
+                <Settings2 size={18} aria-hidden="true" />
+              </button>
+            </div>
           </div>
         </header>
 
