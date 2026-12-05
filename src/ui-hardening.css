@@ -365,7 +365,7 @@ html[data-theme="dark"] #root .app .topbar .topbar-settings.active {
 #root .app .hero p.hero-ayah {
   margin-top: 0;
   margin-bottom: 0;
-  color: #F6F8F4 !important;
+  color: #F6F8F4;
   text-shadow: 0 2px 10px rgba(0, 0, 0, .55);
 }
 
@@ -374,7 +374,7 @@ html[data-theme="dark"] #root .app .topbar .topbar-settings.active {
   font-family: 'KFGQPC HAFS Uthmanic Script', 'Amiri', serif;
   font-size: clamp(17.5px, 4.3vw, 20px);
   line-height: 1.8;
-  color: #FAFBF7 !important;
+  color: #FAFBF7;
 }
 
 #root .app .hero .hero-ayah-ref {
@@ -382,7 +382,7 @@ html[data-theme="dark"] #root .app .topbar .topbar-settings.active {
   margin-top: 2px;
   font-size: 11.5px;
   font-weight: 700;
-  color: #E3C991 !important;
+  color: #E3C991;
 }
 
 #root .app .hero .hero-btn {
@@ -392,7 +392,7 @@ html[data-theme="dark"] #root .app .topbar .topbar-settings.active {
 }
 
 #root .app .hero-art {
-  display: none !important;
+  display: none;
 }
 
 #root .app .section-title {
@@ -1964,47 +1964,47 @@ body:has(.ios-install-backdrop) #root .app .scroll-top-fab {
 }
 
 [data-theme="dark"] #root .app .home-next-card:nth-child(1) {
-  background: #2B251F !important;
-  border-color: #3A332B !important;
-  color: #F1F5F8 !important;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, .24) !important;
+  background: #2B251F;
+  border-color: #3A332B;
+  color: #F1F5F8;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .24);
 }
 
 [data-theme="dark"] #root .app .home-next-card:nth-child(1) .home-next-icon {
-  background: #332C25 !important;
-  color: #A99C89 !important;
-  border: 1px solid #3A332B !important;
+  background: #332C25;
+  color: #A99C89;
+  border: 1px solid #3A332B;
 }
 
 [data-theme="dark"] #root .app .home-next-card:nth-child(2) {
-  background: #28241A !important;
-  border-color: #6E5D38 !important;
-  color: #F1F5F8 !important;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, .24) !important;
+  background: #28241A;
+  border-color: #6E5D38;
+  color: #F1F5F8;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .24);
 }
 
 [data-theme="dark"] #root .app .home-next-card:nth-child(2) .home-next-icon {
-  background: #3D3422 !important;
-  color: #E6C77E !important;
-  border: 1px solid #7D6839 !important;
+  background: #3D3422;
+  color: #E6C77E;
+  border: 1px solid #7D6839;
 }
 
 [data-theme="dark"] #root .app .home-next-headline strong,
 [data-theme="dark"] #root .app .home-upcoming-title-line strong {
-  color: #F3F7FA !important;
+  color: #F3F7FA;
 }
 
 [data-theme="dark"] #root .app .home-next-time {
-  color: #9ED3B7 !important;
+  color: #9ED3B7;
 }
 
 [data-theme="dark"] #root .app .home-next-card-prayer .home-next-countdown {
-  color: #A99C89 !important;
+  color: #A99C89;
 }
 
 [data-theme="dark"] #root .app .home-next-card-reminders .home-next-countdown,
 [data-theme="dark"] #root .app .home-next-card-reminders .home-next-time {
-  color: #E6C77E !important;
+  color: #E6C77E;
 }
 
 [data-theme="dark"] #root .app .home-upcoming-row {
@@ -2012,20 +2012,20 @@ body:has(.ios-install-backdrop) #root .app .scroll-top-fab {
 }
 
 [data-theme="dark"] #root .app .home-upcoming-row small {
-  color: #D2C3A3 !important;
+  color: #D2C3A3;
 }
 
 [data-theme="dark"] #root .app .home-today-entry {
-  background: #2B251F !important;
-  border-color: #5A5044 !important;
-  color: #F1F5F8 !important;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, .24) !important;
+  background: #2B251F;
+  border-color: #5A5044;
+  color: #F1F5F8;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .24);
 }
 
 [data-theme="dark"] #root .app .home-today-icon {
-  background: #332C25 !important;
-  color: #C9C1B2 !important;
-  border: 1px solid #5A5044 !important;
+  background: #332C25;
+  color: #C9C1B2;
+  border: 1px solid #5A5044;
 }
 
 #root .app .home-today-entry {
@@ -2054,7 +2054,7 @@ body:has(.ios-install-backdrop) #root .app .scroll-top-fab {
 
 [data-theme="dark"] #root .app .home-today-entry small,
 [data-theme="dark"] #root .app .home-next-body small {
-  color: #C7D7E2 !important;
+  color: #C7D7E2;
 }
 
 /* Home section & feature cards: every single card has its own distinct color */
@@ -2072,11 +2072,11 @@ body:has(.ios-install-backdrop) #root .app .scroll-top-fab {
 #root .app .feature-card[data-view="day"] .feature-icon { background: #DCE8CC; color: #425F22; border-color: #B9CE9E; }
 #root .app .feature-card[data-view="day"] .feature-arrow { color: #425F22; }
 [data-theme="dark"] #root .app .feature-card[data-view="day"] {
-  background: linear-gradient(155deg, #213022 0%, #17231A 100%) !important;
-  border-color: #4E6B42 !important;
+  background: linear-gradient(155deg, #213022 0%, #17231A 100%);
+  border-color: #4E6B42;
 }
-[data-theme="dark"] #root .app .feature-card[data-view="day"] .feature-icon { background: #2B412A !important; color: #B0D28B !important; border-color: #557848 !important; }
-[data-theme="dark"] #root .app .feature-card[data-view="day"] .feature-arrow { color: #B0D28B !important; }
+[data-theme="dark"] #root .app .feature-card[data-view="day"] .feature-icon { background: #2B412A; color: #B0D28B; border-color: #557848; }
+[data-theme="dark"] #root .app .feature-card[data-view="day"] .feature-arrow { color: #B0D28B; }
 
 /* Week */
 #root .app .feature-card[data-view="week"] {
@@ -2086,11 +2086,11 @@ body:has(.ios-install-backdrop) #root .app .scroll-top-fab {
 #root .app .feature-card[data-view="week"] .feature-icon { background: #CEE8EC; color: #19616B; border-color: #9CC8CF; }
 #root .app .feature-card[data-view="week"] .feature-arrow { color: #19616B; }
 [data-theme="dark"] #root .app .feature-card[data-view="week"] {
-  background: linear-gradient(155deg, #16313A 0%, #12242C 100%) !important;
-  border-color: #3A332B !important;
+  background: linear-gradient(155deg, #16313A 0%, #12242C 100%);
+  border-color: #3A332B;
 }
-[data-theme="dark"] #root .app .feature-card[data-view="week"] .feature-icon { background: #332C25 !important; color: #80D4DF !important; border-color: #3A332B !important; }
-[data-theme="dark"] #root .app .feature-card[data-view="week"] .feature-arrow { color: #80D4DF !important; }
+[data-theme="dark"] #root .app .feature-card[data-view="week"] .feature-icon { background: #332C25; color: #80D4DF; border-color: #3A332B; }
+[data-theme="dark"] #root .app .feature-card[data-view="week"] .feature-arrow { color: #80D4DF; }
 
 /* Month */
 #root .app .feature-card[data-view="month"] {
@@ -2100,11 +2100,11 @@ body:has(.ios-install-backdrop) #root .app .scroll-top-fab {
 #root .app .feature-card[data-view="month"] .feature-icon { background: #F3DACD; color: #884627; border-color: #DAB09A; }
 #root .app .feature-card[data-view="month"] .feature-arrow { color: #884627; }
 [data-theme="dark"] #root .app .feature-card[data-view="month"] {
-  background: linear-gradient(155deg, #32231D 0%, #241916 100%) !important;
-  border-color: #7F523E !important;
+  background: linear-gradient(155deg, #32231D 0%, #241916 100%);
+  border-color: #7F523E;
 }
-[data-theme="dark"] #root .app .feature-card[data-view="month"] .feature-icon { background: #493228 !important; color: #E9A98A !important; border-color: #8E5B44 !important; }
-[data-theme="dark"] #root .app .feature-card[data-view="month"] .feature-arrow { color: #E9A98A !important; }
+[data-theme="dark"] #root .app .feature-card[data-view="month"] .feature-icon { background: #493228; color: #E9A98A; border-color: #8E5B44; }
+[data-theme="dark"] #root .app .feature-card[data-view="month"] .feature-arrow { color: #E9A98A; }
 
 /* Goals */
 #root .app .feature-card[data-view="goals"] {
@@ -2114,11 +2114,11 @@ body:has(.ios-install-backdrop) #root .app .scroll-top-fab {
 #root .app .feature-card[data-view="goals"] .feature-icon { background: #E7DFCC; color: #3A332B; border-color: #C9C1B2; }
 #root .app .feature-card[data-view="goals"] .feature-arrow { color: #3A332B; }
 [data-theme="dark"] #root .app .feature-card[data-view="goals"] {
-  background: linear-gradient(155deg, #2B251F 0%, #2B251F 100%) !important;
-  border-color: #5A5044 !important;
+  background: linear-gradient(155deg, #2B251F 0%, #2B251F 100%);
+  border-color: #5A5044;
 }
-[data-theme="dark"] #root .app .feature-card[data-view="goals"] .feature-icon { background: #332C25 !important; color: #C9C1B2 !important; border-color: #5A5044 !important; }
-[data-theme="dark"] #root .app .feature-card[data-view="goals"] .feature-arrow { color: #C9C1B2 !important; }
+[data-theme="dark"] #root .app .feature-card[data-view="goals"] .feature-icon { background: #332C25; color: #C9C1B2; border-color: #5A5044; }
+[data-theme="dark"] #root .app .feature-card[data-view="goals"] .feature-arrow { color: #C9C1B2; }
 
 /* Qibla */
 #root .app .feature-card[data-view="qibla"] {
@@ -2128,11 +2128,11 @@ body:has(.ios-install-backdrop) #root .app .scroll-top-fab {
 #root .app .feature-card[data-view="qibla"] .feature-icon { background: #F4E4BC; color: #825A10; border-color: #D7BA73; }
 #root .app .feature-card[data-view="qibla"] .feature-arrow { color: #825A10; }
 [data-theme="dark"] #root .app .feature-card[data-view="qibla"] {
-  background: linear-gradient(155deg, #2D2618 0%, #201B12 100%) !important;
-  border-color: #7A6333 !important;
+  background: linear-gradient(155deg, #2D2618 0%, #201B12 100%);
+  border-color: #7A6333;
 }
-[data-theme="dark"] #root .app .feature-card[data-view="qibla"] .feature-icon { background: #42361D !important; color: #ECCB79 !important; border-color: #886D36 !important; }
-[data-theme="dark"] #root .app .feature-card[data-view="qibla"] .feature-arrow { color: #ECCB79 !important; }
+[data-theme="dark"] #root .app .feature-card[data-view="qibla"] .feature-icon { background: #42361D; color: #ECCB79; border-color: #886D36; }
+[data-theme="dark"] #root .app .feature-card[data-view="qibla"] .feature-arrow { color: #ECCB79; }
 
 /* Mosques */
 #root .app .feature-card[data-view="mosques"] {
@@ -2142,11 +2142,11 @@ body:has(.ios-install-backdrop) #root .app .scroll-top-fab {
 #root .app .feature-card[data-view="mosques"] .feature-icon { background: #D0EBE0; color: #165B43; border-color: #9BCAB5; }
 #root .app .feature-card[data-view="mosques"] .feature-arrow { color: #165B43; }
 [data-theme="dark"] #root .app .feature-card[data-view="mosques"] {
-  background: linear-gradient(155deg, #16322B 0%, #112420 100%) !important;
-  border-color: #377360 !important;
+  background: linear-gradient(155deg, #16322B 0%, #112420 100%);
+  border-color: #377360;
 }
-[data-theme="dark"] #root .app .feature-card[data-view="mosques"] .feature-icon { background: #1F4A3F !important; color: #86DFBD !important; border-color: #3E836D !important; }
-[data-theme="dark"] #root .app .feature-card[data-view="mosques"] .feature-arrow { color: #86DFBD !important; }
+[data-theme="dark"] #root .app .feature-card[data-view="mosques"] .feature-icon { background: #1F4A3F; color: #86DFBD; border-color: #3E836D; }
+[data-theme="dark"] #root .app .feature-card[data-view="mosques"] .feature-arrow { color: #86DFBD; }
 
 /* Wide Cards (Quran, Haramain, Accountability) */
 #root .app .wide-card[data-section="quran"] {
@@ -2190,8 +2190,8 @@ body:has(.ios-install-backdrop) #root .app .scroll-top-fab {
 
 [data-theme="dark"] #root .app .feature-card[data-view],
 [data-theme="dark"] #root .app .wide-card[data-section] {
-  color: #F1F5F8 !important;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, .25) !important;
+  color: #F1F5F8;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .25);
 }
 
 #root .app .feature-card {
@@ -2256,10 +2256,10 @@ html:not([data-theme="dark"]) #root .app .home-today-entry,
 html:not([data-theme="dark"]) #root .app .home-admin-entry,
 html:not([data-theme="dark"]) #root .app .feature-card[data-view],
 html:not([data-theme="dark"]) #root .app .wide-card[data-section] {
-  background: linear-gradient(180deg, #FFFFFF 0%, #F3F8FE 100%) !important;
-  border: 1.5px solid #C9C1B2 !important;
-  color: #332C25 !important;
-  box-shadow: 0 4px 14px rgba(51, 44, 37, 0.06) !important;
+  background: linear-gradient(180deg, #FFFFFF 0%, #F3F8FE 100%);
+  border: 1.5px solid #C9C1B2;
+  color: #332C25;
+  box-shadow: 0 4px 14px rgba(51, 44, 37, 0.06);
 }
 
 html:not([data-theme="dark"]) #root .app .home-next-card:hover,
@@ -2267,9 +2267,9 @@ html:not([data-theme="dark"]) #root .app .home-today-entry:hover,
 html:not([data-theme="dark"]) #root .app .home-admin-entry:hover,
 html:not([data-theme="dark"]) #root .app .feature-card[data-view]:hover,
 html:not([data-theme="dark"]) #root .app .wide-card[data-section]:hover {
-  background: linear-gradient(180deg, #FFFFFF 0%, #EAF3FB 100%) !important;
-  border-color: #3A332B !important;
-  box-shadow: 0 8px 20px rgba(58, 51, 43, 0.12) !important;
+  background: linear-gradient(180deg, #FFFFFF 0%, #EAF3FB 100%);
+  border-color: #3A332B;
+  box-shadow: 0 8px 20px rgba(58, 51, 43, 0.12);
 }
 
 html:not([data-theme="dark"]) #root .app .home-next-icon,
@@ -2279,25 +2279,25 @@ html:not([data-theme="dark"]) #root .app .home-today-icon,
 html:not([data-theme="dark"]) #root .app .home-admin-icon,
 html:not([data-theme="dark"]) #root .app .feature-card[data-view] .feature-icon,
 html:not([data-theme="dark"]) #root .app .wide-card[data-section] .wide-icon {
-  background: #EAF3FB !important;
-  color: #3A332B !important;
-  border: 1px solid #E7DFCC !important;
+  background: #EAF3FB;
+  color: #3A332B;
+  border: 1px solid #E7DFCC;
 }
 
 html:not([data-theme="dark"]) #root .app :is(.home-next-headline strong, .home-upcoming-title-line strong, .home-today-entry strong, .home-admin-entry strong, .feature-card[data-view] .feature-copy strong, .wide-card[data-section] h3) {
-  color: #332C25 !important;
+  color: #332C25;
 }
 
 html:not([data-theme="dark"]) #root .app :is(.home-next-body small, .home-upcoming-row small, .home-today-entry small, .home-admin-entry small, .feature-card[data-view] .feature-copy > span, .wide-card[data-section] p) {
-  color: #3A332B !important;
+  color: #3A332B;
 }
 
 html:not([data-theme="dark"]) #root .app :is(.home-next-countdown, .home-next-time, .home-next-chevron, .feature-card[data-view] .feature-arrow, .wide-card[data-section] .inline-link) {
-  color: #3A332B !important;
+  color: #3A332B;
 }
 
 html:not([data-theme="dark"]) #root .app .home-upcoming-row {
-  border-top-color: #E7DFCC !important;
+  border-top-color: #E7DFCC;
 }
 
 /* 5) Segmented Switch, Distinct Wirds Cards, Prayer Cards & Goal Period Dark Cards */
