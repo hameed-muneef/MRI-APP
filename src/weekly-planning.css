@@ -240,3 +240,41 @@
 #root .app .today-task-card { gap: 4px; padding: 10px 12px; }
 #root .app .today-task-card .today-task-actions { margin-top: 2px; }
 #root .app .today-task-card .today-task-head { align-items: center; }
+/* شريط تقدّم صغير بدل الكارت الكبير */
+.agenda-progress-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  min-height: 30px;
+  padding: 3px 12px;
+  margin: 0 0 10px;
+  border: 1px solid var(--line, #e2dccd);
+  border-radius: 999px;
+  background: var(--surface-2, #f6f1e6);
+  font-size: 0.76rem;
+  color: var(--ink-soft, #6b6153);
+  flex-wrap: wrap;
+}
+.agenda-progress-pill-text { font-weight: 700; color: var(--ink, #2b2b2b); }
+.agenda-progress-pill-track {
+  display: inline-block;
+  width: 54px;
+  height: 4px;
+  border-radius: 2px;
+  background: rgba(0, 0, 0, 0.09);
+  overflow: hidden;
+}
+.agenda-progress-pill-track > span { display: block; height: 100%; background: var(--brand, #2f6b4f); }
+.agenda-progress-pill-jump {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--warn, #b4543a);
+  text-decoration: underline;
+}
+#root .app .today-task-card { gap: 2px; padding: 8px 12px; }
+#root .app .today-task-card .today-task-title { font-size: 0.95rem; }
+#root .app .today-task-card .today-task-menu { margin-top: 4px; }

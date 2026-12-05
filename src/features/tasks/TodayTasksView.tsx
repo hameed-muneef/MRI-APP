@@ -1,5 +1,5 @@
 import {Fragment, useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent} from 'react';
-import {AlertCircle, Bell, BellOff, BellRing, CalendarClock, CheckCircle2, Clock3, MoreHorizontal, RotateCcw} from 'lucide-react';
+import {Bell, BellOff, BellRing, CalendarClock, CheckCircle2, Clock3, MoreHorizontal, RotateCcw} from 'lucide-react';
 import type {Period, Task, TaskSchedule, Wird} from '../../app-state';
 import type {Goal} from '../../goal-plan';
 import {goalStepCompletionKey, goalSteps} from '../../goal-plan';
@@ -575,6 +575,33 @@ export default function TodayTasksView({
         </button>
       </div>
 
+          {isTodayView && allItems.length > 0 && (() => {
+        const next = (nextUpItems[0] ?? untimedItems[0] ?? laterTodayItems[0] ?? missedItems[0]) as Task & {goalId?: string; stepId?: string};
+        if (!next) return null;
+        const nextSchedule = taskSchedules[next.id];
+        const nextTime = nextSchedule?.confirmedTime ?? nextSchedule?.initialTime ?? '';
+        return (
+          <div className="agenda-nextup-strip">
+            <div className="agenda-nextup-copy">
+              <span className="agenda-nextup-eyebrow">التالي</span>
+              <strong className="agenda-nextup-title">{next.title}</strong>
+              <span className="agenda-nextup-meta agenda-nums">{nextTime ? timeLabel(nextTime) : 'بلا وقت محدد'}</span>
+            </div>
+            <button
+              type="button"
+              className="agenda-nextup-done"
+              aria-label={`إنجاز ${next.title}`}
+              onClick={() => (next.goalId && next.stepId
+                ? completeGoal(next.goalId, next.stepId, next.title, next.scheduledDate)
+                : requestComplete(next as Task))}
+            >
+              <CheckCircle2 size={16} aria-hidden="true"/>
+              <span>إنجاز</span>
+            </button>
+          </div>
+        );
+      })()}
+
       <section
         className="agenda-panel"
         id={AGENDA_PANEL_ID}
@@ -623,38 +650,25 @@ export default function TodayTasksView({
         )}
 
         {showProgressStrip && progressTotal > 0 && (
-          <div className="agenda-summary-strip" aria-label="ملخص إنجاز الفترة">
-            <div className="agenda-summary-row">
-              <div className="agenda-summary-copy">
-                <strong className="agenda-nums">
-                  {remainingInView === 0
-                    ? 'أتممت كل مهام هذه الفترة'
-                    : `متبقّي ${toAr(remainingInView)} ${remainingInView === 1 ? 'مهمة' : 'مهام'}`}
-                </strong>
-                <span className="agenda-summary-meta agenda-nums">
-                  <span>أُنجز {toAr(progressDone)} من {toAr(progressTotal)}</span>
-                  {isTodayView && missedItems.length > 0 && (
-                    <>
-                      <span aria-hidden="true">·</span>
-                      <span className="agenda-summary-warn">فات وقت {toAr(missedItems.length)} اليوم</span>
-                    </>
-                  )}
-                </span>
-              </div>
-              {isTodayView && tabCounts.overdue > 0 && (
-                <button
-                  type="button"
-                  className="agenda-overdue-jump"
-                  onClick={() => {setDailyFilter('overdue'); setOpenScheduleId(null); setNotice('');}}
-                >
-                  <AlertCircle size={14} aria-hidden="true"/>
-                  <span>متأخرة ({toAr(tabCounts.overdue)})</span>
-                </button>
-              )}
-            </div>
-            <div className="progress-track agenda-progress-track" aria-hidden="true">
-              <div style={{width: `${Math.round(progressRatio * 100)}%`}} />
-            </div>
+          <div className="agenda-progress-pill" aria-label="ملخص إنجاز الفترة">
+            <span className="agenda-progress-pill-text agenda-nums">
+              {remainingInView === 0
+                ? 'أتممت كل مهام هذه الفترة'
+                : `متبقّي ${toAr(remainingInView)} ${remainingInView === 1 ? 'مهمة' : 'مهام'}`}
+            </span>
+            <span className="agenda-progress-pill-track" aria-hidden="true">
+              <span style={{width: `${Math.round(progressRatio * 100)}%`}}/>
+            </span>
+            <span className="agenda-progress-pill-count agenda-nums">أُنجز {toAr(progressDone)} من {toAr(progressTotal)}</span>
+            {isTodayView && tabCounts.overdue > 0 && (
+              <button
+                type="button"
+                className="agenda-progress-pill-jump agenda-nums"
+                onClick={() => {setDailyFilter('overdue'); setOpenScheduleId(null); setNotice('');}}
+              >
+                متأخرة {toAr(tabCounts.overdue)}
+              </button>
+            )}
           </div>
         )}
 
@@ -705,21 +719,6 @@ export default function TodayTasksView({
 
         {isTodayView && <TodayRemindersBlock/>}
 
-        {activeWirds.length > 0 && (
-          <TodayWirdsBlock
-            wirds={safeWirds}
-            filteredWirds={activeWirds}
-            tasks={tasks}
-            period={agendaTab}
-            todayDate={now}
-            nowMs={clock}
-            taskSchedules={taskSchedules}
-            onScheduleWird={handleScheduleWird}
-            onComplete={handleCompleteWird}
-            onOpenWirds={onOpenWirds}
-          />
-        )}
-
         {allItems.length === 0 ? (
           activeWirds.length === 0 && (
             <div className="agenda-empty">
@@ -754,32 +753,6 @@ export default function TodayTasksView({
           )
         ) : (
           <>
-          {isTodayView && allItems.length > 0 && (() => {
-            const next = (nextUpItems[0] ?? untimedItems[0] ?? laterTodayItems[0] ?? missedItems[0]) as Task & {goalId?: string; stepId?: string};
-            if (!next) return null;
-            const nextSchedule = taskSchedules[next.id];
-            const nextTime = nextSchedule?.confirmedTime ?? nextSchedule?.initialTime ?? '';
-            return (
-              <div className="agenda-nextup-strip">
-                <div className="agenda-nextup-copy">
-                  <span className="agenda-nextup-eyebrow">التالي</span>
-                  <strong className="agenda-nextup-title">{next.title}</strong>
-                  <span className="agenda-nextup-meta agenda-nums">{nextTime ? timeLabel(nextTime) : 'بلا وقت محدد'}</span>
-                </div>
-                <button
-                  type="button"
-                  className="agenda-nextup-done"
-                  aria-label={`إنجاز ${next.title}`}
-                  onClick={() => (next.goalId && next.stepId
-                    ? completeGoal(next.goalId, next.stepId, next.title, next.scheduledDate)
-                    : requestComplete(next as Task))}
-                >
-                  <CheckCircle2 size={16} aria-hidden="true"/>
-                  <span>إنجاز</span>
-                </button>
-              </div>
-            );
-          })()}
           <ul className="today-task-list">
             {allItems.map((item, index) => {
               const isGoal = 'goalId' in item;
@@ -868,7 +841,7 @@ export default function TodayTasksView({
                       </div>
                     )}
 
-                    <div className="today-task-actions">
+                    {menuOpen && (<div className="today-task-menu" id={`task-menu-${item.id}`} role="group" aria-label={`خيارات ${item.title}`}>
                       <button
                         type="button"
                         className="today-task-complete-btn"
@@ -879,7 +852,6 @@ export default function TodayTasksView({
                         <span className="today-task-btn-label">إنجاز</span>
                       </button>
 
-                      {menuOpen && (<div className="today-task-menu" id={`task-menu-${item.id}`} role="group" aria-label={`خيارات ${item.title}`}>
                       <button
                         type="button"
                         className={`soft-btn agenda-schedule-btn${isOpen ? ' is-open' : ''}`}
@@ -903,7 +875,6 @@ export default function TodayTasksView({
                         </button>
                       )}
                       </div>)}
-                    </div>
 
                     {isOpen && (
                       <div className="today-task-schedule" id={`task-schedule-${item.id}`}>
@@ -990,6 +961,21 @@ export default function TodayTasksView({
             })}
           </ul>
           </>
+        )}
+
+        {activeWirds.length > 0 && (
+          <TodayWirdsBlock
+            wirds={safeWirds}
+            filteredWirds={activeWirds}
+            tasks={tasks}
+            period={agendaTab}
+            todayDate={now}
+            nowMs={clock}
+            taskSchedules={taskSchedules}
+            onScheduleWird={handleScheduleWird}
+            onComplete={handleCompleteWird}
+            onOpenWirds={onOpenWirds}
+          />
         )}
 
         {doneInActivePeriod.length > 0 && (
