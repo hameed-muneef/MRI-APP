@@ -614,7 +614,7 @@ html[data-theme="dark"] #root .app .topbar .topbar-settings.active {
 
 /* Overlays & floating UI aligned cleanly to the 480px mobile frame */
 #root .app .notif-panel {
-  position: fixed !important;
+  position: fixed;
   top: 64px;
   /* توسيط فيزيائي صريح: `inset-inline: auto` كان يصفّر `left` في RTL فيخرج
      لوح الإشعارات خارج الشاشة تمامًا (نفس علة شريط الصوت المصغّر أدناه). */
@@ -2873,9 +2873,9 @@ html[data-theme="dark"]:root:root:root #root .app main[data-section="quran"] .az
 }
 
 [data-theme="dark"] #root .app .notif-switch {
-  background: #2B251F !important;
-  border-color: #3A332B !important;
-  color: #F1F5F8 !important;
+  background: #2B251F;
+  border-color: #3A332B;
+  color: #F1F5F8;
 }
 
 [data-theme="dark"] #root .app .notif-switch input[type="checkbox"] {
@@ -3650,7 +3650,7 @@ html[data-theme="dark"]:root:root:root #root .app main[data-section="quran"] .az
 }
 
 [data-theme="dark"] #root .app .notif-template:hover {
-  border-color: #6CA58B !important;
+  border-color: #6CA58B;
 }
 
 [data-theme="dark"] #root .app .notif-reminder-meta,
@@ -3669,20 +3669,20 @@ html[data-theme="dark"]:root:root:root #root .app main[data-section="quran"] .az
 }
 
 [data-theme="dark"] #root .app .notif-sound-filters button {
-  background: #2B251F !important;
-  border-color: #3A332B !important;
-  color: #F1F5F8 !important;
+  background: #2B251F;
+  border-color: #3A332B;
+  color: #F1F5F8;
 }
 
 [data-theme="dark"] #root .app .notif-sound-cat-field {
-  color: #C9C1B2 !important;
+  color: #C9C1B2;
 }
 
 [data-theme="dark"] #root .app .notif-sound-cat-field select,
 [data-theme="dark"] #root .app .notif-sound-cat-select {
-  background: #2B251F !important;
-  border-color: #3A332B !important;
-  color: #F1F5F8 !important;
+  background: #2B251F;
+  border-color: #3A332B;
+  color: #F1F5F8;
 }
 
 [data-theme="dark"] #root .app .notif-reminder-card.paused {
@@ -3734,9 +3734,9 @@ html[data-theme="dark"]:root:root:root #root .app main[data-section="quran"] .az
 
 [data-theme="dark"] #root .app .notif-empty,
 [data-theme="dark"] #root .app .notif-upload {
-  background: #2B251F !important;
-  border-color: #3A332B !important;
-  color: #DCE8F0 !important;
+  background: #2B251F;
+  border-color: #3A332B;
+  color: #DCE8F0;
 }
 
 [data-theme="dark"] #root .app .notif-categories,
