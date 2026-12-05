@@ -754,8 +754,9 @@ export default function TodayTasksView({
           )
         ) : (
           <>
-          {isTodayView && nextUpItems.length > 0 && (() => {
-            const next = nextUpItems[0] as Task & {goalId?: string; stepId?: string};
+          {isTodayView && allItems.length > 0 && (() => {
+            const next = (nextUpItems[0] ?? untimedItems[0] ?? laterTodayItems[0] ?? missedItems[0]) as Task & {goalId?: string; stepId?: string};
+            if (!next) return null;
             const nextSchedule = taskSchedules[next.id];
             const nextTime = nextSchedule?.confirmedTime ?? nextSchedule?.initialTime ?? '';
             return (

@@ -231,3 +231,12 @@
 .today-task-actions .today-task-complete-btn { min-height: 34px; padding: 0 12px; font-size: 0.86rem; }
 .today-task-heading { margin: 10px 0 4px; }
 .today-task-heading span { font-size: 0.86rem; }
+.agenda-summary-strip.agenda-summary-strip { padding: 8px 12px; margin-bottom: 8px; border-radius: 12px; }
+.agenda-summary-strip .agenda-summary-row { align-items: center; gap: 8px; }
+.agenda-summary-strip .agenda-summary-copy { display: flex; flex-direction: column; gap: 0; line-height: 1.25; }
+.agenda-summary-strip .agenda-summary-meta { font-size: 0.74rem; }
+.agenda-summary-strip .agenda-progress-track { height: 4px; margin-top: 6px; }
+.agenda-summary-strip .agenda-summary-copy strong { font-size: 0.88rem; }
+#root .app .today-task-card { gap: 4px; padding: 10px 12px; }
+#root .app .today-task-card .today-task-actions { margin-top: 2px; }
+#root .app .today-task-card .today-task-head { align-items: center; }
