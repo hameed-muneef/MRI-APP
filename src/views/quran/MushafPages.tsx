@@ -35,6 +35,7 @@ import {toLatinDigits} from '../../lib/ui-numbers';
 import {resolveQuickJumps} from '../../quran/quick-jump';
 import {AUTO_SCROLL_SPEEDS, autoScrollPxPerSec, autoScrollSpeedLabel, noteTextAfterDelete, stepAutoScrollSpeed} from './mushaf-helpers';
 import {MushafPageList, type PageBlock} from './MushafPageList';
+import {readAutoScrollSpeed, readKhatmahMaxPage, readKhatmahPace, readPlayScope, writeAutoScrollSpeed, writeKhatmahMaxPage, writeKhatmahPace, writePlayScope} from '../../storage/quran-prefs';
 // إعادة تصدير للاختبارات القائمة التي تستوردها من هنا.
 export {autoScrollPxPerSec, autoScrollSpeedLabel, noteTextAfterDelete, stepAutoScrollSpeed};
 
@@ -157,7 +158,7 @@ export default function MushafPages({asset, state, onState, notify, autoPlayToke
   const [toolsOpen, setToolsOpen] = useState(false);
   const toolbarRef = useRef<HTMLElement | null>(null);
   const [autoSpeed, setAutoSpeed] = useState<number>(() => {
-    try { const v = Number(localStorage.getItem('quran-autoscroll-speed')); return Number.isFinite(v) && v > 0 ? v : 240; } catch { return 240; }
+    return readAutoScrollSpeed();
   });
   const audioState = useBackgroundAudio();
   const [ayahLoading, setAyahLoading] = useState(false);
@@ -169,7 +170,7 @@ export default function MushafPages({asset, state, onState, notify, autoPlayToke
   const [moshafId, setMoshafId] = useState<number>(() => getSelectedReciterPref()?.moshafId ?? 0);
   const [recitersModalOpen, setRecitersModalOpen] = useState(false);
   const [playScope, setPlayScope] = useState<'surah' | 'fromHere' | 'all'>(() => {
-    try { const v = localStorage.getItem('quran-play-scope-v2'); return (v === 'surah' || v === 'fromHere' || v === 'all') ? v : 'fromHere'; } catch { return 'fromHere'; }
+    return readPlayScope();
   });
 
   const handledAutoPlayRef = useRef(0);
@@ -237,10 +238,10 @@ export default function MushafPages({asset, state, onState, notify, autoPlayToke
   const [khatmahOpen, setKhatmahOpen] = useState(false);
   const [confirmKhatmahReset, setConfirmKhatmahReset] = useState(false);
   const [khatmahPace, setKhatmahPace] = useState<number>(() => {
-    try { const v = Number(localStorage.getItem('quran-khatmah-pace')); return Number.isFinite(v) && v > 0 ? v : 10; } catch { return 10; }
+    return readKhatmahPace();
   });
   const [maxPage, setMaxPage] = useState<number>(() => {
-    try { const v = Number(localStorage.getItem('quran-khatmah-maxpage')); return Number.isFinite(v) && v >= 1 ? v : 1; } catch { return 1; }
+    return readKhatmahMaxPage();
   });
 
   const pageRefs = useRef<(HTMLDivElement | null)[]>([]);
@@ -253,7 +254,7 @@ export default function MushafPages({asset, state, onState, notify, autoPlayToke
 
   useEffect(() => { speedRef.current = autoSpeed; }, [autoSpeed]);
   useEffect(() => {
-    try { localStorage.setItem('quran-autoscroll-speed', String(autoSpeed)); } catch { /* تجاهل */ }
+    writeAutoScrollSpeed(autoSpeed);
   }, [autoSpeed]);
 
   const patch = useCallback((partial: Partial<QuranLearningState>) => {
@@ -804,13 +805,13 @@ export default function MushafPages({asset, state, onState, notify, autoPlayToke
   useEffect(() => {
     setMaxPage(current => {
       if (page <= current) return current;
-      try { localStorage.setItem('quran-khatmah-maxpage', String(page)); } catch { /* تجاهل */ }
+      writeKhatmahMaxPage(page);
       return page;
     });
   }, [page]);
 
   useEffect(() => {
-    try { localStorage.setItem('quran-khatmah-pace', String(khatmahPace)); } catch { /* تجاهل */ }
+    writeKhatmahPace(khatmahPace);
   }, [khatmahPace]);
 
   useEffect(() => {
@@ -824,7 +825,7 @@ export default function MushafPages({asset, state, onState, notify, autoPlayToke
   }, [currentReciter, currentMoshaf]);
 
   useEffect(() => {
-    try { localStorage.setItem('quran-play-scope-v2', playScope); } catch { /* تجاهل */ }
+    writePlayScope(playScope);
   }, [playScope]);
 
   // أثناء فتح لوحة: منع تمرير الصفحة (لتوسيط صحيح وتجنب شريط التمرير).
@@ -1486,7 +1487,7 @@ export default function MushafPages({asset, state, onState, notify, autoPlayToke
             <div className="notif-confirm">
               <p>هل تريد إعادة ضبط تقدم الختمة إلى صفحة 1؟</p>
               <div style={{display: 'flex', gap: 8}}>
-                <button type="button" className="primary" onClick={() => { setMaxPage(1); try { localStorage.setItem('quran-khatmah-maxpage', '1'); } catch { /* تجاهل */ } setConfirmKhatmahReset(false); notify('أُعيد ضبط التقدم.'); }}>تأكيد إعادة الضبط</button>
+                <button type="button" className="primary" onClick={() => { setMaxPage(1); writeKhatmahMaxPage(1); setConfirmKhatmahReset(false); notify('أُعيد ضبط التقدم.'); }}>تأكيد إعادة الضبط</button>
                 <button type="button" className="soft-btn" onClick={() => setConfirmKhatmahReset(false)}>إلغاء</button>
               </div>
             </div>
