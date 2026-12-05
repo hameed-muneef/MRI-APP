@@ -52,11 +52,6 @@ const LEAD_OPTIONS = [
   {value: 60, label: 'قبل ساعة', fullLabel: 'قبل ساعة (60 د)'},
 ];
 
-const AGENDA_SUBTITLE: Record<AgendaTab, string> = {
-  daily: 'مهام اليوم والأوراد والمواعيد القريبة',
-  weekly: 'مهام وأوراد وخطوات هذا الأسبوع',
-  monthly: 'مهام وأوراد وخطوات هذا الشهر',
-};
 
 const AGENDA_TABS: AgendaTab[] = ['daily', 'weekly', 'monthly'];
 const AGENDA_TAB_IDS: Record<AgendaTab, string> = {
@@ -217,6 +212,12 @@ export default function TodayTasksView({
 
   const baseItems = useMemo(() => [...items, ...goalTasks], [items, goalTasks]);
   const isTodayView = agendaTab === 'daily' && dailyFilter === 'today';
+  const agendaDateLine = useMemo(() => {
+    if (Number.isNaN(nowDate.getTime())) return '';
+    return new Intl.DateTimeFormat('ar-EG', {calendar: 'gregory', weekday: 'long', day: 'numeric', month: 'long'})
+      .format(nowDate)
+      .replace('،', '');
+  }, [nowDate]);
 
   const orderedToday = useMemo(() => {
     if (!isTodayView) return null;
@@ -521,10 +522,11 @@ export default function TodayTasksView({
 
   return (
     <div className="today-tasks-view agenda-view">
-      <header className="page-intro agenda-header">
-        <span className="eyebrow">تنظيم اليوم والعبادة</span>
-        <h1>الأجندة</h1>
-        <p>{AGENDA_SUBTITLE[agendaTab]}</p>
+      <header className="agenda-header agenda-header-compact">
+        <h1 className="agenda-header-line">
+          <span>الأجندة</span>
+          {agendaDateLine && (<><span aria-hidden="true">·</span><span className="agenda-header-date agenda-nums">{agendaDateLine}</span></>)}
+        </h1>
       </header>
 
       <div

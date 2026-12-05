@@ -306,3 +306,13 @@
 }
 #root .app .today-task-card { padding: 6px 10px; }
 #root .app .today-task-card .today-task-head { gap: 6px; }
+.agenda-header-compact { margin: 2px 0 8px; }
+.agenda-header-compact .agenda-header-line {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+.agenda-header-compact .agenda-header-date { font-weight: 600; color: var(--ink-soft, #6b6153); font-size: 0.95rem; }
