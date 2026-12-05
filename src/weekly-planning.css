@@ -323,3 +323,10 @@
 .agenda-nextup-eyebrow { font-size: 0.68rem; }
 .agenda-nextup-done { min-height: 32px; padding: 0 12px; font-size: 0.84rem; }
 .agenda-period-tabs:has([role="tab"]:nth-child(4)) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+/* إيقاع رأسي أضيق */
+#root .app .today-task-list { gap: 8px; }
+#root .app .today-task-card.today-task-card { margin-bottom: 0; }
+.today-task-heading { margin: 6px 0 2px; }
+.agenda-header-compact.agenda-header-compact { margin: 0 0 6px; }
+.agenda-period-tabs.agenda-period-tabs { margin: 4px 0 8px; }
+.agenda-nextup-strip.agenda-nextup-strip { margin-bottom: 6px; }
