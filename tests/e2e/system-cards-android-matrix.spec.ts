@@ -253,7 +253,8 @@ for (const profile of ANDROID_PROFILES) {
       expect(haramainBottomClear.attrBottom).toBeLessThanOrEqual(haramainBottomClear.navTop + 4);
 
       // 6. Accountability (Reflect & Wird) + Tasks + Goals + Bell Notification Center
-      await page.locator('.mobile-nav button', {hasText: 'المحاسبة'}).click();
+      await page.locator('.mobile-nav button', {hasText: 'الرئيسية'}).click();
+      await page.getByRole('button', {name: /حاسب نفسك/}).first().click();
       await expect(page.locator('.crumb strong')).toContainText('حاسب نفسك');
       await page.getByRole('tab', {name: 'زكِّ نفسك'}).click();
       await expect(page.locator('.wird-grid')).toBeVisible();

@@ -76,9 +76,11 @@ test.describe('hifz hardware back navigation', () => {
       localStorage.setItem(k, JSON.stringify(st));
     });
     await page.reload();
-    await page.locator('.mobile-nav button', {hasText: 'حياتي'}).click();
+    await page.locator('.mobile-nav button', {hasText: 'الرئيسية'}).click();
+    await page.waitForTimeout(700);
     await page.locator('button', {hasText: 'الأجندة'}).first().click();
     await expect(page.getByText('الأجندة').first()).toBeVisible();
+    await page.locator('.today-task-card').filter({hasText: 'تسميع الإخلاص'}).locator('.today-task-menu-btn').first().click();
     await page.locator('button', {hasText: 'ابدأ التسميع'}).first().click();
     await expect(page.locator('.hf-screen').first()).toBeVisible({timeout: 15_000});
     // أول رجوع يغلق جلسة التسميع المفتوحة (تُحفظ كمتوقفة)، والثاني يغادر مصحف الحفظ إلى المهام.

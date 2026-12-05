@@ -49,8 +49,14 @@ test.describe('أسماء عناصر الإدخال', () => {
     await page.waitForTimeout(900);
 
     await visit(page, async () => {});
-    await visit(page, async () => { await page.locator('.mobile-nav button').filter({hasText: 'حياتي'}).first().click(); });
-    await visit(page, async () => { await page.locator('.mobile-nav button').filter({hasText: 'المحاسبة'}).first().click(); });
+    await visit(page, async () => {
+      await page.locator('.mobile-nav button').filter({hasText: 'الرئيسية'}).first().click();
+      await page.getByRole('button', {name: /يومي مع الله/}).first().click();
+    });
+    await visit(page, async () => {
+      await page.locator('.mobile-nav button').filter({hasText: 'الرئيسية'}).first().click();
+      await page.getByRole('button', {name: /حاسب نفسك/}).first().click();
+    });
     await visit(page, async () => { await page.locator('.topbar-settings').first().click(); });
     await visit(page, async () => {
       await page.locator('.mobile-nav button').filter({hasText: 'القرآن'}).first().click();
