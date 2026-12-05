@@ -2,9 +2,13 @@ import {expect, test, type Page} from '@playwright/test';
 
 // سيناريو هدف جديد: تعبئة الهدف والنية والتاريخ، ظهوره في قائمة الأهداف، بقاؤه بعد التحميل، ثم ظهوره في السجل.
 async function openGoals(page: Page) {
-  await page.locator('.mobile-nav button').filter({hasText: 'حياتي'}).first().click();
-  await page.waitForTimeout(1300);
-  await page.getByRole('button', {name: /المؤمن القوي/}).first().click({force: true});
+  // «حياتي» لم تبقَ في الشريط السفلي بعد تغيير التنقل؛ مدخل «المؤمن القوي» صار من بطاقة الرئيسية مباشرة.
+  const goals = page.getByRole('button', {name: /المؤمن القوي/}).first();
+  if (await goals.count() === 0) {
+    await page.locator('.mobile-nav button').filter({hasText: 'الرئيسية'}).first().click();
+    await page.waitForTimeout(900);
+  }
+  await goals.click({force: true});
   await page.waitForTimeout(1400);
 }
 
