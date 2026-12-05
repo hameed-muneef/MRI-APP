@@ -608,47 +608,6 @@ export default function TodayTasksView({
         role="tabpanel"
         aria-labelledby={AGENDA_TAB_IDS[agendaTab]}
       >
-        {agendaTab === 'daily' && (
-          <div className="today-task-filters agenda-subfilters" role="group" aria-label="عرض أجندة اليوم">
-            <button
-              type="button"
-              aria-pressed={dailyFilter === 'today'}
-              className={dailyFilter === 'today' ? 'active' : ''}
-              onClick={() => {setDailyFilter('today'); setOpenScheduleId(null); setNotice('');}}
-            >
-              <span>مهام اليوم</span>
-              {tabCounts.daily > 0 && <span className="agenda-sub-count">{toAr(tabCounts.daily)}</span>}
-            </button>
-            <button
-              type="button"
-              aria-pressed={dailyFilter === 'tomorrow'}
-              className={dailyFilter === 'tomorrow' ? 'active' : ''}
-              onClick={() => {setDailyFilter('tomorrow'); setOpenScheduleId(null); setNotice('');}}
-            >
-              <span>غدًا</span>
-              {tabCounts.tomorrow > 0 && <span className="agenda-sub-count">{toAr(tabCounts.tomorrow)}</span>}
-            </button>
-            <button
-              type="button"
-              aria-pressed={dailyFilter === 'overdue'}
-              className={`${dailyFilter === 'overdue' ? 'active' : ''}${tabCounts.overdue > 0 ? ' has-alert' : ''}`.trim()}
-              onClick={() => {setDailyFilter('overdue'); setOpenScheduleId(null); setNotice('');}}
-            >
-              <span>متأخرة</span>
-              {tabCounts.overdue > 0 && <span className="agenda-sub-count">{toAr(tabCounts.overdue)}</span>}
-            </button>
-            <button
-              type="button"
-              aria-pressed={dailyFilter === 'upcoming'}
-              className={dailyFilter === 'upcoming' ? 'active' : ''}
-              onClick={() => {setDailyFilter('upcoming'); setOpenScheduleId(null); setNotice('');}}
-            >
-              <span>قادمة</span>
-              {tabCounts.upcoming > 0 && <span className="agenda-sub-count">{toAr(tabCounts.upcoming)}</span>}
-            </button>
-          </div>
-        )}
-
         {showProgressStrip && progressTotal > 0 && (
           <div className="agenda-progress-pill" aria-label="ملخص إنجاز الفترة">
             <span className="agenda-progress-pill-text agenda-nums">
@@ -670,6 +629,16 @@ export default function TodayTasksView({
               </button>
             )}
           </div>
+        )}
+
+        {agendaTab === 'daily' && dailyFilter === 'overdue' && (
+          <button
+            type="button"
+            className="agenda-progress-pill-back agenda-nums"
+            onClick={() => {setDailyFilter('today'); setOpenScheduleId(null); setNotice('');}}
+          >
+            رجوع إلى مهام اليوم
+          </button>
         )}
 
         {undo && (
@@ -810,6 +779,15 @@ export default function TodayTasksView({
                       </div>
                       <button
                         type="button"
+                        className="today-task-check"
+                        aria-label={`إنجاز ${item.title}`}
+                        title="إنجاز"
+                        onClick={() => (isGoal ? completeGoal(item.goalId, item.stepId, item.title, item.scheduledDate) : requestComplete(item as Task))}
+                      >
+                        <CheckCircle2 size={18} aria-hidden="true"/>
+                      </button>
+                      <button
+                        type="button"
                         className={`today-task-menu-btn${menuOpen ? ' is-open' : ''}`}
                         aria-label={`خيارات ${item.title}`}
                         aria-expanded={menuOpen}
@@ -842,16 +820,6 @@ export default function TodayTasksView({
                     )}
 
                     {menuOpen && (<div className="today-task-menu" id={`task-menu-${item.id}`} role="group" aria-label={`خيارات ${item.title}`}>
-                      <button
-                        type="button"
-                        className="today-task-complete-btn"
-                        aria-label={`إنجاز ${item.title}`}
-                        onClick={() => (isGoal ? completeGoal(item.goalId, item.stepId, item.title, item.scheduledDate) : requestComplete(item as Task))}
-                      >
-                        <CheckCircle2 size={16} aria-hidden="true"/>
-                        <span className="today-task-btn-label">إنجاز</span>
-                      </button>
-
                       <button
                         type="button"
                         className={`soft-btn agenda-schedule-btn${isOpen ? ' is-open' : ''}`}

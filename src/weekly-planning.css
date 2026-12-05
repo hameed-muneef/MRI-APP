@@ -278,3 +278,31 @@
 #root .app .today-task-card { gap: 2px; padding: 8px 12px; }
 #root .app .today-task-card .today-task-title { font-size: 0.95rem; }
 #root .app .today-task-card .today-task-menu { margin-top: 4px; }
+.today-task-check {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 auto;
+  border: 1px solid var(--brand, #2f6b4f);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--brand, #2f6b4f);
+}
+.today-task-check:active { background: var(--brand, #2f6b4f); color: #fff; }
+.agenda-progress-pill-back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 2px 12px;
+  margin: 0 0 10px;
+  border: 1px solid var(--line, #e2dccd);
+  border-radius: 999px;
+  background: var(--surface-2, #f6f1e6);
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--ink-soft, #6b6153);
+}
+#root .app .today-task-card { padding: 6px 10px; }
+#root .app .today-task-card .today-task-head { gap: 6px; }
