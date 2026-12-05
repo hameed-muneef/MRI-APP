@@ -21,6 +21,10 @@ async function stored(page: Page): Promise<Array<{title?: string; alarm_mode?: b
 
 test.describe('نمط منبه للتذكيرات', () => {
   test.use({viewport: {width: 390, height: 844}});
+  // هذا المسار طويل بطبيعته (نموذجان + حفظ + إعادة تحميل + تعديل + حفظ)، ويقترب من
+  // حد Playwright الافتراضي 30 ثانية على runner محمّل. رفعنا السقف بدل تقصير الخطوات،
+  // وفضلت كل خطوة تنتظر شرطًا حقيقيًا (لا انتظار ثابت طويل).
+  test.describe.configure({timeout: 90_000});
 
   test('off by default, saved when on, shown on the row, and switchable off again', async ({page}) => {
     await page.goto('/');
