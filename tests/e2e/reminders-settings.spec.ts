@@ -182,20 +182,21 @@ test.describe('Upcoming Reminders, Alarms & Settings Mobile Redesign', () => {
       d.setDate(d.getDate() + 5);
       return new Intl.DateTimeFormat('en-CA').format(d);
     });
+    await card.locator('.today-task-menu-btn').first().click();
     await card.getByRole('button', {name: /^(جدولة|تعديل الموعد|إعادة جدولة)/}).first().click();
     await card.locator('input[type="date"]').first().fill(far);
     await card.getByRole('button', {name: 'تأكيد الجدولة'}).click();
 
-    // مهمة بعد غدٍ لا تظهر في اليوم ولا غدًا ولا المتأخرة
-    for (const tab of ['مهام اليوم', 'غدًا', 'متأخرة']) {
-      await page.locator('.agenda-subfilters button', {hasText: tab}).first().click();
-      await expect(page.locator('.today-task-card').filter({hasText: 'مهمة بعد خمسة أيام'})).toHaveCount(0);
-    }
-    await page.locator('.agenda-subfilters button', {hasText: 'قادمة'}).first().click();
+    // مهمة بعد خمسة أيام لا تظهر في اليوم ولا في المتأخرة
+    await expect(page.locator('.today-task-card').filter({hasText: 'مهمة بعد خمسة أيام'})).toHaveCount(0);
+    // المهام المجدولة بعد غدٍ لها مدخل «قادمة» في السويتشر
+    await page.getByRole('tab', {name: /قادمة/}).first().click();
     await expect(page.locator('.today-task-card').filter({hasText: 'مهمة بعد خمسة أيام'})).toHaveCount(1);
 
     // التاريخ والوقت بالعربي، بأرقام لاتينية وبلا AM/PM
-    const meta = await page.locator('.today-task-meta-item.is-confirmed').first().innerText();
+    const farCard = page.locator('.today-task-card').filter({hasText: 'مهمة بعد خمسة أيام'}).first();
+    await farCard.locator('.today-task-menu-btn').first().click();
+    const meta = await farCard.locator('.today-task-meta-item.is-confirmed').first().innerText();
     expect(meta).not.toMatch(/[٠-٩]/);
     expect(meta).not.toMatch(/AM|PM/);
     expect(meta).toMatch(/[0-9]/);
@@ -223,8 +224,9 @@ test.describe('Upcoming Reminders, Alarms & Settings Mobile Redesign', () => {
     });
     await page.goto('/');
     await page.locator('.home-today-list').click();
-    await page.locator('.agenda-subfilters button', {hasText: 'متأخرة'}).first().click();
+    await page.getByRole('tab', {name: /متأخرة/}).first().click();
     const late = page.locator('.today-task-card').filter({hasText: 'مهمة فات موعدها'}).first();
+    await late.locator('.today-task-menu-btn').first().click();
     await late.getByRole('button', {name: /^(جدولة|تعديل الموعد|إعادة جدولة)/}).first().click();
     await expect(late.locator('input[type="date"]')).toHaveValue('2026-12-03');
     // الساعة المتوقعة تُحسب من الساعة المثبّتة في المتصفح، لا رقمًا ثابتًا يعتمد على توقيت الرانر
