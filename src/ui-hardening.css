@@ -455,7 +455,7 @@ html[data-theme="dark"] #root .app .topbar .topbar-settings.active {
 #root .app .goal-edit-form,
 #root .app .day-planner .tracking-list,
 #root .app .day-plan-content .day-timeline {
-  grid-template-columns: minmax(0, 1fr) !important;
+  grid-template-columns: minmax(0, 1fr) ;
 }
 
 #root .app .goal-create-form label:nth-child(2),
@@ -1707,10 +1707,10 @@ body:has(.ios-install-backdrop) #root .app .scroll-top-fab {
 [data-theme="dark"] #root .app .mosque-skeleton-card,
 [data-theme="dark"] #root .app .qibla-card,
 [data-theme="dark"] #root .app .qibla-steps {
-  background: #2B251F !important;
-  border-color: #3A332B !important;
-  color: #F1F5F8 !important;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, .26) !important;
+  background: #2B251F ;
+  border-color: #3A332B ;
+  color: #F1F5F8 ;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .26) ;
 }
 
 [data-theme="dark"] #root .app .panel p,
@@ -1718,7 +1718,7 @@ body:has(.ios-install-backdrop) #root .app .scroll-top-fab {
 [data-theme="dark"] #root .app .wird-card p,
 [data-theme="dark"] #root .app .wide-card p,
 [data-theme="dark"] #root .app .feature-card p {
-  color: #C7D7E2 !important;
+  color: #C7D7E2 ;
 }
 
 /* 3) Neutralize overly green soft-btn inside daily/other sections */
@@ -2357,14 +2357,14 @@ html:not([data-theme="dark"]) #root .app .home-upcoming-row {
 #root .app .wird-grid .wird-card:nth-child(4n) { background: #FBF2EB; border-color: #DFBEA6; }
 #root .app .wird-grid .wird-card:nth-child(4n) .wird-flower { background: #F3DEC9; color: #874723; }
 
-[data-theme="dark"] #root .app .wird-grid .wird-card:nth-child(4n+1) { background: #16312B !important; border-color: #367260 !important; }
-[data-theme="dark"] #root .app .wird-grid .wird-card:nth-child(4n+1) .wird-flower { background: #1E483E !important; color: #85DDBA !important; }
-[data-theme="dark"] #root .app .wird-grid .wird-card:nth-child(4n+2) { background: #2B2418 !important; border-color: #776031 !important; }
-[data-theme="dark"] #root .app .wird-grid .wird-card:nth-child(4n+2) .wird-flower { background: #40341D !important; color: #ECCB79 !important; }
-[data-theme="dark"] #root .app .wird-grid .wird-card:nth-child(4n+3) { background: #2B251F !important; border-color: #3A332B !important; }
-[data-theme="dark"] #root .app .wird-grid .wird-card:nth-child(4n+3) .wird-flower { background: #332C25 !important; color: #A99C89 !important; }
-[data-theme="dark"] #root .app .wird-grid .wird-card:nth-child(4n) { background: #2F231B !important; border-color: #7C5339 !important; }
-[data-theme="dark"] #root .app .wird-grid .wird-card:nth-child(4n) .wird-flower { background: #463326 !important; color: #E9A98A !important; }
+[data-theme="dark"] #root .app .wird-grid .wird-card:nth-child(4n+1) { background: #16312B ; border-color: #367260 ; }
+[data-theme="dark"] #root .app .wird-grid .wird-card:nth-child(4n+1) .wird-flower { background: #1E483E ; color: #85DDBA ; }
+[data-theme="dark"] #root .app .wird-grid .wird-card:nth-child(4n+2) { background: #2B2418 ; border-color: #776031 ; }
+[data-theme="dark"] #root .app .wird-grid .wird-card:nth-child(4n+2) .wird-flower { background: #40341D ; color: #ECCB79 ; }
+[data-theme="dark"] #root .app .wird-grid .wird-card:nth-child(4n+3) { background: #2B251F ; border-color: #3A332B ; }
+[data-theme="dark"] #root .app .wird-grid .wird-card:nth-child(4n+3) .wird-flower { background: #332C25 ; color: #A99C89 ; }
+[data-theme="dark"] #root .app .wird-grid .wird-card:nth-child(4n) { background: #2F231B ; border-color: #7C5339 ; }
+[data-theme="dark"] #root .app .wird-grid .wird-card:nth-child(4n) .wird-flower { background: #463326 ; color: #E9A98A ; }
 
 /* Prayer Grid: distinct subtle time-of-day tones (Fajr, Sunrise, Dhuhr, Asr, Maghrib, Isha) */
 #root .app .day-plan-content .prayer-grid .prayer:nth-child(1) { background: #EEF4FA; border-color: #C9C1B2; }
@@ -2421,7 +2421,7 @@ html:not([data-theme="dark"]) #root .app .home-upcoming-row {
 }
 
 #root .app .wird-card.is-complete {
-  border-color: #70A588 !important;
+  border-color: #70A588 ;
 }
 
 #root .app .counter-actions button {
