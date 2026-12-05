@@ -1,4 +1,5 @@
 import {useEffect,useMemo,useRef,useState} from 'react';
+import {readAutoScrollSpeed, readReadingMode, writeAutoScrollSpeed, writeReadingMode} from '../../storage/quran-prefs';
 import {
   Bookmark, BookmarkCheck, Copy, Share2, Search, StickyNote, Plus, Trash2,
   ChevronRight, ChevronLeft, Save, ListChecks, Play, Pause, Square, Loader2,
@@ -50,10 +51,10 @@ export default function QuranReader({asset, state, onState, notify}: Props) {
   const [focusAyah, setFocusAyah] = useState(start?.ayah ?? 1);
   const [surahFilter, setSurahFilter] = useState('');
   const [readingMode, setReadingMode] = useState<'continuous' | 'verse'>(() => {
-    try { return localStorage.getItem('quran-reading-mode') === 'continuous' ? 'continuous' : 'verse'; } catch { return 'verse'; }
+    return readReadingMode();
   });
   useEffect(() => {
-    try { localStorage.setItem('quran-reading-mode', readingMode); } catch { /* ignore */ }
+    writeReadingMode(readingMode);
   }, [readingMode]);
   const [search, setSearch] = useState('');
   const [searchOpen, setSearchOpen] = useState(false);
@@ -93,7 +94,7 @@ export default function QuranReader({asset, state, onState, notify}: Props) {
   const [jumpValue, setJumpValue] = useState(1);
   const [autoScroll, setAutoScroll] = useState(false);
   const [autoScrollSpeed, setAutoScrollSpeed] = useState<number>(() => {
-    try { const v = Number(localStorage.getItem('quran-autoscroll-speed')); return Number.isFinite(v) && v > 0 ? v : 240; } catch { return 240; }
+    return readAutoScrollSpeed();
   });
   const [scrollMenu, setScrollMenu] = useState<{x:number;y:number}|null>(null);
   useBackHandler(() => setScrollMenu(null), Boolean(scrollMenu));
@@ -236,7 +237,7 @@ export default function QuranReader({asset, state, onState, notify}: Props) {
   }, [surahNumber]);
 
   useEffect(()=>{autoScrollSpeedRef.current=autoScrollSpeed},[autoScrollSpeed]);
-useEffect(() => { try { localStorage.setItem('quran-autoscroll-speed', String(autoScrollSpeed)); } catch { /* ignore */ } }, [autoScrollSpeed]);
+useEffect(() => { writeAutoScrollSpeed(autoScrollSpeed); }, [autoScrollSpeed]);
   useEffect(()=>{
     if(!autoScroll) return;
     let frame=0;
