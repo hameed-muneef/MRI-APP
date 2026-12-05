@@ -374,7 +374,10 @@
 .mf-header-t span{font-size:12px;color:var(--mf-muted)}
 .mf-back,.mf-more{width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:12px;background:transparent;color:var(--mf-ink);cursor:pointer}
 .mf-back:hover,.mf-more:hover{background:var(--mf-green-soft)}
-.mf-meta{position:sticky;top:56px;z-index:29;height:32px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 12px;background:var(--mf-bg)}
+/* إزاحة شريط تقدّم المصحف = ارتفاع الشريط العلوي الفعلي (44px محتوى + 8px سفلي + الحافة الآمنة).
+   كانت 56px ثابتة والشريط 58–60px، فكانت كبسولة «الختمة» تُقصّ من أعلاها. وارتفاع الصف كان 32px
+   بينما الكبسولة 44px (حد اللمس)، فكانت تفيض 6px فوق الصف وتختفي تحت الشريط — رفعناه إلى 44px. */
+.mf-meta{position:sticky;top:calc(52px + max(8px, env(safe-area-inset-top, 0px)));z-index:29;height:44px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 12px;background:var(--mf-bg)}
 .mf-meta-text{font-size:12.5px;color:var(--mf-muted);font-variant-numeric:tabular-nums}
 .mf-khatma-chip{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:999px;border:1px solid var(--mf-line);background:var(--mf-card);color:var(--mf-green);font:inherit;font-size:12px;font-weight:700;cursor:pointer}
 .mf-ring{width:14px;height:14px;border-radius:50%;background:conic-gradient(var(--mf-green) var(--mf-pct,0%),var(--mf-line) 0);-webkit-mask:radial-gradient(circle,transparent 4px,#000 5px);mask:radial-gradient(circle,transparent 4px,#000 5px)}
