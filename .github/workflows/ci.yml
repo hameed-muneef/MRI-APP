@@ -56,6 +56,9 @@ jobs:
           VITE_LOCAL_ONLY: 'true'
         run: npm run build:android && npx cap doctor android
 
+      - name: Bundle size budget (item 15)
+        run: node scripts/check-bundle-budget.mjs
+
   e2e:
     name: E2E (Chromium, 10 core paths)
     runs-on: ubuntu-latest
