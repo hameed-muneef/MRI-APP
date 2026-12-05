@@ -571,6 +571,23 @@ export default function TodayTasksView({
             <span className="agenda-tab-badge">{toAr(tabCounts.overdue)}</span>
           </button>
         )}
+        {tabCounts.upcoming > 0 && (
+          <button
+            type="button"
+            role="tab"
+            aria-selected={agendaTab === 'daily' && dailyFilter === 'upcoming'}
+            className={agendaTab === 'daily' && dailyFilter === 'upcoming' ? 'selected' : ''}
+            onClick={() => {
+              setAgendaTab('daily');
+              setDailyFilter(agendaTab === 'daily' && dailyFilter === 'upcoming' ? 'today' : 'upcoming');
+              setOpenScheduleId(null);
+              setNotice('');
+            }}
+          >
+            <span>قادمة</span>
+            <span className="agenda-tab-badge">{toAr(tabCounts.upcoming)}</span>
+          </button>
+        )}
       </div>
 
           {isTodayView && allItems.length > 0 && (() => {
@@ -606,7 +623,7 @@ export default function TodayTasksView({
         role="tabpanel"
         aria-labelledby={AGENDA_TAB_IDS[agendaTab]}
       >
-        {agendaTab === 'daily' && dailyFilter === 'overdue' && (
+        {agendaTab === 'daily' && dailyFilter !== 'today' && (
           <button
             type="button"
             className="agenda-progress-pill-back agenda-nums"
