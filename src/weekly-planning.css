@@ -316,3 +316,9 @@
   font-weight: 700;
 }
 .agenda-header-compact .agenda-header-date { font-weight: 600; color: var(--ink-soft, #6b6153); font-size: 0.95rem; }
+.agenda-nextup-strip { padding: 8px 12px; gap: 8px; margin-bottom: 8px; }
+.agenda-nextup-copy { gap: 0; line-height: 1.25; }
+.agenda-nextup-title { font-size: 0.92rem; }
+.agenda-nextup-meta { font-size: 0.72rem; }
+.agenda-nextup-eyebrow { font-size: 0.68rem; }
+.agenda-nextup-done { min-height: 32px; padding: 0 12px; font-size: 0.84rem; }
