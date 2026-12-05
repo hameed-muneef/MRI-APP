@@ -330,3 +330,4 @@
 .agenda-header-compact.agenda-header-compact { margin: 0 0 6px; }
 .agenda-period-tabs.agenda-period-tabs { margin: 4px 0 8px; }
 .agenda-nextup-strip.agenda-nextup-strip { margin-bottom: 6px; }
+.agenda-period-tabs.agenda-period-tabs [role="tab"] { min-height: 44px; }
