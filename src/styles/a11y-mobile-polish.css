@@ -1,0 +1,221 @@
+/* ==========================================================================
+   Accessibility, Keyboard Focus, Mobile Stacking, Landscape & Diagnostics Polish
+   Uses normal cascade specificity without override flags to preserve CSS budget.
+   ========================================================================== */
+
+/* 1. Skip-to-content link (WCAG 2.4.1) */
+.skip-link {
+  position: fixed;
+  top: -120px;
+  inset-inline-start: 16px;
+  z-index: 2500;
+  padding: 10px 18px;
+  border-radius: 12px;
+  background: #1E6F5C;
+  color: #FFFFFF;
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: 0 8px 24px rgba(14, 23, 20, 0.28);
+  transition: top 140ms ease;
+}
+
+.skip-link:focus-visible {
+  top: max(12px, env(safe-area-inset-top, 12px));
+  outline: 2px solid #C89B2B;
+  outline-offset: 2px;
+}
+
+#main-content:focus {
+  outline: none;
+}
+
+/* 2. Global visible keyboard focus ring (WCAG 2.4.7) */
+html[data-theme] #root :is(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--border-focus, #C89B2B);
+  outline-offset: 2px;
+}
+
+html[data-theme="dark"] #root :is(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline-color: #E2C16B;
+}
+
+/* Sacred champagne-gold highlights in dark mode (Obsidian + Emerald + Gold) */
+html[data-theme="dark"] #root .app .haramain-eyebrow,
+html[data-theme="dark"] #root .app .home-next-countdown,
+html[data-theme="dark"] #root .app .mf-khatmah-stat strong {
+  color: #E2C16B;
+}
+
+html[data-theme="dark"] #root .app .mf-khatmah-bar > span {
+  background: linear-gradient(90deg, #1E7A62 0%, #E2C16B 100%);
+}
+
+/* 3. Bottom overlay stacking when MiniAudioPlayer is active */
+body.has-mini-player #root .app .toast {
+  bottom: calc(144px + env(safe-area-inset-bottom, 0px));
+}
+
+body.has-mini-player #root .app .offline-pill {
+  bottom: calc(138px + env(safe-area-inset-bottom, 0px));
+}
+
+/* 4. Mobile 5-tab bottom navigation spacing polish */
+@media (max-width: 899px) {
+  html[data-theme] #root .app .mobile-nav {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 2px;
+    padding-inline: 6px;
+  }
+
+  html[data-theme] #root .app .mobile-nav button {
+    min-height: 48px;
+    padding-inline: 2px;
+    gap: 3px;
+  }
+
+  html[data-theme] #root .app .mobile-nav button span {
+    font-size: 0.72rem;
+    line-height: 1.15;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+  }
+}
+
+/* 5. Landscape phone compaction (preserves vertical reading space) */
+@media (max-height: 480px) and (orientation: landscape) {
+  html[data-theme] #root .app .mobile-nav {
+    padding-top: 3px;
+    padding-bottom: max(3px, env(safe-area-inset-bottom, 0px));
+  }
+
+  html[data-theme] #root .app .mobile-nav button {
+    min-height: 44px;
+    padding-block: 4px;
+  }
+
+  html[data-theme] #root .app .content {
+    padding-top: 10px;
+  }
+}
+
+/* 6. Respect OS reduced-motion preference (WCAG 2.3.3) */
+@media (prefers-reduced-motion: reduce) {
+  html[data-theme],
+  html[data-theme] *,
+  html[data-theme] *::before,
+  html[data-theme] *::after {
+    animation-duration: 0.01ms;
+    animation-iteration-count: 1;
+    transition-duration: 0.01ms;
+    scroll-behavior: auto;
+  }
+}
+
+/* 7. Audio Diagnostics responsive table & theme-safe statuses */
+.diag-heading {
+  margin-top: 18px;
+  margin-bottom: 8px;
+}
+
+.diag-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  margin-top: 10px;
+  border: 1px solid var(--border-subtle, rgba(28, 49, 50, 0.14));
+  border-radius: 12px;
+}
+
+.diag-table {
+  width: 100%;
+  min-width: 300px;
+  border-collapse: collapse;
+}
+
+.diag-table th,
+.diag-table td {
+  padding: 8px 12px;
+  text-align: start;
+  border-bottom: 1px solid var(--border-subtle, rgba(28, 49, 50, 0.1));
+  font-size: 0.9rem;
+}
+
+.diag-table tr:last-child th,
+.diag-table tr:last-child td {
+  border-bottom: none;
+}
+
+.diag-table th {
+  font-weight: 600;
+  color: var(--text-secondary, #475569);
+  width: 48%;
+}
+
+.diag-status-ok {
+  color: #15803D;
+}
+
+.diag-status-warn {
+  color: #B45309;
+}
+
+.diag-status-danger {
+  color: #B91C1C;
+}
+
+.diag-status-idle {
+  color: var(--text-muted, #64748B);
+}
+
+html[data-theme="dark"] .diag-status-ok {
+  color: #6EE7B7;
+}
+
+html[data-theme="dark"] .diag-status-warn {
+  color: #FCD34D;
+}
+
+html[data-theme="dark"] .diag-status-danger {
+  color: #FCA5A5;
+}
+
+.diag-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.diag-item {
+  margin-bottom: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border-subtle, rgba(28, 49, 50, 0.1));
+}
+
+.diag-url {
+  word-break: break-all;
+  font-size: 0.82rem;
+  margin-bottom: 8px;
+}
+
+.diag-note {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--status-warning-bg, rgba(180, 83, 9, 0.1));
+  color: var(--status-warning, #92400E);
+  font-weight: 600;
+}
+
+html[data-theme="dark"] .diag-note {
+  background: rgba(252, 211, 77, 0.14);
+  color: #FDE68A;
+}
+
+.diag-foot {
+  margin-top: 20px;
+}

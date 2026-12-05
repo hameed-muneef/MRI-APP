@@ -65,20 +65,29 @@ export default defineConfig({
 })],
   // Older Android System WebViews (Chrome 64+) must be able to parse the bundle: Vite's default target
   // emits syntax such as ?? and ?. that WebView below 80 cannot parse, which shows a blank screen.
+  resolve: {
+    alias: {
+      // البث المباشر للحرمين يستخدم HLS الأساسي فقط دون DRM أو ترجمات نصية؛ النسخة الخفيفة المضغوطة تقلل الحجم دون كسر الميزانية.
+      'hls.js': 'hls.js/dist/hls.light.min.mjs',
+    },
+  },
   build: {
     target: ['chrome64', 'es2017'],
     // البند 15: ميزانية الحجم — أي chunk أكبر من 700 kB يفشل الفحص (scripts/check-bundle-budget.mjs).
     chunkSizeWarningLimit: 700,
     rollupOptions: {
       output: {
-        // البند 15: نفصل المكتبات الكبيرة عن ملف التطبيق حتى تُخزَّن مؤقتًا وحدها ولا تُعاد مع كل تعديل.
-        // بدون هذا كانت index ~845 kB وQuranSunnahView ~997 kB في ملف واحد لكل منهما.
+        // البند 15: نفصل المكتبات الكبيرة وبيانات أسباب النزول عن ملف التطبيق حتى تُخزَّن مؤقتًا وحدها ولا تُعاد مع كل تعديل.
         manualChunks(id: string) {
+          if (id.includes('asbab-nuzul-1.json')) return 'quran-asbab-1';
+          if (id.includes('asbab-nuzul-2.json')) return 'quran-asbab-2';
           if (!id.includes('node_modules')) return;
           if (id.includes('react-dom') || id.includes('/react/') || id.includes('scheduler')) return 'vendor-react';
           if (id.includes('lucide-react')) return 'vendor-icons';
           if (id.includes('hls.js')) return 'vendor-hls';
           if (id.includes('framer-motion')) return 'vendor-motion';
+          if (id.includes('@supabase')) return 'vendor-supabase';
+          if (id.includes('/zod/')) return 'vendor-zod';
           return 'vendor';
         },
       },

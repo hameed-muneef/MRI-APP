@@ -27,7 +27,7 @@ function todayWeekdayAr(): string {
 }
 
 export function AppShell({shell, canRenderView, children}: {shell: AppShellContext; canRenderView: boolean; children: ReactNode}) {
-  const {view, navigate, user, admin, profile, state, notify, syncStatus, retrySync, isOnline, toast, openAudioCategory, crumbs, onLeave} = shell;
+  const {view, navigate, navigateBack, user, admin, profile, state, notify, syncStatus, retrySync, isOnline, toast, openAudioCategory, crumbs, onLeave} = shell;
   const isHome = view === 'home';
   // إشعار عدم الاتصال مؤقت: يظهر عند انقطاع الاتصال ويختفي بعد 5 ثوانٍ،
   // ولا يظهر إطلاقًا في شاشة المصحف (القراءة والتمرير التلقائي) — انظر ui-hardening.css.
@@ -43,6 +43,7 @@ export function AppShell({shell, canRenderView, children}: {shell: AppShellConte
 
   return (
     <div className="app">
+      <a className="skip-link" href="#main-content">تخطّي إلى المحتوى</a>
       <aside className="sidebar">
         <button className="brand" onClick={() => navigate('home')}>
           <span className="brand-mark">
@@ -113,9 +114,9 @@ export function AppShell({shell, canRenderView, children}: {shell: AppShellConte
               <button
                 type="button"
                 className="icon-btn topbar-back"
-                onClick={() => navigate('home')}
-                aria-label="العودة إلى الرئيسية"
-                title="العودة إلى الرئيسية"
+                onClick={navigateBack}
+                aria-label="العودة إلى الصفحة السابقة"
+                title="رجوع"
               >
                 <ArrowRight size={17} aria-hidden="true" />
               </button>
@@ -212,7 +213,7 @@ export function AppShell({shell, canRenderView, children}: {shell: AppShellConte
           </div>
         </header>
 
-        <div className="content">{children}</div>
+        <div className="content" id="main-content" tabIndex={-1}>{children}</div>
         <ScrollToTopFab enabled={canRenderView} />
         <footer>© 2026 الربانيون — جميع الحقوق محفوظة </footer>
       </main>
@@ -224,8 +225,8 @@ export function AppShell({shell, canRenderView, children}: {shell: AppShellConte
         </div>
       )}
       {toast && (
-        <div className="toast">
-          <Check size={16} />
+        <div className="toast" role="status" aria-live="polite" aria-atomic="true">
+          <Check size={16} aria-hidden="true" />
           {toast}
         </div>
       )}

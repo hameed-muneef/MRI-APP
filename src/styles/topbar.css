@@ -31,9 +31,9 @@ html:root:root:root:root:root[data-theme] #root .app.app main.main header.topbar
 }
 
 html:root:root:root:root:root[data-theme="dark"] #root .app.app main.main header.topbar {
-  background: rgba(14, 28, 22, 0.90) !important;
-  border-bottom: 1px solid rgba(143, 224, 196, 0.16) !important;
-  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.36) !important;
+  background: rgba(30, 35, 33, 0.94) !important;
+  border-bottom: 1px solid rgba(230, 198, 114, 0.18) !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.30) !important;
   color: var(--rb-text-primary) !important;
 }
 
@@ -135,7 +135,7 @@ html:root:root:root:root:root[data-theme] #root .app.app main.main header.topbar
 }
 
 html:root:root:root:root:root[data-theme="dark"] #root .app.app main.main header.topbar .topbar-brand-name {
-  color: #F2F8F5 !important;
+  color: #F2EFE9 !important;
 }
 
 html:root:root:root:root:root[data-theme] #root .app.app main.main header.topbar .topbar-brand-sub {
@@ -223,8 +223,8 @@ html:root:root:root:root:root[data-theme] #root .app.app main.main header.topbar
 
 html:root:root:root:root:root[data-theme="dark"] #root .app.app main.main header.topbar :is(.icon-btn, .notif-bell, .topbar-settings, .topbar-back):not(.notif-panel *) {
   background: rgba(255, 255, 255, 0.06) !important;
-  border: 1px solid rgba(143, 224, 196, 0.18) !important;
-  color: #D9EFE5 !important;
+  border: 1px solid rgba(242, 239, 233, 0.14) !important;
+  color: #ECE8DF !important;
 }
 
 /* Keep comfortable 44px touch target without bloating the 38px visual tile */
@@ -407,6 +407,11 @@ html:root:root:root:root:root[data-theme] #root .app.app main.main header.topbar
   html:root:root:root:root:root[data-theme] #root .app.app main.main header.topbar .user-chip-name {
     display: none !important;
   }
+  /* On inner screens on mobile phones: show [Back Arrow] + [Page Title] cleanly */
+  html:root:root:root:root:root[data-theme] #root .app.app main.main header.topbar.is-inner .crumb-home,
+  html:root:root:root:root:root[data-theme] #root .app.app main.main header.topbar.is-inner .crumb-sep {
+    display: none !important;
+  }
 }
 
 @media (max-width: 540px) {
@@ -414,11 +419,6 @@ html:root:root:root:root:root[data-theme] #root .app.app main.main header.topbar
     min-height: 54px !important;
     padding: max(7px, env(safe-area-inset-top)) 12px 7px !important;
     gap: 8px !important;
-  }
-  /* On inner screens on narrow phones: show [Back Arrow] + [Page Title] cleanly */
-  html:root:root:root:root:root[data-theme] #root .app.app main.main header.topbar.is-inner .crumb-home,
-  html:root:root:root:root:root[data-theme] #root .app.app main.main header.topbar.is-inner .crumb-sep {
-    display: none !important;
   }
   html:root:root:root:root:root[data-theme] #root .app.app main.main header.topbar .top-actions {
     gap: 6px !important;

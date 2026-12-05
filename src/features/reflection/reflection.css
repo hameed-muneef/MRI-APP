@@ -1,0 +1,121 @@
+.refl-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.refl-stat {
+  display: grid;
+  gap: 2px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--color-border, rgba(0, 0, 0, 0.1));
+  text-align: center;
+}
+
+.refl-stat strong {
+  font-size: 20px;
+  color: var(--color-primary, #1e6b52);
+}
+
+.refl-stat span {
+  font-size: 12px;
+  color: var(--color-muted, #5b6b66);
+}
+
+.refl-prompts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.refl-prompt-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--color-border, rgba(0, 0, 0, 0.14));
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+.refl-prompt-chip:hover,
+.refl-prompt-chip:focus-visible {
+  border-color: var(--color-primary, #1e6b52);
+  background: var(--color-selected, rgba(30, 107, 82, 0.08));
+}
+
+.refl-list-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.refl-list-head h3 {
+  margin: 0;
+}
+
+.refl-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  margin-bottom: 12px;
+  border: 1px solid var(--color-border, rgba(0, 0, 0, 0.15));
+  border-radius: 12px;
+}
+
+.refl-search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  padding: 9px 0;
+  font: inherit;
+  color: inherit;
+}
+
+.refl-entry-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.refl-edit-box {
+  width: 100%;
+  display: grid;
+  gap: 8px;
+}
+
+.refl-edit-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+html[data-theme="dark"] .refl-stat {
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+html[data-theme="dark"] .refl-stat strong {
+  color: #7fd2ae;
+}
+
+html[data-theme="dark"] .refl-stat span {
+  color: #b7c6c1;
+}
+
+html[data-theme="dark"] .refl-prompt-chip,
+html[data-theme="dark"] .refl-search {
+  border-color: rgba(255, 255, 255, 0.18);
+}

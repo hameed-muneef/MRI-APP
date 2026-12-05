@@ -43,9 +43,9 @@ html:root:root:root:root:root[data-theme] #root .app.app main.main header.topbar
 }
 
 html:root:root:root:root:root[data-theme="dark"] #root .app.app main.main header.topbar .top-actions-pill {
-  background: #332C25 !important;
-  border-color: rgba(213, 183, 123, 0.26) !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05) !important;
+  background: #262B29 !important;
+  border-color: rgba(230, 198, 114, 0.30) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
 }
 
 /* الأزرار داخل الكبسولة: بلا صندوق ولا حدود، هدف لمس 44px كما هو */
@@ -66,7 +66,7 @@ html:root:root:root:root:root[data-theme] #root .app.app main.main header.topbar
 }
 
 html:root:root:root:root:root[data-theme="dark"] #root .app.app main.main header.topbar .top-actions-pill :is(.icon-btn, .notif-bell, .topbar-settings, .appearance-toggle) {
-  color: #D9D0C0 !important;
+  color: #E5E1D8 !important;
 }
 
 html:root:root:root:root:root[data-theme] #root .app.app main.main header.topbar .top-actions-pill :is(.icon-btn, .notif-bell, .topbar-settings, .appearance-toggle):hover {

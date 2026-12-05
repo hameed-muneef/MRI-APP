@@ -7,6 +7,7 @@ import type {AudioCategory} from '../../audio/types';
 export type AppShellContext = {
   view: View;
   navigate: (v: View) => void;
+  navigateBack: () => void;
   user: User | null;
   admin: boolean;
   profile: Profile | null;

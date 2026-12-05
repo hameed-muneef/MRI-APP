@@ -28,13 +28,13 @@ export const DAILY_SUITE_VIEWS: View[] = ['tasks', 'day', 'week', 'month', 'goal
 
 export const NAV_SECTIONS: NavSection[] = [
   {id: 'home', label: 'الرئيسية', shortLabel: 'الرئيسية', icon: Home, section: 'home', activeOn: ['home'], mobile: true},
-  {id: 'day', label: 'حياتي مع الله', shortLabel: 'حياتي', icon: CalendarDays, section: 'daily', activeOn: DAILY_SUITE_VIEWS, mobile: true},
+  {id: 'day', label: 'حياتي مع الله', shortLabel: 'حياتي', icon: CalendarDays, section: 'daily', activeOn: DAILY_SUITE_VIEWS, mobile: false},
   {id: 'quran', label: 'القرآن والسنة', shortLabel: 'القرآن', icon: BookMarked, section: 'quran', activeOn: ['quran'], mobile: true},
   {id: 'achievement', label: 'الإنجاز', shortLabel: 'الإنجاز', icon: Trophy, section: 'journey', activeOn: ['achievement'], mobile: false},
   {id: 'haramain', label: 'من الحرمين الشريفين', shortLabel: 'الحرمين', icon: MonitorPlay, section: 'haramain', activeOn: ['haramain'], mobile: true},
   {id: 'qibla', label: 'اتجاه القبلة', shortLabel: 'القبلة', icon: Compass, section: 'qibla', activeOn: ['qibla'], mobile: true},
   {id: 'mosques', label: 'المساجد القريبة', shortLabel: 'المساجد', icon: MapPin, section: 'mosques', activeOn: ['mosques'], mobile: true},
-  {id: 'reflect', label: 'حاسب نفسك', shortLabel: 'المحاسبة', icon: Heart, section: 'accountability', activeOn: ['reflect', 'wird'], mobile: true},
+  {id: 'reflect', label: 'حاسب نفسك', shortLabel: 'المحاسبة', icon: Heart, section: 'accountability', activeOn: ['reflect', 'wird'], mobile: false},
 ];
 
 /** الأقسام التي تظهر في الشريط السفلي. */

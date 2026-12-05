@@ -1266,7 +1266,7 @@ export default function MushafPages({asset, state, onState, notify, autoPlayToke
     </nav>
 
     {searchOpen && <div className="mf-sheet-backdrop" onClick={() => setSearchOpen(false)}>
-      <div className="mf-sheet mf-search-sheet" role="dialog" aria-label="البحث والانتقال" onClick={event => event.stopPropagation()}>
+      <div className="mf-sheet mf-search-sheet" role="dialog" aria-modal="true" aria-label="البحث والانتقال" onClick={event => event.stopPropagation()}>
         <div className="mf-drag-handle" aria-hidden="true"/>
         <div className="mf-sheet-tabs" role="tablist">
           <button type="button" role="tab" aria-selected={searchTab === 'search'} onClick={() => setSearchTab('search')}>بحث</button>
@@ -1319,7 +1319,7 @@ export default function MushafPages({asset, state, onState, notify, autoPlayToke
     </div>}
 
     {moreOpen && <div className="mf-sheet-backdrop" onClick={() => setMoreOpen(false)}>
-      <div className="mf-sheet mf-more-sheet" role="dialog" aria-label="المزيد" onClick={event => event.stopPropagation()}>
+      <div className="mf-sheet mf-more-sheet" role="dialog" aria-modal="true" aria-label="المزيد" onClick={event => event.stopPropagation()}>
         <div className="mf-drag-handle" aria-hidden="true"/>
         <button type="button" className="mf-link-row" onClick={() => { setMoreOpen(false); setRecitersModalOpen(true); }}>
           <span><Users size={16}/> القراء والتحميل ({toLatinDigits(reciters.length || 244)}+)</span><ChevronLeft size={17} aria-hidden="true"/>
@@ -1427,7 +1427,7 @@ export default function MushafPages({asset, state, onState, notify, autoPlayToke
     </div>}
 
     {bookmarksOpen && <div className="mf-sheet-backdrop" onClick={() => setBookmarksOpen(false)}>
-      <div className="mf-sheet" role="dialog" aria-label="علاماتي" onClick={event => event.stopPropagation()}>
+      <div className="mf-sheet" role="dialog" aria-modal="true" aria-label="علاماتي" onClick={event => event.stopPropagation()}>
         <div className="mf-sheet-head">
           <div><strong>علاماتي</strong><small className="muted"> {toLatinDigits(bookmarks.length)} علامة — محفوظة على هذا الجهاز</small></div>
           <button type="button" className="icon-btn" onClick={() => setBookmarksOpen(false)} aria-label="إغلاق"><X size={18}/></button>
@@ -1465,7 +1465,7 @@ export default function MushafPages({asset, state, onState, notify, autoPlayToke
     </div>}
 
     {khatmahOpen && <div className="mf-sheet-backdrop" onClick={() => { setKhatmahOpen(false); setConfirmKhatmahReset(false); }}>
-      <div className="mf-sheet" role="dialog" aria-label="تقدم الختمة" onClick={event => event.stopPropagation()}>
+      <div className="mf-sheet" role="dialog" aria-modal="true" aria-label="تقدم الختمة" onClick={event => event.stopPropagation()}>
         <div className="mf-sheet-head">
           <div><strong>تقدم الختمة</strong><small className="muted"> تتبّع تقدمك في المصحف (٦٠٤ صفحة)</small></div>
           <button type="button" className="icon-btn" onClick={() => { setKhatmahOpen(false); setConfirmKhatmahReset(false); }} aria-label="إغلاق"><X size={18}/></button>

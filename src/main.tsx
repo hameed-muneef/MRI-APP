@@ -52,6 +52,7 @@ import '@fontsource/noto-naskh-arabic/700.css';
 import './styles/typography.css';
 import './touch-targets.css';
 import './styles/topbar-brand-a.css';
+import './styles/a11y-mobile-polish.css';
 import {installSectionTheme} from './section-theme';
 import {installAppearance} from './appearance';
 import {installFontScale} from './font-scale';

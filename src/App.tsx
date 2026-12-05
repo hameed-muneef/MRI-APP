@@ -12,7 +12,6 @@ import {AdminAccessDenied} from './features/app-shell/AdminAccessDenied';
 import {useNativeNotificationSync} from './features/app-shell/use-native-notification-sync';
 import {useStartupPermissions} from './features/app-shell/use-startup-permissions';
 import {fetchProfile,saveProfile,type Profile} from './user-profile';
-import AuthScreen from './AuthScreen';
 import ErrorBoundary from './ErrorBoundary';
 import type {AudioCategory} from './audio/types';
 import type {QuranSection} from './features/quran/QuranSunnahView.tsx';
@@ -22,7 +21,7 @@ import {useOnline} from './online';
 import {requestPersistentStorage} from './local-backup';
 import {checkAdminAccess,type AdminAccess} from './admin-access';
 import {useAppBackButton} from './navigation/useAppBackButton';
-import {sectionLabel} from './navigation/sections';
+import {inDailySuite,sectionLabel} from './navigation/sections';
 import type {User} from '@supabase/supabase-js';
 import {normalizeWirds} from './wird-periods';
 import {getCentralLocationState, subscribeCentralLocation} from './lib/location-store';
@@ -34,6 +33,7 @@ import usePrayerTimes from './usePrayerTimes';
 import {sanitizePrayerLocation} from './prayer-location';
 import {ViewRouter,type ScreenContext} from './features/app-shell/ViewRouter';
 
+const AuthScreen=lazy(()=>import('./AuthScreen'));
 const AdminDashboard=lazy(()=>import('./AdminDashboard'));
 
 const loadingView=<div className="auth-loading" dir="rtl" role="status">جارٍ تحميل الصفحة…</div>;
@@ -69,7 +69,6 @@ const dailySuiteViews:Array<{id:View;label:string}>=[
   {id:'month',label:'شهري'},
   {id:'goals',label:'المؤمن القوي'},
 ];
-const inDailySuite=(v:View)=>dailySuiteViews.some(item=>item.id===v);
 
 export default function App(){
   const [user,setUser]=useState<User|null>(null);
@@ -99,9 +98,9 @@ export default function App(){
     return()=>{active=false};
   },[user?.id,adminRetry]);
   if(!authReady)return <div className="auth-loading" dir="rtl">جارٍ التحقق من حسابك…</div>;
-  if(/^\/reset-password\/?$/.test(window.location.pathname))return <AuthScreen reset/>;
+  if(/^\/reset-password\/?$/.test(window.location.pathname))return <Suspense fallback={loadingView}><AuthScreen reset/></Suspense>;
   const adminPath=/^\/admin\/?$/.test(window.location.pathname);
-  if(!LOCAL_ONLY&&!user)return <AuthScreen admin={adminPath}/>;
+  if(!LOCAL_ONLY&&!user)return <Suspense fallback={loadingView}><AuthScreen admin={adminPath}/></Suspense>;
   if(adminPath&&adminAccess==='checking')return <div className="auth-loading" dir="rtl" role="status">جارٍ التحقق من صلاحية الإدارة…</div>;
   if(adminPath&&adminAccess!=='allowed')return <AdminAccessDenied adminAccess={adminAccess} user={user} onRetry={()=>setAdminRetry(value=>value+1)} onSignOut={()=>authClient?.auth.signOut()}/>;
   if(adminPath&&user)return <Suspense fallback={loadingView}><AdminDashboard user={user}/></Suspense>;
@@ -271,7 +270,7 @@ function Workspace({user,admin}:{user:User|null;admin:boolean}){
     paymentFeature,
   };
   if(!cloudReady)return <div className="auth-loading" dir="rtl">جارٍ تحميل بيانات حسابك…</div>;
-  const shell:AppShellContext={view,navigate:navigateFromShell,user,admin,profile,state,notify,syncStatus,retrySync,isOnline,toast,openAudioCategory,crumbs,onLeave};
+  const shell:AppShellContext={view,navigate:navigateFromShell,navigateBack,user,admin,profile,state,notify,syncStatus,retrySync,isOnline,toast,openAudioCategory,crumbs,onLeave};
   return <AppShell shell={shell} canRenderView={canRenderView}>{view!=='home'&&<div className="page-top-nav">{inDailySuite(view)&&view!=='tasks'&&<nav className="section-subnav" aria-label="أقسام حياتي مع الله">{dailySuiteViews.map(item=><button key={item.id} type="button" className={view===item.id?'active':''} aria-current={view===item.id?'page':undefined} onClick={()=>navigate(item.id)}>{item.label}</button>)}</nav>}</div>}
     {checkingFeature&&<div className="auth-loading" dir="rtl" role="status">جارٍ التحقق من استحقاق الميزة…</div>}
     {deniedFeature&&<FeatureDeniedPanel featureAccess={featureAccess} requiredFeature={requiredFeature} navigate={navigate} setPaymentFeature={setPaymentFeature} user={user}/>}

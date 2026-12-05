@@ -3991,15 +3991,15 @@ html:not([data-theme="dark"]):root:root #root .app .mf-page-text {
   -webkit-text-stroke: .2px currentColor;
 }
 html[data-theme="dark"]:root:root #root .app .mf-page {
-  background: linear-gradient(180deg, #252d29 0%, #1e2723 100%) !important;
-  border: 1px solid rgba(226, 192, 110, .4) !important;
-  box-shadow: 0 0 0 1px rgba(226, 192, 110, .2), 0 3px 10px rgba(0, 0, 0, .45) !important;
+  background: linear-gradient(180deg, #373C3A 0%, #313634 100%) !important;
+  border: 1px solid rgba(230, 198, 114, .34) !important;
+  box-shadow: 0 0 0 1px rgba(230, 198, 114, .16), 0 4px 14px rgba(0, 0, 0, .28) !important;
   border-radius: 4px;
 }
-html[data-theme="dark"]:root:root #root .app .mf-page::before { border-color: rgba(226, 192, 110, .2) !important; }
+html[data-theme="dark"]:root:root #root .app .mf-page::before { border-color: rgba(230, 198, 114, .18) !important; }
 html[data-theme="dark"]:root:root #root .app .mf-page-text {
-  color: #e3d9bf !important;
-  -webkit-text-stroke: .15px currentColor;
+  color: #D6D0C2 !important;
+  -webkit-text-stroke: 0;
 }
 #root .app .mf-page .mf-marker {
   font-size: .9em;
@@ -4007,6 +4007,7 @@ html[data-theme="dark"]:root:root #root .app .mf-page-text {
   -webkit-text-stroke: 0;
 }
 html:not([data-theme="dark"]):root:root #root .app .mf-page .mf-marker { color: #7a5a12; }
+html[data-theme="dark"]:root:root #root .app .mf-page .mf-marker { color: #C9B277; }
 #root .app .mf-page-head .mf-page-juz { display: none; }
 #root .app .mf-page-head { opacity: .75; font-weight: 500; }
 html:root:root #root .app .mf-page .mf-surah-band { margin: 8px 0 6px; }

@@ -80,13 +80,31 @@ export default function NotificationCenter({user,profile,onNavigate}:Props){
   const [legacy,setLegacy]=useState(false);
   const [confirmClear,setConfirmClear]=useState(false);
   const rootRef=useRef<HTMLDivElement>(null);
+  const bellRef=useRef<HTMLButtonElement>(null);
   const [nowMs,setNowMs]=useState(()=>Date.now());
   const visibility=notificationCenterVisibility(profile?.notification_preferences);
   const preferencesOff=visibility.panel==='preferences-off';
+  const closePanel=useCallback(()=>{
+    setOpen(false);
+    setConfirmClear(false);
+    window.requestAnimationFrame(()=>bellRef.current?.focus());
+  },[]);
   // الرجوع يغلق تأكيد الحذف أولًا، ثم لوحة الإشعارات.
   useBackHandler(()=>setConfirmClear(false),confirmClear);
-  useBackHandler(()=>{setOpen(false);setConfirmClear(false)},open);
+  useBackHandler(closePanel,open);
   useScrollLock(open);
+  useEffect(()=>{
+    if(!open)return;
+    const onKeyDown=(event:KeyboardEvent)=>{
+      if(event.key==='Escape'){
+        event.preventDefault();
+        if(confirmClear)setConfirmClear(false);
+        else closePanel();
+      }
+    };
+    window.addEventListener('keydown',onKeyDown);
+    return()=>window.removeEventListener('keydown',onKeyDown);
+  },[open,confirmClear,closePanel]);
 
   const loadLocal=useCallback(()=>{
     const rows=listLocalNotifications();
@@ -302,13 +320,13 @@ export default function NotificationCenter({user,profile,onNavigate}:Props){
   };
 
   return <div className="notif-center" ref={rootRef}>
-    <button type="button" className="notif-bell" onClick={()=>setOpen(value=>{const next=!value;if(!next)setConfirmClear(false);return next})} aria-label={`الإشعارات${unread?` (${unread} غير مقروءة)`:''}`} aria-expanded={open} aria-haspopup="dialog">
+    <button ref={bellRef} type="button" className="notif-bell" onClick={()=>setOpen(value=>{const next=!value;if(!next)setConfirmClear(false);return next})} aria-label={`الإشعارات${unread?` (${unread} غير مقروءة)`:''}`} aria-expanded={open} aria-haspopup="dialog">
       <Bell size={18}/>
       {unread>0&&<span className="notif-badge" aria-hidden="true">{unread>99?'99+':unread}</span>}
     </button>
-    {open&&<div className="notif-panel" role="dialog" aria-label="مركز الإشعارات" aria-live="polite">
+    {open&&<div className="notif-panel" role="dialog" aria-modal="true" aria-label="مركز الإشعارات">
       <header className="notif-head">
-        <div><h3>الإشعارات</h3><p className="muted small">{unread>0?`${unread} غير مقروءة`:'كل الإشعارات مقروءة'}</p></div>
+        <div><h3>الإشعارات</h3><p className="muted small" aria-live="polite">{unread>0?`${unread} غير مقروءة`:'كل الإشعارات مقروءة'}</p></div>
         <button type="button" className="soft-btn notif-mark-all" disabled={busy||unread===0} onClick={()=>void markAll()}><CheckCheck size={15}/> تعليم الكل كمقروء</button>
         <button type="button" className="soft-btn notif-clear-all" disabled={busy||items.length===0} onClick={()=>setConfirmClear(true)}><Trash2 size={15}/> مسح التنبيهات</button>
       </header>

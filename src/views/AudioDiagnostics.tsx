@@ -73,14 +73,20 @@ export default function AudioDiagnostics() {
     setNote('تم فتح إعدادات قناة الأذان (إذا كان الجهاز يدعمها).');
   };
 
-  const statusColor = (s: string | undefined) => !s ? '·' : s === 'playing' || s === 'loading' ? '<b style="color:#16A34A">جارٍ</b>' : s === 'paused' ? '<b style="color:#D97706">متوقف</b>' : s === 'error' ? '<b style="color:#DC2626">خطأ</b>' : '<b style="color:#64748B">خامل</b>';
+  const renderStatus = (s: string | undefined) => {
+    if (!s) return <span className="diag-status diag-status-idle">·</span>;
+    if (s === 'playing' || s === 'loading') return <strong className="diag-status diag-status-ok">جارٍ</strong>;
+    if (s === 'paused') return <strong className="diag-status diag-status-warn">متوقف</strong>;
+    if (s === 'error') return <strong className="diag-status diag-status-danger">خطأ</strong>;
+    return <strong className="diag-status diag-status-idle">خامل</strong>;
+  };
 
   return (
-    <div className="panel">
+    <div className="panel diag-panel">
       <div className="page-intro">
         <span className="eyebrow">أصلح الصوت</span>
         <h1>شاشة تشخيص الصوت (Audio Diagnostics)</h1>
-        <p style={{color:'var(--color-ink)'}}>
+        <p className="diag-intro-list">
           عند الانتهاء، أرسل لي لقطة شاشة على الجهاز — يجب أن تُظهر:
           <br/>• <strong>Engine status / status</strong>: الحالة (Playing / Paused / Error / Idle)
           <br/>• <strong>Volume</strong>: المستوى المستخدم (MediaPlayer.setVolume) + "صوت AudioManager (STREAM_MUSIC)"
@@ -91,42 +97,49 @@ export default function AudioDiagnostics() {
         </p>
       </div>
 
-      <h2 style={{marginTop: 8}}>🔊 محرّك التشغيل والمستوى</h2>
+      <h2 className="diag-heading">محرّك التشغيل والمستوى</h2>
       <p>المحرّك: <strong>{isNativeBackgroundAudioSupported() ? 'Native (Android — MediaPlayer + AudioManager)' : 'Web (HTMLAudioElement)'}</strong></p>
       {diag && (
-        <table style={{width:'100%', borderCollapse:'collapse', marginTop: 10}}>
-          <tbody>
-            <tr><td style={{padding:'4px 8px', fontWeight:500}}>الحالة (Native status)</td><td>{statusColor(diag.status)}</td></tr>
-            <tr><td style={{padding:'4px 8px', fontWeight:500}}>المستوى المستخدم (MediaPlayer.setVolume)</td><td>{diag.volumeL !== undefined ? `${diag.volumeL.toFixed(2)}/${diag.volumeR?.toFixed(2) ?? '?'}` : 'N/A'}</td></tr>
-            <tr><td style={{padding:'4px 8px', fontWeight:500}}>صوت AudioManager (STREAM_MUSIC)</td><td>{diag.audioVolumeMusic ?? 'N/A'}/{diag.audioVolumeMaxMusic ?? '?'}</td></tr>
-            <tr><td style={{padding:'4px 8px', fontWeight:500}}>audio focus</td><td>{diag.hasFocus ? 'مسموح ✓' : 'قيد ❌'}</td></tr>
-            <tr><td style={{padding:'4px 8px', fontWeight:500}}>الخطأ الحالي (error)</td><td>{diag.error ?? '-'}</td></tr>
-          </tbody>
-        </table>
+        <div className="diag-table-wrap">
+          <table className="diag-table">
+            <tbody>
+              <tr><th>الحالة (Native status)</th><td>{renderStatus(diag.status)}</td></tr>
+              <tr><th>المستوى المستخدم (MediaPlayer.setVolume)</th><td>{diag.volumeL !== undefined ? `${diag.volumeL.toFixed(2)}/${diag.volumeR?.toFixed(2) ?? '?'}` : 'N/A'}</td></tr>
+              <tr><th>صوت AudioManager (STREAM_MUSIC)</th><td>{diag.audioVolumeMusic ?? 'N/A'}/{diag.audioVolumeMaxMusic ?? '?'}</td></tr>
+              <tr><th>audio focus</th><td>{diag.hasFocus ? 'مسموح' : 'قيد الانتظار'}</td></tr>
+              <tr><th>الخطأ الحالي (error)</th><td>{diag.error ?? '-'}</td></tr>
+            </tbody>
+          </table>
+        </div>
       )}
-      <p style={{marginTop: 10}}><button type="button" className="soft-btn" onClick={refresh}>↻ تحديث</button></p>
+      <div className="diag-actions">
+        <button type="button" className="soft-btn" onClick={refresh}>تحديث الحالة</button>
+      </div>
 
-      <h2 style={{marginTop: 16}}>🎧 صناديق الصوت (Play test)</h2>
+      <h2 className="diag-heading">صناديق الصوت (Play test)</h2>
       {items.map(item => (
-        <div key={item.id} style={{marginBottom: 12, paddingBottom: 10, borderBottom: '1px solid rgba(0,0,0,0.08)'}}>
+        <div key={item.id} className="diag-item">
           <p><strong>{item.label}</strong>{item.note ? ` — ${item.note}` : ''}</p>
-          <p className="muted" style={{wordBreak:'break-all'}}>{item.url}</p>
+          <p className="muted diag-url">{item.url}</p>
           <button type="button" className="primary" disabled={playing === item.id} onClick={() => void playTest(item)}>
-            {playing === item.id ? <><ChevronsRight size={15}/> جارٍ...</> : <><Play size={15}/> اختبار</>}
+            {playing === item.id ? <><ChevronsRight size={15} aria-hidden="true"/> جارٍ...</> : <><Play size={15} aria-hidden="true"/> اختبار</>}
           </button>
           {playing === item.id && diag?.currentTrack?.url && <p className="muted small">URL الحالي: {diag.currentTrack.url}</p>}
         </div>
       ))}
 
-      <h2 style={{marginTop: 18}}>🔔 تجربة إشعار الأذان</h2>
-      <button type="button" className="primary" onClick={() => { const p = getNativeBackgroundAudioPlugin(); if (p) void p.testAdhanNotification().catch(() => {}); setNote('أرسلنا إشعار تجريبي — تحقق في status.'); }}>
-        <Signal size={16}/> تجربة الأذان بعد 10 ثوانٍ
-      </button>
-      <p style={{marginTop: 8}}><button type="button" className="soft-btn" onClick={() => void openChannelSettings()}><Settings size={14}/> فتح إعدادات قناة الأذان</button></p>
+      <h2 className="diag-heading">تجربة إشعار الأذان</h2>
+      <div className="diag-actions">
+        <button type="button" className="primary" onClick={() => { const p = getNativeBackgroundAudioPlugin(); if (p) void p.testAdhanNotification().catch(() => {}); setNote('أرسلنا إشعار تجريبي — تحقق في status.'); }}>
+          <Signal size={16} aria-hidden="true"/> تجربة الأذان بعد 10 ثوانٍ
+        </button>
+        <button type="button" className="soft-btn" onClick={() => void openChannelSettings()}>
+          <Settings size={14} aria-hidden="true"/> فتح إعدادات قناة الأذان
+        </button>
+      </div>
 
-      {note && <p style={{color:'#D97706', marginTop: 10}}>{note}</p>}
-      <div style={{height: 24}} />
-      <p className="small muted"><strong>محتاج إصدار?</strong> {Capacitor.isNativePlatform() ? 'Native — إذا كانت الشاشة فارغة خارج التطبيق، أخبرني.' : 'Browser mode.'}</p>
+      {note && <p className="diag-note" role="status" aria-live="polite">{note}</p>}
+      <p className="small muted diag-foot"><strong>محتاج إصدار؟</strong> {Capacitor.isNativePlatform() ? 'Native — إذا كانت الشاشة فارغة خارج التطبيق، أخبرني.' : 'Browser mode.'}</p>
     </div>
   );
 }

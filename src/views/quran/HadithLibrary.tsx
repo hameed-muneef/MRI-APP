@@ -1,7 +1,7 @@
 import {useCallback, useEffect, useMemo, useRef, useState} from 'react';
-import {Bookmark, BookmarkCheck, ChevronLeft, ChevronRight, Copy, ExternalLink, PenLine, Search, Share2, ShieldAlert} from 'lucide-react';
-import type {QuranLearningState} from '../../quran/types';
-import {utcStamp} from '../../quran/learning';
+import {Bookmark, BookmarkCheck, Check, ChevronLeft, ChevronRight, Copy, Eye, EyeOff, ExternalLink, GraduationCap, PenLine, Plus, Search, Share2, Trash2} from 'lucide-react';
+import type {MemorizationPassage, PassageState, QuranLearningState} from '../../quran/types';
+import {applyReview, dateKey, utcStamp} from '../../quran/learning';
 import {uid} from '../../id';
 import {EmptyNote, copyText, shareText} from './ui';
 import '../../hadith-library.css';
@@ -52,7 +52,28 @@ function writeNav(collection: string, nav: HadithNav) {
   } catch { /* تجاهل */ }
 }
 
+const COLLECTION_NAMES: Record<'bukhari' | 'muslim', string> = {
+  bukhari: 'صحيح البخاري',
+  muslim: 'صحيح مسلم',
+};
+
+const PASSAGE_STATE_LABELS: Record<PassageState, string> = {
+  new: 'جديد',
+  learning: 'قيد الحفظ',
+  needs_revision: 'يحتاج مراجعة',
+  good: 'جيد',
+  mastered: 'متقن',
+};
+
+function previewHadithHint(text: string): string {
+  const words = text.trim().split(/\s+/);
+  if (words.length <= 10) return `${words.slice(0, Math.max(3, Math.floor(words.length / 2))).join(' ')} …`;
+  return `${words.slice(0, 10).join(' ')} …`;
+}
+
 export default function HadithLibrary({collectionKey, mode, state, onState, notify}: Props) {
+  const [activeCollection, setActiveCollection] = useState<'bukhari' | 'muslim'>(collectionKey);
+  const effectiveCollection = mode === 'memorization' ? activeCollection : collectionKey;
   const [asset, setAsset] = useState<HadithAsset | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -71,11 +92,17 @@ export default function HadithLibrary({collectionKey, mode, state, onState, noti
   const [chapterQuery, setChapterQuery] = useState('');
   const [chaptersExpanded, setChaptersExpanded] = useState(false);
   const [expandedIds, setExpandedIds] = useState<Set<string>>(() => new Set());
-  const [nav, setNav] = useState<HadithNav>(() => readNav(collectionKey));
+  const [nav, setNav] = useState<HadithNav>(() => readNav(effectiveCollection));
   const navRef = useRef(nav);
   navRef.current = nav;
   const pendingScrollRef = useRef<number | null>(null);
   const seenTimerRef = useRef<number | null>(null);
+  const [memQuery, setMemQuery] = useState('');
+  const [revealModeById, setRevealModeById] = useState<Record<string, 'full' | 'hint' | 'hidden'>>({});
+
+  useEffect(() => {
+    setActiveCollection(collectionKey);
+  }, [collectionKey]);
 
   useEffect(() => {
     let active = true;
@@ -92,8 +119,8 @@ export default function HadithLibrary({collectionKey, mode, state, onState, noti
     setChapterQuery('');
     setChaptersExpanded(false);
     setExpandedIds(new Set());
-    setNav(readNav(collectionKey));
-    loadHadith(collectionKey)
+    setNav(readNav(effectiveCollection));
+    loadHadith(effectiveCollection)
       .then(data => {
         if (!active) return;
         setAsset(data);
@@ -105,20 +132,55 @@ export default function HadithLibrary({collectionKey, mode, state, onState, noti
       .catch(cause => { if (active) setError(cause instanceof Error ? cause.message : 'تعذر تحميل الأحاديث.'); })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
-  }, [collectionKey]);
+  }, [effectiveCollection]);
 
   const patch = (partial: Partial<QuranLearningState>) =>
     onState({...state, ...partial, updatedAt: utcStamp()});
 
   const toggleBookmark = (item: HadithNarration) => {
-    const existing = state.hadithBookmarks.find(b => b.collectionKey === collectionKey && b.hadithNumber === item.number_in_collection);
+    const existing = state.hadithBookmarks.find(b => b.collectionKey === effectiveCollection && b.hadithNumber === item.number_in_collection);
     if (existing) {
       patch({hadithBookmarks: state.hadithBookmarks.filter(b => b.id !== existing.id)});
       notify('أُزيلت علامة الحديث.');
     } else {
-      patch({hadithBookmarks: [{id: uid(), collectionKey, hadithNumber: item.number_in_collection, label: '', createdAt: utcStamp()}, ...state.hadithBookmarks]});
+      patch({hadithBookmarks: [{id: uid(), collectionKey: effectiveCollection, hadithNumber: item.number_in_collection, label: '', createdAt: utcStamp()}, ...state.hadithBookmarks]});
       notify('حُفظت علامة الحديث.');
     }
+  };
+
+  const toggleMemorizeHadith = (item: HadithNarration, targetCollection: 'bukhari' | 'muslim' = effectiveCollection) => {
+    const existing = state.passages.find(p => p.contentType === 'hadith' && p.collectionKey === targetCollection && p.hadithNumber === item.number_in_collection);
+    if (existing) {
+      patch({passages: state.passages.filter(p => p.id !== existing.id)});
+      notify('أُزيل الحديث من قائمة الحفظ.');
+      return;
+    }
+    const stamp = utcStamp();
+    const passage: MemorizationPassage = {
+      id: uid(),
+      contentType: 'hadith',
+      collectionKey: targetCollection,
+      hadithNumber: item.number_in_collection,
+      state: 'learning',
+      ease: 2.5,
+      intervalDays: 0,
+      dueDate: dateKey(new Date()),
+      reviewCount: 0,
+      lapses: 0,
+      createdAt: stamp,
+      updatedAt: stamp,
+    };
+    patch({passages: [passage, ...state.passages]});
+    notify('أُضيف الحديث إلى خطة حفظ السنة.');
+  };
+
+  const reviewHadithPassage = (passage: MemorizationPassage, quality: number) => {
+    const {passage: updated, event} = applyReview(passage, quality, new Date());
+    patch({
+      passages: state.passages.map(p => p.id === passage.id ? updated : p),
+      revisionEvents: [{id: uid(), ...event}, ...state.revisionEvents],
+    });
+    notify(quality < 3 ? 'سُجِّلت المراجعة — سيعاد تذكيرك اليوم.' : `أحسنت! المراجعة القادمة بعد ${updated.intervalDays} ${updated.intervalDays === 1 ? 'يوم' : 'أيام'}.`);
   };
 
   const saveReflection = (item: HadithNarration) => {
@@ -126,7 +188,7 @@ export default function HadithLibrary({collectionKey, mode, state, onState, noti
     if (!text) return;
     const stamp = utcStamp();
     patch({reflections: [{
-      id: uid(), sourceType: 'hadith', collectionKey, hadithNumber: item.number_in_collection,
+      id: uid(), sourceType: 'hadith', collectionKey: effectiveCollection, hadithNumber: item.number_in_collection,
       learned: '', meaning: '', action: text.slice(0, 2000), trait: '', intention: '', isPrivate: true,
       createdAt: stamp, updatedAt: stamp
     }, ...state.reflections]});
@@ -138,8 +200,8 @@ export default function HadithLibrary({collectionKey, mode, state, onState, noti
   const saveNav = useCallback((next: HadithNav) => {
     navRef.current = next;
     setNav(next);
-    writeNav(collectionKey, next);
-  }, [collectionKey]);
+    writeNav(effectiveCollection, next);
+  }, [effectiveCollection]);
 
   const copyHadith = (item: HadithNarration) => {
     const bookTitle = item.book != null ? asset?.bookTitlesAr?.[String(item.book)] : '';
@@ -235,7 +297,7 @@ export default function HadithLibrary({collectionKey, mode, state, onState, noti
   }, [chapters, chapterQuery]);
   const shownChapters = chapterQuery.trim() || chaptersExpanded ? filteredChapters : filteredChapters.slice(0, COLLAPSED_CHAPTERS);
   const popularChapters = useMemo(() => chapters.slice().sort((a, b) => b.count - a.count || a.num - b.num).slice(0, 6), [chapters]);
-  const bookmarkedHere = state.hadithBookmarks.filter(b => b.collectionKey === collectionKey).slice(0, 6);
+  const bookmarkedHere = state.hadithBookmarks.filter(b => b.collectionKey === effectiveCollection).slice(0, 6);
   const selectedIdx = selectedBook != null ? chapters.findIndex(c => c.num === selectedBook) : -1;
   const prevChapter = selectedIdx > 0 ? chapters[selectedIdx - 1] : null;
   const nextChapter = selectedIdx >= 0 && selectedIdx < chapters.length - 1 ? chapters[selectedIdx + 1] : null;
@@ -356,7 +418,8 @@ export default function HadithLibrary({collectionKey, mode, state, onState, noti
         </div>
         {narrations.length === 0 && searched ? <EmptyNote>لا توجد نتائج مطابقة. جرّب رقمًا أو كلمة أخرى.</EmptyNote> : narrations.length === 0 ? <EmptyNote>لا توجد أحاديث مطابقة في هذا القسم.</EmptyNote> : <ul className="quran-hadith-list">
           {narrations.slice(0, visibleCount).map(item => {
-            const bookmarked = state.hadithBookmarks.some(b => b.collectionKey === collectionKey && b.hadithNumber === item.number_in_collection);
+            const bookmarked = state.hadithBookmarks.some(b => b.collectionKey === effectiveCollection && b.hadithNumber === item.number_in_collection);
+            const inMemorization = state.passages.some(p => p.contentType === 'hadith' && p.collectionKey === effectiveCollection && p.hadithNumber === item.number_in_collection);
             const isLong = item.text_arabic.length > LONG_HADITH_CHARS;
             const expanded = expandedIds.has(item.id);
             return <li key={item.id} data-hadith={item.number_in_collection}>
@@ -370,6 +433,7 @@ export default function HadithLibrary({collectionKey, mode, state, onState, noti
               {item.grading_text && <p className="small muted">الحكم: {item.grading_text}</p>}
               <div className="quran-hadith-actions hdl-actions" role="group" aria-label="إجراءات الحديث">
                 <button className="soft-btn hdl-icon" type="button" aria-pressed={bookmarked} aria-label={bookmarked ? 'إزالة العلامة' : 'حفظ علامة'} title={bookmarked ? 'إزالة العلامة' : 'حفظ علامة'} onClick={() => toggleBookmark(item)}>{bookmarked ? <BookmarkCheck size={17}/> : <Bookmark size={17}/>}</button>
+                <button className="soft-btn hdl-icon" type="button" aria-pressed={inMemorization} aria-label={inMemorization ? 'إزالة من خطة الحفظ' : 'إضافة لحفظ السنة'} title={inMemorization ? 'في قائمة الحفظ' : 'إضافة لحفظ السنة'} onClick={() => toggleMemorizeHadith(item)}><GraduationCap size={17}/></button>
                 <button className="soft-btn hdl-icon" type="button" aria-label="تأمل خاص" title="تأمل خاص" aria-expanded={reflectingId === item.id} onClick={() => { setReflectingId(reflectingId === item.id ? null : item.id); setReflectionDraft(''); }}><PenLine size={17}/></button>
                 <button className="soft-btn hdl-icon" type="button" aria-label="نسخ الحديث" title="نسخ" onClick={() => copyHadith(item)}><Copy size={17}/></button>
                 <button className="soft-btn hdl-icon" type="button" aria-label="مشاركة الحديث" title="مشاركة" onClick={() => shareHadith(item)}><Share2 size={17}/></button>
@@ -391,12 +455,136 @@ export default function HadithLibrary({collectionKey, mode, state, onState, noti
       </section>
     </>}
 
-    {mode === 'memorization' && <section className="panel quran-blocked" role="status">
-      <ShieldAlert size={24}/>
-      <div>
-        <strong>حفظ السنة متاح لهذه النسخة التجريبية.</strong>
-        <p>يمكن إضافة أحاديث إلى خطة حفظ واختبار الإخفاء والإكمال والمراجعة. النص عربي فقط (لا ترجمة).</p>
-      </div>
-    </section>}
+    {mode === 'memorization' && (() => {
+      const todayIso = dateKey(new Date());
+      const hadithPassages = state.passages
+        .filter(p => p.contentType === 'hadith' && p.collectionKey === effectiveCollection && Number.isFinite(p.hadithNumber))
+        .slice()
+        .sort((a, b) => {
+          const aDue = !a.dueDate || a.dueDate <= todayIso ? 0 : 1;
+          const bDue = !b.dueDate || b.dueDate <= todayIso ? 0 : 1;
+          return aDue - bDue || (a.dueDate ?? '').localeCompare(b.dueDate ?? '');
+        });
+      const dueCount = hadithPassages.filter(p => !p.dueDate || p.dueDate <= todayIso).length;
+      const masteredCount = hadithPassages.filter(p => p.state === 'mastered').length;
+      const byNum = new Map((asset?.hadiths ?? []).map(h => [h.number_in_collection, h]));
+      const normMemQuery = normalizeArabic(memQuery);
+      const parsedNum = memQuery.trim() ? parseLocalizedNumber(memQuery) : NaN;
+      const candidateHadiths = (asset?.hadiths ?? [])
+        .filter(h => {
+          if (!normMemQuery) return h.text_arabic.length <= 280;
+          if (Number.isFinite(parsedNum) && h.number_in_collection === parsedNum) return true;
+          return normalizeArabic(h.text_arabic).includes(normMemQuery);
+        })
+        .slice(0, 12);
+      const bookmarkedCandidates = state.hadithBookmarks
+        .filter(b => b.collectionKey === effectiveCollection)
+        .map(b => byNum.get(b.hadithNumber))
+        .filter((h): h is HadithNarration => Boolean(h))
+        .slice(0, 6);
+
+      return <>
+        <section className="panel hdl-mem-bar">
+          <div className="switch-row" role="tablist" aria-label="اختر كتاب الحديث للحفظ">
+            <button type="button" role="tab" aria-selected={effectiveCollection === 'bukhari'} className={effectiveCollection === 'bukhari' ? 'selected' : ''} onClick={() => { setActiveCollection('bukhari'); setMemQuery(''); }}>صحيح البخاري</button>
+            <button type="button" role="tab" aria-selected={effectiveCollection === 'muslim'} className={effectiveCollection === 'muslim' ? 'selected' : ''} onClick={() => { setActiveCollection('muslim'); setMemQuery(''); }}>صحيح مسلم</button>
+          </div>
+          <div className="hdl-mem-stats" aria-label="ملخص حفظ السنة">
+            <div><strong>{hadithPassages.length.toLocaleString('ar')}</strong><span>في خطة الحفظ</span></div>
+            <div><strong>{dueCount.toLocaleString('ar')}</strong><span>مستحق للمراجعة</span></div>
+            <div><strong>{masteredCount.toLocaleString('ar')}</strong><span>متقن</span></div>
+          </div>
+        </section>
+
+        <section className="panel hdl-mem-list">
+          <div className="quran-hadith-results-head">
+            <h3>أحاديثي للحفظ والمراجعة ({COLLECTION_NAMES[effectiveCollection]})</h3>
+            <span>{hadithPassages.length.toLocaleString('ar')} حديث</span>
+          </div>
+          {hadithPassages.length === 0 ? (
+            <EmptyNote>لم تُضف أحاديث بعد من {COLLECTION_NAMES[effectiveCollection]}. اختر حديثًا من الأسفل أو من مكتبة الحديث لتبدأ الحفظ والمراجعة المتباعدة.</EmptyNote>
+          ) : (
+            <ul className="quran-hadith-list">
+              {hadithPassages.map(passage => {
+                const item = passage.hadithNumber != null ? byNum.get(passage.hadithNumber) : undefined;
+                const isDue = !passage.dueDate || passage.dueDate <= todayIso;
+                const viewMode = revealModeById[passage.id] ?? 'full';
+                const cycleReveal = () => setRevealModeById(prev => ({
+                  ...prev,
+                  [passage.id]: viewMode === 'full' ? 'hint' : viewMode === 'hint' ? 'hidden' : 'full',
+                }));
+                return <li key={passage.id} className="hdl-mem-card">
+                  <header>
+                    <span className="quran-hadith-number">حديث {passage.hadithNumber}</span>
+                    <span className="hdl-mem-badge" data-state={passage.state}>{PASSAGE_STATE_LABELS[passage.state]}</span>
+                    <span className="small muted">{isDue ? 'مستحق اليوم' : `المراجعة: ${passage.dueDate}`}</span>
+                  </header>
+                  {item ? (
+                    viewMode === 'hidden' ? (
+                      <p className="hdl-mem-masked">المتن مخفي لاختبار استظهارك — حاول تسميعه ثم اضغط «إظهار المتن» للتحقق.</p>
+                    ) : viewMode === 'hint' ? (
+                      <p className="quran-hadith-text" dir="rtl" lang="ar">{previewHadithHint(item.text_arabic)}</p>
+                    ) : (
+                      <p className="quran-hadith-text" dir="rtl" lang="ar">{item.text_arabic}</p>
+                    )
+                  ) : (
+                    <p className="muted small">تعذر العثور على متن الحديث رقم {passage.hadithNumber}.</p>
+                  )}
+                  <div className="hdl-mem-controls">
+                    <button type="button" className="soft-btn" onClick={cycleReveal}>
+                      {viewMode === 'full' ? <><EyeOff size={15}/> إخفاء جزئي للاختبار</> : viewMode === 'hint' ? <><EyeOff size={15}/> إخفاء كامل</> : <><Eye size={15}/> إظهار المتن</>}
+                    </button>
+                    <button type="button" className="icon-btn danger" aria-label="إزالة من خطة الحفظ" onClick={() => item ? toggleMemorizeHadith(item) : patch({passages: state.passages.filter(p => p.id !== passage.id)})}><Trash2 size={15}/></button>
+                  </div>
+                  <div className="hdl-mem-review" role="group" aria-label="تقييم الحفظ">
+                    <button type="button" className="soft-btn" onClick={() => reviewHadithPassage(passage, 2)}>أحتاج مراجعة</button>
+                    <button type="button" className="soft-btn" onClick={() => reviewHadithPassage(passage, 3)}>تذكرت بصعوبة</button>
+                    <button type="button" className="soft-btn" onClick={() => reviewHadithPassage(passage, 4)}>حفظ جيد</button>
+                    <button type="button" className="primary" onClick={() => reviewHadithPassage(passage, 5)}><Check size={15}/> متقن</button>
+                  </div>
+                </li>;
+              })}
+            </ul>
+          )}
+        </section>
+
+        <section className="panel hdl-mem-picker">
+          <h3>أضف حديثًا إلى خطة الحفظ</h3>
+          <label className="hdl-chapter-search">
+            <Search size={14} aria-hidden="true"/>
+            <input value={memQuery} onChange={e => setMemQuery(e.target.value)} placeholder="ابحث بكلمة أو رقم حديث لإضافته للحفظ" aria-label="بحث عن حديث للحفظ"/>
+          </label>
+          {!memQuery.trim() && bookmarkedCandidates.length > 0 && <div className="hdl-chip-group">
+            <h4>من علاماتك المحفوظة</h4>
+            <div className="hdl-chips">
+              {bookmarkedCandidates.map(h => {
+                const added = hadithPassages.some(p => p.hadithNumber === h.number_in_collection);
+                return <button key={h.id} type="button" className="hdl-chip" onClick={() => toggleMemorizeHadith(h)}>
+                  {added ? <Check size={13}/> : <Plus size={13}/>} حديث {h.number_in_collection}
+                </button>;
+              })}
+            </div>
+          </div>}
+          <ul className="quran-hadith-list">
+            {candidateHadiths.map(h => {
+              const added = hadithPassages.some(p => p.hadithNumber === h.number_in_collection);
+              return <li key={h.id}>
+                <header>
+                  <span className="quran-hadith-number">حديث {h.number_in_collection}</span>
+                  {h.book != null && <span className="quran-hadith-book-name">{asset?.bookTitlesAr?.[String(h.book)] || `كتاب ${h.book}`}</span>}
+                </header>
+                <p className="quran-hadith-text hdl-clamped" dir="rtl" lang="ar">{h.text_arabic}</p>
+                <div className="hdl-actions">
+                  <button type="button" className={added ? 'soft-btn' : 'primary'} onClick={() => toggleMemorizeHadith(h)}>
+                    {added ? <><Check size={15}/> مضاف لقائمة الحفظ</> : <><Plus size={15}/> إضافة لحفظ السنة</>}
+                  </button>
+                </div>
+              </li>;
+            })}
+            {candidateHadiths.length === 0 && <EmptyNote>لا توجد نتائج مطابقة للبحث.</EmptyNote>}
+          </ul>
+        </section>
+      </>;
+    })()}
   </div>;
 }

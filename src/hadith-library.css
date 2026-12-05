@@ -58,3 +58,21 @@ html[data-theme="dark"] .hdl-actions .hdl-icon[aria-pressed="true"] { background
 .quran-hadith-list li[data-hadith] { scroll-margin-top: 140px; }
 html[data-theme="dark"]:root:root #root .hdl-chapter-search input, html[data-theme="dark"]:root:root #root .hdl-search-main input { background: transparent !important; box-shadow: none !important; border: 0 !important; }
 html[data-theme="dark"]:root:root:root #root .app .content .hdl-chapter-search input, html[data-theme="dark"]:root:root:root #root .app .content .hdl-search-main input { background: transparent none !important; background-color: transparent !important; }
+
+.hdl-mem-bar, .hdl-mem-list, .hdl-mem-picker { display: grid; gap: 12px; }
+.hdl-mem-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.hdl-mem-stats > div { display: grid; gap: 2px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--color-border, rgba(0,0,0,.1)); text-align: center; }
+.hdl-mem-stats strong { font-size: 20px; color: var(--color-primary, #1e6b52); }
+.hdl-mem-stats span { font-size: 12px; color: var(--color-muted, #5b6b66); }
+.hdl-mem-card { display: grid; gap: 10px; }
+.hdl-mem-badge { font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: var(--color-selected, rgba(30,107,82,.12)); color: var(--color-primary, #1e6b52); }
+.hdl-mem-badge[data-state="needs_revision"] { background: rgba(185, 92, 24, .14); color: #9a4710; }
+.hdl-mem-masked { margin: 4px 0; padding: 14px; border-radius: 12px; border: 1px dashed var(--color-border, rgba(0,0,0,.22)); color: var(--color-muted, #5b6b66); font-size: 14px; text-align: center; }
+.hdl-mem-controls { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.hdl-mem-review { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 6px; border-top: 1px solid var(--color-border, rgba(0,0,0,.1)); }
+.hdl-mem-review button { flex: 1 1 auto; min-height: 40px; font-size: 12.5px; }
+html[data-theme="dark"] .hdl-mem-stats > div { border-color: rgba(255,255,255,.12); }
+html[data-theme="dark"] .hdl-mem-stats strong, html[data-theme="dark"] .hdl-mem-badge { color: #7fd2ae; }
+html[data-theme="dark"] .hdl-mem-stats span, html[data-theme="dark"] .hdl-mem-masked { color: #b7c6c1; }
+html[data-theme="dark"] .hdl-mem-badge[data-state="needs_revision"] { background: rgba(245, 158, 11, .2); color: #fcd34d; }
+
