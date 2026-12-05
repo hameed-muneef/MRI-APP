@@ -460,8 +460,8 @@ html[data-theme="dark"] #root .app .topbar .topbar-settings.active {
 
 #root .app .goal-create-form label:nth-child(2),
 #root .app .goal-edit-form label:nth-child(2) {
-  grid-column: auto !important;
-  grid-row: auto !important;
+  grid-column: auto;
+  grid-row: auto;
 }
 
 #root .app .wide-card {
@@ -2382,21 +2382,21 @@ html:not([data-theme="dark"]) #root .app .home-upcoming-row {
 [data-theme="dark"] #root .app .day-plan-content .prayer-grid .prayer:nth-child(6) { background: #2B251F !important; border-color: #5A5044 !important; }
 
 /* Strong Believer Goal Period Cards: Dark Theme Differentiation */
-[data-theme="dark"] #root .app .goal-period-card-weekly { background: #16302A !important; border-color: #387160 !important; }
-[data-theme="dark"] #root .app .goal-period-card-weekly .goal-period-icon { background: #1F473E !important; color: #84DBB8 !important; }
-[data-theme="dark"] #root .app .goal-period-card-weekly .goal-period-count { color: #84DBB8 !important; }
+[data-theme="dark"] #root .app .goal-period-card-weekly { background: #16302A; border-color: #387160; }
+[data-theme="dark"] #root .app .goal-period-card-weekly .goal-period-icon { background: #1F473E; color: #84DBB8; }
+[data-theme="dark"] #root .app .goal-period-card-weekly .goal-period-count { color: #84DBB8; }
 
-[data-theme="dark"] #root .app .goal-period-card-monthly { background: #2A2418 !important; border-color: #776032 !important; }
-[data-theme="dark"] #root .app .goal-period-card-monthly .goal-period-icon { background: #3F341E !important; color: #ECCB79 !important; }
-[data-theme="dark"] #root .app .goal-period-card-monthly .goal-period-count { color: #ECCB79 !important; }
+[data-theme="dark"] #root .app .goal-period-card-monthly { background: #2A2418; border-color: #776032; }
+[data-theme="dark"] #root .app .goal-period-card-monthly .goal-period-icon { background: #3F341E; color: #ECCB79; }
+[data-theme="dark"] #root .app .goal-period-card-monthly .goal-period-count { color: #ECCB79; }
 
-[data-theme="dark"] #root .app .goal-period-card-yearly { background: #2B251F !important; border-color: #5A5044 !important; }
-[data-theme="dark"] #root .app .goal-period-card-yearly .goal-period-icon { background: #332C25 !important; color: #C9C1B2 !important; }
-[data-theme="dark"] #root .app .goal-period-card-yearly .goal-period-count { color: #C9C1B2 !important; }
+[data-theme="dark"] #root .app .goal-period-card-yearly { background: #2B251F; border-color: #5A5044; }
+[data-theme="dark"] #root .app .goal-period-card-yearly .goal-period-icon { background: #332C25; color: #C9C1B2; }
+[data-theme="dark"] #root .app .goal-period-card-yearly .goal-period-count { color: #C9C1B2; }
 
-[data-theme="dark"] #root .app .goal-period-card-custom { background: #2F231B !important; border-color: #7C5339 !important; }
-[data-theme="dark"] #root .app .goal-period-card-custom .goal-period-icon { background: #463326 !important; color: #E9A98A !important; }
-[data-theme="dark"] #root .app .goal-period-card-custom .goal-period-count { color: #E9A98A !important; }
+[data-theme="dark"] #root .app .goal-period-card-custom { background: #2F231B; border-color: #7C5339; }
+[data-theme="dark"] #root .app .goal-period-card-custom .goal-period-icon { background: #463326; color: #E9A98A; }
+[data-theme="dark"] #root .app .goal-period-card-custom .goal-period-count { color: #E9A98A; }
 
 #root .app .wird-head-actions {
   display: inline-flex;
