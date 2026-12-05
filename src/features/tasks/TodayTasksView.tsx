@@ -22,7 +22,6 @@ import {
   type DailySubFilter,
   dateAfterKey,
   effectiveTaskScheduleDate,
-  effectiveWirdScheduleDate,
   filterGoalTasksForAgenda,
   filterTasksForAgenda,
   filterWirdsForAgenda,
@@ -39,7 +38,6 @@ import type {DayPlan} from '../../DayPlanner';
 import type {DayRecords} from '../../day-tracking';
 import type {MemorizationPassage} from '../../quran/types';
 import {toLatinDigits} from '../../lib/ui-numbers';
-import {periodKey} from '../../wird-periods';
 
 const toAr = (n: number | string) => toLatinDigits(n);
 
@@ -484,22 +482,6 @@ export default function TodayTasksView({
     [tasks, agendaTab, nowDate],
   );
 
-  const doneWirdsInView = useMemo(() => {
-    const withTask = new Set(tasks.map(task => task.id));
-    return safeWirds.filter(wird => {
-      if (wird.period !== agendaTab || wird.target < 1 || withTask.has(`wird-task-${wird.id}`)) return false;
-      if (wird.periodKey !== periodKey(wird.period, nowDate) || wird.count < wird.target) return false;
-      if (agendaTab !== 'daily') return true;
-      const effDate = effectiveWirdScheduleDate(wird, taskSchedules[`wird-task-${wird.id}`], now);
-      return !effDate || effDate === now;
-    });
-  }, [safeWirds, tasks, agendaTab, nowDate, taskSchedules, now]);
-
-  const remainingInView = allItems.length + activeWirds.length;
-  const showProgressStrip = agendaTab !== 'daily' || dailyFilter === 'today';
-  const progressDone = doneInActivePeriod.length + doneWirdsInView.length;
-  const progressTotal = remainingInView + progressDone;
-  const progressRatio = progressTotal > 0 ? Math.min(1, progressDone / progressTotal) : 0;
 
   const selectAgendaTab = (next: AgendaTab) => {
     setAgendaTab(next);
@@ -523,10 +505,7 @@ export default function TodayTasksView({
   return (
     <div className="today-tasks-view agenda-view">
       <header className="agenda-header agenda-header-compact">
-        <h1 className="agenda-header-line">
-          <span>الأجندة</span>
-          {agendaDateLine && (<><span aria-hidden="true">·</span><span className="agenda-header-date agenda-nums">{agendaDateLine}</span></>)}
-        </h1>
+        <h1 className="agenda-header-line agenda-nums">{agendaDateLine}</h1>
       </header>
 
       <div
@@ -575,6 +554,23 @@ export default function TodayTasksView({
           <span>شهري</span>
           {tabCounts.monthly > 0 && <span className="agenda-tab-badge">{toAr(tabCounts.monthly)}</span>}
         </button>
+        {tabCounts.overdue > 0 && (
+          <button
+            type="button"
+            role="tab"
+            aria-selected={agendaTab === 'daily' && dailyFilter === 'overdue'}
+            className={agendaTab === 'daily' && dailyFilter === 'overdue' ? 'selected' : ''}
+            onClick={() => {
+              setAgendaTab('daily');
+              setDailyFilter(agendaTab === 'daily' && dailyFilter === 'overdue' ? 'today' : 'overdue');
+              setOpenScheduleId(null);
+              setNotice('');
+            }}
+          >
+            <span>متأخرة</span>
+            <span className="agenda-tab-badge">{toAr(tabCounts.overdue)}</span>
+          </button>
+        )}
       </div>
 
           {isTodayView && allItems.length > 0 && (() => {
@@ -610,29 +606,6 @@ export default function TodayTasksView({
         role="tabpanel"
         aria-labelledby={AGENDA_TAB_IDS[agendaTab]}
       >
-        {showProgressStrip && progressTotal > 0 && (
-          <div className="agenda-progress-pill" aria-label="ملخص إنجاز الفترة">
-            <span className="agenda-progress-pill-text agenda-nums">
-              {remainingInView === 0
-                ? 'أتممت كل مهام هذه الفترة'
-                : `متبقّي ${toAr(remainingInView)} ${remainingInView === 1 ? 'مهمة' : 'مهام'}`}
-            </span>
-            <span className="agenda-progress-pill-track" aria-hidden="true">
-              <span style={{width: `${Math.round(progressRatio * 100)}%`}}/>
-            </span>
-            <span className="agenda-progress-pill-count agenda-nums">أُنجز {toAr(progressDone)} من {toAr(progressTotal)}</span>
-            {isTodayView && tabCounts.overdue > 0 && (
-              <button
-                type="button"
-                className="agenda-progress-pill-jump agenda-nums"
-                onClick={() => {setDailyFilter('overdue'); setOpenScheduleId(null); setNotice('');}}
-              >
-                متأخرة {toAr(tabCounts.overdue)}
-              </button>
-            )}
-          </div>
-        )}
-
         {agendaTab === 'daily' && dailyFilter === 'overdue' && (
           <button
             type="button"
