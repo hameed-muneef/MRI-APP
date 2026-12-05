@@ -124,6 +124,17 @@ jobs:
 
       - name: Build debug APK (للتجربة الفورية)
         run: ./android/gradlew -p android assembleDebug --no-daemon
+        env:
+          PLAY_LICENSE_PUBLIC_KEY: ${{ secrets.PLAY_LICENSE_PUBLIC_KEY }}
+          EXPECTED_SIGNING_SHA256: ${{ secrets.EXPECTED_SIGNING_SHA256 }}
+
+      - name: Report entitlement build configuration (item 13)
+        run: |
+          if [ -n "$PLAY_LICENSE_PUBLIC_KEY" ]; then echo "playKey: configured"; else echo "playKey: missing"; fi
+          if [ -n "$EXPECTED_SIGNING_SHA256" ]; then echo "apkHash: configured"; else echo "apkHash: missing"; fi
+        env:
+          PLAY_LICENSE_PUBLIC_KEY: ${{ secrets.PLAY_LICENSE_PUBLIC_KEY }}
+          EXPECTED_SIGNING_SHA256: ${{ secrets.EXPECTED_SIGNING_SHA256 }}
 
       - name: Build signed release AAB and APK (متطلب متجر Play)
         if: env.HAS_KEYSTORE == 'true'
@@ -132,6 +143,10 @@ jobs:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          # البند 13: حقن مفتاح ترخيص Play وبصمة التوقيع وقت البناء من الأسرار.
+          # عند غيابهما يبقى التحقق مغلقًا ويظهر ذلك في القرار (configured.playKey/apkHash = false).
+          PLAY_LICENSE_PUBLIC_KEY: ${{ secrets.PLAY_LICENSE_PUBLIC_KEY }}
+          EXPECTED_SIGNING_SHA256: ${{ secrets.EXPECTED_SIGNING_SHA256 }}
         run: ./android/gradlew -p android bundleRelease assembleRelease --no-daemon
 
       - name: Record artifact sizes and R8 outputs (PR-18 baseline)
