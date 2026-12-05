@@ -29,6 +29,7 @@
     "dev:local": "node -e \"process.env.VITE_LOCAL_ONLY='true';require('child_process').spawn('npx', ['vite','--host','0.0.0.0'],{stdio:'inherit',shell:true,env:process.env})\"",
     "qa:hifz": "node tests/manual/qa-hifz-multi.mjs",
     "qa:scenarios": "node tests/manual/scenarios.mjs",
+    "check:bundle": "node scripts/check-bundle-budget.mjs",
     "check:css": "node scripts/check-css-budget.mjs"
   },
   "dependencies": {

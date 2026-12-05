@@ -1,4 +1,4 @@
-import {useEffect,useLayoutEffect,useRef,useState} from 'react';
+import {lazy,Suspense,useEffect,useLayoutEffect,useRef,useState} from 'react';
 import {useBackHandler} from '../../navigation/useBackHandler';
 import {
   BookOpen, Brain, Library, ScrollText, CalendarClock,
@@ -9,18 +9,21 @@ import '../../quran-navigation.css';
 import type {QuranAsset, QuranLearningState} from '../../quran/types';
 import type {Task, TaskSchedule} from '../../app-state';
 import {loadQuran, toArabicNumber} from '../../quran/content';
-import MushafPages from '../../views/quran/MushafPages';
-import OfflineLibrary from '../../views/quran/OfflineLibrary';
-import RecitersAudioLibrary from '../../views/quran/RecitersAudioLibrary';
-import QuranMemorization from '../../views/quran/QuranMemorization';
-import QuranRevision from '../../views/quran/QuranRevision';
-import HadithLibrary from '../../views/quran/HadithLibrary';
-import QuranRoutine from '../../views/quran/QuranRoutine';
-import QuranJourney from '../../views/quran/QuranJourney';
-import HifzHome from '../../views/quran/HifzHome';
-import QuranPlansCard from '../../views/quran/QuranPlansCard';
-import AzkarLibrary from '../../views/AzkarLibrary';
 import {EmptyNote} from '../../views/quran/ui';
+
+// البند 15: كل قسم داخل «القرآن والسنة» يُحمَّل عند فتحه فقط (import ديناميكي)،
+// بدل ما كانت كل الأقسام تُحزَم مع الشاشة في ملف واحد ~991 kB يُنزَّل ويُحلَّل كاملًا.
+const MushafPages = lazy(() => import('../../views/quran/MushafPages'));
+const OfflineLibrary = lazy(() => import('../../views/quran/OfflineLibrary'));
+const RecitersAudioLibrary = lazy(() => import('../../views/quran/RecitersAudioLibrary'));
+const QuranMemorization = lazy(() => import('../../views/quran/QuranMemorization'));
+const QuranRevision = lazy(() => import('../../views/quran/QuranRevision'));
+const HadithLibrary = lazy(() => import('../../views/quran/HadithLibrary'));
+const QuranRoutine = lazy(() => import('../../views/quran/QuranRoutine'));
+const QuranJourney = lazy(() => import('../../views/quran/QuranJourney'));
+const HifzHome = lazy(() => import('../../views/quran/HifzHome'));
+const QuranPlansCard = lazy(() => import('../../views/quran/QuranPlansCard'));
+const AzkarLibrary = lazy(() => import('../../views/AzkarLibrary'));
 
 export type QuranSection = 'mushaf' | 'tafsir' | 'translations' | 'reciters' | 'hifz' | 'revision' | 'legacy' | 'bukhari' | 'muslim' | 'sunnah' | 'routine' | 'azkar';
 
@@ -174,7 +177,7 @@ export default function QuranSunnahView({state, onState, tasks, onTasks, taskSch
 
     {section !== null && (error ? <section className="panel quran-error" role="alert"><h3>تعذر فتح المصحف</h3><p>{error}</p><button className="soft-btn" onClick={() => { setError(''); loadQuran().then(setAsset).catch(() => setError('تعذر تحميل أصل المصحف المعتمد مرة أخرى.')); }}>إعادة المحاولة</button></section>
       : !asset ? <section className="panel"><EmptyNote>جارٍ تحميل النص العثماني والبيانات الوصفية…</EmptyNote></section>
-      : <>
+      : <Suspense fallback={<section className="panel"><EmptyNote>جارٍ تحميل القسم…</EmptyNote></section>}>
         {section === 'mushaf' && <MushafPages asset={asset} state={state} onState={onState} notify={notify} autoPlayToken={autoPlayToken} onBack={() => { if (!goBackSection()) onBackToPrevious?.(); }}/>}
         {section === 'tafsir' && <OfflineLibrary kind="tafsir" asset={asset} notify={notify}/>}
         {section === 'translations' && <OfflineLibrary kind="translation" asset={asset} notify={notify}/>}
@@ -196,7 +199,7 @@ export default function QuranSunnahView({state, onState, tasks, onTasks, taskSch
         {section === 'sunnah' && <HadithLibrary collectionKey="bukhari" mode="memorization" state={state} onState={onState} notify={notify}/>}
         {section === 'routine' && <QuranRoutine asset={asset} state={state} onState={onState} tasks={tasks} onTasks={onTasks} notify={notify} onOpenTasks={onOpenTasks}/>}
         {section === 'azkar' && <AzkarLibrary/>}
-      </>)}
+      </Suspense>)}
 
   </div>;
 }
