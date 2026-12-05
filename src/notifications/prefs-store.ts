@@ -5,6 +5,7 @@
 
 import {prefsSchema,reminderSchema} from './storage-schema';
 import {noteNotifFailure} from './diagnostics';
+import {migrateKey, setSchemaVersion} from '../storage/versioned';
 import {authClient} from '../auth';
 import {
   DEFAULT_NOTIFICATION_PREFERENCE,
@@ -15,6 +16,9 @@ import {
 
 const PREFS_CACHE = 'rabbani-notif-prefs-v1';
 const REMINDERS_CACHE = 'rabbani-notif-reminders-v1';
+// البند 36: إصدار مخطط هذا المفتاح. يزيد عند أي تغيير في شكل التذكير المحفوظ،
+// وتُشغَّل الترحيلات في readStoredReminders مرة واحدة فقط لكل جهاز.
+const REMINDERS_SCHEMA_VERSION = 1;
 /** مفتاح تخزين التذكيرات، لتتبّع تغييراتها من تبويب آخر عبر حدث storage. */
 export const REMINDERS_STORAGE_KEY = REMINDERS_CACHE;
 
@@ -126,12 +130,22 @@ function loadLocalReminders(): Reminder[] {
  */
 export function readStoredReminders(): Reminder[] | null {
   if (!storage()) return null;
+  // المرور من طبقة التخزين المُصدَّرة: يثبّت إصدار المخطط، ويشغّل أي ترحيل مسجّل لاحقًا مرة واحدة.
+  // الترحيل الحالي هوية (لا يغيّر الشكل)، فلا يتغيّر أي سلوك موجود.
+  migrateKey(
+    REMINDERS_CACHE,
+    REMINDERS_SCHEMA_VERSION,
+    loadLocalReminders,
+    value => saveLocalReminders((value ?? []) as Reminder[]),
+    (_from, value) => value,
+  );
   return loadLocalReminders();
 }
 
 function saveLocalReminders(list: Reminder[]): void {
   try {
     storage()?.setItem(REMINDERS_CACHE, JSON.stringify(list.slice(0, 200)));
+    setSchemaVersion(REMINDERS_CACHE, REMINDERS_SCHEMA_VERSION);
   } catch {
     // التخزين قد يكون ممتلئًا؛ التذكيرات تبقى في الذاكرة لهذه الجلسة، ويُسجَّل الفشل.
     noteNotifFailure('reminders-save');
