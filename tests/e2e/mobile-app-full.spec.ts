@@ -46,28 +46,30 @@ test.describe('Full Mobile App Walkthrough (All Views & Scenarios)', () => {
 
     // 2. Today Tasks -> verify view & overflow
     await page.locator('.home-today-entry.home-today-list').click();
-    await expect(page.locator('h1', { hasText: 'الأجندة' })).toBeVisible();
+    await expect(page.locator('h1.agenda-header-line')).toBeVisible();
+    await expect(page.locator('.agenda-period-tabs')).toBeVisible();
     await assertNoPageOverflow(page, 'tasks');
 
     // 3. Mobile nav -> حياتي (Day Planner) -> week / month / goals
-    await page.locator('.mobile-nav button', { hasText: 'حياتي' }).click();
+    await page.locator('.mobile-nav button', { hasText: 'الرئيسية' }).click();
+    await page.getByRole('button', { name: /يومي مع الله/ }).first().click();
     await expect(page.locator('.crumb strong')).toHaveText('حياتي مع الله');
     await page.getByRole('button', { name: 'تخطيط يومي' }).click();
     await page.getByRole('button', { name: 'ابدأ تخطيط يومك' }).click();
     await expect(page.locator('.day-plan-content')).toBeVisible();
     await assertNoPageOverflow(page, 'day');
 
-    await page.getByRole('button',{name:'العودة إلى الرئيسية',exact:true}).first().click();
+    await page.getByRole('button',{name:'العودة إلى الصفحة السابقة'}).first().click();
     await page.locator('.feature-card', { hasText: 'أسبوعي مع الله' }).click();
     await expect(page.locator('.crumb strong')).toContainText('أسبوعي مع الله');
     await assertNoPageOverflow(page, 'week');
 
-    await page.getByRole('button',{name:'العودة إلى الرئيسية',exact:true}).first().click();
+    await page.getByRole('button',{name:'العودة إلى الصفحة السابقة'}).first().click();
     await page.locator('.feature-card', { hasText: 'شهري مع الله' }).click();
     await expect(page.locator('.crumb strong')).toContainText('شهري مع الله');
     await assertNoPageOverflow(page, 'month');
 
-    await page.getByRole('button',{name:'العودة إلى الرئيسية',exact:true}).first().click();
+    await page.getByRole('button',{name:'العودة إلى الصفحة السابقة'}).first().click();
     await page.locator('.feature-card', { hasText: 'المؤمن القوي' }).click();
     await expect(page.locator('.crumb strong')).toContainText('المؤمن القوي');
     await assertNoPageOverflow(page, 'goals');
@@ -104,8 +106,9 @@ test.describe('Full Mobile App Walkthrough (All Views & Scenarios)', () => {
     await expect(page.locator('.haramain')).toBeVisible();
     await assertNoPageOverflow(page, 'haramain');
 
-    // 8. Accountability (reflect) + Wirds (زكِّ نفسك)
-    const reflectBtn = page.locator('.mobile-nav button', { hasText: 'المحاسبة' });
+    // 8. Accountability (reflect) + Wirds (زكِّ نفسك) - reached from the home page
+    await page.locator('.mobile-nav button', { hasText: 'الرئيسية' }).click();
+    const reflectBtn = page.getByRole('button', { name: /حاسب نفسك/ }).first();
     await reflectBtn.scrollIntoViewIfNeeded();
     await reflectBtn.click();
     await expect(page.locator('.crumb strong')).toContainText('حاسب نفسك');
