@@ -163,8 +163,11 @@ public final class CustomSounds {
             NotificationManager nm = context.getSystemService(NotificationManager.class);
             if (nm == null || nm.getNotificationChannel(CUSTOM_CHANNEL_ID) != null) return;
             NotificationChannel channel = new NotificationChannel(
-                CUSTOM_CHANNEL_ID, CUSTOM_CHANNEL_NAME, NotificationManager.IMPORTANCE_HIGH);
-            channel.setDescription("تذكيرات بصوت اخترته من ملفاتك: يشغّله التطبيق مرة واحدة");
+                CUSTOM_CHANNEL_ID,
+                LocaleHelper.getString(context, R.string.channel_reminder_custom_name),
+                NotificationManager.IMPORTANCE_HIGH
+            );
+            channel.setDescription(LocaleHelper.getString(context, R.string.channel_reminder_custom_desc));
             channel.setSound(null, null);
             channel.enableVibration(true);
             channel.setLockscreenVisibility(android.app.Notification.VISIBILITY_PUBLIC);

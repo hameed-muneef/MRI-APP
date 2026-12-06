@@ -51,10 +51,33 @@ import {
 } from '../../sounds/adhan-catalog';
 import {getNativeBackgroundAudioPlugin} from '../../audio/native-bridge';
 import {stopNativeAdhan} from '../../lib/settings-opener';
+import {useLocale} from '../../i18n/locale';
 
 type PrayerSetting = NotificationPreference['prayer_settings'][PrayerName];
 
 const MAX_REMINDER_MINUTES = 120;
+
+const PRAYER_NAME_EN: Record<PrayerName, string> = {
+  'الفجر': 'Fajr',
+  'الظهر': 'Dhuhr',
+  'العصر': 'Asr',
+  'المغرب': 'Maghrib',
+  'العشاء': 'Isha',
+};
+
+const PRAYER_ADHAN_LABELS_EN: Record<PrayerAdhanType, string> = {
+  full: 'Full Adhan',
+  short: 'Short Adhan',
+  silent: 'Silent',
+};
+
+function prayerLabel(prayer: PrayerName, isEn: boolean): string {
+  return isEn ? (PRAYER_NAME_EN[prayer] ?? prayer) : prayer;
+}
+
+function adhanTypeLabel(type: PrayerAdhanType, isEn: boolean): string {
+  return isEn ? (PRAYER_ADHAN_LABELS_EN[type] ?? PRAYER_ADHAN_LABELS[type]) : PRAYER_ADHAN_LABELS[type];
+}
 
 function boundedMinutes(value: string, max: number): number {
   const parsed = Math.round(Number(value));
@@ -65,19 +88,23 @@ function unifiedDeviceChannel(prefs: NotificationPreference): NotificationChanne
   return prefs.reminder_settings?.default_channel === 'system' ? 'system' : 'both';
 }
 
-export function summarizePrayer(setting: PrayerSetting): string {
-  if (!setting.enabled) return 'متوقف';
-  const parts: string[] = [PRAYER_ADHAN_LABELS[setting.adhan_type]];
+export function summarizePrayer(setting: PrayerSetting, isEn = false): string {
+  if (!setting.enabled) return isEn ? 'Off' : 'متوقف';
+  const parts: string[] = [adhanTypeLabel(setting.adhan_type, isEn)];
   const customVoice = findOrdinaryAdhan(setting.sound_id);
   if (customVoice && setting.adhan_type !== 'silent') {
     parts.push(customVoice.name);
   }
-  if ((setting.remind_before_minutes ?? 0) > 0) parts.push(`قبل ${setting.remind_before_minutes} د`);
-  if ((setting.remind_after_minutes ?? 0) > 0) parts.push(`بعد ${setting.remind_after_minutes} د`);
+  if ((setting.remind_before_minutes ?? 0) > 0) {
+    parts.push(isEn ? `${setting.remind_before_minutes}m before` : `قبل ${setting.remind_before_minutes} د`);
+  }
+  if ((setting.remind_after_minutes ?? 0) > 0) {
+    parts.push(isEn ? `${setting.remind_after_minutes}m after` : `بعد ${setting.remind_after_minutes} د`);
+  }
   return parts.join(' · ');
 }
 
-export function summarizePerPrayerExtras(prefs: NotificationPreference, defaultAdhanName: string): string {
+export function summarizePerPrayerExtras(prefs: NotificationPreference, defaultAdhanName: string, isEn = false): string {
   const disabled: PrayerName[] = [];
   const customSounds: PrayerName[] = [];
   const silent: PrayerName[] = [];
@@ -93,14 +120,16 @@ export function summarizePerPrayerExtras(prefs: NotificationPreference, defaultA
       customSounds.push(prayer);
     }
   }
+  const sep = isEn ? ', ' : '، ';
+  const fmtList = (list: PrayerName[]) => list.map(p => prayerLabel(p, isEn)).join(sep);
   const parts: string[] = [];
   if (disabled.length === 0) {
-    parts.push(`جميع الصلوات مفعّلة بصوت «${defaultAdhanName}»`);
+    parts.push(isEn ? `All prayers enabled with "${defaultAdhanName}"` : `جميع الصلوات مفعّلة بصوت «${defaultAdhanName}»`);
   } else {
-    parts.push(`صلوات متوقفة: ${disabled.join('، ')}`);
+    parts.push(isEn ? `Disabled prayers: ${fmtList(disabled)}` : `صلوات متوقفة: ${fmtList(disabled)}`);
   }
-  if (silent.length > 0) parts.push(`صامت: ${silent.join('، ')}`);
-  if (customSounds.length > 0) parts.push(`تخصيص صوت منفرد: ${customSounds.join('، ')}`);
+  if (silent.length > 0) parts.push(isEn ? `Silent: ${fmtList(silent)}` : `صامت: ${fmtList(silent)}`);
+  if (customSounds.length > 0) parts.push(isEn ? `Custom voice: ${fmtList(customSounds)}` : `تخصيص صوت منفرد: ${fmtList(customSounds)}`);
   return parts.join(' · ');
 }
 
@@ -132,6 +161,7 @@ type Props = {
 };
 
 export default function PrayerNotifications({notify, prayerLocation, onPrayerLocation, onOpenLicenses, prayerTimes}: Props) {
+  const isEn = useLocale() === 'en';
   const [prefs, setPrefs] = useState<NotificationPreference>(DEFAULT_NOTIFICATION_PREFERENCE);
   const [loading, setLoading] = useState(true);
   const [savingPrayer, setSavingPrayer] = useState<PrayerName | null>(null);
@@ -203,7 +233,7 @@ export default function PrayerNotifications({notify, prayerLocation, onPrayerLoc
       playBuiltInTone('builtin:chime');
       previewActiveRef.current = false;
       setPreviewPlaying(false);
-      notify('ملف الأذان غير متوفر في هذه الحزمة؛ شُغِّلت نغمة تنبيه بديلة.');
+      notify(isEn ? 'Adhan audio file is unavailable in this bundle; played a fallback chime.' : 'ملف الأذان غير متوفر في هذه الحزمة؛ شُغِّلت نغمة تنبيه بديلة.');
     });
     const el = getAudioElement();
     const onEnded = () => {
@@ -230,7 +260,7 @@ export default function PrayerNotifications({notify, prayerLocation, onPrayerLoc
     setPrefs(nextPrefs);
     setDirtyPrayers(new Set());
     notifyNativePrefsChanged();
-    notify(`تم تعيين المؤذن «${entry.name}» لجميع الصلوات`);
+    notify(isEn ? `Set "${entry.name}" as the muezzin for all prayers` : `تم تعيين المؤذن «${entry.name}» لجميع الصلوات`);
   };
 
   const update = (prayer: PrayerName, patch: Partial<PrayerSetting>) => {
@@ -263,7 +293,10 @@ export default function PrayerNotifications({notify, prayerLocation, onPrayerLoc
         next.delete(prayer);
         return next;
       });
-      notify(result.source === 'cloud' ? `حُفظت إعدادات صلاة ${prayer} في حسابك` : `حُفظت إعدادات صلاة ${prayer} على هذا الجهاز`);
+      const pName = prayerLabel(prayer, isEn);
+      notify(result.source === 'cloud'
+        ? (isEn ? `Saved ${pName} prayer settings to your account` : `حُفظت إعدادات صلاة ${prayer} في حسابك`)
+        : (isEn ? `Saved ${pName} prayer settings on this device` : `حُفظت إعدادات صلاة ${prayer} على هذا الجهاز`));
     } finally {
       setSavingPrayer(null);
     }
@@ -287,15 +320,15 @@ export default function PrayerNotifications({notify, prayerLocation, onPrayerLoc
     if (isNativePlatform()) {
       await stopNativeAdhan();
     }
-    notify('تم إيقاف صوت الأذان التجريبي.');
+    notify(isEn ? 'Stopped test Adhan audio.' : 'تم إيقاف صوت الأذان التجريبي.');
   };
 
   const testAdhanAlert = async () => {
     unlockAudioPlayback();
     stopPreview();
     const adhan = resolvePrayerAdhan(undefined, defaultAdhanId);
-    const title = `تجربة الأذان — ${adhan.name}`;
-    const body = 'هذا تنبيه تجريبي لصوت وإشعار الأذان.';
+    const title = isEn ? `Adhan Test — ${adhan.name}` : `تجربة الأذان — ${adhan.name}`;
+    const body = isEn ? 'This is a test alert for Adhan sound and notification.' : 'هذا تنبيه تجريبي لصوت وإشعار الأذان.';
 
     if (isNativePlatform()) {
       const plugin = getNativeBackgroundAudioPlugin();
@@ -308,14 +341,14 @@ export default function PrayerNotifications({notify, prayerLocation, onPrayerLoc
             full: true,
             delayMs: 250,
           });
-          notify(`جاري تشغيل إشعار الأذان التجريبي (${adhan.name}).`);
+          notify(isEn ? `Playing test Adhan notification (${adhan.name}).` : `جاري تشغيل إشعار الأذان التجريبي (${adhan.name}).`);
           return;
         } catch {
           // Fallback to LocalNotifications/Web playback below
         }
       }
       await deliverNotification('prayer', title, body, 'settings', adhan.soundId);
-      notify(`أُرسل تنبيه تجريبي (${adhan.name}).`);
+      notify(isEn ? `Sent test alert (${adhan.name}).` : `أُرسل تنبيه تجريبي (${adhan.name}).`);
       return;
     }
 
@@ -338,11 +371,11 @@ export default function PrayerNotifications({notify, prayerLocation, onPrayerLoc
     }
     await deliverNotification('prayer', title, body, 'settings', adhan.soundId);
     notify(perm === 'denied'
-      ? `تم تشغيل الأذان داخل التطبيق فقط (${adhan.name}) لأن إشعارات المتصفح محظورة.`
-      : `تم تشغيل تجربة الأذان والإشعار (${adhan.name}).`);
+      ? (isEn ? `Played Adhan in-app only (${adhan.name}) because browser notifications are blocked.` : `تم تشغيل الأذان داخل التطبيق فقط (${adhan.name}) لأن إشعارات المتصفح محظورة.`)
+      : (isEn ? `Played test Adhan and notification (${adhan.name}).` : `تم تشغيل تجربة الأذان والإشعار (${adhan.name}).`));
   };
 
-  if (loading) return <p className="muted" role="status">جارٍ تحميل إعدادات الصلاة…</p>;
+  if (loading) return <p className="muted" role="status">{isEn ? 'Loading prayer settings…' : 'جارٍ تحميل إعدادات الصلاة…'}</p>;
 
   const nativeApp = isNativePlatform();
   const hasWebLocation = Boolean(resolveSchedulingLocation(prayerLocation));
@@ -352,17 +385,17 @@ export default function PrayerNotifications({notify, prayerLocation, onPrayerLoc
       <NativeAdhanPanel prayerLocation={prayerLocation} onNotify={notify} embedded/>
       {!nativeApp && !hasWebLocation && (
         <div className="qibla-banner warn" role="alert">
-          اختر مدينتك أدناه أو اسمح بالموقع لتعمل مواقيت الصلاة وتنبيهات الأذان تلقائيًا.
+          {isEn ? 'Select your city below or allow location access so prayer times and Adhan alerts work automatically.' : 'اختر مدينتك أدناه أو اسمح بالموقع لتعمل مواقيت الصلاة وتنبيهات الأذان تلقائيًا.'}
         </div>
       )}
       {!nativeApp && isBrowserNotificationSupported() && browserPerm !== 'granted' && (
         <div className={`task-push-permission-bar perm-${browserPerm ?? 'default'}`}>
           <div>
-            <strong>إشعارات الأذان في المتصفح:</strong>{' '}
+            <strong>{isEn ? 'Browser Adhan notifications:' : 'إشعارات الأذان في المتصفح:'}</strong>{' '}
             <span>
               {browserPerm === 'denied'
-                ? 'محظورة من المتصفح؛ فعّل الإذن من إعدادات الموقع ليظهر تنبيه الأذان خارج الصفحة.'
-                : 'فعّل إشعارات المتصفح ليصلك تنبيه الأذان بصوته المختار.'}
+                ? (isEn ? 'Blocked by your browser; enable permission in site settings to receive Adhan alerts outside the page.' : 'محظورة من المتصفح؛ فعّل الإذن من إعدادات الموقع ليظهر تنبيه الأذان خارج الصفحة.')
+                : (isEn ? 'Enable browser notifications to receive Adhan alerts with your chosen muezzin.' : 'فعّل إشعارات المتصفح ليصلك تنبيه الأذان بصوته المختار.')}
             </span>
           </div>
           {browserPerm !== 'denied' && (
@@ -373,11 +406,11 @@ export default function PrayerNotifications({notify, prayerLocation, onPrayerLoc
                 unlockAudioPlayback();
                 void requestBrowserPermission().then(next => {
                   setBrowserPerm(next);
-                  if (next === 'granted') notify('تم تفعيل إشعارات المتصفح للأذان.');
+                  if (next === 'granted') notify(isEn ? 'Browser Adhan notifications enabled.' : 'تم تفعيل إشعارات المتصفح للأذان.');
                 });
               }}
             >
-              <BellRing size={15}/> تفعيل الإشعارات
+              <BellRing size={15}/> {isEn ? 'Enable notifications' : 'تفعيل الإشعارات'}
             </button>
           )}
         </div>
@@ -385,10 +418,10 @@ export default function PrayerNotifications({notify, prayerLocation, onPrayerLoc
       {!nativeApp && isBrowserNotificationSupported() && browserPerm === 'granted' && (
         <div className="task-push-permission-bar perm-granted">
           <div>
-            <strong>إشعارات المتصفح للأذان:</strong>{' '}
-            <span>مفعّلة — ستصلك أثناء فتح التطبيق.</span>
+            <strong>{isEn ? 'Browser Adhan notifications:' : 'إشعارات المتصفح للأذان:'}</strong>{' '}
+            <span>{isEn ? 'Enabled — you will receive alerts while the app is open.' : 'مفعّلة — ستصلك أثناء فتح التطبيق.'}</span>
           </div>
-          <span className="task-push-ok"><CheckCircle2 size={15}/> نشط</span>
+          <span className="task-push-ok"><CheckCircle2 size={15}/> {isEn ? 'Active' : 'نشط'}</span>
         </div>
       )}
       {onPrayerLocation && (
@@ -396,10 +429,10 @@ export default function PrayerNotifications({notify, prayerLocation, onPrayerLoc
       )}
 
       {prayerTimes && PRAYER_NAMES.some(name => prayerTimes[name]) && (
-        <ul className="notif-prayer-times" aria-label="مواقيت الصلوات اليوم">
+        <ul className="notif-prayer-times" aria-label={isEn ? "Today's prayer times" : 'مواقيت الصلوات اليوم'}>
           {PRAYER_NAMES.map(name => (
             <li key={name}>
-              <span>{name}</span>
+              <span>{prayerLabel(name, isEn)}</span>
               <strong dir="ltr">{prayerTimes[name] ?? '—'}</strong>
             </li>
           ))}
@@ -409,15 +442,15 @@ export default function PrayerNotifications({notify, prayerLocation, onPrayerLoc
       <div className="adhan-unified-box">
         <div className="adhan-unified-head">
           <label htmlFor="unified-muezzin-select">
-            <Volume2 size={16}/> المؤذن الموحّد لجميع الصلوات ({BUNDLED_ADHAN_SOUNDS.length} مؤذنًا بدون إنترنت)
+            <Volume2 size={16}/> {isEn ? `Default Muezzin for All Prayers (${BUNDLED_ADHAN_SOUNDS.length} offline voices)` : `المؤذن الموحّد لجميع الصلوات (${BUNDLED_ADHAN_SOUNDS.length} مؤذنًا بدون إنترنت)`}
           </label>
-          <small className="muted">اختيار المؤذن هنا ينطبق تلقائيًا على الصلوات الخمس، مع إمكانية التخصيص أدناه.</small>
+          <small className="muted">{isEn ? 'Choosing a muezzin here applies to all five daily prayers, with per-prayer overrides below.' : 'اختيار المؤذن هنا ينطبق تلقائيًا على الصلوات الخمس، مع إمكانية التخصيص أدناه.'}</small>
         </div>
         <div className="adhan-row adhan-default-row">
           <select
             id="unified-muezzin-select"
             className="adhan-select"
-            aria-label="المؤذن الموحّد لجميع الصلوات"
+            aria-label={isEn ? 'Default muezzin for all prayers' : 'المؤذن الموحّد لجميع الصلوات'}
             value={defaultAdhanId}
             onChange={event => void handleUnifiedAdhanChange(event.target.value)}
           >
@@ -431,26 +464,28 @@ export default function PrayerNotifications({notify, prayerLocation, onPrayerLoc
             onClick={toggleMuezzinPreview}
             aria-pressed={previewPlaying}
           >
-            {previewPlaying ? <Square size={16}/> : <Play size={16}/>} {previewPlaying ? 'إيقاف' : 'معاينة'}
+            {previewPlaying ? <Square size={16}/> : <Play size={16}/>} {previewPlaying ? (isEn ? 'Stop' : 'إيقاف') : (isEn ? 'Preview' : 'معاينة')}
           </button>
         </div>
         {overriddenPrayers.length > 0 && (
           <p className="muted small adhan-override-note">
-            يوجد حاليًا تخصيص صوت منفرد لـ: {overriddenPrayers.join('، ')} — تغيير المؤذن بالأعلى يوحّد الجميع.
+            {isEn
+              ? `Custom voice currently set for: ${overriddenPrayers.map(p => prayerLabel(p, true)).join(', ')} — changing the muezzin above unifies all.`
+              : `يوجد حاليًا تخصيص صوت منفرد لـ: ${overriddenPrayers.join('، ')} — تغيير المؤذن بالأعلى يوحّد الجميع.`}
           </p>
         )}
         <div className="notif-form-actions">
           <button type="button" className="soft-btn" onClick={() => void testAdhanAlert()}>
-            <Send size={15}/> تجربة صوت وإشعار الأذان
+            <Send size={15}/> {isEn ? 'Test Adhan & notification' : 'تجربة صوت وإشعار الأذان'}
           </button>
           {testingAdhan && (
             <button type="button" className="soft-btn" onClick={() => void stopTestAdhan()}>
-              <Square size={15}/> إيقاف الأذان
+              <Square size={15}/> {isEn ? 'Stop Adhan' : 'إيقاف الأذان'}
             </button>
           )}
           {onOpenLicenses && (
             <button type="button" className="link-btn" onClick={onOpenLicenses}>
-              اعتمادات التسجيلات المرخّصة والتراخيص
+              {isEn ? 'Audio credits & licenses' : 'اعتمادات التسجيلات المرخّصة والتراخيص'}
             </button>
           )}
         </div>
@@ -458,7 +493,7 @@ export default function PrayerNotifications({notify, prayerLocation, onPrayerLoc
 
       {!prefs.global_enabled && (
         <p className="notif-error" role="status">
-          الإشعارات متوقفة حاليًا من إعدادات الهدوء والإشعارات.
+          {isEn ? 'Notifications are currently turned off in General & Quiet Hours settings.' : 'الإشعارات متوقفة حاليًا من إعدادات الهدوء والإشعارات.'}
         </p>
       )}
 
@@ -468,7 +503,7 @@ export default function PrayerNotifications({notify, prayerLocation, onPrayerLoc
         onToggle={event => setExtrasOpen(event.currentTarget.open)}
       >
         <summary>
-          <ChevronDown size={16}/> خيارات إضافية — تخصيص أذان لكل صلاة
+          <ChevronDown size={16}/> {isEn ? 'Additional options — Customize each prayer' : 'خيارات إضافية — تخصيص أذان لكل صلاة'}
         </summary>
 
         <div className="notif-prayer-list">
@@ -477,20 +512,21 @@ export default function PrayerNotifications({notify, prayerLocation, onPrayerLoc
             const id = `prayer-${PRAYER_NAMES.indexOf(prayer)}`;
             const isOpen = expandedPrayer === prayer;
             const isDirty = dirtyPrayers.has(prayer);
+            const pLabel = prayerLabel(prayer, isEn);
             return (
               <fieldset key={prayer} className={`notif-prayer-card${setting.enabled ? '' : ' paused'}`} disabled={!prefs.global_enabled}>
-                <legend className="sr-only">إعدادات صلاة {prayer}</legend>
+                <legend className="sr-only">{isEn ? `${pLabel} prayer settings` : `إعدادات صلاة ${prayer}`}</legend>
                 <div className="notif-prayer-head">
                   <label className="notif-prayer-toggle">
                     <input
                       type="checkbox"
                       checked={setting.enabled}
                       onChange={event => update(prayer, {enabled: event.target.checked})}
-                      aria-label={`تفعيل تنبيه صلاة ${prayer}`}
+                      aria-label={isEn ? `Enable ${pLabel} prayer alert` : `تفعيل تنبيه صلاة ${prayer}`}
                     />
                     <span className="notif-prayer-title-wrap">
-                      <strong>{prayer}</strong>
-                      <small className="notif-prayer-summary">{summarizePrayer(setting)}</small>
+                      <strong>{pLabel}</strong>
+                      <small className="notif-prayer-summary">{summarizePrayer(setting, isEn)}</small>
                     </span>
                   </label>
 
@@ -502,7 +538,7 @@ export default function PrayerNotifications({notify, prayerLocation, onPrayerLoc
                         disabled={savingPrayer !== null}
                         onClick={() => void savePrayer(prayer)}
                       >
-                        <Check size={15}/> حفظ
+                        <Check size={15}/> {isEn ? 'Save' : 'حفظ'}
                       </button>
                     )}
                     <button
@@ -512,7 +548,7 @@ export default function PrayerNotifications({notify, prayerLocation, onPrayerLoc
                       aria-controls={`${id}-details`}
                       onClick={() => setExpandedPrayer(isOpen ? null : prayer)}
                     >
-                      <span>{isOpen ? 'إخفاء' : 'تخصيص'}</span>
+                      <span>{isOpen ? (isEn ? 'Hide' : 'إخفاء') : (isEn ? 'Customize' : 'تخصيص')}</span>
                       {isOpen ? <ChevronUp size={16}/> : <ChevronDown size={16}/>}
                     </button>
                   </div>
@@ -522,29 +558,29 @@ export default function PrayerNotifications({notify, prayerLocation, onPrayerLoc
                   <div id={`${id}-details`} className="notif-prayer-details">
                     {setting.enabled ? (
                       <div className="form-grid">
-                        <label htmlFor={`${id}-type`}>نوع الأذان
+                        <label htmlFor={`${id}-type`}>{isEn ? 'Adhan Type' : 'نوع الأذان'}
                           <select
                             id={`${id}-type`}
                             value={setting.adhan_type}
                             onChange={event => update(prayer, {adhan_type: event.target.value as PrayerAdhanType})}
                           >
                             {(Object.keys(PRAYER_ADHAN_LABELS) as PrayerAdhanType[]).map(key => (
-                              <option key={key} value={key}>{PRAYER_ADHAN_LABELS[key]}</option>
+                              <option key={key} value={key}>{adhanTypeLabel(key, isEn)}</option>
                             ))}
                           </select>
                         </label>
                         {setting.adhan_type !== 'silent' && (
-                          <label>صوت الصلاة
+                          <label>{isEn ? 'Prayer Adhan Voice' : 'صوت الصلاة'}
                             <SoundSelectField
                               value={setting.sound_id}
                               onChange={sound => update(prayer, {sound_id: sound})}
-                              defaultLabel={`حسب المؤذن المختار (${defaultAdhan.name})`}
+                              defaultLabel={isEn ? `Default muezzin (${defaultAdhan.name})` : `حسب المؤذن المختار (${defaultAdhan.name})`}
                               hideTakbeer
                               showTones={false}
                             />
                           </label>
                         )}
-                        <label htmlFor={`${id}-before`}>تذكير قبل الأذان (دقائق، 0 = بلا تذكير)
+                        <label htmlFor={`${id}-before`}>{isEn ? 'Remind before Adhan (minutes, 0 = off)' : 'تذكير قبل الأذان (دقائق، 0 = بلا تذكير)'}
                           <input
                             id={`${id}-before`}
                             type="number"
@@ -555,7 +591,7 @@ export default function PrayerNotifications({notify, prayerLocation, onPrayerLoc
                             onChange={event => update(prayer, {remind_before_minutes: boundedMinutes(event.target.value, MAX_REMINDER_MINUTES)})}
                           />
                         </label>
-                        <label htmlFor={`${id}-after`}>تذكير بعد الأذان (دقائق، 0 = بلا تذكير)
+                        <label htmlFor={`${id}-after`}>{isEn ? 'Remind after Adhan (minutes, 0 = off)' : 'تذكير بعد الأذان (دقائق، 0 = بلا تذكير)'}
                           <input
                             id={`${id}-after`}
                             type="number"
@@ -568,7 +604,7 @@ export default function PrayerNotifications({notify, prayerLocation, onPrayerLoc
                         </label>
                       </div>
                     ) : (
-                      <p className="muted small">التنبيه متوقف لهذه الصلاة. فعّل المفتاح بالأعلى لضبط خيارات الأذان والتذكير.</p>
+                      <p className="muted small">{isEn ? 'Alerts are off for this prayer. Enable the switch above to configure Adhan and reminders.' : 'التنبيه متوقف لهذه الصلاة. فعّل المفتاح بالأعلى لضبط خيارات الأذان والتذكير.'}</p>
                     )}
 
                     <div className="notif-form-actions">
@@ -578,7 +614,11 @@ export default function PrayerNotifications({notify, prayerLocation, onPrayerLoc
                         disabled={savingPrayer !== null || !isDirty}
                         onClick={() => void savePrayer(prayer)}
                       >
-                        {savingPrayer === prayer ? 'جارٍ الحفظ…' : isDirty ? `حفظ إعدادات ${prayer}` : 'تم الحفظ'}
+                        {savingPrayer === prayer
+                          ? (isEn ? 'Saving…' : 'جارٍ الحفظ…')
+                          : isDirty
+                            ? (isEn ? `Save ${pLabel} settings` : `حفظ إعدادات ${prayer}`)
+                            : (isEn ? 'Saved' : 'تم الحفظ')}
                       </button>
                       <button
                         type="button"
@@ -586,7 +626,7 @@ export default function PrayerNotifications({notify, prayerLocation, onPrayerLoc
                         disabled={savingPrayer !== null}
                         onClick={() => restorePrayer(prayer)}
                       >
-                        <RotateCcw size={15}/> استعادة الافتراضي
+                        <RotateCcw size={15}/> {isEn ? 'Restore default' : 'استعادة الافتراضي'}
                       </button>
                     </div>
                   </div>
@@ -598,7 +638,7 @@ export default function PrayerNotifications({notify, prayerLocation, onPrayerLoc
       </details>
 
       {!extrasOpen && (
-        <p className="muted notif-extras-summary">{summarizePerPrayerExtras(prefs, defaultAdhan.name)}</p>
+        <p className="muted notif-extras-summary">{summarizePerPrayerExtras(prefs, defaultAdhan.name, isEn)}</p>
       )}
     </div>
   );

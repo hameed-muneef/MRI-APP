@@ -2,11 +2,13 @@ import {useEffect,useMemo,useRef,useState} from 'react';
 import {CheckCircle2, Crown, Eye, EyeOff, Mic, RotateCcw, Square, Volume2} from 'lucide-react';
 import type {MemorizationPassage, QuranAsset} from '../../quran/types';
 import {createBrowserRecorder, type SessionRecorder} from '../../quran-mastery/recorder';
-import {normalizeSearch, referenceLabel, toArabicNumber, verseBody, verseMarker} from '../../quran/content';
+import {normalizeSearch, toArabicNumber, verseBody, verseMarker} from '../../quran/content';
 import {toLatinDigits} from '../../lib/ui-numbers';
 import {useEntitlement} from '../../subscription/useEntitlement';
 import {canUseVoiceRecitation} from '../../subscription/gates';
 import SubscriptionPrompt from '../../subscription/SubscriptionPrompt';
+import {useLocale} from '../../i18n/locale';
+import {localizedRefLabel} from './i18n-helpers';
 
 type Props = {
   asset: QuranAsset;
@@ -18,14 +20,17 @@ type Props = {
 
 type Exercise = 'read' | 'hide' | 'first' | 'blank' | 'order' | 'recall';
 
-const EXERCISES: {value: Exercise; label: string}[] = [
-  {value: 'read', label: 'قراءة'},
-  {value: 'hide', label: 'إخفاء الآيات'},
-  {value: 'order', label: 'ترتيب الآيات'},
-  {value: 'recall', label: 'استرجاع كامل'}
+const EXERCISES: {value: Exercise; ar: string; en: string}[] = [
+  {value: 'read', ar: 'قراءة', en: 'Read'},
+  {value: 'hide', ar: 'إخفاء الآيات', en: 'Hide Ayahs'},
+  {value: 'order', ar: 'ترتيب الآيات', en: 'Order Ayahs'},
+  {value: 'recall', ar: 'استرجاع كامل', en: 'Full Recall'}
 ];
 
 export default function PassagePractice({asset, passage, notify, onMemorized, onRate}: Props) {
+  const isEn = useLocale() === 'en';
+  const isEnRef = useRef(isEn);
+  isEnRef.current = isEn;
   const verses = useMemo(() => {
     if (passage.surah == null || passage.ayahStart == null || passage.ayahEnd == null) return [];
     return asset.verses.filter(verse => verse.s === passage.surah && verse.a >= passage.ayahStart! && verse.a <= passage.ayahEnd!);
@@ -76,9 +81,9 @@ export default function PassagePractice({asset, passage, notify, onMemorized, on
     const instance = createBrowserRecorder(event => {
       const current = recorder.current;
       if (current) setSnap(current.snapshot());
-      if (event.kind === 'denied') notifyRef.current('لم يُمنح إذن الميكروفون. يمكنك متابعة التدريب دون تسجيل أو إعادة المحاولة من إعدادات الجهاز.');
-      else if (event.kind === 'unsupported') notifyRef.current('تعذر تشغيل الميكروفون أو جهاز التسجيل. تابع دون تسجيل أو أعد المحاولة.');
-      else if (event.kind === 'discarded' && event.reason === 'background') notifyRef.current('حُذف التسجيل المؤقت لأن التطبيق انتقل إلى الخلفية.');
+      if (event.kind === 'denied') notifyRef.current(isEnRef.current ? 'Microphone permission was not granted. You can continue practicing without recording or enable it in device settings.' : 'لم يُمنح إذن الميكروفون. يمكنك متابعة التدريب دون تسجيل أو إعادة المحاولة من إعدادات الجهاز.');
+      else if (event.kind === 'unsupported') notifyRef.current(isEnRef.current ? 'Could not start the microphone or recorder. Continue without recording or try again.' : 'تعذر تشغيل الميكروفون أو جهاز التسجيل. تابع دون تسجيل أو أعد المحاولة.');
+      else if (event.kind === 'discarded' && event.reason === 'background') notifyRef.current(isEnRef.current ? 'Temporary recording was cleared when the app moved to the background.' : 'حُذف التسجيل المؤقت لأن التطبيق انتقل إلى الخلفية.');
     });
     recorder.current = instance;
     return () => { instance?.dispose(); recorder.current = null; };
@@ -91,14 +96,14 @@ export default function PassagePractice({asset, passage, notify, onMemorized, on
     }
     const instance = recorder.current;
     if (!instance) {
-      notify('تسجيل الصوت غير مدعوم في هذا المتصفح.');
+      notify(isEn ? 'Audio recording is not supported in this browser.' : 'تسجيل الصوت غير مدعوم في هذا المتصفح.');
       return;
     }
     if (instance.status === 'requesting' || instance.status === 'recording') return;
     setSnap(instance.snapshot());
     const result = await instance.start();
     setSnap(instance.snapshot());
-    if (result === 'recording') notify('بدأ التسجيل المحلي بإذنك. لا يُرفع إلى الخادم.');
+    if (result === 'recording') notify(isEn ? 'Local recording started with your permission. Nothing is uploaded.' : 'بدأ التسجيل المحلي بإذنك. لا يُرفع إلى الخادم.');
   };
 
   const stopRecording = () => { recorder.current?.stop(); };
@@ -112,12 +117,23 @@ export default function PassagePractice({asset, passage, notify, onMemorized, on
   };
 
   const passageLabel = passage.surah != null && passage.ayahStart != null
-    ? referenceLabel(asset, passage.surah, passage.ayahStart, passage.ayahEnd) : 'مقطع';
+    ? localizedRefLabel(asset, passage.surah, passage.ayahStart, passage.ayahEnd, isEn)
+    : (isEn ? 'Passage' : 'مقطع');
+
+  const stateLabel = passage.state === 'mastered'
+    ? (isEn ? 'Mastered' : 'راسخ')
+    : passage.state === 'good'
+      ? (isEn ? 'Good' : 'جيد')
+      : passage.state === 'needs_revision'
+        ? (isEn ? 'Needs Revision' : 'يحتاج مراجعة')
+        : passage.state === 'learning'
+          ? (isEn ? 'Learning' : 'يتعلم')
+          : (isEn ? 'Not Started' : 'لم يبدأ');
 
   return <div className="quran-practice">
     <header className="quran-practice-head">
-      <div><span className="eyebrow">تدريب</span><h3>{passageLabel}</h3><p className="muted small">{toLatinDigits(verses.length)} آية · الحالة: {passage.state === 'mastered' ? 'راسخ' : passage.state === 'good' ? 'جيد' : passage.state === 'needs_revision' ? 'يحتاج مراجعة' : passage.state === 'learning' ? 'يتعلم' : 'لم يبدأ'}</p></div>
-      <div className="quran-exercise-tabs">{EXERCISES.map(item => <button key={item.value} className={exercise === item.value ? 'primary' : 'soft-btn'} onClick={() => reset(item.value)}>{item.label}</button>)}</div>
+      <div><span className="eyebrow">{isEn ? 'Practice' : 'تدريب'}</span><h3>{passageLabel}</h3><p className="muted small">{isEn ? `${toLatinDigits(verses.length)} ${verses.length === 1 ? 'ayah' : 'ayahs'} · Status: ${stateLabel}` : `${toLatinDigits(verses.length)} آية · الحالة: ${stateLabel}`}</p></div>
+      <div className="quran-exercise-tabs">{EXERCISES.map(item => <button key={item.value} className={exercise === item.value ? 'primary' : 'soft-btn'} onClick={() => reset(item.value)}>{isEn ? item.en : item.ar}</button>)}</div>
     </header>
 
     
@@ -131,11 +147,11 @@ export default function PassagePractice({asset, passage, notify, onMemorized, on
         const firstWord = list[0] ?? '';
         const blankIndex = hiddenWordIndex(verse.t);
         return <article key={verse.a} className="quran-practice-verse">
-          <div className="quran-practice-text" style={{fontFamily: '"KFGQPC HAFS Uthmanic Script","Amiri Quran",serif'}}>
+          <div className="quran-practice-text" dir="rtl" lang="ar" data-no-translate="true" style={{fontFamily: '"KFGQPC HAFS Uthmanic Script","Amiri Quran",serif'}}>
             {exercise === 'blank' ? <>
               {list.map((word, index) => index === blankIndex
                 ? <span key={index} className="quran-blank">
-                    <input aria-label={`الكلمة الناقصة في الآية ${verse.a}`} value={answers[verse.a] ?? ''} onChange={event => setAnswers(current => ({...current, [verse.a]: event.target.value}))}/>
+                    <input aria-label={isEn ? `Missing word in ayah ${verse.a}` : `الكلمة الناقصة في الآية ${verse.a}`} value={answers[verse.a] ?? ''} onChange={event => setAnswers(current => ({...current, [verse.a]: event.target.value}))}/>
                     {blankChecked && <span className={blankCorrect(verse) ? 'quran-correct' : 'quran-wrong'}>{blankCorrect(verse) ? '✓' : list[blankIndex]}</span>}
                   </span>
                 : <span key={index}>{word} </span>)}
@@ -144,58 +160,62 @@ export default function PassagePractice({asset, passage, notify, onMemorized, on
             <span className="quran-verse-marker">{verseMarker(verse.t) || `۝${toArabicNumber(verse.a)}`}</span>
           </div>
           <div className="quran-practice-actions">
-            <small>{referenceLabel(asset, verse.s, verse.a)}</small>
-            {hidden && <button className="soft-btn" onClick={() => setRevealed(current => new Set(current).add(verse.a))}><Eye size={14}/> إظهار</button>}
-            {!hidden && exercise !== 'read' && exercise !== 'blank' && <button className="soft-btn" onClick={() => setRevealed(current => { const next = new Set(current); next.delete(verse.a); return next; })}><EyeOff size={14}/> إخفاء</button>}
+            <small>{localizedRefLabel(asset, verse.s, verse.a, undefined, isEn)}</small>
+            {hidden && <button className="soft-btn" onClick={() => setRevealed(current => new Set(current).add(verse.a))}><Eye size={14}/> {isEn ? 'Show' : 'إظهار'}</button>}
+            {!hidden && exercise !== 'read' && exercise !== 'blank' && <button className="soft-btn" onClick={() => setRevealed(current => { const next = new Set(current); next.delete(verse.a); return next; })}><EyeOff size={14}/> {isEn ? 'Hide' : 'إخفاء'}</button>}
           </div>
         </article>;
       })}
     </div>
 
     {exercise === 'blank' && <div className="quran-practice-footer">
-      <button className="primary" onClick={() => setBlankChecked(true)}><CheckCircle2 size={16}/> تحقق من الإجابات</button>
-      <button className="soft-btn" onClick={() => { setAnswers({}); setBlankChecked(false); }}><RotateCcw size={16}/> إعادة</button>
+      <button className="primary" onClick={() => setBlankChecked(true)}><CheckCircle2 size={16}/> {isEn ? 'Check Answers' : 'تحقق من الإجابات'}</button>
+      <button className="soft-btn" onClick={() => { setAnswers({}); setBlankChecked(false); }}><RotateCcw size={16}/> {isEn ? 'Reset' : 'إعادة'}</button>
     </div>}
 
     {exercise === 'order' && <div className="quran-order">
-      <h4>رتّب الآيات بالضغط عليها بالترتيب</h4>
+      <h4>{isEn ? 'Tap the ayahs in the correct order' : 'رتّب الآيات بالضغط عليها بالترتيب'}</h4>
       <div className="quran-order-chips">{shuffled.map(number => <button key={number} className={order.includes(number) ? 'selected' : ''} disabled={order.includes(number)} onClick={() => setOrder(current => [...current, number])}>{toLatinDigits(number)}</button>)}</div>
       <div className="quran-order-result">
-        <p>اختيارك: {order.length ? order.map(toArabicNumber).join(' ← ') : '—'}</p>
-        <p>{order.length === verses.length ? (order.every((number, index) => number === verses[index].a) ? '✓ ترتيب صحيح' : '✗ أعد المحاولة') : `بقي ${toLatinDigits(verses.length - order.length)} آية`}</p>
-        <button className="soft-btn" onClick={() => reset('order')}><RotateCcw size={15}/> خلط جديد</button>
+        <p>{isEn ? 'Your order: ' : 'اختيارك: '}{order.length ? (isEn ? order.map(toLatinDigits).join(' → ') : order.map(toArabicNumber).join(' ← ')) : '—'}</p>
+        <p>{order.length === verses.length ? (order.every((number, index) => number === verses[index].a) ? (isEn ? '✓ Correct order' : '✓ ترتيب صحيح') : (isEn ? '✗ Try again' : '✗ أعد المحاولة')) : (isEn ? `${toLatinDigits(verses.length - order.length)} remaining` : `بقي ${toLatinDigits(verses.length - order.length)} آية`)}</p>
+        <button className="soft-btn" onClick={() => reset('order')}><RotateCcw size={15}/> {isEn ? 'Shuffle Again' : 'خلط جديد'}</button>
       </div>
     </div>}
 
     <div className="quran-audio-local panel">
       <div>
-        <strong><Volume2 size={16}/> التلاوة الصوتية</strong>
-        <p className="muted small">التسجيل لصوتك فقط ويبقى على جهازك.</p>
+        <strong><Volume2 size={16}/> {isEn ? 'Voice Recitation' : 'التلاوة الصوتية'}</strong>
+        <p className="muted small">{isEn ? 'Your recording stays private on your device.' : 'التسجيل لصوتك فقط ويبقى على جهازك.'}</p>
       </div>
       <div className="quran-record-actions">
-        {recording ? <button className="primary" onClick={stopRecording}><Square size={15}/> إيقاف التسجيل</button>
+        {recording ? <button className="primary" onClick={stopRecording}><Square size={15}/> {isEn ? 'Stop Recording' : 'إيقاف التسجيل'}</button>
           : <button className="soft-btn" disabled={snap.status === 'requesting'} onClick={() => void startRecording()}>
               {canRecord ? <Mic size={15}/> : <Crown size={15}/>}
-              {snap.status === 'requesting' ? 'بانتظار إذن الميكروفون…' : canRecord ? 'تسجيل صوتي محلي' : 'تسجيل صوتي محلي (بلس)'}
+              {snap.status === 'requesting'
+                ? (isEn ? 'Waiting for microphone permission…' : 'بانتظار إذن الميكروفون…')
+                : canRecord
+                  ? (isEn ? 'Record Locally' : 'تسجيل صوتي محلي')
+                  : (isEn ? 'Record Locally (Plus)' : 'تسجيل صوتي محلي (بلس)')}
             </button>}
-        {audioUrl && <><audio controls src={audioUrl} aria-label="تسجيل صوتي محلي للمراجعة"/><button className="soft-btn" onClick={() => recorder.current?.discard('user')}>حذف التسجيل</button></>}
+        {audioUrl && <><audio controls src={audioUrl} aria-label={isEn ? 'Local voice recording for review' : 'تسجيل صوتي محلي للمراجعة'}/><button className="soft-btn" onClick={() => recorder.current?.discard('user')}>{isEn ? 'Delete Recording' : 'حذف التسجيل'}</button></>}
       </div>
     </div>
     {showPlans && !canRecord && <SubscriptionPrompt reason="hifz_audio" onClose={() => setShowPlans(false)}/>}
 
     {onMemorized && <div className="quran-practice-footer">
-      <button className="primary" onClick={onMemorized}><CheckCircle2 size={16}/> أتممت حفظ هذا المقطع</button>
-      <p className="muted small">يبدأ الحفظ فورًا بمراجعة مباشرة، ولا يصبح المقطع «راسخًا» إلا بعد مراجعات ناجحة متتابعة.</p>
+      <button className="primary" onClick={onMemorized}><CheckCircle2 size={16}/> {isEn ? 'I Completed Memorizing This Passage' : 'أتممت حفظ هذا المقطع'}</button>
+      <p className="muted small">{isEn ? 'Memorization starts immediately with an initial review; a passage only becomes "Mastered" after consecutive successful reviews.' : 'يبدأ الحفظ فورًا بمراجعة مباشرة، ولا يصبح المقطع «راسخًا» إلا بعد مراجعات ناجحة متتابعة.'}</p>
     </div>}
 
     {onRate && <div className="quran-practice-footer quran-rate">
-      <p><strong>كيف كان استرجاعك؟</strong></p>
+      <p><strong>{isEn ? 'How was your recall?' : 'كيف كان استرجاعك؟'}</strong></p>
       <div className="quran-rate-buttons">
-        <button className="soft-btn" onClick={() => onRate(1)}>تعثرت — أعد</button>
-        <button className="soft-btn" onClick={() => onRate(3)}>جيد</button>
-        <button className="primary" onClick={() => onRate(4)}>راسخ</button>
-        <button className="soft-btn" onClick={() => onRate(5)}>راسخ جدًا</button>
+        <button className="soft-btn" onClick={() => onRate(1)}>{isEn ? 'Struggled — Repeat' : 'تعثرت — أعد'}</button>
+        <button className="soft-btn" onClick={() => onRate(3)}>{isEn ? 'Good' : 'جيد'}</button>
+        <button className="primary" onClick={() => onRate(4)}>{isEn ? 'Mastered' : 'راسخ'}</button>
+        <button className="soft-btn" onClick={() => onRate(5)}>{isEn ? 'Solidly Mastered' : 'راسخ جدًا'}</button>
       </div>
     </div>}
   </div>;
-        }
+}

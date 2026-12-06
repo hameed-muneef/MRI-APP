@@ -18,11 +18,27 @@ export function offsetTime(time: string | undefined, offset: number) {
   const minutes=((h*60+m+offset)%1440+1440)%1440;
   return `${String(Math.floor(minutes/60)).padStart(2,'0')}:${String(minutes%60).padStart(2,'0')}`;
 }
-export const dateLabel = (date?: string) => {
+function activeTimingLocale(): 'ar' | 'en' {
+  if (typeof document !== 'undefined') {
+    const lang = document.documentElement?.lang;
+    if (lang === 'en') return 'en';
+    if (lang === 'ar') return 'ar';
+  }
+  try {
+    if (typeof window !== 'undefined' && window.localStorage?.getItem('rb.locale.v1') === 'en') return 'en';
+  } catch { /* ignore */ }
+  return 'ar';
+}
+export const dateLabel = (date?: string, locale?: 'ar' | 'en') => {
   if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return date ?? '';
-  return new Intl.DateTimeFormat('ar-EG-u-nu-latn', {day: 'numeric', month: 'long'}).format(new Date(`${date}T12:00:00`));
+  const loc = locale ?? activeTimingLocale();
+  return new Intl.DateTimeFormat(loc === 'en' ? 'en-US' : 'ar-EG-u-nu-latn', {day: 'numeric', month: 'long'}).format(new Date(`${date}T12:00:00`));
 };
-export const timeLabel = (time?: string) => time && offsetTime(time,0) ? new Intl.DateTimeFormat('ar-EG-u-nu-latn',{hour:'numeric',minute:'2-digit'}).format(new Date(`2000-01-01T${time}:00`)) : '';
+export const timeLabel = (time?: string, locale?: 'ar' | 'en') => {
+  if (!time || !offsetTime(time, 0)) return '';
+  const loc = locale ?? activeTimingLocale();
+  return new Intl.DateTimeFormat(loc === 'en' ? 'en-US' : 'ar-EG-u-nu-latn', {hour: 'numeric', minute: '2-digit'}).format(new Date(`2000-01-01T${time}:00`));
+};
 export function defaultActivityTiming(slot:string,index:number):ActivityTiming {
   if(slot==='before-fajr-30')return {anchor:'الفجر',offset:-30};
   if(/^after-(fajr|dhuhr|asr|maghrib|isha)-\d+$/.test(slot))return {anchor:slot,offset:0};

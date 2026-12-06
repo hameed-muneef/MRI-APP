@@ -32,45 +32,85 @@ import {useCentralLocation} from './hooks/useCentralLocation';
 import usePrayerTimes from './usePrayerTimes';
 import {sanitizePrayerLocation} from './prayer-location';
 import {ViewRouter,type ScreenContext} from './features/app-shell/ViewRouter';
+import {useLocale,type Locale} from './i18n/locale';
+import {useLocaleDomBridge} from './i18n/dom-bridge';
 
 const AuthScreen=lazy(()=>import('./AuthScreen'));
 const AdminDashboard=lazy(()=>import('./AdminDashboard'));
 
-const loadingView=<div className="auth-loading" dir="rtl" role="status">جارٍ تحميل الصفحة…</div>;
+const loadingViewFor=(locale:Locale)=><div className="auth-loading" role="status">{locale==='en'?'Loading page…':'جارٍ تحميل الصفحة…'}</div>;
 const featureByView:Partial<Record<View,string>>={day:'daily_planning',tasks:'daily_planning',week:'weekly_planning',month:'monthly_planning',goals:'goal_tracking',reflect:'self_reflection',wird:'adhkar'};
 // Sections removed from the product. Old links or saved navigation targets are
 // redirected to the home screen instead of rendering an empty page.
 const retiredViews=new Set<string>(['circles','courses','study','shares','teacher']);
 
-const crumbs:Record<View,string>={
-  achievement:sectionLabel('achievement')??'الإنجاز',
-  home:'الرئيسية',
-  day:sectionLabel('day')??'حياتي مع الله',
-  tasks:'الأجندة',
-  week:'أسبوعي مع الله',
-  month:'شهري مع الله',
-  goals:'المؤمن القوي',
-  quran:'القرآن والسنة',
-  haramain:'من الحرمين الشريفين',
-  reflect:sectionLabel('reflect')??'حاسب نفسك',
-  wird:'زكِّ نفسك',
-  profile:'حسابي',
-  settings:'الإعدادات',
-  licenses:'التراخيص والمصادر',
-  payment:'دفع الاشتراك',
-  paymentHistory:'سجل الدفع',
-  qibla:'اتجاه القبلة',
-  mosques:'المساجد القريبة',
-};
-const dailySuiteViews:Array<{id:View;label:string}>=[
-  {id:'tasks',label:'الأجندة'},
-  {id:'day',label:'يومي'},
-  {id:'week',label:'أسبوعي'},
-  {id:'month',label:'شهري'},
-  {id:'goals',label:'المؤمن القوي'},
-];
+function getCrumbs(locale:Locale):Record<View,string>{
+  if(locale==='en'){
+    return {
+      achievement:sectionLabel('achievement','en')??'Progress',
+      home:'Home',
+      day:sectionLabel('day','en')??'Daily Life',
+      tasks:'Agenda',
+      week:'Weekly Planner',
+      month:'Monthly Planner',
+      goals:'Strong Believer',
+      quran:'Quran & Sunnah',
+      haramain:'Haramain Live',
+      reflect:sectionLabel('reflect','en')??'Self-Reflection',
+      wird:'Daily Adhkar',
+      profile:'Profile',
+      settings:'Settings',
+      licenses:'Licenses & Sources',
+      payment:'Subscription',
+      paymentHistory:'Billing History',
+      qibla:'Qibla Direction',
+      mosques:'Nearby Mosques',
+    };
+  }
+  return {
+    achievement:sectionLabel('achievement')??'الإنجاز',
+    home:'الرئيسية',
+    day:sectionLabel('day')??'حياتي مع الله',
+    tasks:'الأجندة',
+    week:'أسبوعي مع الله',
+    month:'شهري مع الله',
+    goals:'المؤمن القوي',
+    quran:'القرآن والسنة',
+    haramain:'من الحرمين الشريفين',
+    reflect:sectionLabel('reflect')??'حاسب نفسك',
+    wird:'زكِّ نفسك',
+    profile:'حسابي',
+    settings:'الإعدادات',
+    licenses:'التراخيص والمصادر',
+    payment:'دفع الاشتراك',
+    paymentHistory:'سجل الدفع',
+    qibla:'اتجاه القبلة',
+    mosques:'المساجد القريبة',
+  };
+}
+function getDailySuiteViews(locale:Locale):Array<{id:View;label:string}>{
+  if(locale==='en'){
+    return [
+      {id:'tasks',label:'Agenda'},
+      {id:'day',label:'Daily'},
+      {id:'week',label:'Weekly'},
+      {id:'month',label:'Monthly'},
+      {id:'goals',label:'Goals'},
+    ];
+  }
+  return [
+    {id:'tasks',label:'الأجندة'},
+    {id:'day',label:'يومي'},
+    {id:'week',label:'أسبوعي'},
+    {id:'month',label:'شهري'},
+    {id:'goals',label:'المؤمن القوي'},
+  ];
+}
 
 export default function App(){
+  const locale=useLocale();
+  useLocaleDomBridge(locale);
+  const loadingView=loadingViewFor(locale);
   const [user,setUser]=useState<User|null>(null);
   const [authReady,setAuthReady]=useState(!authClient||LOCAL_ONLY);
   const [adminCheck,setAdminCheck]=useState<{userId:string;status:AdminAccess}>({userId:'',status:'checking'});
@@ -80,8 +120,8 @@ export default function App(){
     const privatePath=Boolean(user)||/^\/(admin|invite|reset-password)(\/|$)/.test(window.location.pathname);
     const robots=document.querySelector<HTMLMetaElement>('meta[name="robots"]');
     if(robots) robots.content=privatePath?'noindex,nofollow,noarchive':'index,follow,max-image-preview:large';
-    if(privatePath) document.title=window.location.pathname.startsWith('/admin')?'لوحة إدارة الربانيون':'الربانيون';
-  },[user]);
+    if(privatePath) document.title=window.location.pathname.startsWith('/admin')?(locale==='en'?'Al-Rabbaniyyun Admin':'لوحة إدارة الربانيون'):(locale==='en'?'Al-Rabbaniyyun':'الربانيون');
+  },[user,locale]);
   useEffect(()=>{
     if(LOCAL_ONLY||!authClient)return;
     const client=authClient;
@@ -97,11 +137,11 @@ export default function App(){
     checkAdminAccess(()=>client.rpc('is_admin')).then(status=>{if(active)setAdminCheck({userId:user.id,status})});
     return()=>{active=false};
   },[user?.id,adminRetry]);
-  if(!authReady)return <div className="auth-loading" dir="rtl">جارٍ التحقق من حسابك…</div>;
+  if(!authReady)return <div className="auth-loading">{locale==='en'?'Verifying your account…':'جارٍ التحقق من حسابك…'}</div>;
   if(/^\/reset-password\/?$/.test(window.location.pathname))return <Suspense fallback={loadingView}><AuthScreen reset/></Suspense>;
   const adminPath=/^\/admin\/?$/.test(window.location.pathname);
   if(!LOCAL_ONLY&&!user)return <Suspense fallback={loadingView}><AuthScreen admin={adminPath}/></Suspense>;
-  if(adminPath&&adminAccess==='checking')return <div className="auth-loading" dir="rtl" role="status">جارٍ التحقق من صلاحية الإدارة…</div>;
+  if(adminPath&&adminAccess==='checking')return <div className="auth-loading" role="status">{locale==='en'?'Checking admin permissions…':'جارٍ التحقق من صلاحية الإدارة…'}</div>;
   if(adminPath&&adminAccess!=='allowed')return <AdminAccessDenied adminAccess={adminAccess} user={user} onRetry={()=>setAdminRetry(value=>value+1)} onSignOut={()=>authClient?.auth.signOut()}/>;
   if(adminPath&&user)return <Suspense fallback={loadingView}><AdminDashboard user={user}/></Suspense>;
   return <Workspace key={LOCAL_ONLY?'local':user!.id} user={user} admin={adminAccess==='allowed'}/>;
@@ -194,11 +234,12 @@ function Workspace({user,admin}:{user:User|null;admin:boolean}){
   useEffect(()=>()=>toastNotifier.current?.dispose(),[]);
   const notify=(t:string)=>toastNotifier.current?.notify(t);
   const {completePlanDayTask,openPlanTask,completeQuranTask}=useAppEffects({user,state,setState,update,goals,cloudReady,currentDate,retrySync,navigate,setQuranSection,notify});
+  const locale=useLocale();
   // زر/إيماءة الرجوع: إغلاق الطبقات ثم العودة للرئيسية ثم تأكيد الخروج بضغطتين.
   useAppBackButton({
     view,
     onNavigateHome:()=>navigateBack(),
-    onExitHint:()=>notify('اضغط زر الرجوع مرة أخرى للخروج'),
+    onExitHint:()=>notify(locale==='en'?'Press back again to exit':'اضغط زر الرجوع مرة أخرى للخروج'),
   });
   useEffect(()=>{
     if(!user){setProfile(null);return}
@@ -269,12 +310,15 @@ function Workspace({user,admin}:{user:User|null;admin:boolean}){
     completeQuranTask,
     paymentFeature,
   };
-  if(!cloudReady)return <div className="auth-loading" dir="rtl">جارٍ تحميل بيانات حسابك…</div>;
+  const loadingView=loadingViewFor(locale);
+  const crumbs=getCrumbs(locale);
+  const dailySuiteViews=getDailySuiteViews(locale);
+  if(!cloudReady)return <div className="auth-loading">{locale==='en'?'Loading your data…':'جارٍ تحميل بيانات حسابك…'}</div>;
   const shell:AppShellContext={view,navigate:navigateFromShell,navigateBack,user,admin,profile,state,notify,syncStatus,retrySync,isOnline,toast,openAudioCategory,crumbs,onLeave};
-  return <AppShell shell={shell} canRenderView={canRenderView}>{view!=='home'&&<div className="page-top-nav">{inDailySuite(view)&&view!=='tasks'&&<nav className="section-subnav" aria-label="أقسام حياتي مع الله">{dailySuiteViews.map(item=><button key={item.id} type="button" className={view===item.id?'active':''} aria-current={view===item.id?'page':undefined} onClick={()=>navigate(item.id)}>{item.label}</button>)}</nav>}</div>}
-    {checkingFeature&&<div className="auth-loading" dir="rtl" role="status">جارٍ التحقق من استحقاق الميزة…</div>}
+  return <AppShell shell={shell} canRenderView={canRenderView}>{view!=='home'&&<div className="page-top-nav">{inDailySuite(view)&&view!=='tasks'&&<nav className="section-subnav" aria-label={locale==='en'?'Daily Life sections':'أقسام حياتي مع الله'}>{dailySuiteViews.map(item=><button key={item.id} type="button" className={view===item.id?'active':''} aria-current={view===item.id?'page':undefined} onClick={()=>navigate(item.id)}>{item.label}</button>)}</nav>}</div>}
+    {checkingFeature&&<div className="auth-loading" role="status">{locale==='en'?'Checking feature access…':'جارٍ التحقق من استحقاق الميزة…'}</div>}
     {deniedFeature&&<FeatureDeniedPanel featureAccess={featureAccess} requiredFeature={requiredFeature} navigate={navigate} setPaymentFeature={setPaymentFeature} user={user}/>}
-    {featureCheckFailed&&<section className="panel feature-access-required" dir="rtl" role="alert"><h2>تعذّر التحقق من صلاحية الميزة</h2><p>لم نفتح القسم لأن خدمة الصلاحيات لم تُرجع نتيجة موثوقة. تحقق من الاتصال ثم أعد المحاولة.</p><button className="soft-btn" onClick={()=>setRetryFeatureAccess(value=>value+1)}>إعادة التحقق</button></section>}
+    {featureCheckFailed&&<section className="panel feature-access-required" role="alert"><h2>{locale==='en'?'Unable to verify feature access':'تعذّر التحقق من صلاحية الميزة'}</h2><p>{locale==='en'?'Please check your internet connection and try again.':'لم نفتح القسم لأن خدمة الصلاحيات لم تُرجع نتيجة موثوقة. تحقق من الاتصال ثم أعد المحاولة.'}</p><button className="soft-btn" onClick={()=>setRetryFeatureAccess(value=>value+1)}>{locale==='en'?'Retry':'إعادة التحقق'}</button></section>}
     {canRenderView&&<ErrorBoundary storageKey={storageKey} key={`${view}:${viewRecovery}`} fallback={<ViewErrorFallback onRetry={()=>setViewRecovery(value=>value+1)}/>}><Suspense fallback={loadingView}>
     <ViewRouter ctx={screen}/>
     </Suspense></ErrorBoundary>}

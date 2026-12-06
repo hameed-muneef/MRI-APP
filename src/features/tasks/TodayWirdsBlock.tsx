@@ -4,10 +4,13 @@ import type {Period, Task, TaskSchedule, Wird} from '../../app-state';
 import {periodKey} from '../../wird-periods';
 import {TaskTimeSelect} from '../../TaskTimeSelect';
 import {dateLabel, timeLabel} from '../../day-timing';
+import {useLocale} from '../../i18n/locale';
+import {translateUiPhrase} from '../../i18n/phrase-map';
 import {isAgendaScheduleMissed} from './agenda-order';
 import {effectiveWirdScheduleDate} from './agenda-logic';
 
 const PERIOD_LABEL: Record<Period, string> = {daily: 'يومي', weekly: 'أسبوعي', monthly: 'شهري'};
+const PERIOD_LABEL_EN: Record<Period, string> = {daily: 'Daily', weekly: 'Weekly', monthly: 'Monthly'};
 
 /** أوراد الفترة الحالية غير المكتملة، ما عدا الورد اللي ليه مهمة جاهزة في الأجندة (wird-task-<id>) عشان ما يتكررش. */
 export function wirdsForToday(wirds: Wird[], tasks: Task[], now = new Date()): Wird[] {
@@ -63,6 +66,8 @@ export default function TodayWirdsBlock({
   onComplete,
   onOpenWirds,
 }: Props) {
+  const locale = useLocale();
+  const isEn = locale === 'en';
   const [openScheduleId, setOpenScheduleId] = useState<string | null>(null);
   const [draftDate, setDraftDate] = useState<Record<string, string>>({});
   const [draftTime, setDraftTime] = useState<Record<string, string>>({});
@@ -96,9 +101,11 @@ export default function TodayWirdsBlock({
     setDraftNotify(prev => { const next = {...prev}; delete next[id]; return next; });
   };
 
+  const numLocale = isEn ? 'en-US' : 'ar-EG-u-nu-latn';
+
   return (
-    <section className="today-reminders today-wirds" aria-label="الأوراد">
-      <div className="today-task-heading" role="heading" aria-level={3}>الأوراد</div>
+    <section className="today-reminders today-wirds" aria-label={isEn ? 'Wirds' : 'الأوراد'}>
+      <div className="today-task-heading" role="heading" aria-level={3}>{isEn ? 'Wirds' : 'الأوراد'}</div>
       <ul className="today-task-list">
         {rows.map(wird => {
           const count = wird.periodKey === periodKey(wird.period, nowDate) ? wird.count : 0;
@@ -111,20 +118,28 @@ export default function TodayWirdsBlock({
           const dateValue = draftDate[wird.id] ?? (isMissed ? todayDate : scheduledDate ?? todayDate);
           const timeValue = draftTime[wird.id] ?? ((isMissed ? '' : scheduledTime) || currentClock(nowDate));
           const notifyEnabled = draftNotify[wird.id] ?? schedule?.notifyEnabled ?? true;
+          const displayTitle = isEn ? (translateUiPhrase(wird.title) ?? wird.title) : wird.title;
+          const scheduleBtnLabel = isMissed
+            ? (isEn ? 'Reschedule' : 'إعادة جدولة')
+            : scheduledDate
+              ? (isEn ? 'Edit Time' : 'تعديل الموعد')
+              : (isEn ? 'Schedule' : 'جدولة');
 
           return (
             <li key={wird.id} className={`today-task-card today-wird-row${isMissed ? ' is-missed' : ''}${isOpen ? ' is-schedule-open' : ''}`}>
               <div className="today-task-head">
                 <div className="today-task-info">
-                  <strong className="today-task-title">{wird.title}</strong>
+                  <strong className="today-task-title">{displayTitle}</strong>
                   <span className="today-task-source">
-                    <span>ورد {PERIOD_LABEL[wird.period]}</span>
+                    <span>{isEn ? `${PERIOD_LABEL_EN[wird.period]} Wird` : `ورد ${PERIOD_LABEL[wird.period]}`}</span>
                     <span aria-hidden="true">·</span>
-                    <span className="agenda-nums">{count.toLocaleString('ar-EG-u-nu-latn')} من {wird.target.toLocaleString('ar-EG-u-nu-latn')}</span>
+                    <span className="agenda-nums">
+                      {count.toLocaleString(numLocale)} {isEn ? 'of' : 'من'} {wird.target.toLocaleString(numLocale)}
+                    </span>
                   </span>
                   {isMissed && (
                     <span className="today-task-nextup is-missed" data-nextup="missed">
-                      <Clock3 size={12} aria-hidden="true"/> فات وقته اليوم
+                      <Clock3 size={12} aria-hidden="true"/> {isEn ? 'Missed today' : 'فات وقته اليوم'}
                     </span>
                   )}
                 </div>
@@ -134,11 +149,21 @@ export default function TodayWirdsBlock({
                 <div className="today-task-meta">
                   <span className="today-task-meta-item is-confirmed">
                     <CalendarClock size={13} aria-hidden="true"/>
-                    <span>مجدول: <span className="agenda-nums">{dateLabel(scheduledDate)}{scheduledTime ? ` · ${timeLabel(scheduledTime)}` : ''}</span></span>
+                    <span>
+                      {isEn ? 'Scheduled: ' : 'مجدول: '}
+                      <span className="agenda-nums">
+                        {dateLabel(scheduledDate, locale)}
+                        {scheduledTime ? ` · ${timeLabel(scheduledTime, locale)}` : ''}
+                      </span>
+                    </span>
                   </span>
                   <span className={`today-task-meta-item task-notify-meta ${schedule?.notifyEnabled !== false ? 'active' : 'muted'}`}>
                     {schedule?.notifyEnabled !== false ? <Bell size={13} aria-hidden="true"/> : <BellOff size={13} aria-hidden="true"/>}
-                    <span>{schedule?.notifyEnabled !== false ? 'التنبيه مفعّل' : 'التنبيه موقوف'}</span>
+                    <span>
+                      {schedule?.notifyEnabled !== false
+                        ? (isEn ? 'Alert on' : 'التنبيه مفعّل')
+                        : (isEn ? 'Alert off' : 'التنبيه موقوف')}
+                    </span>
                   </span>
                 </div>
               )}
@@ -147,29 +172,29 @@ export default function TodayWirdsBlock({
                 <button
                   type="button"
                   className="today-task-complete-btn"
-                  aria-label={`إنجاز ${wird.title}`}
+                  aria-label={isEn ? `Complete ${displayTitle}` : `إنجاز ${wird.title}`}
                   onClick={() => onComplete?.(wird.id, wird.title)}
                   disabled={!onComplete}
                 >
                   <CheckCircle2 size={16} aria-hidden="true"/>
-                  <span className="today-task-btn-label">إنجاز</span>
+                  <span className="today-task-btn-label">{isEn ? 'Complete' : 'إنجاز'}</span>
                 </button>
                 {onOpenWirds && (
                   <button type="button" className="soft-btn today-task-open-btn" onClick={onOpenWirds}>
-                    فتح
+                    {isEn ? 'Open' : 'فتح'}
                   </button>
                 )}
                 {onScheduleWird && (
                   <button
                     type="button"
                     className={`soft-btn agenda-schedule-btn${isOpen ? ' is-open' : ''}`}
-                    aria-label={isMissed ? 'إعادة جدولة' : scheduledDate ? 'تعديل الموعد' : 'جدولة'}
+                    aria-label={scheduleBtnLabel}
                     aria-expanded={isOpen}
                     aria-controls={`wird-schedule-${wird.id}`}
                     onClick={() => (isOpen ? closeSchedule(wird.id) : setOpenScheduleId(wird.id))}
                   >
                     <CalendarClock size={15} aria-hidden="true"/>
-                    <span className="today-task-btn-label">{isMissed ? 'إعادة جدولة' : scheduledDate ? 'تعديل الموعد' : 'جدولة'}</span>
+                    <span className="today-task-btn-label">{scheduleBtnLabel}</span>
                   </button>
                 )}
               </div>
@@ -178,10 +203,10 @@ export default function TodayWirdsBlock({
                 <div className="today-task-schedule" id={`wird-schedule-${wird.id}`}>
                   <div className="today-task-fields">
                     <label className="today-task-field today-task-field-date">
-                      <span>التاريخ</span>
+                      <span>{isEn ? 'Date' : 'التاريخ'}</span>
                       <input
                         type="date"
-                        aria-label={`تاريخ جدولة ${wird.title}`}
+                        aria-label={isEn ? `Schedule date for ${displayTitle}` : `تاريخ جدولة ${wird.title}`}
                         min={todayDate}
                         value={dateValue}
                         onChange={event => setDraftDate(prev => ({...prev, [wird.id]: event.target.value}))}
@@ -189,10 +214,10 @@ export default function TodayWirdsBlock({
                     </label>
 
                     <label className="today-task-field today-task-field-time">
-                      <span>الوقت</span>
+                      <span>{isEn ? 'Time' : 'الوقت'}</span>
                       <TaskTimeSelect
                         value={timeValue}
-                        label={`وقت جدولة ${wird.title}`}
+                        label={isEn ? `Schedule time for ${displayTitle}` : `وقت جدولة ${wird.title}`}
                         onChange={value => setDraftTime(prev => ({...prev, [wird.id]: value}))}
                       />
                     </label>
@@ -205,7 +230,7 @@ export default function TodayWirdsBlock({
                         onClick={() => setDraftNotify(prev => ({...prev, [wird.id]: !notifyEnabled}))}
                       >
                         {notifyEnabled ? <Bell size={15} aria-hidden="true"/> : <BellOff size={15} aria-hidden="true"/>}
-                        <span>{notifyEnabled ? 'التنبيه مفعّل' : 'التنبيه موقوف'}</span>
+                        <span>{notifyEnabled ? (isEn ? 'Alert on' : 'التنبيه مفعّل') : (isEn ? 'Alert off' : 'التنبيه موقوف')}</span>
                       </button>
                     </div>
                   </div>
@@ -216,7 +241,7 @@ export default function TodayWirdsBlock({
                       className="today-task-draft-btn"
                       onClick={() => closeSchedule(wird.id)}
                     >
-                      إلغاء
+                      {isEn ? 'Cancel' : 'إلغاء'}
                     </button>
                     <button
                       type="button"
@@ -230,7 +255,7 @@ export default function TodayWirdsBlock({
                         closeSchedule(wird.id);
                       }}
                     >
-                      تأكيد الجدولة
+                      {isEn ? 'Confirm Schedule' : 'تأكيد الجدولة'}
                     </button>
                   </div>
                 </div>

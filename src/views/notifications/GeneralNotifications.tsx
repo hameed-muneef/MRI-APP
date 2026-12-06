@@ -18,11 +18,13 @@ import {
 import {playAudio, stopAudio, unlockAudioPlayback} from '../../notifications/audio';
 import {playBuiltInTone} from '../../notifications/builtin-sounds';
 import {soundPlanForReminder} from '../../notifications/sound-selection';
+import {useLocale} from '../../i18n/locale';
 
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 const GENERAL_KEYS = ['global_enabled', 'dnd_enabled', 'quiet_hours', 'reminder_settings'] as const;
 
 export default function GeneralNotifications({notify}: {notify: (message: string) => void}) {
+  const isEn = useLocale() === 'en';
   const [prefs, setPrefs] = useState<NotificationPreference>(DEFAULT_NOTIFICATION_PREFERENCE);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -52,7 +54,7 @@ export default function GeneralNotifications({notify}: {notify: (message: string
 
   const save = async () => {
     if (prefs.quiet_hours.enabled && (!TIME.test(prefs.quiet_hours.start) || !TIME.test(prefs.quiet_hours.end))) {
-      notify('أدخل وقت بداية ونهاية صحيحين لساعات الهدوء');
+      notify(isEn ? 'Enter valid start and end times for Quiet Hours' : 'أدخل وقت بداية ونهاية صحيحين لساعات الهدوء');
       return;
     }
     setSaving(true);
@@ -81,7 +83,9 @@ export default function GeneralNotifications({notify}: {notify: (message: string
       }
       notifyNativePrefsChanged();
       setDirty(false);
-      notify(result.source === 'cloud' ? 'حُفظت الإعدادات العامة في حسابك' : 'حُفظت الإعدادات العامة على هذا الجهاز');
+      notify(result.source === 'cloud'
+        ? (isEn ? 'General settings saved to your account' : 'حُفظت الإعدادات العامة في حسابك')
+        : (isEn ? 'General settings saved on this device' : 'حُفظت الإعدادات العامة على هذا الجهاز'));
     } finally {
       setSaving(false);
     }
@@ -100,62 +104,68 @@ export default function GeneralNotifications({notify}: {notify: (message: string
     }
     await deliverNotification(
       'reminder',
-      'تنبيه تجريبي · التذكيرات العامة',
-      'هكذا يظهر ويُسمع التذكير بالصوت الافتراضي المختار.',
+      isEn ? 'Test Alert · General Reminders' : 'تنبيه تجريبي · التذكيرات العامة',
+      isEn ? 'This is how your reminder appears and sounds with the default tone.' : 'هكذا يظهر ويُسمع التذكير بالصوت الافتراضي المختار.',
       'settings',
       soundId,
     );
-    notify(testAlertMessage(plan.mode, prefs.global_enabled !== false));
+    notify(isEn
+      ? (prefs.global_enabled !== false ? 'Test alert sent with the selected default sound.' : 'Test played, though notifications are currently turned off.')
+      : testAlertMessage(plan.mode, prefs.global_enabled !== false));
   };
 
-  if (loading) return <p className="muted" role="status">جارٍ تحميل الإعدادات…</p>;
+  if (loading) return <p className="muted" role="status">{isEn ? 'Loading settings…' : 'جارٍ تحميل الإعدادات…'}</p>;
   const quiet = prefs.quiet_hours;
 
   return (
     <div className="notif-general-panel">
       <label className="notif-switch">
         <input type="checkbox" checked={prefs.global_enabled} onChange={event => change({global_enabled: event.target.checked})}/>
-        <span>تفعيل كل الإشعارات والمنبهات</span>
+        <span>{isEn ? 'Enable all notifications and alarms' : 'تفعيل كل الإشعارات والمنبهات'}</span>
       </label>
       <fieldset disabled={!prefs.global_enabled}>
         <label className="notif-switch">
           <input type="checkbox" checked={prefs.dnd_enabled} onChange={event => change({dnd_enabled: event.target.checked})}/>
-          <span>عدم الإزعاج (يكتم الأذان والتذكيرات حتى تعطّله)</span>
+          <span>{isEn ? 'Do Not Disturb (mutes Adhan and reminders until turned off)' : 'عدم الإزعاج (يكتم الأذان والتذكيرات حتى تعطّله)'}</span>
         </label>
         <label className="notif-switch">
           <input type="checkbox" checked={quiet.enabled} onChange={event => change({quiet_hours: {...quiet, enabled: event.target.checked}})}/>
-          <span>ساعات الهدوء (لا إشعارات ولا أصوات خلالها)</span>
+          <span>{isEn ? 'Quiet Hours (no notifications or sounds during this window)' : 'ساعات الهدوء (لا إشعارات ولا أصوات خلالها)'}</span>
         </label>
         {quiet.enabled && (
           <div className="form-grid">
-            <label>من<input type="time" dir="ltr" value={quiet.start} onChange={event => change({quiet_hours: {...quiet, start: event.target.value}})}/></label>
-            <label>إلى<input type="time" dir="ltr" value={quiet.end} onChange={event => change({quiet_hours: {...quiet, end: event.target.value}})}/></label>
+            <label>{isEn ? 'From' : 'من'}<input type="time" dir="ltr" value={quiet.start} onChange={event => change({quiet_hours: {...quiet, start: event.target.value}})}/></label>
+            <label>{isEn ? 'To' : 'إلى'}<input type="time" dir="ltr" value={quiet.end} onChange={event => change({quiet_hours: {...quiet, end: event.target.value}})}/></label>
           </div>
         )}
-        <details className="settings-inner-details"><summary>خيارات إضافية للتنبيهات</summary>
+        <details className="settings-inner-details"><summary>{isEn ? 'Additional alert options' : 'خيارات إضافية للتنبيهات'}</summary>
         <div className="form-grid">
-          <label>مكان ظهور التذكير
+          <label>{isEn ? 'Where alerts appear' : 'مكان ظهور التذكير'}
             <select value={prefs.reminder_settings.default_channel} onChange={event => change({reminder_settings: {...prefs.reminder_settings, default_channel: event.target.value as NotificationChannel}})}>
-              {(['system', 'both'] as NotificationChannel[]).map(key => <option key={key} value={key}>{channelLabel(key)}</option>)}
+              {(['system', 'both'] as NotificationChannel[]).map(key => <option key={key} value={key}>{channelLabel(key, isEn)}</option>)}
             </select>
-            <small className="muted">طريقة موحّدة على مستوى الجهاز كله (تشمل الأذان والمهام والمنبهات).</small>
+            <small className="muted">{isEn ? 'Unified across this device (applies to Adhan, tasks, and personal alarms).' : 'طريقة موحّدة على مستوى الجهاز كله (تشمل الأذان والمهام والمنبهات).'}</small>
           </label>
-          <label>صوت التذكيرات الافتراضي
+          <label>{isEn ? 'Default reminder tone' : 'صوت التذكيرات الافتراضي'}
             <SoundSelectField value={prefs.reminder_settings.default_sound_id} onChange={sound => change({reminder_settings: {...prefs.reminder_settings, default_sound_id: sound}})} hideTakbeer/>
           </label>
-          <label>مدة الغفوة (دقائق)
+          <label>{isEn ? 'Snooze duration (minutes)' : 'مدة الغفوة (دقائق)'}
             <input type="number" inputMode="numeric" min={1} max={120} value={prefs.reminder_settings.snooze_minutes}
               onChange={event => change({reminder_settings: {...prefs.reminder_settings, snooze_minutes: Math.max(1, Math.min(120, Math.round(Number(event.target.value)) || 10))}})}/>
           </label>
         </div></details>
       </fieldset>
       <p className="hint notif-stop-hint">
-        <Square size={15} aria-hidden="true"/> {STOP_HINT_TEXT}
+        <Square size={15} aria-hidden="true"/> {isEn ? 'To stop any playing Adhan or alarm sound, tap the Stop Sound button in the top bar or notification.' : STOP_HINT_TEXT}
       </p>
       <div className="notif-form-actions">
-        <button type="button" className="primary" disabled={saving || !dirty} onClick={() => void save()}>{saving ? 'جارٍ الحفظ…' : dirty ? 'حفظ التغييرات' : 'تم الحفظ'}</button>
-        <button type="button" className="soft-btn" onClick={() => void testDefaultAlert()}><Send size={15}/> تجربة الصوت والتنبيه</button>
+        <button type="button" className="primary" disabled={saving || !dirty} onClick={() => void save()}>
+          {saving ? (isEn ? 'Saving…' : 'جارٍ الحفظ…') : dirty ? (isEn ? 'Save changes' : 'حفظ التغييرات') : (isEn ? 'Saved' : 'تم الحفظ')}
+        </button>
+        <button type="button" className="soft-btn" onClick={() => void testDefaultAlert()}>
+          <Send size={15}/> {isEn ? 'Test sound & alert' : 'تجربة الصوت والتنبيه'}
+        </button>
       </div>
     </div>
   );
-                                                                                                         }
+}

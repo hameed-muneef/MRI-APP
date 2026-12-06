@@ -2,6 +2,7 @@ import type {ReactNode} from 'react';
 import {ChevronLeft} from 'lucide-react';
 import {toArabicNumber, verseBody, verseMarker} from '../../quran/content';
 import {toLatinDigits} from '../../lib/ui-numbers';
+import {useLocale} from '../../i18n/locale';
 
 export function copyText(text: string): Promise<void> {
   if (navigator.clipboard?.writeText) return navigator.clipboard.writeText(text);
@@ -27,11 +28,12 @@ export async function shareText(text: string): Promise<'shared' | 'copied'> {
 export function QuranVerseText({surah, ayah, text, hidden, className = ''}: {
   surah: number; ayah: number; text: string; hidden?: boolean; className?: string;
 }) {
+  const isEn = useLocale() === 'en';
   const body = verseBody(text);
   return (
-    <p className={`quran-verse-text ${className}`} data-surah={surah} data-ayah={ayah}>
-      {hidden ? <span className="quran-verse-hidden" aria-label="آية مخفية للاختبار">••••••••••••</span> : body}
-      <span className="quran-verse-marker" aria-label={`رقم الآية ${ayah}`}>{verseMarker(text) || `۝${toArabicNumber(ayah)}`}</span>
+    <p className={`quran-verse-text ${className}`} data-surah={surah} data-ayah={ayah} dir="rtl" lang="ar" data-no-translate="true">
+      {hidden ? <span className="quran-verse-hidden" aria-label={isEn ? 'Hidden ayah for recall' : 'آية مخفية للاختبار'}>••••••••••••</span> : body}
+      <span className="quran-verse-marker" aria-label={isEn ? `Ayah ${ayah}` : `رقم الآية ${ayah}`}>{verseMarker(text) || `۝${toArabicNumber(ayah)}`}</span>
     </p>
   );
 }
@@ -41,7 +43,8 @@ export function ReferenceBadge({children}:{children:ReactNode}) {
 }
 
 export function BackToSections({onClick}:{onClick:()=>void}) {
-  return <button className="soft-btn quran-back" onClick={onClick}><ChevronLeft size={16}/> كل أقسام القرآن والسنة</button>;
+  const isEn = useLocale() === 'en';
+  return <button className="soft-btn quran-back" onClick={onClick}><ChevronLeft size={16}/> {isEn ? 'All Quran & Sunnah Sections' : 'كل أقسام القرآن والسنة'}</button>;
 }
 
 export function EmptyNote({children}:{children:ReactNode}) {

@@ -2,8 +2,10 @@
 // التذييل، وشريط عدم الاتصال، والرسائل القصيرة. تُستقبل ككائن واحد بدل عشرات
 // الـprops، والمحتوى يُمرَّر كأبناء. لا منطق هنا: عرض فقط.
 import {useEffect, useState, type ReactNode} from 'react';
-import {ArrowRight, Check, ChevronLeft, CreditCard, Settings2, ShieldCheck, UserRound, WifiOff} from 'lucide-react';
+import {ArrowRight, Check, ChevronLeft, ChevronRight, CreditCard, Settings2, ShieldCheck, UserRound, WifiOff} from 'lucide-react';
 import {AppearanceToggle} from '../../AppearanceToggle';
+import {LanguageToggle} from '../../i18n/LanguageToggle';
+import {useT} from '../../i18n/locale';
 import {InstallAppButton} from '../../InstallApp';
 import NotificationCenter from '../../views/NotificationCenter';
 import LiveNotifications from '../../notifications/LiveNotifications';
@@ -19,7 +21,10 @@ import type {AppShellContext} from './app-shell-context';
 
 export function AppShell({shell, canRenderView, children}: {shell: AppShellContext; canRenderView: boolean; children: ReactNode}) {
   const {view, navigate, navigateBack, user, admin, profile, state, notify, syncStatus, retrySync, isOnline, toast, openAudioCategory, crumbs, onLeave} = shell;
+  const {locale, t} = useT();
+  const isEn = locale === 'en';
   const isHome = view === 'home';
+  const CrumbSep = isEn ? ChevronRight : ChevronLeft;
   // إشعار عدم الاتصال مؤقت: يظهر عند انقطاع الاتصال ويختفي بعد 5 ثوانٍ،
   // ولا يظهر إطلاقًا في شاشة المصحف (القراءة والتمرير التلقائي) — انظر ui-hardening.css.
   const [offlineNotice, setOfflineNotice] = useState(false);
@@ -32,19 +37,19 @@ export function AppShell({shell, canRenderView, children}: {shell: AppShellConte
 
   return (
     <div className="app">
-      <a className="skip-link" href="#main-content">تخطّي إلى المحتوى</a>
+      <a className="skip-link" href="#main-content">{isEn ? t('nav.skipToContent') : 'تخطّي إلى المحتوى'}</a>
       <aside className="sidebar">
         <button className="brand" onClick={() => navigate('home')}>
           <span className="brand-mark">
             <img src="/brand/book-mark.svg" alt="" />
           </span>
           <span>
-            <strong>الرَّبَّانِيُّون</strong>
-            <small>على هدي الكتاب والسنة</small>
+            <strong>{isEn ? 'Al-Rabbaniyyun' : 'الرَّبَّانِيُّون'}</strong>
+            <small>{isEn ? 'Guided by Quran & Sunnah' : 'على هدي الكتاب والسنة'}</small>
           </span>
         </button>
-        <div className="side-label">مسيرتك</div>
-        <nav>
+        <div className="side-label">{isEn ? 'Your Journey' : 'مسيرتك'}</div>
+        <nav aria-label={t('nav.primaryLabel')}>
           {NAV_SECTIONS.map(section => {
             const Icon = section.icon;
             return (
@@ -57,7 +62,7 @@ export function AppShell({shell, canRenderView, children}: {shell: AppShellConte
                 onClick={() => navigate(section.id)}
               >
                 <Icon size={19} />
-                {section.label}
+                {isEn ? section.labelEn : section.label}
                 {section.id === 'haramain' && <InternetBadge compact />}
               </button>
             );
@@ -66,16 +71,16 @@ export function AppShell({shell, canRenderView, children}: {shell: AppShellConte
         <div className="side-bottom">
           {!LOCAL_ONLY && (
             <button onClick={() => navigate('profile')}>
-              <UserRound size={18} /> {user ? 'حسابي' : 'الملف الشخصي'}
+              <UserRound size={18} /> {isEn ? 'Profile' : (user ? 'حسابي' : 'الملف الشخصي')}
             </button>
           )}
           {!LOCAL_ONLY && (
             <button onClick={() => navigate('paymentHistory')}>
-              <CreditCard size={18} /> سجل الدفع
+              <CreditCard size={18} /> {isEn ? 'Billing History' : 'سجل الدفع'}
             </button>
           )}
           <button onClick={() => navigate('settings')}>
-            <Settings2 size={18} /> الإعدادات
+            <Settings2 size={18} /> {t('nav.settings')}
           </button>
           {!LOCAL_ONLY && (
             <button
@@ -85,13 +90,13 @@ export function AppShell({shell, canRenderView, children}: {shell: AppShellConte
                 else onLeave();
               }}
             >
-              {user ? 'تسجيل الخروج' : 'العودة إلى صفحة الدخول'}
+              {isEn ? (user ? 'Sign Out' : 'Back to Sign In') : (user ? 'تسجيل الخروج' : 'العودة إلى صفحة الدخول')}
             </button>
           )}
-          <p>
+          <p lang="ar" data-no-translate="true">
             ﴿وَلَٰكِنْ كُونُوا رَبَّانِيِّينَ﴾
             <br />
-            <span>آل عمران: 79</span>
+            <span>{isEn ? 'Ali Imran: 79' : 'آل عمران: 79'}</span>
           </p>
         </div>
       </aside>
@@ -104,8 +109,8 @@ export function AppShell({shell, canRenderView, children}: {shell: AppShellConte
                 type="button"
                 className="icon-btn topbar-back"
                 onClick={navigateBack}
-                aria-label="العودة إلى الصفحة السابقة"
-                title="رجوع"
+                aria-label={isEn ? 'Go back to previous page' : 'العودة إلى الصفحة السابقة'}
+                title={t('common.back')}
               >
                 <ArrowRight size={17} aria-hidden="true" />
               </button>
@@ -114,19 +119,19 @@ export function AppShell({shell, canRenderView, children}: {shell: AppShellConte
               type="button"
               className="crumb-home"
               onClick={() => navigate('home')}
-              aria-label="العودة إلى الرئيسية"
+              aria-label={isEn ? 'Back to Home' : 'العودة إلى الرئيسية'}
             >
               <span className="topbar-brand-mark" aria-hidden="true">
                 <img src="/brand/book-mark.svg" alt="" />
               </span>
               <span className="topbar-brand-text">
-                <span className="topbar-brand-name">الرَّبَّانِيُّون</span>
-                {isHome && <span className="topbar-brand-sub">على هدي الكتاب والسنة</span>}
+                <span className="topbar-brand-name">{isEn ? 'Al-Rabbaniyyun' : 'الرَّبَّانِيُّون'}</span>
+                {isHome && <span className="topbar-brand-sub">{isEn ? 'Guided by Quran & Sunnah' : 'على هدي الكتاب والسنة'}</span>}
               </span>
             </button>
             {!isHome && (
               <>
-                <ChevronLeft className="crumb-sep" size={14} aria-hidden="true" />
+                <CrumbSep className="crumb-sep" size={14} aria-hidden="true" />
                 <strong className="crumb-current">{crumbs[view]}</strong>
               </>
             )}
@@ -136,18 +141,20 @@ export function AppShell({shell, canRenderView, children}: {shell: AppShellConte
             {admin && (
               <a className="admin-entry" href="/admin">
                 <ShieldCheck size={15} aria-hidden="true" />
-                <span>الإدارة</span>
+                <span>{isEn ? 'Admin' : 'الإدارة'}</span>
               </a>
             )}
             {user && (
               <div className="top-date">
                 {syncStatus === 'offline' ? (
                   <button type="button" className="cloud-status offline" onClick={retrySync}>
-                    تعذر الاتصال · إعادة
+                    {isEn ? 'Offline · Retry' : 'تعذر الاتصال · إعادة'}
                   </button>
                 ) : (
                   <span className={'cloud-status ' + syncStatus}>
-                    {syncStatus === 'saved' ? 'محفوظ في السحابة' : 'جارٍ الحفظ…'}
+                    {isEn
+                      ? (syncStatus === 'saved' ? 'Saved to cloud' : 'Saving…')
+                      : (syncStatus === 'saved' ? 'محفوظ في السحابة' : 'جارٍ الحفظ…')}
                   </span>
                 )}
               </div>
@@ -168,8 +175,8 @@ export function AppShell({shell, canRenderView, children}: {shell: AppShellConte
                 type="button"
                 className="user-chip"
                 onClick={() => navigate('profile')}
-                aria-label={`حسابي: ${displayName(profile, user.email)}`}
-                title={`حسابي: ${displayName(profile, user.email)}`}
+                aria-label={isEn ? `Account: ${displayName(profile, user.email)}` : `حسابي: ${displayName(profile, user.email)}`}
+                title={isEn ? `Account: ${displayName(profile, user.email)}` : `حسابي: ${displayName(profile, user.email)}`}
               >
                 <span className="user-chip-avatar" aria-hidden="true">
                   {displayName(profile, user.email).trim().charAt(0)}
@@ -178,13 +185,14 @@ export function AppShell({shell, canRenderView, children}: {shell: AppShellConte
               </button>
             )}
             <div className="top-actions-pill">
+              {(user || LOCAL_ONLY) && <LanguageToggle />}
               {(user || LOCAL_ONLY) && <AppearanceToggle />}
               <NotificationCenter user={user} profile={profile} onNavigate={navigate} />
               <button
                 type="button"
                 className={`icon-btn topbar-settings${view === 'settings' ? ' active' : ''}`}
-                aria-label="الإعدادات"
-                title="الإعدادات"
+                aria-label={t('nav.settings')}
+                title={t('nav.settings')}
                 aria-current={view === 'settings' ? 'page' : undefined}
                 onClick={() => navigate('settings')}
               >
@@ -196,13 +204,13 @@ export function AppShell({shell, canRenderView, children}: {shell: AppShellConte
 
         <div className="content" id="main-content" tabIndex={-1}>{children}</div>
         <ScrollToTopFab enabled={canRenderView} />
-        <footer>© 2026 الربانيون — جميع الحقوق محفوظة </footer>
+        <footer>{isEn ? '© 2026 Al-Rabbaniyyun — All rights reserved' : '© 2026 الربانيون — جميع الحقوق محفوظة '}</footer>
       </main>
 
       {offlineNotice && (
         <div className="offline-pill" role="status" aria-live="polite">
           <WifiOff size={14} aria-hidden="true" />
-          <span>وضع عدم الاتصال · التخزين المحلي نشط</span>
+          <span>{isEn ? 'Offline mode · Local storage active' : 'وضع عدم الاتصال · التخزين المحلي نشط'}</span>
         </div>
       )}
       {toast && (
@@ -212,22 +220,24 @@ export function AppShell({shell, canRenderView, children}: {shell: AppShellConte
         </div>
       )}
       <MiniAudioPlayer onOpenCategory={openAudioCategory} />
-      <nav className="mobile-nav" aria-label="التنقل السفلي">
+      <nav className="mobile-nav" aria-label={t('nav.mobileLabel')}>
         {MOBILE_SECTIONS.map(section => {
           const Icon = section.icon;
           const on = isSectionActive(section, view);
+          const full = isEn ? section.labelEn : section.label;
+          const compact = isEn ? section.shortLabelEn : section.shortLabel;
           return (
             <button
               key={section.id}
               type="button"
               data-section={section.section}
-              aria-label={section.label}
+              aria-label={full}
               className={on ? 'active' : ''}
               aria-current={on ? 'page' : undefined}
               onClick={() => navigate(section.id)}
             >
               <Icon size={20} aria-hidden="true" />
-              <span>{section.shortLabel}</span>
+              <span className="mnav-label">{compact}</span>
             </button>
           );
         })}

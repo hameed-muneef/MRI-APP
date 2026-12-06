@@ -18,6 +18,7 @@ import RemindersPanel from './RemindersPanel';
 import TaskNotificationsPanel from './TaskNotificationsPanel';
 import type {PrayerLocation} from '../../prayer-location';
 import {latestNotifFailure, notifFailureText} from '../../notifications/diagnostics';
+import {useLocale} from '../../i18n/locale';
 
 /** سطر واحد هادي: يظهر فقط إن سجّلنا فشلًا فعليًا، بلا تفاصيل تقنية. */
 function NotifFailureNote() {
@@ -31,6 +32,7 @@ function NotifFailureNote() {
 }
 
 export function PermissionStatus() {
+  const isEn = useLocale() === 'en';
   const nativeApp = isNativePlatform();
   const [nativeDisplay, setNativeDisplay] = useState<string>('prompt');
   const [browserPerm, setBrowserPerm] = useState<NotificationPermission | null>(() => getBrowserPermission());
@@ -57,8 +59,8 @@ export function PermissionStatus() {
       return (
         <div className="task-push-permission-bar perm-default">
           <div>
-            <strong>تنبيهات المتصفح:</strong>{' '}
-            <span>المتصفح الحالي لا يدعم إشعارات النظام؛ ستظهر التنبيهات والأصوات داخل التطبيق أثناء فتحه.</span>
+            <strong>{isEn ? 'Browser notifications:' : 'تنبيهات المتصفح:'}</strong>{' '}
+            <span>{isEn ? 'Your current browser does not support system notifications; alerts and sounds will still play while the app is open.' : 'المتصفح الحالي لا يدعم إشعارات النظام؛ ستظهر التنبيهات والأصوات داخل التطبيق أثناء فتحه.'}</span>
           </div>
         </div>
       );
@@ -67,10 +69,10 @@ export function PermissionStatus() {
       return (
         <div className="task-push-permission-bar perm-granted">
           <div>
-            <strong>إشعارات المتصفح:</strong>{' '}
-            <span>مفعّلة — ستصلك التنبيهات والأصوات عبر المتصفح وداخل التطبيق.</span>
+            <strong>{isEn ? 'Browser notifications:' : 'إشعارات المتصفح:'}</strong>{' '}
+            <span>{isEn ? 'Enabled — you will receive alerts and sounds via your browser and inside the app.' : 'مفعّلة — ستصلك التنبيهات والأصوات عبر المتصفح وداخل التطبيق.'}</span>
           </div>
-          <span className="task-push-ok"><CheckCircle2 size={15}/> نشط</span>
+          <span className="task-push-ok"><CheckCircle2 size={15}/> {isEn ? 'Active' : 'نشط'}</span>
         </div>
       );
     }
@@ -78,8 +80,8 @@ export function PermissionStatus() {
       return (
         <div className="task-push-permission-bar perm-denied">
           <div>
-            <strong>إشعارات المتصفح:</strong>{' '}
-            <span role="status">محظورة. فعّلها من إعدادات الموقع (رمز القفل).</span>
+            <strong>{isEn ? 'Browser notifications:' : 'إشعارات المتصفح:'}</strong>{' '}
+            <span role="status">{isEn ? 'Blocked. Enable them in site settings (lock icon).' : 'محظورة. فعّلها من إعدادات الموقع (رمز القفل).'}</span>
           </div>
         </div>
       );
@@ -87,8 +89,8 @@ export function PermissionStatus() {
     return (
       <div className="task-push-permission-bar perm-default">
         <div>
-          <strong>إشعارات المتصفح:</strong>{' '}
-          <span role="status">الإذن غير مفعّل بعد — فعّله لتصلك التنبيهات والأذان خارج التطبيق أيضًا.</span>
+          <strong>{isEn ? 'Browser notifications:' : 'إشعارات المتصفح:'}</strong>{' '}
+          <span role="status">{isEn ? 'Permission not granted yet — enable it to receive alerts and Adhan outside the app as well.' : 'الإذن غير مفعّل بعد — فعّله لتصلك التنبيهات والأذان خارج التطبيق أيضًا.'}</span>
         </div>
         <button
           type="button"
@@ -99,12 +101,12 @@ export function PermissionStatus() {
             void requestBrowserPermission().then((next) => {
               setBrowserPerm(next);
               if (next !== 'granted') {
-                setEnableNote('الإشعارات محظورة. فعّلها من إعدادات الموقع (رمز القفل).');
+                setEnableNote(isEn ? 'Notifications are blocked. Enable them in site settings (lock icon).' : 'الإشعارات محظورة. فعّلها من إعدادات الموقع (رمز القفل).');
               }
             });
           }}
         >
-          <BellRing size={15}/> تفعيل إشعارات المتصفح
+          <BellRing size={15}/> {isEn ? 'Enable browser notifications' : 'تفعيل إشعارات المتصفح'}
         </button>
         {enableNote&&<p className="small notif-enable-note" role="status">{enableNote}</p>}
       </div>
@@ -115,18 +117,18 @@ export function PermissionStatus() {
     return (
       <div className="task-push-permission-bar perm-granted">
         <div>
-          <strong>تنبيهات النظام:</strong>{' '}
-          <span>الإشعارات والمنبهات تعمل مباشرة عبر نظام الهاتف، حتى والتطبيق مغلق.</span>
+          <strong>{isEn ? 'System notifications:' : 'تنبيهات النظام:'}</strong>{' '}
+          <span>{isEn ? 'Notifications and alarms run directly through your device, even when the app is closed.' : 'الإشعارات والمنبهات تعمل مباشرة عبر نظام الهاتف، حتى والتطبيق مغلق.'}</span>
         </div>
-        <span className="task-push-ok"><CheckCircle2 size={15}/> نشط</span>
+        <span className="task-push-ok"><CheckCircle2 size={15}/> {isEn ? 'Active' : 'نشط'}</span>
       </div>
     );
   }
   return (
     <div className="task-push-permission-bar perm-denied">
       <div>
-        <strong>تنبيهات النظام:</strong>{' '}
-        <span role="status">إذن الإشعارات غير مفعّل على الهاتف؛ لن تصل المنبهات والتذكيرات والتطبيق مغلق حتى تفعيله.</span>
+        <strong>{isEn ? 'System notifications:' : 'تنبيهات النظام:'}</strong>{' '}
+        <span role="status">{isEn ? 'Notification permission is off on this device; alarms and reminders will not fire while closed until enabled.' : 'إذن الإشعارات غير مفعّل على الهاتف؛ لن تصل المنبهات والتذكيرات والتطبيق مغلق حتى تفعيله.'}</span>
       </div>
       <button
         type="button"
@@ -138,11 +140,11 @@ export function PermissionStatus() {
           if (result === 'granted') return;
           const opened = await openAppSettings();
           if (!opened.opened) {
-            setEnableNote('الإشعارات محظورة. فعّلها من إعدادات الجهاز > التطبيقات > الربانيون.');
+            setEnableNote(isEn ? 'Notifications are blocked. Enable them in Device Settings > Apps > Al-Rabbaniyyun.' : 'الإشعارات محظورة. فعّلها من إعدادات الجهاز > التطبيقات > الربانيون.');
           }
         })()}
       >
-        <BellRing size={15}/> تفعيل إشعارات الهاتف
+        <BellRing size={15}/> {isEn ? 'Enable phone notifications' : 'تفعيل إشعارات الهاتف'}
       </button>
       {enableNote&&<p className="small notif-enable-note" role="status">{enableNote}</p>}
     </div>
@@ -206,6 +208,7 @@ export default function NotificationSettings({
   onOpenLicenses,
   prayerTimes,
 }: Props) {
+  const isEn = useLocale() === 'en';
   const tasksRef = useRef<HTMLElement | null>(null);
   const [alarmsSubTab, setAlarmsSubTab] = useState<'reminders' | 'tasks'>(() =>
     focusTarget === 'tasks' ? 'tasks' : 'reminders',
@@ -223,7 +226,7 @@ export default function NotificationSettings({
   if (mode === 'alarms') {
     return (
       <div className="settings-section-stack">
-        <div className="notif-subtabs" role="tablist" aria-label="أقسام المنبهات والتذكيرات">
+        <div className="notif-subtabs" role="tablist" aria-label={isEn ? 'Alarms and reminders sections' : 'أقسام المنبهات والتذكيرات'}>
           <button
             type="button"
             role="tab"
@@ -231,7 +234,7 @@ export default function NotificationSettings({
             className={alarmsSubTab === 'reminders' ? 'active' : ''}
             onClick={() => setAlarmsSubTab('reminders')}
           >
-            <AlarmClock size={16}/> منبهاتي الشخصية
+            <AlarmClock size={16}/> {isEn ? 'Personal Alarms' : 'منبهاتي الشخصية'}
           </button>
           <button
             type="button"
@@ -240,17 +243,17 @@ export default function NotificationSettings({
             className={alarmsSubTab === 'tasks' ? 'active' : ''}
             onClick={() => setAlarmsSubTab('tasks')}
           >
-            <Clock3 size={16}/> تذكيرات المهام المجدولة
+            <Clock3 size={16}/> {isEn ? 'Scheduled Task Reminders' : 'تذكيرات المهام المجدولة'}
           </button>
         </div>
 
         {alarmsSubTab === 'reminders' ? (
-          <section className="panel notif-settings" aria-label="المنبهات الشخصية">
+          <section className="panel notif-settings" aria-label={isEn ? 'Personal Alarms' : 'المنبهات الشخصية'}>
             <RemindersPanel notify={notify} goals={goals}/>
           </section>
         ) : (
-          <section ref={tasksRef} className="panel notif-settings" aria-label="تذكيرات المهام اليومية المجدولة">
-            <h3><Clock3 size={18}/> تذكيرات المهام اليومية المجدولة</h3>
+          <section ref={tasksRef} className="panel notif-settings" aria-label={isEn ? 'Scheduled Daily Task Reminders' : 'تذكيرات المهام اليومية المجدولة'}>
+            <h3><Clock3 size={18}/> {isEn ? 'Scheduled Daily Task Reminders' : 'تذكيرات المهام اليومية المجدولة'}</h3>
             <TaskNotificationsPanel notify={notify} taskContext={taskContext}/>
           </section>
         )}
@@ -261,8 +264,8 @@ export default function NotificationSettings({
   if (mode === 'adhan') {
     return (
       <div className="settings-section-stack">
-        <section className="panel notif-settings" aria-label="أوقات الصلاة والأذان">
-          <h3><Bell size={18}/> أوقات الصلاة والأذان</h3>
+        <section className="panel notif-settings" aria-label={isEn ? 'Prayer Times & Adhan' : 'أوقات الصلاة والأذان'}>
+          <h3><Bell size={18}/> {isEn ? 'Prayer Times & Adhan' : 'أوقات الصلاة والأذان'}</h3>
           <PrayerNotifications
             notify={notify}
             prayerLocation={prayerLocation}
@@ -279,8 +282,8 @@ export default function NotificationSettings({
   if (mode === 'quiet') {
     return (
       <div className="settings-section-stack">
-        <section className="panel notif-settings" aria-label="الإعدادات العامة وساعات الهدوء">
-          <h3><MoonStar size={18}/> الإعدادات العامة وساعات الهدوء</h3>
+        <section className="panel notif-settings" aria-label={isEn ? 'General Settings & Quiet Hours' : 'الإعدادات العامة وساعات الهدوء'}>
+          <h3><MoonStar size={18}/> {isEn ? 'General Settings & Quiet Hours' : 'الإعدادات العامة وساعات الهدوء'}</h3>
           <PermissionStatus/>
           <NotifFailureNote/>
           <GeneralNotifications notify={notify}/>
@@ -291,7 +294,7 @@ export default function NotificationSettings({
 
   return (
     <section className="panel notif-settings" aria-labelledby="notif-settings-title">
-      <h3 id="notif-settings-title"><Bell size={18}/> الإشعارات والتنبيهات</h3>
+      <h3 id="notif-settings-title"><Bell size={18}/> {isEn ? 'Notifications & Alerts' : 'الإشعارات والتنبيهات'}</h3>
       <PermissionStatus/>
       <NotifFailureNote/>
       <RemindersPanel notify={notify} goals={goals}/>

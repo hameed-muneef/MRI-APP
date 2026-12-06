@@ -7,6 +7,7 @@ import type {AzkarAsset, AzkarCategory} from '../azkar/types';
 import {emitAchievement, makeEntry} from '../achievement/log';
 import {dayKey} from '../achievement/dates';
 import {loadAzkar, azkarAudioUrl, azkarAudioFallbackUrls, resetAzkarCache} from '../azkar/content';
+import {useLocale} from '../i18n/locale';
 
 type Lang = 'ar' | 'en' | 'tr';
 
@@ -17,14 +18,20 @@ function readCounts(): Record<string, number> {
 }
 
 export default function AzkarLibrary() {
+  const locale = useLocale();
+  const isEn = locale === 'en';
   const [asset, setAsset] = useState<AzkarAsset | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [lang, setLang] = useState<Lang>('ar');
+  const [lang, setLang] = useState<Lang>(() => (locale === 'en' ? 'en' : 'ar'));
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState<Set<number>>(new Set());
   const [counts, setCounts] = useState<Record<string, number>>(readCounts);
   const audioState = useBackgroundAudio();
+
+  useEffect(() => {
+    setLang(locale === 'en' ? 'en' : 'ar');
+  }, [locale]);
 
   const playingKey =
     audioState.category === 'azkar' &&
@@ -38,10 +45,10 @@ export default function AzkarLibrary() {
     setLoading(true); setError('');
     loadAzkar()
       .then(data => { if (active) setAsset(data); })
-      .catch(cause => { if (active) setError(cause instanceof Error ? cause.message : 'تعذر تحميل الأذكار.'); })
+      .catch(cause => { if (active) setError(cause instanceof Error ? cause.message : (isEn ? 'Unable to load Adhkar.' : 'تعذر تحميل الأذكار.')); })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
-  }, []);
+  }, [isEn]);
 
   useEffect(() => {
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(counts)); } catch { /* ignore */ }
@@ -113,27 +120,31 @@ export default function AzkarLibrary() {
     void backgroundAudio.playQueue(tracks, startIndex, 'azkar');
   };
 
-  if (loading) return <section className="panel"><p>جارٍ تحميل الأذكار…</p></section>;
-  if (error) return <section className="panel quran-error"><h3>تعذر التحميل</h3><p>{error}</p><button className="soft-btn" onClick={() => { resetAzkarCache(); window.location.reload(); }}>إعادة المحاولة</button></section>;
+  if (loading) return <section className="panel"><p>{isEn ? 'Loading Adhkar…' : 'جارٍ تحميل الأذكار…'}</p></section>;
+  if (error) return <section className="panel quran-error"><h3>{isEn ? 'Unable to load' : 'تعذر التحميل'}</h3><p>{error}</p><button className="soft-btn" onClick={() => { resetAzkarCache(); window.location.reload(); }}>{isEn ? 'Retry' : 'إعادة المحاولة'}</button></section>;
 
   return <div className="azkar-page">
     <section className="panel azkar-head">
       <div>
-        <span className="eyebrow">حصن المسلم — الشيخ سعيد القحطاني</span>
-        <h2>أذكار</h2>
-        <p className="muted">132 فئة، 185 ذكرًا ودعاءً. الصوت يعمل في الخلفية وينتقل تلقائيًا عبر أذكار الفئة.</p>
+        <span className="eyebrow">{isEn ? "Hisn al-Muslim — Sheikh Sa'eed Al-Qahtani" : 'حصن المسلم — الشيخ سعيد القحطاني'}</span>
+        <h2>{isEn ? 'Adhkar' : 'أذكار'}</h2>
+        <p className="muted">
+          {isEn
+            ? '132 categories, 185 authentic adhkar & duas. Audio plays in the background and continues automatically through each category.'
+            : '132 فئة، 185 ذكرًا ودعاءً. الصوت يعمل في الخلفية وينتقل تلقائيًا عبر أذكار الفئة.'}
+        </p>
       </div>
       <div className="azkar-controls">
-        <div className="azkar-lang">
+        <div className="azkar-lang" role="group" aria-label={isEn ? 'Adhkar text language' : 'لغة نص الأذكار'}>
           {(['ar', 'en', 'tr'] as Lang[]).map(code => (
-            <button key={code} className={lang === code ? 'selected' : ''} onClick={() => setLang(code)}>
+            <button key={code} className={lang === code ? 'selected' : ''} onClick={() => setLang(code)} data-no-translate="true">
               {code === 'ar' ? 'العربية' : code === 'en' ? 'English' : 'Türkçe'}
             </button>
           ))}
         </div>
         <label className="azkar-search">
           <Search size={16} />
-          <input value={query} onChange={e => setQuery(e.target.value)} placeholder="بحث في الأذكار…" />
+          <input value={query} onChange={e => setQuery(e.target.value)} placeholder={isEn ? 'Search Adhkar…' : 'بحث في الأذكار…'} aria-label={isEn ? 'Search Adhkar' : 'بحث في الأذكار'} />
         </label>
       </div>
     </section>
@@ -143,7 +154,7 @@ export default function AzkarLibrary() {
         <section className="panel azkar-category" key={cat.id}>
           <button className="azkar-category-head" onClick={() => toggle(cat.id)}>
             <BookOpen size={18} />
-            <strong>{cat.category}</strong>
+            <strong dir={lang === 'ar' ? 'rtl' : 'ltr'} lang={lang} data-no-translate={lang === 'ar' ? 'true' : undefined}>{cat.category}</strong>
             <span className="azkar-count">{cat.array.length}</span>
           </button>
           {open.has(cat.id) && <ul className="azkar-items">
@@ -152,17 +163,17 @@ export default function AzkarLibrary() {
               const done = counts[key] ?? 0;
               const complete = item.count > 0 && done >= item.count;
               return <li key={item.id} className={complete ? 'done' : ''}>
-                <p className="azkar-text">{item.text}</p>
-                {item.transliteration && <p className="azkar-translit">{item.transliteration}</p>}
+                <p className="azkar-text" dir={lang === 'ar' ? 'rtl' : 'ltr'} lang={lang} data-no-translate={lang === 'ar' ? 'true' : undefined}>{item.text}</p>
+                {item.transliteration && <p className="azkar-translit" dir="ltr">{item.transliteration}</p>}
                 <div className="azkar-item-row">
                   <span className="azkar-repeat">×{item.count}</span>
                   <div className="azkar-progress">
                     <span style={{width: `${Math.min(100, (done / Math.max(1, item.count)) * 100)}%`}} />
                   </div>
                   <span className="azkar-done">{done}/{item.count}</span>
-                  {item.audio && <button className="icon-btn" title={playingKey === key ? 'إيقاف' : 'استماع'} aria-label={playingKey === key ? 'إيقاف' : 'استماع'} onClick={() => playingKey === key ? stopAudio() : play(cat, item.id)}>{playingKey === key ? <Square size={15}/> : <Volume2 size={15}/>}</button>}
+                  {item.audio && <button className="icon-btn" title={playingKey === key ? (isEn ? 'Stop' : 'إيقاف') : (isEn ? 'Listen' : 'استماع')} aria-label={playingKey === key ? (isEn ? 'Stop' : 'إيقاف') : (isEn ? 'Listen' : 'استماع')} onClick={() => playingKey === key ? stopAudio() : play(cat, item.id)}>{playingKey === key ? <Square size={15}/> : <Volume2 size={15}/>}</button>}
                   <button className="soft-btn" onClick={() => bump(cat, item.id, item.count)}>+1</button>
-                  <button className="icon-btn" title="إعادة" onClick={() => reset(cat.id, item.id)}><RotateCcw size={14} /></button>
+                  <button className="icon-btn" title={isEn ? 'Reset' : 'إعادة'} aria-label={isEn ? 'Reset counter' : 'إعادة'} onClick={() => reset(cat.id, item.id)}><RotateCcw size={14} /></button>
                   {complete && <CheckCircle2 size={16} className="azkar-complete" />}
                 </div>
               </li>;
@@ -170,11 +181,15 @@ export default function AzkarLibrary() {
           </ul>}
         </section>
       ))}
-      {filtered.length === 0 && <p className="muted">لا توجد نتائج.</p>}
+      {filtered.length === 0 && <p className="muted">{isEn ? 'No results found.' : 'لا توجد نتائج.'}</p>}
     </div>
 
     <footer className="azkar-footnote">
-      <p>المصدر: حصن المسلم — Sheikh Sa'eed Al-Qahtani. الترخيص MIT (Yousef Asalya). الأذكار نصوص دعاء/ذكر، وليست فتوى. لا تُستبدل بقراءة القرآن أو صلاة.</p>
+      <p>
+        {isEn
+          ? "Source: Hisn al-Muslim — Sheikh Sa'eed Al-Qahtani. MIT License (Yousef Asalya). Adhkar are authentic supplications and remembrances, not legal rulings (fatwa), and do not replace reciting the Quran or performing Salah."
+          : "المصدر: حصن المسلم — Sheikh Sa'eed Al-Qahtani. الترخيص MIT (Yousef Asalya). الأذكار نصوص دعاء/ذكر، وليست فتوى. لا تُستبدل بقراءة القرآن أو صلاة."}
+      </p>
     </footer>
   </div>;
 }

@@ -30,6 +30,7 @@ import type {Goal} from '../goal-plan';
 import type {MemorizationPassage} from '../quran/types';
 import type {TaskScheduleContext} from './task-planner';
 import SoundStopButton from './SoundStopButton';
+import {currentLocale} from '../i18n/locale';
 
 const REFRESH_MS = 60000;
 // A single browser tab can briefly have two watcher deliveries during React
@@ -156,13 +157,14 @@ export default function LiveNotifications({prayers, prayerLocation, passages, ta
       const {prefs, library, nativeSystemActive} = state.current;
       const unifiedChannel = prefs.reminder_settings?.default_channel === 'system' ? 'system' : 'both';
       if (item.kind === 'reminder') {
+        const isEn = currentLocale() === 'en';
         const channel = unifiedChannel;
         const handledNatively = nativeSystemActive;
         if (!handledNatively) {
           play(soundPlanForReminder(item.reminder.sound_id, prefs, library));
           void deliverReminder(item.reminder, channel);
         } else if (channel === 'both') {
-          void recordNotification('reminder', item.reminder.title, item.reminder.description || 'تذكير مخصص', 'settings');
+          void recordNotification('reminder', item.reminder.title, item.reminder.description || (isEn ? 'Personal reminder' : 'تذكير مخصص'), 'settings');
         }
         if (channel === 'both') onToast(item.reminder.title);
         return;
@@ -191,11 +193,18 @@ export default function LiveNotifications({prayers, prayerLocation, passages, ta
         return;
       }
       if (item.kind === 'review') {
+        const isEn = currentLocale() === 'en';
         const passage = item.passage;
-        const surahName = passage.surah ? `سورة ${passage.surah}` : 'مقطع';
-        const ayahRange = passage.ayahStart && passage.ayahEnd ? ` (آية ${passage.ayahStart}–${passage.ayahEnd})` : '';
-        const title = `مراجعة حفظ — ${surahName}${ayahRange}`;
-        const body = 'حان وقت مراجعة مقطعك المحفوظ. «وَذَكِّرْ فَإِنَّ الذِّكْرَىٰ تَنفَعُ الْمُؤْمِنِينَ»';
+        const surahName = passage.surah
+          ? (isEn ? `Surah ${passage.surah}` : `سورة ${passage.surah}`)
+          : (isEn ? 'Passage' : 'مقطع');
+        const ayahRange = passage.ayahStart && passage.ayahEnd
+          ? (isEn ? ` (Ayah ${passage.ayahStart}–${passage.ayahEnd})` : ` (آية ${passage.ayahStart}–${passage.ayahEnd})`)
+          : '';
+        const title = isEn ? `Hifz Revision — ${surahName}${ayahRange}` : `مراجعة حفظ — ${surahName}${ayahRange}`;
+        const body = isEn
+          ? 'Time to review your memorized passage. "And remind, for indeed the reminder benefits the believers."'
+          : 'حان وقت مراجعة مقطعك المحفوظ. «وَذَكِّرْ فَإِنَّ الذِّكْرَىٰ تَنفَعُ الْمُؤْمِنِينَ»';
         const channel = unifiedChannel;
         const handledNatively = nativeSystemActive;
         if (!handledNatively) {

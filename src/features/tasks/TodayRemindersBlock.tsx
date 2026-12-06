@@ -5,6 +5,8 @@ import {loadReminders, readStoredReminders, REMINDERS_STORAGE_KEY, storeLocalRem
 import {nextDueDate} from '../../notifications/scheduler';
 import {toggleReminder} from '../../notifications/service';
 import type {Reminder} from '../../notifications/types';
+import {useLocale} from '../../i18n/locale';
+import {translateUiPhrase} from '../../i18n/phrase-map';
 
 const clockFmt = new Intl.DateTimeFormat('en-US', {hour: 'numeric', minute: '2-digit'});
 
@@ -27,6 +29,7 @@ export function remindersForToday(reminders: Reminder[], now: Date): {reminder: 
 }
 
 export default function TodayRemindersBlock() {
+  const isEn = useLocale() === 'en';
   const [reminders, setReminders] = useState<Reminder[]>([]);
   const [now, setNow] = useState(() => new Date());
   const [busy, setBusy] = useState(false);
@@ -75,30 +78,37 @@ export default function TodayRemindersBlock() {
   };
 
   return (
-    <section className="today-reminders" aria-label="تذكيرات اليوم">
-      <div className="today-task-heading" role="heading" aria-level={3}>تذكيرات اليوم</div>
+    <section className="today-reminders" aria-label={isEn ? 'Today’s Reminders' : 'تذكيرات اليوم'}>
+      <div className="today-task-heading" role="heading" aria-level={3}>{isEn ? 'Today’s Reminders' : 'تذكيرات اليوم'}</div>
       <ul className="today-task-list">
-        {rows.map(({reminder, at}) => (
-          <li key={reminder.id} className="today-task-card today-reminder-row">
-            <div className="today-task-head">
-              <div className="today-task-info">
-                <strong className="today-task-title">{reminder.title}</strong>
-                <span className="today-task-meta-item"><Clock3 size={13} aria-hidden="true"/> <span dir="ltr">{clockFmt.format(at)}</span></span>
+        {rows.map(({reminder, at}) => {
+          const displayTitle = isEn ? (translateUiPhrase(reminder.title) ?? reminder.title) : reminder.title;
+          return (
+            <li key={reminder.id} className="today-task-card today-reminder-row">
+              <div className="today-task-head">
+                <div className="today-task-info">
+                  <strong className="today-task-title">{displayTitle}</strong>
+                  <span className="today-task-meta-item"><Clock3 size={13} aria-hidden="true"/> <span dir="ltr">{clockFmt.format(at)}</span></span>
+                </div>
+                <button
+                  type="button"
+                  className={`today-task-notify-btn${reminder.enabled ? ' is-on' : ''}`}
+                  aria-pressed={reminder.enabled}
+                  aria-label={
+                    reminder.enabled
+                      ? (isEn ? `Pause reminder ${displayTitle}` : `إيقاف تذكير ${reminder.title}`)
+                      : (isEn ? `Enable reminder ${displayTitle}` : `تشغيل تذكير ${reminder.title}`)
+                  }
+                  disabled={busy}
+                  onClick={() => {void toggle(reminder);}}
+                >
+                  {reminder.enabled ? <Bell size={16} aria-hidden="true"/> : <BellOff size={16} aria-hidden="true"/>}
+                  <span>{reminder.enabled ? (isEn ? 'Enabled' : 'مفعّل') : (isEn ? 'Paused' : 'موقوف')}</span>
+                </button>
               </div>
-              <button
-                type="button"
-                className={`today-task-notify-btn${reminder.enabled ? ' is-on' : ''}`}
-                aria-pressed={reminder.enabled}
-                aria-label={reminder.enabled ? `إيقاف تذكير ${reminder.title}` : `تشغيل تذكير ${reminder.title}`}
-                disabled={busy}
-                onClick={() => {void toggle(reminder);}}
-              >
-                {reminder.enabled ? <Bell size={16} aria-hidden="true"/> : <BellOff size={16} aria-hidden="true"/>}
-                <span>{reminder.enabled ? 'مفعّل' : 'موقوف'}</span>
-              </button>
-            </div>
-          </li>
-        ))}
+            </li>
+          );
+        })}
       </ul>
     </section>
   );

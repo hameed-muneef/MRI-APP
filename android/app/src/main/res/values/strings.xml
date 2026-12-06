@@ -1,7 +1,95 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">الربانيون</string>
-    <string name="title_activity_main">الربانيون</string>
-    <string name="package_name">com.alrabbaniyoon.app</string>
-    <string name="custom_url_scheme">com.alrabbaniyoon.app</string>
+    <!-- App Identity & Capacitor Configuration -->
+    <string name="app_name">Al-Rabbaniyyun</string>
+    <string name="title_activity_main">Al-Rabbaniyyun</string>
+    <string name="package_name" translatable="false">com.alrabbaniyoon.app</string>
+    <string name="custom_url_scheme" translatable="false">com.alrabbaniyoon.app</string>
+    <string name="app_subtitle">Your Daily Faith Companion</string>
+
+    <!-- Primary Navigation -->
+    <string name="nav_home">Home</string>
+    <string name="nav_daily">Daily Routine</string>
+    <string name="nav_prayer_times">Prayer Times</string>
+    <string name="nav_quran">Quran</string>
+    <string name="nav_surahs">Surahs</string>
+    <string name="nav_hifz">Hifz</string>
+    <string name="nav_hadiths">Hadiths</string>
+    <string name="nav_adhkar">Adhkar</string>
+    <string name="nav_dua">Dua</string>
+    <string name="nav_tasbeeh">Tasbeeh</string>
+    <string name="nav_sadaqah">Sadaqah</string>
+    <string name="nav_zakat">Zakat</string>
+    <string name="nav_qibla">Qibla</string>
+    <string name="nav_mosques">Nearby Mosques</string>
+    <string name="nav_haramain">Haramain Live</string>
+    <string name="nav_goals">Goals</string>
+    <string name="nav_settings">Settings</string>
+
+    <!-- Language & Appearance -->
+    <string name="language">Language</string>
+    <string name="language_arabic">العربية</string>
+    <string name="language_english">English</string>
+    <string name="theme_light">Light Mode</string>
+    <string name="theme_dark">Dark Mode</string>
+
+    <!-- Prayers & Adhan -->
+    <string name="prayer_fajr">Fajr</string>
+    <string name="prayer_sunrise">Sunrise</string>
+    <string name="prayer_dhuhr">Dhuhr</string>
+    <string name="prayer_asr">Asr</string>
+    <string name="prayer_maghrib">Maghrib</string>
+    <string name="prayer_isha">Isha</string>
+    <string name="adhan_default_title">Time for Prayer</string>
+    <string name="adhan_service_default_title">Prayer Adhan</string>
+    <string name="adhan_playing_status">Playing Adhan…</string>
+    <string name="adhan_action_stop">Stop Adhan</string>
+    <string name="adhan_test_title">Test Adhan</string>
+    <string name="adhan_test_body">Sample audio to verify your Adhan alert</string>
+    <string name="adhan_error_no_sound">No Adhan audio is available on this device. Please reinstall the app or download an Adhan sound and try again.</string>
+    <string name="adhan_error_no_sound_short">No Adhan audio is available on this device.</string>
+
+    <!-- Reminders & Notification Actions -->
+    <string name="reminder_default_title">Reminder</string>
+    <string name="action_stop">Stop</string>
+    <string name="action_snooze_format">Snooze %1$s m</string>
+
+    <!-- Notification Channels -->
+    <string name="channel_reminder_alarm_name">Reminder Alarm (Alarm Mode)</string>
+    <string name="channel_reminder_alarm_desc">Reminders using Alarm Mode: repeating alert sound until stopped or for 60 seconds</string>
+    <string name="channel_reminder_custom_name">Custom Sound Reminders</string>
+    <string name="channel_reminder_custom_desc">Reminders played once using an audio file you selected</string>
+    <string name="channel_prayer_silent_name">Silent Prayer Reminders</string>
+    <string name="channel_prayer_silent_desc">Silent pre-prayer and post-prayer reminders without sound or vibration</string>
+    <string name="channel_general_name">General Alerts</string>
+    <string name="channel_general_desc">General reminders and alerts with sound</string>
+    <string name="channel_background_audio_name">Background Audio Playback</string>
+    <string name="channel_background_audio_desc">Media controls for Quran recitation, Adhkar, and Haramain Live while the screen is off</string>
+    <string name="channel_adhan_silent_name">Silent Prayer Alert</string>
+    <string name="channel_adhan_silent_desc">Prayer time notification without sound or vibration</string>
+    <string name="channel_adhan_playback_name">Adhan Playback</string>
+    <string name="channel_adhan_playback_desc">Shows controls to stop Adhan while playing</string>
+    <string name="channel_adhan_prefix_tone">Alert — %1$s</string>
+    <string name="channel_adhan_prefix_adhan">Adhan — %1$s</string>
+    <string name="channel_adhan_default_tone">Custom Tone Alerts</string>
+    <string name="channel_adhan_default_adhan">Adhan Alerts</string>
+    <string name="channel_adhan_desc">Prayer time alerts with your chosen sound</string>
+
+    <!-- Background Audio Media Controls & Categories -->
+    <string name="media_loading_prefix">Loading… • %1$s</string>
+    <string name="media_action_previous">Previous</string>
+    <string name="media_action_pause">Pause</string>
+    <string name="media_action_play">Play</string>
+    <string name="media_action_next">Next</string>
+    <string name="media_action_close">Close</string>
+    <string name="media_category_azkar">Muslim Adhkar</string>
+    <string name="media_category_haramain">Haramain Live</string>
+    <string name="media_category_quran">Noble Quran</string>
+
+    <!-- Background Audio Errors -->
+    <string name="audio_error_no_valid_tracks">No valid audio tracks available to play.</string>
+    <string name="audio_error_load_failed">Unable to load the audio track.</string>
+    <string name="audio_error_start_failed">Unable to start audio playback.</string>
+    <string name="audio_error_network_failed">Unable to play audio. Please check your internet connection. (%1$d/%2$d)</string>
+    <string name="audio_error_speed_failed">Unable to change playback speed.</string>
 </resources>

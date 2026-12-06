@@ -7,6 +7,7 @@ import {EmptyNote, copyText, shareText} from './ui';
 import '../../hadith-library.css';
 import type {HadithAsset, HadithNarration} from '../../hadith/types';
 import {loadHadith} from '../../hadith/content';
+import {useLocale} from '../../i18n/locale';
 
 type Props = {
   collectionKey: 'bukhari' | 'muslim';
@@ -57,12 +58,25 @@ const COLLECTION_NAMES: Record<'bukhari' | 'muslim', string> = {
   muslim: 'صحيح مسلم',
 };
 
+const COLLECTION_NAMES_EN: Record<'bukhari' | 'muslim', string> = {
+  bukhari: 'Sahih al-Bukhari',
+  muslim: 'Sahih Muslim',
+};
+
 const PASSAGE_STATE_LABELS: Record<PassageState, string> = {
   new: 'جديد',
   learning: 'قيد الحفظ',
   needs_revision: 'يحتاج مراجعة',
   good: 'جيد',
   mastered: 'متقن',
+};
+
+const PASSAGE_STATE_LABELS_EN: Record<PassageState, string> = {
+  new: 'New',
+  learning: 'Memorizing',
+  needs_revision: 'Needs Review',
+  good: 'Good',
+  mastered: 'Mastered',
 };
 
 function previewHadithHint(text: string): string {
@@ -72,6 +86,10 @@ function previewHadithHint(text: string): string {
 }
 
 export default function HadithLibrary({collectionKey, mode, state, onState, notify}: Props) {
+  const isEn = useLocale() === 'en';
+  const numLocale = isEn ? 'en-US' : 'ar';
+  const collectionNames = isEn ? COLLECTION_NAMES_EN : COLLECTION_NAMES;
+  const stateLabels = isEn ? PASSAGE_STATE_LABELS_EN : PASSAGE_STATE_LABELS;
   const [activeCollection, setActiveCollection] = useState<'bukhari' | 'muslim'>(collectionKey);
   const effectiveCollection = mode === 'memorization' ? activeCollection : collectionKey;
   const [asset, setAsset] = useState<HadithAsset | null>(null);
@@ -129,10 +147,10 @@ export default function HadithLibrary({collectionKey, mode, state, onState, noti
         setVisibleCount(RESULTS_PAGE_SIZE);
         setSearched(false);
       })
-      .catch(cause => { if (active) setError(cause instanceof Error ? cause.message : 'تعذر تحميل الأحاديث.'); })
+      .catch(cause => { if (active) setError(cause instanceof Error ? cause.message : (isEn ? 'Unable to load Hadiths.' : 'تعذر تحميل الأحاديث.')); })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
-  }, [effectiveCollection]);
+  }, [effectiveCollection, isEn]);
 
   const patch = (partial: Partial<QuranLearningState>) =>
     onState({...state, ...partial, updatedAt: utcStamp()});
@@ -141,10 +159,10 @@ export default function HadithLibrary({collectionKey, mode, state, onState, noti
     const existing = state.hadithBookmarks.find(b => b.collectionKey === effectiveCollection && b.hadithNumber === item.number_in_collection);
     if (existing) {
       patch({hadithBookmarks: state.hadithBookmarks.filter(b => b.id !== existing.id)});
-      notify('أُزيلت علامة الحديث.');
+      notify(isEn ? 'Hadith bookmark removed.' : 'أُزيلت علامة الحديث.');
     } else {
       patch({hadithBookmarks: [{id: uid(), collectionKey: effectiveCollection, hadithNumber: item.number_in_collection, label: '', createdAt: utcStamp()}, ...state.hadithBookmarks]});
-      notify('حُفظت علامة الحديث.');
+      notify(isEn ? 'Hadith bookmarked.' : 'حُفظت علامة الحديث.');
     }
   };
 
@@ -152,7 +170,7 @@ export default function HadithLibrary({collectionKey, mode, state, onState, noti
     const existing = state.passages.find(p => p.contentType === 'hadith' && p.collectionKey === targetCollection && p.hadithNumber === item.number_in_collection);
     if (existing) {
       patch({passages: state.passages.filter(p => p.id !== existing.id)});
-      notify('أُزيل الحديث من قائمة الحفظ.');
+      notify(isEn ? 'Hadith removed from memorization plan.' : 'أُزيل الحديث من قائمة الحفظ.');
       return;
     }
     const stamp = utcStamp();
@@ -171,7 +189,7 @@ export default function HadithLibrary({collectionKey, mode, state, onState, noti
       updatedAt: stamp,
     };
     patch({passages: [passage, ...state.passages]});
-    notify('أُضيف الحديث إلى خطة حفظ السنة.');
+    notify(isEn ? 'Hadith added to Sunnah memorization plan.' : 'أُضيف الحديث إلى خطة حفظ السنة.');
   };
 
   const reviewHadithPassage = (passage: MemorizationPassage, quality: number) => {
@@ -180,7 +198,9 @@ export default function HadithLibrary({collectionKey, mode, state, onState, noti
       passages: state.passages.map(p => p.id === passage.id ? updated : p),
       revisionEvents: [{id: uid(), ...event}, ...state.revisionEvents],
     });
-    notify(quality < 3 ? 'سُجِّلت المراجعة — سيعاد تذكيرك اليوم.' : `أحسنت! المراجعة القادمة بعد ${updated.intervalDays} ${updated.intervalDays === 1 ? 'يوم' : 'أيام'}.`);
+    notify(quality < 3
+      ? (isEn ? 'Review logged — scheduled again for today.' : 'سُجِّلت المراجعة — سيعاد تذكيرك اليوم.')
+      : (isEn ? `Well done! Next review in ${updated.intervalDays} ${updated.intervalDays === 1 ? 'day' : 'days'}.` : `أحسنت! المراجعة القادمة بعد ${updated.intervalDays} ${updated.intervalDays === 1 ? 'يوم' : 'أيام'}.`));
   };
 
   const saveReflection = (item: HadithNarration) => {
@@ -194,7 +214,7 @@ export default function HadithLibrary({collectionKey, mode, state, onState, noti
     }, ...state.reflections]});
     setReflectingId(null);
     setReflectionDraft('');
-    notify('حُفظ التأمل بشكل خاص.');
+    notify(isEn ? 'Private reflection saved.' : 'حُفظ التأمل بشكل خاص.');
   };
 
   const saveNav = useCallback((next: HadithNav) => {
@@ -203,16 +223,25 @@ export default function HadithLibrary({collectionKey, mode, state, onState, noti
     writeNav(effectiveCollection, next);
   }, [effectiveCollection]);
 
+  const bookLabel = (bookNum: number | null | undefined) => {
+    if (bookNum == null) return '';
+    const key = String(bookNum);
+    if (isEn) return asset?.sections?.[key] || asset?.bookTitlesAr?.[key] || `Book ${bookNum}`;
+    return asset?.bookTitlesAr?.[key] || asset?.sections?.[key] || `كتاب ${bookNum}`;
+  };
+
   const copyHadith = (item: HadithNarration) => {
-    const bookTitle = item.book != null ? asset?.bookTitlesAr?.[String(item.book)] : '';
-    const text = `${item.text_arabic}\n\n— ${asset?.title ?? ''}${bookTitle ? ` · ${bookTitle}` : ''} · حديث ${item.number_in_collection}`;
-    copyText(text).then(() => notify('نُسخ الحديث.')).catch(() => notify('تعذر النسخ.'));
+    const bookTitle = bookLabel(item.book);
+    const colTitle = isEn ? collectionNames[effectiveCollection] : (asset?.title ?? collectionNames[effectiveCollection]);
+    const text = `${item.text_arabic}\n\n— ${colTitle}${bookTitle ? ` · ${bookTitle}` : ''} · ${isEn ? `Hadith ${item.number_in_collection}` : `حديث ${item.number_in_collection}`}`;
+    copyText(text).then(() => notify(isEn ? 'Hadith copied.' : 'نُسخ الحديث.')).catch(() => notify(isEn ? 'Unable to copy.' : 'تعذر النسخ.'));
   };
 
   const shareHadith = (item: HadithNarration) => {
-    const bookTitle = item.book != null ? asset?.bookTitlesAr?.[String(item.book)] : '';
-    const text = `${item.text_arabic}\n\n— ${asset?.title ?? ''}${bookTitle ? ` · ${bookTitle}` : ''} · حديث ${item.number_in_collection}`;
-    shareText(text).then(result => notify(result === 'shared' ? 'تمت المشاركة.' : 'نُسخ الحديث.')).catch(() => notify('تعذرت المشاركة.'));
+    const bookTitle = bookLabel(item.book);
+    const colTitle = isEn ? collectionNames[effectiveCollection] : (asset?.title ?? collectionNames[effectiveCollection]);
+    const text = `${item.text_arabic}\n\n— ${colTitle}${bookTitle ? ` · ${bookTitle}` : ''} · ${isEn ? `Hadith ${item.number_in_collection}` : `حديث ${item.number_in_collection}`}`;
+    shareText(text).then(result => notify(result === 'shared' ? (isEn ? 'Shared.' : 'تمت المشاركة.') : (isEn ? 'Hadith copied.' : 'نُسخ الحديث.'))).catch(() => notify(isEn ? 'Unable to share.' : 'تعذرت المشاركة.'));
   };
 
   const toggleExpanded = (id: string) => setExpandedIds(prev => {
@@ -287,13 +316,23 @@ export default function HadithLibrary({collectionKey, mode, state, onState, noti
 
   const chapters = useMemo(() => Object.entries(asset?.sections || {})
     .filter(([k]) => Number(k) > 0)
-    .map(([k, title]) => ({num: Number(k), title: asset?.bookTitlesAr?.[k] || title, count: bookCounts[Number(k)] ?? 0}))
-    .sort((a, b) => a.num - b.num), [asset, bookCounts]);
+    .map(([k, title]) => ({
+      num: Number(k),
+      title: isEn ? (title || asset?.bookTitlesAr?.[k] || `Book ${k}`) : (asset?.bookTitlesAr?.[k] || title),
+      count: bookCounts[Number(k)] ?? 0,
+    }))
+    .sort((a, b) => a.num - b.num), [asset, bookCounts, isEn]);
   const chapterByNum = useMemo(() => new Map(chapters.map(c => [c.num, c])), [chapters]);
   const filteredChapters = useMemo(() => {
+    const raw = chapterQuery.trim().toLowerCase();
     const q = normalizeArabic(chapterQuery);
-    if (!q) return chapters;
-    return chapters.filter(c => normalizeArabic(c.title).includes(q) || String(c.num) === chapterQuery.trim() || String(c.num) === String(parseLocalizedNumber(chapterQuery)));
+    if (!q && !raw) return chapters;
+    return chapters.filter(c =>
+      normalizeArabic(c.title).includes(q)
+      || c.title.toLowerCase().includes(raw)
+      || String(c.num) === chapterQuery.trim()
+      || String(c.num) === String(parseLocalizedNumber(chapterQuery))
+    );
   }, [chapters, chapterQuery]);
   const shownChapters = chapterQuery.trim() || chaptersExpanded ? filteredChapters : filteredChapters.slice(0, COLLAPSED_CHAPTERS);
   const popularChapters = useMemo(() => chapters.slice().sort((a, b) => b.count - a.count || a.num - b.num).slice(0, 6), [chapters]);
@@ -331,17 +370,17 @@ export default function HadithLibrary({collectionKey, mode, state, onState, noti
     if (el) { pendingScrollRef.current = null; (el as HTMLElement).scrollIntoView({block: 'start', behavior: 'auto'}); }
   }, [narrations, visibleCount, selectedBook]);
 
-  if (loading) return <section className="panel"><EmptyNote>جارٍ تحميل الأحاديث…</EmptyNote></section>;
-  if (error) return <section className="panel quran-error" role="alert"><h3>تعذر التحميل</h3><p>{error}</p></section>;
+  if (loading) return <section className="panel"><EmptyNote>{isEn ? 'Loading Hadiths…' : 'جارٍ تحميل الأحاديث…'}</EmptyNote></section>;
+  if (error) return <section className="panel quran-error" role="alert"><h3>{isEn ? 'Unable to load' : 'تعذر التحميل'}</h3><p>{error}</p></section>;
 
   return <div className="quran-hadith">
     <div className="quran-section-head">
       <div>
-        <span className="eyebrow">{mode === 'library' ? 'مكتبة الحديث' : 'حفظ السنة'}</span>
-        <p>{mode === 'library' ? 'ابحث في المتون أو الأرقام، وتصفح أبواب الكتاب.' : 'اختر حديثًا للقراءة والحفظ والمراجعة.'}</p>
-        <div className="quran-hadith-summary" aria-label="ملخص المجموعة">
-          <span><strong>{asset?.counts.hadiths.toLocaleString('ar')}</strong> متن متاح</span>
-          <span><strong>{asset?.counts.books.toLocaleString('ar')}</strong> كتابًا</span>
+        <span className="eyebrow">{mode === 'library' ? (isEn ? 'Hadith Library' : 'مكتبة الحديث') : (isEn ? 'Sunnah Memorization' : 'حفظ السنة')}</span>
+        <p>{mode === 'library' ? (isEn ? 'Search Hadith narrations or numbers, and browse chapters.' : 'ابحث في المتون أو الأرقام، وتصفح أبواب الكتاب.') : (isEn ? 'Choose a Hadith to read, memorize, and review.' : 'اختر حديثًا للقراءة والحفظ والمراجعة.')}</p>
+        <div className="quran-hadith-summary" aria-label={isEn ? 'Collection summary' : 'ملخص المجموعة'}>
+          <span><strong>{asset?.counts.hadiths.toLocaleString(numLocale)}</strong> {isEn ? 'narrations' : 'متن متاح'}</span>
+          <span><strong>{asset?.counts.books.toLocaleString(numLocale)}</strong> {isEn ? 'books' : 'كتابًا'}</span>
         </div>
       </div>
     </div>
@@ -350,73 +389,76 @@ export default function HadithLibrary({collectionKey, mode, state, onState, noti
       <section className="panel hdl-search">
         <form className="quran-hadith-search hdl-search-form" onSubmit={event => { event.preventDefault(); runSearch(); }}>
           <div className="hdl-search-row">
-            <label className="hdl-search-main"><Search size={15} aria-hidden="true"/><span className="hdl-sr">بحث في المتن</span><input value={query} onChange={event => setQuery(event.target.value)} placeholder="ابحث في المتن دون الحاجة إلى التشكيل" aria-label="بحث في المتن"/></label>
-            <button className="primary" type="submit">بحث</button>
+            <label className="hdl-search-main"><Search size={15} aria-hidden="true"/><span className="hdl-sr">{isEn ? 'Search Hadith text' : 'بحث في المتن'}</span><input value={query} onChange={event => setQuery(event.target.value)} placeholder={isEn ? 'Search Arabic Hadith text (diacritics optional)' : 'ابحث في المتن دون الحاجة إلى التشكيل'} aria-label={isEn ? 'Search Hadith text' : 'بحث في المتن'}/></label>
+            <button className="primary" type="submit">{isEn ? 'Search' : 'بحث'}</button>
           </div>
           <details className="hdl-advanced" open={Boolean(book.trim() || number.trim()) || undefined}>
-            <summary>بحث متقدم (رقم الكتاب / رقم الحديث)</summary>
+            <summary>{isEn ? 'Advanced Search (Book / Hadith Number)' : 'بحث متقدم (رقم الكتاب / رقم الحديث)'}</summary>
             <div className="hdl-advanced-fields">
-              <label>رقم الكتاب<input value={book} onChange={event => { setBook(event.target.value); setSelectedBook(null); }} inputMode="numeric"/></label>
-              <label>رقم الحديث<input value={number} onChange={event => setNumber(event.target.value)} inputMode="decimal"/></label>
+              <label>{isEn ? 'Book Number' : 'رقم الكتاب'}<input value={book} onChange={event => { setBook(event.target.value); setSelectedBook(null); }} inputMode="numeric"/></label>
+              <label>{isEn ? 'Hadith Number' : 'رقم الحديث'}<input value={number} onChange={event => setNumber(event.target.value)} inputMode="decimal"/></label>
             </div>
           </details>
-          {(searched || query || number || book) && <div className="quran-hadith-search-actions"><button className="soft-btn" type="button" onClick={clearSearch}>مسح البحث</button></div>}
+          {(searched || query || number || book) && <div className="quran-hadith-search-actions"><button className="soft-btn" type="button" onClick={clearSearch}>{isEn ? 'Clear Search' : 'مسح البحث'}</button></div>}
         </form>
       </section>
 
-      {selectedBook == null && !searched && (lastChapter || nav.recent.length > 0 || bookmarkedHere.length > 0) && <section className="panel hdl-quick" aria-label="وصول سريع">
+      {selectedBook == null && !searched && (lastChapter || nav.recent.length > 0 || bookmarkedHere.length > 0) && <section className="panel hdl-quick" aria-label={isEn ? 'Quick access' : 'وصول سريع'}>
         {lastChapter && <button type="button" className="hdl-continue" onClick={() => openBook(lastChapter.num, nav.lastNumber)}>
-          <strong>تابع من حيث توقفت</strong>
-          <span>{lastChapter.title}{nav.lastNumber != null ? ` · حديث ${nav.lastNumber}` : ''}</span>
+          <strong>{isEn ? 'Continue where you left off' : 'تابع من حيث توقفت'}</strong>
+          <span>{lastChapter.title}{nav.lastNumber != null ? (isEn ? ` · Hadith ${nav.lastNumber}` : ` · حديث ${nav.lastNumber}`) : ''}</span>
         </button>}
         {nav.recent.length > 0 && <div className="hdl-chip-group">
-          <h4>آخر ما قرأت</h4>
+          <h4>{isEn ? 'Recently Read' : 'آخر ما قرأت'}</h4>
           <div className="hdl-chips">{nav.recent.map(n => chapterByNum.get(n)).filter((c): c is NonNullable<typeof c> => Boolean(c)).map(c => <button key={c.num} type="button" className="hdl-chip" onClick={() => openBook(c.num)}>{c.title}</button>)}</div>
         </div>}
         {bookmarkedHere.length > 0 && <div className="hdl-chip-group">
-          <h4>علاماتي</h4>
-          <div className="hdl-chips">{bookmarkedHere.map(b => <button key={b.id} type="button" className="hdl-chip" onClick={() => { setBook(''); setSelectedBook(null); setQuery(''); setNumber(String(b.hadithNumber)); const hit = asset?.hadiths.filter(h => h.number_in_collection === b.hadithNumber) ?? []; setNarrations(hit); setMatchingCount(hit.length); setVisibleCount(RESULTS_PAGE_SIZE); setSearched(true); resultsRef.current?.scrollIntoView({block: 'start', behavior: 'smooth'}); }}>حديث {b.hadithNumber}</button>)}</div>
+          <h4>{isEn ? 'My Bookmarks' : 'علاماتي'}</h4>
+          <div className="hdl-chips">{bookmarkedHere.map(b => <button key={b.id} type="button" className="hdl-chip" onClick={() => { setBook(''); setSelectedBook(null); setQuery(''); setNumber(String(b.hadithNumber)); const hit = asset?.hadiths.filter(h => h.number_in_collection === b.hadithNumber) ?? []; setNarrations(hit); setMatchingCount(hit.length); setVisibleCount(RESULTS_PAGE_SIZE); setSearched(true); resultsRef.current?.scrollIntoView({block: 'start', behavior: 'smooth'}); }}>{isEn ? `Hadith ${b.hadithNumber}` : `حديث ${b.hadithNumber}`}</button>)}</div>
         </div>}
       </section>}
 
       {selectedBook == null && <section className="panel hdl-chapters quran-hadith-books">
         <div className="quran-hadith-books-head">
-          <div><h3>أبواب الكتاب</h3><span>{chapters.length} كتابًا</span></div>
+          <div><h3>{isEn ? 'Chapters' : 'أبواب الكتاب'}</h3><span>{isEn ? `${chapters.length} books` : `${chapters.length} كتابًا`}</span></div>
         </div>
-        <label className="hdl-chapter-search"><Search size={14} aria-hidden="true"/><input value={chapterQuery} onChange={event => setChapterQuery(event.target.value)} placeholder="ابحث في الأبواب بالاسم أو الرقم" aria-label="بحث في الأبواب"/></label>
+        <label className="hdl-chapter-search"><Search size={14} aria-hidden="true"/><input value={chapterQuery} onChange={event => setChapterQuery(event.target.value)} placeholder={isEn ? 'Search chapters by title or number' : 'ابحث في الأبواب بالاسم أو الرقم'} aria-label={isEn ? 'Search chapters' : 'بحث في الأبواب'}/></label>
         {!chapterQuery.trim() && popularChapters.length > 0 && <div className="hdl-chip-group">
-          <h4>الأكثر أحاديثًا</h4>
-          <div className="hdl-chips">{popularChapters.map(c => <button key={c.num} type="button" className="hdl-chip" onClick={() => openBook(c.num)}>{c.title}<small>{c.count.toLocaleString('ar')}</small></button>)}</div>
+          <h4>{isEn ? 'Most Narrations' : 'الأكثر أحاديثًا'}</h4>
+          <div className="hdl-chips">{popularChapters.map(c => <button key={c.num} type="button" className="hdl-chip" onClick={() => openBook(c.num)}>{c.title}<small>{c.count.toLocaleString(numLocale)}</small></button>)}</div>
         </div>}
         <ul className="hdl-chapter-list" ref={bookGridRef}>
           {shownChapters.map(c => <li key={c.num}>
             <button type="button" className="hdl-chapter" onClick={e => { e.currentTarget.blur(); openBook(c.num); }}>
               <strong>{c.num}</strong>
               <span>{c.title}</span>
-              <small>{c.count.toLocaleString('ar')} حديث</small>
+              <small>{isEn ? `${c.count.toLocaleString(numLocale)} hadiths` : `${c.count.toLocaleString('ar')} حديث`}</small>
             </button>
           </li>)}
-          {shownChapters.length === 0 && <li className="hdl-empty">لا يوجد باب بهذا الاسم أو الرقم.</li>}
+          {shownChapters.length === 0 && <li className="hdl-empty">{isEn ? 'No chapter matches this title or number.' : 'لا يوجد باب بهذا الاسم أو الرقم.'}</li>}
         </ul>
         {!chapterQuery.trim() && filteredChapters.length > COLLAPSED_CHAPTERS && <button type="button" className="soft-btn hdl-chapters-toggle" onClick={() => setChaptersExpanded(v => !v)} aria-expanded={chaptersExpanded}>
-          {chaptersExpanded ? 'عرض أقل' : `عرض كل الأبواب (${filteredChapters.length.toLocaleString('ar')})`}
+          {chaptersExpanded ? (isEn ? 'Show Less' : 'عرض أقل') : (isEn ? `Show All Chapters (${filteredChapters.length.toLocaleString(numLocale)})` : `عرض كل الأبواب (${filteredChapters.length.toLocaleString('ar')})`)}
         </button>}
       </section>}
 
       <section className="panel quran-hadith-results" ref={resultsRef}>
-        {selectedBook != null && <div className="hdl-chapter-bar" role="navigation" aria-label="التنقل بين الأبواب">
-          <button type="button" className="soft-btn hdl-bar-back" onClick={clearSearch}><ChevronRight size={15} aria-hidden="true"/> الأبواب</button>
-          <div className="hdl-bar-title"><strong>{chapterByNum.get(selectedBook)?.title ?? `كتاب ${selectedBook}`}</strong><small>باب {selectedBook} · {matchingCount.toLocaleString('ar')} حديث</small></div>
+        {selectedBook != null && <div className="hdl-chapter-bar" role="navigation" aria-label={isEn ? 'Chapter navigation' : 'التنقل بين الأبواب'}>
+          <button type="button" className="soft-btn hdl-bar-back" onClick={clearSearch}>{isEn ? <ChevronLeft size={15} aria-hidden="true"/> : <ChevronRight size={15} aria-hidden="true"/>} {isEn ? 'Chapters' : 'الأبواب'}</button>
+          <div className="hdl-bar-title">
+            <strong>{chapterByNum.get(selectedBook)?.title ?? (isEn ? `Book ${selectedBook}` : `كتاب ${selectedBook}`)}</strong>
+            <small>{isEn ? `Book ${selectedBook} · ${matchingCount.toLocaleString(numLocale)} hadiths` : `باب ${selectedBook} · ${matchingCount.toLocaleString('ar')} حديث`}</small>
+          </div>
           <div className="hdl-bar-steps">
-            <button type="button" className="soft-btn" disabled={!prevChapter} onClick={() => prevChapter && openBook(prevChapter.num)} aria-label={prevChapter ? `الباب السابق: ${prevChapter.title}` : 'لا يوجد باب سابق'}><ChevronRight size={16} aria-hidden="true"/></button>
-            <button type="button" className="soft-btn" disabled={!nextChapter} onClick={() => nextChapter && openBook(nextChapter.num)} aria-label={nextChapter ? `الباب التالي: ${nextChapter.title}` : 'لا يوجد باب تالٍ'}><ChevronLeft size={16} aria-hidden="true"/></button>
+            <button type="button" className="soft-btn" disabled={!prevChapter} onClick={() => prevChapter && openBook(prevChapter.num)} aria-label={prevChapter ? (isEn ? `Previous chapter: ${prevChapter.title}` : `الباب السابق: ${prevChapter.title}`) : (isEn ? 'No previous chapter' : 'لا يوجد باب سابق')}>{isEn ? <ChevronLeft size={16} aria-hidden="true"/> : <ChevronRight size={16} aria-hidden="true"/>}</button>
+            <button type="button" className="soft-btn" disabled={!nextChapter} onClick={() => nextChapter && openBook(nextChapter.num)} aria-label={nextChapter ? (isEn ? `Next chapter: ${nextChapter.title}` : `الباب التالي: ${nextChapter.title}`) : (isEn ? 'No next chapter' : 'لا يوجد باب تالٍ')}>{isEn ? <ChevronRight size={16} aria-hidden="true"/> : <ChevronLeft size={16} aria-hidden="true"/>}</button>
           </div>
         </div>}
         <div className="quran-hadith-results-head" aria-live="polite">
-          <h3>{searched ? (selectedBook != null ? 'أحاديث الباب' : 'نتائج البحث') : 'أحاديث الكتاب'}</h3>
-          <span>{matchingCount.toLocaleString('ar')} حديث</span>
+          <h3>{searched ? (selectedBook != null ? (isEn ? 'Chapter Hadiths' : 'أحاديث الباب') : (isEn ? 'Search Results' : 'نتائج البحث')) : (isEn ? 'Collection Hadiths' : 'أحاديث الكتاب')}</h3>
+          <span>{isEn ? `${matchingCount.toLocaleString(numLocale)} hadiths` : `${matchingCount.toLocaleString('ar')} حديث`}</span>
         </div>
-        {narrations.length === 0 && searched ? <EmptyNote>لا توجد نتائج مطابقة. جرّب رقمًا أو كلمة أخرى.</EmptyNote> : narrations.length === 0 ? <EmptyNote>لا توجد أحاديث مطابقة في هذا القسم.</EmptyNote> : <ul className="quran-hadith-list">
+        {narrations.length === 0 && searched ? <EmptyNote>{isEn ? 'No matching results. Try another number or keyword.' : 'لا توجد نتائج مطابقة. جرّب رقمًا أو كلمة أخرى.'}</EmptyNote> : narrations.length === 0 ? <EmptyNote>{isEn ? 'No Hadiths found in this section.' : 'لا توجد أحاديث مطابقة في هذا القسم.'}</EmptyNote> : <ul className="quran-hadith-list">
           {narrations.slice(0, visibleCount).map(item => {
             const bookmarked = state.hadithBookmarks.some(b => b.collectionKey === effectiveCollection && b.hadithNumber === item.number_in_collection);
             const inMemorization = state.passages.some(p => p.contentType === 'hadith' && p.collectionKey === effectiveCollection && p.hadithNumber === item.number_in_collection);
@@ -424,33 +466,33 @@ export default function HadithLibrary({collectionKey, mode, state, onState, noti
             const expanded = expandedIds.has(item.id);
             return <li key={item.id} data-hadith={item.number_in_collection}>
               <header>
-                <span className="quran-hadith-number">حديث {item.number_in_collection}</span>
-                {item.book != null && selectedBook == null && <span className="quran-hadith-book-name">{asset?.bookTitlesAr?.[String(item.book)] || `كتاب ${item.book}`}</span>}
-                {item.arabicnumber !== item.number_in_collection && <span className="quran-hadith-reference">المرجع {item.arabicnumber}</span>}
+                <span className="quran-hadith-number">{isEn ? `Hadith ${item.number_in_collection}` : `حديث ${item.number_in_collection}`}</span>
+                {item.book != null && selectedBook == null && <span className="quran-hadith-book-name">{bookLabel(item.book)}</span>}
+                {item.arabicnumber !== item.number_in_collection && <span className="quran-hadith-reference">{isEn ? `Ref. ${item.arabicnumber}` : `المرجع ${item.arabicnumber}`}</span>}
               </header>
-              <p className={`quran-hadith-text${isLong && !expanded ? ' hdl-clamped' : ''}`} dir="rtl" lang="ar">{item.text_arabic}</p>
-              {isLong && <button type="button" className="hdl-more" aria-expanded={expanded} onClick={() => toggleExpanded(item.id)}>{expanded ? 'عرض أقل' : 'اقرأ المزيد'}</button>}
-              {item.grading_text && <p className="small muted">الحكم: {item.grading_text}</p>}
-              <div className="quran-hadith-actions hdl-actions" role="group" aria-label="إجراءات الحديث">
-                <button className="soft-btn hdl-icon" type="button" aria-pressed={bookmarked} aria-label={bookmarked ? 'إزالة العلامة' : 'حفظ علامة'} title={bookmarked ? 'إزالة العلامة' : 'حفظ علامة'} onClick={() => toggleBookmark(item)}>{bookmarked ? <BookmarkCheck size={17}/> : <Bookmark size={17}/>}</button>
-                <button className="soft-btn hdl-icon" type="button" aria-pressed={inMemorization} aria-label={inMemorization ? 'إزالة من خطة الحفظ' : 'إضافة لحفظ السنة'} title={inMemorization ? 'في قائمة الحفظ' : 'إضافة لحفظ السنة'} onClick={() => toggleMemorizeHadith(item)}><GraduationCap size={17}/></button>
-                <button className="soft-btn hdl-icon" type="button" aria-label="تأمل خاص" title="تأمل خاص" aria-expanded={reflectingId === item.id} onClick={() => { setReflectingId(reflectingId === item.id ? null : item.id); setReflectionDraft(''); }}><PenLine size={17}/></button>
-                <button className="soft-btn hdl-icon" type="button" aria-label="نسخ الحديث" title="نسخ" onClick={() => copyHadith(item)}><Copy size={17}/></button>
-                <button className="soft-btn hdl-icon" type="button" aria-label="مشاركة الحديث" title="مشاركة" onClick={() => shareHadith(item)}><Share2 size={17}/></button>
-                {item.reference_url && <a className="soft-btn hdl-icon" href={item.reference_url} target="_blank" rel="noopener noreferrer" aria-label="المصدر على sunnah.com" title="المصدر"><ExternalLink size={17}/></a>}
+              <p className={`quran-hadith-text${isLong && !expanded ? ' hdl-clamped' : ''}`} dir="rtl" lang="ar" data-no-translate="true">{item.text_arabic}</p>
+              {isLong && <button type="button" className="hdl-more" aria-expanded={expanded} onClick={() => toggleExpanded(item.id)}>{expanded ? (isEn ? 'Show Less' : 'عرض أقل') : (isEn ? 'Read More' : 'اقرأ المزيد')}</button>}
+              {item.grading_text && <p className="small muted">{isEn ? 'Grade:' : 'الحكم:'} {item.grading_text}</p>}
+              <div className="quran-hadith-actions hdl-actions" role="group" aria-label={isEn ? 'Hadith actions' : 'إجراءات الحديث'}>
+                <button className="soft-btn hdl-icon" type="button" aria-pressed={bookmarked} aria-label={bookmarked ? (isEn ? 'Remove bookmark' : 'إزالة العلامة') : (isEn ? 'Bookmark Hadith' : 'حفظ علامة')} title={bookmarked ? (isEn ? 'Remove bookmark' : 'إزالة العلامة') : (isEn ? 'Bookmark' : 'حفظ علامة')} onClick={() => toggleBookmark(item)}>{bookmarked ? <BookmarkCheck size={17}/> : <Bookmark size={17}/>}</button>
+                <button className="soft-btn hdl-icon" type="button" aria-pressed={inMemorization} aria-label={inMemorization ? (isEn ? 'Remove from memorization plan' : 'إزالة من خطة الحفظ') : (isEn ? 'Add to Sunnah memorization' : 'إضافة لحفظ السنة')} title={inMemorization ? (isEn ? 'In memorization plan' : 'في قائمة الحفظ') : (isEn ? 'Add to memorization' : 'إضافة لحفظ السنة')} onClick={() => toggleMemorizeHadith(item)}><GraduationCap size={17}/></button>
+                <button className="soft-btn hdl-icon" type="button" aria-label={isEn ? 'Private reflection' : 'تأمل خاص'} title={isEn ? 'Private reflection' : 'تأمل خاص'} aria-expanded={reflectingId === item.id} onClick={() => { setReflectingId(reflectingId === item.id ? null : item.id); setReflectionDraft(''); }}><PenLine size={17}/></button>
+                <button className="soft-btn hdl-icon" type="button" aria-label={isEn ? 'Copy Hadith' : 'نسخ الحديث'} title={isEn ? 'Copy' : 'نسخ'} onClick={() => copyHadith(item)}><Copy size={17}/></button>
+                <button className="soft-btn hdl-icon" type="button" aria-label={isEn ? 'Share Hadith' : 'مشاركة الحديث'} title={isEn ? 'Share' : 'مشاركة'} onClick={() => shareHadith(item)}><Share2 size={17}/></button>
+                {item.reference_url && <a className="soft-btn hdl-icon" href={item.reference_url} target="_blank" rel="noopener noreferrer" aria-label={isEn ? 'View source on sunnah.com' : 'المصدر على sunnah.com'} title={isEn ? 'Source' : 'المصدر'}><ExternalLink size={17}/></a>}
               </div>
               {reflectingId === item.id && <div className="quran-inline-form">
-                <textarea aria-label="تأمل شخصي في الحديث" value={reflectionDraft} onChange={event => setReflectionDraft(event.target.value)} maxLength={2000} placeholder="تأمل شخصي خاص (ما العمل الذي ستطبقه؟)"/>
+                <textarea aria-label={isEn ? 'Personal Hadith reflection' : 'تأمل شخصي في الحديث'} value={reflectionDraft} onChange={event => setReflectionDraft(event.target.value)} maxLength={2000} placeholder={isEn ? 'Private personal reflection (What action will you apply?)' : 'تأمل شخصي خاص (ما العمل الذي ستطبقه؟)'}/>
                 <div>
-                  <button className="primary" type="button" onClick={() => saveReflection(item)}>حفظ التأمل</button>
-                  <button className="soft-btn" type="button" onClick={() => { setReflectingId(null); setReflectionDraft(''); }}>إلغاء</button>
+                  <button className="primary" type="button" onClick={() => saveReflection(item)}>{isEn ? 'Save Reflection' : 'حفظ التأمل'}</button>
+                  <button className="soft-btn" type="button" onClick={() => { setReflectingId(null); setReflectionDraft(''); }}>{isEn ? 'Cancel' : 'إلغاء'}</button>
                 </div>
               </div>}
             </li>;
           })}
         </ul>}
         {narrations.length > visibleCount && <button className="soft-btn quran-hadith-more" type="button" onClick={() => setVisibleCount(count => count + RESULTS_PAGE_SIZE)}>
-          عرض المزيد ({(narrations.length - visibleCount).toLocaleString('ar')} متبقٍ)
+          {isEn ? `Show More (${(narrations.length - visibleCount).toLocaleString(numLocale)} remaining)` : `عرض المزيد (${(narrations.length - visibleCount).toLocaleString('ar')} متبقٍ)`}
         </button>}
       </section>
     </>}
@@ -485,24 +527,28 @@ export default function HadithLibrary({collectionKey, mode, state, onState, noti
 
       return <>
         <section className="panel hdl-mem-bar">
-          <div className="switch-row" role="tablist" aria-label="اختر كتاب الحديث للحفظ">
-            <button type="button" role="tab" aria-selected={effectiveCollection === 'bukhari'} className={effectiveCollection === 'bukhari' ? 'selected' : ''} onClick={() => { setActiveCollection('bukhari'); setMemQuery(''); }}>صحيح البخاري</button>
-            <button type="button" role="tab" aria-selected={effectiveCollection === 'muslim'} className={effectiveCollection === 'muslim' ? 'selected' : ''} onClick={() => { setActiveCollection('muslim'); setMemQuery(''); }}>صحيح مسلم</button>
+          <div className="switch-row" role="tablist" aria-label={isEn ? 'Select Hadith collection to memorize' : 'اختر كتاب الحديث للحفظ'}>
+            <button type="button" role="tab" aria-selected={effectiveCollection === 'bukhari'} className={effectiveCollection === 'bukhari' ? 'selected' : ''} onClick={() => { setActiveCollection('bukhari'); setMemQuery(''); }}>{collectionNames.bukhari}</button>
+            <button type="button" role="tab" aria-selected={effectiveCollection === 'muslim'} className={effectiveCollection === 'muslim' ? 'selected' : ''} onClick={() => { setActiveCollection('muslim'); setMemQuery(''); }}>{collectionNames.muslim}</button>
           </div>
-          <div className="hdl-mem-stats" aria-label="ملخص حفظ السنة">
-            <div><strong>{hadithPassages.length.toLocaleString('ar')}</strong><span>في خطة الحفظ</span></div>
-            <div><strong>{dueCount.toLocaleString('ar')}</strong><span>مستحق للمراجعة</span></div>
-            <div><strong>{masteredCount.toLocaleString('ar')}</strong><span>متقن</span></div>
+          <div className="hdl-mem-stats" aria-label={isEn ? 'Sunnah memorization summary' : 'ملخص حفظ السنة'}>
+            <div><strong>{hadithPassages.length.toLocaleString(numLocale)}</strong><span>{isEn ? 'In Plan' : 'في خطة الحفظ'}</span></div>
+            <div><strong>{dueCount.toLocaleString(numLocale)}</strong><span>{isEn ? 'Due for Review' : 'مستحق للمراجعة'}</span></div>
+            <div><strong>{masteredCount.toLocaleString(numLocale)}</strong><span>{isEn ? 'Mastered' : 'متقن'}</span></div>
           </div>
         </section>
 
         <section className="panel hdl-mem-list">
           <div className="quran-hadith-results-head">
-            <h3>أحاديثي للحفظ والمراجعة ({COLLECTION_NAMES[effectiveCollection]})</h3>
-            <span>{hadithPassages.length.toLocaleString('ar')} حديث</span>
+            <h3>{isEn ? `My Hadiths for Memorization & Review (${collectionNames[effectiveCollection]})` : `أحاديثي للحفظ والمراجعة (${collectionNames[effectiveCollection]})`}</h3>
+            <span>{isEn ? `${hadithPassages.length.toLocaleString(numLocale)} hadiths` : `${hadithPassages.length.toLocaleString('ar')} حديث`}</span>
           </div>
           {hadithPassages.length === 0 ? (
-            <EmptyNote>لم تُضف أحاديث بعد من {COLLECTION_NAMES[effectiveCollection]}. اختر حديثًا من الأسفل أو من مكتبة الحديث لتبدأ الحفظ والمراجعة المتباعدة.</EmptyNote>
+            <EmptyNote>
+              {isEn
+                ? `No Hadiths added from ${collectionNames[effectiveCollection]} yet. Pick a Hadith below or from the Hadith Library to begin spaced-repetition memorization.`
+                : `لم تُضف أحاديث بعد من ${collectionNames[effectiveCollection]}. اختر حديثًا من الأسفل أو من مكتبة الحديث لتبدأ الحفظ والمراجعة المتباعدة.`}
+            </EmptyNote>
           ) : (
             <ul className="quran-hadith-list">
               {hadithPassages.map(passage => {
@@ -515,32 +561,32 @@ export default function HadithLibrary({collectionKey, mode, state, onState, noti
                 }));
                 return <li key={passage.id} className="hdl-mem-card">
                   <header>
-                    <span className="quran-hadith-number">حديث {passage.hadithNumber}</span>
-                    <span className="hdl-mem-badge" data-state={passage.state}>{PASSAGE_STATE_LABELS[passage.state]}</span>
-                    <span className="small muted">{isDue ? 'مستحق اليوم' : `المراجعة: ${passage.dueDate}`}</span>
+                    <span className="quran-hadith-number">{isEn ? `Hadith ${passage.hadithNumber}` : `حديث ${passage.hadithNumber}`}</span>
+                    <span className="hdl-mem-badge" data-state={passage.state}>{stateLabels[passage.state]}</span>
+                    <span className="small muted">{isDue ? (isEn ? 'Due Today' : 'مستحق اليوم') : (isEn ? `Next review: ${passage.dueDate}` : `المراجعة: ${passage.dueDate}`)}</span>
                   </header>
                   {item ? (
                     viewMode === 'hidden' ? (
-                      <p className="hdl-mem-masked">المتن مخفي لاختبار استظهارك — حاول تسميعه ثم اضغط «إظهار المتن» للتحقق.</p>
+                      <p className="hdl-mem-masked">{isEn ? 'Text hidden for recall — recite from memory, then tap "Show Text" to check.' : 'المتن مخفي لاختبار استظهارك — حاول تسميعه ثم اضغط «إظهار المتن» للتحقق.'}</p>
                     ) : viewMode === 'hint' ? (
-                      <p className="quran-hadith-text" dir="rtl" lang="ar">{previewHadithHint(item.text_arabic)}</p>
+                      <p className="quran-hadith-text" dir="rtl" lang="ar" data-no-translate="true">{previewHadithHint(item.text_arabic)}</p>
                     ) : (
-                      <p className="quran-hadith-text" dir="rtl" lang="ar">{item.text_arabic}</p>
+                      <p className="quran-hadith-text" dir="rtl" lang="ar" data-no-translate="true">{item.text_arabic}</p>
                     )
                   ) : (
-                    <p className="muted small">تعذر العثور على متن الحديث رقم {passage.hadithNumber}.</p>
+                    <p className="muted small">{isEn ? `Could not find Hadith #${passage.hadithNumber}.` : `تعذر العثور على متن الحديث رقم ${passage.hadithNumber}.`}</p>
                   )}
                   <div className="hdl-mem-controls">
                     <button type="button" className="soft-btn" onClick={cycleReveal}>
-                      {viewMode === 'full' ? <><EyeOff size={15}/> إخفاء جزئي للاختبار</> : viewMode === 'hint' ? <><EyeOff size={15}/> إخفاء كامل</> : <><Eye size={15}/> إظهار المتن</>}
+                      {viewMode === 'full' ? <><EyeOff size={15}/> {isEn ? 'Partial Hide' : 'إخفاء جزئي للاختبار'}</> : viewMode === 'hint' ? <><EyeOff size={15}/> {isEn ? 'Hide All' : 'إخفاء كامل'}</> : <><Eye size={15}/> {isEn ? 'Show Text' : 'إظهار المتن'}</>}
                     </button>
-                    <button type="button" className="icon-btn danger" aria-label="إزالة من خطة الحفظ" onClick={() => item ? toggleMemorizeHadith(item) : patch({passages: state.passages.filter(p => p.id !== passage.id)})}><Trash2 size={15}/></button>
+                    <button type="button" className="icon-btn danger" aria-label={isEn ? 'Remove from memorization plan' : 'إزالة من خطة الحفظ'} onClick={() => item ? toggleMemorizeHadith(item) : patch({passages: state.passages.filter(p => p.id !== passage.id)})}><Trash2 size={15}/></button>
                   </div>
-                  <div className="hdl-mem-review" role="group" aria-label="تقييم الحفظ">
-                    <button type="button" className="soft-btn" onClick={() => reviewHadithPassage(passage, 2)}>أحتاج مراجعة</button>
-                    <button type="button" className="soft-btn" onClick={() => reviewHadithPassage(passage, 3)}>تذكرت بصعوبة</button>
-                    <button type="button" className="soft-btn" onClick={() => reviewHadithPassage(passage, 4)}>حفظ جيد</button>
-                    <button type="button" className="primary" onClick={() => reviewHadithPassage(passage, 5)}><Check size={15}/> متقن</button>
+                  <div className="hdl-mem-review" role="group" aria-label={isEn ? 'Rate recall' : 'تقييم الحفظ'}>
+                    <button type="button" className="soft-btn" onClick={() => reviewHadithPassage(passage, 2)}>{isEn ? 'Needs Review' : 'أحتاج مراجعة'}</button>
+                    <button type="button" className="soft-btn" onClick={() => reviewHadithPassage(passage, 3)}>{isEn ? 'Hard' : 'تذكرت بصعوبة'}</button>
+                    <button type="button" className="soft-btn" onClick={() => reviewHadithPassage(passage, 4)}>{isEn ? 'Good' : 'حفظ جيد'}</button>
+                    <button type="button" className="primary" onClick={() => reviewHadithPassage(passage, 5)}><Check size={15}/> {isEn ? 'Mastered' : 'متقن'}</button>
                   </div>
                 </li>;
               })}
@@ -549,18 +595,18 @@ export default function HadithLibrary({collectionKey, mode, state, onState, noti
         </section>
 
         <section className="panel hdl-mem-picker">
-          <h3>أضف حديثًا إلى خطة الحفظ</h3>
+          <h3>{isEn ? 'Add a Hadith to Your Plan' : 'أضف حديثًا إلى خطة الحفظ'}</h3>
           <label className="hdl-chapter-search">
             <Search size={14} aria-hidden="true"/>
-            <input value={memQuery} onChange={e => setMemQuery(e.target.value)} placeholder="ابحث بكلمة أو رقم حديث لإضافته للحفظ" aria-label="بحث عن حديث للحفظ"/>
+            <input value={memQuery} onChange={e => setMemQuery(e.target.value)} placeholder={isEn ? 'Search by keyword or Hadith number to add' : 'ابحث بكلمة أو رقم حديث لإضافته للحفظ'} aria-label={isEn ? 'Search Hadith to memorize' : 'بحث عن حديث للحفظ'}/>
           </label>
           {!memQuery.trim() && bookmarkedCandidates.length > 0 && <div className="hdl-chip-group">
-            <h4>من علاماتك المحفوظة</h4>
+            <h4>{isEn ? 'From Your Bookmarks' : 'من علاماتك المحفوظة'}</h4>
             <div className="hdl-chips">
               {bookmarkedCandidates.map(h => {
                 const added = hadithPassages.some(p => p.hadithNumber === h.number_in_collection);
                 return <button key={h.id} type="button" className="hdl-chip" onClick={() => toggleMemorizeHadith(h)}>
-                  {added ? <Check size={13}/> : <Plus size={13}/>} حديث {h.number_in_collection}
+                  {added ? <Check size={13}/> : <Plus size={13}/>} {isEn ? `Hadith ${h.number_in_collection}` : `حديث ${h.number_in_collection}`}
                 </button>;
               })}
             </div>
@@ -570,18 +616,18 @@ export default function HadithLibrary({collectionKey, mode, state, onState, noti
               const added = hadithPassages.some(p => p.hadithNumber === h.number_in_collection);
               return <li key={h.id}>
                 <header>
-                  <span className="quran-hadith-number">حديث {h.number_in_collection}</span>
-                  {h.book != null && <span className="quran-hadith-book-name">{asset?.bookTitlesAr?.[String(h.book)] || `كتاب ${h.book}`}</span>}
+                  <span className="quran-hadith-number">{isEn ? `Hadith ${h.number_in_collection}` : `حديث ${h.number_in_collection}`}</span>
+                  {h.book != null && <span className="quran-hadith-book-name">{bookLabel(h.book)}</span>}
                 </header>
-                <p className="quran-hadith-text hdl-clamped" dir="rtl" lang="ar">{h.text_arabic}</p>
+                <p className="quran-hadith-text hdl-clamped" dir="rtl" lang="ar" data-no-translate="true">{h.text_arabic}</p>
                 <div className="hdl-actions">
                   <button type="button" className={added ? 'soft-btn' : 'primary'} onClick={() => toggleMemorizeHadith(h)}>
-                    {added ? <><Check size={15}/> مضاف لقائمة الحفظ</> : <><Plus size={15}/> إضافة لحفظ السنة</>}
+                    {added ? <><Check size={15}/> {isEn ? 'In Memorization Plan' : 'مضاف لقائمة الحفظ'}</> : <><Plus size={15}/> {isEn ? 'Add to Plan' : 'إضافة لحفظ السنة'}</>}
                   </button>
                 </div>
               </li>;
             })}
-            {candidateHadiths.length === 0 && <EmptyNote>لا توجد نتائج مطابقة للبحث.</EmptyNote>}
+            {candidateHadiths.length === 0 && <EmptyNote>{isEn ? 'No matching results found.' : 'لا توجد نتائج مطابقة للبحث.'}</EmptyNote>}
           </ul>
         </section>
       </>;

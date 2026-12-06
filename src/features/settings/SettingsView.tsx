@@ -38,6 +38,8 @@ import NotificationSettings, {
 import SoundPanel from '../../views/notifications/SoundPanel';
 import {AppearancePanel} from '../../AppearanceToggle';
 import {FontScalePanel} from '../../FontScalePanel';
+import {LanguagePanel} from '../../i18n/LanguageToggle';
+import {useLocale} from '../../i18n/locale';
 import {InstallGuidePanel} from '../../InstallApp';
 import {LOCAL_ONLY} from '../../config';
 import {notifyNativePrefsChanged} from '../../notifications/native-prayer-scheduler';
@@ -79,6 +81,8 @@ function tabForOpenSection(section: OpenSection | null): SettingsTab {
 }
 
 export default function SettingsView({state, onReplace, notify, onOpenProfile, onOpenLicenses}: Props) {
+  const locale = useLocale();
+  const isEn = locale === 'en';
   const entitlement = useEntitlement();
   const canBackup = canExportImportBackup(entitlement.premium, entitlement.enforced);
   // الأهداف المخفية بعد انتهاء الاشتراك لا تظهر في قوائم التذكيرات ولا في سياق المخطط.
@@ -166,9 +170,9 @@ export default function SettingsView({state, onReplace, notify, onOpenProfile, o
       a.click();
       a.remove();
       URL.revokeObjectURL(url);
-      notify('تم تصدير النسخة الاحتياطية المحلية');
+      notify(isEn ? 'Local backup exported' : 'تم تصدير النسخة الاحتياطية المحلية');
     } catch {
-      notify('تعذر تصدير النسخة الاحتياطية');
+      notify(isEn ? 'Unable to export local backup' : 'تعذر تصدير النسخة الاحتياطية');
     }
   };
 
@@ -179,18 +183,18 @@ export default function SettingsView({state, onReplace, notify, onOpenProfile, o
       const restored = importLocalBackup(text);
       if (restored) onReplace(restored);
       void getLocalStorageSummary().then(setStorageSummary);
-      notify('تم استيراد النسخة الاحتياطية بنجاح');
+      notify(isEn ? 'Backup imported successfully' : 'تم استيراد النسخة الاحتياطية بنجاح');
     } catch (err) {
-      notify(err instanceof Error ? err.message : 'تعذر قراءة ملف النسخة الاحتياطية');
+      notify(err instanceof Error ? err.message : (isEn ? 'Unable to read backup file' : 'تعذر قراءة ملف النسخة الاحتياطية'));
     }
   };
 
   const enablePersistentStorage = async () => {
     const granted = await requestPersistentStorage();
     void getLocalStorageSummary().then(setStorageSummary);
-    if (granted === true) notify('تم تثبيت التخزين المحلي الدائم على هذا الجهاز');
-    else if (granted === false) notify('المتصفح لم يمنح تثبيتًا تلقائيًا للتخزين الدائم، لكن البيانات تبقى محفوظة محليًا.');
-    else notify('التخزين المحلي يعمل على هذا الجهاز');
+    if (granted === true) notify(isEn ? 'Persistent local storage enabled on this device' : 'تم تثبيت التخزين المحلي الدائم على هذا الجهاز');
+    else if (granted === false) notify(isEn ? 'Browser did not grant automatic persistence, but your data remains saved locally.' : 'المتصفح لم يمنح تثبيتًا تلقائيًا للتخزين الدائم، لكن البيانات تبقى محفوظة محليًا.');
+    else notify(isEn ? 'Local storage is active on this device' : 'التخزين المحلي يعمل على هذا الجهاز');
   };
 
   const reset = async () => {
@@ -200,7 +204,7 @@ export default function SettingsView({state, onReplace, notify, onOpenProfile, o
       report = await deleteAllLocalData();
     } catch {
       setConfirmReset(false);
-      notify('تعذر حذف كل البيانات المحلية. أعد المحاولة أو أعد تشغيل التطبيق.');
+      notify(isEn ? 'Unable to delete all local data. Please retry or restart the app.' : 'تعذر حذف كل البيانات المحلية. أعد المحاولة أو أعد تشغيل التطبيق.');
       return;
     }
     onReplace(createSeed());
@@ -211,11 +215,15 @@ export default function SettingsView({state, onReplace, notify, onOpenProfile, o
     setConfirmReset(false);
     void getLocalStorageSummary().then(setStorageSummary);
     if (report.failed.length > 0) {
-      notify(`حُذف معظم البيانات، وتعذر حذف ${report.failed.length} عنصرًا. أعد المحاولة بعد إغلاق التطبيق وفتحه.`);
+      notify(isEn
+        ? `Most data cleared, but ${report.failed.length} items could not be deleted. Reopen the app and retry.`
+        : `حُذف معظم البيانات، وتعذر حذف ${report.failed.length} عنصرًا. أعد المحاولة بعد إغلاق التطبيق وفتحه.`);
       return;
     }
-    const parts = [`${report.storageKeys.length} مفتاحًا`, `${report.databases.length} قاعدة`, `${report.caches.length} ذاكرة`];
-    notify(`تم حذف البيانات: ${parts.join(' · ')}`);
+    const parts = isEn
+      ? [`${report.storageKeys.length} keys`, `${report.databases.length} databases`, `${report.caches.length} caches`]
+      : [`${report.storageKeys.length} مفتاحًا`, `${report.databases.length} قاعدة`, `${report.caches.length} ذاكرة`];
+    notify(isEn ? `Local data cleared: ${parts.join(' · ')}` : `تم حذف البيانات: ${parts.join(' · ')}`);
   };
 
   const adhanAudioPanel = (
@@ -225,9 +233,9 @@ export default function SettingsView({state, onReplace, notify, onOpenProfile, o
   );
 
   return (
-    <div className="settings-hub" dir="rtl">
+    <div className="settings-hub">
       <div className="page-intro">
-        <h1>الإعدادات والمنبهات</h1>
+        <h1>{isEn ? 'Settings & Alerts' : 'الإعدادات والمنبهات'}</h1>
       </div>
 
       {/* البند 24: عنوان واحد للشاشة بدل ثلاث صيغ مكررة (كان: «التحكم والتنبيهات»
@@ -235,9 +243,11 @@ export default function SettingsView({state, onReplace, notify, onOpenProfile, o
           واحد صريح بدل صيغة «ماذا يُنبّهني / كيف يبدو التنبيه» الغامضة.
           التبويبات الخمسة كما هي، ولم يُحذف أي زر. */}
       <p className="muted small settings-concepts">
-        «الصوت» يضبط شكل التنبيه، وباقي التبويبات تضبط متى تُنبَّه.
+        {isEn
+          ? '"Sound" controls how alerts sound; the other tabs control when you are notified.'
+          : '«الصوت» يضبط شكل التنبيه، وباقي التبويبات تضبط متى تُنبَّه.'}
       </p>
-      <nav className="settings-tabs" role="tablist" aria-label="أقسام الإعدادات">
+      <nav className="settings-tabs" role="tablist" aria-label={isEn ? 'Settings sections' : 'أقسام الإعدادات'}>
         <button
           type="button"
           role="tab"
@@ -245,7 +255,7 @@ export default function SettingsView({state, onReplace, notify, onOpenProfile, o
           className={activeTab === 'general' ? 'active' : ''}
           onClick={() => setActiveTab('general')}
         >
-          <Palette size={16}/> <span aria-hidden="true">عام</span><span className="sr-only">عام: المظهر والبيانات</span>
+          <Palette size={16}/> <span aria-hidden="true">{isEn ? 'General' : 'عام'}</span><span className="sr-only">{isEn ? 'General: Language, appearance & data' : 'عام: المظهر والبيانات'}</span>
         </button>
         <button
           type="button"
@@ -254,7 +264,7 @@ export default function SettingsView({state, onReplace, notify, onOpenProfile, o
           className={activeTab === 'alarms' ? 'active' : ''}
           onClick={() => setActiveTab('alarms')}
         >
-          <AlarmClock size={16}/> <span aria-hidden="true">المنبهات</span><span className="sr-only">المنبهات والتذكيرات</span>
+          <AlarmClock size={16}/> <span aria-hidden="true">{isEn ? 'Reminders' : 'المنبهات'}</span><span className="sr-only">{isEn ? 'Alarms & Reminders' : 'المنبهات والتذكيرات'}</span>
         </button>
         <button
           type="button"
@@ -263,7 +273,7 @@ export default function SettingsView({state, onReplace, notify, onOpenProfile, o
           className={activeTab === 'adhan' ? 'active' : ''}
           onClick={() => setActiveTab('adhan')}
         >
-          <Clock3 size={16}/> <span aria-hidden="true">الأذان</span><span className="sr-only">الأذان والصلوات</span>
+          <Clock3 size={16}/> <span aria-hidden="true">{isEn ? 'Adhan' : 'الأذان'}</span><span className="sr-only">{isEn ? 'Adhan & Prayer Times' : 'الأذان والصلوات'}</span>
         </button>
         <button
           type="button"
@@ -272,7 +282,7 @@ export default function SettingsView({state, onReplace, notify, onOpenProfile, o
           className={activeTab === 'quiet' ? 'active' : ''}
           onClick={() => setActiveTab('quiet')}
         >
-          <MoonStar size={16}/> <span aria-hidden="true">الهدوء</span><span className="sr-only">الهدوء والإشعارات</span>
+          <MoonStar size={16}/> <span aria-hidden="true">{isEn ? 'Quiet' : 'الهدوء'}</span><span className="sr-only">{isEn ? 'Quiet hours & notifications' : 'الهدوء والإشعارات'}</span>
         </button>
         <button
           type="button"
@@ -281,27 +291,33 @@ export default function SettingsView({state, onReplace, notify, onOpenProfile, o
           className={activeTab === 'sound' ? 'active' : ''}
           onClick={() => setActiveTab('sound')}
         >
-          <Volume2 size={16}/> <span aria-hidden="true">الصوت</span><span className="sr-only">الصوت: كيف يبدو التنبيه</span>
+          <Volume2 size={16}/> <span aria-hidden="true">{isEn ? 'Sound' : 'الصوت'}</span><span className="sr-only">{isEn ? 'Sound: alert tones & Adhan' : 'الصوت: كيف يبدو التنبيه'}</span>
         </button>
       </nav>
 
       {activeTab === 'sound' && (
-        <section className="panel notif-settings" aria-label="كيف يبدو التنبيه">
-          <h3><Volume2 size={18}/> كيف يبدو التنبيه</h3>
+        <section className="panel notif-settings" aria-label={isEn ? 'Alert sound settings' : 'كيف يبدو التنبيه'}>
+          <h3><Volume2 size={18}/> {isEn ? 'Alert Sounds' : 'كيف يبدو التنبيه'}</h3>
           <SoundPanel notify={notify}/>
         </section>
       )}
 
       {activeTab === 'general' && (
         <div className="settings-section-stack">
-          <section className="panel sub-settings-card" aria-label="باقة الربانيون بلس">
+          <LanguagePanel/>
+
+          <section className="panel sub-settings-card" aria-label={isEn ? 'Al-Rabbaniyyun Plus' : 'باقة الربانيون بلس'}>
             <div className="sub-settings-row">
               <div>
-                <h3><Crown size={18}/> باقة الربانيون بلس</h3>
+                <h3><Crown size={18}/> {isEn ? 'Al-Rabbaniyyun Plus' : 'باقة الربانيون بلس'}</h3>
                 <p className="muted">
                   {entitlement.premium
-                    ? 'اشتراكك فعّال ومرتبط بحسابك في Google Play — جميع المزايا المتقدمة مفتوحة.'
-                    : 'اشتراك عبر حساب Google Play لفتح التخطيط الأسبوعي والشهري، الأهداف غير المحدودة، التسجيل الصوتي للحفظ، وتنزيل التلاوات بدون نت.'}
+                    ? (isEn
+                        ? 'Your subscription is active via Google Play — all Plus features are unlocked.'
+                        : 'اشتراكك فعّال ومرتبط بحسابك في Google Play — جميع المزايا المتقدمة مفتوحة.')
+                    : (isEn
+                        ? 'Subscribe via Google Play to unlock Weekly & Monthly Planners, unlimited goals, voice Hifz recording, and offline Quran audio downloads.'
+                        : 'اشتراك عبر حساب Google Play لفتح التخطيط الأسبوعي والشهري، الأهداف غير المحدودة، التسجيل الصوتي للحفظ، وتنزيل التلاوات بدون نت.')}
                 </p>
               </div>
               {!entitlement.premium && (
@@ -310,7 +326,7 @@ export default function SettingsView({state, onReplace, notify, onOpenProfile, o
                   className="primary"
                   onClick={() => setShowPlusModal(open => !open)}
                 >
-                  <Crown size={16}/> {showPlusModal ? 'إخفاء الباقات' : 'عرض الباقات'}
+                  <Crown size={16}/> {showPlusModal ? (isEn ? 'Hide Plans' : 'إخفاء الباقات') : (isEn ? 'View Plans' : 'عرض الباقات')}
                 </button>
               )}
             </div>
@@ -322,9 +338,9 @@ export default function SettingsView({state, onReplace, notify, onOpenProfile, o
           <CoachSettingsSection coachSettings={state.coachSettings} onCoachSettings={coachSettings => onReplace({...state, coachSettings})}/>
           {!LOCAL_ONLY && onOpenProfile && (
             <section className="panel">
-              <h3><UserRound size={18}/> الملف الشخصي وإعدادات الحساب</h3>
+              <h3><UserRound size={18}/> {isEn ? 'Profile & Account Settings' : 'الملف الشخصي وإعدادات الحساب'}</h3>
               <button type="button" className="primary" onClick={onOpenProfile}>
-                <Globe size={17}/> فتح حسابي
+                <Globe size={17}/> {isEn ? 'Open Account' : 'فتح حسابي'}
               </button>
             </section>
           )}
@@ -334,25 +350,25 @@ export default function SettingsView({state, onReplace, notify, onOpenProfile, o
           <FontScalePanel/>
 
           <section className="panel">
-            <h3><MapPin size={18}/> الموقع</h3>
+            <h3><MapPin size={18}/> {isEn ? 'Location' : 'الموقع'}</h3>
             <LocationPermissionPanel notify={notify}/>
           </section>
 
-          <section className="panel notif-settings" aria-label="مكتبة النغمات والتنبيهات والأذان">
-            <h3><Volume2 size={18}/> مكتبة النغمات والتنبيهات والأذان</h3>
+          <section className="panel notif-settings" aria-label={isEn ? 'Adhan & Alert Audio Library' : 'مكتبة النغمات والتنبيهات والأذان'}>
+            <h3><Volume2 size={18}/> {isEn ? 'Adhan & Alert Audio Library' : 'مكتبة النغمات والتنبيهات والأذان'}</h3>
             <SoundPanel notify={notify}/>
           </section>
 
           <section className="panel">
-            <h3><HardDrive size={18}/> التخزين المحلي والنسخ الاحتياطي</h3>
-            <p className="muted">بياناتك محفوظة محليًا على هذا الجهاز.</p>
+            <h3><HardDrive size={18}/> {isEn ? 'Local Storage & Backup' : 'التخزين المحلي والنسخ الاحتياطي'}</h3>
+            <p className="muted">{isEn ? 'Your data is stored privately on this device.' : 'بياناتك محفوظة محليًا على هذا الجهاز.'}</p>
             {storageSummary && (
               <div className="hint settings-storage-hint">
-                <div><strong>حالة الحفظ الدائم:</strong> {storageSummary.persisted === true ? 'مفعّل على الجهاز' : storageSummary.persisted === false ? 'تخزين محلي قياسي' : 'متاح محليًا'}</div>
-                <div><strong>السجلات المحفوظة:</strong> {storageSummary.localKeysCount} سجلًا{storageSummary.usageBytes !== null ? ` · المساحة: ${formatStorageBytes(storageSummary.usageBytes)}` : ''}</div>
+                <div><strong>{isEn ? 'Persistent storage:' : 'حالة الحفظ الدائم:'}</strong> {storageSummary.persisted === true ? (isEn ? 'Enabled on device' : 'مفعّل على الجهاز') : storageSummary.persisted === false ? (isEn ? 'Standard local storage' : 'تخزين محلي قياسي') : (isEn ? 'Available locally' : 'متاح محليًا')}</div>
+                <div><strong>{isEn ? 'Saved records:' : 'السجلات المحفوظة:'}</strong> {isEn ? `${storageSummary.localKeysCount} records` : `${storageSummary.localKeysCount} سجلًا`}{storageSummary.usageBytes !== null ? (isEn ? ` · Space: ${formatStorageBytes(storageSummary.usageBytes)}` : ` · المساحة: ${formatStorageBytes(storageSummary.usageBytes)}`) : ''}</div>
               </div>
             )}
-            <p className="muted">لا تشمل التسجيلات الصوتية ولا الحزم المنزّلة.</p>
+            <p className="muted">{isEn ? 'Excludes voice recordings and downloaded offline audio packs.' : 'لا تشمل التسجيلات الصوتية ولا الحزم المنزّلة.'}</p>
             <div className="settings-backup-actions">
               <button
                 type="button"
@@ -362,7 +378,7 @@ export default function SettingsView({state, onReplace, notify, onOpenProfile, o
                   exportBackup();
                 }}
               >
-                <Download size={16}/> تصدير نسخة احتياطية
+                <Download size={16}/> {isEn ? 'Export Backup' : 'تصدير نسخة احتياطية'}
               </button>
               <button
                 type="button"
@@ -372,10 +388,10 @@ export default function SettingsView({state, onReplace, notify, onOpenProfile, o
                   backupFileRef.current?.click();
                 }}
               >
-                <Upload size={16}/> استيراد نسخة احتياطية
+                <Upload size={16}/> {isEn ? 'Import Backup' : 'استيراد نسخة احتياطية'}
               </button>
               {storageSummary?.persisted !== true && (
-                <button type="button" className="soft-btn" onClick={() => void enablePersistentStorage()}>تثبيت التخزين الدائم</button>
+                <button type="button" className="soft-btn" onClick={() => void enablePersistentStorage()}>{isEn ? 'Enable Persistent Storage' : 'تثبيت التخزين الدائم'}</button>
               )}
               <input
                 ref={backupFileRef}
@@ -394,14 +410,14 @@ export default function SettingsView({state, onReplace, notify, onOpenProfile, o
             )}
             {!confirmReset ? (
               <button type="button" className="outline-danger" onClick={() => setConfirmReset(true)}>
-                <RotateCcw size={17}/> حذف البيانات المحلية
+                <RotateCcw size={17}/> {isEn ? 'Delete Local Data' : 'حذف البيانات المحلية'}
               </button>
             ) : (
-              <div className="notif-confirm" role="alertdialog" aria-label="تأكيد حذف البيانات المحلية">
-                <p className="small">سيُحذف كل ما حفظه التطبيق على هذا الجهاز: بياناتك وتسجيلاتك والتلاوات المنزّلة. لا يمكن التراجع.</p>
+              <div className="notif-confirm" role="alertdialog" aria-label={isEn ? 'Confirm deleting local data' : 'تأكيد حذف البيانات المحلية'}>
+                <p className="small">{isEn ? 'This permanently deletes all data saved by the app on this device, including recordings and offline recitations.' : 'سيُحذف كل ما حفظه التطبيق على هذا الجهاز: بياناتك وتسجيلاتك والتلاوات المنزّلة. لا يمكن التراجع.'}</p>
                 <div className="settings-confirm-actions">
-                  <button type="button" className="outline-danger" onClick={reset}>تأكيد الحذف النهائي</button>
-                  <button type="button" className="soft-btn" onClick={() => setConfirmReset(false)}>إلغاء</button>
+                  <button type="button" className="outline-danger" onClick={reset}>{isEn ? 'Confirm Permanent Delete' : 'تأكيد الحذف النهائي'}</button>
+                  <button type="button" className="soft-btn" onClick={() => setConfirmReset(false)}>{isEn ? 'Cancel' : 'إلغاء'}</button>
                 </div>
               </div>
             )}
@@ -410,16 +426,16 @@ export default function SettingsView({state, onReplace, notify, onOpenProfile, o
           <InstallGuidePanel/>
 
           <details className="panel settings-collapsible">
-            <summary><Lock size={18}/> الخصوصية ومصادر المحتوى</summary>
+            <summary><Lock size={18}/> {isEn ? 'Privacy & Content Sources' : 'الخصوصية ومصادر المحتوى'}</summary>
             <div className="settings-collapsible-body">
-              <p className="muted">يعمل تطبيق الربانيون محليًا على جهازك بدون حسابات أو إعلانات أو تتبّع، ولا يرسل بياناتك الشخصية لأي خادم.</p>
+              <p className="muted">{isEn ? 'Al-Rabbaniyyun works locally on your device with no accounts, no ads, and no tracking. Your personal data is never sent to external servers.' : 'يعمل تطبيق الربانيون محليًا على جهازك بدون حسابات أو إعلانات أو تتبّع، ولا يرسل بياناتك الشخصية لأي خادم.'}</p>
               <ul className="muted small">
-                <li><strong>الموقع:</strong> يُستخدم محليًا لحساب المواقيت والقبلة والمساجد القريبة فقط ولا يُرسَل لأي خادم.</li>
-                <li><strong>الميكروفون:</strong> يُستخدم في «سمّع من الذاكرة» عند ضغطك فقط ويبقى التسجيل على جهازك.</li>
-                <li><strong>الإنترنت (اختياري):</strong> يُستخدم فقط عند البحث عن مدينة، أو تشغيل التلاوات وبث الحرمين.</li>
+                <li><strong>{isEn ? 'Location:' : 'الموقع:'}</strong> {isEn ? 'Used locally to calculate Prayer Times, Qibla direction, and nearby mosques only.' : 'يُستخدم محليًا لحساب المواقيت والقبلة والمساجد القريبة فقط ولا يُرسَل لأي خادم.'}</li>
+                <li><strong>{isEn ? 'Microphone:' : 'الميكروفون:'}</strong> {isEn ? 'Used only when you tap Recite from Memory; recordings stay privately on your device.' : 'يُستخدم في «سمّع من الذاكرة» عند ضغطك فقط ويبقى التسجيل على جهازك.'}</li>
+                <li><strong>{isEn ? 'Internet (optional):' : 'الإنترنت (اختياري):'}</strong> {isEn ? 'Used only for city search, online Quran recitations, and Haramain Live streams.' : 'يُستخدم فقط عند البحث عن مدينة، أو تشغيل التلاوات وبث الحرمين.'}</li>
               </ul>
-              <p className="muted">سياسة الخصوصية الكاملة: <a href="https://alrabbaniyun.com/privacy.html" target="_blank" rel="noopener noreferrer">alrabbaniyun.com/privacy.html</a></p>
-              <p className="muted small">مصادر المحتوى والتراخيص: <button type="button" className="link-btn" onClick={onOpenLicenses}>شاشة التراخيص والمصادر</button></p>
+              <p className="muted">{isEn ? 'Full Privacy Policy: ' : 'سياسة الخصوصية الكاملة: '}<a href="https://alrabbaniyun.com/privacy.html" target="_blank" rel="noopener noreferrer">alrabbaniyun.com/privacy.html</a></p>
+              <p className="muted small">{isEn ? 'Content Sources & Licenses: ' : 'مصادر المحتوى والتراخيص: '}<button type="button" className="link-btn" onClick={onOpenLicenses}>{isEn ? 'Open Licenses & Sources' : 'شاشة التراخيص والمصادر'}</button></p>
             </div>
           </details>
         </div>
@@ -472,7 +488,7 @@ export default function SettingsView({state, onReplace, notify, onOpenProfile, o
 
       <div className="hint settings-version-bar">
         <span ref={versionRef} className="muted small">
-          الربانيون · إصدار {__APP_VERSION__}
+          {isEn ? `Al-Rabbaniyyun · Version ${__APP_VERSION__}` : `الربانيون · إصدار ${__APP_VERSION__}`}
         </span>
       </div>
     </div>

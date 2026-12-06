@@ -10,18 +10,18 @@
 
 /* ---------- 1) الاسم ---------- */
 html:root:root:root:root:root[data-theme] #root .app.app main.main header.topbar .topbar-brand-name {
-  font-family: Amiri, 'Noto Naskh Arabic', serif !important;
-  font-size: 1.5rem !important;
+  font-family: var(--topbar-brand-font, Amiri, 'Noto Naskh Arabic', serif) !important;
+  font-size: var(--topbar-brand-size, clamp(0.92rem, 3.3vw, 1.42rem)) !important;
   font-weight: 700 !important;
-  line-height: 1.5 !important;
+  line-height: 1.45 !important;
   letter-spacing: 0 !important;
   padding-block: 1px !important;
 }
 
 html:root:root:root:root:root[data-theme] #root .app.app main.main header.topbar .topbar-brand-mark {
-  width: 34px !important;
-  height: 34px !important;
-  border-radius: 11px !important;
+  width: clamp(28px, 7.5vw, 34px) !important;
+  height: clamp(28px, 7.5vw, 34px) !important;
+  border-radius: 10px !important;
 }
 
 html:root:root:root:root:root[data-theme] #root .app.app main.main header.topbar .topbar-brand-mark img {
@@ -48,15 +48,15 @@ html:root:root:root:root:root[data-theme="dark"] #root .app.app main.main header
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
 }
 
-/* الأزرار داخل الكبسولة: بلا صندوق ولا حدود، هدف لمس 44px كما هو */
-html:root:root:root:root:root[data-theme] #root .app.app main.main header.topbar .top-actions-pill :is(.icon-btn, .notif-bell, .topbar-settings, .appearance-toggle) {
+/* الأزرار داخل الكبسولة: بلا صندوق ولا حدود، هدف لمس مريح */
+html:root:root:root:root:root[data-theme] #root .app.app main.main header.topbar .top-actions-pill :is(.icon-btn, .notif-bell, .topbar-settings, .appearance-toggle, .language-toggle, .language-toggle-code) {
   background: transparent !important;
   border: 0 !important;
   box-shadow: none !important;
   border-radius: 999px !important;
-  width: 44px !important;
+  width: 38px !important;
   height: 44px !important;
-  min-width: 44px !important;
+  min-width: 38px !important;
   min-height: 44px !important;
   padding: 0 !important;
   display: inline-flex !important;
@@ -65,15 +65,15 @@ html:root:root:root:root:root[data-theme] #root .app.app main.main header.topbar
   color: #3A4A42 !important;
 }
 
-html:root:root:root:root:root[data-theme="dark"] #root .app.app main.main header.topbar .top-actions-pill :is(.icon-btn, .notif-bell, .topbar-settings, .appearance-toggle) {
+html:root:root:root:root:root[data-theme="dark"] #root .app.app main.main header.topbar .top-actions-pill :is(.icon-btn, .notif-bell, .topbar-settings, .appearance-toggle, .language-toggle, .language-toggle-code) {
   color: #E6EDF5 !important;
 }
 
-html:root:root:root:root:root[data-theme] #root .app.app main.main header.topbar .top-actions-pill :is(.icon-btn, .notif-bell, .topbar-settings, .appearance-toggle):hover {
+html:root:root:root:root:root[data-theme] #root .app.app main.main header.topbar .top-actions-pill :is(.icon-btn, .notif-bell, .topbar-settings, .appearance-toggle, .language-toggle):hover {
   background: rgba(15, 92, 69, 0.09) !important;
 }
 
-html:root:root:root:root:root[data-theme="dark"] #root .app.app main.main header.topbar .top-actions-pill :is(.icon-btn, .notif-bell, .topbar-settings, .appearance-toggle):hover {
+html:root:root:root:root:root[data-theme="dark"] #root .app.app main.main header.topbar .top-actions-pill :is(.icon-btn, .notif-bell, .topbar-settings, .appearance-toggle, .language-toggle):hover {
   background: rgba(213, 183, 123, 0.14) !important;
 }
 

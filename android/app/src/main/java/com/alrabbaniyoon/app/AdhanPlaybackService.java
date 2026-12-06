@@ -111,7 +111,7 @@ public class AdhanPlaybackService extends Service {
         }
 
         String title = intent.getStringExtra(AdhanAlarmReceiver.EXTRA_TITLE);
-        if (title == null || title.isEmpty()) title = "أذان الصلاة";
+        if (title == null || title.isEmpty()) title = LocaleHelper.getString(this, R.string.adhan_service_default_title);
         String body = intent.getStringExtra(AdhanAlarmReceiver.EXTRA_BODY);
         if (body == null) body = "";
         String rawSound = NativeAdhanStore.sanitizeAdhanRawName(intent.getStringExtra(AdhanAlarmReceiver.EXTRA_RAW_SOUND));
@@ -166,7 +166,7 @@ public class AdhanPlaybackService extends Service {
             .setSmallIcon(R.drawable.ic_stat_icon_config_sample)
             .setColor(Color.parseColor("#D4B678"))
             .setContentTitle(title)
-            .setContentText(body.isEmpty() ? "جارٍ تشغيل الأذان…" : body)
+            .setContentText(body.isEmpty() ? LocaleHelper.getString(this, R.string.adhan_playing_status) : body)
             .setCategory(NotificationCompat.CATEGORY_ALARM)
             .setPriority(NotificationCompat.PRIORITY_LOW)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
@@ -174,7 +174,7 @@ public class AdhanPlaybackService extends Service {
             .setOnlyAlertOnce(true)
             .setContentIntent(contentPi)
             .setDeleteIntent(stopPi)
-            .addAction(0, "إيقاف الأذان", stopPi)
+            .addAction(0, LocaleHelper.getString(this, R.string.adhan_action_stop), stopPi)
             .build();
     }
 

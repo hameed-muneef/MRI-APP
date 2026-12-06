@@ -53,15 +53,18 @@ import './styles/typography.css';
 import './touch-targets.css';
 import './styles/topbar-brand-a.css';
 import './styles/a11y-mobile-polish.css';
+import './i18n/ltr.css';
 import {installSectionTheme} from './section-theme';
 import {installAppearance} from './appearance';
 import {installFontScale} from './font-scale';
+import {installLocale} from './i18n/locale';
 import {installGlobalErrorCapture} from './telemetry';
 // تسجيل service worker مع تحديث تلقائي (إعادة تحميل واحدة عند جاهزية نسخة جديدة).
 import './sw-register';
 installSectionTheme();
 installAppearance();
 installFontScale();
+installLocale();
 // نحتفظ بدالة التنظيف: إعادة تقييم الوحدة في التطوير (HMR) بتفك المستمعين
 // قبل ما تسجّلهم من جديد، فما بتتراكمش مستمعات مكررة.
 const uninstallGlobalErrorCapture = installGlobalErrorCapture();

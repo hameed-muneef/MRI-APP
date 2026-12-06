@@ -3,8 +3,10 @@ import {useEffect, useRef, useState} from 'react';
 import {Play, Square, Bell, Trash2} from 'lucide-react';
 import {saveCustomSound, loadCustomSound, deleteCustomSound, customSoundUrl} from '../sounds/custom-store';
 import {setCustomAlarmUrl} from '../notifications/sound-selection';
+import {useLocale} from '../i18n/locale';
 
 export default function AlarmTonePlayer({notify}: {notify: (text: string) => void}) {
+  const isEn = useLocale() === 'en';
   const [external, setExternal] = useState<{name: string; url: string} | null>(null);
   const [playing, setPlaying] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -34,15 +36,15 @@ export default function AlarmTonePlayer({notify}: {notify: (text: string) => voi
       return;
     }
     if (!external?.url) {
-      notify('اختر ملف نغمة أولًا.');
+      notify(isEn ? 'Choose a tone file first.' : 'اختر ملف نغمة أولًا.');
       return;
     }
     const audio = new Audio(external.url);
     audioRef.current = audio;
     setPlaying(true);
     audio.addEventListener('ended', () => { setPlaying(false); audioRef.current = null; }, {once: true});
-    audio.addEventListener('error', () => { setPlaying(false); audioRef.current = null; notify('تعذر تشغيل النغمة.'); }, {once: true});
-    audio.play().catch(() => { setPlaying(false); audioRef.current = null; notify('تعذر تشغيل النغمة.'); });
+    audio.addEventListener('error', () => { setPlaying(false); audioRef.current = null; notify(isEn ? 'Could not play tone.' : 'تعذر تشغيل النغمة.'); }, {once: true});
+    audio.play().catch(() => { setPlaying(false); audioRef.current = null; notify(isEn ? 'Could not play tone.' : 'تعذر تشغيل النغمة.'); });
   };
 
   const onFile = async (file: File | null) => {
@@ -53,10 +55,10 @@ export default function AlarmTonePlayer({notify}: {notify: (text: string) => voi
       if (rec) {
         setExternal({name: rec.name, url: customSoundUrl(rec)});
         setCustomAlarmUrl(customSoundUrl(rec));
-        notify('تم حفظ نغمة التذكير.');
+        notify(isEn ? 'Reminder tone saved.' : 'تم حفظ نغمة التذكير.');
       }
     } catch {
-      notify('تعذر حفظ الملف.');
+      notify(isEn ? 'Could not save file.' : 'تعذر حفظ الملف.');
     }
   };
 
@@ -64,25 +66,27 @@ export default function AlarmTonePlayer({notify}: {notify: (text: string) => voi
     await deleteCustomSound('alarm');
     setExternal(null);
     setCustomAlarmUrl(undefined);
-    notify('تم حذف نغمة التذكير.');
+    notify(isEn ? 'Reminder tone deleted.' : 'تم حذف نغمة التذكير.');
   };
 
   return (
-    <section className="panel adhan-player" dir="rtl">
-      <h3><Bell size={18}/> نغمة التذكير (Alarm)</h3>
-      <p className="muted">الصيغ المدعومة: MP3/OGG/WAV.</p>
+    <section className="panel adhan-player">
+      <h3><Bell size={18}/> {isEn ? 'Custom Alarm Tone' : 'نغمة التذكير (Alarm)'}</h3>
+      <p className="muted">{isEn ? 'Supported formats: MP3/OGG/WAV.' : 'الصيغ المدعومة: MP3/OGG/WAV.'}</p>
       <div className="adhan-row">
         {external ? (
           <>
             <span className="muted small alarm-file-name">{external.name}</span>
             <button type="button" className={playing ? 'soft-btn selected' : 'primary'} onClick={toggle} aria-pressed={playing}>
-              {playing ? <Square size={16}/> : <Play size={16}/>} {playing ? 'إيقاف' : 'تشغيل'}
+              {playing ? <Square size={16}/> : <Play size={16}/>} {playing ? (isEn ? 'Stop' : 'إيقاف') : (isEn ? 'Play' : 'تشغيل')}
             </button>
-            <button type="button" className="soft-btn" onClick={remove} aria-label="حذف النغمة"><Trash2 size={15}/> حذف</button>
+            <button type="button" className="soft-btn" onClick={remove} aria-label={isEn ? 'Delete tone' : 'حذف النغمة'}>
+              <Trash2 size={15}/> {isEn ? 'Delete' : 'حذف'}
+            </button>
           </>
         ) : (
           <label className="adhan-file-label adhan-file-grow">
-            اختر ملف صوتي (MP3/OGG/WAV)
+            {isEn ? 'Choose an audio file (MP3/OGG/WAV)' : 'اختر ملف صوتي (MP3/OGG/WAV)'}
             <input ref={pickerRef} type="file" accept="audio/*" onChange={event => void onFile(event.target.files?.[0] ?? null)} />
           </label>
         )}

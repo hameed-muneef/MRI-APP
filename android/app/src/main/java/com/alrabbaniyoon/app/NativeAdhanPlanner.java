@@ -116,10 +116,15 @@ public final class NativeAdhanPlanner {
                 String ymd = cur.get(Calendar.YEAR) + "-" + two(cur.get(Calendar.MONTH) + 1) + "-" + two(cur.get(Calendar.DAY_OF_MONTH));
                 String hhmm = two(cur.get(Calendar.HOUR_OF_DAY)) + ":" + two(cur.get(Calendar.MINUTE));
                 if (quiet(q, hhmm)) continue;
-                String name = p.optString("nameAr");
+                boolean isEn = "en".equalsIgnoreCase(spec.optString("lang", "ar"));
+                String name = isEn ? p.optString("nameEn", KEYS[k]) : p.optString("nameAr");
                 String sound = p.optString("sound", "");
-                out.add(new Planned(prayerId(ymd, KEYS[k]), at, "حان وقت صلاة " + name,
-                    type.equals("silent") ? "وقت " + name + ": " + hhmm : "وقت " + name + ": " + hhmm + " · " + sound, p.optString("raw", "adhan_almulla"), sound,
+                String notifTitle = isEn ? ("Time for " + name + " Prayer") : ("حان وقت صلاة " + name);
+                String notifBody = isEn
+                    ? (type.equals("silent") ? name + " time: " + hhmm : name + " time: " + hhmm + (sound.isEmpty() ? "" : " · " + sound))
+                    : (type.equals("silent") ? "وقت " + name + ": " + hhmm : "وقت " + name + ": " + hhmm + " · " + sound);
+                out.add(new Planned(prayerId(ymd, KEYS[k]), at, notifTitle,
+                    notifBody, p.optString("raw", "adhan_almulla"), sound,
                     type.equals("short") ? "short" : type.equals("silent") ? "silent" : "full", ymd + ":" + KEYS[k]));
             }
             // next local civil day (read fields only, like JS setDate)

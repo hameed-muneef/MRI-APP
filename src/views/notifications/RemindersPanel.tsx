@@ -2,7 +2,7 @@
 // السحابة أولًا (Supabase RPC) والتخزين المحلي احتياطيًا عند غيابها — نفس النموذج يخدم
 // تطبيقات الجوال المستقبلية لأنه نفس سجلات قاعدة البيانات نفسها.
 
-import {type Draft, CATEGORY_LABELS, TEMPLATES, todayLocalYMD, emptyDraft, soundTitleOf, extrasSummaryParts, isPastYMD, draftFromReminder, buildReminder, draftError, recurrenceHint, clockReadout} from './reminder-draft';
+import {type Draft, CATEGORY_LABELS, CATEGORY_LABELS_EN, RECURRENCE_LABELS_EN, WEEK_DAYS_EN, getTemplates, todayLocalYMD, emptyDraft, soundTitleOf, extrasSummaryParts, isPastYMD, draftFromReminder, buildReminder, draftError, recurrenceHint, clockReadout} from './reminder-draft';
 import {useEffect, useMemo, useRef, useState} from 'react';
 import {
   AlarmClock,
@@ -54,12 +54,15 @@ import {
   type ImportedItem,
 } from '../../notifications/reminder-import';
 
+import {useLocale} from '../../i18n/locale';
+
 export default function RemindersPanel({
   notify,
 }: {
   notify: (message: string) => void;
   goals?: {id: string; title: string}[];
 }) {
+  const isEn = useLocale() === 'en';
   const [reminders, setReminders] = useState<Reminder[]>([]);
   const [draft, setDraft] = useState<Draft | null>(null);
   const [error, setError] = useState('');
@@ -131,7 +134,7 @@ export default function RemindersPanel({
   const openDraft = (nextDraft: Draft) => {
     setConfirmDeleteId(null);
     setError('');
-    setExtrasOpen(extrasSummaryParts(nextDraft).length > 0);
+    setExtrasOpen(extrasSummaryParts(nextDraft, isEn).length > 0);
     setDraft(nextDraft);
     window.requestAnimationFrame(() => {
       rootRef.current?.scrollIntoView({behavior: 'smooth', block: 'start'});
@@ -140,20 +143,20 @@ export default function RemindersPanel({
 
   const submit = async () => {
     if (!draft || busy) return;
-    const invalid = draftError(draft);
+    const invalid = draftError(draft, isEn);
     if (invalid) {
       setError(invalid);
       return;
     }
     setBusy(true);
     try {
-      const values = buildReminder(draft);
+      const values = buildReminder(draft, isEn);
       if (draft.id) {
         const editId = draft.id;
         try {
           const stored = await updateReminder(editId, {...values, snooze_until: undefined, enabled: true});
           commitReminders(list => list.map(item => (item.id === stored.id ? {...stored, alarm_mode: values.alarm_mode} : item)));
-          notify('حُدِّث المنبه');
+          notify(isEn ? 'Alarm updated' : 'حُدِّث المنبه');
         } catch {
           commitReminders(list =>
             list.map(item =>
@@ -162,13 +165,13 @@ export default function RemindersPanel({
                 : item,
             ),
           );
-          notify('حُدِّث المنبه محليًا');
+          notify(isEn ? 'Alarm updated locally' : 'حُدِّث المنبه محليًا');
         }
       } else {
         try {
           const stored = await createReminder(values);
           commitReminders(list => [...list, {...stored, alarm_mode: values.alarm_mode}]);
-          notify('أُضيف المنبه');
+          notify(isEn ? 'Alarm added' : 'أُضيف المنبه');
         } catch {
           const stamp = new Date().toISOString();
           const local: Reminder = {
@@ -179,7 +182,7 @@ export default function RemindersPanel({
             updated_at: stamp,
           };
           commitReminders(list => [...list, local]);
-          notify('أُضيف المنبه محليًا');
+          notify(isEn ? 'Alarm added locally' : 'أُضيف المنبه محليًا');
         }
       }
       setDraft(null);
@@ -198,7 +201,7 @@ export default function RemindersPanel({
       } catch {/* حذف محلي عند غياب السحابة */}
       commitReminders(list => list.filter(item => item.id !== reminder.id));
       setConfirmDeleteId(null);
-      notify('حُذف المنبه');
+      notify(isEn ? 'Alarm deleted' : 'حُذف المنبه');
     } finally {
       setBusy(false);
     }
@@ -219,7 +222,7 @@ export default function RemindersPanel({
             : item,
         ),
       );
-      notify(nextEnabled ? 'تم تشغيل المنبه' : 'أُوقف المنبه مؤقتًا');
+      notify(nextEnabled ? (isEn ? 'Alarm enabled' : 'تم تشغيل المنبه') : (isEn ? 'Alarm paused' : 'أُوقف المنبه مؤقتًا'));
     } finally {
       setBusy(false);
     }
@@ -228,10 +231,11 @@ export default function RemindersPanel({
   const duplicate = async (reminder: Reminder) => {
     if (busy) return;
     setBusy(true);
+    const copySuffix = isEn ? ' (Copy)' : ' (نسخة)';
     try {
       try {
         const stored = await createReminder({
-          title: `${reminder.title} (نسخة)`,
+          title: `${reminder.title}${copySuffix}`,
           description: reminder.description,
           scheduled_at: reminder.scheduled_at,
           recurrence: reminder.recurrence,
@@ -244,7 +248,7 @@ export default function RemindersPanel({
           alarm_mode: reminder.alarm_mode,
         });
         commitReminders(list => [...list, {...stored, alarm_mode: reminder.alarm_mode}]);
-        notify('تم نسخ المنبه');
+        notify(isEn ? 'Alarm duplicated' : 'تم نسخ المنبه');
       } catch {
         const stamp = new Date().toISOString();
         commitReminders(list => [
@@ -252,7 +256,7 @@ export default function RemindersPanel({
           {
             id: uid(),
             user_id: reminder.user_id,
-            title: `${reminder.title} (نسخة)`,
+            title: `${reminder.title}${copySuffix}`,
             description: reminder.description,
             scheduled_at: reminder.scheduled_at,
             recurrence: reminder.recurrence,
@@ -267,7 +271,7 @@ export default function RemindersPanel({
             updated_at: stamp,
           },
         ]);
-        notify('تم نسخ المنبه محليًا');
+        notify(isEn ? 'Alarm duplicated locally' : 'تم نسخ المنبه محليًا');
       }
     } finally {
       setBusy(false);
@@ -291,7 +295,7 @@ export default function RemindersPanel({
           ),
         );
       }
-      notify('أُجّل المنبه 10 دقائق');
+      notify(isEn ? 'Alarm snoozed for 10 minutes' : 'أُجّل المنبه 10 دقائق');
     } finally {
       setBusy(false);
     }
@@ -309,9 +313,17 @@ export default function RemindersPanel({
     if (!isNativePlatform() && isBrowserNotificationSupported() && getBrowserPermission() === 'default') {
       await requestBrowserPermission();
     }
-    const label = title?.trim() || 'تذكير شخصي';
-    await deliverNotification('reminder', `تنبيه تجريبي · ${label}`, 'هذا اختبار لصوت وظهور المنبه.', 'settings', effectiveSound);
-    notify(testAlertMessage(plan.mode, prefs.global_enabled !== false));
+    const label = title?.trim() || (isEn ? 'Personal Reminder' : 'تذكير شخصي');
+    await deliverNotification(
+      'reminder',
+      isEn ? `Test Alert · ${label}` : `تنبيه تجريبي · ${label}`,
+      isEn ? 'This is a test of your alarm sound and notification.' : 'هذا اختبار لصوت وظهور المنبه.',
+      'settings',
+      effectiveSound,
+    );
+    notify(isEn
+      ? (prefs.global_enabled !== false ? 'Test alarm sent.' : 'Test played, though notifications are currently turned off.')
+      : testAlertMessage(plan.mode, prefs.global_enabled !== false));
   };
 
   const importPreview = useMemo(
@@ -329,7 +341,7 @@ export default function RemindersPanel({
     try {
       const decoded = decodeImportBytes(new Uint8Array(await file.arrayBuffer()));
       if (decoded.fileProblem || !decoded.text) {
-        setError(decoded.fileProblem ?? 'تعذّر قراءة الملف.');
+        setError(decoded.fileProblem ?? (isEn ? 'Could not read the file.' : 'تعذّر قراءة الملف.'));
         return;
       }
       const parsed = parseReminderImport(decoded.text, {
@@ -343,7 +355,7 @@ export default function RemindersPanel({
       setImportOverrides({});
       setImportReview({fileName: file.name, items: parsed.items});
     } catch {
-      setError('تعذّر قراءة الملف. اختر ملف تذكيرات بصيغة JSON.');
+      setError(isEn ? 'Could not read the file. Choose a JSON reminders file.' : 'تعذّر قراءة الملف. اختر ملف تذكيرات بصيغة JSON.');
     }
   };
 
@@ -351,14 +363,14 @@ export default function RemindersPanel({
     if (!importReview) return;
     const rows = importableItems(importPreview);
     if (!rows.length) {
-      setError('لا يوجد ما يُضاف: كل الصفوف مكرّرة أو غير صالحة.');
+      setError(isEn ? 'Nothing to import: all rows are duplicates or invalid.' : 'لا يوجد ما يُضاف: كل الصفوف مكرّرة أو غير صالحة.');
       return;
     }
     const room = roomFor(reminders.length);
     if (rows.length > room) {
       setError(room === 0
-        ? 'بلغت الحدّ الأقصى 200 تذكير. احذف بعض التذكيرات ثم أعد الاستيراد.'
-        : `لا توجد مساحة إلا لـ ${room} تذكير من ${rows.length}. احذف بعض التذكيرات أو قسّم الملف.`);
+        ? (isEn ? 'Reached the maximum limit of 200 reminders. Delete some reminders and try again.' : 'بلغت الحدّ الأقصى 200 تذكير. احذف بعض التذكيرات ثم أعد الاستيراد.')
+        : (isEn ? `Only space for ${room} of ${rows.length} reminders. Delete some or split the file.` : `لا توجد مساحة إلا لـ ${room} تذكير من ${rows.length}. احذف بعض التذكيرات أو قسّم الملف.`));
       return;
     }
     const stamp = new Date().toISOString();
@@ -370,7 +382,9 @@ export default function RemindersPanel({
     setImportOverrides({});
     setError('');
     const alarms = rows.filter(row => row.alarmMode).length;
-    notify(alarms > 0 ? `أُضيف ${rows.length} تذكيرًا، منها ${alarms} بنمط منبه` : `أُضيف ${rows.length} تذكيرًا`);
+    notify(alarms > 0
+      ? (isEn ? `Added ${rows.length} reminders (${alarms} in alarm mode)` : `أُضيف ${rows.length} تذكيرًا، منها ${alarms} بنمط منبه`)
+      : (isEn ? `Added ${rows.length} reminders` : `أُضيف ${rows.length} تذكيرًا`));
   };
 
   const editing = draft !== null;
@@ -379,17 +393,19 @@ export default function RemindersPanel({
     <div ref={rootRef} className="notif-reminders">
       {!globalEnabled && (
         <p className="notif-state" role="status">
-          <Bell size={17}/> التنبيهات متوقفة؛ لن يرنّ أي منبه حتى تفعّلها.
+          <Bell size={17}/> {isEn ? 'Notifications are turned off; no alarm will ring until you enable them.' : 'التنبيهات متوقفة؛ لن يرنّ أي منبه حتى تفعّلها.'}
         </p>
       )}
       {!editing && (
         <div className="notif-reminders-toolbar">
           <div className="notif-reminders-summary">
-            <strong>المنبهات الشخصية</strong>
+            <strong>{isEn ? 'Personal Alarms' : 'المنبهات الشخصية'}</strong>
             {/* الرسالة الفارغة تظهر مرة واحدة في بطاقة الحالة أدناه، فلا تتكرر هنا. */}
             {reminders.length > 0 && (
               <span className="muted small">
-                {`${activeCount} مفعّل${pausedCount > 0 ? ` · ${pausedCount} متوقف` : ''}`}
+                {isEn
+                  ? `${activeCount} active${pausedCount > 0 ? ` · ${pausedCount} paused` : ''}`
+                  : `${activeCount} مفعّل${pausedCount > 0 ? ` · ${pausedCount} متوقف` : ''}`}
               </span>
             )}
           </div>
@@ -399,21 +415,21 @@ export default function RemindersPanel({
               className="soft-btn"
               onClick={() => void testReminderAlert()}
             >
-              <Send size={15}/> تجربة المنبه
+              <Send size={15}/> {isEn ? 'Test alarm' : 'تجربة المنبه'}
             </button>
             <button
               type="button"
               className="soft-btn notif-import-open"
               onClick={() => importInputRef.current?.click()}
             >
-              <Upload size={15}/> استيراد من ملف
+              <Upload size={15}/> {isEn ? 'Import file' : 'استيراد من ملف'}
             </button>
             <input
               ref={importInputRef}
               className="notif-import-input"
               type="file"
               accept="application/json,.json,.txt"
-              aria-label="ملف التذكيرات للاستيراد"
+              aria-label={isEn ? 'Reminders file to import' : 'ملف التذكيرات للاستيراد'}
               onChange={event => {
                 const file = event.target.files?.[0];
                 event.target.value = '';
@@ -425,22 +441,22 @@ export default function RemindersPanel({
               className="primary notif-add-btn"
               onClick={() => openDraft(emptyDraft())}
             >
-              <Plus size={17}/> منبه جديد
+              <Plus size={17}/> {isEn ? 'New alarm' : 'منبه جديد'}
             </button>
           </div>
         </div>
       )}
 
       {importReview && (
-        <section className="notif-import" aria-label="مراجعة التذكيرات المستوردة">
+        <section className="notif-import" aria-label={isEn ? 'Review imported reminders' : 'مراجعة التذكيرات المستوردة'}>
           <div className="notif-import-head">
-            <h3><Upload size={17}/> مراجعة الاستيراد</h3>
+            <h3><Upload size={17}/> {isEn ? 'Import Review' : 'مراجعة الاستيراد'}</h3>
             <span className="muted small">
-              {importReview.fileName} · {importReview.items.length} صفًّا
+              {importReview.fileName} · {isEn ? `${importReview.items.length} rows` : `${importReview.items.length} صفًّا`}
             </span>
           </div>
           <label className="notif-import-mode">
-            <span>نمط كل التذكيرات في هذا الملف</span>
+            <span>{isEn ? 'Alert mode for all items in this file' : 'نمط كل التذكيرات في هذا الملف'}</span>
             <select
               value={importMode}
               onChange={event => {
@@ -448,27 +464,27 @@ export default function RemindersPanel({
                 setImportOverrides({});
               }}
             >
-              <option value="file">حسب الملف</option>
-              <option value="reminder">تنبيه عادي للكل</option>
-              <option value="alarm">نمط منبه للكل (صوت متكرر)</option>
+              <option value="file">{isEn ? 'Use file setting' : 'حسب الملف'}</option>
+              <option value="reminder">{isEn ? 'Standard reminder for all' : 'تنبيه عادي للكل'}</option>
+              <option value="alarm">{isEn ? 'Alarm mode for all (repeating sound)' : 'نمط منبه للكل (صوت متكرر)'}</option>
             </select>
           </label>
           <p className="muted small">
-            يرنّ نحو دقيقة أو حتى تضغط إيقاف.</p>
+            {isEn ? 'Rings for about a minute or until you tap Stop.' : 'يرنّ نحو دقيقة أو حتى تضغط إيقاف.'}</p>
           <ul className="notif-import-rows">
             {importPreview.map(item => (
               <li
                 key={item.key}
                 className={`notif-import-row${item.problem ? ' invalid' : item.duplicate ? ' duplicate' : ''}`}
               >
-                <span className="notif-import-title">{item.title || 'بلا عنوان'}</span>
+                <span className="notif-import-title">{item.title || (isEn ? 'Untitled' : 'بلا عنوان')}</span>
                 <span className="muted small">
                   {item.scheduled_at ? `${item.scheduled_at.slice(0, 10)} · ${item.scheduled_at.slice(11, 16)}` : '—'}
                 </span>
                 {item.problem ? (
                   <span className="notif-import-note">{item.problem}</span>
                 ) : item.duplicate ? (
-                  <span className="notif-import-note">مكرّر — سيُتجاهل</span>
+                  <span className="notif-import-note">{isEn ? 'Duplicate — skipped' : 'مكرّر — سيُتجاهل'}</span>
                 ) : (
                   <button
                     type="button"
@@ -478,15 +494,15 @@ export default function RemindersPanel({
                       setImportOverrides(previous => ({...previous, [item.key]: item.alarmMode ? 'reminder' : 'alarm'}))
                     }
                   >
-                    {item.alarmMode ? 'منبه' : 'تنبيه'}
+                    {item.alarmMode ? (isEn ? 'Alarm' : 'منبه') : (isEn ? 'Reminder' : 'تنبيه')}
                   </button>
                 )}
               </li>
             ))}
           </ul>
           <p className="muted small">
-            {importableCount > 0 ? `${importableCount} سيُضاف` : 'لا شيء سيُضاف'}
-            {importSkipped > 0 ? ` · ${importSkipped} سيُتجاهل (مكرّر أو غير صالح)` : ''}
+            {importableCount > 0 ? (isEn ? `${importableCount} to add` : `${importableCount} سيُضاف`) : (isEn ? 'Nothing to add' : 'لا شيء سيُضاف')}
+            {importSkipped > 0 ? (isEn ? ` · ${importSkipped} skipped (duplicate or invalid)` : ` · ${importSkipped} سيُتجاهل (مكرّر أو غير صالح)`) : ''}
           </p>
           <div className="notif-import-actions">
             <button
@@ -495,7 +511,7 @@ export default function RemindersPanel({
               disabled={importableCount === 0}
               onClick={applyImport}
             >
-              أضف {importableCount} تذكيرًا
+              {isEn ? `Add ${importableCount} reminders` : `أضف ${importableCount} تذكيرًا`}
             </button>
             <button
               type="button"
@@ -506,7 +522,7 @@ export default function RemindersPanel({
                 setError('');
               }}
             >
-              إلغاء
+              {isEn ? 'Cancel' : 'إلغاء'}
             </button>
           </div>
         </section>
@@ -524,11 +540,11 @@ export default function RemindersPanel({
           noValidate
         >
           <div className="notif-form-head">
-            <h3><AlarmClock size={18}/> {draft.id ? 'تعديل المنبه' : 'إضافة منبه جديد'}</h3>
+            <h3><AlarmClock size={18}/> {draft.id ? (isEn ? 'Edit Alarm' : 'تعديل المنبه') : (isEn ? 'Add New Alarm' : 'إضافة منبه جديد')}</h3>
             <button
               type="button"
               className="icon-btn notif-form-close"
-              aria-label="إغلاق نموذج المنبه"
+              aria-label={isEn ? 'Close alarm form' : 'إغلاق نموذج المنبه'}
               onClick={() => {
                 setDraft(null);
                 setError('');
@@ -538,7 +554,7 @@ export default function RemindersPanel({
             </button>
           </div>
 
-          <label>الوقت
+          <label>{isEn ? 'Time' : 'الوقت'}
             <input
               type="time"
               dir="ltr"
@@ -546,16 +562,16 @@ export default function RemindersPanel({
               onChange={event => setDraft({...draft, time: event.target.value})}
             />
           </label>
-          <label>العنوان (اختياري)
+          <label>{isEn ? 'Title (optional)' : 'العنوان (اختياري)'}
             <input
               type="text"
               value={draft.title}
               maxLength={200}
-              placeholder="مثل: ورد القرآن بعد الفجر"
+              placeholder={isEn ? 'e.g. Quran Wird after Fajr' : 'مثل: ورد القرآن بعد الفجر'}
               onChange={event => setDraft({...draft, title: event.target.value})}
             />
           </label>
-          <label>نغمة التنبيه
+          <label>{isEn ? 'Alert tone' : 'نغمة التنبيه'}
             <SoundSelectField value={draft.soundId} onChange={id => setDraft({...draft, soundId: id})} hideTakbeer/>
           </label>
 
@@ -564,9 +580,9 @@ export default function RemindersPanel({
             open={extrasOpen}
             onToggle={event => setExtrasOpen((event.target as HTMLDetailsElement).open)}
           >
-            <summary><ChevronDown size={15}/> خيارات إضافية</summary>
+            <summary><ChevronDown size={15}/> {isEn ? 'Additional options' : 'خيارات إضافية'}</summary>
 
-          <label>التاريخ
+          <label>{isEn ? 'Date' : 'التاريخ'}
             <input
               type="date"
               value={draft.date}
@@ -574,7 +590,7 @@ export default function RemindersPanel({
             />
           </label>
 
-          <label>التكرار
+          <label>{isEn ? 'Repeat' : 'التكرار'}
             <select
               value={draft.recurrence}
               onChange={event => {
@@ -587,13 +603,13 @@ export default function RemindersPanel({
               }}
             >
               {(['none', 'daily', 'weekdays', 'weekly', 'monthly', 'custom', 'specific_dates'] as ReminderRecurrence[])
-                .map(option => <option key={option} value={option}>{RECURRENCE_LABELS[option]}</option>)}
+                .map(option => <option key={option} value={option}>{isEn ? RECURRENCE_LABELS_EN[option] : RECURRENCE_LABELS[option]}</option>)}
             </select>
           </label>
 
           {draft.recurrence === 'weekdays' && (
             <fieldset className="notif-days">
-              <legend>أيام التكرار</legend>
+              <legend>{isEn ? 'Repeat days' : 'أيام التكرار'}</legend>
               <div className="notif-days-grid">
                 {WEEK_DAYS.map((label, day) => {
                   const selected = draft.days.includes(day);
@@ -611,7 +627,7 @@ export default function RemindersPanel({
                           })
                         }
                       />
-                      <span>{label}</span>
+                      <span>{isEn ? (WEEK_DAYS_EN[day] ?? label) : label}</span>
                     </label>
                   );
                 })}
@@ -620,7 +636,7 @@ export default function RemindersPanel({
           )}
 
           {draft.recurrence === 'custom' && (
-            <label>كل كم يوم؟
+            <label>{isEn ? 'Every how many days?' : 'كل كم يوم؟'}
               <input
                 type="number"
                 inputMode="numeric"
@@ -633,7 +649,7 @@ export default function RemindersPanel({
           )}
 
           {draft.recurrence === 'specific_dates' && (
-            <label>تواريخ محددة (بفواصل، بصيغة YYYY-MM-DD)
+            <label>{isEn ? 'Specific dates (comma-separated, YYYY-MM-DD)' : 'تواريخ محددة (بفواصل، بصيغة YYYY-MM-DD)'}
               <input
                 type="text"
                 dir="ltr"
@@ -645,7 +661,7 @@ export default function RemindersPanel({
           )}
 
           {(draft.recurrence === 'daily' || draft.recurrence === 'weekdays' || draft.recurrence === 'weekly' || draft.recurrence === 'monthly' || draft.recurrence === 'custom') && (
-            <label>تاريخ انتهاء التكرار (اختياري)
+            <label>{isEn ? 'Repeat end date (optional)' : 'تاريخ انتهاء التكرار (اختياري)'}
               <input
                 type="date"
                 value={draft.endDate}
@@ -660,30 +676,30 @@ export default function RemindersPanel({
               checked={draft.alarmMode}
               onChange={event => setDraft({...draft, alarmMode: event.target.checked})}
             />
-            <span>نمط منبه (رنين متكرر نحو دقيقة)</span>
+            <span>{isEn ? 'Alarm mode (repeating ring for ~1 minute)' : 'نمط منبه (رنين متكرر نحو دقيقة)'}</span>
           </label>
-          {draft.alarmMode && <p className="muted notif-alarm-mode-hint">مغلق افتراضيًا.</p>}
+          {draft.alarmMode && <p className="muted notif-alarm-mode-hint">{isEn ? 'Off by default.' : 'مغلق افتراضيًا.'}</p>}
           </details>
 
-          {!extrasOpen && extrasSummaryParts(draft).length > 0 && (
-            <p className="muted notif-extras-summary">{extrasSummaryParts(draft).join(' · ')}</p>
+          {!extrasOpen && extrasSummaryParts(draft, isEn).length > 0 && (
+            <p className="muted notif-extras-summary">{extrasSummaryParts(draft, isEn).join(' · ')}</p>
           )}
           {isPastYMD(draft.date) && (
-            <p role="alert" className="notif-error">التاريخ في الماضي؛ منبه «مرة واحدة» لن يرن.</p>
+            <p role="alert" className="notif-error">{isEn ? 'This date is in the past; a one-time alarm will not ring.' : 'التاريخ في الماضي؛ منبه «مرة واحدة» لن يرن.'}</p>
           )}
 
           {error && <p role="alert" className="notif-error">{error}</p>}
 
           <div className="notif-form-actions">
             <button type="submit" className="primary" disabled={busy}>
-              {busy ? 'جارٍ الحفظ…' : draft.id ? 'حفظ التعديل' : 'إضافة المنبه'}
+              {busy ? (isEn ? 'Saving…' : 'جارٍ الحفظ…') : draft.id ? (isEn ? 'Save changes' : 'حفظ التعديل') : (isEn ? 'Add alarm' : 'إضافة المنبه')}
             </button>
             <button
               type="button"
               className="soft-btn"
               onClick={() => void testReminderAlert(draft.soundId, draft.title)}
             >
-              <Send size={15}/> تجربة الصوت والتنبيه
+              <Send size={15}/> {isEn ? 'Test sound & alert' : 'تجربة الصوت والتنبيه'}
             </button>
             <button
               type="button"
@@ -693,7 +709,7 @@ export default function RemindersPanel({
                 setError('');
               }}
             >
-              إلغاء
+              {isEn ? 'Cancel' : 'إلغاء'}
             </button>
           </div>
         </form>
@@ -703,7 +719,7 @@ export default function RemindersPanel({
         <div className="notif-empty">
           <Bell size={20} aria-hidden="true"/>
           <div>
-            <strong>لا توجد منبهات شخصية بعد</strong>
+            <strong>{isEn ? 'No personal alarms yet' : 'لا توجد منبهات شخصية بعد'}</strong>
           </div>
         </div>
       )}
@@ -711,8 +727,12 @@ export default function RemindersPanel({
       {!editing && saved.length > 0 && (
         <ul className="notif-reminder-list">
           {saved.map(reminder => {
-            const info = clockReadout(reminder, now);
+            const info = clockReadout(reminder, now, isEn);
             const confirmOpen = confirmDeleteId === reminder.id;
+            const catLabel = isEn
+              ? (CATEGORY_LABELS_EN[reminder.category] ?? CATEGORY_LABELS[reminder.category] ?? reminder.category)
+              : (CATEGORY_LABELS[reminder.category] ?? reminder.category);
+            const soundName = soundTitleOf(reminder.sound_id, isEn);
             return (
               <li key={reminder.id} className={`notif-reminder-card${reminder.enabled ? '' : ' paused'}`}>
                 <div className="notif-reminder-top">
@@ -722,9 +742,9 @@ export default function RemindersPanel({
                       <strong>{reminder.title}</strong>
                     </div>
                     <small className="notif-reminder-meta">
-                      {recurrenceHint(reminder)} · {CATEGORY_LABELS[reminder.category] ?? reminder.category}
-                      {reminder.alarm_mode ? ' · نمط منبه' : ''}
-                      {soundTitleOf(reminder.sound_id) ? ` · ${soundTitleOf(reminder.sound_id)}` : ''}
+                      {recurrenceHint(reminder, isEn)} · {catLabel}
+                      {reminder.alarm_mode ? (isEn ? ' · Alarm mode' : ' · نمط منبه') : ''}
+                      {soundName ? ` · ${soundName}` : ''}
                       {reminder.description ? ` · ${reminder.description}` : ''}
                     </small>
                     <small className={`notif-reminder-due${info.isSnoozed ? ' snoozed' : ''}`}>
@@ -736,13 +756,15 @@ export default function RemindersPanel({
                     type="button"
                     role="switch"
                     aria-checked={reminder.enabled}
-                    aria-label={reminder.enabled ? `إيقاف ${reminder.title}` : `تشغيل ${reminder.title}`}
+                    aria-label={reminder.enabled
+                      ? (isEn ? `Pause ${reminder.title}` : `إيقاف ${reminder.title}`)
+                      : (isEn ? `Enable ${reminder.title}` : `تشغيل ${reminder.title}`)}
                     className={`notif-power-switch${reminder.enabled ? ' on' : ''}`}
                     disabled={busy}
                     onClick={() => void toggle(reminder)}
                   >
                     <Power size={15} aria-hidden="true"/>
-                    <span>{reminder.enabled ? 'مفعّل' : 'متوقف'}</span>
+                    <span>{reminder.enabled ? (isEn ? 'Active' : 'مفعّل') : (isEn ? 'Paused' : 'متوقف')}</span>
                   </button>
                 </div>
 
@@ -752,48 +774,48 @@ export default function RemindersPanel({
                     className="soft-btn"
                     disabled={busy}
                     onClick={() => openDraft(draftFromReminder(reminder))}
-                    aria-label={`تعديل ${reminder.title}`}
+                    aria-label={isEn ? `Edit ${reminder.title}` : `تعديل ${reminder.title}`}
                   >
-                    <PencilLine size={15}/> <span>تعديل</span>
+                    <PencilLine size={15}/> <span>{isEn ? 'Edit' : 'تعديل'}</span>
                   </button>
                   <button
                     type="button"
                     className="soft-btn"
                     disabled={busy}
                     onClick={() => void snooze(reminder)}
-                    aria-label={`تأجيل ${reminder.title} 10 دقائق`}
+                    aria-label={isEn ? `Snooze ${reminder.title} for 10 minutes` : `تأجيل ${reminder.title} 10 دقائق`}
                   >
-                    <Clock3 size={15}/> <span>تأجيل 10 د</span>
+                    <Clock3 size={15}/> <span>{isEn ? 'Snooze 10m' : 'تأجيل 10 د'}</span>
                   </button>
                   <button
                     type="button"
                     className="soft-btn"
                     disabled={busy}
                     onClick={() => void duplicate(reminder)}
-                    aria-label={`نسخ ${reminder.title}`}
+                    aria-label={isEn ? `Duplicate ${reminder.title}` : `نسخ ${reminder.title}`}
                   >
-                    <Copy size={15}/> <span>نسخ</span>
+                    <Copy size={15}/> <span>{isEn ? 'Copy' : 'نسخ'}</span>
                   </button>
                   <button
                     type="button"
                     className="soft-btn danger"
                     disabled={busy}
                     onClick={() => setConfirmDeleteId(confirmOpen ? null : reminder.id)}
-                    aria-label={`حذف ${reminder.title}`}
+                    aria-label={isEn ? `Delete ${reminder.title}` : `حذف ${reminder.title}`}
                   >
-                    <Trash2 size={15}/> <span>حذف</span>
+                    <Trash2 size={15}/> <span>{isEn ? 'Delete' : 'حذف'}</span>
                   </button>
                 </div>
 
                 {confirmOpen && (
-                  <div className="notif-confirm notif-inline-confirm" role="alertdialog" aria-label={`تأكيد حذف ${reminder.title}`}>
-                    <p>هل تريد حذف منبه «{reminder.title}» نهائيًا؟</p>
+                  <div className="notif-confirm notif-inline-confirm" role="alertdialog" aria-label={isEn ? `Confirm deleting ${reminder.title}` : `تأكيد حذف ${reminder.title}`}>
+                    <p>{isEn ? `Permanently delete alarm "${reminder.title}"?` : `هل تريد حذف منبه «${reminder.title}» نهائيًا؟`}</p>
                     <div className="notif-confirm-actions">
                       <button type="button" className="outline-danger" disabled={busy} onClick={() => void remove(reminder)}>
-                        تأكيد الحذف
+                        {isEn ? 'Confirm delete' : 'تأكيد الحذف'}
                       </button>
                       <button type="button" className="soft-btn" onClick={() => setConfirmDeleteId(null)}>
-                        إلغاء
+                        {isEn ? 'Cancel' : 'إلغاء'}
                       </button>
                     </div>
                   </div>
@@ -807,10 +829,10 @@ export default function RemindersPanel({
       {!editing && (
         <div className="notif-templates">
           <div className="notif-templates-head">
-            <h4><Sparkles size={15}/> قوالب يومية جاهزة</h4>
+            <h4><Sparkles size={15}/> {isEn ? 'Ready-made daily templates' : 'قوالب يومية جاهزة'}</h4>
           </div>
           <div className="notif-template-grid">
-            {TEMPLATES.map(template => (
+            {getTemplates(isEn).map(template => (
               <button
                 type="button"
                 key={template.title}

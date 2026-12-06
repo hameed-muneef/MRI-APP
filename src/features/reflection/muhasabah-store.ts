@@ -16,6 +16,18 @@ export const HEART_MOODS: readonly HeartMoodOption[] = [
   {id: 'repentant', label: 'مقصّر', hint: 'رجوع واستغفار وتجديد'},
 ] as const;
 
+export const HEART_MOODS_EN: readonly HeartMoodOption[] = [
+  {id: 'serene', label: 'Serene', hint: 'Tranquility and presence of heart'},
+  {id: 'grateful', label: 'Grateful', hint: 'Gratitude for Allah’s blessings'},
+  {id: 'striving', label: 'Striving', hint: 'Sincere effort and perseverance'},
+  {id: 'tired', label: 'Weary', hint: 'Low energy needing gentleness'},
+  {id: 'repentant', label: 'Repentant', hint: 'Returning to Allah with istighfar'},
+] as const;
+
+export function getHeartMoods(locale: 'ar' | 'en' = 'ar'): readonly HeartMoodOption[] {
+  return locale === 'en' ? HEART_MOODS_EN : HEART_MOODS;
+}
+
 export interface MuhasabahPillar {
   id: string;
   label: string;
@@ -29,6 +41,19 @@ export const DAILY_PILLARS: readonly MuhasabahPillar[] = [
   {id: 'witr', label: 'قيام الليل أو الوتر'},
   {id: 'charity', label: 'برّ أو صلة أو إحسان'},
 ] as const;
+
+export const DAILY_PILLARS_EN: readonly MuhasabahPillar[] = [
+  {id: 'prayers', label: 'Prayers on time'},
+  {id: 'quran', label: 'Daily Quran Wird'},
+  {id: 'adhkar', label: 'Morning & Evening Adhkar'},
+  {id: 'tongue', label: 'Guarding tongue & anger'},
+  {id: 'witr', label: 'Qiyam al-Layl or Witr'},
+  {id: 'charity', label: 'Kindness, family ties & charity'},
+] as const;
+
+export function getDailyPillars(locale: 'ar' | 'en' = 'ar'): readonly MuhasabahPillar[] {
+  return locale === 'en' ? DAILY_PILLARS_EN : DAILY_PILLARS;
+}
 
 export type TrackKind = 'qurbah' | 'takhliyah';
 export type TrackDayMark = 'done' | 'repented';
@@ -55,6 +80,15 @@ export const QURBAH_PRESETS: readonly string[] = [
   'أذكار النوم بخشوع',
 ] as const;
 
+export const QURBAH_PRESETS_EN: readonly string[] = [
+  'Daily Duha prayer',
+  'Witr prayer before sleep',
+  'Recite Surah Al-Mulk nightly',
+  'Daily Sadaqah, even a small amount',
+  'Honor parents & uphold family ties',
+  'Mindful bedtime Adhkar',
+] as const;
+
 export const TAKHLIYAH_PRESETS: readonly string[] = [
   'ترك الغيبة والنميمة',
   'ضبط الغضب وسرعة الانفعال',
@@ -63,6 +97,23 @@ export const TAKHLIYAH_PRESETS: readonly string[] = [
   'ترك السهر المؤذي لصلاة الفجر',
   'ترك التسويف وإضاعة الوقت',
 ] as const;
+
+export const TAKHLIYAH_PRESETS_EN: readonly string[] = [
+  'Leave backbiting and gossip',
+  'Control anger and quick reactions',
+  'Lower the gaze and guard the senses',
+  'Reduce excessive phone scrolling',
+  'Stop staying up late before Fajr',
+  'Overcome procrastination and wasted time',
+] as const;
+
+export function getQurbahPresets(locale: 'ar' | 'en' = 'ar'): readonly string[] {
+  return locale === 'en' ? QURBAH_PRESETS_EN : QURBAH_PRESETS;
+}
+
+export function getTakhliyahPresets(locale: 'ar' | 'en' = 'ar'): readonly string[] {
+  return locale === 'en' ? TAKHLIYAH_PRESETS_EN : TAKHLIYAH_PRESETS;
+}
 
 export interface DailyPledge {
   date: string;
@@ -167,24 +218,39 @@ export function diffDaysBetween(fromDateStr: string, toDateStr: string): number 
   return Math.round((to - from) / 86400000);
 }
 
-export function formatReflectionDateAr(dateStr: string): string {
+function activeMuhasabahLocale(): 'ar' | 'en' {
+  if (typeof document !== 'undefined') {
+    const lang = document.documentElement?.lang;
+    if (lang === 'en') return 'en';
+    if (lang === 'ar') return 'ar';
+  }
+  try {
+    if (typeof window !== 'undefined' && window.localStorage?.getItem('rb.locale.v1') === 'en') return 'en';
+  } catch { /* ignore */ }
+  return 'ar';
+}
+
+export function formatReflectionDateAr(dateStr: string, locale?: 'ar' | 'en'): string {
   const d = new Date(`${dateStr}T12:00:00`);
   if (Number.isNaN(d.getTime())) return dateStr;
+  const loc = locale ?? activeMuhasabahLocale();
   try {
-    const weekday = new Intl.DateTimeFormat('ar-EG-u-nu-latn', {weekday: 'long'}).format(d);
-    const hijri = hijriDate(d);
-    const gregorian = new Intl.DateTimeFormat('ar-EG-u-nu-latn', {day: 'numeric', month: 'short'}).format(d);
+    const intlLocale = loc === 'en' ? 'en-US' : 'ar-EG-u-nu-latn';
+    const weekday = new Intl.DateTimeFormat(intlLocale, {weekday: 'long'}).format(d);
+    const hijri = hijriDate(d, loc);
+    const gregorian = new Intl.DateTimeFormat(intlLocale, {day: 'numeric', month: 'short'}).format(d);
     return hijri ? `${weekday} · ${hijri} (${gregorian})` : `${weekday} · ${gregorian}`;
   } catch {
     return dateStr;
   }
 }
 
-export function formatShortDayAr(dateStr: string): string {
+export function formatShortDayAr(dateStr: string, locale?: 'ar' | 'en'): string {
   const d = new Date(`${dateStr}T12:00:00`);
   if (Number.isNaN(d.getTime())) return dateStr;
+  const loc = locale ?? activeMuhasabahLocale();
   try {
-    return new Intl.DateTimeFormat('ar-EG-u-nu-latn', {day: 'numeric', month: 'short'}).format(d);
+    return new Intl.DateTimeFormat(loc === 'en' ? 'en-US' : 'ar-EG-u-nu-latn', {day: 'numeric', month: 'short'}).format(d);
   } catch {
     return dateStr;
   }
@@ -197,9 +263,10 @@ export interface DayCellMeta {
   isToday: boolean;
 }
 
-export function buildLastNDays(todayKey: string, count: number): DayCellMeta[] {
+export function buildLastNDays(todayKey: string, count: number, locale?: 'ar' | 'en'): DayCellMeta[] {
   const base = new Date(`${todayKey}T12:00:00`);
   if (Number.isNaN(base.getTime())) return [];
+  const loc = locale ?? activeMuhasabahLocale();
   const days: DayCellMeta[] = [];
   for (let offset = count - 1; offset >= 0; offset -= 1) {
     const d = new Date(base);
@@ -207,7 +274,7 @@ export function buildLastNDays(todayKey: string, count: number): DayCellMeta[] {
     const key = d.toLocaleDateString('en-CA');
     let label = '';
     try {
-      label = new Intl.DateTimeFormat('ar-EG', {weekday: 'short'}).format(d);
+      label = new Intl.DateTimeFormat(loc === 'en' ? 'en-US' : 'ar-EG', {weekday: 'short'}).format(d);
     } catch {
       label = String(d.getDate());
     }
@@ -216,8 +283,8 @@ export function buildLastNDays(todayKey: string, count: number): DayCellMeta[] {
   return days;
 }
 
-export function buildLastSevenDays(todayKey: string): DayCellMeta[] {
-  return buildLastNDays(todayKey, 7);
+export function buildLastSevenDays(todayKey: string, locale?: 'ar' | 'en'): DayCellMeta[] {
+  return buildLastNDays(todayKey, 7, locale);
 }
 
 export function buildTrackDayRange(startDate: string, targetDays: number): string[] {
@@ -309,10 +376,14 @@ export function computePeriodInsights(
   reflectionDates: Set<string>,
   todayKey: string,
   days: 7 | 30,
+  locale?: 'ar' | 'en',
 ) {
-  const windowDays = buildLastNDays(todayKey, days);
+  const loc = locale ?? activeMuhasabahLocale();
+  const pillars = getDailyPillars(loc);
+  const moods = getHeartMoods(loc);
+  const windowDays = buildLastNDays(todayKey, days, loc);
   const pillarCounts: Record<string, number> = {};
-  for (const p of DAILY_PILLARS) pillarCounts[p.id] = 0;
+  for (const p of pillars) pillarCounts[p.id] = 0;
 
   const moodCounts: Partial<Record<HeartMoodId, number>> = {};
   let activeDays = 0;
@@ -342,14 +413,14 @@ export function computePeriodInsights(
     }
   }
 
-  const rankedPillars = DAILY_PILLARS.map(p => ({...p, count: pillarCounts[p.id] ?? 0}))
+  const rankedPillars = pillars.map(p => ({...p, count: pillarCounts[p.id] ?? 0}))
     .sort((a, b) => b.count - a.count);
 
   const strongest = rankedPillars.filter(p => p.count > 0).slice(0, 2);
   const needsCare = totalPillarsChecked > 0 ? rankedPillars[rankedPillars.length - 1] : null;
 
   let topMood: {option: HeartMoodOption; count: number} | null = null;
-  for (const option of HEART_MOODS) {
+  for (const option of moods) {
     const count = moodCounts[option.id] ?? 0;
     if (count > (topMood?.count ?? 0)) topMood = {option, count};
   }
@@ -367,16 +438,20 @@ export function computePeriodInsights(
   };
 }
 
-export function formatStructuredReflection(parts: {
-  gratitude: string;
-  istighfar: string;
-  pledge: string;
-  moodLabel?: string;
-}): string {
+export function formatStructuredReflection(
+  parts: {
+    gratitude: string;
+    istighfar: string;
+    pledge: string;
+    moodLabel?: string;
+  },
+  locale?: 'ar' | 'en',
+): string {
+  const isEn = (locale ?? activeMuhasabahLocale()) === 'en';
   const lines: string[] = [];
-  if (parts.moodLabel) lines.push(`حالة القلب: ${parts.moodLabel}`);
-  if (parts.gratitude.trim()) lines.push(`نعمة أحمد الله عليها: ${parts.gratitude.trim()}`);
-  if (parts.istighfar.trim()) lines.push(`تقصير أستغفر الله منه: ${parts.istighfar.trim()}`);
-  if (parts.pledge.trim()) lines.push(`عهد الغد: ${parts.pledge.trim()}`);
+  if (parts.moodLabel) lines.push(isEn ? `Heart state: ${parts.moodLabel}` : `حالة القلب: ${parts.moodLabel}`);
+  if (parts.gratitude.trim()) lines.push(isEn ? `Blessing I thank Allah for: ${parts.gratitude.trim()}` : `نعمة أحمد الله عليها: ${parts.gratitude.trim()}`);
+  if (parts.istighfar.trim()) lines.push(isEn ? `Shortcoming I seek forgiveness for: ${parts.istighfar.trim()}` : `تقصير أستغفر الله منه: ${parts.istighfar.trim()}`);
+  if (parts.pledge.trim()) lines.push(isEn ? `Tomorrow’s pledge: ${parts.pledge.trim()}` : `عهد الغد: ${parts.pledge.trim()}`);
   return lines.join('\n');
 }

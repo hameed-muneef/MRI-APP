@@ -16,6 +16,7 @@ import {notificationCenterVisibility} from '../notifications/center-visibility';
 import '../notifications.css';
 import {useBackHandler} from '../navigation/useBackHandler';
 import {useScrollLock} from '../navigation/useScrollLock';
+import {useLocale,type Locale} from '../i18n/locale';
 
 type NotificationCategory='reminder'|'system';
 type NotificationRow={
@@ -32,18 +33,21 @@ type NotificationRow={
 const PAGE_SIZE=20;
 const NOTIFICATION_TTL_MS=30*60*1000;
 const isExpired=(row:NotificationRow,nowMs:number)=>!row.read_at&&(nowMs-Date.parse(row.created_at)>NOTIFICATION_TTL_MS);
-const categories:[NotificationCategory|'all',string][] = [
-  ['all','الكل'],
-  ['reminder','الصلاة والتذكيرات'],
-  ['system','النظام'],
-];
+const getCategories=(locale:Locale):[NotificationCategory|'all',string][] => locale==='en'
+  ? [['all','All'],['reminder','Prayers & Reminders'],['system','System']]
+  : [['all','الكل'],['reminder','الصلاة والتذكيرات'],['system','النظام']];
 
-const viewLabels:Record<string,string>={
+const viewLabelsAr:Record<string,string>={
   home:'الرئيسية',day:'حياتي مع الله',tasks:'الأجندة',week:'أسبوعي مع الله',month:'شهري مع الله',
   goals:'المؤمن القوي',reflect:'محاسبة النفس',wird:'زكِّ نفسك',profile:'حسابي',settings:'الإعدادات',
   quran:'القرآن والسنة',haramain:'من الحرمين الشريفين',qibla:'اتجاه القبلة',mosques:'المساجد القريبة',
 };
-const targetLabel=(link:string)=>viewLabels[link];
+const viewLabelsEn:Record<string,string>={
+  home:'Home',day:'Daily Life',tasks:'Agenda',week:'Weekly Planner',month:'Monthly Planner',
+  goals:'Strong Believer',reflect:'Self-Reflection',wird:'Daily Adhkar',profile:'Profile',settings:'Settings',
+  quran:'Quran & Sunnah',haramain:'Haramain Live',qibla:'Qibla Direction',mosques:'Nearby Mosques',
+};
+const targetLabel=(link:string,locale:Locale)=>(locale==='en'?viewLabelsEn:viewLabelsAr)[link];
 
 function categoryOf(kind:string):NotificationCategory{
   if(['prayer','reminder','worship','goal','task'].includes(kind))return 'reminder';
@@ -55,8 +59,8 @@ function CategoryIcon({category}:{category:string}){
   return <ShieldCheck size={16} aria-hidden="true"/>;
 }
 
-function formatTime(value:string){
-  try{return new Intl.DateTimeFormat('ar-EG-u-nu-latn',{dateStyle:'medium',timeStyle:'short'}).format(new Date(value))}
+function formatTime(value:string,locale:Locale){
+  try{return new Intl.DateTimeFormat(locale==='en'?'en-US':'ar-EG-u-nu-latn',{dateStyle:'medium',timeStyle:'short'}).format(new Date(value))}
   catch{return value}
 }
 
@@ -67,6 +71,9 @@ type Props={
 };
 
 export default function NotificationCenter({user,profile,onNavigate}:Props){
+  const locale=useLocale();
+  const isEn=locale==='en';
+  const categories=getCategories(locale);
   const localMode=LOCAL_ONLY||!authClient||!user;
   const [open,setOpen]=useState(false);
   const [items,setItems]=useState<NotificationRow[]>([]);
@@ -313,63 +320,63 @@ export default function NotificationCenter({user,profile,onNavigate}:Props){
 
   const openNotification=async(row:NotificationRow)=>{
     if(!row.read_at)await markRead(row.notification_id);
-    if(row.notification_link&&targetLabel(row.notification_link)){
+    if(row.notification_link&&targetLabel(row.notification_link,locale)){
       setOpen(false);
       onNavigate(row.notification_link as View);
     }
   };
 
   return <div className="notif-center" ref={rootRef}>
-    <button ref={bellRef} type="button" className="notif-bell" onClick={()=>setOpen(value=>{const next=!value;if(!next)setConfirmClear(false);return next})} aria-label={`الإشعارات${unread?` (${unread} غير مقروءة)`:''}`} aria-expanded={open} aria-haspopup="dialog">
+    <button ref={bellRef} type="button" className="notif-bell" onClick={()=>setOpen(value=>{const next=!value;if(!next)setConfirmClear(false);return next})} aria-label={isEn?`Notifications${unread?` (${unread} unread)`:''}`:`الإشعارات${unread?` (${unread} غير مقروءة)`:''}`} aria-expanded={open} aria-haspopup="dialog">
       <Bell size={18}/>
       {unread>0&&<span className="notif-badge" aria-hidden="true">{unread>99?'99+':unread}</span>}
     </button>
-    {open&&<div className="notif-panel" role="dialog" aria-modal="true" aria-label="مركز الإشعارات">
+    {open&&<div className="notif-panel" role="dialog" aria-modal="true" aria-label={isEn?'Notifications Center':'مركز الإشعارات'}>
       <header className="notif-head">
-        <div><h3>الإشعارات</h3><p className="muted small" aria-live="polite">{unread>0?`${unread} غير مقروءة`:'كل الإشعارات مقروءة'}</p></div>
-        <button type="button" className="soft-btn notif-mark-all" disabled={busy||unread===0} onClick={()=>void markAll()}><CheckCheck size={15}/> تعليم الكل كمقروء</button>
-        <button type="button" className="soft-btn notif-clear-all" disabled={busy||items.length===0} onClick={()=>setConfirmClear(true)}><Trash2 size={15}/> مسح التنبيهات</button>
+        <div><h3>{isEn?'Notifications':'الإشعارات'}</h3><p className="muted small" aria-live="polite">{unread>0?(isEn?`${unread} unread`:`${unread} غير مقروءة`):(isEn?'All notifications read':'كل الإشعارات مقروءة')}</p></div>
+        <button type="button" className="soft-btn notif-mark-all" disabled={busy||unread===0} onClick={()=>void markAll()}><CheckCheck size={15}/> {isEn?'Mark all read':'تعليم الكل كمقروء'}</button>
+        <button type="button" className="soft-btn notif-clear-all" disabled={busy||items.length===0} onClick={()=>setConfirmClear(true)}><Trash2 size={15}/> {isEn?'Clear alerts':'مسح التنبيهات'}</button>
       </header>
       {preferencesOff?<div className="notif-state" role="status">
         <Bell size={18}/>
-        <span>الإشعارات متوقفة من الإعدادات، فلا تصل تنبيهات جديدة. يمكنك تفعيلها من إعدادات الإشعارات.</span>
-        <button type="button" className="soft-btn" onClick={()=>{setOpen(false);onNavigate('settings')}}>فتح إعدادات الإشعارات</button>
+        <span>{isEn?'Notifications are paused in Settings. You can re-enable them anytime.':'الإشعارات متوقفة من الإعدادات، فلا تصل تنبيهات جديدة. يمكنك تفعيلها من إعدادات الإشعارات.'}</span>
+        <button type="button" className="soft-btn" onClick={()=>{setOpen(false);onNavigate('settings')}}>{isEn?'Open Notification Settings':'فتح إعدادات الإشعارات'}</button>
       </div>:<>
       {confirmClear&&(
-        <div className="notif-confirm" role="alertdialog" aria-label="تأكيد حذف جميع الإشعارات">
-          <p className="small">سيتم حذف جميع الإشعارات من هذا الجهاز. متابعة؟</p>
+        <div className="notif-confirm" role="alertdialog" aria-label={isEn?'Confirm clearing all notifications':'تأكيد حذف جميع الإشعارات'}>
+          <p className="small">{isEn?'All notifications on this device will be cleared. Continue?':'سيتم حذف جميع الإشعارات من هذا الجهاز. متابعة؟'}</p>
           <div className="notif-confirm-actions">
-            <button type="button" className="soft-btn danger" disabled={busy} onClick={()=>void clearAll()}>تأكيد الحذف</button>
-            <button type="button" className="soft-btn" onClick={()=>setConfirmClear(false)}>إلغاء</button>
+            <button type="button" className="soft-btn danger" disabled={busy} onClick={()=>void clearAll()}>{isEn?'Confirm Delete':'تأكيد الحذف'}</button>
+            <button type="button" className="soft-btn" onClick={()=>setConfirmClear(false)}>{isEn?'Cancel':'إلغاء'}</button>
           </div>
         </div>
       )}
-      <div className="notif-filters" role="tablist" aria-label="تصنيفات الإشعارات">
+      <div className="notif-filters" role="tablist" aria-label={isEn?'Notification categories':'تصنيفات الإشعارات'}>
         {categories.map(([id,label])=><button key={id} type="button" role="tab" aria-selected={category===id} className={category===id?'active':''} onClick={()=>pickCategory(id)}>{label}</button>)}
       </div>
-      <label className="notif-unread-toggle"><input type="checkbox" checked={unreadOnly} onChange={event=>toggleUnreadOnly(event.target.checked)}/> عرض غير المقروء فقط</label>
-      {error&&<p className="notif-error" role="alert">{error} <button type="button" className="soft-btn" onClick={()=>void loadFirst()}><RefreshCw size={14}/> إعادة المحاولة</button></p>}
-      {loading&&items.length===0?<p className="notif-state" role="status"><LoaderCircle size={17} className="spin"/> جارٍ تحميل الإشعارات…</p>
-        :visibleItems.length===0?<p className="notif-state"><Inbox size={18}/> {unreadOnly?'لا إشعارات غير مقروءة في هذا التصنيف.':'لا إشعارات في هذا التصنيف بعد.'}</p>
+      <label className="notif-unread-toggle"><input type="checkbox" checked={unreadOnly} onChange={event=>toggleUnreadOnly(event.target.checked)}/> {isEn?'Show unread only':'عرض غير المقروء فقط'}</label>
+      {error&&<p className="notif-error" role="alert">{error} <button type="button" className="soft-btn" onClick={()=>void loadFirst()}><RefreshCw size={14}/> {isEn?'Retry':'إعادة المحاولة'}</button></p>}
+      {loading&&items.length===0?<p className="notif-state" role="status"><LoaderCircle size={17} className="spin"/> {isEn?'Loading notifications…':'جارٍ تحميل الإشعارات…'}</p>
+        :visibleItems.length===0?<p className="notif-state"><Inbox size={18}/> {unreadOnly?(isEn?'No unread notifications in this category.':'لا إشعارات غير مقروءة في هذا التصنيف.'):(isEn?'No notifications in this category yet.':'لا إشعارات في هذا التصنيف بعد.')}</p>
         :<ul className="notif-list">
           {visibleItems.map(row=>{
             const categoryValue=row.notification_category??categoryOf(row.notification_kind);
-            const target=targetLabel(row.notification_link);
+            const target=targetLabel(row.notification_link,locale);
             return <li key={row.notification_id} className={row.read_at?'notif-item read':'notif-item unread'}>
               <span className={`notif-icon notif-icon-${categoryValue}`}><CategoryIcon category={categoryValue}/></span>
               <div className="notif-body">
-                <div className="notif-title-row"><strong>{row.notification_title}</strong>{!row.read_at&&<span className="notif-dot" aria-label="غير مقروء"/>}</div>
+                <div className="notif-title-row"><strong>{row.notification_title}</strong>{!row.read_at&&<span className="notif-dot" aria-label={isEn?'Unread':'غير مقروء'}/>}</div>
                 {row.notification_body&&<p>{row.notification_body}</p>}
-                <small className="muted">{formatTime(row.created_at)}</small>
+                <small className="muted">{formatTime(row.created_at,locale)}</small>
                 <div className="notif-actions">
-                  {target&&<button type="button" className="soft-btn" onClick={()=>void openNotification(row)}>فتح {target}</button>}
-                  {!row.read_at&&<button type="button" className="notif-read-btn" disabled={busy} onClick={()=>void markRead(row.notification_id)}>تعليم كمقروء</button>}
+                  {target&&<button type="button" className="soft-btn" onClick={()=>void openNotification(row)}>{isEn?`Open ${target}`:`فتح ${target}`}</button>}
+                  {!row.read_at&&<button type="button" className="notif-read-btn" disabled={busy} onClick={()=>void markRead(row.notification_id)}>{isEn?'Mark as read':'تعليم كمقروء'}</button>}
                 </div>
               </div>
             </li>;
           })}
         </ul>}
-      {!legacy&&hasMore&&<button type="button" className="soft-btn notif-more" disabled={loading} onClick={()=>void loadMore()}>{loading?'جارٍ التحميل…':'تحميل المزيد'}</button>}
+      {!legacy&&hasMore&&<button type="button" className="soft-btn notif-more" disabled={loading} onClick={()=>void loadMore()}>{loading?(isEn?'Loading…':'جارٍ التحميل…'):(isEn?'Load more':'تحميل المزيد')}</button>}
       </>}
     </div>}
   </div>;

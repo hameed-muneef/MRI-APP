@@ -25,11 +25,14 @@ import {
   resolveAudioUrlForWeb,
 } from '../audio/url-resolver';
 
+import {useLocale} from '../i18n/locale';
+
 type ExternalAdhanItem = {slot: SoundSlot; name: string; url: string};
 
 const EXTERNAL_SLOT_KEY = 'rabbani-external-adhan-slot';
 
 export default function AdhanPlayer({notify}: {notify: (text: string) => void}) {
+  const isEn = useLocale() === 'en';
   const [selected, setSelected] = useState<'default' | 'external' | string>('default');
   const [defaultAdhanId, setDefaultAdhanId] = useState<string>(() => getSelectedDefaultAdhanId());
   const [externals, setExternals] = useState<ExternalAdhanItem[]>([]);
@@ -125,7 +128,7 @@ export default function AdhanPlayer({notify}: {notify: (text: string) => void}) 
     const rawTarget = overrideUrl ?? playUrl;
     const targetUrl = resolveAudioUrlForWeb(rawTarget);
     if (!targetUrl) {
-      notify('اختر أو أضف ملف أذان خارجي أولًا.');
+      notify(isEn ? 'Choose or add an external Adhan audio file first.' : 'اختر أو أضف ملف أذان خارجي أولًا.');
       return;
     }
     const token = ++playTokenRef.current;
@@ -143,7 +146,7 @@ export default function AdhanPlayer({notify}: {notify: (text: string) => void}) 
         playBlobRevokeRef.current = null;
       }
       playBuiltInTone('builtin:chime');
-      notify('ملف الأذان غير متوفر في هذه الحزمة؛ شُغِّلت نغمة بديلة (يمكنك اختيار ملف من جهازك).');
+      notify(isEn ? 'Adhan audio file is unavailable in this bundle; played a fallback chime (you can also choose a file from your device).' : 'ملف الأذان غير متوفر في هذه الحزمة؛ شُغِّلت نغمة بديلة (يمكنك اختيار ملف من جهازك).');
     };
     audio.addEventListener('ended', () => {
       if (token !== playTokenRef.current) return;
@@ -186,9 +189,9 @@ export default function AdhanPlayer({notify}: {notify: (text: string) => void}) 
     try {
       const slot = await saveCustomAdhanEntry(file);
       await reloadExternals(slot);
-      notify(`تم حفظ الأذان الخارجي: ${file.name}`);
+      notify(isEn ? `Saved external Adhan: ${file.name}` : `تم حفظ الأذان الخارجي: ${file.name}`);
     } catch {
-      notify('تعذر حفظ الملف.');
+      notify(isEn ? 'Could not save file.' : 'تعذر حفظ الملف.');
     }
   };
 
@@ -196,13 +199,13 @@ export default function AdhanPlayer({notify}: {notify: (text: string) => void}) 
     stopPlayback();
     await deleteCustomSound(slot);
     await reloadExternals();
-    notify('تم حذف ملف الأذان الخارجي.');
+    notify(isEn ? 'External Adhan file deleted.' : 'تم حذف ملف الأذان الخارجي.');
   };
 
   return (
-    <section className="panel adhan-player" dir="rtl">
-      <h3><Volume2 size={18}/> تشغيل الأذان الآن</h3>
-      <p className="muted">استمع للأذان الافتراضي أو لتكبيرات العيد، أو شغّل ملف أذان من جهازك.</p>
+    <section className="panel adhan-player">
+      <h3><Volume2 size={18}/> {isEn ? 'Play Adhan Now' : 'تشغيل الأذان الآن'}</h3>
+      <p className="muted">{isEn ? 'Listen to the default Adhan or Eid Takbeerat, or play an Adhan file from your device.' : 'استمع للأذان الافتراضي أو لتكبيرات العيد، أو شغّل ملف أذان من جهازك.'}</p>
       <div className="adhan-row">
         <select
           className="adhan-select"
@@ -211,14 +214,14 @@ export default function AdhanPlayer({notify}: {notify: (text: string) => void}) 
             stopPlayback();
             setSelected(event.target.value);
           }}
-          aria-label="ما الذي تريد تشغيله"
+          aria-label={isEn ? 'What to play' : 'ما الذي تريد تشغيله'}
         >
-          <option value="default">الأذان الافتراضي ({defaultSound.name})</option>
+          <option value="default">{isEn ? `Default Adhan (${defaultSound.name})` : `الأذان الافتراضي (${defaultSound.name})`}</option>
           {EID_TAKBEERAT_SOUNDS.map(e => <option key={e.id} value={e.id}>{e.name}</option>)}
-          <option value="external">أذان خارجي (ملفات من جهازك)</option>
+          <option value="external">{isEn ? 'External Adhan (files from device)' : 'أذان خارجي (ملفات من جهازك)'}</option>
         </select>
         <button type="button" className={playing ? 'soft-btn selected' : 'primary'} onClick={() => toggle()} aria-pressed={playing}>
-          {playing ? <Square size={16}/> : <Play size={16}/>} {playing ? 'إيقاف' : 'تشغيل الأذان'}
+          {playing ? <Square size={16}/> : <Play size={16}/>} {playing ? (isEn ? 'Stop' : 'إيقاف') : (isEn ? 'Play Adhan' : 'تشغيل الأذان')}
         </button>
       </div>
       {selected === 'external' && (
@@ -236,13 +239,15 @@ export default function AdhanPlayer({notify}: {notify: (text: string) => void}) 
               >
                 <Play size={14}/> <span>{item.name}</span>
               </button>
-              <button type="button" className="soft-btn" onClick={() => void removeExternal(item.slot)} aria-label={`حذف ${item.name}`}>
-                <Trash2 size={15}/> حذف
+              <button type="button" className="soft-btn" onClick={() => void removeExternal(item.slot)} aria-label={isEn ? `Delete ${item.name}` : `حذف ${item.name}`}>
+                <Trash2 size={15}/> {isEn ? 'Delete' : 'حذف'}
               </button>
             </div>
           ))}
           <label className="adhan-file-label">
-            {externals.length > 0 ? 'إضافة ملف أذان آخر (MP3/OGG/WAV)' : 'اختر ملف صوتي (MP3/OGG/WAV)'}
+            {externals.length > 0
+              ? (isEn ? 'Add another Adhan file (MP3/OGG/WAV)' : 'إضافة ملف أذان آخر (MP3/OGG/WAV)')
+              : (isEn ? 'Choose an audio file (MP3/OGG/WAV)' : 'اختر ملف صوتي (MP3/OGG/WAV)')}
             <input
               ref={pickerRef}
               type="file"

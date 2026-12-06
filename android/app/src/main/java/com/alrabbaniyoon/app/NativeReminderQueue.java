@@ -451,23 +451,23 @@ public final class NativeReminderQueue {
         NotificationManager nm = c.getSystemService(NotificationManager.class);
         if (nm == null || nm.getNotificationChannel(channelId) != null) return;
         if (SILENT_REMINDER_CHANNEL_ID.equals(channelId)) {
-            NotificationChannel ch = new NotificationChannel(channelId, "تذكيرات الصلاة بدون صوت", NotificationManager.IMPORTANCE_LOW);
-            ch.setDescription("تذكيرات قبل وبعد الصلاة الصامتة بدون صوت أو اهتزاز");
+            NotificationChannel ch = new NotificationChannel(channelId, LocaleHelper.getString(c, R.string.channel_prayer_silent_name), NotificationManager.IMPORTANCE_LOW);
+            ch.setDescription(LocaleHelper.getString(c, R.string.channel_prayer_silent_desc));
             ch.setSound(null, null);
             ch.enableVibration(false);
             ch.setLockscreenVisibility(android.app.Notification.VISIBILITY_PUBLIC);
             nm.createNotificationChannel(ch);
         } else if (ReminderAlarmPolicy.CHANNEL_ID.equals(channelId)) {
-            NotificationChannel ch = new NotificationChannel(channelId, ReminderAlarmPolicy.CHANNEL_NAME, NotificationManager.IMPORTANCE_MAX);
-            ch.setDescription(ReminderAlarmPolicy.CHANNEL_DESCRIPTION);
+            NotificationChannel ch = new NotificationChannel(channelId, LocaleHelper.getString(c, R.string.channel_reminder_alarm_name), NotificationManager.IMPORTANCE_MAX);
+            ch.setDescription(LocaleHelper.getString(c, R.string.channel_reminder_alarm_desc));
             // الصوت نفسه يشغّله وضع المنبه في حلقة، فالقناة صامتة حتى لا يتعارض صوتان.
             ch.setSound(null, null);
             ch.enableVibration(true);
             ch.setLockscreenVisibility(android.app.Notification.VISIBILITY_PUBLIC);
             nm.createNotificationChannel(ch);
         } else if (GENERAL_CHANNEL_ID.equals(channelId)) {
-            NotificationChannel ch = new NotificationChannel(channelId, "تنبيهات عامة", NotificationManager.IMPORTANCE_HIGH);
-            ch.setDescription("تذكيرات وتنبيهات عامة بصوت");
+            NotificationChannel ch = new NotificationChannel(channelId, LocaleHelper.getString(c, R.string.channel_general_name), NotificationManager.IMPORTANCE_HIGH);
+            ch.setDescription(LocaleHelper.getString(c, R.string.channel_general_desc));
             ch.enableVibration(true);
             int toneRes = c.getResources().getIdentifier("reminder_tone", "raw", c.getPackageName());
             if (toneRes != 0) {
@@ -577,9 +577,9 @@ public final class NativeReminderQueue {
             }
         }
         // أزرار الإيقاف والتأجيل: تُغلق الإشعار فورًا، وتعيد جدولة نفسه بعد عشر دقائق عند التأجيل.
-        b.addAction(0, "إيقاف", ReminderActionReceiver.actionIntent(c, ReminderActionReceiver.ACTION_STOP, id, title, body, channelId, 0));
+        b.addAction(0, LocaleHelper.getString(c, R.string.action_stop), ReminderActionReceiver.actionIntent(c, ReminderActionReceiver.ACTION_STOP, id, title, body, channelId, 0));
         int snooze = snoozeMinutes(c);
-        b.addAction(0, "تأجيل " + arabicDigits(snooze) + " د", ReminderActionReceiver.actionIntent(c, ReminderActionReceiver.ACTION_SNOOZE, id, title, body, channelId, snooze));
+        b.addAction(0, LocaleHelper.formatSnoozeAction(c, snooze), ReminderActionReceiver.actionIntent(c, ReminderActionReceiver.ACTION_SNOOZE, id, title, body, channelId, snooze));
         try {
             androidx.core.app.NotificationManagerCompat.from(c).notify(id, b.build());
             if (!silent) { rememberRinging(c, id); ScreenOffStopReceiver.arm(c); }

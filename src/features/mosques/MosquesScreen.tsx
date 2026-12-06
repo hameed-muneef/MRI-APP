@@ -11,6 +11,7 @@ import { useEntitlement } from '../../subscription/useEntitlement';
 import { canChangeMosqueLocation, visibleMosques } from '../../subscription/gates';
 import SubscriptionPrompt from '../../subscription/SubscriptionPrompt';
 import type { QiblaCity } from '../../lib/qibla-cities';
+import { useLocale } from '../../i18n/locale';
 import MosqueCard from './MosqueCard';
 import { openMosqueDirections } from './maps-launcher';
 import {
@@ -28,6 +29,13 @@ interface MosquesScreenProps {
 }
 
 export default function MosquesScreen({ notify, onOpenLicenses }: MosquesScreenProps) {
+  const isEn = useLocale() === 'en';
+  const formatDist = (meters: number) => {
+    if (!isEn) return formatArabicDistance(meters);
+    if (meters < 1000) return `${Math.round(meters)} m`;
+    const km = meters / 1000;
+    return `${km < 10 ? km.toFixed(1) : Math.round(km)} km`;
+  };
   const online = useOnline();
   const [visibleCount, setVisibleCount] = useState(20);
   const {
@@ -54,12 +62,10 @@ export default function MosquesScreen({ notify, onOpenLicenses }: MosquesScreenP
   } = useNearbyMosques();
 
   const entitlement = useEntitlement();
-  // بلا اشتراك: أقرب مسجد وحده، وتغيير الدولة أو المدينة يحتاج اشتراكًا.
   const canChangeLocation = canChangeMosqueLocation(entitlement.premium, entitlement.enforced);
   const [showPlans, setShowPlans] = useState(false);
   const [showManualPicker, setShowManualPicker] = useState(false);
 
-  // إعادة ضبط عدد النتائج المعروضة عند تغيّر الموقع أو نطاق البحث كي يبدأ العرض دائمًا من المسجد الأقرب (#1)
   useEffect(() => {
     setVisibleCount(20);
   }, [coords?.latitude, coords?.longitude, radiusMeters]);
@@ -85,7 +91,9 @@ export default function MosquesScreen({ notify, onOpenLicenses }: MosquesScreenP
   const handleOpenSettings = async () => {
     const res = await openAppSettings();
     if (!res.opened) {
-      notify?.('افتح إعدادات الهاتف ← التطبيقات ← الربانيون ← الأذونات ← الموقع.');
+      notify?.(isEn
+        ? 'Open Settings → Apps → Al-Rabbaniyyun → Permissions → Location.'
+        : 'افتح إعدادات الهاتف ← التطبيقات ← الربانيون ← الأذونات ← الموقع.');
     }
   };
 
@@ -93,16 +101,20 @@ export default function MosquesScreen({ notify, onOpenLicenses }: MosquesScreenP
     selectManualLocation(city.lat, city.lon, `${city.name}، ${city.country}`);
     setShowManualPicker(false);
     setCityQuery('');
-    notify?.(`تم اختيار ${city.name}`);
+    notify?.(isEn ? `Selected ${city.name}` : `تم اختيار ${city.name}`);
   };
 
   const handleOpenMaps = async (mosque: NearbyMosque) => {
     if (!online) {
-      notify?.('خرائط Google تحتاج اتصالًا بالإنترنت لفتح المسار، بينما قائمة المساجد تعمل بلا اتصال.');
+      notify?.(isEn
+        ? 'Google Maps requires an internet connection for routing, while the mosques list works offline.'
+        : 'خرائط Google تحتاج اتصالًا بالإنترنت لفتح المسار، بينما قائمة المساجد تعمل بلا اتصال.');
     }
     const res = await openMosqueDirections(mosque.lat, mosque.lng, travelMode);
     if (!res.opened) {
-      notify?.('تعذر فتح خرائط Google على هذا الجهاز. تأكد من تثبيت تطبيق الخريطة أو المتصفح.');
+      notify?.(isEn
+        ? 'Unable to open Google Maps on this device. Please ensure a Maps app or browser is installed.'
+        : 'تعذر فتح خرائط Google على هذا الجهاز. تأكد من تثبيت تطبيق الخريطة أو المتصفح.');
     }
   };
 
@@ -110,27 +122,29 @@ export default function MosquesScreen({ notify, onOpenLicenses }: MosquesScreenP
   const farthestMeters = mosques.length > 0 ? mosques[mosques.length - 1].distanceMeters : 0;
 
   return (
-    <div className="mosques-page" dir="rtl">
+    <div className="mosques-page">
       <header className="mosques-header">
         <div className="mosques-header-lead">
           <span className="mosques-header-icon" aria-hidden="true">
             <MapPin size={19} />
           </span>
           <div className="mosques-header-main">
-            <h1>المساجد القريبة</h1>
-            <p>أقرب المساجد حسب موقعك مع المسافة والاتجاهات</p>
+            <h1>{isEn ? 'Nearby Mosques' : 'المساجد القريبة'}</h1>
+            <p>{isEn ? 'Closest mosques to your location with distance and directions' : 'أقرب المساجد حسب موقعك مع المسافة والاتجاهات'}</p>
           </div>
         </div>
         <div className="mosques-privacy-note">
           <ShieldCheck size={14} aria-hidden="true" />
-          <span>موقعك على جهازك فقط</span>
+          <span>{isEn ? 'Location stays on your device' : 'موقعك على جهازك فقط'}</span>
         </div>
       </header>
 
       {!online && (
         <div className="mosques-offline-banner" role="status">
           <WifiOff size={18} aria-hidden="true" />
-          <span>أنت غير متصل بالإنترنت: قائمة المساجد والمسافات تعمل محليًا، لكن خرائط Google تحتاج اتصالًا لعرض المسار.</span>
+          <span>{isEn
+            ? 'You are offline: mosque listings and distances work locally, while Google Maps directions require internet.'
+            : 'أنت غير متصل بالإنترنت: قائمة المساجد والمسافات تعمل محليًا، لكن خرائط Google تحتاج اتصالًا لعرض المسار.'}</span>
         </div>
       )}
 
@@ -143,7 +157,7 @@ export default function MosquesScreen({ notify, onOpenLicenses }: MosquesScreenP
 
       {stage === 'denied' && !coords && (
         <PermissionDeniedCard
-          message={geoError ?? 'لم يُسمح بالوصول إلى الموقع.'}
+          message={geoError ?? (isEn ? 'Location access was not granted.' : 'لم يُسمح بالوصول إلى الموقع.')}
           canOpenSettings={isNative}
           onOpenSettings={handleOpenSettings}
           onRetry={requestGps}
@@ -153,7 +167,7 @@ export default function MosquesScreen({ notify, onOpenLicenses }: MosquesScreenP
 
       {(stage === 'unsupported' || stage === 'geo-error') && !coords && (
         <PermissionDeniedCard
-          message={geoError ?? 'تعذر تحديد الموقع.'}
+          message={geoError ?? (isEn ? 'Unable to detect location.' : 'تعذر تحديد الموقع.')}
           canOpenSettings={false}
           onOpenSettings={handleOpenSettings}
           onRetry={requestGps}
@@ -163,7 +177,7 @@ export default function MosquesScreen({ notify, onOpenLicenses }: MosquesScreenP
 
       {stage === 'locating' && !coords && (
         <section className="panel mosque-locating-card" role="status">
-          <p className="muted">جارٍ تحديد موقعك من الجهاز…</p>
+          <p className="muted">{isEn ? 'Detecting your device location…' : 'جارٍ تحديد موقعك من الجهاز…'}</p>
         </section>
       )}
 
@@ -180,30 +194,31 @@ export default function MosquesScreen({ notify, onOpenLicenses }: MosquesScreenP
           onSelectCountry={(country) => {
             selectCountryFallback(country);
             setShowManualPicker(false);
-            notify?.(`تم اختيار ${country.nameAr}`);
+            notify?.(isEn ? `Selected ${country.code.toUpperCase()}` : `تم اختيار ${country.nameAr}`);
           }}
         />
       )}
 
       {coords && (
         <>
-          <section className="mosques-controls" aria-label="إعدادات البحث عن المساجد">
-            {/* 1. شريط الموقع النشط والإجراءات */}
+          <section className="mosques-controls" aria-label={isEn ? 'Mosque Search Settings' : 'إعدادات البحث عن المساجد'}>
             <div className="mosques-location-bar">
               <div className="mosques-location-info">
                 <span className="mosques-location-source">
                   <LocateFixed size={15} aria-hidden="true" />
                   <strong>
-                    {describeLocationSource({
-                      source: coords.source === 'gps' ? 'device' : 'manual',
-                      accuracy: coords.accuracy,
-                      label: coords.label,
-                    })}
+                    {isEn
+                      ? (coords.source === 'gps' ? 'Current GPS Location' : (coords.label || 'Selected Location'))
+                      : describeLocationSource({
+                          source: coords.source === 'gps' ? 'device' : 'manual',
+                          accuracy: coords.accuracy,
+                          label: coords.label,
+                        })}
                   </strong>
                 </span>
                 {coords.source === 'gps' && typeof coords.accuracy === 'number' && coords.accuracy > 0 && (
                   <span className="mosques-accuracy-meta">
-                    دقة الموقع ±{formatArabicDistance(coords.accuracy)}
+                    {isEn ? `Accuracy ±${formatDist(coords.accuracy)}` : `دقة الموقع ±${formatDist(coords.accuracy)}`}
                   </span>
                 )}
               </div>
@@ -217,7 +232,7 @@ export default function MosquesScreen({ notify, onOpenLicenses }: MosquesScreenP
                     disabled={stage === 'locating'}
                   >
                     <LocateFixed size={15} aria-hidden="true" />
-                    <span>استخدم موقعي</span>
+                    <span>{isEn ? 'Use My Location' : 'استخدم موقعي'}</span>
                   </button>
                 ) : (
                   <button
@@ -227,7 +242,7 @@ export default function MosquesScreen({ notify, onOpenLicenses }: MosquesScreenP
                     disabled={loadingData || stage === 'locating'}
                   >
                     <RefreshCw size={15} aria-hidden="true" />
-                    <span>تحديث موقعي</span>
+                    <span>{isEn ? 'Refresh Location' : 'تحديث موقعي'}</span>
                   </button>
                 )}
                 <button
@@ -236,19 +251,18 @@ export default function MosquesScreen({ notify, onOpenLicenses }: MosquesScreenP
                   onClick={toggleManualPicker}
                 >
                   <SlidersHorizontal size={15} aria-hidden="true" />
-                  <span>{showManualPicker ? 'إخفاء المدن' : 'تغيير المنطقة'}</span>
+                  <span>{showManualPicker ? (isEn ? 'Hide Cities' : 'إخفاء المدن') : (isEn ? 'Change Region' : 'تغيير المنطقة')}</span>
                 </button>
               </div>
             </div>
 
-            {/* 2. نطاق البحث */}
             <div className="mosques-control-section">
               <div className="mosques-section-head">
-                <label htmlFor="mosque-radius-km">نطاق البحث</label>
-                <span className="mosques-radius-readout">{formatArabicDistance(radiusMeters)}</span>
+                <label htmlFor="mosque-radius-km">{isEn ? 'Search Radius' : 'نطاق البحث'}</label>
+                <span className="mosques-radius-readout">{formatDist(radiusMeters)}</span>
               </div>
 
-              <div className="mosques-radius-group" role="group" aria-label="نطاق البحث السريع">
+              <div className="mosques-radius-group" role="group" aria-label={isEn ? 'Quick Search Radius' : 'نطاق البحث السريع'}>
                 {RADIUS_OPTIONS.map((r) => (
                   <button
                     key={r}
@@ -257,7 +271,7 @@ export default function MosquesScreen({ notify, onOpenLicenses }: MosquesScreenP
                     aria-pressed={radiusMeters === r}
                     onClick={() => setRadiusMeters(r)}
                   >
-                    {formatArabicDistance(r)}
+                    {formatDist(r)}
                   </button>
                 ))}
               </div>
@@ -271,7 +285,7 @@ export default function MosquesScreen({ notify, onOpenLicenses }: MosquesScreenP
                   step={1}
                   value={sliderFromRadius(radiusMeters)}
                   style={{ '--mq-fill': `${sliderFromRadius(radiusMeters)}%` } as CSSProperties}
-                  aria-valuetext={formatArabicDistance(radiusMeters)}
+                  aria-valuetext={formatDist(radiusMeters)}
                   onChange={(e) => setRadiusMeters(radiusFromSlider(Number(e.target.value)))}
                 />
                 <div className="mosques-radius-num-wrap">
@@ -283,17 +297,16 @@ export default function MosquesScreen({ notify, onOpenLicenses }: MosquesScreenP
                     max={MAX_RADIUS_METERS / 1000}
                     step={0.1}
                     value={Number((radiusMeters / 1000).toFixed(1))}
-                    aria-label="المسافة بالكيلومتر، حتى 40 كم"
+                    aria-label={isEn ? 'Distance in kilometers, up to 40 km' : 'المسافة بالكيلومتر، حتى 40 كم'}
                     onChange={(e) => setRadiusMeters(Number(e.target.value) * 1000)}
                   />
-                  <span>كم</span>
+                  <span>{isEn ? 'km' : 'كم'}</span>
                 </div>
               </div>
             </div>
 
-            {/* 3. وسيلة التنقل وملخص النتائج */}
             <div className="mosques-footer-bar">
-              <div className="mosques-mode-group" role="group" aria-label="وسيلة التنقل في خرائط Google">
+              <div className="mosques-mode-group" role="group" aria-label={isEn ? 'Google Maps Travel Mode' : 'وسيلة التنقل في خرائط Google'}>
                 <button
                   type="button"
                   className={`mosques-chip-btn ${travelMode === 'walking' ? 'active' : ''}`}
@@ -301,7 +314,7 @@ export default function MosquesScreen({ notify, onOpenLicenses }: MosquesScreenP
                   aria-pressed={travelMode === 'walking'}
                 >
                   <Footprints size={15} aria-hidden="true" />
-                  <span>مشي</span>
+                  <span>{isEn ? 'Walking' : 'مشي'}</span>
                 </button>
                 <button
                   type="button"
@@ -310,27 +323,33 @@ export default function MosquesScreen({ notify, onOpenLicenses }: MosquesScreenP
                   aria-pressed={travelMode === 'driving'}
                 >
                   <Car size={15} aria-hidden="true" />
-                  <span>سيارة</span>
+                  <span>{isEn ? 'Driving' : 'سيارة'}</span>
                 </button>
               </div>
 
               {!loadingData && !outsideRegion && !dataError && canChangeLocation && (
                 <p className="mosques-results-summary">
                   {mosques.length > 0
-                    ? `عُثر على ${mosques.length.toLocaleString('ar-EG-u-nu-latn')} مسجدًا · مرتّبة من الأقرب حتى ${formatArabicDistance(farthestMeters)}`
-                    : `لا توجد نتائج ضمن ${formatArabicDistance(radiusMeters)}`}
+                    ? (isEn
+                      ? `Found ${mosques.length.toLocaleString('en-US')} mosques · Sorted closest up to ${formatDist(farthestMeters)}`
+                      : `عُثر على ${mosques.length.toLocaleString('ar-EG-u-nu-latn')} مسجدًا · مرتّبة من الأقرب حتى ${formatDist(farthestMeters)}`)
+                    : (isEn ? `No results within ${formatDist(radiusMeters)}` : `لا توجد نتائج ضمن ${formatDist(radiusMeters)}`)}
                 </p>
               )}
             </div>
 
             {coarseAccuracy && (
               <p className="mosques-notice warn" role="status">
-                دقة تحديد الموقع حاليًا منخفضة، لذا قد تكون المسافات وترتيب الأقرب تقريبية؛ اضغط «تحديث موقعي» في مكان مفتوح لتحسين الدقة.
+                {isEn
+                  ? 'Current location accuracy is low, so distances may be approximate; tap “Refresh Location” outdoors for better accuracy.'
+                  : 'دقة تحديد الموقع حاليًا منخفضة، لذا قد تكون المسافات وترتيب الأقرب تقريبية؛ اضغط «تحديث موقعي» في مكان مفتوح لتحسين الدقة.'}
               </p>
             )}
             {!loadingData && mosques.length >= 1500 && (
               <p className="mosques-notice" role="status">
-                منطقتك غنية بالمساجد: نعرض أقرب {mosques.length.toLocaleString('ar-EG-u-nu-latn')} مسجدًا، وأبعدها على بُعد {formatArabicDistance(farthestMeters)}.
+                {isEn
+                  ? `Showing the closest ${mosques.length.toLocaleString('en-US')} mosques, up to ${formatDist(farthestMeters)} away.`
+                  : `منطقتك غنية بالمساجد: نعرض أقرب ${mosques.length.toLocaleString('ar-EG-u-nu-latn')} مسجدًا، وأبعدها على بُعد ${formatDist(farthestMeters)}.`}
               </p>
             )}
           </section>
@@ -339,12 +358,12 @@ export default function MosquesScreen({ notify, onOpenLicenses }: MosquesScreenP
 
           {!loadingData && dataError && (
             <section className="panel mosque-state-card warn" role="alert">
-              <h2>تعذر تحميل بيانات المساجد</h2>
+              <h2>{isEn ? 'Unable to load mosque data' : 'تعذر تحميل بيانات المساجد'}</h2>
               <p>{dataError}</p>
               <div className="mosque-state-actions">
                 <button type="button" className="primary" onClick={retrySearch}>
                   <RefreshCw size={16} aria-hidden="true" />
-                  <span>إعادة المحاولة</span>
+                  <span>{isEn ? 'Retry' : 'إعادة المحاولة'}</span>
                 </button>
               </div>
             </section>
@@ -359,23 +378,23 @@ export default function MosquesScreen({ notify, onOpenLicenses }: MosquesScreenP
 
           {!loadingData && !dataError && !outsideRegion && mosques.length === 0 && (
             <section className="panel mosque-state-card" role="status">
-              <h2>لا توجد مساجد مسجّلة ضمن {formatArabicDistance(radiusMeters)}</h2>
-              <p>جرّب توسيع نطاق البحث إلى مسافة أكبر أو اختيار مدينة قريبة.</p>
+              <h2>{isEn ? `No recorded mosques within ${formatDist(radiusMeters)}` : `لا توجد مساجد مسجّلة ضمن ${formatDist(radiusMeters)}`}</h2>
+              <p>{isEn ? 'Try widening the search radius or choosing a nearby city.' : 'جرّب توسيع نطاق البحث إلى مسافة أكبر أو اختيار مدينة قريبة.'}</p>
               <div className="mosque-state-actions">
                 {radiusMeters < MAX_RADIUS_METERS && (
                   <button type="button" className="primary" onClick={widenRadius}>
-                    توسيع النطاق
+                    {isEn ? 'Widen Radius' : 'توسيع النطاق'}
                   </button>
                 )}
                 <button type="button" className="soft-btn" onClick={openManualPicker}>
-                  اختيار مدينة أو دولة
+                  {isEn ? 'Select City or Country' : 'اختيار مدينة أو دولة'}
                 </button>
               </div>
             </section>
           )}
 
           {!loadingData && !dataError && !outsideRegion && mosques.length > 0 && (
-            <section className="mosques-list" aria-label="قائمة المساجد الأقرب">
+            <section className="mosques-list" aria-label={isEn ? 'Nearest Mosques List' : 'قائمة المساجد الأقرب'}>
               {shownMosques.slice(0, visibleCount).map((mosque, idx) => (
                 <MosqueCard
                   key={mosque.id}
@@ -388,7 +407,9 @@ export default function MosquesScreen({ notify, onOpenLicenses }: MosquesScreenP
               ))}
               {canChangeLocation && shownMosques.length > visibleCount && (
                 <button type="button" className="soft-btn mosques-load-more" onClick={() => setVisibleCount((n) => n + 20)}>
-                  عرض المزيد ({(shownMosques.length - visibleCount).toLocaleString('ar-EG-u-nu-latn')} مسجدًا متبقيًا)
+                  {isEn
+                    ? `Show More (${(shownMosques.length - visibleCount).toLocaleString('en-US')} remaining)`
+                    : `عرض المزيد (${(shownMosques.length - visibleCount).toLocaleString('ar-EG-u-nu-latn')} مسجدًا متبقيًا)`}
                 </button>
               )}
             </section>
@@ -401,10 +422,10 @@ export default function MosquesScreen({ notify, onOpenLicenses }: MosquesScreenP
       )}
 
       <footer className="mosques-attribution">
-        <span>{meta?.attribution ?? '© مساهمو OpenStreetMap — قد تكون البيانات غير مكتملة'}</span>
-        {meta?.dataDate && <span>تاريخ البيانات: {meta.dataDate}</span>}
+        <span>{isEn ? '© OpenStreetMap contributors — data may be incomplete' : (meta?.attribution ?? '© مساهمو OpenStreetMap — قد تكون البيانات غير مكتملة')}</span>
+        {meta?.dataDate && <span>{isEn ? `Data date: ${meta.dataDate}` : `تاريخ البيانات: ${meta.dataDate}`}</span>}
         {onOpenLicenses && (
-          <button type="button" className="link-btn" onClick={onOpenLicenses}>التراخيص والمصادر</button>
+          <button type="button" className="link-btn" onClick={onOpenLicenses}>{isEn ? 'Licenses & Sources' : 'التراخيص والمصادر'}</button>
         )}
       </footer>
     </div>

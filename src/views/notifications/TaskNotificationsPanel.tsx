@@ -25,18 +25,21 @@ import {
   type TaskNotificationSettings,
 } from '../../notifications/types';
 import {SoundSelectField} from './SoundPanel';
+import {useLocale} from '../../i18n/locale';
 
 const LEAD_PRESETS = [
-  {minutes: 0, label: 'عند الموعد فقط'},
-  {minutes: 5, label: 'قبل 5 د'},
-  {minutes: 10, label: 'قبل 10 د'},
-  {minutes: 15, label: 'قبل 15 د'},
-  {minutes: 30, label: 'قبل 30 د'},
-  {minutes: 60, label: 'قبل ساعة'},
+  {minutes: 0, ar: 'عند الموعد فقط', en: 'At time'},
+  {minutes: 5, ar: 'قبل 5 د', en: '5m before'},
+  {minutes: 10, ar: 'قبل 10 د', en: '10m before'},
+  {minutes: 15, ar: 'قبل 15 د', en: '15m before'},
+  {minutes: 30, ar: 'قبل 30 د', en: '30m before'},
+  {minutes: 60, ar: 'قبل ساعة', en: '1h before'},
 ];
 
-const timeFmt = new Intl.DateTimeFormat('ar-EG-u-nu-latn', {hour: 'numeric', minute: '2-digit'});
-const dayFmt = new Intl.DateTimeFormat('ar-EG-u-nu-latn', {weekday: 'short', day: 'numeric', month: 'short'});
+const timeFmtAr = new Intl.DateTimeFormat('ar-EG-u-nu-latn', {hour: 'numeric', minute: '2-digit'});
+const dayFmtAr = new Intl.DateTimeFormat('ar-EG-u-nu-latn', {weekday: 'short', day: 'numeric', month: 'short'});
+const timeFmtEn = new Intl.DateTimeFormat('en-US', {hour: 'numeric', minute: '2-digit'});
+const dayFmtEn = new Intl.DateTimeFormat('en-US', {weekday: 'short', day: 'numeric', month: 'short'});
 
 type Props = {
   notify: (message: string) => void;
@@ -44,6 +47,9 @@ type Props = {
 };
 
 export default function TaskNotificationsPanel({notify, taskContext}: Props) {
+  const isEn = useLocale() === 'en';
+  const timeFmt = isEn ? timeFmtEn : timeFmtAr;
+  const dayFmt = isEn ? dayFmtEn : dayFmtAr;
   const [prefs, setPrefs] = useState<NotificationPreference>(DEFAULT_NOTIFICATION_PREFERENCE);
   const [library, setLibrary] = useState<AudioResource[]>([]);
   const [loading, setLoading] = useState(true);
@@ -95,9 +101,9 @@ export default function TaskNotificationsPanel({notify, taskContext}: Props) {
     const next = await requestBrowserPermission();
     setPermission(next);
     if (next === 'granted') {
-      notify('تم تفعيل إشعارات المتصفح للمهام المجدولة');
+      notify(isEn ? 'Browser notifications enabled for scheduled tasks' : 'تم تفعيل إشعارات المتصفح للمهام المجدولة');
     } else if (next === 'denied') {
-      notify('تم حظر إشعارات المتصفح؛ يمكنك السماح بها من إعدادات الموقع');
+      notify(isEn ? 'Browser notifications are blocked; allow them in site settings' : 'تم حظر إشعارات المتصفح؛ يمكنك السماح بها من إعدادات الموقع');
     }
   };
 
@@ -122,7 +128,9 @@ export default function TaskNotificationsPanel({notify, taskContext}: Props) {
       setPrefs(merged);
       notifyNativePrefsChanged();
       setDirty(false);
-      notify(result.source === 'cloud' ? 'حُفظت إعدادات تنبيهات المهام في حسابك' : 'حُفظت إعدادات تنبيهات المهام على هذا الجهاز');
+      notify(result.source === 'cloud'
+        ? (isEn ? 'Task reminder settings saved to your account' : 'حُفظت إعدادات تنبيهات المهام في حسابك')
+        : (isEn ? 'Task reminder settings saved on this device' : 'حُفظت إعدادات تنبيهات المهام على هذا الجهاز'));
     } finally {
       setSaving(false);
     }
@@ -136,12 +144,14 @@ export default function TaskNotificationsPanel({notify, taskContext}: Props) {
     else if (plan.mode === 'file') playAudio(plan.url, () => playBuiltInTone('builtin:soft'));
 
     const leadText = taskSettings.remind_before_minutes > 0
-      ? `متبقي ${taskSettings.remind_before_minutes} دقيقة على موعد المهمة المجدولة`
-      : 'حان وقت المهمة المجدولة';
+      ? (isEn ? `${taskSettings.remind_before_minutes} minutes until your scheduled task` : `متبقي ${taskSettings.remind_before_minutes} دقيقة على موعد المهمة المجدولة`)
+      : (isEn ? 'Time for your scheduled task' : 'حان وقت المهمة المجدولة');
+
+    const title = isEn ? 'Test Alert · Scheduled Task' : 'تنبيه تجريبي · مهمة مجدولة';
 
     if (isNativePlatform()) {
-      await deliverNotification('task', 'تنبيه تجريبي · مهمة مجدولة', leadText, 'tasks', taskSettings.sound_id);
-      notify('أُرسل إشعار تجريبي على الجهاز');
+      await deliverNotification('task', title, leadText, 'tasks', taskSettings.sound_id);
+      notify(isEn ? 'Test notification sent on this device' : 'أُرسل إشعار تجريبي على الجهاز');
       return;
     }
 
@@ -151,13 +161,13 @@ export default function TaskNotificationsPanel({notify, taskContext}: Props) {
       setPermission(currentPerm);
     }
 
-    await deliverNotification('task', 'تنبيه تجريبي · مهمة مجدولة', leadText, 'tasks', taskSettings.sound_id);
+    await deliverNotification('task', title, leadText, 'tasks', taskSettings.sound_id);
     if (isBrowserNotificationSupported() && currentPerm === 'granted') {
-      notify('أُرسل إشعار تجريبي');
+      notify(isEn ? 'Test notification sent' : 'أُرسل إشعار تجريبي');
     } else if (currentPerm === 'denied') {
-      notify('شُغِّل الصوت داخل التطبيق فقط لأن إشعارات المتصفح محظورة');
+      notify(isEn ? 'Played sound in-app only because browser notifications are blocked' : 'شُغِّل الصوت داخل التطبيق فقط لأن إشعارات المتصفح محظورة');
     } else {
-      notify(`تنبيه تجريبي: ${leadText}`);
+      notify(isEn ? `Test alert: ${leadText}` : `تنبيه تجريبي: ${leadText}`);
     }
   };
 
@@ -166,7 +176,7 @@ export default function TaskNotificationsPanel({notify, taskContext}: Props) {
     return upcomingTaskAlerts(taskContext, prefs, new Date(), 6);
   }, [taskContext, prefs]);
 
-  if (loading) return <p className="muted" role="status">جارٍ تحميل إعدادات تنبيهات المهام…</p>;
+  if (loading) return <p className="muted" role="status">{isEn ? 'Loading task reminder settings…' : 'جارٍ تحميل إعدادات تنبيهات المهام…'}</p>;
 
   const nativeApp = isNativePlatform();
   const browserSupported = !nativeApp && isBrowserNotificationSupported();
@@ -177,45 +187,45 @@ export default function TaskNotificationsPanel({notify, taskContext}: Props) {
       {nativeApp ? (
         <div className="task-push-permission-bar perm-granted">
           <div>
-            <strong>تنبيهات الجهاز:</strong>{' '}
-            <span>تعمل التذكيرات عبر إشعارات النظام على جهازك.</span>
+            <strong>{isEn ? 'Device alerts:' : 'تنبيهات الجهاز:'}</strong>{' '}
+            <span>{isEn ? 'Reminders are delivered via your device system notifications.' : 'تعمل التذكيرات عبر إشعارات النظام على جهازك.'}</span>
           </div>
-          <span className="task-push-ok"><CheckCircle2 size={15}/> جاهزة</span>
+          <span className="task-push-ok"><CheckCircle2 size={15}/> {isEn ? 'Ready' : 'جاهزة'}</span>
         </div>
       ) : browserSupported ? (
         <div className={`task-push-permission-bar perm-${permission ?? 'default'}`}>
           <div>
-            <strong>حالة إشعارات المتصفح:</strong>{' '}
+            <strong>{isEn ? 'Browser notification status:' : 'حالة إشعارات المتصفح:'}</strong>{' '}
             <span>
               {permission === 'granted'
-                ? 'مفعّلة — ستصلك التنبيهات على جهازك وعبر المتصفح.'
+                ? (isEn ? 'Enabled — alerts will arrive on your device and via the browser.' : 'مفعّلة — ستصلك التنبيهات على جهازك وعبر المتصفح.')
                 : permission === 'denied'
-                  ? 'محظورة من المتصفح — ستظهر داخل التطبيق فقط حتى تفعّل الإذن من إعدادات الموقع (رمز القفل بجانب الرابط).'
-                  : 'لم يُمنح الإذن بعد — فعّل الإذن لتصلك التنبيهات خارج التطبيق أيضًا.'}
+                  ? (isEn ? 'Blocked by browser — alerts will appear in-app only until enabled in site settings (lock icon near the URL).' : 'محظورة من المتصفح — ستظهر داخل التطبيق فقط حتى تفعّل الإذن من إعدادات الموقع (رمز القفل بجانب الرابط).')
+                  : (isEn ? 'Not granted yet — enable permission to receive alerts outside the app too.' : 'لم يُمنح الإذن بعد — فعّل الإذن لتصلك التنبيهات خارج التطبيق أيضًا.')}
             </span>
           </div>
           {permission === 'default' && (
             <button type="button" className="primary" onClick={() => void handleRequestPermission()}>
-              <BellRing size={15}/> تفعيل إشعارات المتصفح
+              <BellRing size={15}/> {isEn ? 'Enable browser notifications' : 'تفعيل إشعارات المتصفح'}
             </button>
           )}
           {permission === 'granted' && (
-            <span className="task-push-ok"><CheckCircle2 size={15}/> الإذن ممنوح</span>
+            <span className="task-push-ok"><CheckCircle2 size={15}/> {isEn ? 'Granted' : 'الإذن ممنوح'}</span>
           )}
         </div>
       ) : (
-        <p className="muted small">المتصفح الحالي لا يدعم إشعارات النظام؛ ستظهر التنبيهات داخل التطبيق أثناء فتحه.</p>
+        <p className="muted small">{isEn ? 'Your browser does not support system notifications; alerts will appear inside the app while open.' : 'المتصفح الحالي لا يدعم إشعارات النظام؛ ستظهر التنبيهات داخل التطبيق أثناء فتحه.'}</p>
       )}
 
       {globalPaused && (
         <p className="notif-error" role="status">
-          تنبيه: تذكيرات المهام متوقفة حاليًا من الإعدادات العامة (الإيقاف العام أو عدم الإزعاج).
+          {isEn ? 'Note: Task reminders are currently paused in General Settings (master switch or Do Not Disturb).' : 'تنبيه: تذكيرات المهام متوقفة حاليًا من الإعدادات العامة (الإيقاف العام أو عدم الإزعاج).'}
         </p>
       )}
 
       <fieldset>
-        <div className="task-lead-presets" role="group" aria-label="اختيارات سريعة لوقت التذكير المسبق">
-          <span className="muted small">التذكير قبل الموعد بـ:</span>
+        <div className="task-lead-presets" role="group" aria-label={isEn ? 'Quick lead-time presets' : 'اختيارات سريعة لوقت التذكير المسبق'}>
+          <span className="muted small">{isEn ? 'Remind before start:' : 'التذكير قبل الموعد بـ:'}</span>
           <div className="task-preset-chips">
             {LEAD_PRESETS.map(preset => (
               <button
@@ -225,7 +235,7 @@ export default function TaskNotificationsPanel({notify, taskContext}: Props) {
                 aria-pressed={taskSettings.remind_before_minutes === preset.minutes}
                 onClick={() => updateTaskSettings({remind_before_minutes: preset.minutes})}
               >
-                {preset.label}
+                {isEn ? preset.en : preset.ar}
               </button>
             ))}
           </div>
@@ -233,7 +243,7 @@ export default function TaskNotificationsPanel({notify, taskContext}: Props) {
 
         <div className="form-grid">
           <label>
-            دقائق التذكير المسبق (0 = عند الموعد فقط)
+            {isEn ? 'Advance reminder minutes (0 = at start time only)' : 'دقائق التذكير المسبق (0 = عند الموعد فقط)'}
             <input
               type="number"
               inputMode="numeric"
@@ -249,7 +259,7 @@ export default function TaskNotificationsPanel({notify, taskContext}: Props) {
             />
           </label>
           <label>
-            صوت تنبيه المهام
+            {isEn ? 'Task alert sound' : 'صوت تنبيه المهام'}
             <SoundSelectField
               value={taskSettings.sound_id}
               onChange={sound => updateTaskSettings({sound_id: sound})}
@@ -264,7 +274,7 @@ export default function TaskNotificationsPanel({notify, taskContext}: Props) {
             checked={taskSettings.notify_at_time}
             onChange={event => updateTaskSettings({notify_at_time: event.target.checked})}
           />
-          <span>إرسال تذكير إضافي عند حلول وقت المهمة بالضبط</span>
+          <span>{isEn ? 'Send an additional reminder right at the task start time' : 'إرسال تذكير إضافي عند حلول وقت المهمة بالضبط'}</span>
         </label>
         <label className="notif-switch">
           <input
@@ -272,7 +282,7 @@ export default function TaskNotificationsPanel({notify, taskContext}: Props) {
             checked={taskSettings.include_initial}
             onChange={event => updateTaskSettings({include_initial: event.target.checked})}
           />
-          <span>تذكير المهام ذات الموعد المبدئي أيضًا (قبل تأكيدها)</span>
+          <span>{isEn ? 'Include tentatively scheduled tasks (before confirmation)' : 'تذكير المهام ذات الموعد المبدئي أيضًا (قبل تأكيدها)'}</span>
         </label>
         <label className="notif-switch">
           <input
@@ -280,31 +290,35 @@ export default function TaskNotificationsPanel({notify, taskContext}: Props) {
             checked={taskSettings.include_day_plan}
             onChange={event => updateTaskSettings({include_day_plan: event.target.checked})}
           />
-          <span>تذكير الأنشطة المؤكدة في خطة «يومي مع الله»</span>
+          <span>{isEn ? 'Remind confirmed activities in "My Day with Allah"' : 'تذكير الأنشطة المؤكدة في خطة «يومي مع الله»'}</span>
         </label>
       </fieldset>
 
       <div className="notif-form-actions">
         <button type="button" className="primary" disabled={saving || !dirty} onClick={() => void save()}>
-          {saving ? 'جارٍ الحفظ…' : dirty ? 'حفظ التغييرات' : 'تم الحفظ'}
+          {saving ? (isEn ? 'Saving…' : 'جارٍ الحفظ…') : dirty ? (isEn ? 'Save changes' : 'حفظ التغييرات') : (isEn ? 'Saved' : 'تم الحفظ')}
         </button>
         <button type="button" className="soft-btn" onClick={() => void sendTestNotification()}>
-          <Send size={15}/> إرسال تنبيه تجريبي
+          <Send size={15}/> {isEn ? 'Send test alert' : 'إرسال تنبيه تجريبي'}
         </button>
       </div>
 
       {taskContext && (
         <div className="task-upcoming-alerts">
-          <h4><Clock3 size={15}/> التنبيهات القادمة للمهام المجدولة</h4>
+          <h4><Clock3 size={15}/> {isEn ? 'Upcoming Scheduled Task Alerts' : 'التنبيهات القادمة للمهام المجدولة'}</h4>
           {upcoming.length === 0 ? (
-            <p className="muted small">لا توجد تنبيهات مهام مجدولة قادمة حاليًا. جدوِل مهمة من «الأجندة» لتظهر هنا.</p>
+            <p className="muted small">{isEn ? 'No upcoming scheduled task alerts yet. Schedule a task in Agenda to see it here.' : 'لا توجد تنبيهات مهام مجدولة قادمة حاليًا. جدوِل مهمة من «الأجندة» لتظهر هنا.'}</p>
           ) : (
             <ul className="task-alert-preview-list">
               {upcoming.map(event => (
                 <li key={event.key}>
                   <div>
                     <strong>{event.taskTitle}</strong>
-                    <small>{event.kind === 'before' ? `تذكير قبل الموعد بـ ${event.beforeMinutes} د` : 'عند حلول الموعد'}</small>
+                    <small>
+                      {event.kind === 'before'
+                        ? (isEn ? `Reminder ${event.beforeMinutes}m before start` : `تذكير قبل الموعد بـ ${event.beforeMinutes} د`)
+                        : (isEn ? 'At scheduled time' : 'عند حلول الموعد')}
+                    </small>
                   </div>
                   <span className="task-alert-time">{dayFmt.format(event.at)} · {timeFmt.format(event.at)}</span>
                 </li>

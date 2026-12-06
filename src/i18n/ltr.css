@@ -1,0 +1,211 @@
+/* ==========================================================================
+   Internationalization (RTL / LTR) & Language Switcher Styling
+   Strictly respects scripts/css-budget.json with zero priority overrides.
+   ========================================================================== */
+
+/* Header language toggle button inside .top-actions-pill */
+.language-toggle-code {
+  font-size: 0.86rem;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  line-height: 1;
+  font-family: 'IBM Plex Sans Arabic', system-ui, -apple-system, sans-serif;
+}
+
+/* Settings Language Panel */
+.language-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.language-panel-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.language-panel-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: rgba(15, 92, 69, 0.1);
+  color: #0f5c45;
+  flex: 0 0 auto;
+}
+
+html[data-theme='dark'] .language-panel-icon {
+  background: rgba(126, 208, 184, 0.16);
+  color: #7ed0b8;
+}
+
+.language-panel-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.language-panel-desc {
+  margin: 4px 0 0;
+  font-size: 0.85rem;
+  opacity: 0.8;
+  line-height: 1.5;
+}
+
+.language-panel-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.language-option-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1.5px solid rgba(15, 92, 69, 0.18);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  text-align: start;
+  transition: background-color 0.16s ease, border-color 0.16s ease;
+}
+
+.language-option-btn:hover {
+  background: rgba(15, 92, 69, 0.06);
+}
+
+.language-option-btn.active {
+  border-color: #0f5c45;
+  background: rgba(15, 92, 69, 0.11);
+}
+
+html[data-theme='dark'] .language-option-btn {
+  border-color: rgba(126, 208, 184, 0.22);
+}
+
+html[data-theme='dark'] .language-option-btn:hover {
+  background: rgba(126, 208, 184, 0.1);
+}
+
+html[data-theme='dark'] .language-option-btn.active {
+  border-color: #7ed0b8;
+  background: rgba(126, 208, 184, 0.16);
+}
+
+.language-option-name {
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.language-option-meta {
+  font-size: 0.76rem;
+  opacity: 0.72;
+}
+
+/* ==========================================================================
+   LTR (English) Layout & Typography Polish
+   ========================================================================== */
+
+html[dir='ltr'] {
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'IBM Plex Sans Arabic', sans-serif;
+}
+
+html[dir='ltr'] body {
+  direction: ltr;
+  text-align: start;
+}
+
+/* Keep sacred Arabic scripture explicitly RTL with Arabic reading font */
+html[dir='ltr'] :is(
+  [data-no-translate],
+  [data-quran-text],
+  [lang='ar'],
+  .mushaf-page,
+  .mushaf-text,
+  .quran-text,
+  .ayah-text,
+  .hero-ayah-text,
+  .hadith-arabic,
+  .hadith-matn,
+  .zikr-text,
+  .dhikr-text,
+  .typo-adhkar
+) {
+  direction: rtl;
+  unicode-bidi: isolate;
+}
+
+/* Flip directional back-arrow / chevrons cleanly in LTR mode */
+html[dir='ltr'] .topbar-back svg,
+html[dir='ltr'] .rtl-flip-icon {
+  transform: scaleX(-1);
+}
+
+/* Ensure sidebar border & alignment flip cleanly in LTR desktop mode */
+html[dir='ltr'] .sidebar {
+  border-inline-end: 1px solid var(--border, rgba(15, 92, 69, 0.12));
+  border-left: 0;
+  text-align: start;
+}
+
+html[dir='ltr'] .nav-btn,
+html[dir='ltr'] .sub-nav-btn,
+html[dir='ltr'] .card,
+html[dir='ltr'] .section-head {
+  text-align: start;
+}
+
+/* English brand name fits cleanly beside back button and 4-button topbar pill */
+html[dir='ltr'] {
+  --topbar-brand-font: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --topbar-brand-size: clamp(0.82rem, 3.6vw, 1.18rem);
+}
+
+@media (max-width: 480px) {
+  html[dir='ltr'] {
+    --topbar-brand-size: clamp(0.76rem, 3.3vw, 0.95rem);
+  }
+
+  html[dir='ltr'] .topbar-brand-name {
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+  }
+
+  html[dir='ltr'] .topbar-title {
+    font-size: 0.94rem;
+    max-width: 145px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+/* Sacred Arabic Quranic verses & Dhikr inside English DayMessage dialogs */
+html[dir='ltr'] .day-message-arabic-verse {
+  font-family: 'Amiri', 'Noto Naskh Arabic', serif;
+  font-size: 1.22rem;
+  line-height: 2;
+  text-align: center;
+  margin-block: 10px 4px;
+}
+
+/* Keep mobile bottom navigation labels legible without wrapping in English */
+html[dir='ltr'] .mobile-nav .mnav-label {
+  font-size: 0.68rem;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+/* Prevent horizontal overflow in LTR mode */
+html[dir='ltr'] .app,
+html[dir='ltr'] .main,
+html[dir='ltr'] .content {
+  max-width: 100%;
+  overflow-x: clip;
+}

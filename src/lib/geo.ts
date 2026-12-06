@@ -23,36 +23,40 @@ export function haversineMeters(
   return 2 * EARTH_RADIUS_METERS * Math.asin(Math.min(1, Math.sqrt(a)));
 }
 
-/** Format straight-line distance in Arabic using م (< 1 km) or كم (>= 1 km). */
-export function formatArabicDistance(meters: number): string {
-  if (!Number.isFinite(meters) || meters < 0) return '0 م';
+/** Format straight-line distance in Arabic (م/كم) or English (m/km). */
+export function formatArabicDistance(meters: number, locale: 'ar' | 'en' = 'ar'): string {
+  const isEn = locale === 'en';
+  if (!Number.isFinite(meters) || meters < 0) return isEn ? '0 m' : '0 م';
   if (meters < 1000) {
-    return `${Math.round(meters)} م`;
+    return `${Math.round(meters)} ${isEn ? 'm' : 'م'}`;
   }
   const km = meters / 1000;
   const formatted = km >= 100 ? String(Math.round(km)) : km.toFixed(1).replace(/\.0$/, '');
-  return `${formatted} كم`;
+  return `${formatted} ${isEn ? 'km' : 'كم'}`;
 }
 
-/** Straight-line distance for a card: no false precision (nearest 10 m under 1 km, "أقل من 50 م" very close). */
-export function formatCardDistance(meters: number): string {
-  if (!Number.isFinite(meters) || meters < 0) return 'أقل من 50 م';
-  if (meters < 50) return 'أقل من 50 م';
-  if (meters < 1000) return `${Math.min(990, Math.round(meters / 10) * 10)} م`;
-  return formatArabicDistance(meters);
+/** Straight-line distance for a card: no false precision (nearest 10 m under 1 km, "< 50 m" / "أقل من 50 م" very close). */
+export function formatCardDistance(meters: number, locale: 'ar' | 'en' = 'ar'): string {
+  const isEn = locale === 'en';
+  if (!Number.isFinite(meters) || meters < 0) return isEn ? '< 50 m' : 'أقل من 50 م';
+  if (meters < 50) return isEn ? '< 50 m' : 'أقل من 50 م';
+  if (meters < 1000) return `${Math.min(990, Math.round(meters / 10) * 10)} ${isEn ? 'm' : 'م'}`;
+  return formatArabicDistance(meters, locale);
 }
 
 /**
  * Rough travel time label. Estimate only: walking 5 km/h on a route 1.3x the straight line,
  * driving 35 km/h in town on a route 1.4x. Rounded to 5 minutes so it does not look exact.
  */
-export function formatTravelEstimate(meters: number, mode: TravelMode): string {
+export function formatTravelEstimate(meters: number, mode: TravelMode, locale: 'ar' | 'en' = 'ar'): string {
+  const isEn = locale === 'en';
   const raw = mode === 'walking' ? (meters * 1.3) / (5000 / 60) : (meters * 1.4) / (35000 / 60);
-  if (!Number.isFinite(raw) || raw < 5) return 'أقل من 5 د';
+  if (!Number.isFinite(raw) || raw < 5) return isEn ? '< 5 min' : 'أقل من 5 د';
   const rounded = Math.round(raw / 5) * 5;
-  if (rounded < 60) return `${rounded} د`;
+  if (rounded < 60) return isEn ? `${rounded} min` : `${rounded} د`;
   const h = Math.floor(rounded / 60);
   const m = rounded % 60;
+  if (isEn) return m ? `${h} hr ${m} min` : `${h} hr`;
   return m ? `${h} س ${m} د` : `${h} س`;
 }
 

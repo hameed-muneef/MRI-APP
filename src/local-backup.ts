@@ -4,6 +4,7 @@ import {prefsSchema,reminderSchema} from './notifications/storage-schema';
 import {parseStoredState} from './state-schema';
 import {loadFromRaw, type State} from './app-state';
 import {installAppearance} from './appearance';
+import {installLocale} from './i18n/locale';
 import {notifyNativePrefsChanged} from './notifications/native-prayer-scheduler';
 import {LOCAL_NOTIFICATIONS_EVENT} from './notifications/local-inbox';
 
@@ -69,8 +70,9 @@ export const USER_DATA_KEYS: readonly string[] = [
   'quran-khatmah-maxpage',
   // الأذكار
   'azkar-counts-v1',
-  // المظهر والاشتراك
+  // المظهر واللغة والاشتراك
   'rabbani-theme-v1',
+  'rb.locale.v1',
   'rb.entitlement.v1',
 ];
 
@@ -331,6 +333,7 @@ export function importLocalBackup(rawJson: string, activeStateKey = 'rabbani-v1'
   }
 
   installAppearance();
+  installLocale();
   notifyNativePrefsChanged();
   window.dispatchEvent(new CustomEvent(LOCAL_NOTIFICATIONS_EVENT));
   if(entries.some(([key])=>key==='rabbani-mastery-v1'))window.dispatchEvent(new Event('rabbani-mastery-changed'));

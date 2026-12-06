@@ -7,6 +7,8 @@ import {uid} from '../../id';
 import {EmptyNote, ProgressBar} from './ui';
 import PassagePractice from './PassagePractice';
 import {toLatinDigits} from '../../lib/ui-numbers';
+import {useLocale} from '../../i18n/locale';
+import {weekdayLabel} from './i18n-helpers';
 
 type Props = {
   asset: QuranAsset;
@@ -16,16 +18,17 @@ type Props = {
 };
 
 type Preset = '3' | '5' | '10' | 'half' | 'page' | 'custom';
-const PRESETS: {value: Preset; label: string; target: number; unit: TargetUnit}[] = [
-  {value: '3', label: '3 آيات يوميًا', target: 3, unit: 'verses'},
-  {value: '5', label: '5 آيات يوميًا', target: 5, unit: 'verses'},
-  {value: '10', label: '10 آيات يوميًا', target: 10, unit: 'verses'},
-  {value: 'half', label: 'نصف صفحة يوميًا', target: 1, unit: 'half_pages'},
-  {value: 'page', label: 'صفحة يوميًا', target: 1, unit: 'pages'},
-  {value: 'custom', label: 'هدف مخصص', target: 7, unit: 'verses'}
+const PRESETS: {value: Preset; label: string; labelEn: string; target: number; unit: TargetUnit}[] = [
+  {value: '3', label: '3 آيات يوميًا', labelEn: '3 ayahs daily', target: 3, unit: 'verses'},
+  {value: '5', label: '5 آيات يوميًا', labelEn: '5 ayahs daily', target: 5, unit: 'verses'},
+  {value: '10', label: '10 آيات يوميًا', labelEn: '10 ayahs daily', target: 10, unit: 'verses'},
+  {value: 'half', label: 'نصف صفحة يوميًا', labelEn: 'Half page daily', target: 1, unit: 'half_pages'},
+  {value: 'page', label: 'صفحة يوميًا', labelEn: '1 page daily', target: 1, unit: 'pages'},
+  {value: 'custom', label: 'هدف مخصص', labelEn: 'Custom target', target: 7, unit: 'verses'}
 ];
 
 export default function QuranMemorization({asset, state, onState, notify}: Props) {
+  const isEn = useLocale() === 'en';
   const [creating, setCreating] = useState(false);
   const [startSurah, setStartSurah] = useState(1);
   const [startAyah, setStartAyah] = useState(1);
@@ -56,16 +59,19 @@ export default function QuranMemorization({asset, state, onState, notify}: Props
   const createPlan = () => {
     const startIndex = asset.verses.findIndex(verse => verse.s === startSurah && verse.a === startAyah);
     const endIndex = asset.verses.findIndex(verse => verse.s === endSurah && verse.a === endAyah);
-    if (startIndex === -1 || endIndex === -1) { notify('حدد بداية ونهاية صحيحتين.'); return; }
-    if (endIndex < startIndex) { notify('نهاية المقطع قبل بدايته.'); return; }
-    if (!days.length) { notify('اختر يومًا واحدًا على الأقل في الجدول الأسبوعي.'); return; }
+    if (startIndex === -1 || endIndex === -1) { notify(isEn ? 'Select a valid start and end ayah.' : 'حدد بداية ونهاية صحيحتين.'); return; }
+    if (endIndex < startIndex) { notify(isEn ? 'The end of the passage comes before its start.' : 'نهاية المقطع قبل بدايته.'); return; }
+    if (!days.length) { notify(isEn ? 'Select at least one day in the weekly schedule.' : 'اختر يومًا واحدًا على الأقل في الجدول الأسبوعي.'); return; }
     const duplicate = plans.some(plan => plan.startSurah === startSurah && plan.startAyah === startAyah
       && plan.endSurah === endSurah && plan.endAyah === endAyah && plan.status !== 'paused');
-    if (duplicate) { notify('توجد خطة قائمة بالمقطع نفسه.'); return; }
+    if (duplicate) { notify(isEn ? 'An active plan with this exact passage already exists.' : 'توجد خطة قائمة بالمقطع نفسه.'); return; }
     const chosen = PRESETS.find(item => item.value === preset)!;
     const dailyTarget = preset === 'custom' ? Math.max(1, customTarget) : chosen.target;
     const now = new Date();
-    const planTitle = title.trim() || `حفظ ${startSurahInfo?.name ?? ''} ${toArabicNumber(startAyah)} – ${endSurahInfo?.name ?? ''} ${toArabicNumber(endAyah)}`;
+    const defaultTitle = isEn
+      ? `Memorize ${startSurahInfo?.ename || startSurahInfo?.name || ''} ${startAyah} – ${endSurahInfo?.ename || endSurahInfo?.name || ''} ${endAyah}`
+      : `حفظ ${startSurahInfo?.name ?? ''} ${toArabicNumber(startAyah)} – ${endSurahInfo?.name ?? ''} ${toArabicNumber(endAyah)}`;
+    const planTitle = title.trim() || defaultTitle;
     const plan: MemorizationPlan = {
       id: uid(), contentType: 'quran', title: planTitle.slice(0, 200),
       startSurah, startAyah, endSurah, endAyah,
@@ -78,12 +84,18 @@ export default function QuranMemorization({asset, state, onState, notify}: Props
     setSelectedPlan(plan.id);
     setCreating(false);
     setTitle('');
-    notify(`أُنشئت الخطة بـ ${toLatinDigits(passages.length)} مقطعًا. الحفظ يبدأ بالمراجعة المباشرة.`);
+    notify(isEn
+      ? `Plan created with ${toLatinDigits(passages.length)} passages. Memorization starts with immediate review.`
+      : `أُنشئت الخطة بـ ${toLatinDigits(passages.length)} مقطعًا. الحفظ يبدأ بالمراجعة المباشرة.`);
   };
 
   const updatePlan = (plan: MemorizationPlan, status: MemorizationPlan['status']) => {
     patch({plans: state.plans.map(item => item.id === plan.id ? {...item, status, updatedAt: new Date().toISOString()} : item)});
-    notify(status === 'paused' ? 'أُوقفت الخطة مع حفظ تقدمك.' : status === 'completed' ? 'أُغلقت الخطة كاملة مع حفظ تقدمك.' : 'استُؤنفت الخطة.');
+    notify(status === 'paused'
+      ? (isEn ? 'Plan paused; your progress is saved.' : 'أُوقفت الخطة مع حفظ تقدمك.')
+      : status === 'completed'
+        ? (isEn ? 'Plan completed; your progress is saved.' : 'أُغلقت الخطة كاملة مع حفظ تقدمك.')
+        : (isEn ? 'Plan resumed.' : 'استُؤنفت الخطة.'));
   };
 
   const deletePlan = (plan: MemorizationPlan) => {
@@ -91,74 +103,83 @@ export default function QuranMemorization({asset, state, onState, notify}: Props
     setSelectedPlan(null);
     setSelectedPassage(null);
     setConfirmDeletePlanId(null);
-    notify('حُذفت الخطة ومقاطعها.');
+    notify(isEn ? 'Plan and its passages deleted.' : 'حُذفت الخطة ومقاطعها.');
   };
 
   const memorized = (item: MemorizationPassage) => {
     patch({passages: state.passages.map(passageItem => passageItem.id === item.id ? markMemorized(passageItem) : passageItem)});
-    notify('سُجّل حفظ المقطع، وأُضيف إلى مراجعة اليوم. لم يُعتبر راسخًا بعد.');
+    notify(isEn
+      ? "Passage logged as memorized and added to today's review (not yet mastered)."
+      : 'سُجّل حفظ المقطع، وأُضيف إلى مراجعة اليوم. لم يُعتبر راسخًا بعد.');
   };
 
   return <div className="quran-memorization">
     <div className="quran-section-head">
-      <div><span className="eyebrow">حفظ القرآن</span><h2>خطط الحفظ والتدريب</h2></div>
-      <button className="primary" onClick={() => setCreating(value => !value)}><Plus size={16}/> خطة حفظ جديدة</button>
+      <div><span className="eyebrow">{isEn ? 'Quran Memorization' : 'حفظ القرآن'}</span><h2>{isEn ? 'Hifz Plans & Practice' : 'خطط الحفظ والتدريب'}</h2></div>
+      <button className="primary" onClick={() => setCreating(value => !value)}><Plus size={16}/> {isEn ? 'New Hifz Plan' : 'خطة حفظ جديدة'}</button>
     </div>
 
     {creating && <section className="panel quran-create-plan">
-      <h3>خطة جديدة</h3>
+      <h3>{isEn ? 'New Plan' : 'خطة جديدة'}</h3>
       <div className="quran-form-row">
-        <label>اسم الخطة<input value={title} onChange={event => setTitle(event.target.value)} maxLength={200} placeholder="مثال: حفظ جزء عم"/></label>
-        <label>تاريخ مستهدف اختياري<input type="date" value={targetDate} onChange={event => setTargetDate(event.target.value)}/></label>
+        <label>{isEn ? 'Plan Name' : 'اسم الخطة'}<input value={title} onChange={event => setTitle(event.target.value)} maxLength={200} placeholder={isEn ? "e.g. Memorize Juz 'Amma" : 'مثال: حفظ جزء عم'}/></label>
+        <label>{isEn ? 'Optional Target Date' : 'تاريخ مستهدف اختياري'}<input type="date" value={targetDate} onChange={event => setTargetDate(event.target.value)}/></label>
       </div>
       <div className="quran-form-row">
-        <label>من السورة<select value={startSurah} onChange={event => { const value = Number(event.target.value); setStartSurah(value); setStartAyah(1); if (value > endSurah) { setEndSurah(value); setEndAyah(asset.surahs.find(item => item.n === value)?.ayahs ?? 1); } }}>
-          {asset.surahs.map(item => <option key={item.n} value={item.n}>{item.n}. {item.name}</option>)}
+        <label>{isEn ? 'From Surah' : 'من السورة'}<select value={startSurah} onChange={event => { const value = Number(event.target.value); setStartSurah(value); setStartAyah(1); if (value > endSurah) { setEndSurah(value); setEndAyah(asset.surahs.find(item => item.n === value)?.ayahs ?? 1); } }}>
+          {asset.surahs.map(item => <option key={item.n} value={item.n}>{item.n}. {isEn ? (item.ename || item.name) : item.name}</option>)}
         </select></label>
-        <label>من الآية<input type="number" min={1} max={startSurahInfo?.ayahs ?? 1} value={startAyah} onChange={event => setStartAyah(Number(event.target.value))}/></label>
-        <label>إلى السورة<select value={endSurah} onChange={event => { const value = Number(event.target.value); setEndSurah(value); setEndAyah(asset.surahs.find(item => item.n === value)?.ayahs ?? 1); }}>
-          {asset.surahs.map(item => <option key={item.n} value={item.n}>{item.n}. {item.name}</option>)}
+        <label>{isEn ? 'From Ayah' : 'من الآية'}<input type="number" min={1} max={startSurahInfo?.ayahs ?? 1} value={startAyah} onChange={event => setStartAyah(Number(event.target.value))}/></label>
+        <label>{isEn ? 'To Surah' : 'إلى السورة'}<select value={endSurah} onChange={event => { const value = Number(event.target.value); setEndSurah(value); setEndAyah(asset.surahs.find(item => item.n === value)?.ayahs ?? 1); }}>
+          {asset.surahs.map(item => <option key={item.n} value={item.n}>{item.n}. {isEn ? (item.ename || item.name) : item.name}</option>)}
         </select></label>
-        <label>إلى الآية<input type="number" min={1} max={endSurahInfo?.ayahs ?? 1} value={endAyah} onChange={event => setEndAyah(Number(event.target.value))}/></label>
+        <label>{isEn ? 'To Ayah' : 'إلى الآية'}<input type="number" min={1} max={endSurahInfo?.ayahs ?? 1} value={endAyah} onChange={event => setEndAyah(Number(event.target.value))}/></label>
       </div>
-      <fieldset className="quran-presets"><legend>الهدف اليومي</legend>
+      <fieldset className="quran-presets"><legend>{isEn ? 'Daily Target' : 'الهدف اليومي'}</legend>
         {PRESETS.map(item => <label key={item.value} className={preset === item.value ? 'selected' : ''}>
-          <input type="radio" name="preset" checked={preset === item.value} onChange={() => setPreset(item.value)}/>{item.label}
+          <input type="radio" name="preset" checked={preset === item.value} onChange={() => setPreset(item.value)}/>{isEn ? item.labelEn : item.label}
         </label>)}
-        {preset === 'custom' && <label className="quran-custom-target">عدد الآيات<input type="number" min={1} max={100} value={customTarget} onChange={event => setCustomTarget(Number(event.target.value))}/></label>}
+        {preset === 'custom' && <label className="quran-custom-target">{isEn ? 'Number of Ayahs' : 'عدد الآيات'}<input type="number" min={1} max={100} value={customTarget} onChange={event => setCustomTarget(Number(event.target.value))}/></label>}
       </fieldset>
-      <fieldset className="quran-days"><legend>أيام الأسبوع</legend>
+      <fieldset className="quran-days"><legend>{isEn ? 'Days of Week' : 'أيام الأسبوع'}</legend>
         {WEEK_DAYS.map((label, index) => <label key={label} className={days.includes(index) ? 'selected' : ''}>
-          <input type="checkbox" checked={days.includes(index)} onChange={event => setDays(current => event.target.checked ? [...new Set([...current, index])] : current.filter(day => day !== index))}/>{label}
+          <input type="checkbox" checked={days.includes(index)} onChange={event => setDays(current => event.target.checked ? [...new Set([...current, index])] : current.filter(day => day !== index))}/>{weekdayLabel(index, isEn, true)}
         </label>)}
       </fieldset>
       <div className="quran-form-actions">
-        <button className="primary" onClick={createPlan}>إنشاء الخطة</button>
-        <button className="soft-btn" onClick={() => setCreating(false)}>إلغاء</button>
+        <button className="primary" onClick={createPlan}>{isEn ? 'Create Plan' : 'إنشاء الخطة'}</button>
+        <button className="soft-btn" onClick={() => setCreating(false)}>{isEn ? 'Cancel' : 'إلغاء'}</button>
       </div>
     </section>}
 
     <div className="quran-two-col">
       <section className="panel">
-        <h3><BookMarked size={18}/> خططك</h3>
-        {plans.length === 0 ? <EmptyNote>لا توجد خطة حفظ بعد. أنشئ خطة وحدد بداية ونهاية وهدفًا يوميًا.</EmptyNote> : <ul className="quran-plan-list">
+        <h3><BookMarked size={18}/> {isEn ? 'Your Plans' : 'خططك'}</h3>
+        {plans.length === 0 ? <EmptyNote>{isEn ? 'No memorization plans yet. Create a plan with your start, end, and daily target.' : 'لا توجد خطة حفظ بعد. أنشئ خطة وحدد بداية ونهاية وهدفًا يوميًا.'}</EmptyNote> : <ul className="quran-plan-list">
           {plans.map(plan => {
             const progress = planProgress(plan, state.passages);
             return <li key={plan.id} className={selectedPlanValue?.id === plan.id ? 'active' : ''}>
               <button className="quran-plan-main" onClick={() => { setSelectedPlan(plan.id); setSelectedPassage(null); }}>
-                <div><strong>{plan.title}</strong><small>{plan.status === 'active' ? 'نشطة' : plan.status === 'paused' ? 'موقوفة' : 'مكتملة'} · {toLatinDigits(progress.total)} مقطعًا · {toLatinDigits(progress.mastered)} راسخ</small></div>
-                <ProgressBar value={progress.ratio} label={`تقدم ${plan.title}`}/>
+                <div>
+                  <strong>{plan.title}</strong>
+                  <small>
+                    {plan.status === 'active' ? (isEn ? 'Active' : 'نشطة') : plan.status === 'paused' ? (isEn ? 'Paused' : 'موقوفة') : (isEn ? 'Completed' : 'مكتملة')}
+                    {' · '}
+                    {isEn ? `${toLatinDigits(progress.total)} passages · ${toLatinDigits(progress.mastered)} mastered` : `${toLatinDigits(progress.total)} مقطعًا · ${toLatinDigits(progress.mastered)} راسخ`}
+                  </small>
+                </div>
+                <ProgressBar value={progress.ratio} label={isEn ? `${plan.title} progress` : `تقدم ${plan.title}`}/>
               </button>
               <div className="quran-plan-actions">
-                {plan.status === 'active' ? <button className="icon-btn" aria-label="إيقاف الخطة" onClick={() => updatePlan(plan, 'paused')}><Pause size={15}/></button>
-                  : <button className="icon-btn" aria-label="استئناف الخطة" onClick={() => updatePlan(plan, 'active')}><Play size={15}/></button>}
+                {plan.status === 'active' ? <button className="icon-btn" aria-label={isEn ? 'Pause plan' : 'إيقاف الخطة'} onClick={() => updatePlan(plan, 'paused')}><Pause size={15}/></button>
+                  : <button className="icon-btn" aria-label={isEn ? 'Resume plan' : 'استئناف الخطة'} onClick={() => updatePlan(plan, 'active')}><Play size={15}/></button>}
                 {confirmDeletePlanId === plan.id ? (
                   <>
-                    <button className="soft-btn" onClick={() => deletePlan(plan)}>تأكيد الحذف</button>
-                    <button className="soft-btn" onClick={() => setConfirmDeletePlanId(null)}>إلغاء</button>
+                    <button className="soft-btn" onClick={() => deletePlan(plan)}>{isEn ? 'Confirm Delete' : 'تأكيد الحذف'}</button>
+                    <button className="soft-btn" onClick={() => setConfirmDeletePlanId(null)}>{isEn ? 'Cancel' : 'إلغاء'}</button>
                   </>
                 ) : (
-                  <button className="icon-btn" aria-label="حذف الخطة" onClick={() => setConfirmDeletePlanId(plan.id)}><Trash2 size={15}/></button>
+                  <button className="icon-btn" aria-label={isEn ? 'Delete plan' : 'حذف الخطة'} onClick={() => setConfirmDeletePlanId(plan.id)}><Trash2 size={15}/></button>
                 )}
               </div>
             </li>;
@@ -167,12 +188,22 @@ export default function QuranMemorization({asset, state, onState, notify}: Props
       </section>
 
       <section className="panel">
-        <h3>مقاطع الخطة</h3>
-        {!selectedPlanValue ? <EmptyNote>اختر خطة لعرض مقاطعها.</EmptyNote> : planPassages.length === 0 ? <EmptyNote>لا مقاطع في هذه الخطة.</EmptyNote> : <ul className="quran-passage-list">
+        <h3>{isEn ? 'Plan Passages' : 'مقاطع الخطة'}</h3>
+        {!selectedPlanValue ? <EmptyNote>{isEn ? 'Select a plan to view its passages.' : 'اختر خطة لعرض مقاطعها.'}</EmptyNote> : planPassages.length === 0 ? <EmptyNote>{isEn ? 'No passages in this plan.' : 'لا مقاطع في هذه الخطة.'}</EmptyNote> : <ul className="quran-passage-list">
           {planPassages.map((item, index) => <li key={item.id}>
             <button className={passage?.id === item.id ? 'active' : ''} onClick={() => setSelectedPassage(item.id)}>
               <span className="quran-passage-index">{toLatinDigits(index + 1)}</span>
-              <span><strong>آية {toLatinDigits(item.ayahStart ?? 0)}{item.ayahEnd !== item.ayahStart ? `–${toArabicNumber(item.ayahEnd ?? 0)}` : ''}</strong><small>{item.state === 'mastered' ? 'راسخ' : item.state === 'good' ? 'جيد' : item.state === 'needs_revision' ? 'يحتاج مراجعة' : item.state === 'learning' ? 'يتعلم' : 'لم يبدأ'}{item.dueDate ? ` · استحقاق ${item.dueDate}` : ''}</small></span>
+              <span>
+                <strong>
+                  {isEn
+                    ? `Ayah ${toLatinDigits(item.ayahStart ?? 0)}${item.ayahEnd !== item.ayahStart ? `–${toLatinDigits(item.ayahEnd ?? 0)}` : ''}`
+                    : `آية ${toLatinDigits(item.ayahStart ?? 0)}${item.ayahEnd !== item.ayahStart ? `–${toArabicNumber(item.ayahEnd ?? 0)}` : ''}`}
+                </strong>
+                <small>
+                  {item.state === 'mastered' ? (isEn ? 'Mastered' : 'راسخ') : item.state === 'good' ? (isEn ? 'Good' : 'جيد') : item.state === 'needs_revision' ? (isEn ? 'Needs Review' : 'يحتاج مراجعة') : item.state === 'learning' ? (isEn ? 'Learning' : 'يتعلم') : (isEn ? 'Not Started' : 'لم يبدأ')}
+                  {item.dueDate ? (isEn ? ` · Due ${item.dueDate}` : ` · استحقاق ${item.dueDate}`) : ''}
+                </small>
+              </span>
             </button>
           </li>)}
         </ul>}
@@ -182,7 +213,5 @@ export default function QuranMemorization({asset, state, onState, notify}: Props
     {passage && selectedPlanValue && <section className="panel">
       <PassagePractice asset={asset} passage={passage} notify={notify} onMemorized={passage.state === 'new' || passage.state === 'learning' ? () => memorized(passage) : undefined}/>
     </section>}
-
-    
   </div>;
 }

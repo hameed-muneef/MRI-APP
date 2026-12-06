@@ -145,8 +145,12 @@ public final class NativeAdhanStore {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return;
         NotificationManager nm = context.getSystemService(NotificationManager.class);
         if (nm == null || nm.getNotificationChannel(SILENT_CHANNEL_ID) != null) return;
-        NotificationChannel ch = new NotificationChannel(SILENT_CHANNEL_ID, "تنبيه الصلاة بدون صوت", NotificationManager.IMPORTANCE_DEFAULT);
-        ch.setDescription("إشعار وقت الصلاة بدون صوت أو اهتزاز");
+        NotificationChannel ch = new NotificationChannel(
+            SILENT_CHANNEL_ID,
+            LocaleHelper.getString(context, R.string.channel_adhan_silent_name),
+            NotificationManager.IMPORTANCE_DEFAULT
+        );
+        ch.setDescription(LocaleHelper.getString(context, R.string.channel_adhan_silent_desc));
         ch.setSound(null, null);
         ch.enableVibration(false);
         ch.setLockscreenVisibility(android.app.Notification.VISIBILITY_PUBLIC);
@@ -160,10 +164,10 @@ public final class NativeAdhanStore {
         if (nm.getNotificationChannel(PLAYBACK_CHANNEL_ID) != null) return;
         NotificationChannel ch = new NotificationChannel(
             PLAYBACK_CHANNEL_ID,
-            "تشغيل الأذان",
+            LocaleHelper.getString(context, R.string.channel_adhan_playback_name),
             NotificationManager.IMPORTANCE_LOW
         );
-        ch.setDescription("عرض التحكم وإيقاف الأذان أثناء التشغيل");
+        ch.setDescription(LocaleHelper.getString(context, R.string.channel_adhan_playback_desc));
         ch.setSound(null, null);
         ch.enableVibration(false);
         ch.setLockscreenVisibility(android.app.Notification.VISIBILITY_PUBLIC);
@@ -217,17 +221,24 @@ public final class NativeAdhanStore {
         if (nm == null) return channelId;
         if (nm.getNotificationChannel(channelId) != null) return channelId;
 
-        String prefix = safeRaw.startsWith("tone_") ? "تنبيه — " : "الأذان — ";
+        boolean isTone = safeRaw.startsWith("tone_");
         String name = (soundLabel != null && !soundLabel.trim().isEmpty())
-            ? (prefix + soundLabel.trim())
-            : (safeRaw.startsWith("tone_") ? "تنبيهات بصوت مختار" : "تنبيهات الأذان");
+            ? LocaleHelper.getString(
+                context,
+                isTone ? R.string.channel_adhan_prefix_tone : R.string.channel_adhan_prefix_adhan,
+                soundLabel.trim()
+            )
+            : LocaleHelper.getString(
+                context,
+                isTone ? R.string.channel_adhan_default_tone : R.string.channel_adhan_default_adhan
+            );
 
         NotificationChannel ch = new NotificationChannel(
             channelId,
             name,
             NotificationManager.IMPORTANCE_HIGH
         );
-        ch.setDescription("تنبيهات مواقيت الصلاة بالصوت المختار");
+        ch.setDescription(LocaleHelper.getString(context, R.string.channel_adhan_desc));
         ch.enableVibration(true);
         ch.enableLights(true);
         ch.setLockscreenVisibility(android.app.Notification.VISIBILITY_PUBLIC);

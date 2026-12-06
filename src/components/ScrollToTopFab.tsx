@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { ArrowUp } from 'lucide-react';
+import { useLocale } from '../i18n/locale';
 
 export interface ScrollTopVisibilityInput {
   enabled: boolean;
@@ -55,8 +56,10 @@ export default function ScrollToTopFab({
   enabled = true,
   threshold = 360,
   minOverflow = 240,
-  label = 'العودة إلى أعلى الصفحة',
+  label,
 }: ScrollToTopFabProps) {
+  const isEn = useLocale() === 'en';
+  const effectiveLabel = label ?? (isEn ? 'Back to top' : 'العودة إلى أعلى الصفحة');
   const [visible, setVisible] = useState(false);
 
   const measure = useCallback(() => {
@@ -111,8 +114,8 @@ export default function ScrollToTopFab({
         type="button"
         className="scroll-top-fab"
         onClick={() => scrollPageToTop()}
-        aria-label={label}
-        title={label}
+        aria-label={effectiveLabel}
+        title={effectiveLabel}
         tabIndex={visible ? 0 : -1}
       >
         <ArrowUp size={20} strokeWidth={2.25} aria-hidden="true" />

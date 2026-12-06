@@ -24,6 +24,7 @@ import {useBackgroundAudio} from '../../audio/useBackgroundAudio';
 
 import {InternetBadge, useOnline} from '../../online';
 import {passageAyahs, progressLabel, clampRepeat, type MemorizationProgress} from '../../quran/memorization-audio';
+import {useLocale} from '../../i18n/locale';
 
 const AUTO_SCROLL_SPEEDS = [
   {value: 120, label: 'بطيء جدًا'},
@@ -45,6 +46,7 @@ const emptyReflection = (): Omit<QuranReflection, 'id' | 'createdAt' | 'updatedA
 });
 
 export default function QuranReader({asset, state, onState, notify}: Props) {
+  const isEn = useLocale() === 'en';
   const online = useOnline();
   const start = state.readingPosition;
   const [surahNumber, setSurahNumber] = useState(start?.surah ?? 1);
@@ -627,30 +629,34 @@ useEffect(() => { writeAutoScrollSpeed(autoScrollSpeed); }, [autoScrollSpeed]);
       }}>
         <header className="quran-surah-header">
           <div>
-            <span className="eyebrow">المصحف الشريف · {asset.narration}</span>
-            <h2>سورة {surah.name}</h2>
-            <p className="muted small">{surah.type} · {toArabicNumber(surah.ayahs)} آية · ترتيب النزول {toArabicNumber(surah.order)}</p>
+            <span className="eyebrow">{isEn ? 'Noble Mushaf · Hafs' : `المصحف الشريف · ${asset.narration}`}</span>
+            <h2>{isEn ? `Surah ${surah.ename || surah.name}` : `سورة ${surah.name}`}</h2>
+            <p className="muted small">
+              {isEn
+                ? `${surah.type} · ${surah.ayahs} Ayahs · Revelation #${surah.order}`
+                : `${surah.type} · ${toArabicNumber(surah.ayahs)} آية · ترتيب النزول ${toArabicNumber(surah.order)}`}
+            </p>
           </div>
           <div className="quran-header-actions">
-            <button className="soft-btn" onClick={() => setSearchOpen(value => !value)}><Search size={16}/> بحث</button>
-            <button className="soft-btn" onClick={() => recordRange(1, surah.ayahs, 'سُجّلت قراءة السورة في سجل القراءة.')}><ListChecks size={16}/> سجّل قراءتي</button>
+            <button className="soft-btn" onClick={() => setSearchOpen(value => !value)}><Search size={16}/> {isEn ? 'Search' : 'بحث'}</button>
+            <button className="soft-btn" onClick={() => recordRange(1, surah.ayahs, isEn ? 'Surah reading logged.' : 'سُجّلت قراءة السورة في سجل القراءة.')}><ListChecks size={16}/> {isEn ? 'Log Reading' : 'سجّل قراءتي'}</button>
           </div>
         </header>
 
         {searchOpen && <div className="quran-search panel">
-          <label><Search size={16}/><input autoFocus value={search} onChange={event => setSearch(event.target.value)} placeholder="ابحث بالكلمة أو جزء منها (بحث إملائي منفصل عن نص المصحف)"/></label>
-          {search.trim().length >= 2 && <p className="muted small">نتائج البحث: {toArabicNumber(results.length)}{results.length >= 60 ? ' (أول ٦٠ نتيجة)' : ''}</p>}
+          <label><Search size={16}/><input autoFocus value={search} onChange={event => setSearch(event.target.value)} placeholder={isEn ? 'Search by Arabic word or phrase…' : 'ابحث بالكلمة أو جزء منها (بحث إملائي منفصل عن نص المصحف)'}/></label>
+          {search.trim().length >= 2 && <p className="muted small">{isEn ? `Search results: ${results.length}${results.length >= 60 ? ' (first 60)' : ''}` : `نتائج البحث: ${toArabicNumber(results.length)}${results.length >= 60 ? ' (أول ٦٠ نتيجة)' : ''}`}</p>}
           <ul>{results.map(result => <li key={`${result.verse.s}:${result.verse.a}`}>
             <button onClick={() => { setSearchOpen(false); goTo(result.verse.s, result.verse.a); }}>
-              <strong>{result.surahName} · آية {toArabicNumber(result.verse.a)}</strong>
-              <span>{result.body.length > 150 ? `${result.body.slice(0, 150)}…` : result.body}</span>
+              <strong>{isEn ? `${surahInfo(asset, result.verse.s)?.ename ?? result.surahName} · Ayah ${result.verse.a}` : `${result.surahName} · آية ${toArabicNumber(result.verse.a)}`}</strong>
+              <span dir="rtl" lang="ar">{result.body.length > 150 ? `${result.body.slice(0, 150)}…` : result.body}</span>
             </button>
           </li>)}</ul>
-          {search.trim().length >= 2 && results.length === 0 && <EmptyNote>لا توجد نتائج مطابقة.</EmptyNote>}
+          {search.trim().length >= 2 && results.length === 0 && <EmptyNote>{isEn ? 'No matching results.' : 'لا توجد نتائج مطابقة.'}</EmptyNote>}
         </div>}
 
-        {showsBasmala(surahNumber) && basmala && <p className="quran-basmala">{basmala}</p>}
-        <p className="quran-source-note">النص العثماني من {asset.source} · رواية {asset.narration}. العرض آية بآية، وليس صورة صفحة مطابقة للمصحف المطبوع.</p>
+        {showsBasmala(surahNumber) && basmala && <p className="quran-basmala" dir="rtl" lang="ar">{basmala}</p>}
+        <p className="quran-source-note">{isEn ? `Uthmani script from ${asset.source} · Hafs narration. Verse-by-verse view.` : `النص العثماني من ${asset.source} · رواية ${asset.narration}. العرض آية بآية، وليس صورة صفحة مطابقة للمصحف المطبوع.`}</p>
 
         {readingMode === 'verse' ? <div className="quran-verses">
           {verses.map(verse => {
@@ -660,59 +666,59 @@ useEffect(() => { writeAutoScrollSpeed(autoScrollSpeed); }, [autoScrollSpeed]);
                 <QuranVerseText surah={verse.s} ayah={verse.a} text={verse.t}/>
               </div>
               <div className="quran-verse-actions">
-                <ReferenceBadge>{referenceLabel(asset, surahNumber, verse.a)}</ReferenceBadge>
-                <button className={`icon-btn ${playingAyah === verse.a ? "active" : ""}`} aria-label={playingAyah === verse.a ? "إيقاف" : "تشغيل الآية"} onClick={() => playingAyah === verse.a ? stopAyahAudio() : playAyah(verse.a)}>{playingAyah === verse.a ? <Pause size={15}/> : <Play size={15}/>}</button>
-                <button className="icon-btn" aria-label={bookmarked ? 'إزالة العلامة' : 'حفظ علامة'} onClick={() => toggleBookmark(verse.a)}>{bookmarked ? <BookmarkCheck size={16}/> : <Bookmark size={16}/>}</button>
-                <button className="icon-btn" aria-label="نسخ الآية" onClick={async () => { await copyText(`${verseBody(verse.t)} (${referenceLabel(asset, surahNumber, verse.a)})`); notify('نُسخت الآية مع مرجعها.'); }}><Copy size={15}/></button>
-                <button className="icon-btn" aria-label="مشاركة الآية" onClick={async () => { const result = await shareText(`${verseBody(verse.t)} (${referenceLabel(asset, surahNumber, verse.a)})`); notify(result === 'shared' ? 'فُتحت المشاركة.' : 'نُسخت الآية للمشاركة.'); }}><Share2 size={15}/></button>
-                <button className={noteAyah === verse.a ? 'icon-btn active' : 'icon-btn'} aria-label="ملاحظة شخصية" onClick={() => setNoteAyah(noteAyah === verse.a ? null : verse.a)}><StickyNote size={15}/></button>
-                <button className={reflectAyah === verse.a ? 'icon-btn active' : 'icon-btn'} aria-label="تأمل وتطبيق" onClick={() => { setReflectAyah(reflectAyah === verse.a ? null : verse.a); setReflection(emptyReflection()); }}>تأمل</button>
+                <ReferenceBadge>{isEn ? `${surah.ename || surah.name}: ${verse.a}` : referenceLabel(asset, surahNumber, verse.a)}</ReferenceBadge>
+                <button className={`icon-btn ${playingAyah === verse.a ? "active" : ""}`} aria-label={playingAyah === verse.a ? (isEn ? 'Stop' : 'إيقاف') : (isEn ? 'Play Ayah' : 'تشغيل الآية')} onClick={() => playingAyah === verse.a ? stopAyahAudio() : playAyah(verse.a)}>{playingAyah === verse.a ? <Pause size={15}/> : <Play size={15}/>}</button>
+                <button className="icon-btn" aria-label={bookmarked ? (isEn ? 'Remove bookmark' : 'إزالة العلامة') : (isEn ? 'Bookmark Ayah' : 'حفظ علامة')} onClick={() => toggleBookmark(verse.a)}>{bookmarked ? <BookmarkCheck size={16}/> : <Bookmark size={16}/>}</button>
+                <button className="icon-btn" aria-label={isEn ? 'Copy Ayah' : 'نسخ الآية'} onClick={async () => { await copyText(`${verseBody(verse.t)} (${referenceLabel(asset, surahNumber, verse.a)})`); notify(isEn ? 'Ayah copied with reference.' : 'نُسخت الآية مع مرجعها.'); }}><Copy size={15}/></button>
+                <button className="icon-btn" aria-label={isEn ? 'Share Ayah' : 'مشاركة الآية'} onClick={async () => { const result = await shareText(`${verseBody(verse.t)} (${referenceLabel(asset, surahNumber, verse.a)})`); notify(result === 'shared' ? (isEn ? 'Share opened.' : 'فُتحت المشاركة.') : (isEn ? 'Ayah copied for sharing.' : 'نُسخت الآية للمشاركة.')); }}><Share2 size={15}/></button>
+                <button className={noteAyah === verse.a ? 'icon-btn active' : 'icon-btn'} aria-label={isEn ? 'Personal note' : 'ملاحظة شخصية'} onClick={() => setNoteAyah(noteAyah === verse.a ? null : verse.a)}><StickyNote size={15}/></button>
+                <button className={reflectAyah === verse.a ? 'icon-btn active' : 'icon-btn'} aria-label={isEn ? 'Reflect & apply' : 'تأمل وتطبيق'} onClick={() => { setReflectAyah(reflectAyah === verse.a ? null : verse.a); setReflection(emptyReflection()); }}>{isEn ? 'Reflect' : 'تأمل'}</button>
               </div>
               <div className="quran-content-tabs">
-                <button type="button" className={contentAyah === verse.a && contentTab === 'tafsir' ? 'active' : ''} onClick={() => { if (contentAyah === verse.a && contentTab === 'tafsir') setContentAyah(null); else { setContentAyah(verse.a); setContentTab('tafsir'); } }}>تفسير</button>
-                <button type="button" className={contentAyah === verse.a && contentTab === 'translation' ? 'active' : ''} onClick={() => { if (contentAyah === verse.a && contentTab === 'translation') setContentAyah(null); else { setContentAyah(verse.a); setContentTab('translation'); } }}>ترجمة</button>
+                <button type="button" className={contentAyah === verse.a && contentTab === 'tafsir' ? 'active' : ''} onClick={() => { if (contentAyah === verse.a && contentTab === 'tafsir') setContentAyah(null); else { setContentAyah(verse.a); setContentTab('tafsir'); } }}>{isEn ? 'Tafsir' : 'تفسير'}</button>
+                <button type="button" className={contentAyah === verse.a && contentTab === 'translation' ? 'active' : ''} onClick={() => { if (contentAyah === verse.a && contentTab === 'translation') setContentAyah(null); else { setContentAyah(verse.a); setContentTab('translation'); } }}>{isEn ? 'Translation' : 'ترجمة'}</button>
               </div>
               {contentAyah === verse.a && (
                 <div className="quran-content-panel">
                   {contentTab === 'translation' && (
-                    <label className="quran-content-select">الترجمة
+                    <label className="quran-content-select">{isEn ? 'Translation' : 'الترجمة'}
                       <select value={translationId} onChange={e => setTranslationId(Number(e.target.value))}>
                         {TRANSLATIONS.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
                       </select>
                     </label>
                   )}
                   {contentTab === 'tafsir' && (
-                    <label className="quran-content-select">التفسير
+                    <label className="quran-content-select">{isEn ? 'Tafsir' : 'التفسير'}
                       <select value={tafsirId} onChange={e => setTafsirId(Number(e.target.value))}>
                         {TAFSIRS.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
                       </select>
                     </label>
                   )}
-                  {!online && <p className="quran-online-note"><InternetBadge compact/> التفسير والترجمة يُجلبان عبر الإنترنت؛ ما فتحته سابقًا محفوظ على الجهاز.</p>}
-                  {contentState.status === 'loading' && <p className="muted small">جارٍ التحميل…</p>}
-                  {contentState.status === 'error' && <p className="muted small" role="alert">{online ? contentState.error : 'لا يوجد اتصال، ولم يُحفظ هذا المحتوى على الجهاز بعد.'}</p>}
-                  {contentState.status === 'empty' && <p className="muted small">{online ? 'لا توجد بيانات متاحة.' : 'غير متاح دون اتصال.'}</p>}
-                  {contentState.status === 'success' && <p className="quran-content-text">{contentState.data}</p>}
+                  {!online && <p className="quran-online-note"><InternetBadge compact/> {isEn ? 'Tafsir and translations load online; previously opened ones stay cached on this device.' : 'التفسير والترجمة يُجلبان عبر الإنترنت؛ ما فتحته سابقًا محفوظ على الجهاز.'}</p>}
+                  {contentState.status === 'loading' && <p className="muted small">{isEn ? 'Loading…' : 'جارٍ التحميل…'}</p>}
+                  {contentState.status === 'error' && <p className="muted small" role="alert">{online ? contentState.error : (isEn ? 'Offline and not yet cached on this device.' : 'لا يوجد اتصال، ولم يُحفظ هذا المحتوى على الجهاز بعد.')}</p>}
+                  {contentState.status === 'empty' && <p className="muted small">{online ? (isEn ? 'No data available.' : 'لا توجد بيانات متاحة.') : (isEn ? 'Unavailable offline.' : 'غير متاح دون اتصال.')}</p>}
+                  {contentState.status === 'success' && <p className="quran-content-text" dir={contentTab === 'translation' ? 'ltr' : 'rtl'}>{contentState.data}</p>}
                 </div>
               )}
               {noteAyah === verse.a && <div className="quran-inline-form">
-                <textarea aria-label="ملاحظة شخصية على هذه الآية" value={noteText} onChange={event => setNoteText(event.target.value)} maxLength={4000} placeholder="ملاحظة شخصية خاصة بك على هذه الآية…"/>
-                <div><button className="primary" onClick={addNote}><Save size={15}/> حفظ الملاحظة</button><button className="soft-btn" onClick={() => { setNoteAyah(null); setNoteText(''); }}>إلغاء</button></div>
+                <textarea aria-label={isEn ? 'Personal note on this Ayah' : 'ملاحظة شخصية على هذه الآية'} value={noteText} onChange={event => setNoteText(event.target.value)} maxLength={4000} placeholder={isEn ? 'Write a private note on this Ayah…' : 'ملاحظة شخصية خاصة بك على هذه الآية…'}/>
+                <div><button className="primary" onClick={addNote}><Save size={15}/> {isEn ? 'Save Note' : 'حفظ الملاحظة'}</button><button className="soft-btn" onClick={() => { setNoteAyah(null); setNoteText(''); }}>{isEn ? 'Cancel' : 'إلغاء'}</button></div>
               </div>}
               {reflectAyah === verse.a && <div className="quran-inline-form quran-reflection-form">
-                <p className="small muted">تأمل شخصي خاص، وليس تفسيرًا معتمدًا. لا يُعرض على أحد.</p>
-                <label>ماذا تعلمت؟<textarea value={reflection.learned} onChange={event => setReflection({...reflection, learned: event.target.value})} maxLength={2000}/></label>
-                <label>ما المعنى الذي أتأمله؟<textarea value={reflection.meaning} onChange={event => setReflection({...reflection, meaning: event.target.value})} maxLength={2000}/></label>
-                <label>ما العمل الذي سأطبقه؟<textarea value={reflection.action} onChange={event => setReflection({...reflection, action: event.target.value})} maxLength={2000}/></label>
+                <p className="small muted">{isEn ? 'Private personal reflection, not an official Tafsir. Stays only on your device.' : 'تأمل شخصي خاص، وليس تفسيرًا معتمدًا. لا يُعرض على أحد.'}</p>
+                <label>{isEn ? 'What did I learn?' : 'ماذا تعلمت؟'}<textarea value={reflection.learned} onChange={event => setReflection({...reflection, learned: event.target.value})} maxLength={2000}/></label>
+                <label>{isEn ? 'What meaning am I reflecting on?' : 'ما المعنى الذي أتأمله؟'}<textarea value={reflection.meaning} onChange={event => setReflection({...reflection, meaning: event.target.value})} maxLength={2000}/></label>
+                <label>{isEn ? 'What action will I apply?' : 'ما العمل الذي سأطبقه؟'}<textarea value={reflection.action} onChange={event => setReflection({...reflection, action: event.target.value})} maxLength={2000}/></label>
                 <div className="quran-form-row">
-                  <label>الخلق الذي أُحسّنه<input value={reflection.trait} onChange={event => setReflection({...reflection, trait: event.target.value})} maxLength={500}/></label>
-                  <label>النية التي أُجددها<input value={reflection.intention} onChange={event => setReflection({...reflection, intention: event.target.value})} maxLength={500}/></label>
+                  <label>{isEn ? 'Character trait to improve' : 'الخلق الذي أُحسّنه'}<input value={reflection.trait} onChange={event => setReflection({...reflection, trait: event.target.value})} maxLength={500}/></label>
+                  <label>{isEn ? 'Intention to renew' : 'النية التي أُجددها'}<input value={reflection.intention} onChange={event => setReflection({...reflection, intention: event.target.value})} maxLength={500}/></label>
                 </div>
-                <div><button className="primary" onClick={saveReflection}><Save size={15}/> حفظ التأمل</button><button className="soft-btn" onClick={() => setReflectAyah(null)}>إلغاء</button></div>
+                <div><button className="primary" onClick={saveReflection}><Save size={15}/> {isEn ? 'Save Reflection' : 'حفظ التأمل'}</button><button className="soft-btn" onClick={() => setReflectAyah(null)}>{isEn ? 'Cancel' : 'إلغاء'}</button></div>
               </div>}
             </div>;
           })}
-        </div> : <p className="quran-continuous-flow">
+        </div> : <p className="quran-continuous-flow" dir="rtl" lang="ar">
           {verses.map(verse => (
             <span key={verse.a} className={`quran-flow-ayah ${playingAyah === verse.a ? 'is-playing' : ''} ${focusAyah === verse.a ? 'focused' : ''}`} id={`ayah-${verse.a}`} data-ayah={verse.a} onClick={() => setFocusAyah(verse.a)}>
               {verseBody(verse.t)} <span className="quran-flow-marker">{verseMarker(verse.t) || `۝${toArabicNumber(verse.a)}`}</span>{' '}
@@ -721,48 +727,52 @@ useEffect(() => { writeAutoScrollSpeed(autoScrollSpeed); }, [autoScrollSpeed]);
         </p>}
 
         <div className="quran-verse-footer">
-          <button className="soft-btn" disabled={surahNumber === 1} onClick={() => goTo(surahNumber - 1, 1)}><ChevronRight size={16}/> السورة السابقة</button>
-          <button className="soft-btn" disabled={surahNumber === 114} onClick={() => goTo(surahNumber + 1, 1)}>السورة التالية <ChevronLeft size={16}/></button>
+          <button className="soft-btn" disabled={surahNumber === 1} onClick={() => goTo(surahNumber - 1, 1)}>{isEn ? <ChevronLeft size={16}/> : <ChevronRight size={16}/>} {isEn ? 'Previous Surah' : 'السورة السابقة'}</button>
+          <button className="soft-btn" disabled={surahNumber === 114} onClick={() => goTo(surahNumber + 1, 1)}>{isEn ? 'Next Surah' : 'السورة التالية'} {isEn ? <ChevronRight size={16}/> : <ChevronLeft size={16}/>}</button>
         </div>
       </section>
 
       <aside className="quran-side">
         <div className="panel">
-          <h3><ListChecks size={18}/> مقطع للقراءة والحفظ</h3>
+          <h3><ListChecks size={18}/> {isEn ? 'Reading & Hifz Passage' : 'مقطع للقراءة والحفظ'}</h3>
           <div className="quran-form-row">
-            <label>من الآية<input type="number" min={1} max={surah.ayahs} value={rangeStart} onChange={event => setRangeStart(Number(event.target.value))}/></label>
-            <label>إلى الآية<input type="number" min={1} max={surah.ayahs} value={rangeEnd} onChange={event => setRangeEnd(Number(event.target.value))}/></label>
+            <label>{isEn ? 'From Ayah' : 'من الآية'}<input type="number" min={1} max={surah.ayahs} value={rangeStart} onChange={event => setRangeStart(Number(event.target.value))}/></label>
+            <label>{isEn ? 'To Ayah' : 'إلى الآية'}<input type="number" min={1} max={surah.ayahs} value={rangeEnd} onChange={event => setRangeEnd(Number(event.target.value))}/></label>
           </div>
-          <p className="muted small">{referenceLabel(asset, surahNumber, Math.min(rangeStart, rangeEnd), Math.max(rangeStart, rangeEnd))} · {toArabicNumber(Math.min(surah.ayahs, Math.abs(rangeEnd - rangeStart) + 1))} آية</p>
+          <p className="muted small">
+            {isEn
+              ? `${surah.ename || surah.name}: ${Math.min(rangeStart, rangeEnd)}–${Math.max(rangeStart, rangeEnd)} · ${Math.min(surah.ayahs, Math.abs(rangeEnd - rangeStart) + 1)} Ayahs`
+              : `${referenceLabel(asset, surahNumber, Math.min(rangeStart, rangeEnd), Math.max(rangeStart, rangeEnd))} · ${toArabicNumber(Math.min(surah.ayahs, Math.abs(rangeEnd - rangeStart) + 1))} آية`}
+          </p>
           <div className="quran-side-actions">
-            <button className="soft-btn" onClick={() => recordRange(rangeStart, rangeEnd, 'سُجّل المقطع في سجل القراءة.')}>حفظ في السجل</button>
-            <button className="soft-btn" onClick={async () => { await copyText(rangeText()); notify('نُسخ المقطع مع المراجع.'); }}><Copy size={15}/> نسخ</button>
-            <button className="soft-btn" onClick={async () => { const result = await shareText(rangeText()); notify(result === 'shared' ? 'فُتحت المشاركة.' : 'نُسخ المقطع للمشاركة.'); }}><Share2 size={15}/> مشاركة</button>
+            <button className="soft-btn" onClick={() => recordRange(rangeStart, rangeEnd, isEn ? 'Passage logged in reading history.' : 'سُجّل المقطع في سجل القراءة.')}>{isEn ? 'Save to Log' : 'حفظ في السجل'}</button>
+            <button className="soft-btn" onClick={async () => { await copyText(rangeText()); notify(isEn ? 'Passage copied with references.' : 'نُسخ المقطع مع المراجع.'); }}><Copy size={15}/> {isEn ? 'Copy' : 'نسخ'}</button>
+            <button className="soft-btn" onClick={async () => { const result = await shareText(rangeText()); notify(result === 'shared' ? (isEn ? 'Share opened.' : 'فُتحت المشاركة.') : (isEn ? 'Passage copied for sharing.' : 'نُسخ المقطع للمشاركة.')); }}><Share2 size={15}/> {isEn ? 'Share' : 'مشاركة'}</button>
           </div>
         </div>
 
         <div className="panel">
-          <h3><Bookmark size={18}/> علامات هذه السورة</h3>
-          {surahBookmarks.length === 0 ? <EmptyNote>لا توجد علامات محفوظة في هذه السورة.</EmptyNote> : <ul className="quran-mini-list">
+          <h3><Bookmark size={18}/> {isEn ? 'Bookmarks in This Surah' : 'علامات هذه السورة'}</h3>
+          {surahBookmarks.length === 0 ? <EmptyNote>{isEn ? 'No bookmarks saved in this Surah yet.' : 'لا توجد علامات محفوظة في هذه السورة.'}</EmptyNote> : <ul className="quran-mini-list">
             {surahBookmarks.map(bookmark => <li key={bookmark.id}>
-              <button onClick={() => goTo(bookmark.surah, bookmark.ayah)}>{bookmark.label} · آية {toArabicNumber(bookmark.ayah)}</button>
-              <button className="icon-btn" aria-label="حذف العلامة" onClick={() => patch({bookmarks: state.bookmarks.filter(item => item.id !== bookmark.id)})}><Trash2 size={14}/></button>
+              <button onClick={() => goTo(bookmark.surah, bookmark.ayah)}>{isEn ? `${bookmark.label} · Ayah ${bookmark.ayah}` : `${bookmark.label} · آية ${toArabicNumber(bookmark.ayah)}`}</button>
+              <button className="icon-btn" aria-label={isEn ? 'Delete bookmark' : 'حذف العلامة'} onClick={() => patch({bookmarks: state.bookmarks.filter(item => item.id !== bookmark.id)})}><Trash2 size={14}/></button>
             </li>)}
           </ul>}
         </div>
 
         <div className="panel">
-          <h3><StickyNote size={18}/> ملاحظاتي على هذه السورة</h3>
-          {surahNotes.length === 0 ? <EmptyNote>لا ملاحظات بعد. اضغط أيقونة الملاحظة عند أي آية.</EmptyNote> : <ul className="quran-notes-list">
+          <h3><StickyNote size={18}/> {isEn ? 'My Notes on This Surah' : 'ملاحظاتي على هذه السورة'}</h3>
+          {surahNotes.length === 0 ? <EmptyNote>{isEn ? 'No notes yet. Tap the note icon next to any Ayah.' : 'لا ملاحظات بعد. اضغط أيقونة الملاحظة عند أي آية.'}</EmptyNote> : <ul className="quran-notes-list">
             {surahNotes.map(note => <li key={note.id}>
-              <div><strong>آية {toArabicNumber(note.ayahStart)}{note.ayahEnd !== note.ayahStart ? `–${toArabicNumber(note.ayahEnd)}` : ''}</strong><p>{note.body}</p><small>{dateKey(new Date(note.updatedAt))}</small></div>
-              <button className="icon-btn" aria-label="حذف الملاحظة" onClick={() => patch({notes: state.notes.filter(item => item.id !== note.id)})}><Trash2 size={14}/></button>
+              <div><strong>{isEn ? `Ayah ${note.ayahStart}${note.ayahEnd !== note.ayahStart ? `–${note.ayahEnd}` : ''}` : `آية ${toArabicNumber(note.ayahStart)}${note.ayahEnd !== note.ayahStart ? `–${toArabicNumber(note.ayahEnd)}` : ''}`}</strong><p>{note.body}</p><small>{dateKey(new Date(note.updatedAt))}</small></div>
+              <button className="icon-btn" aria-label={isEn ? 'Delete note' : 'حذف الملاحظة'} onClick={() => patch({notes: state.notes.filter(item => item.id !== note.id)})}><Trash2 size={14}/></button>
             </li>)}
           </ul>}
         </div>
 
         <div className="panel quran-state-note">
-          <p><strong>الموضع الأخير:</strong> {surah.name} · آية {toArabicNumber(focusAyah)}</p>
+          <p><strong>{isEn ? 'Last Position:' : 'الموضع الأخير:'}</strong> {isEn ? `${surah.ename || surah.name} · Ayah ${focusAyah}` : `${surah.name} · آية ${toArabicNumber(focusAyah)}`}</p>
           <p className="muted small">حفظ الموضع والقراءة لا يعني حفظ الآيات ولا إتقانها.</p>
           <button className="soft-btn" onClick={() => setNoteAyah(focusAyah)}><Plus size={15}/> ملاحظة على الآية الحالية</button>
         </div>

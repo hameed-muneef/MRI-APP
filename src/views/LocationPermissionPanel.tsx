@@ -7,8 +7,9 @@ import { CheckCircle2, MapPin, RotateCcw, Search, Settings2 } from 'lucide-react
 import { useCentralLocation } from '../hooks/useCentralLocation';
 import { searchCities } from '../lib/qibla-cities';
 import { shouldShowLocationError } from '../lib/location-status';
+import { useLocale } from '../i18n/locale';
 
-const STATUS_TEXT: Record<string, string> = {
+const STATUS_TEXT_AR: Record<string, string> = {
   idle: 'لم يُطلب الموقع بعد.',
   locating: 'جارٍ تحديد موقعك…',
   ready: 'الموقع متاح ويُستخدم في كل أجزاء التطبيق.',
@@ -17,7 +18,18 @@ const STATUS_TEXT: Record<string, string> = {
   unsupported: 'تحديد الموقع غير مدعوم على هذا الجهاز.',
 };
 
+const STATUS_TEXT_EN: Record<string, string> = {
+  idle: 'Location has not been requested yet.',
+  locating: 'Detecting your location…',
+  ready: 'Location is active and shared across the app.',
+  denied: 'Location permission was denied. Enable it in Settings or choose your city manually.',
+  error: 'Unable to detect location. Try again or choose your city manually.',
+  unsupported: 'Location detection is not supported on this device.',
+};
+
 export default function LocationPermissionPanel({ notify }: { notify?: (message: string) => void }) {
+  const isEn = useLocale() === 'en';
+  const STATUS_TEXT = isEn ? STATUS_TEXT_EN : STATUS_TEXT_AR;
   const central = useCentralLocation();
   const [query, setQuery] = useState('');
   const [showPicker, setShowPicker] = useState(false);
@@ -29,7 +41,7 @@ export default function LocationPermissionPanel({ notify }: { notify?: (message:
       central.clearManual();
       const res = await central.refresh({ timeout: 15000 });
       if (!res.ok) notify?.(res.message);
-      else notify?.('تم تحديد موقعك وسيُستخدم في المواقيت والقبلة والمساجد.');
+      else notify?.(isEn ? 'Your location was detected and will be used for Prayer Times, Qibla, and Mosques.' : 'تم تحديد موقعك وسيُستخدم في المواقيت والقبلة والمساجد.');
     } finally {
       setBusy(false);
     }
@@ -37,7 +49,7 @@ export default function LocationPermissionPanel({ notify }: { notify?: (message:
 
   const handleOpenSettings = async () => {
     const opened = await central.openSettings();
-    if (!opened) notify?.('افتح إعدادات الهاتف ← التطبيقات ← الربانيون ← الأذونات ← الموقع.');
+    if (!opened) notify?.(isEn ? 'Open Phone Settings → Apps → Al-Rabbaniyyun → Permissions → Location.' : 'افتح إعدادات الهاتف ← التطبيقات ← الربانيون ← الأذونات ← الموقع.');
   };
 
   const filtered = searchCities(query);
@@ -46,31 +58,31 @@ export default function LocationPermissionPanel({ notify }: { notify?: (message:
     <div className="location-central-panel">
       <div className={`task-push-permission-bar perm-${central.permission === 'granted' || central.status === 'ready' ? 'granted' : central.status === 'denied' ? 'denied' : 'default'}`}>
         <div>
-          <strong>حالة الموقع:</strong>{' '}
+          <strong>{isEn ? 'Location Status:' : 'حالة الموقع:'}</strong>{' '}
           <span role="status">
             {STATUS_TEXT[central.status]}
-            {central.source === 'manual' && central.manual ? ` المدينة المختارة: ${central.manual.label}.` : ''}
+            {central.source === 'manual' && central.manual ? (isEn ? ` Selected city: ${central.manual.label}.` : ` المدينة المختارة: ${central.manual.label}.`) : ''}
             {central.source === 'device' && central.coords ? ` (${central.coords.latitude.toFixed(3)}°, ${central.coords.longitude.toFixed(3)}°)` : ''}
           </span>
           {shouldShowLocationError(central.status, central.error) && <span className="muted small"> {central.error}</span>}
         </div>
-        {central.status === 'ready' && <span className="task-push-ok"><CheckCircle2 size={15}/> نشط</span>}
+        {central.status === 'ready' && <span className="task-push-ok"><CheckCircle2 size={15}/> {isEn ? 'Active' : 'نشط'}</span>}
       </div>
       <div className="qibla-actions">
         <button type="button" className="soft-btn" onClick={() => void handleLocate()} disabled={busy || central.status === 'locating'}>
-          <MapPin size={16}/> {central.status === 'locating' || busy ? 'جارٍ التحديد…' : 'تحديد موقعي الآن'}
+          <MapPin size={16}/> {central.status === 'locating' || busy ? (isEn ? 'Detecting…' : 'جارٍ التحديد…') : (isEn ? 'Detect My Location' : 'تحديد موقعي الآن')}
         </button>
         {central.status === 'denied' && Capacitor.isNativePlatform() && (
           <button type="button" className="soft-btn" onClick={() => void handleOpenSettings()}>
-            <Settings2 size={16}/> فتح إعدادات التطبيق
+            <Settings2 size={16}/> {isEn ? 'Open App Settings' : 'فتح إعدادات التطبيق'}
           </button>
         )}
         <button type="button" className="soft-btn" onClick={() => setShowPicker((v) => !v)}>
-          <Search size={16}/> اختيار مدينة يدويًا
+          <Search size={16}/> {isEn ? 'Choose City Manually' : 'اختيار مدينة يدويًا'}
         </button>
         {central.manual && (
-          <button type="button" className="soft-btn" onClick={() => { central.clearManual(); notify?.('عُدت إلى موقع الجهاز.'); }}>
-            <RotateCcw size={16}/> إلغاء المدينة اليدوية
+          <button type="button" className="soft-btn" onClick={() => { central.clearManual(); notify?.(isEn ? 'Switched back to device location.' : 'عُدت إلى موقع الجهاز.'); }}>
+            <RotateCcw size={16}/> {isEn ? 'Clear Manual City' : 'إلغاء المدينة اليدوية'}
           </button>
         )}
       </div>
@@ -79,19 +91,19 @@ export default function LocationPermissionPanel({ notify }: { notify?: (message:
           <input
             type="search"
             className="qibla-picker-input"
-            placeholder="ابحث عن مدينة…"
+            placeholder={isEn ? 'Search for a city…' : 'ابحث عن مدينة…'}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
           <ul className="qibla-picker-list">
             {filtered.map((c) => (
               <li key={`${c.name}-${c.country}`}>
-                <button type="button" onClick={() => { central.setManual(c.lat, c.lon, `${c.name}، ${c.country}`); setShowPicker(false); setQuery(''); notify?.(`تم اختيار ${c.name}، ${c.country} — ستُستخدم في كل أجزاء التطبيق`); }}>
+                <button type="button" onClick={() => { central.setManual(c.lat, c.lon, `${c.name}${isEn ? ', ' : '، '}${c.country}`); setShowPicker(false); setQuery(''); notify?.(isEn ? `Selected ${c.name}, ${c.country} — applied across the app.` : `تم اختيار ${c.name}، ${c.country} — ستُستخدم في كل أجزاء التطبيق`); }}>
                   {c.name} <small>{c.country}</small>
                 </button>
               </li>
             ))}
-            {filtered.length === 0 && <li className="muted">لا نتائج.</li>}
+            {filtered.length === 0 && <li className="muted">{isEn ? 'No results.' : 'لا نتائج.'}</li>}
           </ul>
         </div>
       )}

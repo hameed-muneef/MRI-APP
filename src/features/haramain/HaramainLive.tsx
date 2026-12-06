@@ -8,35 +8,49 @@ import {backgroundAudio} from '../../audio/background-player';
 import {useBackgroundAudio} from '../../audio/useBackgroundAudio';
 import {loadHaramainChannels, type HaramainChannel} from '../../haramain/channels';
 import {InternetBadge, OfflineNotice, useOnline} from '../../online';
+import {useLocale} from '../../i18n/locale';
 
-// hls.js يُحمَّل كسولًا فقط عند توفّر رابط HLS رسمي.
 const HlsPlayer = lazy(() => import('../../views/HaramainHls'));
 
 type Mode = 'embed' | 'hls';
 
+function localizeChannelTitle(ch: HaramainChannel, isEn: boolean): { title: string; subtitle: string } {
+  if (!isEn) return { title: ch.title, subtitle: ch.subtitle ?? '' };
+  const t = ch.title;
+  if (t.includes('القرآن') || ch.id.toLowerCase().includes('quran') || ch.id.toLowerCase().includes('makkah')) {
+    return { title: 'Quran Channel (Makkah)', subtitle: 'Masjid al-Haram Live' };
+  }
+  if (t.includes('السنة') || ch.id.toLowerCase().includes('sunnah') || ch.id.toLowerCase().includes('madinah')) {
+    return { title: 'Sunnah Channel (Madinah)', subtitle: 'Al-Masjid an-Nabawi Live' };
+  }
+  return { title: ch.title, subtitle: ch.subtitle ?? 'Live Stream' };
+}
+
 function Player({
   channel,
+  displayTitle,
   mode,
   bgActiveForChannel,
   onToggleBackgroundAudio,
   onAudibleChange,
   onHlsFailed,
+  isEn,
 }: {
   channel: HaramainChannel;
+  displayTitle: string;
   mode: Mode;
   bgActiveForChannel: boolean;
   onToggleBackgroundAudio: () => void;
   onAudibleChange: (audible: boolean) => void;
   onHlsFailed: () => void;
+  isEn: boolean;
 }) {
   const shellRef = useRef<HTMLDivElement | null>(null);
   const [frameState, setFrameState] = useState<'loading' | 'ready'>('loading');
   const [isFullscreen, setFullscreen] = useState(false);
 
-  // حالة الإطار تعيد الضبط عند تغيّر القناة أو النمط.
   useEffect(() => {setFrameState('loading')}, [channel.id, mode]);
 
-  // تتبّع وضع الشاشة الكاملة (Esc في المتصفح لا يمر عبر onClick).
   useEffect(() => {
     const onChange = () => setFullscreen(document.fullscreenElement === shellRef.current);
     document.addEventListener('fullscreenchange', onChange);
@@ -47,7 +61,7 @@ function Player({
     try {
       if (document.fullscreenElement) await document.exitFullscreen();
       else await shellRef.current?.requestFullscreen();
-    } catch {/* قد يرفض المتصفح دون إطار مفعّل — لا شيء يتعطل */}
+    } catch {/* ignore */}
   };
 
   return (
@@ -63,13 +77,15 @@ function Player({
           : <iframe
               key={`${channel.id}:${mode}`}
               src={channel.official_url}
-              title={channel.title}
+              title={displayTitle}
               className="haramain-frame"
               allow="autoplay; fullscreen; encrypted-media; picture-in-picture"
               allowFullScreen
               onLoad={() => setFrameState('ready')}
             />}
-        {mode === 'embed' && frameState === 'loading' && <div className="haramain-loading" role="status">جارٍ تحميل البث…</div>}
+        {mode === 'embed' && frameState === 'loading' && (
+          <div className="haramain-loading" role="status">{isEn ? 'Loading live stream…' : 'جارٍ تحميل البث…'}</div>
+        )}
       </div>
       <div className="haramain-screen-actions">
         {channel.hls_url && (
@@ -79,17 +95,19 @@ function Player({
             onClick={onToggleBackgroundAudio}
           >
             {bgActiveForChannel
-              ? <><Square size={15}/> إيقاف صوت الخلفية</>
-              : <><Headphones size={16}/> تشغيل الصوت في الخلفية</>}
+              ? <><Square size={15}/> {isEn ? 'Stop Background Audio' : 'إيقاف صوت الخلفية'}</>
+              : <><Headphones size={16}/> {isEn ? 'Play Audio in Background' : 'تشغيل الصوت في الخلفية'}</>}
           </button>
         )}
         <button type="button" className="soft-btn" onClick={() => void toggleFullscreen()}>
-          <Expand size={16}/> {isFullscreen ? 'الخروج من الشاشة الكاملة' : 'شاشة كاملة'}
+          <Expand size={16}/> {isFullscreen ? (isEn ? 'Exit Fullscreen' : 'الخروج من الشاشة الكاملة') : (isEn ? 'Fullscreen' : 'شاشة كاملة')}
         </button>
       </div>
       {bgActiveForChannel && (
         <p className="haramain-bg-note" role="status">
-          وضع الاستماع في الخلفية مفعّل لـ«{channel.title}» — سيستمر الصوت عند التنقل أو إغلاق الشاشة.
+          {isEn
+            ? `Background audio is active for “${displayTitle}” — audio continues while navigating or with the screen off.`
+            : `وضع الاستماع في الخلفية مفعّل لـ«${channel.title}» — سيستمر الصوت عند التنقل أو إغلاق الشاشة.`}
         </p>
       )}
     </div>
@@ -97,6 +115,7 @@ function Player({
 }
 
 export default function HaramainLive() {
+  const isEn = useLocale() === 'en';
   const online = useOnline();
   const audioState = useBackgroundAudio();
   const [channels, setChannels] = useState<HaramainChannel[]>([]);
@@ -121,8 +140,6 @@ export default function HaramainLive() {
     return () => {active = false};
   }, [retry]);
 
-  // أثناء عرض قسم الحرمين: السكرول يكون داخل الـ widget (الإطار) فقط،
-  // ولا يُطبَّق على المنصة (الصفحة) ككل.
   useEffect(() => {
     const html = document.documentElement;
     const body = document.body;
@@ -140,7 +157,6 @@ export default function HaramainLive() {
   const activeChannelRef = useRef<HaramainChannel | undefined>(active);
   activeChannelRef.current = active;
 
-  // عند مغادرة الشاشة أو تصغير التطبيق أثناء تشغيل صوت الفيديو غير المكتوم، نُحوِّل البث تلقائيًا لمشغل الخلفية.
   useEffect(() => {
     const handoffIfAudible = () => {
       const ch = activeChannelRef.current;
@@ -148,10 +164,11 @@ export default function HaramainLive() {
       const bgId = `haramain:${ch.id}`;
       const cur = backgroundAudio.getState();
       if (cur.status !== 'idle' && cur.currentTrack?.id === bgId) return;
+      const loc = localizeChannelTitle(ch, isEn);
       void backgroundAudio.playSingle({
         id: bgId,
-        title: ch.title,
-        subtitle: ch.subtitle ?? 'البث المباشر',
+        title: loc.title,
+        subtitle: loc.subtitle || (isEn ? 'Live Stream' : 'البث المباشر'),
         url: ch.hls_url,
         category: 'haramain',
         isLive: true,
@@ -172,7 +189,7 @@ export default function HaramainLive() {
       document.removeEventListener('visibilitychange', onVisibility);
       handoffIfAudible();
     };
-  }, []);
+  }, [isEn]);
 
   const mode: Mode = active?.hls_url && !hlsFailedIds.has(active.id) ? 'hls' : 'embed';
   const onHlsFailed = () => {
@@ -190,10 +207,11 @@ export default function HaramainLive() {
 
   const startChannelBackgroundAudio = (ch: HaramainChannel) => {
     if (!ch.hls_url) return;
+    const loc = localizeChannelTitle(ch, isEn);
     void backgroundAudio.playSingle({
       id: `haramain:${ch.id}`,
-      title: ch.title,
-      subtitle: ch.subtitle ?? 'البث المباشر',
+      title: loc.title,
+      subtitle: loc.subtitle || (isEn ? 'Live Stream' : 'البث المباشر'),
       url: ch.hls_url,
       category: 'haramain',
       isLive: true,
@@ -211,83 +229,92 @@ export default function HaramainLive() {
 
   const handleSelectChannel = (channel: HaramainChannel) => {
     setActiveId(channel.id);
-    // إذا كان الاستماع في الخلفية مفعّلًا على الحرمين، ننقل الصوت للقناة المختارة تلقائيًا.
     if (audioState.category === 'haramain' && audioState.status !== 'idle' && channel.hls_url) {
       startChannelBackgroundAudio(channel);
     }
   };
 
   if (!online) {
-    return <div className="haramain" dir="rtl">
+    return <div className="haramain">
       <header className="haramain-head">
-        <span className="haramain-eyebrow"><MonitorPlay size={16}/> البث المباشر <InternetBadge/></span>
-        <h1>من الحرمين الشريفين</h1>
+        <span className="haramain-eyebrow"><MonitorPlay size={16}/> {isEn ? 'Live Stream' : 'البث المباشر'} <InternetBadge/></span>
+        <h1>{isEn ? 'From the Two Holy Mosques' : 'من الحرمين الشريفين'}</h1>
       </header>
-      <OfflineNotice title="البث المباشر يحتاج اتصالًا بالإنترنت" onRetry={() => setRetry(value => value + 1)}/>
+      <OfflineNotice title={isEn ? 'Live streaming requires an internet connection' : 'البث المباشر يحتاج اتصالًا بالإنترنت'} onRetry={() => setRetry(value => value + 1)}/>
     </div>;
   }
 
   if (loadState === 'loading') {
-    return <div className="haramain" dir="rtl"><div className="auth-loading" role="status">جارٍ تحميل قنوات البث…</div></div>;
+    return <div className="haramain"><div className="auth-loading" role="status">{isEn ? 'Loading live channels…' : 'جارٍ تحميل قنوات البث…'}</div></div>;
   }
 
   if (loadState === 'error' || !active) {
-    return <div className="haramain" dir="rtl">
+    return <div className="haramain">
       <section className="panel haramain-error" role="alert">
         <AlertTriangle size={22}/>
-        <h2>تعذّر تحميل قنوات البث</h2>
-        <p>تحقق من الاتصال ثم أعد المحاولة، أو تابع البث مباشرة من الموقع الرسمي لعلولاء.</p>
+        <h2>{isEn ? 'Unable to load live channels' : 'تعذّر تحميل قنوات البث'}</h2>
+        <p>{isEn ? 'Check your connection and retry, or watch directly on the official Aloula website.' : 'تحقق من الاتصال ثم أعد المحاولة، أو تابع البث مباشرة من الموقع الرسمي لعلولاء.'}</p>
         <div className="haramain-error-actions">
-          <button type="button" className="primary" onClick={() => setRetry(value => value + 1)}><RefreshCw size={16}/> إعادة المحاولة</button>
-          <a className="soft-btn" href="https://aloula.sba.sa" target="_blank" rel="noreferrer noopener">الموقع الرسمي <ExternalLink size={15}/></a>
+          <button type="button" className="primary" onClick={() => setRetry(value => value + 1)}><RefreshCw size={16}/> {isEn ? 'Retry' : 'إعادة المحاولة'}</button>
+          <a className="soft-btn" href="https://aloula.sba.sa" target="_blank" rel="noreferrer noopener">{isEn ? 'Official Website' : 'الموقع الرسمي'} <ExternalLink size={15}/></a>
         </div>
       </section>
     </div>;
   }
 
-  return <div className="haramain" dir="rtl">
+  const activeLoc = localizeChannelTitle(active, isEn);
+
+  return <div className="haramain">
     <header className="haramain-head">
-      <span className="haramain-eyebrow"><MonitorPlay size={16}/> البث المباشر <InternetBadge/></span>
-      <h1>من الحرمين الشريفين</h1>
-      <p>نقل حيّ لصلوات الحرمين عبر قناتي القرآن الكريم والسنة النبوية — يدعم الاستماع المستمر في الخلفية أو المشاهدة المباشرة.</p>
+      <span className="haramain-eyebrow"><MonitorPlay size={16}/> {isEn ? 'Live Stream' : 'البث المباشر'} <InternetBadge/></span>
+      <h1>{isEn ? 'From the Two Holy Mosques' : 'من الحرمين الشريفين'}</h1>
+      <p>{isEn
+        ? 'Live broadcast of prayers from Makkah & Madinah via the Quran and Sunnah channels — supports continuous background audio or live video.'
+        : 'نقل حيّ لصلوات الحرمين عبر قناتي القرآن الكريم والسنة النبوية — يدعم الاستماع المستمر في الخلفية أو المشاهدة المباشرة.'}</p>
     </header>
 
-    <div className="haramain-tabs" role="tablist" aria-label="اختيار القناة">
-      {channels.map(channel => (
-        <button key={channel.id} type="button" role="tab" aria-selected={channel.id === active.id}
-          className={channel.id === active.id ? 'haramain-tab active' : 'haramain-tab'}
-          onClick={() => handleSelectChannel(channel)}>
-          <Satellite size={16}/>
-          <span><strong>{channel.title}</strong><small>{channel.subtitle ?? ''}</small></span>
-        </button>
-      ))}
+    <div className="haramain-tabs" role="tablist" aria-label={isEn ? 'Select Channel' : 'اختيار القناة'}>
+      {channels.map(channel => {
+        const loc = localizeChannelTitle(channel, isEn);
+        return (
+          <button key={channel.id} type="button" role="tab" aria-selected={channel.id === active.id}
+            className={channel.id === active.id ? 'haramain-tab active' : 'haramain-tab'}
+            onClick={() => handleSelectChannel(channel)}>
+            <Satellite size={16}/>
+            <span><strong>{loc.title}</strong><small>{loc.subtitle}</small></span>
+          </button>
+        );
+      })}
     </div>
 
     <Player
       channel={active}
+      displayTitle={activeLoc.title}
       mode={mode}
       bgActiveForChannel={bgActiveForChannel}
       onToggleBackgroundAudio={toggleBackgroundAudio}
       onAudibleChange={(audible) => {
         const wasAudible = videoAudibleRef.current;
         videoAudibleRef.current = audible;
-        // The WebView can pause the <video> as the app goes to background, before or just after the
-        // visibility event. If sound was playing and the page is already hidden, keep it going natively.
         if (!audible && wasAudible && document.visibilityState === 'hidden') handoffRef.current();
       }}
       onHlsFailed={onHlsFailed}
+      isEn={isEn}
     />
-    {mode === 'embed' && channelHlsNote(active)}
+    {mode === 'embed' && channelHlsNote(active, isEn)}
 
     <p className="haramain-attribution">
-      البث مملوك لهيئة الإذاعة السعودية ولا تُعاد نشره أو تنزيله؛ هذا العرض يفتح المصدر الرسمي فقط.
-      <a href={active.official_url} target="_blank" rel="noreferrer noopener">فتح الموقع الرسمي <ExternalLink size={14}/></a>
+      {isEn
+        ? 'Broadcast owned by the Saudi Broadcasting Authority; this view opens the official source directly without redistribution.'
+        : 'البث مملوك لهيئة الإذاعة السعودية ولا تُعاد نشره أو تنزيله؛ هذا العرض يفتح المصدر الرسمي فقط.'}{' '}
+      <a href={active.official_url} target="_blank" rel="noreferrer noopener">{isEn ? 'Open Official Website' : 'فتح الموقع الرسمي'} <ExternalLink size={14}/></a>
     </p>
   </div>;
 }
 
-/** ملاحظة تظهر حين يتعذر رابط HLS المباشر فنعرض الصفحة الرسمية بدلًا منه */
-function channelHlsNote(channel: HaramainChannel) {
+function channelHlsNote(channel: HaramainChannel, isEn: boolean) {
   if (!channel.hls_url) return null;
-  return <p className="haramain-fallback-note" role="status">تعذّر تشغيل البث المباشر هنا؛ نعرض الصفحة الرسمية الآن.</p>;
+  return <p className="haramain-fallback-note" role="status">
+    {isEn ? 'Unable to play direct HLS stream here; showing the official web player instead.' : 'تعذّر تشغيل البث المباشر هنا؛ نعرض الصفحة الرسمية الآن.'}
+  </p>;
 }

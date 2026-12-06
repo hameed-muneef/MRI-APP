@@ -6,9 +6,14 @@ import { getVerseNote, saveVerseNote, deleteVerseNote } from '../../quran/verse-
 import { toArabicNumber, verseBody, verseMarker } from '../../quran/content';
 import { useScrollLock } from '../../navigation/useScrollLock';
 import {toLatinDigits} from '../../lib/ui-numbers';
+import {useLocale} from '../../i18n/locale';
 
 /** صيغة نسبة المصدر (تُعرض في مواضع المصادر العامة). */
-export function attributionLabel(sourceName: string, provider?: string): string {
+export function attributionLabel(sourceName: string, provider?: string, isEn = false): string {
+  if (isEn) {
+    if (provider) return `Source: ${sourceName}, ${provider}`;
+    return `Source: ${sourceName}, via Quran.com API v4`;
+  }
   if (provider) return `المصدر: ${sourceName}، ${provider}`;
   return `المصدر: ${sourceName}، عبر Quran.com API v4، إصدار النص غير محدد من المزود`;
 }
@@ -30,6 +35,7 @@ type Props = {
  * وملاحظات خاصة محلية قابلة للحذف. لا تلمس حالة الجلسة؛ الإغلاق يعيد للنطاق كما كان.
  */
 export default function UnderstandingSheet({ surah, surahName, ayahStart, ayahEnd, verseText, onClose, initialTopic, initialTafsirId, initialTranslationId }: Props) {
+  const isEn = useLocale() === 'en';
   useScrollLock(true);
   const [topic,setTopic]=useState<'tafsir'|'translation'|'words'>(initialTopic ?? 'tafsir');
   const [ayah, setAyah] = useState(ayahStart);
@@ -48,12 +54,12 @@ export default function UnderstandingSheet({ surah, surahName, ayahStart, ayahEn
   const [saveError,setSaveError] = useState('');
   const [retry,setRetry] = useState(0);
   const noteDirty = () => note !== (getVerseNote(surah,ayah)?.text ?? '');
-  const close = () => {if(!noteDirty() || window.confirm('تجاهل الملاحظة غير المحفوظة؟'))onClose();};
+  const close = () => {if(!noteDirty() || window.confirm(isEn ? 'Discard unsaved note?' : 'تجاهل الملاحظة غير المحفوظة؟'))onClose();};
   useEffect(()=>{
     const previous=document.activeElement as HTMLElement|null;
     dialog.current?.focus();
     const key=(e:KeyboardEvent)=>{
-      if(e.key==='Escape'){e.preventDefault();dialog.current?.querySelector<HTMLButtonElement>('[aria-label="إغلاق لوحة الفهم"]')?.click();}
+      if(e.key==='Escape'){e.preventDefault();dialog.current?.querySelector<HTMLButtonElement>('[data-close-understanding]')?.click();}
       if(e.key==='Tab'){
         const items=Array.from(dialog.current?.querySelectorAll<HTMLElement>('button,select,textarea,[tabindex="0"]')??[]).filter(el=>!el.hasAttribute('disabled'));
         const first=items[0],last=items[items.length-1];
@@ -89,43 +95,43 @@ export default function UnderstandingSheet({ surah, surahName, ayahStart, ayahEn
   const text = verseText(surah, ayah);
 
   return createPortal(
-    <div className="qm-sheet-backdrop"><div ref={dialog} tabIndex={-1} className="qm-sheet" dir="rtl" role="dialog" aria-modal="true" aria-label="لوحة فهم الآية">
+    <div className="qm-sheet-backdrop"><div ref={dialog} tabIndex={-1} className="qm-sheet" dir={isEn ? 'ltr' : 'rtl'} role="dialog" aria-modal="true" aria-label={isEn ? 'Ayah Understanding' : 'لوحة فهم الآية'}>
       <div className="qm-sheet-head">
-        <h3>فهم الآية {toArabicNumber(ayah)} من سورة {surahName ?? toLatinDigits(surah)}</h3>
-        <button className="icon-btn" aria-label="إغلاق لوحة الفهم" onClick={close}><X size={16} /></button>
+        <h3>{isEn ? `Understanding Ayah ${ayah} — Surah ${surahName ?? surah}` : `فهم الآية ${toArabicNumber(ayah)} من سورة ${surahName ?? toLatinDigits(surah)}`}</h3>
+        <button className="icon-btn" data-close-understanding="1" aria-label={isEn ? 'Close understanding sheet' : 'إغلاق لوحة الفهم'} onClick={close}><X size={16} /></button>
       </div>
       {ayahEnd > ayahStart && (
-        <div className="qm-chips" role="group" aria-label="اختيار آية من نطاق الجلسة">
+        <div className="qm-chips" role="group" aria-label={isEn ? 'Select Ayah from session range' : 'اختيار آية من نطاق الجلسة'}>
           {Array.from({ length: ayahEnd - ayahStart + 1 }, (_, i) => ayahStart + i).map((a) => (
-            <button key={a} aria-pressed={a === ayah} onClick={() => {if(!noteDirty()||window.confirm('تجاهل الملاحظة غير المحفوظة؟'))setAyah(a);}}>{toArabicNumber(a)}</button>
+            <button key={a} aria-pressed={a === ayah} onClick={() => {if(!noteDirty()||window.confirm(isEn ? 'Discard unsaved note?' : 'تجاهل الملاحظة غير المحفوظة؟'))setAyah(a);}}>{isEn ? a : toArabicNumber(a)}</button>
           ))}
         </div>
       )}
-      {text && <p className="qm-sheet-verse" dir="rtl">{verseBody(text)}<span className="quran-verse-marker" aria-label={`رقم الآية ${ayah}`}>{verseMarker(text) || `۝${toArabicNumber(ayah)}`}</span></p>}
-      <nav className="qm-chips" aria-label="نوع الفهم">
-        <button aria-pressed={topic==='tafsir'} onClick={()=>setTopic('tafsir')}>تفسير</button>
-        <button aria-pressed={topic==='translation'} onClick={()=>setTopic('translation')}>ترجمة</button>
-        <button aria-pressed={topic==='words'} onClick={()=>setTopic('words')}>معاني الكلمات</button>
+      {text && <p className="qm-sheet-verse" dir="rtl" lang="ar">{verseBody(text)}<span className="quran-verse-marker" aria-label={isEn ? `Ayah ${ayah}` : `رقم الآية ${ayah}`}>{verseMarker(text) || `۝${toArabicNumber(ayah)}`}</span></p>}
+      <nav className="qm-chips" aria-label={isEn ? 'Study type' : 'نوع الفهم'}>
+        <button aria-pressed={topic==='tafsir'} onClick={()=>setTopic('tafsir')}>{isEn ? 'Tafsir' : 'تفسير'}</button>
+        <button aria-pressed={topic==='translation'} onClick={()=>setTopic('translation')}>{isEn ? 'Translation' : 'ترجمة'}</button>
+        <button aria-pressed={topic==='words'} onClick={()=>setTopic('words')}>{isEn ? 'Word Meanings' : 'معاني الكلمات'}</button>
       </nav>
-      {topic==='tafsir'&&<><label className="qm-field">التفسير
-        <select aria-label="التفسير" value={tafsirId} onChange={e=>setTafsirId(Number(e.target.value))}>{TAFSIRS.map(t=><option key={t.id} value={t.id}>{t.name}</option>)}</select>
+      {topic==='tafsir'&&<><label className="qm-field">{isEn ? 'Tafsir' : 'التفسير'}
+        <select aria-label={isEn ? 'Tafsir' : 'التفسير'} value={tafsirId} onChange={e=>setTafsirId(Number(e.target.value))}>{TAFSIRS.map(t=><option key={t.id} value={t.id}>{t.name}</option>)}</select>
       </label>
-      {loading?<p role="status">جارٍ التحميل…</p>:contentError?<p className="qm-sheet-body">تعذر جلب التفسير. تحقق من الاتصال.</p>:<p className="qm-sheet-body">{tafsir??'لا يوجد تفسير لهذه الآية في هذا المصدر.'}</p>}
-      {!loading&&!contentError&&<p className="qm-muted qm-attribution">{attributionLabel(TAFSIRS.find(t=>t.id===tafsirId)?.name??'التفسير')}</p>}</>}
-      {topic==='translation'&&<><label className="qm-field">الترجمة
-        <select aria-label="الترجمة" value={translationId} onChange={e=>setTranslationId(Number(e.target.value))}>{TRANSLATIONS.map(t=><option key={t.id} value={t.id}>{t.name}</option>)}</select>
+      {loading?<p role="status">{isEn ? 'Loading…' : 'جارٍ التحميل…'}</p>:contentError?<p className="qm-sheet-body">{isEn ? 'Unable to load Tafsir. Check your connection.' : 'تعذر جلب التفسير. تحقق من الاتصال.'}</p>:<p className="qm-sheet-body">{tafsir??(isEn ? 'No Tafsir available for this Ayah in this source.' : 'لا يوجد تفسير لهذه الآية في هذا المصدر.')}</p>}
+      {!loading&&!contentError&&<p className="qm-muted qm-attribution">{attributionLabel(TAFSIRS.find(t=>t.id===tafsirId)?.name??(isEn ? 'Tafsir' : 'التفسير'), undefined, isEn)}</p>}</>}
+      {topic==='translation'&&<><label className="qm-field">{isEn ? 'Translation' : 'الترجمة'}
+        <select aria-label={isEn ? 'Translation' : 'الترجمة'} value={translationId} onChange={e=>setTranslationId(Number(e.target.value))}>{TRANSLATIONS.map(t=><option key={t.id} value={t.id}>{t.name}</option>)}</select>
       </label>
-      {loading?<p role="status">جارٍ التحميل…</p>:contentError?<p className="qm-sheet-body">تعذر جلب الترجمة. تحقق من الاتصال.</p>:<p className="qm-sheet-body">{translation??'لا توجد ترجمة لهذه الآية في هذا المصدر.'}</p>}
-      {!loading&&!contentError&&<p className="qm-muted qm-attribution">{attributionLabel(TRANSLATIONS.find(t=>t.id===translationId)?.name??'الترجمة')}</p>}</>}
+      {loading?<p role="status">{isEn ? 'Loading…' : 'جارٍ التحميل…'}</p>:contentError?<p className="qm-sheet-body">{isEn ? 'Unable to load Translation. Check your connection.' : 'تعذر جلب الترجمة. تحقق من الاتصال.'}</p>:<p className="qm-sheet-body">{translation??(isEn ? 'No translation available for this Ayah in this source.' : 'لا توجد ترجمة لهذه الآية في هذا المصدر.')}</p>}
+      {!loading&&!contentError&&<p className="qm-muted qm-attribution">{attributionLabel(TRANSLATIONS.find(t=>t.id===translationId)?.name??(isEn ? 'Translation' : 'الترجمة'), undefined, isEn)}</p>}</>}
       {topic==='words'&&<>
-      {loading?<p role="status">جارٍ التحميل…</p>:wordsError?<p className="qm-sheet-body">تعذر تحميل معاني الكلمات. تحقق من الاتصال وأعد المحاولة.</p>:(words&&words.length?<dl className="qm-words">{words.map((w,i)=><div key={i}><dt>{w.word}</dt><dd>{w.meaning}</dd></div>)}</dl>:<p className="qm-sheet-body">لا توجد شروح كلمات لهذه الآية في هذا المصدر.</p>)}
-      {!loading&&!wordsError&&<p className="qm-muted qm-attribution">{attributionLabel(WORD_MEANINGS_ATTRIBUTION,WORD_MEANINGS_PROVIDER)} <a href="https://tafsir.net" target="_blank" rel="noopener noreferrer">tafsir.net</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">رخصة CC BY 4.0</a></p>}</>}
-      {!loading&&(((topic==='tafsir'||topic==='translation')&&contentError)||(topic==='words'&&wordsError))&&<button onClick={()=>setRetry(v=>v+1)}>إعادة تحميل المصدر</button>}
-      <details><summary>ملاحظاتي الخاصة</summary>
-      <h4>ملاحظاتي الخاصة</h4>
-      <p className="qm-muted">محلية على هذا الجهاز فقط، منفصلة عن سجلات الحفظ، ويمكن حذفها في أي وقت.</p>
+      {loading?<p role="status">{isEn ? 'Loading…' : 'جارٍ التحميل…'}</p>:wordsError?<p className="qm-sheet-body">{isEn ? 'Unable to load word meanings. Check your connection and retry.' : 'تعذر تحميل معاني الكلمات. تحقق من الاتصال وأعد المحاولة.'}</p>:(words&&words.length?<dl className="qm-words">{words.map((w,i)=><div key={i}><dt>{w.word}</dt><dd>{w.meaning}</dd></div>)}</dl>:<p className="qm-sheet-body">{isEn ? 'No word explanations available for this Ayah.' : 'لا توجد شروح كلمات لهذه الآية في هذا المصدر.'}</p>)}
+      {!loading&&!wordsError&&<p className="qm-muted qm-attribution">{attributionLabel(WORD_MEANINGS_ATTRIBUTION,WORD_MEANINGS_PROVIDER, isEn)} <a href="https://tafsir.net" target="_blank" rel="noopener noreferrer">tafsir.net</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">{isEn ? 'CC BY 4.0 License' : 'رخصة CC BY 4.0'}</a></p>}</>}
+      {!loading&&(((topic==='tafsir'||topic==='translation')&&contentError)||(topic==='words'&&wordsError))&&<button onClick={()=>setRetry(v=>v+1)}>{isEn ? 'Reload Source' : 'إعادة تحميل المصدر'}</button>}
+      <details><summary>{isEn ? 'My Private Notes' : 'ملاحظاتي الخاصة'}</summary>
+      <h4>{isEn ? 'My Private Notes' : 'ملاحظاتي الخاصة'}</h4>
+      <p className="qm-muted">{isEn ? 'Stored privately on this device only, separate from Hifz records, and deletable anytime.' : 'محلية على هذا الجهاز فقط، منفصلة عن سجلات الحفظ، ويمكن حذفها في أي وقت.'}</p>
       <textarea
-        aria-label="ملاحظة خاصة عن الآية"
+        aria-label={isEn ? 'Private note on this Ayah' : 'ملاحظة خاصة عن الآية'}
         value={note}
         onChange={(e) => setNote(e.target.value)}
         rows={3}
@@ -133,12 +139,12 @@ export default function UnderstandingSheet({ surah, surahName, ayahStart, ayahEn
       />
       <div className="qm-chips">
         <button className="qm-primary" onClick={() => {
-          if (saveVerseNote(surah, ayah, note)){setNoteSavedAt(note.trim() ? new Date().toISOString() : null);setSaveError('');}else setSaveError('تعذر حفظ الملاحظة. لم تُفقد كتابتك؛ أفرغ مساحة وأعد المحاولة.');
-        }}>حفظ الملاحظة محليًا</button>
-        {noteSavedAt && <button onClick={() => { if (deleteVerseNote(surah, ayah)) { setNote(''); setNoteSavedAt(null);setSaveError(''); }else setSaveError('تعذر حذف الملاحظة. أعد المحاولة.'); }}>حذف الملاحظة</button>}
+          if (saveVerseNote(surah, ayah, note)){setNoteSavedAt(note.trim() ? new Date().toISOString() : null);setSaveError('');}else setSaveError(isEn ? 'Could not save note. Your text is intact; free up storage and retry.' : 'تعذر حفظ الملاحظة. لم تُفقد كتابتك؛ أفرغ مساحة وأعد المحاولة.');
+        }}>{isEn ? 'Save Note Locally' : 'حفظ الملاحظة محليًا'}</button>
+        {noteSavedAt && <button onClick={() => { if (deleteVerseNote(surah, ayah)) { setNote(''); setNoteSavedAt(null);setSaveError(''); }else setSaveError(isEn ? 'Could not delete note. Try again.' : 'تعذر حذف الملاحظة. أعد المحاولة.'); }}>{isEn ? 'Delete Note' : 'حذف الملاحظة'}</button>}
       </div>
       {saveError&&<p role="alert">{saveError}</p>}
-      {noteSavedAt && <p className="qm-muted">محفوظة على الجهاز.</p>}</details>
+      {noteSavedAt && <p className="qm-muted">{isEn ? 'Saved on device.' : 'محفوظة على الجهاز.'}</p>}</details>
     </div></div>,document.body
   );
 }

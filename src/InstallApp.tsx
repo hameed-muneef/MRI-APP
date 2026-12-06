@@ -4,6 +4,7 @@ import {useEffect, useState, type JSX} from 'react';
 import {Download, Smartphone} from 'lucide-react';
 import {useBackHandler} from './navigation/useBackHandler';
 import {useScrollLock} from './navigation/useScrollLock';
+import {useLocale} from './i18n/locale';
 
 type BIPEvent = Event & {prompt: () => Promise<void>; userChoice: Promise<{outcome: string}>};
 
@@ -60,6 +61,7 @@ function useInstallCapability(): InstallCapability {
 
 // زر أعلى الصفحة: يظهر عند إتاحة التثبيت البرمجي أو على iOS Safari لإرشاد المستخدم
 export function InstallAppButton(): JSX.Element | null {
+  const isEn = useLocale() === 'en';
   const {promptEvent, ios, installed, setPromptEvent} = useInstallCapability();
   const [showIOSGuide, setShowIOSGuide] = useState(false);
   useScrollLock(showIOSGuide);
@@ -74,7 +76,7 @@ export function InstallAppButton(): JSX.Element | null {
       if (outcome === 'accepted') setPromptEvent(null);
     };
     return (
-      <button type="button" className="icon-btn install-app" aria-label="تثبيت التطبيق" title="تثبيت التطبيق" onClick={install}>
+      <button type="button" className="icon-btn install-app" aria-label={isEn ? 'Install app' : 'تثبيت التطبيق'} title={isEn ? 'Install app' : 'تثبيت التطبيق'} onClick={install}>
         <Download size={18}/>
       </button>
     );
@@ -82,15 +84,19 @@ export function InstallAppButton(): JSX.Element | null {
   if (ios) {
     return (
       <>
-        <button type="button" className="icon-btn install-app" aria-label="تثبيت التطبيق على الآيفون" title="تثبيت التطبيق" onClick={() => setShowIOSGuide(true)}>
+        <button type="button" className="icon-btn install-app" aria-label={isEn ? 'Install app on iPhone' : 'تثبيت التطبيق على الآيفون'} title={isEn ? 'Install app' : 'تثبيت التطبيق'} onClick={() => setShowIOSGuide(true)}>
           <Download size={18}/>
         </button>
         {showIOSGuide && (
-          <div className="ios-install-backdrop" role="dialog" aria-modal="true" aria-label="تثبيت التطبيق على الآيفون والآيباد" onClick={() => setShowIOSGuide(false)}>
-            <div className="panel ios-install-modal" dir="rtl" onClick={e => e.stopPropagation()}>
-              <h3><Smartphone size={18}/> تثبيت التطبيق على الآيفون</h3>
-              <p className="muted">1. اضغط زر <strong>مشاركة</strong> (المربع والسهم) في شريط Safari.<br/>2. مرر للأسفل واختر <strong>«إضافة إلى الشاشة الرئيسية»</strong>.</p>
-              <button type="button" className="primary" onClick={() => setShowIOSGuide(false)}>إغلاق</button>
+          <div className="ios-install-backdrop" role="dialog" aria-modal="true" aria-label={isEn ? 'Install app on iPhone & iPad' : 'تثبيت التطبيق على الآيفون والآيباد'} onClick={() => setShowIOSGuide(false)}>
+            <div className="panel ios-install-modal" onClick={e => e.stopPropagation()}>
+              <h3><Smartphone size={18}/> {isEn ? 'Install on iPhone' : 'تثبيت التطبيق على الآيفون'}</h3>
+              {isEn ? (
+                <p className="muted">1. Tap the <strong>Share</strong> button in Safari.<br/>2. Scroll down and select <strong>"Add to Home Screen"</strong>.</p>
+              ) : (
+                <p className="muted">1. اضغط زر <strong>مشاركة</strong> (المربع والسهم) في شريط Safari.<br/>2. مرر للأسفل واختر <strong>«إضافة إلى الشاشة الرئيسية»</strong>.</p>
+              )}
+              <button type="button" className="primary" onClick={() => setShowIOSGuide(false)}>{isEn ? 'Close' : 'إغلاق'}</button>
             </div>
           </div>
         )}
@@ -102,13 +108,14 @@ export function InstallAppButton(): JSX.Element | null {
 
 // لوحة الإعدادات: تشرح التثبيت على كل منصة
 export function InstallGuidePanel(): JSX.Element | null {
+  const isEn = useLocale() === 'en';
   const {promptEvent, ios, installed, setPromptEvent} = useInstallCapability();
   const [done, setDone] = useState(false);
   if (installed || done) {
     return (
       <section className="panel">
-        <h3><Smartphone size={18}/> تثبيت التطبيق</h3>
-        <p className="muted">التطبيق مثبَّت على هذا الجهاز ويعمل بملء الشاشة مثل باقي التطبيقات.</p>
+        <h3><Smartphone size={18}/> {isEn ? 'Install App' : 'تثبيت التطبيق'}</h3>
+        <p className="muted">{isEn ? 'The app is installed on this device and runs full screen.' : 'التطبيق مثبَّت على هذا الجهاز ويعمل بملء الشاشة مثل باقي التطبيقات.'}</p>
       </section>
     );
   }
@@ -123,16 +130,23 @@ export function InstallGuidePanel(): JSX.Element | null {
   };
   return (
     <section className="panel">
-      <h3><Smartphone size={18}/> تثبيت التطبيق</h3>
+      <h3><Smartphone size={18}/> {isEn ? 'Install App' : 'تثبيت التطبيق'}</h3>
       {ios ? (
-        <p className="muted">
-          على الآيفون/الآيباد: افتح هذا الموقع في Safari ثم اضغط زر <strong>مشاركة</strong> (المربع والسهم) واختر
-          <strong> «إضافة إلى الشاشة الرئيسية»</strong>.
-        </p>
+        isEn ? (
+          <p className="muted">
+            On iPhone/iPad: open this site in Safari, tap <strong>Share</strong>, and choose
+            <strong> "Add to Home Screen"</strong>.
+          </p>
+        ) : (
+          <p className="muted">
+            على الآيفون/الآيباد: افتح هذا الموقع في Safari ثم اضغط زر <strong>مشاركة</strong> (المربع والسهم) واختر
+            <strong> «إضافة إلى الشاشة الرئيسية»</strong>.
+          </p>
+        )
       ) : (
         <>
-          <p className="muted">ثبّت المنصة على جهازك لتفتح بملء الشاشة وتعمل حتى دون اتصال.</p>
-          <button className="primary" onClick={install}><Download size={17}/> تثبيت التطبيق</button>
+          <p className="muted">{isEn ? 'Install the app on your device for full-screen access even offline.' : 'ثبّت المنصة على جهازك لتفتح بملء الشاشة وتعمل حتى دون اتصال.'}</p>
+          <button className="primary" onClick={install}><Download size={17}/> {isEn ? 'Install App' : 'تثبيت التطبيق'}</button>
         </>
       )}
     </section>

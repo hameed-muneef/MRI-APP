@@ -1,5 +1,5 @@
 import {useCallback, useEffect, useState} from 'react';
-import {BellRing, Clock3, ChevronLeft} from 'lucide-react';
+import {BellRing, Clock3, ChevronLeft, ChevronRight} from 'lucide-react';
 import {useCentralLocation} from '../../hooks/useCentralLocation';
 import usePrayerTimes from '../../usePrayerTimes';
 import {sanitizePrayerLocation, type PrayerLocation} from '../../prayer-location';
@@ -13,10 +13,34 @@ import {requestNotificationSection} from '../../views/notifications/Notification
 import type {Reminder} from '../../notifications/types';
 import type {View} from '../../app-state';
 import {toLatinDigits} from '../../lib/ui-numbers';
+import {useLocale, type Locale} from '../../i18n/locale';
 
 const toArabicDigits = (input: string) => toLatinDigits(input);
-const timeFmt = new Intl.DateTimeFormat('ar-EG-u-nu-latn', {hour: 'numeric', minute: '2-digit'});
-const dayFmt = new Intl.DateTimeFormat('ar-EG-u-nu-latn', {weekday: 'short', day: 'numeric', month: 'short'});
+const timeFmtAr = new Intl.DateTimeFormat('ar-EG-u-nu-latn', {hour: 'numeric', minute: '2-digit'});
+const timeFmtEn = new Intl.DateTimeFormat('en-US', {hour: 'numeric', minute: '2-digit'});
+const dayFmtAr = new Intl.DateTimeFormat('ar-EG-u-nu-latn', {weekday: 'short', day: 'numeric', month: 'short'});
+const dayFmtEn = new Intl.DateTimeFormat('en-US', {weekday: 'short', day: 'numeric', month: 'short'});
+
+const PRAYER_NAME_EN: Record<string, string> = {
+  'الفجر': 'Fajr',
+  'الشروق': 'Sunrise',
+  'الظهر': 'Dhuhr',
+  'العصر': 'Asr',
+  'المغرب': 'Maghrib',
+  'العشاء': 'Isha',
+  'الضحى': 'Duha',
+};
+
+function formatRemainingLocalized(ms: number, locale: Locale): string {
+  if (locale !== 'en') return toArabicDigits(formatRemaining(ms));
+  const totalMin = Math.max(0, Math.round(ms / 60000));
+  if (totalMin < 1) return 'Now';
+  const h = Math.floor(totalMin / 60);
+  const m = totalMin % 60;
+  if (h === 0) return `In ${m}m`;
+  if (m === 0) return `In ${h}h`;
+  return `In ${h}h ${m}m`;
+}
 
 function isSameLocalDay(a: Date, b: Date): boolean {
   return a.getFullYear() === b.getFullYear()
@@ -24,16 +48,19 @@ function isSameLocalDay(a: Date, b: Date): boolean {
     && a.getDate() === b.getDate();
 }
 
-function formatReminderWhen(at: Date, now: Date, isSnoozed?: boolean): string {
+function formatReminderWhen(at: Date, now: Date, locale: Locale, isSnoozed?: boolean): string {
+  const isEn = locale === 'en';
   const tomorrow = new Date(now);
   tomorrow.setDate(tomorrow.getDate() + 1);
   const dayLabel = isSameLocalDay(at, now)
-    ? 'اليوم'
+    ? (isEn ? 'Today' : 'اليوم')
     : isSameLocalDay(at, tomorrow)
-      ? 'غدًا'
-      : dayFmt.format(at);
-  const remaining = toArabicDigits(formatRemaining(at.getTime() - now.getTime()));
-  return isSnoozed ? `مؤجل مؤقتًا · ${remaining}` : `${dayLabel} · ${remaining}`;
+      ? (isEn ? 'Tomorrow' : 'غدًا')
+      : (isEn ? dayFmtEn : dayFmtAr).format(at);
+  const remaining = formatRemainingLocalized(at.getTime() - now.getTime(), locale);
+  return isSnoozed
+    ? `${isEn ? 'Snoozed' : 'مؤجل مؤقتًا'} · ${remaining}`
+    : `${dayLabel} · ${remaining}`;
 }
 
 export default function HomeDashboard({
@@ -45,6 +72,11 @@ export default function HomeDashboard({
   prayerLocation?: PrayerLocation;
   navigate: (view: View) => void;
 }) {
+  const locale = useLocale();
+  const isEn = locale === 'en';
+  const DirChevron = isEn ? ChevronRight : ChevronLeft;
+  const timeFmt = isEn ? timeFmtEn : timeFmtAr;
+
   // الموقع المركزي المشترك: إن وُجد موقع للجهاز أو موقع يدوي تُحسب المواقيت منه دون طلب إضافي.
   const sharedLocation = useCentralLocation();
   const located = usePrayerTimes(Boolean(prayerLocation) || Boolean(sharedLocation.coords), sanitizePrayerLocation(prayerLocation));
@@ -88,9 +120,10 @@ export default function HomeDashboard({
 
   const next = nextPrayer({...prayers, ...located.prayers}, now);
   const upcoming = reminders ? upcomingReminders(reminders, now, 3) : [];
+  const nextPrayerLabel = next ? (isEn ? (PRAYER_NAME_EN[next.prayer] ?? next.prayer) : next.prayer) : '';
 
   return (
-    <section className="home-dashboard" aria-label="القادم اليوم">
+    <section className="home-dashboard" aria-label={isEn ? 'Up next today' : 'القادم اليوم'}>
       <button
         type="button"
         className="home-next-card home-next-card-prayer"
@@ -104,26 +137,28 @@ export default function HomeDashboard({
         </span>
         <span className="home-next-body">
           <span className="home-next-kicker">
-            <small>الصلاة القادمة</small>
+            <small>{isEn ? 'Next Prayer' : 'الصلاة القادمة'}</small>
             {next && (
               <span className="home-next-countdown">
-                {next.tomorrow ? `غدًا · ${toArabicDigits(formatRemaining(next.at.getTime() - now.getTime()))}` : toArabicDigits(formatRemaining(next.at.getTime() - now.getTime()))}
+                {next.tomorrow
+                  ? `${isEn ? 'Tomorrow' : 'غدًا'} · ${formatRemainingLocalized(next.at.getTime() - now.getTime(), locale)}`
+                  : formatRemainingLocalized(next.at.getTime() - now.getTime(), locale)}
               </span>
             )}
           </span>
           {next ? (
             <span className="home-next-headline">
-              <strong>{next.prayer}</strong>
+              <strong>{nextPrayerLabel}</strong>
               <span className="home-next-time" dir="ltr">{timeFmt.format(next.at)}</span>
             </span>
           ) : (
             <>
-              <strong>لم تُضبط مواقيت الصلاة</strong>
-              <small>اختر مدينتك من إعدادات الصلاة</small>
+              <strong>{isEn ? 'Prayer times not set' : 'لم تُضبط مواقيت الصلاة'}</strong>
+              <small>{isEn ? 'Choose your city in Prayer Settings' : 'اختر مدينتك من إعدادات الصلاة'}</small>
             </>
           )}
         </span>
-        <ChevronLeft size={18} className="home-next-chevron" aria-hidden="true"/>
+        <DirChevron size={18} className="home-next-chevron" aria-hidden="true"/>
       </button>
 
       <button
@@ -139,17 +174,19 @@ export default function HomeDashboard({
         </span>
         <span className="home-next-body">
           <span className="home-next-kicker">
-            <small>التذكيرات القادمة</small>
+            <small>{isEn ? 'Upcoming Reminders' : 'التذكيرات القادمة'}</small>
             {upcoming.length > 0 && (
-              <span className="home-next-countdown">{toArabicDigits(String(upcoming.length))} قادمة</span>
+              <span className="home-next-countdown">
+                {isEn ? `${upcoming.length} upcoming` : `${toArabicDigits(String(upcoming.length))} قادمة`}
+              </span>
             )}
           </span>
           {reminders === null ? (
-            <strong>جارٍ التحميل…</strong>
+            <strong>{isEn ? 'Loading…' : 'جارٍ التحميل…'}</strong>
           ) : upcoming.length === 0 ? (
             <>
-              <strong>لا توجد تذكيرات قادمة</strong>
-              <small>اضغط لإضافة منبه أو اختيار قالب يومي</small>
+              <strong>{isEn ? 'No upcoming reminders' : 'لا توجد تذكيرات قادمة'}</strong>
+              <small>{isEn ? 'Tap to add an alarm or daily preset' : 'اضغط لإضافة منبه أو اختيار قالب يومي'}</small>
             </>
           ) : (
             <ul className="home-upcoming-list">
@@ -159,13 +196,13 @@ export default function HomeDashboard({
                     <strong>{reminder.title}</strong>
                     <span className="home-next-time" dir="ltr">{timeFmt.format(at)}</span>
                   </span>
-                  <small>{formatReminderWhen(at, now, isSnoozed)}</small>
+                  <small>{formatReminderWhen(at, now, locale, isSnoozed)}</small>
                 </li>
               ))}
             </ul>
           )}
         </span>
-        <ChevronLeft size={18} className="home-next-chevron" aria-hidden="true"/>
+        <DirChevron size={18} className="home-next-chevron" aria-hidden="true"/>
       </button>
     </section>
   );

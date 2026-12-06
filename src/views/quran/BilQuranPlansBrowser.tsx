@@ -1,5 +1,5 @@
 import {useMemo, useState} from 'react';
-import {ArrowLeftRight, BookOpen, CalendarDays, Check, ChevronLeft} from 'lucide-react';
+import {ArrowLeftRight, BookOpen, CalendarDays, Check, ChevronLeft, ChevronRight} from 'lucide-react';
 import {toArabicNumber} from '../../quran/content';
 import type {QuranAsset} from '../../quran/types';
 import {
@@ -8,8 +8,6 @@ import {
   BILQURAN_TRACKS,
   buildBilQuranDailySteps,
   findBilQuranPlan,
-  formatStepSummary,
-  trackLabel,
   type ActiveBilQuranPlanState,
   type BilQuranDailyStep,
   type BilQuranDirection,
@@ -17,6 +15,14 @@ import {
   type BilQuranTrack,
 } from '../../quran-mastery/bilquran-plans';
 import {toLatinDigits} from '../../lib/ui-numbers';
+import {useLocale} from '../../i18n/locale';
+import {
+  bilQuranDirectionHint,
+  bilQuranDirectionLabel,
+  bilQuranPlanCopy,
+  bilQuranTrackLabel,
+  localizedStepSummary,
+} from './i18n-helpers';
 
 type Props = {
   asset: QuranAsset;
@@ -25,6 +31,7 @@ type Props = {
 };
 
 export default function BilQuranPlansBrowser({asset, activePlan, onActivatePlan}: Props) {
+  const isEn = useLocale() === 'en';
   const initialPlan = activePlan ? findBilQuranPlan(activePlan.planId) : undefined;
   const [track, setTrack] = useState<BilQuranTrack>(initialPlan?.track ?? 'beginner');
   const [direction, setDirection] = useState<BilQuranDirection>(activePlan?.direction ?? 'baqarah');
@@ -63,21 +70,22 @@ export default function BilQuranPlansBrowser({asset, activePlan, onActivatePlan}
 
   if (previewPlan) {
     const shown = previewSteps.slice(0, previewLimit);
+    const copy = bilQuranPlanCopy(previewPlan, isEn);
     return (
-      <div className="hf-plans-wrap" aria-label={`جدول ${previewPlan.title}`}>
+      <div className="hf-plans-wrap" aria-label={isEn ? `${copy.title} schedule` : `جدول ${copy.title}`}>
         <div className="hf-plan-preview-head">
           <button type="button" className="hf-ghost hf-plan-back" onClick={() => { setPreviewPlanId(null); setPreviewLimit(14); }}>
-            العودة إلى الخطط
+            {isEn ? 'Back to Plans' : 'العودة إلى الخطط'}
           </button>
           <div className="hf-plan-preview-title">
             <span className="hf-plan-kicker">
-              {trackLabel(previewPlan.track)} · {previewPlan.durationLabel} · {previewPlan.dailyPaceLabel}
+              {bilQuranTrackLabel(previewPlan.track, isEn)} · {copy.durationLabel} · {copy.dailyPaceLabel}
             </span>
-            <h2>{previewPlan.title}</h2>
-            <p>{previewPlan.methodologyNote}</p>
+            <h2>{copy.title}</h2>
+            <p>{copy.methodologyNote}</p>
           </div>
-          <div className="hf-dir-bar" role="group" aria-label="اتجاه الحفظ">
-            <span className="hf-dir-label"><ArrowLeftRight size={16} aria-hidden="true"/> اتجاه البدء:</span>
+          <div className="hf-dir-bar" role="group" aria-label={isEn ? 'Memorization direction' : 'اتجاه الحفظ'}>
+            <span className="hf-dir-label"><ArrowLeftRight size={16} aria-hidden="true"/> {isEn ? 'Start direction:' : 'اتجاه البدء:'}</span>
             <div className="hf-seg">
               {BILQURAN_DIRECTIONS.map(d => (
                 <button
@@ -87,29 +95,30 @@ export default function BilQuranPlansBrowser({asset, activePlan, onActivatePlan}
                   className={direction === d.id ? 'on' : ''}
                   onClick={() => setDirection(d.id)}
                 >
-                  {d.label}
+                  {bilQuranDirectionLabel(d.id, isEn)}
                 </button>
               ))}
             </div>
           </div>
           <div className="hf-plan-preview-actions">
             <button type="button" className="hf-ok" onClick={() => onActivatePlan(previewPlan, direction, 0)}>
-              اعتماد الخطة والبدء من اليوم 1 ({toLatinDigits(previewSteps.length)} يومًا)
+              {isEn
+                ? `Start Plan from Day 1 (${toLatinDigits(previewSteps.length)} days)`
+                : `اعتماد الخطة والبدء من اليوم 1 (${toLatinDigits(previewSteps.length)} يومًا)`}
             </button>
           </div>
         </div>
 
-        <div className="hf-schedule-list" aria-label="المقررات اليومية للخطة">
+        <div className="hf-schedule-list" aria-label={isEn ? 'Daily plan portions' : 'المقررات اليومية للخطة'}>
           {shown.map(step => (
             <div key={step.index} className={`hf-schedule-row${step.isWeeklyMilestone ? ' is-milestone' : ''}`}>
               <div className="hf-schedule-meta">
-                <strong>اليوم {toLatinDigits(step.dayNumber)}</strong>
-                <span>{formatStepSummary(asset, step)}</span>
+                <strong>{isEn ? `Day ${toLatinDigits(step.dayNumber)}` : `اليوم ${toLatinDigits(step.dayNumber)}`}</strong>
+                <span>{localizedStepSummary(asset, step, isEn)}</span>
                 <small>
-                  صفحة {step.pageStart === step.pageEnd ? toArabicNumber(step.pageStart) : `${toArabicNumber(step.pageStart)}–${toArabicNumber(step.pageEnd)}`}
-                  {' · '}
-                  {toLatinDigits(step.verseCount)} آية
-                  {step.isWeeklyMilestone ? ' · يُستحسن بعده يوم الهمة للمراجعة والربط الأسبوعي' : ''}
+                  {isEn
+                    ? `Page ${step.pageStart === step.pageEnd ? toLatinDigits(step.pageStart) : `${toLatinDigits(step.pageStart)}–${toLatinDigits(step.pageEnd)}`} · ${toLatinDigits(step.verseCount)} ayahs${step.isWeeklyMilestone ? ' · Weekly review & consolidation milestone' : ''}`
+                    : `صفحة ${step.pageStart === step.pageEnd ? toArabicNumber(step.pageStart) : `${toArabicNumber(step.pageStart)}–${toArabicNumber(step.pageEnd)}`} · ${toLatinDigits(step.verseCount)} آية${step.isWeeklyMilestone ? ' · يُستحسن بعده يوم الهمة للمراجعة والربط الأسبوعي' : ''}`}
                 </small>
               </div>
               <button
@@ -117,7 +126,7 @@ export default function BilQuranPlansBrowser({asset, activePlan, onActivatePlan}
                 className="hf-chip"
                 onClick={() => onActivatePlan(previewPlan, direction, step.index)}
               >
-                ابدأ من هنا
+                {isEn ? 'Start Here' : 'ابدأ من هنا'}
               </button>
             </div>
           ))}
@@ -129,7 +138,9 @@ export default function BilQuranPlansBrowser({asset, activePlan, onActivatePlan}
             className="hf-ghost"
             onClick={() => setPreviewLimit(n => n + 30)}
           >
-            عرض المزيد ({toLatinDigits(previewSteps.length - previewLimit)} يومًا متبقيًا)
+            {isEn
+              ? `Show More (${toLatinDigits(previewSteps.length - previewLimit)} days remaining)`
+              : `عرض المزيد (${toLatinDigits(previewSteps.length - previewLimit)} يومًا متبقيًا)`}
           </button>
         )}
       </div>
@@ -137,17 +148,16 @@ export default function BilQuranPlansBrowser({asset, activePlan, onActivatePlan}
   }
 
   return (
-    <div className="hf-plans-wrap" aria-label="خطط الحفظ والمراجعة">
+    <div className="hf-plans-wrap" aria-label={isEn ? 'Memorization & Revision Plans' : 'خطط الحفظ والمراجعة'}>
       <div className="hf-plans-hero">
-        <span className="hf-plan-kicker">خطط الحفظ والمراجعة</span>
-        <h2>اختر الخطة التي تناسب وقتك</h2>
-        
+        <span className="hf-plan-kicker">{isEn ? 'Memorization & Revision Plans' : 'خطط الحفظ والمراجعة'}</span>
+        <h2>{isEn ? 'Choose a plan that fits your schedule' : 'اختر الخطة التي تناسب وقتك'}</h2>
       </div>
 
-      <div className="hf-dir-box" role="group" aria-label="اختر اتجاه البداية">
+      <div className="hf-dir-box" role="group" aria-label={isEn ? 'Choose starting direction' : 'اختر اتجاه البداية'}>
         <div className="hf-dir-head">
           <ArrowLeftRight size={17} aria-hidden="true"/>
-          <strong>اتجاه البداية في المصحف</strong>
+          <strong>{isEn ? 'Mushaf Starting Direction' : 'اتجاه البداية في المصحف'}</strong>
         </div>
         <div className="hf-seg">
           {BILQURAN_DIRECTIONS.map(d => (
@@ -158,14 +168,14 @@ export default function BilQuranPlansBrowser({asset, activePlan, onActivatePlan}
               className={direction === d.id ? 'on' : ''}
               onClick={() => setDirection(d.id)}
             >
-              {d.label}
+              {bilQuranDirectionLabel(d.id, isEn)}
             </button>
           ))}
         </div>
-        <small className="hf-hint">{BILQURAN_DIRECTIONS.find(d => d.id === direction)?.hint}</small>
+        <small className="hf-hint">{bilQuranDirectionHint(direction, isEn)}</small>
       </div>
 
-      <div className="hf-track-tabs" role="tablist" aria-label="تصفية المسارات">
+      <div className="hf-track-tabs" role="tablist" aria-label={isEn ? 'Filter tracks' : 'تصفية المسارات'}>
         {BILQURAN_TRACKS.map(t => (
           <button
             key={t.id}
@@ -175,13 +185,14 @@ export default function BilQuranPlansBrowser({asset, activePlan, onActivatePlan}
             className={track === t.id ? 'on' : ''}
             onClick={() => handleTrackChange(t.id)}
           >
-            {t.label}
+            {bilQuranTrackLabel(t.id, isEn)}
           </button>
         ))}
       </div>
 
       <div className="hf-plans-grid">
         {visiblePlans.map(plan => {
+          const copy = bilQuranPlanCopy(plan, isEn);
           const sample = planSamples.get(plan.id);
           const isCurrent = activePlan?.planId === plan.id && activePlan?.direction === direction;
           const isSamePlanOtherDir = activePlan?.planId === plan.id && activePlan?.direction !== direction;
@@ -189,20 +200,20 @@ export default function BilQuranPlansBrowser({asset, activePlan, onActivatePlan}
             <article key={plan.id} className={`hf-plan-card${isCurrent ? ' is-active' : ''}`}>
               <div className="hf-plan-card-top">
                 <span className="hf-plan-kicker">
-                  {trackLabel(plan.track)} · {plan.dailyPaceLabel}
+                  {bilQuranTrackLabel(plan.track, isEn)} · {copy.dailyPaceLabel}
                 </span>
-                <div className="hf-plan-duration">{plan.durationLabel}</div>
-                <h3>{plan.title}</h3>
-                <p className="hf-plan-sub">{plan.subtitle}</p>
+                <div className="hf-plan-duration">{copy.durationLabel}</div>
+                <h3>{copy.title}</h3>
+                <p className="hf-plan-sub">{copy.subtitle}</p>
               </div>
 
               <div className="hf-plan-preview-line">
                 <CalendarDays size={15} aria-hidden="true"/>
                 <span>
                   {sample?.firstStep
-                    ? `اليوم 1: ${formatStepSummary(asset, sample.firstStep)}`
-                    : `المدة: ${plan.durationLabel}`}
-                  {sample?.totalDays ? ` · ${toLatinDigits(sample.totalDays)} مقررًا` : ''}
+                    ? (isEn ? `Day 1: ${localizedStepSummary(asset, sample.firstStep, true)}` : `اليوم 1: ${localizedStepSummary(asset, sample.firstStep, false)}`)
+                    : (isEn ? `Duration: ${copy.durationLabel}` : `المدة: ${copy.durationLabel}`)}
+                  {sample?.totalDays ? (isEn ? ` · ${toLatinDigits(sample.totalDays)} portions` : ` · ${toLatinDigits(sample.totalDays)} مقررًا`) : ''}
                 </span>
               </div>
 
@@ -212,14 +223,18 @@ export default function BilQuranPlansBrowser({asset, activePlan, onActivatePlan}
                   className="hf-ghost"
                   onClick={() => { setPreviewPlanId(plan.id); setPreviewLimit(14); }}
                 >
-                  <BookOpen size={16} aria-hidden="true"/> معاينة الجدول
+                  <BookOpen size={16} aria-hidden="true"/> {isEn ? 'Preview Schedule' : 'معاينة الجدول'}
                 </button>
                 <button
                   type="button"
                   className="hf-ok"
                   onClick={() => onActivatePlan(plan, direction, isCurrent ? activePlan.currentIndex : 0)}
                 >
-                  {isCurrent ? <><Check size={16} aria-hidden="true"/> متابعة الخطة</> : isSamePlanOtherDir ? 'تبديل للاتجاه المختار' : <>اعتماد والبدء <ChevronLeft size={16} aria-hidden="true"/></>}
+                  {isCurrent
+                    ? <><Check size={16} aria-hidden="true"/> {isEn ? 'Continue Plan' : 'متابعة الخطة'}</>
+                    : isSamePlanOtherDir
+                      ? (isEn ? 'Switch Direction' : 'تبديل للاتجاه المختار')
+                      : <>{isEn ? 'Select & Start' : 'اعتماد والبدء'} {isEn ? <ChevronRight size={16} aria-hidden="true"/> : <ChevronLeft size={16} aria-hidden="true"/>}</>}
                 </button>
               </div>
             </article>

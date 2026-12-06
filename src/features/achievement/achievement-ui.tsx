@@ -2,9 +2,10 @@
 // الشريط، شريط الحضور المصغّر، بلوك الحضور، الكارت، البلوك، السطر، ومربع المؤشر.
 // مستخرجة من AchievementView (البند 35) بلا أي تغيير في السلوك أو الأنماط.
 import type {ReactNode} from 'react';
-import {AlertCircle, BookOpen, CheckCircle2, ChevronLeft, Clock, MinusCircle} from 'lucide-react';
+import {AlertCircle, BookOpen, CheckCircle2, ChevronLeft, ChevronRight, Clock, MinusCircle} from 'lucide-react';
 import {attendanceStripFor, type DayKind, type PresenceCell, type Stat, type Tone} from '../../achievement/selectors';
 import type {PeriodId} from '../../achievement/dates';
+import {useLocale} from '../../i18n/locale';
 
 export type Category = 'quran' | 'sunnah' | 'goals' | 'adhkar' | 'prayer' | 'tasks';
 
@@ -15,8 +16,16 @@ export const PRESENCE_LABEL: Record<PresenceCell['state'], string> = {
   today: 'اليوم — لم يُسجَّل بعد',
   future: 'قادم',
 };
+const PRESENCE_LABEL_EN: Record<PresenceCell['state'], string> = {
+  done: 'Active day',
+  empty: 'No activity logged',
+  today: 'Today — not logged yet',
+  future: 'Upcoming',
+};
 export const weekdayFmt = new Intl.DateTimeFormat('ar-EG-u-nu-latn', {weekday: 'short'});
+export const weekdayFmtEn = new Intl.DateTimeFormat('en-US', {weekday: 'short'});
 export const shortDayMonthFmt = new Intl.DateTimeFormat('ar-EG-u-nu-latn', {day: 'numeric', month: 'short'});
+export const shortDayMonthFmtEn = new Intl.DateTimeFormat('en-US', {day: 'numeric', month: 'short'});
 export const dayNum = (key: string) => ar(Number(key.slice(8)));
 
 export function ToneIcon({tone, size = 14}: {tone: Tone; size?: number}) {
@@ -27,6 +36,8 @@ export function ToneIcon({tone, size = 14}: {tone: Tone; size?: number}) {
 }
 
 export function ProgressRing({ratio, tone, size = 46}: {ratio?: number; tone: Tone; size?: number}) {
+  const locale = useLocale();
+  const isEn = locale === 'en';
   if (ratio === undefined) return null;
   const pct = Math.max(0, Math.min(100, Math.round(ratio * 100)));
   const stroke = 3.5;
@@ -47,7 +58,7 @@ export function ProgressRing({ratio, tone, size = 46}: {ratio?: number; tone: To
           strokeDashoffset={offset}
         />
       </svg>
-      <span className="ach-ring-val">{ar(pct)}٪</span>
+      <span className="ach-ring-val">{isEn ? `${pct}%` : `${ar(pct)}٪`}</span>
     </span>
   );
 }
@@ -71,9 +82,15 @@ export function Bar({ratio, tone, label}: {ratio?: number; tone: Tone; label: st
 }
 
 export function MiniPresenceStrip({days, activeSet, todayStr}: {days: string[]; activeSet: Set<string>; todayStr: string}) {
+  const locale = useLocale();
+  const isEn = locale === 'en';
   const count = days.filter(d => activeSet.has(d)).length;
+  const fmt = isEn ? shortDayMonthFmtEn : shortDayMonthFmt;
   return (
-    <span className="ach-mini-presence" aria-label={`حضرت ${ar(count)} من ${ar(days.length)} أيام في آخر أسبوع`}>
+    <span
+      className="ach-mini-presence"
+      aria-label={isEn ? `Active ${count} of ${days.length} days in the last week` : `حضرت ${ar(count)} من ${ar(days.length)} أيام في آخر أسبوع`}
+    >
       <span className="ach-mini-bars" aria-hidden="true">
         {days.map(d => {
           const active = activeSet.has(d);
@@ -84,13 +101,15 @@ export function MiniPresenceStrip({days, activeSet, todayStr}: {days: string[]; 
               className="ach-mini-bar"
               data-active={active ? '1' : '0'}
               data-today={isToday ? '1' : '0'}
-              title={`${shortDayMonthFmt.format(new Date(`${d}T12:00:00`))} · ${active ? 'حضور' : 'بلا تسجيل'}`}
+              title={`${fmt.format(new Date(`${d}T12:00:00`))} · ${active ? (isEn ? 'Active' : 'حضور') : (isEn ? 'Not logged' : 'بلا تسجيل')}`}
             />
           );
         })}
       </span>
       <span className="ach-mini-caption">
-        {count > 0 ? `حضرت ${ar(count)} من ٧ أيام` : 'آخر ٧ أيام'}
+        {isEn
+          ? (count > 0 ? `${count} of 7 days active` : 'Last 7 days')
+          : (count > 0 ? `حضرت ${ar(count)} من ٧ أيام` : 'آخر ٧ أيام')}
       </span>
     </span>
   );
@@ -107,20 +126,27 @@ export function PresenceBlock({
   period: PeriodId;
   now: Date;
 }) {
+  const locale = useLocale();
+  const isEn = locale === 'en';
   const strip = attendanceStripFor(activeDays, period, now);
   const stripPeriod = period === 'today' ? 'week' : period;
   const tone: Tone = strip.activeCount === 0 ? 'none' : strip.elapsedCount > 0 && strip.activeCount / strip.elapsedCount >= 0.7 ? 'good' : 'steady';
-  const chipLabel =
-    period === 'today'
-      ? `آخر ٧ أيام: ${ar(strip.activeCount)} من ٧`
-      : `أيام الحضور: ${ar(strip.activeCount)} من ${ar(strip.elapsedCount)}`;
+  const chipLabel = isEn
+    ? (period === 'today'
+        ? `Last 7 days: ${strip.activeCount} of 7`
+        : `Active days: ${strip.activeCount} of ${strip.elapsedCount}`)
+    : (period === 'today'
+        ? `آخر ٧ أيام: ${ar(strip.activeCount)} من ٧`
+        : `أيام الحضور: ${ar(strip.activeCount)} من ${ar(strip.elapsedCount)}`);
+  const wdFmt = isEn ? weekdayFmtEn : weekdayFmt;
+  const pLabels = isEn ? PRESENCE_LABEL_EN : PRESENCE_LABEL;
 
   return (
     <Block title={title} tone={tone} chip={chipLabel}>
       <div className="ach-strip" data-period={stripPeriod} role="list">
         {strip.cells.map(c => {
-          const wd = weekdayFmt.format(new Date(`${c.date}T12:00:00`));
-          const dn = dayNum(c.date);
+          const wd = wdFmt.format(new Date(`${c.date}T12:00:00`));
+          const dn = isEn ? String(Number(c.date.slice(8))) : dayNum(c.date);
           const kind: DayKind = c.state === 'done' ? 'done' : c.state === 'today' ? 'pending' : c.state === 'future' ? 'future' : 'missed';
           return (
             <span
@@ -128,8 +154,8 @@ export function PresenceBlock({
               role="listitem"
               className="ach-day"
               data-kind={kind}
-              title={`${c.date} · ${PRESENCE_LABEL[c.state]}`}
-              aria-label={`${wd} ${dn}: ${PRESENCE_LABEL[c.state]}`}
+              title={`${c.date} · ${pLabels[c.state]}`}
+              aria-label={`${wd} ${dn}: ${pLabels[c.state]}`}
             >
               {stripPeriod === 'week' ? (
                 <>
@@ -146,8 +172,8 @@ export function PresenceBlock({
         })}
       </div>
       <p className="ach-legend">
-        <span><i data-kind="done" />يوم حضور</span>
-        <span><i data-kind="missed" />بلا تسجيل</span>
+        <span><i data-kind="done" />{isEn ? 'Active day' : 'يوم حضور'}</span>
+        <span><i data-kind="missed" />{isEn ? 'Not logged' : 'بلا تسجيل'}</span>
       </p>
     </Block>
   );
@@ -172,6 +198,9 @@ export function Card({
   onClick: () => void;
   id: Category;
 }) {
+  const locale = useLocale();
+  const isEn = locale === 'en';
+  const Chev = isEn ? ChevronRight : ChevronLeft;
   return (
     <button type="button" className="ach-card" data-tone={stat.tone} data-ach-card={id} onClick={onClick}>
       <span className="ach-card-head">
@@ -179,7 +208,7 @@ export function Card({
           <Icon size={18} aria-hidden="true" />
         </span>
         <strong className="ach-card-title">{title}</strong>
-        <ChevronLeft size={16} className="ach-chev" aria-hidden="true" />
+        <Chev size={16} className="ach-chev" aria-hidden="true" />
       </span>
 
       <span className="ach-card-body">
@@ -231,17 +260,23 @@ export function Block({
   );
 }
 
-export const Row = ({k, v, emphasis}: {k: string; v: string; emphasis?: Tone}) => (
-  <div className="ach-row" data-emphasis={emphasis}>
-    <span>{k}</span>
-    <b>{v === '٠' || v === '0' ? 'صفر' : v}</b>
-  </div>
-);
+export const Row = ({k, v, emphasis}: {k: string; v: string; emphasis?: Tone}) => {
+  const locale = useLocale();
+  const isEn = locale === 'en';
+  return (
+    <div className="ach-row" data-emphasis={emphasis}>
+      <span>{k}</span>
+      <b>{v === '٠' || v === '0' ? (isEn ? '0' : 'صفر') : v}</b>
+    </div>
+  );
+};
 
 export function KpiTile({label, value, tone}: {label: string; value: string; tone?: Tone}) {
+  const locale = useLocale();
+  const isEn = locale === 'en';
   return (
     <div className="ach-kpi-tile" data-tone={tone ?? 'none'}>
-      <strong>{value === '٠' || value === '0' ? 'صفر' : value}</strong>
+      <strong>{value === '٠' || value === '0' ? (isEn ? '0' : 'صفر') : value}</strong>
       <span>{label}</span>
     </div>
   );

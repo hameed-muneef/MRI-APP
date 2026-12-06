@@ -47,7 +47,7 @@ public class AdhanAlarmReceiver extends BroadcastReceiver {
 
         int alarmId = intent.getIntExtra(EXTRA_ALARM_ID, 1001);
         String title = intent.getStringExtra(EXTRA_TITLE);
-        if (title == null || title.isEmpty()) title = "حان وقت الصلاة";
+        if (title == null || title.isEmpty()) title = LocaleHelper.getString(context, R.string.adhan_default_title);
         String body = intent.getStringExtra(EXTRA_BODY);
         if (body == null) body = "";
         String rawSound = NativeAdhanStore.sanitizeAdhanRawName(intent.getStringExtra(EXTRA_RAW_SOUND));
@@ -153,7 +153,7 @@ public class AdhanAlarmReceiver extends BroadcastReceiver {
         // زر إيقاف على إشعار الأذان القصير/الصامت (النغمة تعمل من القناة، وإلغاء الإشعار يوقفها).
         builder.addAction(
             0,
-            "إيقاف",
+            LocaleHelper.getString(context, R.string.action_stop),
             ReminderActionReceiver.actionIntent(context, ReminderActionReceiver.ACTION_STOP, notificationId, title, body, channelId, 0)
         );
 

@@ -251,12 +251,12 @@ public class BackgroundAudioPlugin extends Plugin {
         String raw = NativeAdhanStore.sanitizeAdhanRawName(requestedRaw);
         String channelId = NativeAdhanStore.ensureAdhanChannelOrFallback(context, raw, soundTitle);
         if (channelId == null) {
-            call.reject("لا يوجد صوت أذان متاح على هذا الجهاز. أعد تثبيت التطبيق أو نزّل صوتًا ثم أعد المحاولة.");
+            call.reject(LocaleHelper.getString(context, R.string.adhan_error_no_sound));
             return;
         }
         final Context appContext = context.getApplicationContext();
-        String title = "تجربة الأذان" + (soundTitle != null && !soundTitle.trim().isEmpty() ? " — " + soundTitle.trim() : "");
-        String body = "صوت تجريبي لاختبار تنبيه الأذان";
+        String title = LocaleHelper.getString(context, R.string.adhan_test_title) + (soundTitle != null && !soundTitle.trim().isEmpty() ? " — " + soundTitle.trim() : "");
+        String body = LocaleHelper.getString(context, R.string.adhan_test_body);
 
         new Thread(() -> {
             if (delayMs > 0) {
@@ -294,7 +294,7 @@ public class BackgroundAudioPlugin extends Plugin {
             String channelId = NativeAdhanStore.ensureAdhanChannelOrFallback(context, raw, null);
             if (channelId == null) {
                 ret.put("opened", false);
-                ret.put("error", "لا يوجد صوت أذان متاح على هذا الجهاز.");
+                ret.put("error", LocaleHelper.getString(context, R.string.adhan_error_no_sound_short));
                 call.resolve(ret);
                 return;
             }

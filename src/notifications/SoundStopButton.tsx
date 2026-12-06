@@ -3,6 +3,7 @@ import {useEffect, useState} from 'react';
 import {createPortal} from 'react-dom';
 import {Square} from 'lucide-react';
 import {getAudioElement, stopAudio} from './audio';
+import {useLocale} from '../i18n/locale';
 
 type AudioLike = Pick<HTMLAudioElement, 'paused' | 'ended' | 'currentSrc'>;
 
@@ -13,6 +14,7 @@ export function isStoppableAudio(el: AudioLike): boolean {
 }
 
 export default function SoundStopButton() {
+  const isEn = useLocale() === 'en';
   const [active, setActive] = useState(false);
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -26,7 +28,7 @@ export default function SoundStopButton() {
   if (!active) return null;
   const button = (
     <button type="button" className="live-sound-stop" onClick={() => { stopAudio(); setActive(false); }}>
-      <Square size={16} aria-hidden="true"/> إيقاف الصوت
+      <Square size={16} aria-hidden="true"/> {isEn ? 'Stop Sound' : 'إيقاف الصوت'}
     </button>
   );
   return typeof document !== 'undefined' && document.body ? createPortal(button, document.body) : button;

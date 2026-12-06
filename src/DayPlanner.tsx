@@ -15,6 +15,30 @@ export {offsetTime} from './day-timing';
 import {TaskTimeSelect} from './TaskTimeSelect';
 import {useCentralLocation} from './hooks/useCentralLocation';
 import {CalendarCheck2, CheckCircle2, Clock, MapPin, Pencil, Plus, Sun, Trash2} from 'lucide-react';
+import {useLocale} from './i18n/locale';
+
+const PRAYER_NAME_EN: Record<string, string> = {
+  'الفجر': 'Fajr',
+  'الشروق': 'Sunrise',
+  'الظهر': 'Dhuhr',
+  'العصر': 'Asr',
+  'المغرب': 'Maghrib',
+  'العشاء': 'Isha',
+  'قبل الفجر': 'Before Fajr',
+  'منتصف الليل': 'Midnight',
+};
+
+const DEFAULT_ACTIVITY_EN: Record<string, string> = {
+  'أذكار الصباح': 'Morning Adhkar',
+  'قراءة ما تيسر من القرآن': 'Recite what is easy from the Quran',
+  'أذكار ما بعد الصلاة': 'After-Prayer Adhkar',
+  'أذكار المساء': 'Evening Adhkar',
+  'ورد من القرآن': 'Daily Quran Wird',
+  'أذكار النوم': 'Sleep Adhkar',
+  'صلاة الوتر (إن لم تُصلّها)': 'Witr Prayer (if not yet prayed)',
+  'استغفار ودعاء قبل الفجر': 'Istighfar & Dua before Fajr',
+  'صلاة الضحى بعد ارتفاع الشمس': 'Duha Prayer after sunrise',
+};
 
 type Activity = {id: string; title: string; timing?: ActivityTiming; duration?:number; scheduleStatus?:'initial'|'confirmed'};
 export type DayPlan = {activities: Record<string, Activity[]>; completed: Record<string, string>; workStart: string; sleep: string; defaultsVersion?:number};
@@ -33,6 +57,10 @@ const slotFromClock=(time:string,prayers:Record<string,string>)=>{const minutes=
 const normalizePlan=(source:DayPlan,prayers:Record<string,string>,slots:HalfHourSlot[]):DayPlan=>{const activities={...source.activities};const targets=new Set([...slots.map(slot=>slot.id),beforeFajr.id]);for(const [oldSlot,start] of Object.entries(legacySlotStart)){const legacy=activities[oldSlot];if(!legacy?.length)continue;const userItems=legacy.filter(activity=>oldDefaultTitles[activity.id]!==activity.title);if(!userItems.length){delete activities[oldSlot];continue}let target=oldSlot==='before'?beforeFajr.id:slotFromClock(start,prayers)??'after-fajr-0';for(const activity of userItems){activities[target]=[...(activities[target]??[]),activity]}delete activities[oldSlot]}for(const id of Object.keys(activities)){const match=/^time-(\d{2})-(\d{2})$/.exec(id);if(match&&activities[id].length){const userItems=activities[id].filter(activity=>oldDefaultTitles[activity.id]!==activity.title);if(userItems.length){const target=slotFromClock(`${match[1]}:${match[2]}`,prayers)??'after-fajr-0';activities[target]=[...(activities[target]??[]),...userItems]}delete activities[id]}}const beforeItems=activities[beforeFajr.id]??[];const oldBefore=beforeItems.find(item=>item.id===`${beforeFajr.id}-default`&&['قيام وذكر ودعاء بحسب الاستطاعة','قيام الليل وذكر ودعاء بحسب الاستطاعة'].includes(item.title));if(oldBefore)activities[beforeFajr.id]=[...beforeItems.filter(item=>item!==oldBefore),{id:`${beforeFajr.id}-witr`,title:'صلاة الوتر (إن لم تُصلّها)',timing:{anchor:'الفجر',offset:-25},scheduleStatus:'initial'},{id:`${beforeFajr.id}-istighfar`,title:'استغفار ودعاء قبل الفجر',timing:{anchor:'الفجر',offset:-10},scheduleStatus:'initial'}];const duhaTime=prayers['الشروق']?offsetTime(prayers['الشروق'],20):'';const duhaTarget=duhaTime?slotFromClock(duhaTime,prayers):undefined;for(const [id,items] of Object.entries(activities)){const index=items.findIndex(item=>['after-fajr-90-default','after-fajr-duha-default'].includes(item.id)&&item.title==='صلاة الضحى بعد ارتفاع الشمس');if(index>=0){const duha={...items[index],timing:duhaTime?{anchor:'الشروق',offset:20}:{anchor:'الفجر',offset:120}};if(duhaTarget&&duhaTarget!==id){activities[id]=items.filter((_,itemIndex)=>itemIndex!==index);activities[duhaTarget]=[...(activities[duhaTarget]??[]),duha]}else activities[id]=items.map((item,itemIndex)=>itemIndex===index?duha:item)}}for(const id of Object.keys(activities))if(!targets.has(id)&&!dayPlanSlots.some(slot=>slot.id===id))delete activities[id];return {...source,activities}};
 const seedDefaultActivities=(source:DayPlan,prayers:Record<string,string>):DayPlan=>{if((source.defaultsVersion??0)>=1)return source;const defaults=initialDayPlan(prayers);const activities={...source.activities};const existing=Object.values(activities).flat();const titles=new Set(existing.map(item=>item.title));for(const [slot,items] of Object.entries(defaults.activities)){const missing=items.filter(item=>!titles.has(item.title)&&!existing.some(current=>current.id===item.id));if(missing.length)activities[slot]=[...(activities[slot]??[]),...missing]}return {...source,activities,defaultsVersion:1}};
 export default function DayPlanner({scheduledTasks,confirmedTasks=[],onWeek,onMonth,plan,records={},dailyTasks,onRecords,prayers:manualPrayers,onPlan,onPrayer,prayerLocation,onPrayerLocation}:Props) {
+  const locale = useLocale();
+  const isEn = locale === 'en';
+  const prayerLabel = (name: string) => (isEn ? (PRAYER_NAME_EN[name] ?? name) : name);
+  const activityLabel = (title: string) => (isEn ? (DEFAULT_ACTIVITY_EN[title] ?? title) : title);
   const [today,setToday]=useState(localDateKey);
   const [selectedDate,setSelectedDate]=useState(localDateKey);
   const [planDate,setPlanDate]=useState(localDateKey);
@@ -85,7 +113,7 @@ export default function DayPlanner({scheduledTasks,confirmedTasks=[],onWeek,onMo
     try{
       if(centralLocation.permanentlyDenied){
         const opened=await centralLocation.openSettings();
-        if(!opened) setLocError('فعّل إذن الموقع من إعدادات المتصفح أو الجهاز ثم أعد المحاولة، أو اختر مدينتك يدويًا.');
+        if(!opened) setLocError(isEn ? 'Enable location permission in your browser or device settings and try again, or choose your city manually.' : 'فعّل إذن الموقع من إعدادات المتصفح أو الجهاز ثم أعد المحاولة، أو اختر مدينتك يدويًا.');
         return;
       }
       const res=await centralLocation.ensure({force:true,timeout:12000});
@@ -93,7 +121,7 @@ export default function DayPlanner({scheduledTasks,confirmedTasks=[],onWeek,onMo
         setManualCityOpen(false);
         locationTimes.refresh();
       }else{
-        setLocError(res.message||'تعذر تفعيل الموقع. يمكنك تفعيله من الإعدادات أو اختيار المدينة يدويًا.');
+        setLocError(res.message||(isEn ? 'Unable to enable location. Enable it in settings or select your city manually.' : 'تعذر تفعيل الموقع. يمكنك تفعيله من الإعدادات أو اختيار المدينة يدويًا.'));
       }
     }finally{
       setLocBusy(false);
@@ -128,11 +156,10 @@ export default function DayPlanner({scheduledTasks,confirmedTasks=[],onWeek,onMo
   const setActivities=(id:string,items:Activity[])=>onPlan({...day,activities:{...day.activities,[id]:items}});
   const saveActivity=(slot:HalfHourSlot,activity:Activity,time:string,status:'initial'|'confirmed')=>setActivities(slot.id,(day.activities[slot.id]??[]).map(item=>item.id===activity.id?{...item,timing:fixedTiming(time),scheduleStatus:status}:item));
   const updateActivityTime=(slot:HalfHourSlot,activity:Activity,time:string)=>{const targetId=slotFromClock(time,prayers);const target=slots.find(candidate=>candidate.id===targetId);setScheduleNotice('');const updated={...activity,timing:fixedTiming(time),scheduleStatus:'initial' as const};if(!target||target.id===slot.id){saveActivity(slot,activity,time,'initial');return}onPlan({...day,activities:{...day.activities,[slot.id]:(day.activities[slot.id]??[]).filter(item=>item.id!==activity.id),[target.id]:[...(day.activities[target.id]??[]),updated]}})};
-  const addGroupActivity=(group:PrayerGroup,status:'initial'|'confirmed')=>{const title=drafts[group.id]?.trim(),time=draftTimes[group.id]||group.slots[0]?.start;if(!title||!time)return;const targetId=slotFromClock(time,prayers);const target=slots.find(slot=>slot.id===targetId)??group.slots[0];if(!target){setScheduleNotice('تعذر تحديد الفترة المناسبة لهذا الوقت.');return}setScheduleNotice('');setActivities(target.id,[...(day.activities[target.id]??[]),{id:crypto.randomUUID(),title,timing:fixedTiming(time),scheduleStatus:status}]);setDrafts(current=>({...current,[group.id]:''}));setAddingToSlot(null)};
+  const addGroupActivity=(group:PrayerGroup,status:'initial'|'confirmed')=>{const title=drafts[group.id]?.trim(),time=draftTimes[group.id]||group.slots[0]?.start;if(!title||!time)return;const targetId=slotFromClock(time,prayers);const target=slots.find(slot=>slot.id===targetId)??group.slots[0];if(!target){setScheduleNotice(isEn ? 'Could not find a matching time slot for this time.' : 'تعذر تحديد الفترة المناسبة لهذا الوقت.');return}setScheduleNotice('');setActivities(target.id,[...(day.activities[target.id]??[]),{id:crypto.randomUUID(),title,timing:fixedTiming(time),scheduleStatus:status}]);setDrafts(current=>({...current,[group.id]:''}));setAddingToSlot(null)};
   const anchors={...prayers,'بداية العمل':day.workStart,'موعد النوم':day.sleep,'منتصف الليل':'00:00',...Object.fromEntries(slots.map(slot=>[slot.id,slot.start]))};
-  // وقت بنظام ١٢ ساعة بالعربية، لتطابق ما هو معروض في شريط الصلاة.
-  const clock24=(time?:string)=>{if(!time)return '';const [h,m]=time.split(':').map(Number);if(!Number.isFinite(h)||!Number.isFinite(m))return '';const period=h<12?'ص':'م';const hour12=h%12===0?12:h%12;return `${hour12}:${String(m).padStart(2,'0')} ${period}`;};
-  const renderSlot=(slot:HalfHourSlot)=>{const items=plannedDay.activities[slot.id]??[];const schedule=activitySchedule(slot.id,items,anchors);return <div key={slot.id} className="half-hour-row"><div className="half-hour-content">{items.map((item,itemIndex)=>{const startTime=schedule[itemIndex]?.start.time??slot.start;const confirmed=item.scheduleStatus!=='initial';return <div className="planned-activity-card" key={item.id}><div className="planned-activity-main">{editingActivity===item.id?<form className="rename-activity" onSubmit={event=>{event.preventDefault();const title=activityTitleDraft.trim();if(title){setActivities(slot.id,(day.activities[slot.id]??[]).map(activity=>activity.id===item.id?{...activity,title,scheduleStatus:'initial'}:activity));setEditingActivity(null)}}}><input autoFocus aria-label="اسم العمل" value={activityTitleDraft} onChange={event=>setActivityTitleDraft(event.target.value)}/><button type="submit" className="soft-btn">حفظ</button><button type="button" className="icon-btn" onClick={()=>setEditingActivity(null)}>إلغاء</button></form>:<div className="planned-activity-title-wrap"><strong>{item.title}</strong><span className={`schedule-badge ${confirmed?'confirmed':'initial'}`}>{confirmed?'مؤكد':'مبدئي'}</span></div>}{!item.id.startsWith('confirmed:')&&editingActivity!==item.id&&<div className="planned-activity-head-actions"><button type="button" className="icon-btn" aria-label={`تعديل اسم ${item.title}`} title="تعديل الاسم" onClick={()=>{setEditingActivity(item.id);setActivityTitleDraft(item.title)}}><Pencil size={15}/></button><button type="button" className="icon-btn danger" aria-label={`حذف ${item.title}`} title="حذف" onClick={()=>setActivities(slot.id,(day.activities[slot.id]??[]).filter(activity=>activity.id!==item.id))}><Trash2 size={15}/></button></div>}</div>{item.id.startsWith('confirmed:')?<small className="muted">{item.scheduleStatus==='confirmed'?'موعد مؤكد':'مرتّب مبدئيًا'} من الأجندة · {clock24(schedule[itemIndex]?.start.time)}</small>:<div className="planned-activity-controls"><label><span>وقت النشاط · <strong className="time-text">{clock24(draftTimes[item.id]??startTime)}</strong></span><TaskTimeSelect value={draftTimes[item.id]??startTime} label={`وقت ${item.title}`} onChange={value=>{setDraftTimes(current=>({...current,[item.id]:value}));updateActivityTime(slot,item,value)}}/></label><div className="activity-actions"><button type="button" className="soft-btn" onClick={()=>saveActivity(slot,item,draftTimes[item.id]??startTime,'initial')}>حفظ مبدئي</button><button type="button" className="primary" onClick={()=>saveActivity(slot,item,draftTimes[item.id]??startTime,'confirmed')}>{confirmed?'تأكيد التوقيت':'تأكيد الجدولة'}</button></div></div>}</div>})}</div></div>};
+  const clock24=(time?:string)=>{if(!time)return '';const [h,m]=time.split(':').map(Number);if(!Number.isFinite(h)||!Number.isFinite(m))return '';const period=isEn?(h<12?'AM':'PM'):(h<12?'ص':'م');const hour12=h%12===0?12:h%12;return `${hour12}:${String(m).padStart(2,'0')} ${period}`;};
+  const renderSlot=(slot:HalfHourSlot)=>{const items=plannedDay.activities[slot.id]??[];const schedule=activitySchedule(slot.id,items,anchors);return <div key={slot.id} className="half-hour-row"><div className="half-hour-content">{items.map((item,itemIndex)=>{const startTime=schedule[itemIndex]?.start.time??slot.start;const confirmed=item.scheduleStatus!=='initial';const shownTitle=activityLabel(item.title);return <div className="planned-activity-card" key={item.id}><div className="planned-activity-main">{editingActivity===item.id?<form className="rename-activity" onSubmit={event=>{event.preventDefault();const title=activityTitleDraft.trim();if(title){setActivities(slot.id,(day.activities[slot.id]??[]).map(activity=>activity.id===item.id?{...activity,title,scheduleStatus:'initial'}:activity));setEditingActivity(null)}}}><input autoFocus aria-label={isEn?'Activity name':'اسم العمل'} value={activityTitleDraft} onChange={event=>setActivityTitleDraft(event.target.value)}/><button type="submit" className="soft-btn">{isEn?'Save':'حفظ'}</button><button type="button" className="icon-btn" onClick={()=>setEditingActivity(null)}>{isEn?'Cancel':'إلغاء'}</button></form>:<div className="planned-activity-title-wrap"><strong>{shownTitle}</strong><span className={`schedule-badge ${confirmed?'confirmed':'initial'}`}>{confirmed?(isEn?'Confirmed':'مؤكد'):(isEn?'Draft':'مبدئي')}</span></div>}{!item.id.startsWith('confirmed:')&&editingActivity!==item.id&&<div className="planned-activity-head-actions"><button type="button" className="icon-btn" aria-label={isEn?`Rename ${shownTitle}`:`تعديل اسم ${item.title}`} title={isEn?'Rename':'تعديل الاسم'} onClick={()=>{setEditingActivity(item.id);setActivityTitleDraft(item.title)}}><Pencil size={15}/></button><button type="button" className="icon-btn danger" aria-label={isEn?`Delete ${shownTitle}`:`حذف ${item.title}`} title={isEn?'Delete':'حذف'} onClick={()=>setActivities(slot.id,(day.activities[slot.id]??[]).filter(activity=>activity.id!==item.id))}><Trash2 size={15}/></button></div>}</div>{item.id.startsWith('confirmed:')?<small className="muted">{item.scheduleStatus==='confirmed'?(isEn?'Confirmed':'موعد مؤكد'):(isEn?'Tentatively scheduled':'مرتّب مبدئيًا')}{isEn?' from Agenda · ':' من الأجندة · '}{clock24(schedule[itemIndex]?.start.time)}</small>:<div className="planned-activity-controls"><label><span>{isEn?'Activity time · ':'وقت النشاط · '}<strong className="time-text">{clock24(draftTimes[item.id]??startTime)}</strong></span><TaskTimeSelect value={draftTimes[item.id]??startTime} label={isEn?`Time for ${shownTitle}`:`وقت ${item.title}`} onChange={value=>{setDraftTimes(current=>({...current,[item.id]:value}));updateActivityTime(slot,item,value)}}/></label><div className="activity-actions"><button type="button" className="soft-btn" onClick={()=>saveActivity(slot,item,draftTimes[item.id]??startTime,'initial')}>{isEn?'Save Draft':'حفظ مبدئي'}</button><button type="button" className="primary" onClick={()=>saveActivity(slot,item,draftTimes[item.id]??startTime,'confirmed')}>{confirmed?(isEn?'Confirm Time':'تأكيد التوقيت'):(isEn?'Confirm Schedule':'تأكيد الجدولة')}</button></div></div>}</div>})}</div></div>};
   const dueTasks=scheduledTasksForDate(scheduledTasks,planDate);
   const syncTrackingRecord=(date:string)=>{
     const scheduled=scheduledTasksForDate(scheduledTasks,date);
@@ -150,17 +177,23 @@ export default function DayPlanner({scheduledTasks,confirmedTasks=[],onWeek,onMo
       <div className="day-location-alert-head">
         <MapPin size={20} aria-hidden="true"/>
         <div>
-          <strong>الموقع غير مفعّل</strong>
-          <p>فعّل الموقع لحساب أوقات الصلوات تلقائيًا في يومك.</p>
+          <strong>{isEn ? 'Location is off' : 'الموقع غير مفعّل'}</strong>
+          <p>{isEn ? 'Enable location to calculate prayer times automatically for your day.' : 'فعّل الموقع لحساب أوقات الصلوات تلقائيًا في يومك.'}</p>
         </div>
       </div>
       {(locError || centralLocation.error) && <p className="day-location-alert-err">{locError || centralLocation.error}</p>}
       <div className="day-location-alert-actions">
         <button type="button" className="primary" disabled={locBusy} onClick={()=>{void enableLocation()}}>
-          {locBusy ? 'جارٍ تفعيل الموقع…' : centralLocation.permanentlyDenied ? 'فتح إعدادات الموقع' : 'تفعيل الموقع'}
+          {locBusy
+            ? (isEn ? 'Enabling location…' : 'جارٍ تفعيل الموقع…')
+            : centralLocation.permanentlyDenied
+              ? (isEn ? 'Open Location Settings' : 'فتح إعدادات الموقع')
+              : (isEn ? 'Enable Location' : 'تفعيل الموقع')}
         </button>
         <button type="button" className="soft-btn" onClick={()=>setManualCityOpen(v=>!v)}>
-          {manualCityOpen ? 'إخفاء اختيار المدينة' : 'اختيار المدينة يدويًا'}
+          {manualCityOpen
+            ? (isEn ? 'Hide city picker' : 'إخفاء اختيار المدينة')
+            : (isEn ? 'Choose city manually' : 'اختيار المدينة يدويًا')}
         </button>
       </div>
       {manualCityOpen && <div className="day-location-manual-wrap">
@@ -171,25 +204,25 @@ export default function DayPlanner({scheduledTasks,confirmedTasks=[],onWeek,onMo
 
   return <div className="day-planner">
     {tab==='home' ? (
-      <section className="day-entry-screen" aria-label="يومي مع الله">
-        <h1 className="day-entry-title">يومي مع الله</h1>
-        <div className="day-entry-actions" role="group" aria-label="خيارات يومي مع الله">
+      <section className="day-entry-screen" aria-label={isEn ? 'My Day with Allah' : 'يومي مع الله'}>
+        <h1 className="day-entry-title">{isEn ? 'My Day with Allah' : 'يومي مع الله'}</h1>
+        <div className="day-entry-actions" role="group" aria-label={isEn ? 'My Day with Allah options' : 'خيارات يومي مع الله'}>
           <button type="button" className="day-entry-btn day-entry-btn-primary" onClick={openPlan}>
             <CalendarCheck2 size={24} aria-hidden="true"/>
-            <span>تخطيط يومي</span>
+            <span>{isEn ? 'Daily Planning' : 'تخطيط يومي'}</span>
           </button>
           <button type="button" className="day-entry-btn" onClick={openTrack}>
             <CheckCircle2 size={24} aria-hidden="true"/>
-            <span>متابعة اليوم</span>
+            <span>{isEn ? 'Track Today' : 'متابعة اليوم'}</span>
           </button>
         </div>
         {!locationEnabled && renderLocationAlert()}
       </section>
     ) : (
       <>
-        <div className="day-view-switch day-view-switch-compact" aria-label="عرض يومي مع الله">
-          <button type="button" aria-pressed={tab==='plan'} className={tab==='plan'?'selected':''} onClick={openPlan}>تخطيط يومي</button>
-          <button type="button" aria-pressed={tab==='track'} className={tab==='track'?'selected':''} onClick={openTrack}>متابعة اليوم</button>
+        <div className="day-view-switch day-view-switch-compact" aria-label={isEn ? 'My Day with Allah view' : 'عرض يومي مع الله'}>
+          <button type="button" aria-pressed={tab==='plan'} className={tab==='plan'?'selected':''} onClick={openPlan}>{isEn ? 'Daily Planning' : 'تخطيط يومي'}</button>
+          <button type="button" aria-pressed={tab==='track'} className={tab==='track'?'selected':''} onClick={openTrack}>{isEn ? 'Track Today' : 'متابعة اليوم'}</button>
         </div>
 
         {tab==='track' ? (
@@ -197,20 +230,20 @@ export default function DayPlanner({scheduledTasks,confirmedTasks=[],onWeek,onMo
         ) : (
           <div className="day-plan-content">
             {!locationEnabled && !hasPrayerTimes && renderLocationAlert()}
-            {dueTasks.length>0&&<section className="weekly-due" role="status" aria-live="polite"><h2>تذكير: لديك مهام مجدولة لليوم</h2><p>راعِ هذه المهام عند ترتيب يومك.</p><ul>{dueTasks.map(task=><li key={task.id}><span className={isTaskDone(task)?'completed':''}>{task.title}</span> · {task.period==='monthly'?'من خطة الشهر':'من خطة الأسبوع'}{isTaskDone(task)&&' · مكتملة'}</li>)}</ul>{dueTasks.some(task=>task.period==='weekly')&&<button type="button" className="soft-btn" onClick={onWeek}>مراجعة خطة الأسبوع</button>} {dueTasks.some(task=>task.period==='monthly')&&<button type="button" className="soft-btn" onClick={onMonth}>مراجعة خطة الشهر</button>}</section>}
-            <div className="day-start-bar"><div><strong>خطة {new Intl.DateTimeFormat('ar-EG-u-nu-latn',{day:'numeric',month:'long',year:'numeric'}).format(new Date(`${planDate}T12:00:00`))}</strong><label>تاريخ الخطة<input type="date" value={planDate} onChange={event=>setPlanDate(event.target.value)}/></label></div></div>
+            {dueTasks.length>0&&<section className="weekly-due" role="status" aria-live="polite"><h2>{isEn ? 'Reminder: You have tasks scheduled for today' : 'تذكير: لديك مهام مجدولة لليوم'}</h2><p>{isEn ? 'Keep these tasks in mind as you plan your day.' : 'راعِ هذه المهام عند ترتيب يومك.'}</p><ul>{dueTasks.map(task=><li key={task.id}><span className={isTaskDone(task)?'completed':''}>{task.title}</span> · {task.period==='monthly'?(isEn?'From monthly plan':'من خطة الشهر'):(isEn?'From weekly plan':'من خطة الأسبوع')}{isTaskDone(task)&&(isEn?' · Completed':' · مكتملة')}</li>)}</ul>{dueTasks.some(task=>task.period==='weekly')&&<button type="button" className="soft-btn" onClick={onWeek}>{isEn ? 'Review Weekly Plan' : 'مراجعة خطة الأسبوع'}</button>} {dueTasks.some(task=>task.period==='monthly')&&<button type="button" className="soft-btn" onClick={onMonth}>{isEn ? 'Review Monthly Plan' : 'مراجعة خطة الشهر'}</button>}</section>}
+            <div className="day-start-bar"><div><strong>{isEn ? `Plan for ${new Intl.DateTimeFormat('en-US',{day:'numeric',month:'long',year:'numeric'}).format(new Date(`${planDate}T12:00:00`))}` : `خطة ${new Intl.DateTimeFormat('ar-EG-u-nu-latn',{day:'numeric',month:'long',year:'numeric'}).format(new Date(`${planDate}T12:00:00`))}`}</strong><label>{isEn ? 'Plan date' : 'تاريخ الخطة'}<input type="date" value={planDate} onChange={event=>setPlanDate(event.target.value)}/></label></div></div>
             <details className="panel day-settings" open={settingsOpen} onToggle={event=>setSettingsOpen(event.currentTarget.open)}>
-              <summary><Clock size={18}/> مواقيت يومك وتخصيصه</summary>
-              <div className="prayer-location-controls"><label><input type="checkbox" checked={automatic} onChange={e=>setAutomatic(e.target.checked)}/> تحديد المواقيت تلقائيًا حسب موقعي</label>{automatic && <button type="button" className="soft-btn" disabled={locationTimes.loading} onClick={locationTimes.refresh}>تحديث الموقع والمواقيت</button>}</div>{automatic && <p role="status" className="muted small">{locationTimes.status}</p>}{automatic && <PrayerLocationPicker location={savedLocation} onChange={onPrayerLocation}/>}<div className="prayer-grid">{['الفجر','الشروق','الظهر','العصر','المغرب','العشاء'].map(n=>{const sunrise=n==='الشروق';return <label className={sunrise?'prayer prayer-sunrise':'prayer'} key={n}><span className="prayer-name">{n}</span>{sunrise&&<span className="prayer-tag">ليس صلاة</span>}<input type="time" dir="ltr" readOnly={automatic} aria-label={`وقت ${n}`} value={prayers[n]||''} onChange={e=>onPrayer(n,e.target.value)}/><span className="prayer-time-text">{clock24(prayers[n])}</span></label>})}</div>
-              <div className="form-grid personal-times"><label>بداية العمل أو الدراسة<input type="time" dir="ltr" value={day.workStart} onChange={e=>onPlan({...day,workStart:e.target.value})}/></label><label>موعد النوم<input type="time" dir="ltr" value={day.sleep} onChange={e=>onPlan({...day,sleep:e.target.value})}/></label></div>
-              {invalidOrder && <p role="alert" className="schedule-warning">راجع ترتيب المواقيت: الفجر، ثم الشروق، ثم الظهر والعصر والمغرب والعشاء.</p>}
-              {workConflict && <p role="alert" className="schedule-warning">العمل مقترح بين الشروق والظهر؛ عدّل إن لزم.</p>}
+              <summary><Clock size={18}/> {isEn ? 'Your daily times & customization' : 'مواقيت يومك وتخصيصه'}</summary>
+              <div className="prayer-location-controls"><label><input type="checkbox" checked={automatic} onChange={e=>setAutomatic(e.target.checked)}/> {isEn ? 'Calculate prayer times automatically from my location' : 'تحديد المواقيت تلقائيًا حسب موقعي'}</label>{automatic && <button type="button" className="soft-btn" disabled={locationTimes.loading} onClick={locationTimes.refresh}>{isEn ? 'Refresh Location & Times' : 'تحديث الموقع والمواقيت'}</button>}</div>{automatic && <p role="status" className="muted small">{locationTimes.status}</p>}{automatic && <PrayerLocationPicker location={savedLocation} onChange={onPrayerLocation}/>}<div className="prayer-grid">{['الفجر','الشروق','الظهر','العصر','المغرب','العشاء'].map(n=>{const sunrise=n==='الشروق';return <label className={sunrise?'prayer prayer-sunrise':'prayer'} key={n}><span className="prayer-name">{prayerLabel(n)}</span>{sunrise&&<span className="prayer-tag">{isEn ? 'Not a prayer' : 'ليس صلاة'}</span>}<input type="time" dir="ltr" readOnly={automatic} aria-label={isEn ? `${prayerLabel(n)} time` : `وقت ${n}`} value={prayers[n]||''} onChange={e=>onPrayer(n,e.target.value)}/><span className="prayer-time-text">{clock24(prayers[n])}</span></label>})}</div>
+              <div className="form-grid personal-times"><label>{isEn ? 'Work or study start' : 'بداية العمل أو الدراسة'}<input type="time" dir="ltr" value={day.workStart} onChange={e=>onPlan({...day,workStart:e.target.value})}/></label><label>{isEn ? 'Bedtime' : 'موعد النوم'}<input type="time" dir="ltr" value={day.sleep} onChange={e=>onPlan({...day,sleep:e.target.value})}/></label></div>
+              {invalidOrder && <p role="alert" className="schedule-warning">{isEn ? 'Check prayer time order: Fajr, Sunrise, Dhuhr, Asr, Maghrib, then Isha.' : 'راجع ترتيب المواقيت: الفجر، ثم الشروق، ثم الظهر والعصر والمغرب والعشاء.'}</p>}
+              {workConflict && <p role="alert" className="schedule-warning">{isEn ? 'Work start is suggested between Sunrise and Dhuhr; adjust if needed.' : 'العمل مقترح بين الشروق والظهر؛ عدّل إن لزم.'}</p>}
             </details>
-            <div className="section-title" id="day-timeline"><span className="eyebrow">من قبل الفجر إلى نهاية اليوم</span><h2>خطة مرتبة حول الصلاة</h2></div>
-            {prayerGroups.length===0?<p className="schedule-warning" role="status">فعّل الموقع أو اضبط مواقيت الصلاة لعرض الجدول اليومي.</p>:<div className="prayer-timeline">{displayGroups.map(group=><section className="prayer-interval" key={group.id}>
-              {group.id==='before-fajr'?<header className="prayer-interval-heading"><Sun size={18}/><div><h3>قبل الفجر</h3><span>{timeLabel(group.time)} – {timeLabel(prayers['الفجر'])} · نصف ساعة</span></div></header>:<><div className="fixed-prayer-bar" aria-label={`موعد صلاة ${group.name} من ${group.time} حتى ${offsetTime(group.time,30)}`}><span className="prayer-bar-kicker">موعد الصلاة</span><Sun size={21}/><strong>صلاة {group.name}</strong><time>{timeLabel(group.time)} – {timeLabel(offsetTime(group.time,30))}</time><span className="prayer-bar-duration">٣٠ دقيقة</span></div><header className="prayer-interval-heading"><div><h3>بعد {group.name}</h3><span>حتى صلاة {group.next} · الأعمال المقترحة وأوقاتها</span></div></header>{group.id==='after-fajr'&&prayers['الشروق']&&<p className="prayer-note sunrise-marker">الشروق · {timeLabel(prayers['الشروق'])} · يمكن جدولة الضحى بعد ارتفاع الشمس</p>}</>}
-              <div className="half-hour-list">{group.slots.map(slot=>{const items=plannedDay.activities[slot.id]??[];if(!items.length)return null;return <Fragment key={slot.id}>{group.id==='after-fajr'&&prayers['الشروق']&&prayers['الشروق']>=slot.start&&prayers['الشروق']<slot.end&&<p className="sunrise-in-slot">الشروق · {timeLabel(prayers['الشروق'])}</p>}{renderSlot(slot)}</Fragment>})}</div>
-              {addingToSlot===group.id?<form className="planned-activity-add group-activity-add" onSubmit={event=>{event.preventDefault();addGroupActivity(group,'initial')}}><label>العمل<input autoFocus required value={drafts[group.id]??''} onChange={event=>setDrafts(current=>({...current,[group.id]:event.target.value}))} placeholder="أضف عملًا مناسبًا لهذه الفترة"/></label><label>الوقت<TaskTimeSelect value={draftTimes[group.id]??group.slots[0]?.start??''} label="وقت العمل" onChange={value=>setDraftTimes(current=>({...current,[group.id]:value}))}/></label><div className="group-add-actions"><button type="submit" className="soft-btn">إضافة مبدئية</button><button type="button" className="primary" onClick={()=>{addGroupActivity(group,'confirmed')}}>إضافة وتأكيد</button><button type="button" className="soft-btn" onClick={()=>setAddingToSlot(null)}>إلغاء</button></div></form>:<button type="button" className="add-half-hour group-add-trigger" onClick={()=>{setAddingToSlot(group.id);setDraftTimes(current=>({...current,[group.id]:group.slots[0]?.start??''}))}}><Plus size={16}/> إضافة عمل للفترة</button>}
+            <div className="section-title" id="day-timeline"><span className="eyebrow">{isEn ? 'From before Fajr to end of day' : 'من قبل الفجر إلى نهاية اليوم'}</span><h2>{isEn ? 'A day planned around prayer' : 'خطة مرتبة حول الصلاة'}</h2></div>
+            {prayerGroups.length===0?<p className="schedule-warning" role="status">{isEn ? 'Enable location or set prayer times to view your daily schedule.' : 'فعّل الموقع أو اضبط مواقيت الصلاة لعرض الجدول اليومي.'}</p>:<div className="prayer-timeline">{displayGroups.map(group=><section className="prayer-interval" key={group.id}>
+              {group.id==='before-fajr'?<header className="prayer-interval-heading"><Sun size={18}/><div><h3>{isEn ? 'Before Fajr' : 'قبل الفجر'}</h3><span>{timeLabel(group.time, locale)} – {timeLabel(prayers['الفجر'], locale)} · {isEn ? '30 mins' : 'نصف ساعة'}</span></div></header>:<><div className="fixed-prayer-bar" aria-label={isEn ? `${prayerLabel(group.name)} prayer from ${group.time} to ${offsetTime(group.time,30)}` : `موعد صلاة ${group.name} من ${group.time} حتى ${offsetTime(group.time,30)}`}><span className="prayer-bar-kicker">{isEn ? 'Prayer Time' : 'موعد الصلاة'}</span><Sun size={21}/><strong>{isEn ? `${prayerLabel(group.name)} Prayer` : `صلاة ${group.name}`}</strong><time>{timeLabel(group.time, locale)} – {timeLabel(offsetTime(group.time,30), locale)}</time><span className="prayer-bar-duration">{isEn ? '30 min' : '٣٠ دقيقة'}</span></div><header className="prayer-interval-heading"><div><h3>{isEn ? `After ${prayerLabel(group.name)}` : `بعد ${group.name}`}</h3><span>{isEn ? `Until ${prayerLabel(group.next)} · Suggested activities & times` : `حتى صلاة ${group.next} · الأعمال المقترحة وأوقاتها`}</span></div></header>{group.id==='after-fajr'&&prayers['الشروق']&&<p className="prayer-note sunrise-marker">{isEn ? `Sunrise · ${timeLabel(prayers['الشروق'], locale)} · Duha prayer can be scheduled after sunrise` : `الشروق · ${timeLabel(prayers['الشروق'])} · يمكن جدولة الضحى بعد ارتفاع الشمس`}</p>}</>}
+              <div className="half-hour-list">{group.slots.map(slot=>{const items=plannedDay.activities[slot.id]??[];if(!items.length)return null;return <Fragment key={slot.id}>{group.id==='after-fajr'&&prayers['الشروق']&&prayers['الشروق']>=slot.start&&prayers['الشروق']<slot.end&&<p className="sunrise-in-slot">{isEn ? `Sunrise · ${timeLabel(prayers['الشروق'], locale)}` : `الشروق · ${timeLabel(prayers['الشروق'])}`}</p>}{renderSlot(slot)}</Fragment>})}</div>
+              {addingToSlot===group.id?<form className="planned-activity-add group-activity-add" onSubmit={event=>{event.preventDefault();addGroupActivity(group,'initial')}}><label>{isEn ? 'Activity' : 'العمل'}<input autoFocus required value={drafts[group.id]??''} onChange={event=>setDrafts(current=>({...current,[group.id]:event.target.value}))} placeholder={isEn ? 'Add an activity for this period' : 'أضف عملًا مناسبًا لهذه الفترة'}/></label><label>{isEn ? 'Time' : 'الوقت'}<TaskTimeSelect value={draftTimes[group.id]??group.slots[0]?.start??''} label={isEn ? 'Activity time' : 'وقت العمل'} onChange={value=>setDraftTimes(current=>({...current,[group.id]:value}))}/></label><div className="group-add-actions"><button type="submit" className="soft-btn">{isEn ? 'Add Draft' : 'إضافة مبدئية'}</button><button type="button" className="primary" onClick={()=>{addGroupActivity(group,'confirmed')}}>{isEn ? 'Add & Confirm' : 'إضافة وتأكيد'}</button><button type="button" className="soft-btn" onClick={()=>setAddingToSlot(null)}>{isEn ? 'Cancel' : 'إلغاء'}</button></div></form>:<button type="button" className="add-half-hour group-add-trigger" onClick={()=>{setAddingToSlot(group.id);setDraftTimes(current=>({...current,[group.id]:group.slots[0]?.start??''}))}}><Plus size={16}/> {isEn ? 'Add activity to this period' : 'إضافة عمل للفترة'}</button>}
             </section>)}</div>}
             {scheduleNotice&&<p className="schedule-warning" role="alert">{scheduleNotice}</p>}
           </div>

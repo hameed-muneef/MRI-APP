@@ -9,16 +9,22 @@ import {
   type PurchaseOutcome,
 } from './billing';
 import type { SubscriptionReason } from './gates';
+import { useLocale } from '../i18n/locale';
 import './subscription.css';
 
 // أسعار العرض الاحتياطية؛ المرجع الحقيقي هو Google Play Console ويظهر سعر Play بعملة المستخدم تلقائيًا.
-const FALLBACK: Record<BasePlanId, string> = {
+const FALLBACK_AR: Record<BasePlanId, string> = {
   monthly: '100 ج.م / شهر',
   yearly: '500 ج.م / سنة',
   lifetime: '1,250 ج.م مرة واحدة',
 };
+const FALLBACK_EN: Record<BasePlanId, string> = {
+  monthly: 'EGP 100 / month',
+  yearly: 'EGP 500 / year',
+  lifetime: 'EGP 1,250 one-time',
+};
 
-const REASON_COPY: Record<SubscriptionReason, { title: string; subtitle: string }> = {
+const REASON_COPY_AR: Record<SubscriptionReason, { title: string; subtitle: string }> = {
   general: {
     title: 'باقة الربانيون بلس',
     subtitle: 'ادعم استمرار التطبيق وافتح أدوات التخطيط طويل المدى والحفظ والصوتيات بلا اتصال.',
@@ -57,7 +63,46 @@ const REASON_COPY: Record<SubscriptionReason, { title: string; subtitle: string 
   },
 };
 
-const PLUS_BENEFITS: readonly string[] = [
+const REASON_COPY_EN: Record<SubscriptionReason, { title: string; subtitle: string }> = {
+  general: {
+    title: 'Al-Rabbaniyyun Plus',
+    subtitle: 'Support ongoing development and unlock long-term planners, Hifz audio tools, and offline recitations.',
+  },
+  goals: {
+    title: 'Unlimited Goals & Plans',
+    subtitle: 'Your first two goals are free forever. Upgrade to Plus for unlimited goals and long-term progress tracking.',
+  },
+  mosques: {
+    title: 'Full Nearby Mosques Directory',
+    subtitle: 'The nearest mosque is always free. Upgrade to browse all nearby mosques, search, and switch cities.',
+  },
+  planners: {
+    title: 'Weekly, Monthly & Future Planners',
+    subtitle: 'Daily planning and today’s tasks are always free. Upgrade to organize your weeks, months, and future agenda.',
+  },
+  hifz_audio: {
+    title: 'Local Hifz Voice Practice',
+    subtitle: 'Memorization and recall drills are always free. Upgrade to record and review your recitation locally.',
+  },
+  offline_audio: {
+    title: 'Offline Quran & Tafsir Downloads',
+    subtitle: 'Reading and online streaming are always free. Upgrade to download complete Surahs and Tafsir for offline use.',
+  },
+  muhasabah: {
+    title: 'Growth Paths & Weekly Mirror',
+    subtitle: 'Daily self-reflection is always free. Upgrade to unlock spiritual growth paths and weekly insights.',
+  },
+  adhan_voices: {
+    title: 'All Muezzin Voices & Custom Tones',
+    subtitle: 'Default Adhan is always free. Upgrade to unlock every Muezzin voice and import custom alert tones.',
+  },
+  backup: {
+    title: 'Local Backup & Transfer',
+    subtitle: 'Your data stays saved locally. Upgrade to export and import a full backup anytime.',
+  },
+};
+
+const PLUS_BENEFITS_AR: readonly string[] = [
   'التخطيط الأسبوعي والشهري والأجندة المستقبلية',
   'أهداف وخطط غير محدودة ومتابعة التقدم',
   'تسميع الحفظ الصوتي وتنزيل التلاوات بدون إنترنت',
@@ -66,12 +111,29 @@ const PLUS_BENEFITS: readonly string[] = [
   'جميع أصوات المؤذنين والنسخ الاحتياطي المحلي (JSON)',
 ];
 
-const MESSAGE: Partial<Record<PurchaseOutcome, string>> = {
+const PLUS_BENEFITS_EN: readonly string[] = [
+  'Weekly & Monthly Planners and future agenda scheduling',
+  'Unlimited goals and detailed progress tracking',
+  'Local Hifz voice practice & offline Quran audio downloads',
+  'Full Nearby Mosques directory with city & country search',
+  'Growth paths & weekly reflection mirror in Muhasabah',
+  'All Muezzin voices and full local JSON backup',
+];
+
+const MESSAGE_AR: Partial<Record<PurchaseOutcome, string>> = {
   purchased: 'تم تفعيل «الربانيون بلس» بنجاح على حسابك في Google Play.',
   pending: 'عملية الدفع قيد التأكيد من Google Play. ستتفعّل المزايا تلقائيًا فور اكتمالها.',
   canceled: 'تم إلغاء عملية الشراء.',
   unavailable: 'الاشتراك متاح عبر تطبيق Android المرتبط بمتجر Google Play.',
   error: 'تعذر إتمام العملية حاليًا. تحقق من الاتصال وحاول مجددًا.',
+};
+
+const MESSAGE_EN: Partial<Record<PurchaseOutcome, string>> = {
+  purchased: 'Al-Rabbaniyyun Plus is now active on your Google Play account.',
+  pending: 'Your Google Play payment is pending confirmation. Plus features will unlock automatically once complete.',
+  canceled: 'Purchase canceled.',
+  unavailable: 'Subscriptions are available through the Android app on Google Play.',
+  error: 'Unable to complete the purchase right now. Please check your connection and try again.',
 };
 
 export default function SubscriptionPrompt({
@@ -81,6 +143,8 @@ export default function SubscriptionPrompt({
   reason?: SubscriptionReason;
   onClose?: () => void;
 }) {
+  const locale = useLocale();
+  const isEn = locale === 'en';
   const [plans, setPlans] = useState<BillingPlan[]>([]);
   const [selectedPlan, setSelectedPlan] = useState<BasePlanId>('yearly');
   const [busy, setBusy] = useState(false);
@@ -96,15 +160,19 @@ export default function SubscriptionPrompt({
     };
   }, []);
 
-  const price = (id: BasePlanId) => plans.find((p) => p.basePlanId === id)?.price ?? FALLBACK[id];
+  const fallbackPrices = isEn ? FALLBACK_EN : FALLBACK_AR;
+  const price = (id: BasePlanId) => plans.find((p) => p.basePlanId === id)?.price ?? fallbackPrices[id];
   const hasTrial = plans.some((p) => p.basePlanId === 'yearly' && p.hasTrial) || plans.some((p) => p.hasTrial);
-  const copy = REASON_COPY[reason] ?? REASON_COPY.general;
+  const copyMap = isEn ? REASON_COPY_EN : REASON_COPY_AR;
+  const copy = copyMap[reason] ?? copyMap.general;
+  const benefits = isEn ? PLUS_BENEFITS_EN : PLUS_BENEFITS_AR;
+  const messages = isEn ? MESSAGE_EN : MESSAGE_AR;
 
   const buy = async (id: BasePlanId) => {
     setBusy(true);
     setMsg('');
     const outcome = await startPurchase(id);
-    setMsg(MESSAGE[outcome] ?? '');
+    setMsg(messages[outcome] ?? '');
     setBusy(false);
   };
 
@@ -114,21 +182,21 @@ export default function SubscriptionPrompt({
     const ent = await refreshEntitlement();
     setMsg(
       ent === null
-        ? (MESSAGE.error ?? '')
+        ? (messages.error ?? '')
         : ent.tier === 'premium'
-          ? 'تمت استعادة اشتراكك من حساب Google Play بنجاح.'
-          : 'لا يوجد اشتراك فعّال مرتبط بحساب Google Play الحالي.',
+          ? (isEn ? 'Your Google Play subscription has been restored.' : 'تمت استعادة اشتراكك من حساب Google Play بنجاح.')
+          : (isEn ? 'No active subscription was found for this Google Play account.' : 'لا يوجد اشتراك فعّال مرتبط بحساب Google Play الحالي.'),
     );
     setBusy(false);
   };
 
   return (
-    <section className="panel sub-prompt" role="region" aria-label="باقة الربانيون بلس">
+    <section className="panel sub-prompt" role="region" aria-label={isEn ? 'Al-Rabbaniyyun Plus' : 'باقة الربانيون بلس'}>
       <header className="sub-head">
         <div className="sub-head-main">
           <span className="sub-badge">
             <Crown size={15} aria-hidden="true" />
-            الربانيون بلس
+            {isEn ? 'Al-Rabbaniyyun Plus' : 'الربانيون بلس'}
           </span>
           <h2>{copy.title}</h2>
           <p className="sub-subtitle">{copy.subtitle}</p>
@@ -137,7 +205,7 @@ export default function SubscriptionPrompt({
           <button
             type="button"
             className="icon-btn sub-close"
-            aria-label="إغلاق عرض الاشتراك"
+            aria-label={isEn ? 'Close subscription prompt' : 'إغلاق عرض الاشتراك'}
             onClick={onClose}
           >
             <X size={18} aria-hidden="true" />
@@ -145,8 +213,8 @@ export default function SubscriptionPrompt({
         )}
       </header>
 
-      <ul className="sub-benefits" aria-label="مزايا الربانيون بلس">
-        {PLUS_BENEFITS.map((item) => (
+      <ul className="sub-benefits" aria-label={isEn ? 'Al-Rabbaniyyun Plus benefits' : 'مزايا الربانيون بلس'}>
+        {benefits.map((item) => (
           <li key={item}>
             <Check size={16} aria-hidden="true" />
             <span>{item}</span>
@@ -154,7 +222,7 @@ export default function SubscriptionPrompt({
         ))}
       </ul>
 
-      <div className="sub-plan-grid" role="radiogroup" aria-label="اختر الباقة المناسبة">
+      <div className="sub-plan-grid" role="radiogroup" aria-label={isEn ? 'Choose a plan' : 'اختر الباقة المناسبة'}>
         <button
           type="button"
           role="radio"
@@ -164,11 +232,15 @@ export default function SubscriptionPrompt({
           onClick={() => setSelectedPlan('yearly')}
         >
           <span className="sub-plan-tag">
-            <Sparkles size={13} aria-hidden="true" /> الأكثر توفيرًا (وفّر 50٪)
+            <Sparkles size={13} aria-hidden="true" /> {isEn ? 'Best Value (Save 50%)' : 'الأكثر توفيرًا (وفّر 50٪)'}
           </span>
-          <strong className="sub-plan-name">سنوي</strong>
+          <strong className="sub-plan-name">{isEn ? 'Yearly' : 'سنوي'}</strong>
           <span className="sub-plan-price">{price('yearly')}</span>
-          <span className="sub-plan-note">{hasTrial ? 'يشمل تجربة مجانية 7 أيام' : 'يتجدد سنويًا · إلغاء في أي وقت'}</span>
+          <span className="sub-plan-note">
+            {hasTrial
+              ? (isEn ? 'Includes 7-day free trial' : 'يشمل تجربة مجانية 7 أيام')
+              : (isEn ? 'Renews yearly · Cancel anytime' : 'يتجدد سنويًا · إلغاء في أي وقت')}
+          </span>
         </button>
 
         <button
@@ -179,9 +251,9 @@ export default function SubscriptionPrompt({
           disabled={busy}
           onClick={() => setSelectedPlan('monthly')}
         >
-          <strong className="sub-plan-name">شهري</strong>
+          <strong className="sub-plan-name">{isEn ? 'Monthly' : 'شهري'}</strong>
           <span className="sub-plan-price">{price('monthly')}</span>
-          <span className="sub-plan-note">دفع شهري مرن · إلغاء في أي وقت</span>
+          <span className="sub-plan-note">{isEn ? 'Flexible monthly billing · Cancel anytime' : 'دفع شهري مرن · إلغاء في أي وقت'}</span>
         </button>
 
         <button
@@ -192,9 +264,9 @@ export default function SubscriptionPrompt({
           disabled={busy}
           onClick={() => setSelectedPlan('lifetime')}
         >
-          <strong className="sub-plan-name">مدى الحياة</strong>
+          <strong className="sub-plan-name">{isEn ? 'Lifetime' : 'مدى الحياة'}</strong>
           <span className="sub-plan-price">{price('lifetime')}</span>
-          <span className="sub-plan-note">دفعة واحدة بدون تجديد تلقائي</span>
+          <span className="sub-plan-note">{isEn ? 'One-time payment · No recurring fees' : 'دفعة واحدة بدون تجديد تلقائي'}</span>
         </button>
       </div>
 
@@ -207,21 +279,21 @@ export default function SubscriptionPrompt({
         >
           <Crown size={17} aria-hidden="true" />
           {busy
-            ? 'جارٍ الاتصال بـ Google Play…'
+            ? (isEn ? 'Connecting to Google Play…' : 'جارٍ الاتصال بـ Google Play…')
             : selectedPlan === 'lifetime'
-              ? `شراء مدى الحياة · ${price('lifetime')}`
+              ? (isEn ? `Buy Lifetime · ${price('lifetime')}` : `شراء مدى الحياة · ${price('lifetime')}`)
               : selectedPlan === 'yearly' && hasTrial
-                ? `ابدأ التجربة المجانية 7 أيام · ثم ${price('yearly')}`
-                : `اشترك الآن عبر Google Play · ${price(selectedPlan)}`}
+                ? (isEn ? `Start 7-Day Free Trial · then ${price('yearly')}` : `ابدأ التجربة المجانية 7 أيام · ثم ${price('yearly')}`)
+                : (isEn ? `Subscribe via Google Play · ${price(selectedPlan)}` : `اشترك الآن عبر Google Play · ${price(selectedPlan)}`)}
         </button>
 
         <div className="sub-actions">
           <button type="button" className="soft-btn" disabled={busy} onClick={() => void restore()}>
-            <RefreshCw size={15} aria-hidden="true" /> استعادة الاشتراك
+            <RefreshCw size={15} aria-hidden="true" /> {isEn ? 'Restore Purchases' : 'استعادة الاشتراك'}
           </button>
           {onClose && (
             <button type="button" className="soft-btn" onClick={onClose}>
-              لاحقًا
+              {isEn ? 'Not now' : 'لاحقًا'}
             </button>
           )}
         </div>
@@ -230,7 +302,9 @@ export default function SubscriptionPrompt({
       <p className="sub-trust-note">
         <ShieldCheck size={15} aria-hidden="true" />
         <span>
-          يُدار الاشتراك بالكامل عبر حسابك في Google Play بدون إنشاء حساب إضافي، ويمكنك إلغاؤه في أي وقت من إعدادات متجر Google Play. تعمل الصلاحية أوفلاين حتى 14 يومًا.
+          {isEn
+            ? 'Managed securely through your Google Play account with no extra login required. Cancel anytime in Google Play settings. Works offline for up to 14 days.'
+            : 'يُدار الاشتراك بالكامل عبر حسابك في Google Play بدون إنشاء حساب إضافي، ويمكنك إلغاؤه في أي وقت من إعدادات متجر Google Play. تعمل الصلاحية أوفلاين حتى 14 يومًا.'}
         </span>
       </p>
 

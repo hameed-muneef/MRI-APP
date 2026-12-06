@@ -1,6 +1,7 @@
 // src/features/qibla/CompassDial.tsx
 import { useEffect, useRef } from 'react';
 import { continuousRotationAngle } from '../../lib/compass-math';
+import { useLocale } from '../../i18n/locale';
 
 interface Props {
   heading: number | null; // device heading (true north), degrees — null for static North-up reference
@@ -19,6 +20,7 @@ export default function CompassDial({
   aligned = false,
   live = true,
 }: Props) {
+  const isEn = useLocale() === 'en';
   const dialRef = useRef<HTMLDivElement>(null);
   const renderedAngleRef = useRef<number | null>(null);
 
@@ -36,13 +38,13 @@ export default function CompassDial({
 
   if (digitalOnly) {
     return (
-      <div className="qibla-digital" aria-label="عرض رقمي">
+      <div className="qibla-digital" aria-label={isEn ? 'Digital Qibla readout' : 'عرض رقمي'}>
         <div className="qibla-digital-row">
-          <span>القبلة</span>
+          <span>{isEn ? 'Qibla' : 'القبلة'}</span>
           <strong>{Math.round(qibla)}°</strong>
         </div>
         <div className="qibla-digital-row">
-          <span>جهازك</span>
+          <span>{isEn ? 'Your Device' : 'جهازك'}</span>
           <strong>{live && heading !== null ? `${Math.round(heading)}°` : '—'}</strong>
         </div>
       </div>
@@ -53,7 +55,11 @@ export default function CompassDial({
     <div
       className={`qibla-compass ${aligned ? 'is-aligned' : ''} ${!live ? 'is-static' : ''}`}
       dir="ltr"
-      aria-label={live ? 'بوصلة القبلة المباشرة' : 'مؤشر زاوية القبلة من الشمال الحقيقي'}
+      aria-label={
+        live
+          ? (isEn ? 'Live Qibla compass' : 'بوصلة القبلة المباشرة')
+          : (isEn ? 'Qibla bearing from true north' : 'مؤشر زاوية القبلة من الشمال الحقيقي')
+      }
     >
       <div className="qibla-marker-top" aria-hidden="true" />
       <div className="qibla-dial" ref={dialRef}>

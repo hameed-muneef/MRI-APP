@@ -1,9 +1,11 @@
 // منتقي الوقت المشترك: ساعة ١٢ + دقيقة + AM/PM، يُخزَّن داخليًا بصيغة 24 ساعة HH:MM.
 import {toLatinDigits} from './lib/ui-numbers';
+import {useLocale} from './i18n/locale';
 const toArabicDigits = (input: string) => toLatinDigits(input);
 const clockMinutes=(value:string)=>{const match=/^(\d{1,2}):(\d{2})$/.exec(value);if(!match)return 0;return Math.min(1439,Number(match[1])*60+Number(match[2]))};
 const clockValue=(minutes:number)=>`${String(Math.floor(minutes/60)).padStart(2,'0')}:${String(minutes%60).padStart(2,'0')}`;
 export function TaskTimeSelect({value,label,onChange}:{value:string;label:string;onChange:(value:string)=>void}){
+  const isEn=useLocale()==='en';
   const selected=clockMinutes(value);
   const hour24=Math.floor(selected/60),minute=selected%60;
   const isPm=hour24>=12;
@@ -13,13 +15,13 @@ export function TaskTimeSelect({value,label,onChange}:{value:string;label:string
   const fmtDigit=(n:number)=>String(n).padStart(2,'0');
   const setTimeValue=(nextHour12:number,nextMinute:number,nextPm:boolean)=>onChange(clockValue(((nextHour12%12)+(nextPm?12:0))*60+nextMinute));
   return <span className="task-time-selects" dir="ltr" aria-label={label}>
-    <select aria-label={`${label} - الساعة`} value={String(hour12).padStart(2,'0')} onChange={event=>setTimeValue(Number(event.target.value),minute,isPm)}>
+    <select aria-label={isEn?`${label} - Hour`:`${label} - الساعة`} value={String(hour12).padStart(2,'0')} onChange={event=>setTimeValue(Number(event.target.value),minute,isPm)}>
       {hours.map(item=><option key={item} value={String(item).padStart(2,'0')}>{fmtDigit(item)}</option>)}
     </select><span aria-hidden="true">:</span>
-    <select aria-label={`${label} - الدقيقة`} value={String(minute).padStart(2,'0')} onChange={event=>setTimeValue(hour12,Number(event.target.value),isPm)}>
+    <select aria-label={isEn?`${label} - Minute`:`${label} - الدقيقة`} value={String(minute).padStart(2,'0')} onChange={event=>setTimeValue(hour12,Number(event.target.value),isPm)}>
       {minutes.map(item=><option key={item} value={String(item).padStart(2,'0')}>{fmtDigit(item)}</option>)}
     </select>
-    <select className="task-time-period" aria-label={`${label} - الفترة`} value={isPm?'PM':'AM'} onChange={event=>setTimeValue(hour12,minute,event.target.value==='PM')}>
+    <select className="task-time-period" aria-label={isEn?`${label} - AM/PM`:`${label} - الفترة`} value={isPm?'PM':'AM'} onChange={event=>setTimeValue(hour12,minute,event.target.value==='PM')}>
       <option value="AM">AM</option>
       <option value="PM">PM</option>
     </select>

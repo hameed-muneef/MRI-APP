@@ -129,7 +129,7 @@ public class ReminderAlarmService extends Service {
 
         int id = intent.getIntExtra(ReminderActionReceiver.EXTRA_ID, 0);
         String title = intent.getStringExtra(ReminderActionReceiver.EXTRA_TITLE);
-        if (title == null || title.isEmpty()) title = "تذكير";
+        if (title == null || title.isEmpty()) title = LocaleHelper.getString(this, R.string.reminder_default_title);
         String body = intent.getStringExtra(ReminderActionReceiver.EXTRA_BODY);
         if (body == null) body = "";
         int snoozeMinutes = intent.getIntExtra(ReminderActionReceiver.EXTRA_SNOOZE_MINUTES, ReminderActionReceiver.DEFAULT_SNOOZE_MINUTES);
@@ -182,9 +182,9 @@ public class ReminderAlarmService extends Service {
             .setAutoCancel(true)
             .setContentIntent(contentPi)
             .setDeleteIntent(deletePi);
-        builder.addAction(0, "إيقاف", ReminderActionReceiver.actionIntent(
+        builder.addAction(0, LocaleHelper.getString(this, R.string.action_stop), ReminderActionReceiver.actionIntent(
             this, ReminderActionReceiver.ACTION_STOP, id, title, body, channelId, 0, soundKey, rawSound));
-        builder.addAction(0, "تأجيل " + NativeReminderQueue.arabicDigits(snoozeMinutes) + " د", ReminderActionReceiver.actionIntent(
+        builder.addAction(0, LocaleHelper.formatSnoozeAction(this, snoozeMinutes), ReminderActionReceiver.actionIntent(
             this, ReminderActionReceiver.ACTION_SNOOZE, id, title, body, channelId, snoozeMinutes, soundKey, rawSound));
         return builder.build();
     }

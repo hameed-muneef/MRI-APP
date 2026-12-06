@@ -40,6 +40,7 @@ import MirrorPanel from './MirrorPanel';
 import {useEntitlement} from '../../subscription/useEntitlement';
 import {canUseAdvancedMuhasabah} from '../../subscription/gates';
 import SubscriptionPrompt from '../../subscription/SubscriptionPrompt';
+import {useLocale} from '../../i18n/locale';
 import './reflection.css';
 
 type Reflection = {id: string; date: string; text: string};
@@ -54,7 +55,7 @@ type Props = {
 type MuhasabahTab = 'today' | 'tracks' | 'mirror';
 type ComposeMode = 'structured' | 'free';
 
-const GUIDED_PROMPTS = [
+const GUIDED_PROMPTS_AR = [
   'ما الطاعة التي سرّت قلبي اليوم؟',
   'ما التقصير الذي أريد إصلاحه غدًا؟',
   'كيف كان حضوري في الصلاة اليوم؟',
@@ -62,6 +63,32 @@ const GUIDED_PROMPTS = [
   'ما الكلمة أو الموقف الذي أستغفر الله منه؟',
   'ما خطوتي العملية الأولى غدًا؟',
 ];
+
+const GUIDED_PROMPTS_EN = [
+  'Which act of worship brought joy to my heart today?',
+  'What shortcoming do I want to improve tomorrow?',
+  'How present was my heart during prayer today?',
+  'What blessing am I thanking Allah for today?',
+  'What word or moment do I seek Allah’s forgiveness for?',
+  'What is my first practical step tomorrow?',
+];
+
+const PILLAR_EN: Record<string, string> = {
+  prayers: 'Prayers on time',
+  quran: 'Quran Wird',
+  adhkar: 'Morning & Evening Adhkar',
+  tongue: 'Guarding tongue & anger',
+  witr: 'Qiyam al-Layl or Witr',
+  charity: 'Kindness, family ties, or charity',
+};
+
+const MOOD_EN: Record<HeartMoodId, {label: string; hint: string}> = {
+  serene: {label: 'Serene', hint: 'Tranquility and presence of heart'},
+  grateful: {label: 'Grateful', hint: 'Thankful for Allah’s blessings'},
+  striving: {label: 'Striving', hint: 'Sincere effort and perseverance'},
+  tired: {label: 'Weary', hint: 'Low energy needing gentleness'},
+  repentant: {label: 'Repentant', hint: 'Returning in Istighfar and renewal'},
+};
 
 function computeStreakDays(dates: Set<string>, todayKey: string): number {
   let streak = 0;
@@ -84,7 +111,7 @@ function isWithinLastDays(dateStr: string, todayKey: string, days: number): bool
   return diffDays >= 0 && diffDays < days;
 }
 
-function DailyRing({percent}: {percent: number}) {
+function DailyRing({percent, isEn}: {percent: number; isEn: boolean}) {
   const radius = 25;
   const circumference = 2 * Math.PI * radius;
   const clamped = Math.max(0, Math.min(100, percent));
@@ -106,13 +133,17 @@ function DailyRing({percent}: {percent: number}) {
           strokeDashoffset={offset}
         />
       </svg>
-      <div className="refl-ring-val">{clamped.toLocaleString('ar')}٪</div>
+      <div className="refl-ring-val">{isEn ? `${clamped}%` : `${clamped.toLocaleString('ar')}٪`}</div>
     </div>
   );
 }
 
 // محاسبة النفس: تجربة هادئة ومنظّمة لوقفة اليوم، ومسارات التغيير، ومرآة الفترة السابقة.
 export default function ReflectionView({reflections, onAdd, onEdit, onDelete, navigate}: Props) {
+  const locale = useLocale();
+  const isEn = locale === 'en';
+  const fmtNum = (n: number) => (isEn ? String(n) : n.toLocaleString('ar'));
+  const GUIDED_PROMPTS = isEn ? GUIDED_PROMPTS_EN : GUIDED_PROMPTS_AR;
   const entitlement = useEntitlement();
   const canUseDeep = canUseAdvancedMuhasabah(entitlement.premium, entitlement.enforced);
   const todayKey = today();
@@ -259,7 +290,7 @@ export default function ReflectionView({reflections, onAdd, onEdit, onDelete, na
     return {total: reflections.length, weekCount, streak, activeTracksCount: activeTracks.length};
   }, [reflections, activeDates, todayKey, activeTracks.length]);
 
-  const lastSevenDays = useMemo(() => buildLastSevenDays(todayKey), [todayKey]);
+  const lastSevenDays = useMemo(() => buildLastSevenDays(todayKey, locale), [todayKey, locale]);
 
   const selectedDayReflections = useMemo(
     () => reflections.filter(r => r.date === selectedDate),
@@ -284,7 +315,7 @@ export default function ReflectionView({reflections, onAdd, onEdit, onDelete, na
         gratitude,
         istighfar,
         pledge,
-        moodLabel: moodOption?.label,
+        moodLabel: moodOption ? (isEn ? MOOD_EN[moodOption.id].label : moodOption.label) : undefined,
       });
     } else {
       if (!canSaveFree) return;
@@ -346,19 +377,21 @@ export default function ReflectionView({reflections, onAdd, onEdit, onDelete, na
   });
 
   const pillarProgress = Math.round((selectedChecked.length / DAILY_PILLARS.length) * 100);
+  const PrevIcon = isEn ? ChevronLeft : ChevronRight;
+  const NextIcon = isEn ? ChevronRight : ChevronLeft;
 
   return <>
     <div className="page-intro">
-      <span className="eyebrow">حاسب نفسك</span>
-      <h1>وقفة مع النفس</h1>
+      <span className="eyebrow">{isEn ? 'Self-Reflection' : 'حاسب نفسك'}</span>
+      <h1>{isEn ? 'A Quiet Pause for the Heart' : 'وقفة مع النفس'}</h1>
     </div>
 
-    <div className="switch-row" role="tablist" aria-label="أقسام المحاسبة والأوراد">
-      <button type="button" role="tab" aria-selected={true} className="selected" onClick={() => navigate('reflect')}><PenLine size={17}/> محاسبة النفس</button>
-      <button type="button" role="tab" aria-selected={false} onClick={() => navigate('wird')}><Flower2 size={17}/> زكِّ نفسك</button>
+    <div className="switch-row" role="tablist" aria-label={isEn ? 'Reflection and Wirds sections' : 'أقسام المحاسبة والأوراد'}>
+      <button type="button" role="tab" aria-selected={true} className="selected" onClick={() => navigate('reflect')}><PenLine size={17}/> {isEn ? 'Self-Reflection' : 'محاسبة النفس'}</button>
+      <button type="button" role="tab" aria-selected={false} onClick={() => navigate('wird')}><Flower2 size={17}/> {isEn ? 'Purify Your Soul' : 'زكِّ نفسك'}</button>
     </div>
 
-    <div className="refl-inner-tabs" role="tablist" aria-label="أقسام محاسبة النفس">
+    <div className="refl-inner-tabs" role="tablist" aria-label={isEn ? 'Self-reflection tabs' : 'أقسام محاسبة النفس'}>
       <button
         type="button"
         role="tab"
@@ -367,7 +400,7 @@ export default function ReflectionView({reflections, onAdd, onEdit, onDelete, na
         onClick={() => setActiveTab('today')}
       >
         <CalendarDays size={16} aria-hidden="true"/>
-        <span>وقفة اليوم</span>
+        <span>{isEn ? 'Today’s Pause' : 'وقفة اليوم'}</span>
       </button>
       <button
         type="button"
@@ -377,9 +410,9 @@ export default function ReflectionView({reflections, onAdd, onEdit, onDelete, na
         onClick={() => setActiveTab('tracks')}
       >
         <Compass size={16} aria-hidden="true"/>
-        <span>مسارات التغيير</span>
+        <span>{isEn ? 'Growth Tracks' : 'مسارات التغيير'}</span>
         {stats.activeTracksCount > 0 && (
-          <em className="refl-tab-count">{stats.activeTracksCount.toLocaleString('ar')}</em>
+          <em className="refl-tab-count">{fmtNum(stats.activeTracksCount)}</em>
         )}
       </button>
       <button
@@ -390,51 +423,51 @@ export default function ReflectionView({reflections, onAdd, onEdit, onDelete, na
         onClick={() => setActiveTab('mirror')}
       >
         <BarChart3 size={16} aria-hidden="true"/>
-        <span>مرآة الفترة</span>
+        <span>{isEn ? 'Period Mirror' : 'مرآة الفترة'}</span>
       </button>
     </div>
 
     {activeTab === 'today' && (
       <div className="refl-today-stack">
         {isToday && previousPledge && (
-          <section className="panel refl-pledge-banner" aria-label="تذكير بعهد الأمس">
+          <section className="panel refl-pledge-banner" aria-label={isEn ? 'Yesterday’s pledge reminder' : 'تذكير بعهد الأمس'}>
             <div className="refl-pledge-head">
-              <div className="refl-pledge-tag">عهدك بالأمس</div>
-              <small className="muted">{formatReflectionDateAr(previousPledge.date)}</small>
+              <div className="refl-pledge-tag">{isEn ? 'Yesterday’s Pledge' : 'عهدك بالأمس'}</div>
+              <small className="muted">{formatReflectionDateAr(previousPledge.date, locale)}</small>
             </div>
-            <p className="refl-pledge-text">«{previousPledge.text}»</p>
+            <p className="refl-pledge-text">{isEn ? `"${previousPledge.text}"` : `«${previousPledge.text}»`}</p>
             <div className="refl-pledge-actions">
               <button type="button" className="primary" onClick={() => resolvePreviousPledge('kept')}>
-                <Check size={15} aria-hidden="true"/> وفّيت به بحمد الله
+                <Check size={15} aria-hidden="true"/> {isEn ? 'I kept it, Alhamdulillah' : 'وفّيت به بحمد الله'}
               </button>
               <button type="button" className="soft-btn" onClick={() => resolvePreviousPledge('renewed')}>
-                <RotateCcw size={15} aria-hidden="true"/> أجدّد النية اليوم
+                <RotateCcw size={15} aria-hidden="true"/> {isEn ? 'Renew intention today' : 'أجدّد النية اليوم'}
               </button>
             </div>
           </section>
         )}
 
-        <section className="panel refl-hero-card" aria-label="ملخص اليوم وتصفح الأيام">
+        <section className="panel refl-hero-card" aria-label={isEn ? 'Daily summary and day navigation' : 'ملخص اليوم وتصفح الأيام'}>
           <div className="refl-date-nav">
             <button
               type="button"
               className="soft-btn refl-nav-btn"
               onClick={goPrevDay}
-              aria-label="اليوم السابق"
+              aria-label={isEn ? 'Previous day' : 'اليوم السابق'}
             >
-              <ChevronRight size={16} aria-hidden="true"/>
-              <span>السابق</span>
+              <PrevIcon size={16} aria-hidden="true"/>
+              <span>{isEn ? 'Previous' : 'السابق'}</span>
             </button>
 
             <div className="refl-date-center">
-              <strong>{formatReflectionDateAr(selectedDate)}</strong>
+              <strong>{formatReflectionDateAr(selectedDate, locale)}</strong>
               {!isToday && (
                 <button
                   type="button"
                   className="refl-return-today"
                   onClick={() => setSelectedDate(todayKey)}
                 >
-                  <RotateCcw size={12} aria-hidden="true"/> العودة لليوم
+                  <RotateCcw size={12} aria-hidden="true"/> {isEn ? 'Back to Today' : 'العودة لليوم'}
                 </button>
               )}
             </div>
@@ -444,36 +477,44 @@ export default function ReflectionView({reflections, onAdd, onEdit, onDelete, na
               className="soft-btn refl-nav-btn"
               onClick={goNextDay}
               disabled={isToday}
-              aria-label="اليوم التالي"
+              aria-label={isEn ? 'Next day' : 'اليوم التالي'}
             >
-              <span>التالي</span>
-              <ChevronLeft size={16} aria-hidden="true"/>
+              <span>{isEn ? 'Next' : 'التالي'}</span>
+              <NextIcon size={16} aria-hidden="true"/>
             </button>
           </div>
 
           <div className="refl-hero-summary">
-            <DailyRing percent={dailyReadinessPct}/>
+            <DailyRing percent={dailyReadinessPct} isEn={isEn}/>
             <div className="refl-hero-copy">
               <h3>
-                {dailyReadinessPct === 100
-                  ? 'أتممت ميزان يومك بحمد الله'
-                  : doneDailyItems > 0
-                    ? `أنجزت ${doneDailyItems.toLocaleString('ar')} من ${totalDailyItems.toLocaleString('ar')} ${isToday ? 'اليوم' : 'في هذا اليوم'}`
-                    : isToday
-                      ? 'دقيقتان هادئتان لمحاسبة نفسك اليوم'
-                      : 'استعراض سجل هذا اليوم'}
+                {isEn
+                  ? (dailyReadinessPct === 100
+                      ? 'You completed today’s checklist, Alhamdulillah'
+                      : doneDailyItems > 0
+                        ? `Completed ${doneDailyItems} of ${totalDailyItems} ${isToday ? 'today' : 'on this day'}`
+                        : isToday
+                          ? 'Two quiet minutes to reflect today'
+                          : 'Reviewing this day’s record')
+                  : (dailyReadinessPct === 100
+                      ? 'أتممت ميزان يومك بحمد الله'
+                      : doneDailyItems > 0
+                        ? `أنجزت ${doneDailyItems.toLocaleString('ar')} من ${totalDailyItems.toLocaleString('ar')} ${isToday ? 'اليوم' : 'في هذا اليوم'}`
+                        : isToday
+                          ? 'دقيقتان هادئتان لمحاسبة نفسك اليوم'
+                          : 'استعراض سجل هذا اليوم')}
               </h3>
               <p className="refl-meta-line">
-                سلسلة {stats.streak.toLocaleString('ar')} أيام متتالية
+                {isEn ? `${stats.streak}-day streak` : `سلسلة ${stats.streak.toLocaleString('ar')} أيام متتالية`}
                 <span aria-hidden="true"> · </span>
-                {stats.activeTracksCount.toLocaleString('ar')} مسارات نشطة
+                {isEn ? `${stats.activeTracksCount} active tracks` : `${stats.activeTracksCount.toLocaleString('ar')} مسارات نشطة`}
                 <span aria-hidden="true"> · </span>
-                {stats.weekCount.toLocaleString('ar')} وقفات هذا الأسبوع
+                {isEn ? `${stats.weekCount} entries this week` : `${stats.weekCount.toLocaleString('ar')} وقفات هذا الأسبوع`}
               </p>
             </div>
           </div>
 
-          <div className="refl-week-strip" role="group" aria-label="سجل آخر سبعة أيام — اضغط على أي يوم لاستعراضه">
+          <div className="refl-week-strip" role="group" aria-label={isEn ? 'Last 7 days — tap any day to view' : 'سجل آخر سبعة أيام — اضغط على أي يوم لاستعراضه'}>
             {lastSevenDays.map(day => {
               const active = activeDates.has(day.key);
               const isSelected = day.key === selectedDate;
@@ -484,10 +525,10 @@ export default function ReflectionView({reflections, onAdd, onEdit, onDelete, na
                   aria-pressed={isSelected}
                   className={`refl-day-cell${active ? ' is-done' : ''}${day.isToday ? ' is-today' : ''}${isSelected ? ' is-selected' : ''}`}
                   onClick={() => setSelectedDate(day.key)}
-                  title={formatReflectionDateAr(day.key)}
+                  title={formatReflectionDateAr(day.key, locale)}
                 >
                   <span className="refl-day-dot" aria-hidden="true">
-                    {active ? <Check size={12}/> : day.dayNum.toLocaleString('ar')}
+                    {active ? <Check size={12}/> : fmtNum(day.dayNum)}
                   </span>
                   <span className="refl-day-label">{day.label}</span>
                 </button>
@@ -496,22 +537,26 @@ export default function ReflectionView({reflections, onAdd, onEdit, onDelete, na
           </div>
         </section>
 
-        <section className="panel" aria-label="ميزان اليوم السريع">
+        <section className="panel" aria-label={isEn ? 'Quick daily checklist' : 'ميزان اليوم السريع'}>
           <div className="refl-section-head">
             <div>
-              <h3>{isToday ? '١. ميزان اليوم السريع' : 'ميزان هذا اليوم'}</h3>
+              <h3>{isEn ? (isToday ? '1. Quick Daily Checklist' : 'This Day’s Checklist') : (isToday ? '١. ميزان اليوم السريع' : 'ميزان هذا اليوم')}</h3>
               <p className="small muted">
-                {isToday
-                  ? 'علّم على ما وفّقك الله إليه بلمسة واحدة — يُحفظ تلقائيًا.'
-                  : 'يمكنك مراجعة وتحديث محاور هذا اليوم في أي وقت.'}
+                {isEn
+                  ? (isToday
+                      ? 'Tap what Allah guided you to complete — saved automatically.'
+                      : 'You can review or update this day’s checklist anytime.')
+                  : (isToday
+                      ? 'علّم على ما وفّقك الله إليه بلمسة واحدة — يُحفظ تلقائيًا.'
+                      : 'يمكنك مراجعة وتحديث محاور هذا اليوم في أي وقت.')}
               </p>
             </div>
             <div className="refl-score-text" aria-live="polite">
-              {selectedChecked.length.toLocaleString('ar')} / {DAILY_PILLARS.length.toLocaleString('ar')} · {pillarProgress.toLocaleString('ar')}٪
+              {fmtNum(selectedChecked.length)} / {fmtNum(DAILY_PILLARS.length)} · {isEn ? `${pillarProgress}%` : `${pillarProgress.toLocaleString('ar')}٪`}
             </div>
           </div>
 
-          <div className="refl-pillars-grid" role="group" aria-label="محاور المحاسبة اليومية">
+          <div className="refl-pillars-grid" role="group" aria-label={isEn ? 'Daily reflection pillars' : 'محاور المحاسبة اليومية'}>
             {DAILY_PILLARS.map(pillar => {
               const checked = selectedChecked.includes(pillar.id);
               return (
@@ -523,7 +568,7 @@ export default function ReflectionView({reflections, onAdd, onEdit, onDelete, na
                   onClick={() => togglePillar(pillar.id)}
                 >
                   {checked ? <CheckCircle2 size={18} aria-hidden="true"/> : <Circle size={18} aria-hidden="true"/>}
-                  <span>{pillar.label}</span>
+                  <span>{isEn ? (PILLAR_EN[pillar.id] ?? pillar.label) : pillar.label}</span>
                 </button>
               );
             })}
@@ -531,14 +576,14 @@ export default function ReflectionView({reflections, onAdd, onEdit, onDelete, na
         </section>
 
         {tracksForSelectedDay.length > 0 ? (
-          <section className="panel" aria-label="متابعة مسارات التغيير لهذا اليوم">
+          <section className="panel" aria-label={isEn ? 'Active growth tracks for today' : 'متابعة مسارات التغيير لهذا اليوم'}>
             <div className="refl-section-head">
               <div>
-                <h3>{isToday ? '٢. مساراتك النشطة اليوم' : 'مسارات التغيير في هذا اليوم'}</h3>
-                <p className="small muted">سجّل التزامك أو توبتك وتجديدك بضغطة واحدة.</p>
+                <h3>{isEn ? (isToday ? '2. Your Active Tracks Today' : 'Growth Tracks on This Day') : (isToday ? '٢. مساراتك النشطة اليوم' : 'مسارات التغيير في هذا اليوم')}</h3>
+                <p className="small muted">{isEn ? 'Log your commitment or repentance and renewal with one tap.' : 'سجّل التزامك أو توبتك وتجديدك بضغطة واحدة.'}</p>
               </div>
               <button type="button" className="soft-btn refl-reminder-btn" onClick={() => setActiveTab('tracks')}>
-                تفاصيل المسارات
+                {isEn ? 'Track Details' : 'تفاصيل المسارات'}
               </button>
             </div>
             <div className="refl-quick-tracks">
@@ -549,19 +594,21 @@ export default function ReflectionView({reflections, onAdd, onEdit, onDelete, na
                 return (
                   <div key={track.id} className="refl-quick-track-row">
                     <div className="refl-quick-track-info">
-                      <strong>{masked ? 'مسار تخلّي خاص •••' : track.title}</strong>
+                      <strong>{masked ? (isEn ? 'Private habit track •••' : 'مسار تخلّي خاص •••') : track.title}</strong>
                       <small className="muted">
-                        {track.kind === 'qurbah' ? 'بناء قُربة' : 'تخلّي'} · التزام {trackStats.doneCount.toLocaleString('ar')}/{track.targetDays.toLocaleString('ar')} ({trackStats.percent.toLocaleString('ar')}٪)
+                        {isEn
+                          ? `${track.kind === 'qurbah' ? 'Building Good Habit' : 'Leaving Habit'} · ${trackStats.doneCount}/${track.targetDays} (${trackStats.percent}%)`
+                          : `${track.kind === 'qurbah' ? 'بناء قُربة' : 'تخلّي'} · التزام ${trackStats.doneCount.toLocaleString('ar')}/${track.targetDays.toLocaleString('ar')} (${trackStats.percent.toLocaleString('ar')}٪)`}
                       </small>
                     </div>
-                    <div className="refl-quick-track-btns" role="group" aria-label={`حالة ${masked ? 'المسار الخاص' : track.title}`}>
+                    <div className="refl-quick-track-btns" role="group" aria-label={isEn ? `Status for ${masked ? 'private track' : track.title}` : `حالة ${masked ? 'المسار الخاص' : track.title}`}>
                       <button
                         type="button"
                         className={`refl-mark-btn is-done${mark === 'done' ? ' is-active' : ''}`}
                         aria-pressed={mark === 'done'}
                         onClick={() => handleMarkTrackDay(track.id, selectedDate, mark === 'done' ? null : 'done')}
                       >
-                        <Check size={14} aria-hidden="true"/> التزمت
+                        <Check size={14} aria-hidden="true"/> {isEn ? 'Kept' : 'التزمت'}
                       </button>
                       <button
                         type="button"
@@ -569,7 +616,7 @@ export default function ReflectionView({reflections, onAdd, onEdit, onDelete, na
                         aria-pressed={mark === 'repented'}
                         onClick={() => handleMarkTrackDay(track.id, selectedDate, mark === 'repented' ? null : 'repented')}
                       >
-                        <RotateCcw size={13} aria-hidden="true"/> تُبت
+                        <RotateCcw size={13} aria-hidden="true"/> {isEn ? 'Repented' : 'تُبت'}
                       </button>
                     </div>
                   </div>
@@ -579,40 +626,46 @@ export default function ReflectionView({reflections, onAdd, onEdit, onDelete, na
           </section>
         ) : (
           isToday && activeTracks.length === 0 && (
-            <section className="panel refl-tracks-cta" aria-label="ابدأ مسار تغيير">
+            <section className="panel refl-tracks-cta" aria-label={isEn ? 'Start a growth track' : 'ابدأ مسار تغيير'}>
               <div className="refl-tracks-cta-body">
-                <div className="refl-pledge-tag">تحلية وتخلية</div>
-                <h3>هل تريد بناء قُربة أو ترك عادة لمدة ٢١ يومًا؟</h3>
-                <p className="small muted">حدّد هدفًا لـ ٧ أو ٢١ أو ٤٠ يومًا وتابع نسبة التزامك وسلسلة ثباتك يومًا بيوم.</p>
+                <div className="refl-pledge-tag">{isEn ? 'Purification & Growth' : 'تحلية وتخلية'}</div>
+                <h3>{isEn ? 'Want to build a good deed or leave a habit for 21 days?' : 'هل تريد بناء قُربة أو ترك عادة لمدة ٢١ يومًا؟'}</h3>
+                <p className="small muted">{isEn ? 'Set a 7, 21, or 40-day goal and track your commitment and streak day by day.' : 'حدّد هدفًا لـ ٧ أو ٢١ أو ٤٠ يومًا وتابع نسبة التزامك وسلسلة ثباتك يومًا بيوم.'}</p>
               </div>
               <button type="button" className="primary" onClick={() => setActiveTab('tracks')}>
-                <Plus size={16} aria-hidden="true"/> ابدأ مسارك الأول
+                <Plus size={16} aria-hidden="true"/> {isEn ? 'Start Your First Track' : 'ابدأ مسارك الأول'}
               </button>
             </section>
           )
         )}
 
-        <section className="panel" aria-label={isToday ? 'نبض القلب ووقفة اليوم' : 'حالة القلب ومراجعات هذا اليوم'}>
+        <section className="panel" aria-label={isEn ? (isToday ? 'Heart check-in & daily journal' : 'Heart state & reflections for this day') : (isToday ? 'نبض القلب ووقفة اليوم' : 'حالة القلب ومراجعات هذا اليوم')}>
           <div className="refl-mood-block">
             <div className="refl-section-head">
               <div>
-                <h3>{isToday ? `${tracksForSelectedDay.length > 0 ? '٣.' : '٢.'} كيف كان قلبك اليوم؟` : 'حالة قلبك في هذا اليوم'}</h3>
-                <p className="small muted">لمسة لطيفة توثّق أثر الطاعات على قلبك.</p>
+                <h3>
+                  {isEn
+                    ? (isToday ? `${tracksForSelectedDay.length > 0 ? '3.' : '2.'} How was your heart today?` : 'State of your heart on this day')
+                    : (isToday ? `${tracksForSelectedDay.length > 0 ? '٣.' : '٢.'} كيف كان قلبك اليوم؟` : 'حالة قلبك في هذا اليوم')}
+                </h3>
+                <p className="small muted">{isEn ? 'A gentle note capturing the impact of worship on your heart.' : 'لمسة لطيفة توثّق أثر الطاعات على قلبك.'}</p>
               </div>
             </div>
-            <div className="refl-moods" role="group" aria-label="اختيار حالة القلب">
+            <div className="refl-moods" role="group" aria-label={isEn ? 'Choose heart state' : 'اختيار حالة القلب'}>
               {HEART_MOODS.map(mood => {
                 const active = selectedMood === mood.id;
+                const moodLabel = isEn ? MOOD_EN[mood.id].label : mood.label;
+                const moodHint = isEn ? MOOD_EN[mood.id].hint : mood.hint;
                 return (
                   <button
                     key={mood.id}
                     type="button"
                     className={`refl-mood-chip${active ? ' is-active' : ''}`}
                     aria-pressed={active}
-                    title={mood.hint}
+                    title={moodHint}
                     onClick={() => chooseMood(mood.id)}
                   >
-                    {mood.label}
+                    {moodLabel}
                   </button>
                 );
               })}
@@ -621,7 +674,7 @@ export default function ReflectionView({reflections, onAdd, onEdit, onDelete, na
 
           {isToday && (
             <div className="refl-write-block">
-              <div className="refl-mode-switch" role="tablist" aria-label="طريقة كتابة المحاسبة">
+              <div className="refl-mode-switch" role="tablist" aria-label={isEn ? 'Reflection writing mode' : 'طريقة كتابة المحاسبة'}>
                 <button
                   type="button"
                   role="tab"
@@ -629,7 +682,7 @@ export default function ReflectionView({reflections, onAdd, onEdit, onDelete, na
                   className={composeMode === 'structured' ? 'is-active' : ''}
                   onClick={() => setComposeMode('structured')}
                 >
-                  وقفة منظّمة (٣ خطوات)
+                  {isEn ? 'Guided Pause (3 Steps)' : 'وقفة منظّمة (٣ خطوات)'}
                 </button>
                 <button
                   type="button"
@@ -638,43 +691,43 @@ export default function ReflectionView({reflections, onAdd, onEdit, onDelete, na
                   className={composeMode === 'free' ? 'is-active' : ''}
                   onClick={() => setComposeMode('free')}
                 >
-                  كتابة حرة
+                  {isEn ? 'Free Writing' : 'كتابة حرة'}
                 </button>
               </div>
 
               {composeMode === 'structured' ? (
                 <div className="refl-structured-form">
                   <label className="refl-field">
-                    <span>نعمة أحمد الله عليها اليوم (شكر)</span>
+                    <span>{isEn ? 'A blessing I thank Allah for today (Shukr)' : 'نعمة أحمد الله عليها اليوم (شكر)'}</span>
                     <textarea
                       rows={2}
                       value={gratitude}
                       onChange={e => setGratitude(e.target.value)}
-                      placeholder="مثال: يسّر الله لي صلاة الفجر، أو عافية في أهلي…"
+                      placeholder={isEn ? 'e.g., Allah made Fajr easy for me, or health for my family…' : 'مثال: يسّر الله لي صلاة الفجر، أو عافية في أهلي…'}
                     />
                   </label>
                   <label className="refl-field">
-                    <span>تقصير أو موقف أستغفر الله منه (محاسبة)</span>
+                    <span>{isEn ? 'A shortcoming I seek Allah’s forgiveness for (Muhasabah)' : 'تقصير أو موقف أستغفر الله منه (محاسبة)'}</span>
                     <textarea
                       rows={2}
                       value={istighfar}
                       onChange={e => setIstighfar(e.target.value)}
-                      placeholder="مثال: تسرّعت في الغضب، أو أخّرت وردي…"
+                      placeholder={isEn ? 'e.g., Spoke in haste, or delayed my daily Wird…' : 'مثال: تسرّعت في الغضب، أو أخّرت وردي…'}
                     />
                   </label>
                   <label className="refl-field">
-                    <span>عهد وخطوة واحدة عملية لغدٍ (مشارطة)</span>
+                    <span>{isEn ? 'One practical pledge for tomorrow (Musharatah)' : 'عهد وخطوة واحدة عملية لغدٍ (مشارطة)'}</span>
                     <textarea
                       rows={2}
                       value={pledge}
                       onChange={e => setPledge(e.target.value)}
-                      placeholder="سنذكّرك بهذا العهد غدًا بإذن الله…"
+                      placeholder={isEn ? 'We will remind you of this pledge tomorrow, insha’Allah…' : 'سنذكّرك بهذا العهد غدًا بإذن الله…'}
                     />
                   </label>
                 </div>
               ) : (
                 <>
-                  <div className="refl-prompts" role="group" aria-label="أسئلة مساعدة للمحاسبة">
+                  <div className="refl-prompts" role="group" aria-label={isEn ? 'Guided reflection prompts' : 'أسئلة مساعدة للمحاسبة'}>
                     {GUIDED_PROMPTS.map(prompt => (
                       <button key={prompt} type="button" className="refl-prompt-chip" onClick={() => applyPrompt(prompt)}>
                         {prompt}
@@ -683,8 +736,8 @@ export default function ReflectionView({reflections, onAdd, onEdit, onDelete, na
                   </div>
                   <textarea
                     rows={5}
-                    aria-label="مراجعتي الخاصة"
-                    placeholder="اكتب لنفسك فقط… اختر سؤالًا من الأعلى أو عبّر بحرية."
+                    aria-label={isEn ? 'My private reflection' : 'مراجعتي الخاصة'}
+                    placeholder={isEn ? 'Write privately for yourself… pick a prompt above or express freely.' : 'اكتب لنفسك فقط… اختر سؤالًا من الأعلى أو عبّر بحرية.'}
                     value={reflection}
                     onChange={e => setReflection(e.target.value)}
                   />
@@ -693,7 +746,7 @@ export default function ReflectionView({reflections, onAdd, onEdit, onDelete, na
 
               {savedNotice && (
                 <div className="refl-saved-toast" role="status" aria-live="polite">
-                  <Check size={15} aria-hidden="true"/> تم حفظ وقفتك على جهازك بأمان.
+                  <Check size={15} aria-hidden="true"/> {isEn ? 'Your reflection was saved securely on your device.' : 'تم حفظ وقفتك على جهازك بأمان.'}
                 </div>
               )}
 
@@ -704,7 +757,7 @@ export default function ReflectionView({reflections, onAdd, onEdit, onDelete, na
                   onClick={save}
                   disabled={composeMode === 'structured' ? !canSaveStructured : !canSaveFree}
                 >
-                  <ShieldCheck size={17} aria-hidden="true"/> حفظ خاص على جهازي
+                  <ShieldCheck size={17} aria-hidden="true"/> {isEn ? 'Save Privately on Device' : 'حفظ خاص على جهازي'}
                 </button>
               </div>
             </div>
@@ -713,17 +766,17 @@ export default function ReflectionView({reflections, onAdd, onEdit, onDelete, na
           {(selectedDayReflections.length > 0 || !isToday) && (
             <div className="refl-day-entries">
               <div className="refl-list-head">
-                <h4>{isToday ? 'ما كتبته اليوم' : 'مراجعات هذا اليوم'}</h4>
+                <h4>{isEn ? (isToday ? 'What you wrote today' : 'Reflections on this day') : (isToday ? 'ما كتبته اليوم' : 'مراجعات هذا اليوم')}</h4>
                 <button type="button" className="soft-btn refl-reminder-btn" onClick={() => setActiveTab('mirror')}>
-                  <BarChart3 size={14} aria-hidden="true"/> مرآة الفترة والأرشيف
+                  <BarChart3 size={14} aria-hidden="true"/> {isEn ? 'Period Mirror & Archive' : 'مرآة الفترة والأرشيف'}
                 </button>
               </div>
 
               {selectedDayReflections.length === 0 ? (
                 <div className="refl-day-empty">
-                  <p className="muted">لم تُسجّل مراجعة مكتوبة في هذا اليوم.</p>
+                  <p className="muted">{isEn ? 'No written reflection recorded for this day.' : 'لم تُسجّل مراجعة مكتوبة في هذا اليوم.'}</p>
                   <button type="button" className="soft-btn" onClick={() => setSelectedDate(todayKey)}>
-                    العودة لوقفة اليوم
+                    {isEn ? 'Return to Today’s Pause' : 'العودة لوقفة اليوم'}
                   </button>
                 </div>
               ) : (
@@ -733,29 +786,29 @@ export default function ReflectionView({reflections, onAdd, onEdit, onDelete, na
                       <div className="refl-edit-box">
                         <textarea
                           rows={4}
-                          aria-label="تعديل المراجعة"
+                          aria-label={isEn ? 'Edit reflection' : 'تعديل المراجعة'}
                           value={editDraft}
                           onChange={e => setEditDraft(e.target.value)}
                         />
                         <div className="refl-edit-actions">
-                          <button type="button" className="soft-btn" onClick={() => { setEditingId(null); setEditDraft(''); }}><X size={15}/> إلغاء</button>
-                          <button type="button" className="primary" onClick={commitEdit} disabled={!editDraft.trim()}><Check size={15}/> حفظ التعديل</button>
+                          <button type="button" className="soft-btn" onClick={() => { setEditingId(null); setEditDraft(''); }}><X size={15}/> {isEn ? 'Cancel' : 'إلغاء'}</button>
+                          <button type="button" className="primary" onClick={commitEdit} disabled={!editDraft.trim()}><Check size={15}/> {isEn ? 'Save Changes' : 'حفظ التعديل'}</button>
                         </div>
                       </div>
                     ) : (
                       <div className="refl-entry-body">
                         <div className="refl-entry-top">
-                          <small className="muted">{formatReflectionDateAr(r.date)}</small>
+                          <small className="muted">{formatReflectionDateAr(r.date, locale)}</small>
                           <div className="refl-entry-actions">
                             {onEdit && (
-                              <button type="button" className="icon-btn" aria-label="تعديل المراجعة" onClick={() => startEdit(r)}>
+                              <button type="button" className="icon-btn" aria-label={isEn ? 'Edit reflection' : 'تعديل المراجعة'} onClick={() => startEdit(r)}>
                                 <PenLine size={16}/>
                               </button>
                             )}
                             <button
                               type="button"
                               className="icon-btn danger"
-                              aria-label="حذف المراجعة"
+                              aria-label={isEn ? 'Delete reflection' : 'حذف المراجعة'}
                               onClick={() => setConfirmDeleteId(confirmDeleteId === r.id ? null : r.id)}
                             >
                               <Trash2 size={17}/>
@@ -765,15 +818,15 @@ export default function ReflectionView({reflections, onAdd, onEdit, onDelete, na
                         <p className="refl-entry-text">{r.text}</p>
                         {confirmDeleteId === r.id && (
                           <div className="refl-confirm-delete" role="alert">
-                            <span>هل تريد حذف هذه المراجعة نهائيًا؟</span>
+                            <span>{isEn ? 'Permanently delete this reflection?' : 'هل تريد حذف هذه المراجعة نهائيًا؟'}</span>
                             <div className="refl-confirm-btns">
-                              <button type="button" className="soft-btn" onClick={() => setConfirmDeleteId(null)}>إلغاء</button>
+                              <button type="button" className="soft-btn" onClick={() => setConfirmDeleteId(null)}>{isEn ? 'Cancel' : 'إلغاء'}</button>
                               <button
                                 type="button"
                                 className="selected refl-danger-btn"
                                 onClick={() => { onDelete(r.id); setConfirmDeleteId(null); }}
                               >
-                                تأكيد الحذف
+                                {isEn ? 'Confirm Delete' : 'تأكيد الحذف'}
                               </button>
                             </div>
                           </div>
@@ -787,9 +840,9 @@ export default function ReflectionView({reflections, onAdd, onEdit, onDelete, na
           )}
 
           <div className="refl-reminder-row">
-            <span className="small muted">أفضل وقت للمحاسبة: دقيقتان هادئتان قبل النوم</span>
+            <span className="small muted">{isEn ? 'Best time for reflection: two quiet minutes before sleep' : 'أفضل وقت للمحاسبة: دقيقتان هادئتان قبل النوم'}</span>
             <button type="button" className="soft-btn refl-reminder-btn" onClick={() => navigate('settings')}>
-              <Bell size={14} aria-hidden="true"/> ضبط تذكير ليلي
+              <Bell size={14} aria-hidden="true"/> {isEn ? 'Set Nightly Reminder' : 'ضبط تذكير ليلي'}
             </button>
           </div>
         </section>
@@ -839,7 +892,7 @@ export default function ReflectionView({reflections, onAdd, onEdit, onDelete, na
       )
     )}
 
-    <div className="hint"><ShieldCheck size={17} aria-hidden="true"/> تُحفظ مراجعاتك ومساراتك محليًا على جهازك فقط، ولا تُرفع إلى أي خادم خارجي.</div>
+    <div className="hint"><ShieldCheck size={17} aria-hidden="true"/> {isEn ? 'Your reflections and tracks are stored privately on your device only and are never uploaded.' : 'تُحفظ مراجعاتك ومساراتك محليًا على جهازك فقط، ولا تُرفع إلى أي خادم خارجي.'}</div>
   </>;
 }
 
