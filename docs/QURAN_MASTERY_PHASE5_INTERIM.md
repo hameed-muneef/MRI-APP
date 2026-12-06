@@ -1,4 +1,4 @@
-> Historical record only. The user removed Tajweed lessons on 23 November2026. The interim section, external links and checklist are no longer in the application or required scope.
+> Historical record only. The user removed Tajweed lessons on 23 November 2026. The interim section, external links and checklist are no longer in the application or required scope. The browser results below describe that historical implementation, not current external-link availability or device behavior.
 
 # Phase 5 interim: external reading, not embedded lessons
 

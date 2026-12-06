@@ -1,12 +1,12 @@
 # Google Play Readiness Audit — Al-Rabbaniyyun (الربانيون)
 
-> **حالة الوثيقة: تقرير بتاريخ 2026-11-21.** أرقامه وحكمه يخصّان ذلك التاريخ. تغيّرت بعده: الاستحقاق صار محليًا (PR-01)، والنص الصريح مُنع (PR-03)، وأُضيفت CSP (PR-04)، وبيانات المساجد والحديث والأذان مرشّحة للخروج من الحزمة (PR-05).
+> **حالة الوثيقة: لقطة تدقيق بتاريخ 2026-11-21؛ ليست تقييمًا حاليًا للجاهزية.** أرقامها وأحكامها وتوصيات Play Console تخصّ البناء والإعداد اللذين فُحصا آنذاك. `LOCAL_ONLY` يصف إعداد/بناء محددًا ولا يعني غياب تكاملات Supabase والمصادقة وقاعدة البيانات والمدفوعات من المصدر. لم يُعَد التحقق من حالة النشر أو بيانات المتجر في هذا التقرير.
 
 **Audit date:** 2026-11-21  
 **Auditor role:** Senior Android release engineer + Google Play policy reviewer (AI-assisted)  
-**Scope:** React 18 + Vite + TypeScript app wrapped with Capacitor 8 for Android, Supabase backend, LOCAL_ONLY native mode, Quran reader, prayer-time/adhan notifications, Qibla, nearby mosques (offline OSM dataset), background audio (hls.js/MediaPlayer), hosted on Cloudflare.
+**Scope (as inspected 2026-11-21):** React 18 + Vite + TypeScript app wrapped with Capacitor 8 for Android, Supabase integration in the repository, the then-inspected `LOCAL_ONLY` native mode, Quran reader, prayer-time/adhan notifications, Qibla, nearby mosques (offline OSM dataset), background audio (hls.js/MediaPlayer), and Cloudflare hosting.
 
-**Verdict (2026-11-21, after remediation): CONDITIONAL GO — code-side blockers are cleared; release is blocked only on external steps** (deploy the privacy/delete pages, configure the signing secrets, Play Console declarations, and the 12-tester × 14-day closed test). See §1.0 for the current status of each blocker.
+**Historical verdict (2026-11-21, after the remediation recorded at that time): CONDITIONAL GO.** The audit then assessed listed code blockers as cleared and listed external release steps as pending. This is not a current go/no-go decision; re-check the exact Android artifact, deployment, Play Console declarations, and testing requirements before release.
 
 ---
 
@@ -119,9 +119,9 @@ Remaining external steps (cannot be completed in the repository):
 - **Fix:** Gate the hadith UI behind a feature flag or remove the routes; add a test.
 
 ### R9 — UGC moderation/reporting/blocking
-- **Evidence:** The web app has circles, courses, study questions, comments. The Android build is LOCAL_ONLY, so no UGC is shared off-device; but if any future build enables cloud features on Android, Play requires reporting + blocking for UGC.
+- **Evidence (2026-11-21 snapshot):** The repository has circles, courses, study questions, and comments. The inspected Android build/config was described as `LOCAL_ONLY`; this does not establish the state of every build or erase cloud-capable code. Reassess moderation/reporting/blocking for the exact artifact and enabled features.
 - **Policy:** User-generated content. Cite: https://support.google.com/googleplay/android-developer/answer/9876937.
-- **Fix:** Keep Android LOCAL_ONLY (no accounts) for v1; document that cloud/UGC features are web-only until moderation exists. If enabled later, implement report/block before release.
+- **Fix (historical recommendation):** Keep the audited Android build limited to its reviewed local configuration until the exact cloud/UGC behavior and moderation obligations are assessed; do not describe cloud features as web-only unless the selected build/config proves that boundary.
 
 ### R10 — Families / target audience declaration
 - **Evidence:** No target-audience declaration in repo. The app is religious, all ages. If declared as targeting children, Families policy (no ads, restricted data) applies; if not, declare 13+.
@@ -138,8 +138,8 @@ Remaining external steps (cannot be completed in the repository):
 - **Fix:** Re-measure after removing hadith; consider code-splitting if still over budget.
 
 ### R13 — Third-party SDK inventory for Data safety
-- **Evidence:** Capacitor plugins (LocalNotifications, AppLauncher); hls.js; no ads SDK; no analytics/crash SDK (`grep` for firebase/analytics/sentry returned none except the optional `google-services.json`). Supabase is present in `src/auth.ts` for the optional web build but `LOCAL_ONLY` is forced on native, so no Supabase client is created. Prayer times are computed on-device (`src/usePrayerTimes.ts`); the aladhan API call was removed.
-- **Fix:** In Play Console Data safety, declare **no data collected/shared** for the Android build. The only network requests are user-triggered content loads (city search text to Open-Meteo, Quran audio, live radio, fonts) and are disclosed in `public/privacy.html`.
+- **Evidence (2026-11-21 snapshot):** The inspected configuration was reported to force `LOCAL_ONLY` on native. Supabase/auth integrations exist in the repository; their presence or non-activation in that inspected build does not determine the behavior of another artifact.
+- **Fix (for the artifact under review):** Re-inventory SDKs, network behavior, permissions, and collected/shared data for the exact Android build before completing Play Console Data safety. The 2026-11-21 report's recommendation for its inspected local-only build is historical and must not be copied as a current declaration without verification.
 
 ---
 
@@ -230,13 +230,13 @@ Remaining external steps (cannot be completed in the repository):
 
 *Note: Have a lawyer review this; it is a draft, not legal advice.*
 
-### 6.2 Data safety form answers (Android / LOCAL_ONLY build)
+### 6.2 Historical Data safety draft (Android / LOCAL_ONLY build inspected 2026-11-21; re-verify before use)
 
 - Does your app collect or share any of the required user data types? **No** (for the Android local-only build).
 - Is all user data collected by your app encrypted in transit? **N/A — no data collected.** (If cloud mode is enabled later, answer Yes — HTTPS only.)
 - Do you provide a way for users to request that their data be deleted? **Yes** (web deletion URL; Android stores data only on-device, uninstalling removes it).
 - Location: not collected; processed on-device. Disclose in the form's "Data types" as "not collected" but mention in the privacy policy.
-- If a future build enables Supabase on Android, redo this section and declare: email/identifiers (collected, for auth), user content (stored), encrypted in transit (yes), deletion (yes).
+- If the selected build enables Supabase or other cloud features, reassess and declare the actual identifiers, user content, encryption, and deletion behavior. These draft answers are not a current Play Console submission.
 
 ### 6.3 Permission declaration texts (Play Console forms)
 

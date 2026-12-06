@@ -18,8 +18,9 @@ const plan = (page: Page) => page.evaluate(k => JSON.parse(localStorage.getItem(
 const state = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem('rabbani-v1') || '{}'));
 
 async function openTasks(page: Page) {
-  await page.locator('.mobile-nav').getByRole('button', {name: 'حياتي'}).click();
-  await page.getByRole('button', {name: 'الأجندة'}).first().click();
+  await page.locator('.mobile-nav').getByRole('button', {name: 'الرئيسية'}).click();
+  await page.locator('.home-today-list').click();
+  await expect(page.locator('.today-tasks-view')).toBeVisible();
 }
 const planDayButton = (page: Page) =>
   page.locator('.today-tasks-view').locator('li, article, div')

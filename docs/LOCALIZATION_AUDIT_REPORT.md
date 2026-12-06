@@ -1,8 +1,10 @@
 # Al-Rabbaniyyun (الربانيون) — Full Internationalization (i18n) & Localization (l10n) Audit & Implementation Report
 
+> **Implementation record, not device sign-off:** the source implementation described below is present, but the Android notification/media/device checklist in §4 remains unchecked. Native runtime behavior has not been verified on a physical Android device.
+
 ## 1. Architecture Overview
 **Al-Rabbaniyyun** (`com.alrabbaniyoon.app`) is a hybrid **Capacitor + React/TypeScript + Native Android (Java)** application.  
-To guarantee instant, zero-reinstall Arabic (`ar`, RTL) ↔ English (`en`, LTR) switching across **both** the UI layer and native Android background services/notifications:
+The implementation provides Arabic (`ar`, RTL) ↔ English (`en`, LTR) locale switching across the UI layer and native Android resources/services; timing, persistence, and notification behavior still require the device checks listed below:
 
 1. **Android Native Layer (`android/app/src/main/`)**:
    - `res/values/strings.xml` (English default, 58 grouped resources, zero duplicates)
@@ -83,7 +85,7 @@ To guarantee instant, zero-reinstall Arabic (`ar`, RTL) ↔ English (`en`, LTR) 
 | **Prophetic Hadiths** | **Keep Arabic matn (`lang="ar"`)**; localize library UI chrome, filters, and search labels. | Preserves scholarly accuracy of the Arabic text. |
 | **User-Created Data (Tasks, Goals, Journal)** | **Store verbatim in user's written language** (`localStorage` / IndexedDB). | User notes must never be overwritten when toggling UI language. |
 | **Dates & Prayer Times** | **Dynamic `Intl.DateTimeFormat`** (`ar-EG-u-nu-latn` vs `en-US`) + bilingual Umm al-Qura Hijri month formatter (`src/hijri.ts`). | Natural date & clock formatting in both locales without external APIs. |
-| **Android Notification Channels & Actions** | **Resolved via `LocaleHelper.localizedContext(context)`** from `res/values/strings.xml` and `res/values-ar/strings.xml`. | Works reliably in background AlarmManager & Foreground Services even when app UI is closed. |
+| **Android Notification Channels & Actions** | Implemented through `LocaleHelper.localizedContext(context)` and localized resources. | Background AlarmManager/Foreground Service display and channel behavior are not device-verified; see the unchecked Android checklist below. |
 
 ---
 

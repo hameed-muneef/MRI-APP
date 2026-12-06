@@ -1,6 +1,6 @@
 # Full System Health Check — الربانيون
 
-> **حالة الوثيقة: فحص تاريخي.** يصف خادم Supabase غير قائم في المسار الحي. راجع `docs/README.md`.
+> **حالة الوثيقة: لقطة تاريخية؛ تاريخ/commit الفحص الأصلي غير مسجلين.** أعداد الاختبارات ونتائج Lighthouse والبناء وفحص النطاق الحي أدناه نتائج مسجلة من بيئتها وقت الفحص، وليست تحققًا من الحالة الحالية. وجود تكاملات Supabase في المصدر أو كونها غير مفعّلة في إعداد معين لا يثبت حالة النشر الحالية. راجع `docs/README.md`.
 
 ## 1. Architecture Overview
 - Frontend: React + Vite SPA (TypeScript strict).
@@ -54,19 +54,13 @@
 - Admin page responsive + dark overrides.
 - Mobile/tablet no overflow (tested 785px).
 
-## 7. Automated Test Results
-- npm test: 218/218 pass before the current dedupe regression assertion; targeted notification suite is being rerun after the new migration/test.
-- npm test: **218/218 pass** after the dedupe migration/test.
-- Targeted notification suite: **25/25 pass**.
-- Lighthouse on the authenticated local home: Accessibility **100**, Best Practices **100**, SEO **100**, with no reported failures.
-- Production preview verified `/about/` returns real static HTML with Arabic `h1`, unique title, canonical, robots, and 2 JSON-LD blocks.
-- Live-domain check (`https://alrabbaniyun.com/about/`) currently returns the older SPA shell instead of the new static page; the current workspace build must be deployed to Cloudflare Pages before claiming the public SEO fixes are live.
-- `npm run build:cloudflare` now validates the deployment artifact and passed: 14 public SEO pages plus sitemap, with Cloudflare PDF redirects generated.
-- tsc --noEmit: clean.
-- npm run build: success.
-- quran:check: valid (114 surahs, 6236 verses).
-- prayer:check: **OK**, all five reference cities within 3 minutes on the current run.
-- deploy:check: safe.
+## 7. Automated Test Results — historical snapshot (original run date/commit not recorded)
+- The report recorded `npm test` at **218/218** after the dedupe migration/test and the targeted notification suite at **25/25**. These are historical run totals, not current test status.
+- Lighthouse on the authenticated local home was recorded as Accessibility **100**, Best Practices **100**, SEO **100**; this is a dated local observation, not a current or production Lighthouse result.
+- A production preview was recorded as serving static HTML at `/about/` with Arabic `h1`, unique title, canonical, robots, and 2 JSON-LD blocks.
+- An external live-domain check recorded `https://alrabbaniyun.com/about/` serving the older SPA shell at that time. The observation does not establish the current live-domain state.
+- `npm run build:cloudflare` was recorded as passing for 14 public SEO pages plus sitemap and Cloudflare PDF redirects.
+- The report also recorded clean `tsc --noEmit`, successful `npm run build`, valid `quran:check` (114 surahs, 6236 verses), `prayer:check` within 3 minutes for five cities, and safe `deploy:check`; dates/commit are not retained, so these are historical results only.
 
 ## 8. Remaining Issues / Blockers
 - P0/P1: none known.

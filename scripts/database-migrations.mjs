@@ -15,7 +15,7 @@ export async function readMigrations() {
   const names = await readdir(directory);
   const ordered = [...legacy, ...names.filter(name => name.endsWith('.sql') && !legacy.includes(name)).sort()];
   return Promise.all(ordered.map(async name => {
-    const sql = await readFile(new URL(name, directory), 'utf8');
+    const sql = (await readFile(new URL(name, directory), 'utf8')).replace(/\r\n?/g, '\n');
     return {name, sql, checksum:createHash('sha256').update(sql).digest('hex')};
   }));
 }

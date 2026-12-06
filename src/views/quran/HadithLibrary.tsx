@@ -1,5 +1,5 @@
 import {useCallback, useEffect, useMemo, useRef, useState} from 'react';
-import {Bookmark, BookmarkCheck, Check, ChevronLeft, ChevronRight, Copy, Eye, EyeOff, ExternalLink, GraduationCap, PenLine, Plus, Search, Share2, Trash2} from 'lucide-react';
+import {Bookmark, BookmarkCheck, Check, ChevronLeft, ChevronRight, Copy, Eye, EyeOff, GraduationCap, PenLine, Plus, Search, Share2, Trash2} from 'lucide-react';
 import type {MemorizationPassage, PassageState, QuranLearningState} from '../../quran/types';
 import {applyReview, dateKey, utcStamp} from '../../quran/learning';
 import {uid} from '../../id';
@@ -479,7 +479,6 @@ export default function HadithLibrary({collectionKey, mode, state, onState, noti
                 <button className="soft-btn hdl-icon" type="button" aria-label={isEn ? 'Private reflection' : 'تأمل خاص'} title={isEn ? 'Private reflection' : 'تأمل خاص'} aria-expanded={reflectingId === item.id} onClick={() => { setReflectingId(reflectingId === item.id ? null : item.id); setReflectionDraft(''); }}><PenLine size={17}/></button>
                 <button className="soft-btn hdl-icon" type="button" aria-label={isEn ? 'Copy Hadith' : 'نسخ الحديث'} title={isEn ? 'Copy' : 'نسخ'} onClick={() => copyHadith(item)}><Copy size={17}/></button>
                 <button className="soft-btn hdl-icon" type="button" aria-label={isEn ? 'Share Hadith' : 'مشاركة الحديث'} title={isEn ? 'Share' : 'مشاركة'} onClick={() => shareHadith(item)}><Share2 size={17}/></button>
-                {item.reference_url && <a className="soft-btn hdl-icon" href={item.reference_url} target="_blank" rel="noopener noreferrer" aria-label={isEn ? 'View source on sunnah.com' : 'المصدر على sunnah.com'} title={isEn ? 'Source' : 'المصدر'}><ExternalLink size={17}/></a>}
               </div>
               {reflectingId === item.id && <div className="quran-inline-form">
                 <textarea aria-label={isEn ? 'Personal Hadith reflection' : 'تأمل شخصي في الحديث'} value={reflectionDraft} onChange={event => setReflectionDraft(event.target.value)} maxLength={2000} placeholder={isEn ? 'Private personal reflection (What action will you apply?)' : 'تأمل شخصي خاص (ما العمل الذي ستطبقه؟)'}/>

@@ -1,10 +1,12 @@
-# Smart Coach enhancement: stage 5 plan
+# Smart Coach enhancement: stage 5 plan and implementation snapshot
 
-Branch: feature/smart-coach-enhancement, from main 59bde38. Baseline tag: baseline/smart-coach-before-enhancement-20261127. Plan only. No app code written, no commits made.
+> Historical plan snapshot: the original gap assessment below was written 2026-11-27 and is not a description of the current implementation. The current coach source includes deterministic, local rule-based suggestions and scheduling/workload/Quran-review logic in `src/coach/smart.ts`, with corresponding tests. These rules use app state; they are not generative AI or learned/predictive personalization. Further personalization/AI remains future work unless separately implemented and reviewed.
+
+Branch at plan creation: feature/smart-coach-enhancement, from main 59bde38. Baseline tag: baseline/smart-coach-before-enhancement-20261127. The original plan did not itself implement app code.
 
 ## 0. Is anything conversational in the coach today?
 
-No. I searched src/coach for chat, questions, free-text inputs, speech, network calls and any AI service. Nothing matched. The coach UI is made of buttons, switches, tabs and static text. All numbers come from fixed rules in src/coach/smart.ts, engine.ts, habit.ts and course.ts. It has no network calls, and the app is built with LOCAL_ONLY = true (src/config.ts), so cloud sync is off in this build.
+Historical assessment (2026-11-27): no chat, free-text input, speech, network calls, or AI service was found in the coach. The UI was described as buttons, switches, tabs, and static text; suggestions came from deterministic rules. This did not establish the status of other integrations or deployment. The coach remains a rule-based feature; no AI-generated advice is implied.
 
 One item for him to judge: the 3-step "what is the smart coach" panel I added (CoachHowTo, in CoachToday.tsx) is static explanatory text with previous/next/close. It asks nothing and answers nothing. I think it is acceptable. If he reads it as onboarding, I will remove it.
 

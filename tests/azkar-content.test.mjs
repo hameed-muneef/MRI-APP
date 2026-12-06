@@ -4,15 +4,17 @@ import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 
 const sha256 = value => createHash('sha256').update(value).digest('hex');
+const canonicalBuffer = buffer => Buffer.from(buffer.toString('utf8').replace(/\r\n?/g, '\n'), 'utf8');
 
 for (const lang of ['ar', 'en', 'tr']) {
   const buffer = readFileSync(new URL(`../public/azkar/${lang}.json`, import.meta.url));
+  const canonical = canonicalBuffer(buffer);
   const data = JSON.parse(buffer.toString('utf8'));
   const manifest = JSON.parse(readFileSync(new URL('../public/azkar/manifest.json', import.meta.url), 'utf8'));
 
   test(`Azkar ${lang} asset matches its manifest checksum`, () => {
-    assert.equal(sha256(buffer), manifest.files[lang].sha256);
-    assert.equal(buffer.length, manifest.files[lang].bytes);
+    assert.equal(sha256(canonical), manifest.files[lang].sha256);
+    assert.equal(canonical.length, manifest.files[lang].bytes);
   });
 
   test(`Azkar ${lang} has 132 categories and at least 180 adhkar`, () => {

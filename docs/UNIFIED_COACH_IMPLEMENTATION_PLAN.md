@@ -1,6 +1,8 @@
-# Unified Coach: implementation plan
+# Unified Coach: implementation plan and status snapshot
 
-Branch: `feature/unified-coach` (from `main` at 6f9e13c). Concept: "مدرّب واحد لكل أهدافك" (private File, 26 Nov 2026).
+> Snapshot of the plan recorded 2026-11-27; test totals and pending CI status below belong to that point in time. The coach engine, UI, and deterministic local suggestions are implemented in `src/coach/` and exercised by unit/E2E tests. Remaining roadmap items and CI/device readiness must be assessed separately; no generative AI or machine-learning personalization is claimed.
+
+Branch at the time: `feature/unified-coach` (from `main` at 6f9e13c). Concept: "مدرّب واحد لكل أهدافك" (private File, 26 Nov 2026).
 
 ## Goal
 One local coaching engine that reads a goal, its pace and its log, and proposes load changes. Hifz is one template. Phase 1 applies the engine to Goals (`src/StrongGoals.tsx`, `src/goal-plan.ts`).

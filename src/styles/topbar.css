@@ -423,4 +423,10 @@ html:root:root:root:root:root[data-theme] #root .app.app main.main header.topbar
   html:root:root:root:root:root[data-theme] #root .app.app main.main header.topbar .top-actions {
     gap: 6px !important;
   }
+  html:root:root:root:root:root[data-theme] #root .app.app main.main header.topbar > .crumb strong.crumb-current {
+    white-space: normal !important;
+    overflow: visible !important;
+    overflow-wrap: anywhere;
+    text-overflow: clip !important;
+  }
 }

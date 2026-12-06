@@ -278,6 +278,7 @@
 #root .app .reciters-tabs button.active,
 #root .app .reciter-btn-listen.selected{color:var(--on-primary,#fff)}
 #root .app .reciter-btn-listen{color:var(--primary)}
+#root .app .reciter-btn-listen.selected{background:#174a3c;border-color:#174a3c;color:#fff}
 
 .reciters-scope-bar{display:flex;align-items:center;gap:8px;min-width:0}
 .reciters-scope-label{font-size:12px;font-weight:700;color:var(--muted);white-space:nowrap;flex-shrink:0}

@@ -1,5 +1,7 @@
 # Quran mastery, Phase 3 review
 
+> Historical implementation and verification snapshot (including external CI run `45202118546`, commit `6adf8d5`). Results below apply to the stated run/branch, not the current worktree or release state.
+
 Scope approved: shared audio ownership, cancellation and reciter changes, narration separation, in-session understanding, attribution, local deletable notes. No merge, release, auth/cloud activation or Phase 4.
 
 ## Audio capability matrix
@@ -40,7 +42,7 @@ Run `npm run lint`, `npm run test:unit`, `npm test`, `npm run quran:check`, `npm
 
 Physical-device microphone/call/background behavior and actual screen-reader use remain pending from Phase 2. Android native completion receipt changes compile successfully in the unsigned check below; device behavior remains unverified before release. No estimated timing is accepted as verse alignment.
 
-Review this PR on top of the unmerged Phase 2 branch. Do not merge either phase without separate authorization.
+At the time of this review, the PR was to be reviewed on top of an unmerged Phase 2 branch; that branch/PR status is historical and is not a current merge-state assertion. Do not infer release authorization from this record.
 
 ### Follow-up verification
 

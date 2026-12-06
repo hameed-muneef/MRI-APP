@@ -1,5 +1,7 @@
 # Phase 4: plans and smart revision
 
+> Historical implementation snapshot; the original review date/commit is not recorded here. Test/build results below describe the Phase 4 review; the later Phase 7 document records follow-up checks. They do not establish current release or physical-device readiness.
+
 Authorization: original requirements and the user's 23 November instruction to complete remaining phases sequentially. No merge/release. Local-only and canonical Quran constraints unchanged.
 
 ## Working scope
@@ -14,10 +16,10 @@ Authorization: original requirements and the user's 23 November instruction to c
 
 ## Data and regression
 
-Optional plan fields extend existing schema without migration/deleting data. Legacy `rabbani-v1` remains unchanged, no sync/auth. Plan passages contain canonical references only. `MasteryPlanning` is absent during a focused session to avoid clutter.
+Optional plan fields extend existing schema without migration/deleting data. Legacy `rabbani-v1` remains unchanged; this mastery subsystem does not sync plans/evidence through auth or cloud. Plan passages contain canonical references only. `MasteryPlanning` is absent during a focused session to avoid clutter.
 
 ## Verification
 
 249 unit tests pass, including multi-surah exact coverage, future-only edits, timezone midnight/DST, 14-item absence with maximum 3 daily, paused exclusion, overlap reconciliation and reminder suppression. Four new browser tests pass desktop/mobile with actual create/edit/pause/resume, session defaults, catch-up preview/consent and screenshots. Existing audio/session/understanding regression cases passed in both projects; combined runner process was killed after its final test output, so the six Phase3/4 mobile cases were rerun as a bounded completed command. Type-check and production build pass (existing large-chunk warning retained).
 
-GUI quality: mobile plan card readable, controls reachable above navigation. Desktop backlog initially cramped the date/label row; flex wrapping was added and the rerender was inspected: labels, dates and buttons are now readable without the narrow column wrap. No physical-device or actual screen-reader pass claimed. Final broad regression and unsigned Android compile will be repeated on the delivered combined branch in Phase 7.
+GUI quality: mobile plan card readable, controls reachable above navigation. Desktop backlog initially cramped the date/label row; flex wrapping was added and the rerender was inspected: labels, dates and buttons are now readable without the narrow column wrap. No physical-device or actual screen-reader pass claimed. The later Phase 7 record contains follow-up regression and unsigned Android compile results for its stated revision.

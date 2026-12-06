@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import {mkdtempSync, readFileSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
+import {fileURLToPath} from 'node:url';
 import {QURAN_HAFS_PATH, quranAssetRevision} from '../scripts/quran-revision.mjs';
 
 const viteConfig = readFileSync(new URL('../vite.config.ts', import.meta.url), 'utf8');
@@ -39,7 +40,7 @@ test('vite.config.ts بيستخدم الدالة ومفيش مراجعة مكت�
 });
 
 test('مراجعة الملف الحقيقي متطابقة مع حساب مستقل', () => {
-  const revision = quranAssetRevision(new URL(`../${QURAN_HAFS_PATH}`, import.meta.url).pathname);
+  const revision = quranAssetRevision(fileURLToPath(new URL(`../${QURAN_HAFS_PATH}`, import.meta.url)));
   assert.match(revision, /^kfgqpc-hafs-[0-9a-f]{16}$/);
   assert.equal(revision, quranAssetRevision());
 });

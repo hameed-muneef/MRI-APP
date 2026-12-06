@@ -2,7 +2,7 @@ import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {describe,expect,it} from 'vitest';
 
-const html=readFileSync('index.html','utf8');
+const html=readFileSync('index.html','utf8').replace(/\r\n?/g,'\n');
 const netlify=readFileSync('netlify.toml','utf8');
 
 function parse(policy:string){
