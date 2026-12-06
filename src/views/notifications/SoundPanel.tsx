@@ -27,6 +27,9 @@ import {
 } from '../../sounds/custom-store';
 import {BUNDLED_ADHAN_SOUNDS, EID_TAKBEERAT_SOUNDS} from '../../sounds/adhan-catalog';
 import {NOTIFICATION_TONES} from '../../sounds/notification-tones';
+import {useEntitlement} from '../../subscription/useEntitlement';
+import {canUseCustomAudioLibrary, isAdhanVoiceUnlocked} from '../../subscription/gates';
+import SubscriptionPrompt from '../../subscription/SubscriptionPrompt';
 
 const MAX_SIZE = 10 * 1024 * 1024;
 const CHANNEL_LABELS: Record<NotificationChannel, string> = {
@@ -139,6 +142,7 @@ function useLocalCustomLibrary(): {
 
 export function SoundSelectField({value, onChange, allowNone = true, defaultLabel = 'الافتراضي', hideTakbeer = false, showTones = true}:
   {value: string | undefined; onChange: (id: string | undefined) => void; allowNone?: boolean; defaultLabel?: string; hideTakbeer?: boolean; showTones?: boolean}) {
+  const entitlement = useEntitlement();
   const cloud = useCloudSounds();
   const {items: localCustom} = useLocalCustomLibrary();
   const customAlarmUrl = getCustomAlarmUrl();
@@ -152,7 +156,14 @@ export function SoundSelectField({value, onChange, allowNone = true, defaultLabe
     <select aria-label="نغمة التنبيه" value={value ?? ''} onChange={event => onChange(event.target.value || undefined)}>
       {allowNone && <option value="">{defaultLabel}</option>}
       <optgroup label="أذان">
-        {BUNDLED_ADHAN_SOUNDS.map(sound => <option key={sound.soundId} value={sound.soundId}>{sound.name}</option>)}
+        {BUNDLED_ADHAN_SOUNDS.map((sound, index) => {
+          const unlocked = isAdhanVoiceUnlocked(index, entitlement.premium, entitlement.enforced);
+          return (
+            <option key={sound.soundId} value={sound.soundId} disabled={!unlocked}>
+              {sound.name}{unlocked ? '' : ' (الربانيون بلس)'}
+            </option>
+          );
+        })}
         {customAdhans.map(sound => <option key={sound.id} value={sound.id}>{sound.title} (مستورد)</option>)}
       </optgroup>
       {!hideTakbeer && (
@@ -238,7 +249,15 @@ export default function SoundPanel({notify}: {notify: (message: string) => void}
     }
   };
 
+  const entitlement = useEntitlement();
+  const canCustom = canUseCustomAudioLibrary(entitlement.premium, entitlement.enforced);
+  const [showPlans, setShowPlans] = useState(false);
+
   const upload = async (file: File) => {
+    if (!canCustom) {
+      setShowPlans(true);
+      return;
+    }
     if (!isSupportedAudioFile(file)) {
       setMessage('صيغة الملف غير مدعومة. الصيغ المدعومة: MP3، WAV، OGG، M4A، AAC، WEBM، FLAC.');
       return;
@@ -373,6 +392,10 @@ export default function SoundPanel({notify}: {notify: (message: string) => void}
           />
         </label>
       </div>
+
+      {showPlans && !canCustom && (
+        <SubscriptionPrompt reason="adhan_voices" onClose={() => setShowPlans(false)} />
+      )}
 
       {message && <p role="status" className="muted small">{message}</p>}
       {playing && (

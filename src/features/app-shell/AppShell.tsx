@@ -11,20 +11,11 @@ import MiniAudioPlayer from '../../components/MiniAudioPlayer';
 import ScrollToTopFab from '../../components/ScrollToTopFab';
 import {InternetBadge} from '../../online';
 import {displayName} from '../../user-profile';
-import {hijriDate} from '../../hijri';
 import {MOBILE_SECTIONS, NAV_SECTIONS, isSectionActive} from '../../navigation/sections';
 import {sectionOfView} from '../../section-theme';
 import {authClient} from '../../auth';
 import {LOCAL_ONLY} from '../../config';
 import type {AppShellContext} from './app-shell-context';
-
-function todayWeekdayAr(): string {
-  try {
-    return new Intl.DateTimeFormat('ar-EG-u-nu-latn', {weekday: 'long'}).format(new Date());
-  } catch {
-    return '';
-  }
-}
 
 export function AppShell({shell, canRenderView, children}: {shell: AppShellContext; canRenderView: boolean; children: ReactNode}) {
   const {view, navigate, navigateBack, user, admin, profile, state, notify, syncStatus, retrySync, isOnline, toast, openAudioCategory, crumbs, onLeave} = shell;
@@ -38,8 +29,6 @@ export function AppShell({shell, canRenderView, children}: {shell: AppShellConte
     const timer = window.setTimeout(() => setOfflineNotice(false), 5000);
     return () => window.clearTimeout(timer);
   }, [isOnline]);
-  const hijri = hijriDate(new Date());
-  const weekday = todayWeekdayAr();
 
   return (
     <div className="app">
@@ -142,14 +131,6 @@ export function AppShell({shell, canRenderView, children}: {shell: AppShellConte
               </>
             )}
           </div>
-
-          {!isHome && hijri && (
-            <div className="topbar-date-context" aria-label="التاريخ الهجري اليوم">
-              {weekday && <span>{weekday}</span>}
-              {weekday && <span className="topbar-date-sep" aria-hidden="true">·</span>}
-              <span className="topbar-date-hijri">{hijri}</span>
-            </div>
-          )}
 
           <div className="top-actions">
             {admin && (

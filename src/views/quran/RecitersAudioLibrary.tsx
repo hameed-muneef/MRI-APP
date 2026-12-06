@@ -20,6 +20,9 @@ import {
 } from '../../quran/offline-audio';
 import {useOnline} from '../../online';
 import {toLatinDigits} from '../../lib/ui-numbers';
+import {useEntitlement} from '../../subscription/useEntitlement';
+import {canDownloadOfflineAudio} from '../../subscription/gates';
+import SubscriptionPrompt from '../../subscription/SubscriptionPrompt';
 
 type FilterTab = 'famous' | 'all' | 'downloaded' | 'narrations';
 type ScopeKind = 'current' | 'juz_amma' | 'mufassal' | 'all' | 'single';
@@ -57,6 +60,9 @@ export default function RecitersAudioLibrary({
   compact = false,
   onSelectReciter,
 }: Props) {
+  const entitlement = useEntitlement();
+  const canDownload = canDownloadOfflineAudio(entitlement.premium, entitlement.enforced);
+  const [showPlans, setShowPlans] = useState(false);
   const online = useOnline();
   const [reciters, setReciters] = useState<Reciter[]>([]);
   const [loadingList, setLoadingList] = useState(true);
@@ -199,6 +205,10 @@ export default function RecitersAudioLibrary({
   }, [filteredReciters, query, tab, visibleLimit]);
 
   const startDownload = async (reciter: Reciter, moshaf: ReciterMoshaf, explicitChapters?: number[], explicitLabel?: string) => {
+    if (!canDownload) {
+      setShowPlans(true);
+      return;
+    }
     if (!online) {
       notify('تنزيل التلاوات يحتاج اتصالًا بالإنترنت. السور المنزّلة مسبقًا تعمل بلا اتصال.');
       return;
@@ -321,6 +331,10 @@ export default function RecitersAudioLibrary({
             <RefreshCw size={13} className={refreshingList ? 'spin' : ''}/> تحديث
           </button>
         </div>
+      )}
+
+      {showPlans && !canDownload && (
+        <SubscriptionPrompt reason="offline_audio" onClose={() => setShowPlans(false)} />
       )}
 
       <div className="reciters-controls">

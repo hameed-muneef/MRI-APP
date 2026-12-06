@@ -12,6 +12,9 @@ import {type OfflineKind, type PackMeta, listPacks, deletePack, getPack, storage
 import {downloadPack, TOTAL_CHAPTERS} from '../../quran/offline-download';
 import {InternetBadge, useOnline} from '../../online';
 import {toLatinDigits} from '../../lib/ui-numbers';
+import {useEntitlement} from '../../subscription/useEntitlement';
+import {canDownloadOfflineAudio} from '../../subscription/gates';
+import SubscriptionPrompt from '../../subscription/SubscriptionPrompt';
 
 type Props = {
   kind: OfflineKind;
@@ -40,6 +43,9 @@ function formatBytes(bytes: number): string {
 }
 
 export default function OfflineLibrary({kind, asset, notify}: Props) {
+  const entitlement = useEntitlement();
+  const canDownload = canDownloadOfflineAudio(entitlement.premium, entitlement.enforced);
+  const [showPlans, setShowPlans] = useState(false);
   const online = useOnline();
   const [packs, setPacks] = useState<Record<number, PackMeta>>({});
   const [scope, setScope] = useState<'all' | number>('all');
@@ -70,6 +76,7 @@ export default function OfflineLibrary({kind, asset, notify}: Props) {
   }, [asset, scope]);
 
   const start = async (source: {id: number; name: string}) => {
+    if (!canDownload) { setShowPlans(true); return; }
     if (!online) { notify('التنزيل يحتاج اتصالًا بالإنترنت. القراءة تعمل دون اتصال بعد التنزيل.'); return; }
     if (runningId !== null) { notify('هناك تنزيل جارٍ بالفعل. أوقفه أولًا.'); return; }
     const controller = new AbortController();
@@ -125,6 +132,8 @@ export default function OfflineLibrary({kind, asset, notify}: Props) {
       </div>
       {usage !== null && <span className="ol-usage">المستخدم على الجهاز: {formatBytes(usage)}</span>}
     </header>
+
+    {showPlans && !canDownload && <SubscriptionPrompt reason="offline_audio" onClose={() => setShowPlans(false)}/>}
 
     <div className="ol-scope">
       <label>نطاق التنزيل

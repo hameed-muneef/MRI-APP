@@ -107,82 +107,82 @@
 }
 
 :root[data-theme="dark"] {
-  /* ---- Canvas & Background (Soft Dim Charcoal — never pitch-black) ---- */
-  --rb-bg-start: #1C201F;
-  --rb-bg-end: #202523;
-  --rb-bg-gradient: linear-gradient(180deg, #1C201F 0%, #202523 100%);
-  --rb-bg-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23E6C672' stroke-opacity='0.036' stroke-width='1'%3E%3Cpath d='M32 4 L40 24 L60 32 L40 40 L32 60 L24 40 L4 32 L24 24 Z'/%3E%3Crect x='14' y='14' width='36' height='36' transform='rotate(45 32 32)'/%3E%3Ccircle cx='32' cy='32' r='6'/%3E%3C/g%3E%3C/svg%3E");
+  /* ---- Canvas & Background (Lifted Soft Dusk Slate — lighter, airy, eye-friendly) ---- */
+  --rb-bg-start: #2C3542;
+  --rb-bg-end: #313B49;
+  --rb-bg-gradient: linear-gradient(180deg, #2C3542 0%, #313B49 100%);
+  --rb-bg-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23E5CC8E' stroke-opacity='0.038' stroke-width='1'%3E%3Cpath d='M32 4 L40 24 L60 32 L40 40 L32 60 L24 40 L4 32 L24 24 Z'/%3E%3Crect x='14' y='14' width='36' height='36' transform='rotate(45 32 32)'/%3E%3Ccircle cx='32' cy='32' r='6'/%3E%3C/g%3E%3C/svg%3E");
 
-  /* ---- Surfaces (Lifted Soft Dim Elevation — calm & airy at night) ---- */
-  --rb-surface-card: rgba(38, 43, 41, 0.97);
-  --rb-surface-card-solid: #262B29;
-  --rb-surface-card-hover: #2E3432;
-  --rb-surface-subtle: #212624;
-  --rb-surface-date: rgba(38, 43, 41, 0.95);
+  /* ---- Surfaces (Soft Dusk Elevation) ---- */
+  --rb-surface-card: rgba(54, 65, 80, 0.97);
+  --rb-surface-card-solid: #364150;
+  --rb-surface-card-hover: #3E4A5C;
+  --rb-surface-subtle: #303A48;
+  --rb-surface-date: rgba(54, 65, 80, 0.95);
 
-  /* ---- Hero Islamic Banner & Topbar ---- */
-  --rb-hero-start: #125843;
-  --rb-hero-mid: #176D53;
-  --rb-hero-end: #1F8465;
-  --rb-hero-gradient: linear-gradient(135deg, #125843 0%, #176D53 54%, #1F8465 100%);
-  --rb-hero-border: rgba(230, 198, 114, 0.44);
-  --rb-hero-text: #FFFFFF;
-  --rb-hero-sub: #EAF5F0;
-  --rb-gold: #E6C672;
-  --rb-gold-on-hero: #F7DF97;
-  --rb-banner-scrim: linear-gradient(125deg, rgba(14, 52, 40, 0.90) 0%, rgba(19, 68, 52, 0.82) 56%, rgba(24, 84, 64, 0.76) 100%);
-  --rb-topbar-bg: linear-gradient(90deg, #1E2321 0%, #232826 100%);
+  /* ---- Hero Islamic Banner & Topbar (Muted Serene Dusk Teal) ---- */
+  --rb-hero-start: #265D53;
+  --rb-hero-mid: #2E6D61;
+  --rb-hero-end: #377D70;
+  --rb-hero-gradient: linear-gradient(135deg, #265D53 0%, #2E6D61 54%, #377D70 100%);
+  --rb-hero-border: rgba(229, 204, 142, 0.38);
+  --rb-hero-text: #F4F8FB;
+  --rb-hero-sub: #E1EEE9;
+  --rb-gold: #E5CC8E;
+  --rb-gold-on-hero: #F1DFAC;
+  --rb-banner-scrim: linear-gradient(125deg, rgba(32, 68, 64, 0.88) 0%, rgba(40, 82, 76, 0.80) 56%, rgba(46, 94, 86, 0.74) 100%);
+  --rb-topbar-bg: linear-gradient(90deg, #2F3947 0%, #333E4D 100%);
 
-  /* ---- Typography (Warm Ivory — High-Contrast WCAG AA+ verified) ---- */
-  --rb-text-primary: #F2EFE9;      /* 12.4:1 on #262B29 */
-  --rb-text-secondary: #CECBC4;    /* 8.6:1 on #262B29 */
-  --rb-text-accent: #76DCBA;       /* 9.4:1 on #262B29 */
-  --rb-text-accent-hover: #96E7CC;
-  --rb-chevron: #A8A59E;
+  /* ---- Typography (Soft Pearl — High-Contrast WCAG AA+ without night glare) ---- */
+  --rb-text-primary: #EEF3F8;      /* 9.1:1 on #364150 */
+  --rb-text-secondary: #CAD5E2;    /* 6.9:1 on #364150 */
+  --rb-text-accent: #7ED0B8;       /* 5.8:1 on #364150 */
+  --rb-text-accent-hover: #96DEC8;
+  --rb-chevron: #A8B7C9;
 
   /* ---- Semantic Status Colors (Dark) ---- */
-  --rb-warn-bg: #342D1E;
-  --rb-warn-border: #826C38;
-  --rb-warn-text: #F4DB95;
-  --rb-danger-bg: #402624;
-  --rb-danger-border: #94524B;
-  --rb-danger-text: #FAC2BA;
-  --rb-ok-bg: rgba(118, 220, 186, 0.16);
-  --rb-ok-border: rgba(118, 220, 186, 0.38);
-  --rb-ok-text: #88E5C5;
-  --rb-dot-upcoming: #A8A59E;
-  --rb-dot-danger-fg: #402624;
-  --rb-dot-ok-fg: #123329;
+  --rb-warn-bg: #474033;
+  --rb-warn-border: #8F7E52;
+  --rb-warn-text: #F2DCA2;
+  --rb-danger-bg: #4C353C;
+  --rb-danger-border: #9E636B;
+  --rb-danger-text: #F6C8CD;
+  --rb-ok-bg: rgba(126, 208, 184, 0.15);
+  --rb-ok-border: rgba(126, 208, 184, 0.36);
+  --rb-ok-text: #8CD9C3;
+  --rb-dot-upcoming: #A8B7C9;
+  --rb-dot-danger-fg: #4C353C;
+  --rb-dot-ok-fg: #1F433B;
 
-  /* ---- Semantic Icon Chips (16% tint fill + luminous tint icon) ---- */
-  --rb-chip-emerald-bg: rgba(118, 220, 186, 0.16);
-  --rb-chip-emerald-fg: #76DCBA;
-  --rb-chip-amber-bg: rgba(230, 198, 114, 0.16);
-  --rb-chip-amber-fg: #E6C672;
-  --rb-chip-gold-bg: rgba(230, 198, 114, 0.17);
-  --rb-chip-gold-fg: #E6C672;
-  --rb-chip-teal-bg: rgba(114, 222, 214, 0.16);
-  --rb-chip-teal-fg: #72DED6;
+  /* ---- Semantic Icon Chips (Soft 15% tint) ---- */
+  --rb-chip-emerald-bg: rgba(126, 208, 184, 0.15);
+  --rb-chip-emerald-fg: #7ED0B8;
+  --rb-chip-amber-bg: rgba(229, 204, 142, 0.16);
+  --rb-chip-amber-fg: #E5CC8E;
+  --rb-chip-gold-bg: rgba(229, 204, 142, 0.17);
+  --rb-chip-gold-fg: #E5CC8E;
+  --rb-chip-teal-bg: rgba(132, 212, 220, 0.16);
+  --rb-chip-teal-fg: #84D4DC;
 
-  /* ---- Borders & Dividers (Subtle Neutral + Warm Gold Hover) ---- */
-  --rb-border-card: rgba(242, 239, 233, 0.13);
-  --rb-border-card-hover: rgba(230, 198, 114, 0.38);
-  --rb-border-divider: rgba(242, 239, 233, 0.11);
-  --rb-border-nav: rgba(242, 239, 233, 0.13);
+  /* ---- Borders & Dividers ---- */
+  --rb-border-card: rgba(238, 243, 248, 0.13);
+  --rb-border-card-hover: rgba(229, 204, 142, 0.36);
+  --rb-border-divider: rgba(238, 243, 248, 0.11);
+  --rb-border-nav: rgba(238, 243, 248, 0.13);
 
   /* ---- Shadows & Elevation ---- */
-  --rb-shadow-card: 0 6px 20px rgba(0, 0, 0, 0.28);
-  --rb-shadow-card-hover: 0 10px 26px rgba(0, 0, 0, 0.38);
-  --rb-shadow-card-pressed: 0 10px 28px rgba(0, 0, 0, 0.44);
-  --rb-shadow-hero: 0 10px 28px rgba(0, 0, 0, 0.36);
-  --rb-shadow-nav: 0 -8px 26px rgba(0, 0, 0, 0.38);
+  --rb-shadow-card: 0 6px 18px rgba(15, 22, 32, 0.18);
+  --rb-shadow-card-hover: 0 10px 24px rgba(15, 22, 32, 0.25);
+  --rb-shadow-card-pressed: 0 10px 26px rgba(15, 22, 32, 0.30);
+  --rb-shadow-hero: 0 10px 26px rgba(15, 22, 32, 0.24);
+  --rb-shadow-nav: 0 -8px 24px rgba(15, 22, 32, 0.22);
 
-  /* ---- Bottom Navigation (Frosted Dim Charcoal Glass) ---- */
-  --rb-nav-bg: rgba(31, 36, 34, 0.94);
+  /* ---- Bottom Navigation (Frosted Lifted Slate Glass) ---- */
+  --rb-nav-bg: rgba(47, 57, 71, 0.94);
   --rb-nav-blur: 16px;
-  --rb-nav-active-bg: linear-gradient(135deg, #186F57 0%, #20886B 100%);
+  --rb-nav-active-bg: linear-gradient(135deg, #216857 0%, #297B67 100%);
   --rb-nav-active-fg: #FFFFFF;
-  --rb-nav-inactive-icon: #A8A59E;
-  --rb-nav-inactive-label: #C2BFB8;
-  --rb-nav-active-shadow: 0 4px 14px rgba(15, 92, 69, 0.38);
+  --rb-nav-inactive-icon: #A8B7C9;
+  --rb-nav-inactive-label: #CAD5E2;
+  --rb-nav-active-shadow: 0 4px 12px rgba(26, 78, 67, 0.26);
 }

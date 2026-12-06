@@ -92,66 +92,66 @@
 [data-theme="dark"] {
   color-scheme: dark;
 
-  /* Deep navy with a restrained blue-green undertone; never pure black. */
-  --bg-app: #091b2b;
-  --bg-page: #0e2538;
-  --bg-secondary: #102c40;
-  --bg-elevated: #17384d;
-  --bg-sidebar: #33281e;
-  --bg-header: #33281e;
-  --bg-image-overlay: linear-gradient(135deg, rgba(7, 27, 43, .84), rgba(19, 62, 68, .68));
+  /* Lifted Soft Dusk Slate — lighter, airy, eye-friendly night palette. */
+  --bg-app: #2c3542;
+  --bg-page: #2c3542;
+  --bg-secondary: #303a48;
+  --bg-elevated: #3e4a5c;
+  --bg-sidebar: #2f3947;
+  --bg-header: #2f3947;
+  --bg-image-overlay: linear-gradient(135deg, rgba(40, 50, 64, .78), rgba(48, 64, 80, .64));
 
-  --surface-card: #143247;
-  --surface-card-elevated: #1b4055;
-  --surface-nested: #193a49;
-  --surface-panel: #123044;
-  --surface-modal: #173b50;
-  --surface-dropdown: #193f52;
-  --surface-input: #102c3f;
+  --surface-card: #364150;
+  --surface-card-elevated: #3e4a5c;
+  --surface-nested: #303a48;
+  --surface-panel: #364150;
+  --surface-modal: #3a4656;
+  --surface-dropdown: #3a4656;
+  --surface-input: #2f3947;
 
-  --text-primary: #f1efe5;
-  --text-secondary: #d2ddd7;
-  --text-muted: #afc0bb;
-  --text-disabled: #809893;
-  --text-inverse: #102733;
-  --text-link: #9bc9c6;
-  --text-on-accent: #f8f4e9;
+  --text-primary: #eef3f8;
+  --text-secondary: #cad5e2;
+  --text-muted: #a8b7c9;
+  --text-disabled: #8394a8;
+  --text-inverse: #232b36;
+  --text-link: #8cd9c3;
+  --text-on-accent: #f6faf9;
 
-  --accent-primary: #2d5a54;
-  --accent-primary-hover: #244a45;
-  --accent-secondary: #7195a3;
-  --accent-blue: #7daabd;
-  --accent-green: #86a995;
-  --accent-sage: #9eb3a0;
-  --accent-teal: #6fb1b2;
-  --accent-neutral: #9aaead;
-  --accent-cream: #d8bd79;
-  --accent-hero-start: #123a4d;
-  --accent-hero-end: #245766;
+  --accent-primary: #24725f;
+  --accent-primary-hover: #1e6251;
+  --accent-secondary: #7ed0b8;
+  --accent-blue: #90b9da;
+  --accent-green: #7ed0b8;
+  --accent-sage: #8ccbb9;
+  --accent-teal: #7ed0b8;
+  --accent-neutral: #a8b7c9;
+  --accent-cream: #e5cc8e;
+  --accent-hero-start: #265d53;
+  --accent-hero-end: #377d70;
 
-  --border-subtle: #244656;
-  --border-default: #315b6d;
-  --border-strong: #517e89;
-  --border-focus: #e0c47d;
-  --shadow-card: 0 2px 12px rgba(2, 14, 24, .27);
-  --shadow-elevated: 0 14px 34px rgba(2, 14, 24, .38);
-  --shadow-modal: 0 24px 70px rgba(2, 12, 21, .55);
+  --border-subtle: #445164;
+  --border-default: #4e5c70;
+  --border-strong: #607087;
+  --border-focus: #7ed0b8;
+  --shadow-card: 0 2px 10px rgba(15, 22, 32, .16);
+  --shadow-elevated: 0 12px 28px rgba(15, 22, 32, .24);
+  --shadow-modal: 0 20px 56px rgba(15, 22, 32, .38);
 
-  --state-hover: rgba(139, 192, 183, .12);
-  --state-active: rgba(139, 192, 183, .18);
-  --state-selected: #234d58;
-  --state-focus: rgba(224, 196, 125, .25);
-  --state-disabled: #203d49;
-  --state-pressed: #2c5962;
+  --state-hover: rgba(126, 208, 184, .11);
+  --state-active: rgba(126, 208, 184, .17);
+  --state-selected: #2e4b49;
+  --state-focus: rgba(126, 208, 184, .26);
+  --state-disabled: #364150;
+  --state-pressed: #345653;
 
-  --status-success: #9bc9aa;
-  --status-success-bg: #1e4b43;
-  --status-warning: #e0c47d;
-  --status-warning-bg: #4b422b;
-  --status-error: #efaaa0;
-  --status-error-bg: #4d2f35;
-  --status-info: #a5d0e0;
-  --status-info-bg: #1d4658;
+  --status-success: #8cd4b6;
+  --status-success-bg: #2b4945;
+  --status-warning: #e5cc8e;
+  --status-warning-bg: #474033;
+  --status-error: #eaa1a1;
+  --status-error-bg: #4c353c;
+  --status-info: #98c8e4;
+  --status-info-bg: #2e4457;
 
   --image-overlay: var(--bg-image-overlay);
 }
@@ -281,12 +281,11 @@ html[data-theme="light"] #root .app .sidebar nav button.active {
   box-shadow: inset -3px 0 var(--accent-primary);
 }
 
-/* Dark navigation shares the warm brown identity of the dark topbar, so the
-   whole right rail reads as one distinct band against the navy content. */
+/* Dark navigation shares the lifted soft dusk-slate surface of the dark topbar. */
 html[data-theme="dark"] #root .app .sidebar {
-  background: linear-gradient(180deg, #4a3a2a 0%, #33281e 100%) !important;
+  background: linear-gradient(180deg, #323d4c 0%, #2d3745 100%) !important;
   color: var(--text-primary) !important;
-  border-color: #8b6e4e !important;
+  border-color: #445164 !important;
   box-shadow: var(--shadow-card) !important;
 }
 
@@ -300,23 +299,23 @@ html[data-theme="dark"] #root .app .sidebar .side-bottom button {
 html[data-theme="dark"] #root .app .sidebar .brand small,
 html[data-theme="dark"] #root .app .sidebar .side-bottom p,
 html[data-theme="dark"] #root .app .sidebar .side-bottom p span {
-  color: #cdb59a !important;
+  color: #a8b7c9 !important;
 }
 
 html[data-theme="dark"] #root .app .sidebar nav button:hover,
 html[data-theme="dark"] #root .app .sidebar .side-bottom button:hover {
-  background: rgba(241, 239, 229, .08) !important;
+  background: rgba(126, 208, 184, .11) !important;
   color: var(--text-primary) !important;
 }
 
 html[data-theme="dark"] #root .app .sidebar nav button.active {
-  background: rgba(241, 239, 229, .14) !important;
-  color: #244638 !important;
-  box-shadow: inset -3px 0 #cdb59a;
+  background: #2e4b49 !important;
+  color: #8cd9c3 !important;
+  box-shadow: inset -3px 0 #7ed0b8;
 }
 
 html[data-theme="dark"] #root .app .sidebar nav button:not(.active) svg {
-  color: #cdb59a !important;
+  color: #a8b7c9 !important;
 }
 
 #root .app .topbar,
@@ -344,8 +343,8 @@ html[data-theme="dark"] #root .app .topbar {
   min-height: 82px;
   box-sizing: border-box;
   padding: 13px clamp(24px, 4vw, 52px);
-  background: linear-gradient(180deg, #4a3a2a 0%, #33281e 100%) !important;
-  border-bottom: 1px solid #8b6e4e !important;
+  background: linear-gradient(180deg, #323d4c 0%, #2d3745 100%) !important;
+  border-bottom: 1px solid #445164 !important;
   color: var(--text-primary) !important;
 }
 

@@ -28,7 +28,7 @@ test('theme engine defines an independent dark palette', () => {
     const darkBlock = css.match(/\[data-theme="dark"\]\s*\{([\s\S]*?)\n\}/)?.[1] ?? '';
     assert.match(darkBlock, new RegExp(`${token}\\s*:`), `missing dark token ${token}`);
   }
-  assert.match(css, /--bg-app:\s*#091b2b/);
+  assert.match(css, /--bg-app:\s*#2c3542/);
   assert.doesNotMatch(css, /--bg-app:\s*#000(?:000)?\b/);
 });
 

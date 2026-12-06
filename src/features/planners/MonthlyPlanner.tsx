@@ -1,17 +1,23 @@
 import {useState} from 'react';
-import {CalendarDays,Plus,Trash2} from 'lucide-react';
+import {CalendarDays,Crown,Plus,Trash2} from 'lucide-react';
 import type {Task} from '../../app-state';
 import {isTaskDone,markTaskDone} from '../../task-periods';
 import {goalPeriodKey} from '../../goal-plan';
 import {monthDays,scheduleMonthlyTask,moveMonthlyTask} from '../../weekly-planning';
 import {hijriDate} from '../../hijri';
 import {uid} from '../../id';
+import {useEntitlement} from '../../subscription/useEntitlement';
+import {canUseLongTermPlanners} from '../../subscription/gates';
+import SubscriptionPrompt from '../../subscription/SubscriptionPrompt';
 import '../../weekly-planning.css';
 
 type Props={tasks:Task[];onTasks:(tasks:Task[])=>void};
 const dateLabel=(date:string)=>new Intl.DateTimeFormat('ar-EG-u-nu-latn',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(new Date(`${date}T12:00:00`));
 
 export default function MonthlyPlanner({tasks,onTasks}:Props){
+  const entitlement=useEntitlement();
+  const allowed=canUseLongTermPlanners(entitlement.premium,entitlement.enforced);
+  const [showPlans,setShowPlans]=useState(false);
   const [monthKey,setMonthKey]=useState(()=>goalPeriodKey('monthly'));
   const [title,setTitle]=useState('');
   const [day,setDay]=useState('');
@@ -21,9 +27,20 @@ export default function MonthlyPlanner({tasks,onTasks}:Props){
   const visible=tasks.filter(task=>task.monthKey===monthKey);
   const unscheduled=tasks.filter(task=>!task.monthKey);
   const changeMonth=(start:string)=>{setMonthKey(start);setDay('')};
-  const changeTask=(task:Task)=>onTasks(tasks.map(item=>item.id===task.id?task:item));
+  const changeTask=(task:Task)=>{
+    if(!allowed){setShowPlans(true);return;}
+    onTasks(tasks.map(item=>item.id===task.id?task:item));
+  };
   return <div className="weekly-planner">
     <div className="page-intro"><span className="eyebrow">حياتي مع الله</span><h1>شهري مع الله</h1></div>
+    {!allowed&&(showPlans
+      ? <SubscriptionPrompt reason="planners" onClose={()=>setShowPlans(false)}/>
+      : <section className="panel sub-inline-lock" aria-label="ميزة الربانيون بلس">
+          <div className="sub-settings-row">
+            <p className="muted">التخطيط الأسبوعي والشهري ضمن باقة <strong>الربانيون بلس</strong> (التخطيط اليومي ومهام اليوم مجانية دائمًا).</p>
+            <button type="button" className="primary" onClick={()=>setShowPlans(true)}><Crown size={16}/> تفعيل الربانيون بلس</button>
+          </div>
+        </section>)}
     <section className="panel" aria-label="اختيار الشهر">
       <div className="panel-head"><CalendarDays size={22}/><h2>خطّة الشهر</h2></div>
       <div className="week-picker"><label>السنة<input aria-label="سنة الشهر" type="number" min="1970" max="9998" value={year} onChange={event=>{const value=Number(event.target.value);if(Number.isInteger(value)&&value>=1970&&value<=9998)changeMonth(String(value)+'-'+String(month).padStart(2,'0'))}}/></label>
@@ -37,8 +54,8 @@ export default function MonthlyPlanner({tasks,onTasks}:Props){
     </section>
     <section className="panel" aria-label="مهام الشهر المختار">
       <div className="panel-head"><h2>مهام الشهر {monthNames[month-1]}</h2></div>
-      <form className="weekly-add" onSubmit={event=>{event.preventDefault();if(!title.trim())return;onTasks([...tasks,scheduleMonthlyTask({id:uid(),title:title.trim(),period:'monthly',done:false,optional:true},monthKey,day)]);setTitle('')}}>
-        <label>المهمة<input required aria-label="المهمة الشهرية" placeholder="ما الذي تريد إنجازه؟" value={title} onChange={event=>setTitle(event.target.value)}/></label>
+      <form className="weekly-add" onSubmit={event=>{event.preventDefault();if(!allowed){setShowPlans(true);return;}if(!title.trim())return;onTasks([...tasks,scheduleMonthlyTask({id:uid(),title:title.trim(),period:'monthly',done:false,optional:true},monthKey,day)]);setTitle('')}}>
+        <label>المهمة<input required={allowed} aria-label="المهمة الشهرية" placeholder="ما الذي تريد إنجازه؟" value={title} onChange={event=>setTitle(event.target.value)}/></label>
         <label>اليوم (اختياري)<select aria-label="يوم المهمة" value={day} onChange={event=>setDay(event.target.value)}><option value="">خلال الشهر دون يوم محدد</option>{days.map(date=><option key={date} value={date}>{dateLabel(date)}</option>)}</select></label>
         <button className="primary"><Plus size={18}/> إضافة المهمة</button>
       </form>

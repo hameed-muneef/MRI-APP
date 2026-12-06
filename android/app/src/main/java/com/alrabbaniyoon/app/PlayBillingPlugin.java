@@ -95,12 +95,12 @@ public class PlayBillingPlugin extends Plugin {
         });
     }
 
-    private static QueryProductDetailsParams productParams(String productId) {
+    private static QueryProductDetailsParams productParams(String productId, String productType) {
         return QueryProductDetailsParams.newBuilder()
             .setProductList(Collections.singletonList(
                 QueryProductDetailsParams.Product.newBuilder()
                     .setProductId(productId)
-                    .setProductType(BillingClient.ProductType.SUBS)
+                    .setProductType(productType)
                     .build()))
             .build();
     }
@@ -155,6 +155,22 @@ public class PlayBillingPlugin extends Plugin {
         return plans;
     }
 
+    private static void appendLifetimePlans(JSArray plans, List<ProductDetails> inappProducts) {
+        if (inappProducts == null) return;
+        for (ProductDetails details : inappProducts) {
+            ProductDetails.OneTimePurchaseOfferDetails offer = details.getOneTimePurchaseOfferDetails();
+            if (offer == null) continue;
+            String formatted = offer.getFormattedPrice();
+            if (formatted == null || formatted.isEmpty()) continue;
+            JSObject plan = new JSObject();
+            plan.put("basePlanId", "lifetime");
+            plan.put("price", formatted);
+            plan.put("hasTrial", false);
+            plans.put(plan);
+            break;
+        }
+    }
+
     private static String offerTokenFor(ProductDetails details, String basePlanId) {
         List<OfferChoice.Offer> group = new ArrayList<>();
         for (OfferChoice.Offer offer : offersOf(details)) {
@@ -164,6 +180,14 @@ public class PlayBillingPlugin extends Plugin {
         return chosen == null || chosen.offerToken.isEmpty() ? null : chosen.offerToken;
     }
 
+    private static boolean isLifetimeProduct(Purchase purchase) {
+        if (purchase == null) return false;
+        for (String id : purchase.getProducts()) {
+            if (id != null && id.contains("lifetime")) return true;
+        }
+        return false;
+    }
+
     /** يرسل حالة الاشتراك فقط. رمز الشراء يبقى على الجهاز ولا يعبر إلى الواجهة (تُرسل بصمته). */
     private JSArray purchasesJson(List<Purchase> purchases) {
         JSArray out = new JSArray();
@@ -171,9 +195,12 @@ public class PlayBillingPlugin extends Plugin {
         for (Purchase purchase : purchases) {
             JSObject item = new JSObject();
             List<String> products = purchase.getProducts();
-            item.put("productId", products.isEmpty() ? "" : products.get(0));
+            String firstId = products.isEmpty() ? "" : products.get(0);
+            boolean lifetime = isLifetimeProduct(purchase);
+            item.put("productId", firstId);
+            item.put("productType", lifetime ? "inapp" : "subs");
             item.put("purchaseState", purchase.getPurchaseState() == Purchase.PurchaseState.PENDING ? "pending" : "purchased");
-            item.put("autoRenewing", purchase.isAutoRenewing());
+            item.put("autoRenewing", lifetime || purchase.isAutoRenewing());
             item.put("acknowledged", purchase.isAcknowledged());
             item.put("purchaseTimeMs", purchase.getPurchaseTime());
             item.put("signatureVerified", isTrusted(getContext(), purchase));
@@ -256,8 +283,9 @@ public class PlayBillingPlugin extends Plugin {
         }
         if (chosen != null) {
             List<String> products = chosen.getProducts();
+            boolean lifetime = isLifetimeProduct(chosen);
             EntitlementStore.save(context, new EntitlementRecord(
-                chosen.isAutoRenewing() ? EntitlementRecord.STATE_ACTIVE : EntitlementRecord.STATE_CANCELED,
+                (lifetime || chosen.isAutoRenewing()) ? EntitlementRecord.STATE_ACTIVE : EntitlementRecord.STATE_CANCELED,
                 products.isEmpty() ? "" : products.get(0),
                 now,
                 installId,
@@ -291,6 +319,28 @@ public class PlayBillingPlugin extends Plugin {
         }
     }
 
+    private interface PurchasesCallback {
+        void onComplete(boolean ok, List<Purchase> all);
+    }
+
+    /** يقرأ اشتراكات SUBS ومشتريات INAPP (مدى الحياة) معًا في استعلام واحد منسّق. */
+    private void queryAllOwnedPurchases(BillingClient billing, PurchasesCallback cb) {
+        billing.queryPurchasesAsync(
+            QueryPurchasesParams.newBuilder().setProductType(BillingClient.ProductType.SUBS).build(),
+            (subsResult, subsList) -> {
+                boolean subsOk = subsResult.getResponseCode() == BillingClient.BillingResponseCode.OK;
+                final List<Purchase> combined = new ArrayList<>();
+                if (subsOk && subsList != null) combined.addAll(subsList);
+                billing.queryPurchasesAsync(
+                    QueryPurchasesParams.newBuilder().setProductType(BillingClient.ProductType.INAPP).build(),
+                    (inappResult, inappList) -> {
+                        boolean inappOk = inappResult.getResponseCode() == BillingClient.BillingResponseCode.OK;
+                        if (inappOk && inappList != null) combined.addAll(inappList);
+                        cb.onComplete(subsOk || inappOk, combined);
+                    });
+            });
+    }
+
     private static String outcomeFor(int code) {
         if (code == BillingClient.BillingResponseCode.USER_CANCELED) return "canceled";
         if (code == BillingClient.BillingResponseCode.ITEM_ALREADY_OWNED) return "purchased";
@@ -311,27 +361,45 @@ public class PlayBillingPlugin extends Plugin {
     @PluginMethod
     public void getPlans(final PluginCall call) {
         final String productId = call.getString("productId");
+        final String lifetimeProductId = call.getString("lifetimeProductId");
         if (productId == null || productId.isEmpty()) {
             call.reject("missing_product");
             return;
         }
-        withClient(call, billing -> billing.queryProductDetailsAsync(productParams(productId), (result, products) -> {
-            if (result.getResponseCode() != BillingClient.BillingResponseCode.OK) {
-                call.reject("product_unavailable");
-                return;
-            }
-            JSObject out = new JSObject();
-            out.put("plans", plansJson(products));
-            call.resolve(out);
-        }));
+        withClient(call, billing -> billing.queryProductDetailsAsync(
+            productParams(productId, BillingClient.ProductType.SUBS),
+            (result, products) -> {
+                if (result.getResponseCode() != BillingClient.BillingResponseCode.OK) {
+                    call.reject("product_unavailable");
+                    return;
+                }
+                final JSArray plans = plansJson(products);
+                if (lifetimeProductId == null || lifetimeProductId.isEmpty()) {
+                    JSObject out = new JSObject();
+                    out.put("plans", plans);
+                    call.resolve(out);
+                    return;
+                }
+                billing.queryProductDetailsAsync(
+                    productParams(lifetimeProductId, BillingClient.ProductType.INAPP),
+                    (inappResult, inappProducts) -> {
+                        if (inappResult.getResponseCode() == BillingClient.BillingResponseCode.OK) {
+                            appendLifetimePlans(plans, inappProducts);
+                        }
+                        JSObject out = new JSObject();
+                        out.put("plans", plans);
+                        call.resolve(out);
+                    });
+            }));
     }
 
     @PluginMethod
     public void purchase(final PluginCall call) {
         final String productId = call.getString("productId");
         final String basePlanId = call.getString("basePlanId");
+        final String productTypeArg = call.getString("productType");
         final Activity activity = getActivity();
-        if (productId == null || basePlanId == null) {
+        if (productId == null || productId.isEmpty() || basePlanId == null || basePlanId.isEmpty()) {
             call.reject("missing_params");
             return;
         }
@@ -343,19 +411,26 @@ public class PlayBillingPlugin extends Plugin {
             call.reject("purchase_in_progress");
             return;
         }
-        withClient(call, billing -> billing.queryProductDetailsAsync(productParams(productId), (result, products) -> {
+        final boolean isInapp = "inapp".equals(productTypeArg) || "lifetime".equals(basePlanId);
+        final String playType = isInapp ? BillingClient.ProductType.INAPP : BillingClient.ProductType.SUBS;
+        withClient(call, billing -> billing.queryProductDetailsAsync(productParams(productId, playType), (result, products) -> {
             ProductDetails details = products == null || products.isEmpty() ? null : products.get(0);
-            String token = details == null ? null : offerTokenFor(details, basePlanId);
-            if (token == null) {
+            if (details == null) {
                 resolveOutcome(call, "unavailable");
                 return;
             }
+            BillingFlowParams.ProductDetailsParams.Builder itemBuilder = BillingFlowParams.ProductDetailsParams.newBuilder()
+                .setProductDetails(details);
+            if (!isInapp) {
+                String token = offerTokenFor(details, basePlanId);
+                if (token == null) {
+                    resolveOutcome(call, "unavailable");
+                    return;
+                }
+                itemBuilder.setOfferToken(token);
+            }
             BillingFlowParams flow = BillingFlowParams.newBuilder()
-                .setProductDetailsParamsList(Collections.singletonList(
-                    BillingFlowParams.ProductDetailsParams.newBuilder()
-                        .setProductDetails(details)
-                        .setOfferToken(token)
-                        .build()))
+                .setProductDetailsParamsList(Collections.singletonList(itemBuilder.build()))
                 .build();
             purchaseCall = call;
             BillingResult launched = billing.launchBillingFlow(activity, flow);
@@ -368,19 +443,17 @@ public class PlayBillingPlugin extends Plugin {
 
     @PluginMethod
     public void queryPurchases(final PluginCall call) {
-        withClient(call, billing -> billing.queryPurchasesAsync(
-            QueryPurchasesParams.newBuilder().setProductType(BillingClient.ProductType.SUBS).build(),
-            (result, purchases) -> {
-                if (result.getResponseCode() != BillingClient.BillingResponseCode.OK) {
-                    call.reject("query_failed");
-                    return;
-                }
-                acknowledge(purchases);
-                persist(purchases);
-                JSObject out = new JSObject();
-                out.put("purchases", purchasesJson(purchases));
-                call.resolve(out);
-            }));
+        withClient(call, billing -> queryAllOwnedPurchases(billing, (ok, purchases) -> {
+            if (!ok) {
+                call.reject("query_failed");
+                return;
+            }
+            acknowledge(purchases);
+            persist(purchases);
+            JSObject out = new JSObject();
+            out.put("purchases", purchasesJson(purchases));
+            call.resolve(out);
+        }));
     }
 
     private void onPurchasesUpdated(BillingResult result, List<Purchase> purchases) {
@@ -402,17 +475,15 @@ public class PlayBillingPlugin extends Plugin {
             return;
         }
         if (code == BillingClient.BillingResponseCode.ITEM_ALREADY_OWNED && client != null) {
-            // الاشتراك موجود بالفعل: نقرأ الحالة الحقيقية بدل تخمينها.
-            client.queryPurchasesAsync(
-                QueryPurchasesParams.newBuilder().setProductType(BillingClient.ProductType.SUBS).build(),
-                (queryResult, owned) -> {
-                    acknowledge(owned);
-                    persist(owned);
-                    JSObject out = new JSObject();
-                    out.put("outcome", "purchased");
-                    out.put("purchases", purchasesJson(owned));
-                    call.resolve(out);
-                });
+            // الاشتراك أو الشراء مدى الحياة موجود بالفعل: نقرأ الحالة الحقيقية بدل تخمينها.
+            queryAllOwnedPurchases(client, (ok, owned) -> {
+                acknowledge(owned);
+                persist(owned);
+                JSObject out = new JSObject();
+                out.put("outcome", "purchased");
+                out.put("purchases", purchasesJson(owned));
+                call.resolve(out);
+            });
             return;
         }
         resolveOutcome(call, outcomeFor(code));

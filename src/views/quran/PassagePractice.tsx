@@ -1,9 +1,12 @@
 import {useEffect,useMemo,useRef,useState} from 'react';
-import {CheckCircle2, Eye, EyeOff, Mic, RotateCcw, Square, Volume2} from 'lucide-react';
+import {CheckCircle2, Crown, Eye, EyeOff, Mic, RotateCcw, Square, Volume2} from 'lucide-react';
 import type {MemorizationPassage, QuranAsset} from '../../quran/types';
 import {createBrowserRecorder, type SessionRecorder} from '../../quran-mastery/recorder';
 import {normalizeSearch, referenceLabel, toArabicNumber, verseBody, verseMarker} from '../../quran/content';
 import {toLatinDigits} from '../../lib/ui-numbers';
+import {useEntitlement} from '../../subscription/useEntitlement';
+import {canUseVoiceRecitation} from '../../subscription/gates';
+import SubscriptionPrompt from '../../subscription/SubscriptionPrompt';
 
 type Props = {
   asset: QuranAsset;
@@ -33,6 +36,9 @@ export default function PassagePractice({asset, passage, notify, onMemorized, on
   const [blankChecked, setBlankChecked] = useState(false);
   const [order, setOrder] = useState<number[]>([]);
   const [shuffled, setShuffled] = useState<number[]>([]);
+  const entitlement = useEntitlement();
+  const canRecord = canUseVoiceRecitation(entitlement.premium, entitlement.enforced);
+  const [showPlans, setShowPlans] = useState(false);
   const [snap, setSnap] = useState<{status: string; url: string}>({status: 'idle', url: ''});
   const recorder = useRef<SessionRecorder | null>(null);
   const notifyRef = useRef(notify);
@@ -79,6 +85,10 @@ export default function PassagePractice({asset, passage, notify, onMemorized, on
   }, []);
 
   const startRecording = async () => {
+    if (!canRecord) {
+      setShowPlans(true);
+      return;
+    }
     const instance = recorder.current;
     if (!instance) {
       notify('تسجيل الصوت غير مدعوم في هذا المتصفح.');
@@ -164,10 +174,14 @@ export default function PassagePractice({asset, passage, notify, onMemorized, on
       </div>
       <div className="quran-record-actions">
         {recording ? <button className="primary" onClick={stopRecording}><Square size={15}/> إيقاف التسجيل</button>
-          : <button className="soft-btn" disabled={snap.status === 'requesting'} onClick={() => void startRecording()}><Mic size={15}/> {snap.status === 'requesting' ? 'بانتظار إذن الميكروفون…' : 'تسجيل صوتي محلي'}</button>}
+          : <button className="soft-btn" disabled={snap.status === 'requesting'} onClick={() => void startRecording()}>
+              {canRecord ? <Mic size={15}/> : <Crown size={15}/>}
+              {snap.status === 'requesting' ? 'بانتظار إذن الميكروفون…' : canRecord ? 'تسجيل صوتي محلي' : 'تسجيل صوتي محلي (بلس)'}
+            </button>}
         {audioUrl && <><audio controls src={audioUrl} aria-label="تسجيل صوتي محلي للمراجعة"/><button className="soft-btn" onClick={() => recorder.current?.discard('user')}>حذف التسجيل</button></>}
       </div>
     </div>
+    {showPlans && !canRecord && <SubscriptionPrompt reason="hifz_audio" onClose={() => setShowPlans(false)}/>}
 
     {onMemorized && <div className="quran-practice-footer">
       <button className="primary" onClick={onMemorized}><CheckCircle2 size={16}/> أتممت حفظ هذا المقطع</button>

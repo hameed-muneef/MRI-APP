@@ -21,9 +21,10 @@ export const USER_DATA_KEYS: readonly string[] = [
   // حالة التطبيق الأساسية (بما فيها النسخة القديمة al-rabbani-general-v2)
   'rabbani-v1',
   'al-rabbani-general-v2',
-  // الخطط والمهام والالتزام
+  // الخطط والمهام والالتزام والمحاسبة
   'rabbani-bilquran-plan-v1',
   'rabbani-coach-howto-v2',
+  'rabbaniyyun_muhasabah_v1',
   // الإشعارات والمنبهات
   'rabbani-notif-prefs-v1',
   'rabbani-notif-reminders-v1',

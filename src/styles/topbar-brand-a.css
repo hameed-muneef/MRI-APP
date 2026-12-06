@@ -36,15 +36,15 @@ html:root:root:root:root:root[data-theme] #root .app.app main.main header.topbar
   gap: 0 !important;
   padding: 0 !important;
   border-radius: 999px !important;
-  background: #EFE9DA !important;
-  border: 1px solid rgba(176, 133, 53, 0.30) !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65), 0 1px 2px rgba(15, 55, 38, 0.05) !important;
+  background: rgba(255, 255, 255, 0.82) !important;
+  border: 1px solid rgba(15, 92, 69, 0.20) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 1px 2px rgba(15, 55, 38, 0.06) !important;
   flex: 0 0 auto !important;
 }
 
 html:root:root:root:root:root[data-theme="dark"] #root .app.app main.main header.topbar .top-actions-pill {
-  background: #262B29 !important;
-  border-color: rgba(230, 198, 114, 0.30) !important;
+  background: #354A4F !important;
+  border-color: rgba(126, 208, 184, 0.28) !important;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
 }
 
@@ -66,7 +66,7 @@ html:root:root:root:root:root[data-theme] #root .app.app main.main header.topbar
 }
 
 html:root:root:root:root:root[data-theme="dark"] #root .app.app main.main header.topbar .top-actions-pill :is(.icon-btn, .notif-bell, .topbar-settings, .appearance-toggle) {
-  color: #E5E1D8 !important;
+  color: #E6EDF5 !important;
 }
 
 html:root:root:root:root:root[data-theme] #root .app.app main.main header.topbar .top-actions-pill :is(.icon-btn, .notif-bell, .topbar-settings, .appearance-toggle):hover {

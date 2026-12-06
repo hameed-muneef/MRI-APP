@@ -1,8 +1,11 @@
 import {useEffect, useRef, useState} from 'react';
-import {useVisibleGoals} from '../../subscription/useEntitlement';
+import {useEntitlement, useVisibleGoals} from '../../subscription/useEntitlement';
+import {canExportImportBackup} from '../../subscription/gates';
+import SubscriptionPrompt from '../../subscription/SubscriptionPrompt';
 import {
   AlarmClock,
   Clock3,
+  Crown,
   Download,
   Globe,
   HardDrive,
@@ -76,6 +79,8 @@ function tabForOpenSection(section: OpenSection | null): SettingsTab {
 }
 
 export default function SettingsView({state, onReplace, notify, onOpenProfile, onOpenLicenses}: Props) {
+  const entitlement = useEntitlement();
+  const canBackup = canExportImportBackup(entitlement.premium, entitlement.enforced);
   // الأهداف المخفية بعد انتهاء الاشتراك لا تظهر في قوائم التذكيرات ولا في سياق المخطط.
   const {goals: visibleGoals} = useVisibleGoals(state.goals);
   // نقرأ القسم المطلوب بدون استهلاكه: لو React أعاد تركيب الشاشة (StrictMode/Suspense) القيمة تفضل موجودة
@@ -92,6 +97,8 @@ export default function SettingsView({state, onReplace, notify, onOpenProfile, o
   const [storageSummary, setStorageSummary] = useState<LocalStorageSummary | null>(null);
   const [confirmReset, setConfirmReset] = useState(false);
   const [showDiagnostics, setShowDiagnostics] = useState(false);
+  const [showPlusModal, setShowPlusModal] = useState(false);
+  const [showBackupPlans, setShowBackupPlans] = useState(false);
 
   const sharedLocation = useCentralLocation();
   const locatedPrayers = usePrayerTimes(
@@ -287,6 +294,31 @@ export default function SettingsView({state, onReplace, notify, onOpenProfile, o
 
       {activeTab === 'general' && (
         <div className="settings-section-stack">
+          <section className="panel sub-settings-card" aria-label="باقة الربانيون بلس">
+            <div className="sub-settings-row">
+              <div>
+                <h3><Crown size={18}/> باقة الربانيون بلس</h3>
+                <p className="muted">
+                  {entitlement.premium
+                    ? 'اشتراكك فعّال ومرتبط بحسابك في Google Play — جميع المزايا المتقدمة مفتوحة.'
+                    : 'اشتراك عبر حساب Google Play لفتح التخطيط الأسبوعي والشهري، الأهداف غير المحدودة، التسجيل الصوتي للحفظ، وتنزيل التلاوات بدون نت.'}
+                </p>
+              </div>
+              {!entitlement.premium && (
+                <button
+                  type="button"
+                  className="primary"
+                  onClick={() => setShowPlusModal(open => !open)}
+                >
+                  <Crown size={16}/> {showPlusModal ? 'إخفاء الباقات' : 'عرض الباقات'}
+                </button>
+              )}
+            </div>
+            {showPlusModal && !entitlement.premium && (
+              <SubscriptionPrompt reason="general" onClose={() => setShowPlusModal(false)} />
+            )}
+          </section>
+
           <CoachSettingsSection coachSettings={state.coachSettings} onCoachSettings={coachSettings => onReplace({...state, coachSettings})}/>
           {!LOCAL_ONLY && onOpenProfile && (
             <section className="panel">
@@ -322,8 +354,26 @@ export default function SettingsView({state, onReplace, notify, onOpenProfile, o
             )}
             <p className="muted">لا تشمل التسجيلات الصوتية ولا الحزم المنزّلة.</p>
             <div className="settings-backup-actions">
-              <button type="button" className="primary" onClick={exportBackup}><Download size={16}/> تصدير نسخة احتياطية</button>
-              <button type="button" className="soft-btn" onClick={() => backupFileRef.current?.click()}><Upload size={16}/> استيراد نسخة احتياطية</button>
+              <button
+                type="button"
+                className="primary"
+                onClick={() => {
+                  if (!canBackup) { setShowBackupPlans(true); return; }
+                  exportBackup();
+                }}
+              >
+                <Download size={16}/> تصدير نسخة احتياطية
+              </button>
+              <button
+                type="button"
+                className="soft-btn"
+                onClick={() => {
+                  if (!canBackup) { setShowBackupPlans(true); return; }
+                  backupFileRef.current?.click();
+                }}
+              >
+                <Upload size={16}/> استيراد نسخة احتياطية
+              </button>
               {storageSummary?.persisted !== true && (
                 <button type="button" className="soft-btn" onClick={() => void enablePersistentStorage()}>تثبيت التخزين الدائم</button>
               )}
@@ -339,6 +389,9 @@ export default function SettingsView({state, onReplace, notify, onOpenProfile, o
                 }}
               />
             </div>
+            {showBackupPlans && !canBackup && (
+              <SubscriptionPrompt reason="backup" onClose={() => setShowBackupPlans(false)} />
+            )}
             {!confirmReset ? (
               <button type="button" className="outline-danger" onClick={() => setConfirmReset(true)}>
                 <RotateCcw size={17}/> حذف البيانات المحلية
@@ -359,8 +412,13 @@ export default function SettingsView({state, onReplace, notify, onOpenProfile, o
           <details className="panel settings-collapsible">
             <summary><Lock size={18}/> الخصوصية ومصادر المحتوى</summary>
             <div className="settings-collapsible-body">
-              <p className="muted">بياناتك والموقع على جهازك فقط. هذه أداة تنظيم، وليست تقييمًا للعبادة.</p>
-              <p className="muted">سياسة الخصوصية: <a href="https://alrabbaniyun.com/privacy.html" target="_blank" rel="noopener noreferrer">alrabbaniyun.com/privacy.html</a></p>
+              <p className="muted">يعمل تطبيق الربانيون محليًا على جهازك بدون حسابات أو إعلانات أو تتبّع، ولا يرسل بياناتك الشخصية لأي خادم.</p>
+              <ul className="muted small">
+                <li><strong>الموقع:</strong> يُستخدم محليًا لحساب المواقيت والقبلة والمساجد القريبة فقط ولا يُرسَل لأي خادم.</li>
+                <li><strong>الميكروفون:</strong> يُستخدم في «سمّع من الذاكرة» عند ضغطك فقط ويبقى التسجيل على جهازك.</li>
+                <li><strong>الإنترنت (اختياري):</strong> يُستخدم فقط عند البحث عن مدينة، أو تشغيل التلاوات وبث الحرمين.</li>
+              </ul>
+              <p className="muted">سياسة الخصوصية الكاملة: <a href="https://alrabbaniyun.com/privacy.html" target="_blank" rel="noopener noreferrer">alrabbaniyun.com/privacy.html</a></p>
               <p className="muted small">مصادر المحتوى والتراخيص: <button type="button" className="link-btn" onClick={onOpenLicenses}>شاشة التراخيص والمصادر</button></p>
             </div>
           </details>

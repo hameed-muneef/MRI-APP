@@ -21,19 +21,19 @@ html:root:root:root:root:root[data-theme] #root .app.app main.main header.topbar
   gap: 12px !important;
   flex-wrap: nowrap !important;
   box-sizing: border-box !important;
-  background: rgba(255, 255, 255, 0.92) !important;
+  background: rgba(232, 244, 238, 0.95) !important;
   -webkit-backdrop-filter: saturate(165%) blur(18px) !important;
   backdrop-filter: saturate(165%) blur(18px) !important;
   border: 0 !important;
-  border-bottom: 1px solid rgba(15, 92, 69, 0.14) !important;
+  border-bottom: 1px solid rgba(15, 92, 69, 0.16) !important;
   box-shadow: 0 2px 14px rgba(15, 55, 38, 0.06) !important;
   color: var(--rb-text-primary) !important;
 }
 
 html:root:root:root:root:root[data-theme="dark"] #root .app.app main.main header.topbar {
-  background: rgba(30, 35, 33, 0.94) !important;
-  border-bottom: 1px solid rgba(230, 198, 114, 0.18) !important;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.30) !important;
+  background: rgba(44, 62, 66, 0.95) !important;
+  border-bottom: 1px solid rgba(126, 208, 184, 0.22) !important;
+  box-shadow: 0 4px 16px rgba(15, 22, 32, 0.20) !important;
   color: var(--rb-text-primary) !important;
 }
 
@@ -51,8 +51,8 @@ html:root:root:root:root:root[data-theme] #root .app.app main.main header.topbar
 }
 
 html:root:root:root:root:root[data-theme="dark"] #root .app.app main.main header.topbar::before {
-  background: linear-gradient(90deg, #1B7F5E 0%, #E4C061 50%, #269B74 100%);
-  opacity: 0.72;
+  background: linear-gradient(90deg, #2F8470 0%, #E5CC8E 50%, #3E9B84 100%);
+  opacity: 0.68;
 }
 
 html:root:root:root:root:root[data-theme] #root .app.app main.main header.topbar::after {
@@ -102,14 +102,14 @@ html:root:root:root:root:root[data-theme] #root .app.app main.main header.topbar
   display: grid !important;
   place-items: center !important;
   flex-shrink: 0;
-  background: linear-gradient(135deg, #EDF7F1 0%, #E1F1E9 100%) !important;
-  border: 1px solid rgba(15, 92, 69, 0.22) !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8) !important;
+  background: linear-gradient(135deg, #F7FCF9 0%, #E7F5EE 100%) !important;
+  border: 1px solid rgba(15, 92, 69, 0.24) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85) !important;
 }
 
 html:root:root:root:root:root[data-theme="dark"] #root .app.app main.main header.topbar .topbar-brand-mark {
-  background: linear-gradient(135deg, rgba(27, 127, 94, 0.28) 0%, rgba(15, 92, 69, 0.22) 100%) !important;
-  border: 1px solid rgba(228, 192, 97, 0.34) !important;
+  background: linear-gradient(135deg, rgba(36, 114, 95, 0.34) 0%, rgba(27, 94, 78, 0.26) 100%) !important;
+  border: 1px solid rgba(126, 208, 184, 0.34) !important;
   box-shadow: none !important;
 }
 
@@ -135,7 +135,7 @@ html:root:root:root:root:root[data-theme] #root .app.app main.main header.topbar
 }
 
 html:root:root:root:root:root[data-theme="dark"] #root .app.app main.main header.topbar .topbar-brand-name {
-  color: #F2EFE9 !important;
+  color: #EEF3F8 !important;
 }
 
 html:root:root:root:root:root[data-theme] #root .app.app main.main header.topbar .topbar-brand-sub {
@@ -222,9 +222,9 @@ html:root:root:root:root:root[data-theme] #root .app.app main.main header.topbar
 }
 
 html:root:root:root:root:root[data-theme="dark"] #root .app.app main.main header.topbar :is(.icon-btn, .notif-bell, .topbar-settings, .topbar-back):not(.notif-panel *) {
-  background: rgba(255, 255, 255, 0.06) !important;
-  border: 1px solid rgba(242, 239, 233, 0.14) !important;
-  color: #ECE8DF !important;
+  background: rgba(238, 243, 248, 0.07) !important;
+  border: 1px solid rgba(238, 243, 248, 0.14) !important;
+  color: #E6EDF5 !important;
 }
 
 /* Keep comfortable 44px touch target without bloating the 38px visual tile */
@@ -246,9 +246,9 @@ html:root:root:root:root:root[data-theme="light"] #root .app.app main.main heade
 }
 
 html:root:root:root:root:root[data-theme="dark"] #root .app.app main.main header.topbar :is(.icon-btn, .notif-bell, .topbar-settings, .topbar-back):not(.notif-panel *):hover {
-  background: rgba(116, 228, 188, 0.16) !important;
-  border-color: rgba(116, 228, 188, 0.42) !important;
-  color: #8AF0CA !important;
+  background: rgba(126, 208, 184, 0.15) !important;
+  border-color: rgba(126, 208, 184, 0.38) !important;
+  color: #92DEC7 !important;
 }
 
 html:root:root:root:root:root[data-theme] #root .app.app main.main header.topbar :is(.icon-btn, .notif-bell, .topbar-settings, .topbar-back):not(.notif-panel *):active {

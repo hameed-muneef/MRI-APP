@@ -72,36 +72,36 @@
 .qibla-digital { display: grid; gap: 8px; padding: 16px; width: 100%; }
 .qibla-digital-row { display: flex; justify-content: space-between; font-size: 18px; }
 
-/* Dark mode — Soft Dim Charcoal + Champagne Gold + Emerald */
+/* Dark mode — Lifted Soft Dusk Slate + Soft Sand Gold + Calm Sage */
 [data-theme="dark"] .qibla-card,
-[data-theme="dark"] .qibla-steps { background: #262B29; border-color: #3D4542; }
-[data-theme="dark"] .qibla-dial { background: #1F2422; box-shadow: inset 0 0 0 1px #404845; }
-[data-theme="dark"] .qibla-compass.is-aligned .qibla-dial { box-shadow: 0 0 0 3px rgba(118, 220, 186, 0.24), inset 0 0 0 1.5px #76DCBA; }
-[data-theme="dark"] .qibla-ring-outer { stroke: #4A534F; }
-[data-theme="dark"] .qibla-ring-inner { stroke: #353D3A; }
-[data-theme="dark"] .qibla-svg-tick { stroke: #98968E; }
-[data-theme="dark"] .qibla-svg-tick.major { stroke: #F2EFE9; }
-[data-theme="dark"] .qibla-svg-cardinal { fill: #F2EFE9; }
-[data-theme="dark"] .qibla-svg-cardinal.n { fill: #F08A7E; }
-[data-theme="dark"] .qibla-needle-shaft { stroke: #E6C672; }
-[data-theme="dark"] .qibla-needle-head { fill: #E6C672; }
-[data-theme="dark"] .qibla-compass.is-aligned .qibla-needle-shaft { stroke: #76DCBA; }
-[data-theme="dark"] .qibla-compass.is-aligned .qibla-needle-head { fill: #76DCBA; }
-[data-theme="dark"] .qibla-pivot-outer { fill: #1F2422; stroke: #E6C672; }
-[data-theme="dark"] .qibla-pivot-inner { fill: #F2EFE9; }
-[data-theme="dark"] .qibla-compass.is-aligned .qibla-pivot-outer { stroke: #76DCBA; }
-[data-theme="dark"] .qibla-marker-top { border-top-color: #E6C672; }
-[data-theme="dark"] .qibla-compass.is-aligned .qibla-marker-top { border-top-color: #76DCBA; }
+[data-theme="dark"] .qibla-steps { background: #364150; border-color: #4E5C70; }
+[data-theme="dark"] .qibla-dial { background: #303A48; box-shadow: inset 0 0 0 1px #4E5C70; }
+[data-theme="dark"] .qibla-compass.is-aligned .qibla-dial { box-shadow: 0 0 0 3px rgba(126, 208, 184, 0.24), inset 0 0 0 1.5px #7ED0B8; }
+[data-theme="dark"] .qibla-ring-outer { stroke: #5C6C82; }
+[data-theme="dark"] .qibla-ring-inner { stroke: #445164; }
+[data-theme="dark"] .qibla-svg-tick { stroke: #A3B3C6; }
+[data-theme="dark"] .qibla-svg-tick.major { stroke: #EEF3F8; }
+[data-theme="dark"] .qibla-svg-cardinal { fill: #EEF3F8; }
+[data-theme="dark"] .qibla-svg-cardinal.n { fill: #F09EA5; }
+[data-theme="dark"] .qibla-needle-shaft { stroke: #E5CC8E; }
+[data-theme="dark"] .qibla-needle-head { fill: #E5CC8E; }
+[data-theme="dark"] .qibla-compass.is-aligned .qibla-needle-shaft { stroke: #7ED0B8; }
+[data-theme="dark"] .qibla-compass.is-aligned .qibla-needle-head { fill: #7ED0B8; }
+[data-theme="dark"] .qibla-pivot-outer { fill: #303A48; stroke: #E5CC8E; }
+[data-theme="dark"] .qibla-pivot-inner { fill: #EEF3F8; }
+[data-theme="dark"] .qibla-compass.is-aligned .qibla-pivot-outer { stroke: #7ED0B8; }
+[data-theme="dark"] .qibla-marker-top { border-top-color: #E5CC8E; }
+[data-theme="dark"] .qibla-compass.is-aligned .qibla-marker-top { border-top-color: #7ED0B8; }
 [data-theme="dark"] .qibla-status.aligned,
-[data-theme="dark"] .qibla-aligned { color: #76DCBA; }
-[data-theme="dark"] .qibla-info-row { border-bottom-color: #353D3A; }
+[data-theme="dark"] .qibla-aligned { color: #7ED0B8; }
+[data-theme="dark"] .qibla-info-row { border-bottom-color: #445164; }
 [data-theme="dark"] .qibla-info-row span,
-[data-theme="dark"] .qibla-info-row small { color: #CECBC4; }
-[data-theme="dark"] .qibla-banner.warn { background: #342D1E; color: #F2EFE9; border: 1px solid #826C38; }
-[data-theme="dark"] .qibla-banner.info { background: #212624; color: #E4E1DA; border: 1px solid #3D4542; }
-[data-theme="dark"] .qibla-picker-input { background: #1F2422; border-color: #46504C; color: #F2EFE9; }
-[data-theme="dark"] .qibla-picker-list li button { background: #212624; border-color: #3D4542; color: #F2EFE9; }
-[data-theme="dark"] .qibla-picker-list li button small { color: #B2AFA8; }
+[data-theme="dark"] .qibla-info-row small { color: #CAD5E2; }
+[data-theme="dark"] .qibla-banner.warn { background: #474033; color: #EEF3F8; border: 1px solid #8F7E52; }
+[data-theme="dark"] .qibla-banner.info { background: #303A48; color: #E4ECF4; border: 1px solid #4E5C70; }
+[data-theme="dark"] .qibla-picker-input { background: #2F3947; border-color: #55657B; color: #EEF3F8; }
+[data-theme="dark"] .qibla-picker-list li button { background: #303A48; border-color: #4E5C70; color: #EEF3F8; }
+[data-theme="dark"] .qibla-picker-list li button small { color: #B4C3D5; }
 
 @media (max-width: 480px) {
   .qibla-compass { width: 230px; height: 230px; }

@@ -1,5 +1,251 @@
-.sub-prompt{display:grid;gap:10px;text-align:right}
-.sub-prompt h2{display:flex;align-items:center;gap:8px;margin:0;font-size:18px}
-.sub-prompt p{margin:0}
-.sub-plans,.sub-actions{display:flex;flex-wrap:wrap;gap:8px}
-.sub-plans button{flex:1 1 140px}
+.sub-prompt {
+  display: grid;
+  gap: 16px;
+  text-align: right;
+  border: 1px solid var(--border, #d8d4c8);
+  background: var(--surface, #fffdf8);
+}
+
+.sub-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.sub-head-main {
+  display: grid;
+  gap: 6px;
+}
+
+.sub-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--primary, #175a49);
+  background: color-mix(in srgb, var(--primary, #175a49) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--primary, #175a49) 24%, transparent);
+}
+
+.sub-prompt h2 {
+  margin: 0;
+  font-size: 19px;
+  line-height: 1.4;
+  color: var(--text, #16302a);
+}
+
+.sub-subtitle {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--muted, #4f635e);
+}
+
+.sub-close {
+  flex-shrink: 0;
+}
+
+.sub-benefits {
+  list-style: none;
+  margin: 0;
+  padding: 12px 14px;
+  display: grid;
+  gap: 8px;
+  border-radius: 12px;
+  background: var(--surface-2, #f5f1e8);
+  border: 1px solid var(--border, #e2ded2);
+}
+
+.sub-benefits li {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--text, #16302a);
+}
+
+.sub-benefits li svg {
+  flex-shrink: 0;
+  margin-top: 3px;
+  color: var(--primary, #175a49);
+}
+
+.sub-plan-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+}
+
+.sub-plan-card {
+  display: grid;
+  gap: 4px;
+  align-content: start;
+  text-align: right;
+  padding: 14px 12px;
+  border-radius: 12px;
+  border: 1.5px solid var(--border, #d8d4c8);
+  background: var(--surface, #fffdf8);
+  color: var(--text, #16302a);
+  cursor: pointer;
+  transition: border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.sub-plan-card:hover {
+  border-color: var(--primary, #175a49);
+}
+
+.sub-plan-card.is-selected {
+  border-color: var(--primary, #175a49);
+  background: color-mix(in srgb, var(--primary, #175a49) 9%, var(--surface, #fffdf8));
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary, #175a49) 18%, transparent);
+}
+
+.sub-plan-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  width: fit-content;
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  margin-bottom: 2px;
+  color: var(--primary, #175a49);
+  background: color-mix(in srgb, var(--primary, #175a49) 14%, transparent);
+}
+
+.sub-plan-name {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.sub-plan-price {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--primary, #175a49);
+}
+
+.sub-plan-note {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--muted, #4f635e);
+}
+
+.sub-cta-stack {
+  display: grid;
+  gap: 10px;
+}
+
+.sub-buy-btn {
+  width: 100%;
+  justify-content: center;
+  min-height: 46px;
+  font-weight: 700;
+}
+
+.sub-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.sub-trust-note {
+  margin: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: var(--muted, #4f635e);
+}
+
+.sub-trust-note svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: var(--primary, #175a49);
+}
+
+.sub-status {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text, #16302a);
+  background: var(--surface-2, #f5f1e8);
+  border: 1px solid var(--border, #d8d4c8);
+}
+
+/* Soft Dusk Slate Dark Mode support */
+[data-theme='dark'] .sub-prompt {
+  background: #364150;
+  border-color: #4a596c;
+}
+
+[data-theme='dark'] .sub-badge,
+[data-theme='dark'] .sub-plan-tag {
+  color: #7ed0b8;
+  background: rgba(126, 208, 184, 0.14);
+  border-color: rgba(126, 208, 184, 0.28);
+}
+
+[data-theme='dark'] .sub-prompt h2,
+[data-theme='dark'] .sub-benefits li,
+[data-theme='dark'] .sub-plan-card,
+[data-theme='dark'] .sub-status {
+  color: #eef3f8;
+}
+
+[data-theme='dark'] .sub-subtitle,
+[data-theme='dark'] .sub-plan-note,
+[data-theme='dark'] .sub-trust-note {
+  color: #cad5e2;
+}
+
+[data-theme='dark'] .sub-benefits,
+[data-theme='dark'] .sub-status {
+  background: #303a48;
+  border-color: #465466;
+}
+
+[data-theme='dark'] .sub-benefits li svg,
+[data-theme='dark'] .sub-plan-price,
+[data-theme='dark'] .sub-trust-note svg {
+  color: #7ed0b8;
+}
+
+[data-theme='dark'] .sub-plan-card {
+  background: #303a48;
+  border-color: #4a596c;
+}
+
+[data-theme='dark'] .sub-plan-card.is-selected {
+  border-color: #7ed0b8;
+  background: rgba(36, 114, 95, 0.28);
+  box-shadow: 0 0 0 2px rgba(126, 208, 184, 0.22);
+}
+
+/* Compact inline Plus banner for Settings & soft paywalls */
+.sub-settings-card {
+  display: grid;
+  gap: 10px;
+}
+
+.sub-settings-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.sub-inline-lock {
+  display: grid;
+  gap: 10px;
+}

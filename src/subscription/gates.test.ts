@@ -1,5 +1,18 @@
 import { describe, expect, it } from 'vitest';
-import { canChangeMosqueLocation, canCreateGoal, mergeGoalEdits, visibleGoals, visibleMosques } from './gates';
+import {
+  canChangeMosqueLocation,
+  canCreateGoal,
+  canDownloadOfflineAudio,
+  canExportImportBackup,
+  canUseAdvancedMuhasabah,
+  canUseCustomAudioLibrary,
+  canUseLongTermPlanners,
+  canUseVoiceRecitation,
+  isAdhanVoiceUnlocked,
+  mergeGoalEdits,
+  visibleGoals,
+  visibleMosques,
+} from './gates';
 
 type Goal = { id: string; title: string };
 const goals: Goal[] = [
@@ -103,5 +116,31 @@ describe('canChangeMosqueLocation', () => {
 
   it('never blocks an unenforced build', () => {
     expect(canChangeMosqueLocation(false, false)).toBe(true);
+  });
+});
+
+describe('Al-Rabbaniyyun Plus feature gates', () => {
+  const gates = [
+    canUseLongTermPlanners,
+    canUseVoiceRecitation,
+    canDownloadOfflineAudio,
+    canUseAdvancedMuhasabah,
+    canExportImportBackup,
+    canUseCustomAudioLibrary,
+  ];
+
+  it('require premium when enforced and stay open otherwise', () => {
+    for (const gate of gates) {
+      expect(gate(false, true)).toBe(false);
+      expect(gate(true, true)).toBe(true);
+      expect(gate(false, false)).toBe(true);
+    }
+  });
+
+  it('keeps the primary Adhan voice free and locks extra Muezzin voices when enforced', () => {
+    expect(isAdhanVoiceUnlocked(0, false, true)).toBe(true);
+    expect(isAdhanVoiceUnlocked(1, false, true)).toBe(false);
+    expect(isAdhanVoiceUnlocked(3, true, true)).toBe(true);
+    expect(isAdhanVoiceUnlocked(3, false, false)).toBe(true);
   });
 });

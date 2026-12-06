@@ -1,7 +1,19 @@
 import { FREE_GOAL_LIMIT } from './entitlement';
 
-// قواعد الحدود المجانية. `enforced` = false تعني لا قيود (الويب، أو الاشتراك مغلق).
-// المواقيت والقبلة والقرآن والأذان الأساسي لا تمرّ من هنا أبدًا.
+// قواعد الحدود المجانية لباقة «الربانيون بلس».
+// `enforced` = false تعني لا قيود (الويب، أو قبل تفعيل VITE_SUBSCRIPTIONS_ENABLED=true على أندرويد).
+// القاعدة الذهبية: المواقيت والقبلة والقرآن والتفسير والأذكار والأذان الأساسي ومهام اليوم لا تُقفل أبدًا.
+
+export type SubscriptionReason =
+  | 'general'
+  | 'goals'
+  | 'mosques'
+  | 'planners'
+  | 'hifz_audio'
+  | 'offline_audio'
+  | 'muhasabah'
+  | 'adhan_voices'
+  | 'backup';
 
 /** هل يستطيع المستخدم إنشاء هدف جديد؟ العدّ على كل الأهداف المحفوظة بما فيها المخفية. */
 export function canCreateGoal(totalGoals: number, premium: boolean, enforced: boolean): boolean {
@@ -32,7 +44,43 @@ export function visibleMosques<T>(mosques: T[], premium: boolean, enforced: bool
   return mosques.slice(0, FREE_MOSQUE_LIMIT);
 }
 
-/** تغيير الدولة أو المدينة ميزة مدفوعة. */
+/** تغيير الدولة أو المدينة في المساجد ميزة مدفوعة. */
 export function canChangeMosqueLocation(premium: boolean, enforced: boolean): boolean {
   return !enforced || premium;
+}
+
+/** التخطيط الأسبوعي والشهري والأجندة طويلة المدى ميزة مدفوعة (التخطيط اليومي مجاني دائمًا). */
+export function canUseLongTermPlanners(premium: boolean, enforced: boolean): boolean {
+  return !enforced || premium;
+}
+
+/** التسجيل الصوتي للتسميع في مصحف الحفظ ميزة مدفوعة (القراءة والتمارين مجانية). */
+export function canUseVoiceRecitation(premium: boolean, enforced: boolean): boolean {
+  return !enforced || premium;
+}
+
+/** تنزيل السور والتفاسير للاستماع/القراءة أوفلاين ميزة مدفوعة (البث والقراءة الأساسية مجانية). */
+export function canDownloadOfflineAudio(premium: boolean, enforced: boolean): boolean {
+  return !enforced || premium;
+}
+
+/** المسارات المتقدمة ومرآة النفس في «حاسب نفسك» ميزة مدفوعة (وقفة اليوم الأساسية مجانية). */
+export function canUseAdvancedMuhasabah(premium: boolean, enforced: boolean): boolean {
+  return !enforced || premium;
+}
+
+/** استيراد وتصدير النسخ الاحتياطية (JSON) ميزة مدفوعة (حذف البيانات المحلية مجاني دائمًا). */
+export function canExportImportBackup(premium: boolean, enforced: boolean): boolean {
+  return !enforced || premium;
+}
+
+/** استيراد أصوات مخصصة أو استخدام أصوات المؤذنين الإضافية ميزة مدفوعة (الأذان الأساسي مجاني دائمًا). */
+export function canUseCustomAudioLibrary(premium: boolean, enforced: boolean): boolean {
+  return !enforced || premium;
+}
+
+/** هل صوت الأذان المدمج متاح في الباقة الحالية؟ أول مؤذن مجاني دائمًا. */
+export function isAdhanVoiceUnlocked(index: number, premium: boolean, enforced: boolean): boolean {
+  if (!enforced || premium) return true;
+  return index <= 0;
 }

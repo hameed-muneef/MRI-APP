@@ -3,8 +3,8 @@
 
 export const ENTITLEMENT_KEY = 'rb.entitlement.v1';
 export const FREE_GOAL_LIMIT = 2;
-/** مهلة الوصول بلا اتصال بعد آخر تحقق ناجح من Play (قابلة للتغيير). */
-export const OFFLINE_GRACE_MS = 3 * 24 * 60 * 60 * 1000;
+/** مهلة الوصول بلا اتصال بعد آخر تحقق ناجح من Play (14 يومًا لتناسب الاستخدام أوفلاين). */
+export const OFFLINE_GRACE_MS = 14 * 24 * 60 * 60 * 1000;
 
 export type Tier = 'free' | 'premium';
 /** none: لا اشتراك. active: ساري. canceled: أُلغي التجديد والفترة المدفوعة سارية. pending: شراء معلّق لم يكتمل. */
@@ -31,6 +31,7 @@ export interface NativePurchase {
   autoRenewing: boolean;
   acknowledged: boolean;
   purchaseTimeMs?: number;
+  productType?: 'subs' | 'inapp';
 }
 
 const STATES: SubState[] = ['none', 'active', 'canceled', 'pending'];
@@ -69,20 +70,27 @@ export function hasPremiumAccess(ent: Entitlement, nowMs: number): boolean {
 }
 
 /** يحوّل نتيجة سؤال Play الناجحة إلى سجل جديد. فشل السؤال لا يمرّ من هنا: يبقى السجل كما هو. */
-export function entitlementFromPurchases(purchases: NativePurchase[], productId: string, nowMs: number): Entitlement {
-  const mine = purchases.filter((p) => p.productId === productId);
+export function entitlementFromPurchases(
+  purchases: NativePurchase[],
+  productIds: string | readonly string[],
+  nowMs: number,
+): Entitlement {
+  const allowed = typeof productIds === 'string' ? [productIds] : productIds;
+  const mine = purchases.filter((p) => allowed.includes(p.productId));
   const live = mine.find((p) => p.purchaseState === 'purchased');
   if (live) {
+    const isLifetime = live.productType === 'inapp' || live.productId.includes('lifetime');
     return {
       tier: 'premium',
-      state: live.autoRenewing ? 'active' : 'canceled',
-      productId,
+      state: isLifetime || live.autoRenewing ? 'active' : 'canceled',
+      productId: live.productId,
       source: 'play',
       lastCheckedAt: nowMs,
     };
   }
-  if (mine.some((p) => p.purchaseState === 'pending')) {
-    return { tier: 'free', state: 'pending', productId, source: 'play', lastCheckedAt: nowMs };
+  const pending = mine.find((p) => p.purchaseState === 'pending');
+  if (pending) {
+    return { tier: 'free', state: 'pending', productId: pending.productId, source: 'play', lastCheckedAt: nowMs };
   }
   return { tier: 'free', state: 'none', source: 'none', lastCheckedAt: nowMs };
 }

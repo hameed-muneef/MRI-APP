@@ -6,8 +6,8 @@ package com.alrabbaniyoon.app;
  */
 public final class EntitlementDecider {
 
-    /** مهلة العمل بلا اتصال بعد آخر تحقق ناجح من Play. */
-    public static final long OFFLINE_GRACE_MS = 3L * 24L * 60L * 60L * 1000L;
+    /** مهلة العمل بلا اتصال بعد آخر تحقق ناجح من Play (14 يومًا ليناسب طبيعة التطبيق الأوفلاين). */
+    public static final long OFFLINE_GRACE_MS = 14L * 24L * 60L * 60L * 1000L;
     /** مهلة أقصر عندما تكون إشارات سلامة التطبيق سيئة (مصحّح أخطاء، توقيع غير مطابق، محاكي). */
     public static final long TAMPER_GRACE_MS = 60L * 60L * 1000L;
 

@@ -4,6 +4,11 @@
    ========================================================================== */
 
 /* 1. Skip-to-content link (WCAG 2.4.1) */
+html[data-theme] #root .app main.main header.topbar .topbar-brand-text {
+  overflow: visible;
+  flex-shrink: 0;
+}
+
 .skip-link {
   position: fixed;
   top: -120px;
@@ -37,18 +42,18 @@ html[data-theme] #root :is(a, button, input, select, textarea, summary, [tabinde
 }
 
 html[data-theme="dark"] #root :is(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
-  outline-color: #E2C16B;
+  outline-color: #E5CC8E;
 }
 
-/* Sacred champagne-gold highlights in dark mode (Obsidian + Emerald + Gold) */
+/* Soft sand-gold highlights in Lifted Soft Dusk Slate dark mode */
 html[data-theme="dark"] #root .app .haramain-eyebrow,
 html[data-theme="dark"] #root .app .home-next-countdown,
 html[data-theme="dark"] #root .app .mf-khatmah-stat strong {
-  color: #E2C16B;
+  color: #E5CC8E;
 }
 
 html[data-theme="dark"] #root .app .mf-khatmah-bar > span {
-  background: linear-gradient(90deg, #1E7A62 0%, #E2C16B 100%);
+  background: linear-gradient(90deg, #2F8470 0%, #E5CC8E 100%);
 }
 
 /* 3. Bottom overlay stacking when MiniAudioPlayer is active */

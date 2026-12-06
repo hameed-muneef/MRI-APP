@@ -108,4 +108,25 @@ describe('startPurchase', () => {
     expect(await startPurchase('monthly', { plugin, now: () => NOW, storage })).toBe('error');
     expect(storage.dump()).toEqual({});
   });
+
+  it('activates permanent premium for a one-time lifetime purchase', async () => {
+    const storage = memoryStorage();
+    const lifetimePurchase = {
+      productId: 'rabbani_lifetime',
+      productType: 'inapp' as const,
+      purchaseState: 'purchased' as const,
+      autoRenewing: false,
+      acknowledged: true,
+      purchaseTimeMs: NOW,
+    };
+    const plugin = fakePlugin({
+      purchase: vi.fn(async () => ({ outcome: 'purchased' as const, purchases: [lifetimePurchase] })),
+    });
+    expect(await startPurchase('lifetime', { plugin, now: () => NOW, storage })).toBe('purchased');
+    expect(readEntitlement(storage)).toMatchObject({
+      tier: 'premium',
+      state: 'active',
+      productId: 'rabbani_lifetime',
+    });
+  });
 });
