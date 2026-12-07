@@ -145,7 +145,10 @@ adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true
 adb shell cat /sdcard/ui.xml 2>/dev/null | tr -d '\r' > /tmp/ui.xml || true
 echo "ui nodes: $(grep -o '<node ' /tmp/ui.xml | wc -l)"
 grep -o '\(text\|content-desc\)="[^"]\+"' /tmp/ui.xml | head -30 || true
-if grep -q "الرئيسية" /tmp/ui.xml && grep -q "القرآن" /tmp/ui.xml; then
+# The app follows the device language on a first launch, and these emulators are en-US,
+# so accept the navigation labels in either UI language.
+if { grep -q "الرئيسية" /tmp/ui.xml && grep -q "القرآن" /tmp/ui.xml; } \
+   || { grep -qE '(text|content-desc)="Home"' /tmp/ui.xml && grep -qE '(text|content-desc)="Quran"' /tmp/ui.xml; }; then
   echo "ok: home screen rendered (bottom navigation labels found in the accessibility tree)"
 else
   echo "FAIL: home screen not rendered (navigation labels not found)"; fail=1
