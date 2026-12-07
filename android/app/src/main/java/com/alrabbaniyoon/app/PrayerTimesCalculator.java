@@ -281,7 +281,9 @@ public final class PrayerTimesCalculator {
         // التقريب لأعلى دقيقة: يطابق تقريب الواجهة (ceilToMinute في prayer-schedule.ts)
         // حتى يقع المنبه في الدقيقة نفسها التي يراها المستخدم، ولا يسبق دخول الوقت.
         long offset = sec >= 30 ? 60 - sec : -1 * sec;
-        if (up) offset = sec == 0 ? 0 : 60 - sec;
+        // adhan: Rounding.Up = 60 - seconds دائمًا، حتى لو الثواني صفر (فتزيد دقيقة كاملة).
+        // أي «تحسين» هنا يكسر التكافؤ مع الواجهة، فيختلف المنبه عن الوقت المعروض.
+        if (up) offset = 60 - sec;
         return addSeconds(t, offset);
     }
     private static boolean isLeap(int y) {
