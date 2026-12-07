@@ -16,6 +16,8 @@ export interface AdhanCatalogEntry {
   id: string;
   soundId: string;
   name: string;
+  /** English display label for the English UI. */
+  nameEn?: string;
   rawName: string;
   fileName: string;
   url: string;
@@ -32,6 +34,7 @@ export const BUNDLED_ADHAN_SOUNDS: readonly AdhanCatalogEntry[] = [
     id: 'almulla',
     soundId: 'adhan:almulla',
     name: 'الملا',
+    nameEn: "Al-Mulla",
     rawName: 'adhan_almulla',
     fileName: 'adhan_almulla.ogg',
     url: '/sounds/adhan/adhan_almulla.ogg',
@@ -41,6 +44,7 @@ export const BUNDLED_ADHAN_SOUNDS: readonly AdhanCatalogEntry[] = [
     id: 'ahmad',
     soundId: 'adhan:ahmad',
     name: 'أحمد العمادي',
+    nameEn: "Ahmed Al-Imadi",
     rawName: 'adhan_ahmad',
     fileName: 'adhan_ahmad.ogg',
     url: '/sounds/adhan/adhan_ahmad.ogg',
@@ -50,6 +54,7 @@ export const BUNDLED_ADHAN_SOUNDS: readonly AdhanCatalogEntry[] = [
     id: 'madinah',
     soundId: 'adhan:madinah',
     name: 'أذان الحرم المدني',
+    nameEn: "Adhan from the Prophet's Mosque",
     rawName: 'adhan_madinah',
     fileName: 'adhan_madinah.ogg',
     url: '/sounds/adhan/adhan_madinah.ogg',
@@ -59,6 +64,7 @@ export const BUNDLED_ADHAN_SOUNDS: readonly AdhanCatalogEntry[] = [
     id: 'madinah2',
     soundId: 'adhan:madinah2',
     name: 'أذان الحرم المدني 2',
+    nameEn: "Adhan from the Prophet's Mosque 2",
     rawName: 'adhan_madinah2',
     fileName: 'adhan_madinah2.ogg',
     url: '/sounds/adhan/adhan_madinah2.ogg',
@@ -68,6 +74,7 @@ export const BUNDLED_ADHAN_SOUNDS: readonly AdhanCatalogEntry[] = [
     id: 'mohammed',
     soundId: 'adhan:mohammed',
     name: 'أذان محمد رمضان (الحرم)',
+    nameEn: "Mohammed Ramadan (Haram)",
     rawName: 'adhan_mohammed',
     fileName: 'adhan_mohammed.ogg',
     url: '/sounds/adhan/adhan_mohammed.ogg',
@@ -77,6 +84,7 @@ export const BUNDLED_ADHAN_SOUNDS: readonly AdhanCatalogEntry[] = [
     id: 'hamad',
     soundId: 'adhan:hamad',
     name: 'حمد الدغريري',
+    nameEn: "Hamad Al-Dughriri",
     rawName: 'adhan_hamad',
     fileName: 'adhan_hamad.ogg',
     url: '/sounds/adhan/adhan_hamad.ogg',
@@ -86,6 +94,7 @@ export const BUNDLED_ADHAN_SOUNDS: readonly AdhanCatalogEntry[] = [
     id: 'alafasy',
     soundId: 'adhan:alafasy',
     name: 'مشاري راشد العفاسي',
+    nameEn: "Mishary Rashid Alafasy",
     rawName: 'adhan_alafasy',
     fileName: 'adhan_alafasy.ogg',
     url: '/sounds/adhan/adhan_alafasy.ogg',
@@ -95,6 +104,7 @@ export const BUNDLED_ADHAN_SOUNDS: readonly AdhanCatalogEntry[] = [
     id: 'qatami',
     soundId: 'adhan:qatami',
     name: 'ناصر القطامي',
+    nameEn: "Nasser Al-Qatami",
     rawName: 'adhan_qatami',
     fileName: 'adhan_qatami.ogg',
     url: '/sounds/adhan/adhan_qatami.ogg',
@@ -104,6 +114,7 @@ export const BUNDLED_ADHAN_SOUNDS: readonly AdhanCatalogEntry[] = [
     id: 'hamathani',
     soundId: 'adhan:hamathani',
     name: 'ماجد الهمثاني',
+    nameEn: "Majed Al-Hamathani",
     rawName: 'adhan_hamathani',
     fileName: 'adhan_hamathani.ogg',
     url: '/sounds/adhan/adhan_hamathani.ogg',
@@ -113,6 +124,7 @@ export const BUNDLED_ADHAN_SOUNDS: readonly AdhanCatalogEntry[] = [
     id: 'aqsa',
     soundId: 'adhan:aqsa',
     name: 'أذان المسجد الأقصى',
+    nameEn: "Adhan from Al-Aqsa Mosque",
     rawName: 'adhan_aqsa',
     fileName: 'adhan_aqsa.ogg',
     url: '/sounds/adhan/adhan_aqsa.ogg',
@@ -122,6 +134,7 @@ export const BUNDLED_ADHAN_SOUNDS: readonly AdhanCatalogEntry[] = [
     id: 'nabawi',
     soundId: 'adhan:nabawi',
     name: 'المدينة المنورة، المسجد النبوي',
+    nameEn: "Madinah, the Prophet's Mosque",
     rawName: 'adhan_nabawi',
     fileName: 'adhan_nabawi.ogg',
     url: '/sounds/adhan/adhan_nabawi.ogg',
@@ -141,6 +154,7 @@ export const EID_TAKBEERAT_SOUND: AdhanCatalogEntry = {
   id: 'eid',
   soundId: 'takbeer:eid',
   name: 'تكبيرات العيد',
+    nameEn: "Eid Takbeerat",
   rawName: 'takbeerat_eid',
   fileName: 'takbeerat_eid.ogg',
   url: '/sounds/adhan/takbeerat_eid.ogg',

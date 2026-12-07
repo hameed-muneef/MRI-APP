@@ -472,7 +472,7 @@ export default function MirrorPanel({
                       </button>
                     </div>
                   </div>
-                  <p className="refl-entry-text">{r.text}</p>
+                  <p className="refl-entry-text" data-no-translate="true">{r.text}</p>
                   {confirmDeleteId === r.id && (
                     <div className="refl-confirm-delete" role="alert">
                       <span>{isEn ? 'Permanently delete this reflection?' : 'هل تريد حذف هذه المراجعة نهائيًا؟'}</span>

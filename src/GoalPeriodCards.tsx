@@ -58,7 +58,7 @@ export default function GoalPeriodCards({goals,onGoals}:Props){
           return <label className="goal-period-item" key={`${goalId}:${step.id}`}>
             <input type="checkbox" aria-label={isEn?`Complete ${step.title} in ${config[period].title}`:`إنجاز ${step.title} ضمن ${config[period].title}`} checked={checked} disabled={(period==='daily'||period==='custom')&&checked} onChange={event=>toggle(goalId,step.id,event.target.checked)}/>
             <span>
-              <strong className={checked?'completed':''}>{step.title}</strong>
+              <strong className={checked?'completed':''} data-no-translate="true">{step.title}</strong>
               <small>{isEn?`Goal: ${goalTitle}`:`هدف: ${goalTitle}`}{period==='custom'&&step.customDate?(isEn?` · Due: ${new Intl.DateTimeFormat('en-US',{calendar:'gregory',day:'numeric',month:'long',year:'numeric'}).format(new Date(`${step.customDate}T12:00:00`))}`:` · موعد التنفيذ: ${new Intl.DateTimeFormat('ar-EG-u-nu-latn',{calendar:'gregory',day:'numeric',month:'long',year:'numeric'}).format(new Date(`${step.customDate}T12:00:00`))}`):''}</small>
             </span>
           </label>;

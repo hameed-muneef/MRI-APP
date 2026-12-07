@@ -16,6 +16,7 @@ import {TaskTimeSelect} from './TaskTimeSelect';
 import {useCentralLocation} from './hooks/useCentralLocation';
 import {CalendarCheck2, CheckCircle2, Clock, MapPin, Pencil, Plus, Sun, Trash2} from 'lucide-react';
 import {useLocale} from './i18n/locale';
+import {localizeLocationMessage} from './i18n/location-messages';
 
 const PRAYER_NAME_EN: Record<string, string> = {
   'الفجر': 'Fajr',
@@ -181,7 +182,7 @@ export default function DayPlanner({scheduledTasks,confirmedTasks=[],onWeek,onMo
           <p>{isEn ? 'Enable location to calculate prayer times automatically for your day.' : 'فعّل الموقع لحساب أوقات الصلوات تلقائيًا في يومك.'}</p>
         </div>
       </div>
-      {(locError || centralLocation.error) && <p className="day-location-alert-err">{locError || centralLocation.error}</p>}
+      {(locError || centralLocation.error) && <p className="day-location-alert-err">{localizeLocationMessage(locError || centralLocation.error || '', isEn)}</p>}
       <div className="day-location-alert-actions">
         <button type="button" className="primary" disabled={locBusy} onClick={()=>{void enableLocation()}}>
           {locBusy

@@ -63,7 +63,7 @@ export default function WirdsView({wirds,coachSettings,onWirds,onCountChange,not
             <button className="icon-btn danger" aria-label={isEn?`Delete ${w.title}`:`حذف ${w.title}`} aria-expanded={confirmDeleteId===w.id} onClick={()=>setConfirmDeleteId(confirmDeleteId===w.id?null:w.id)}><Trash2 size={16}/></button>
           </div>
         </div>
-        <h3>{w.title}</h3>
+        <h3 data-no-translate="true">{w.title}</h3>
         <p>{periodText} · {w.target.toLocaleString(numLoc)}</p>
         {habitOn(w,coachSettings)&&<SuggestionLine text={wirdPaceText(w,wirdPace(w))}/>}
         <div className="progress-track"><div style={{width:`${Math.min(100,w.count/w.target*100)}%`}}/></div>

@@ -74,8 +74,8 @@ export default function StrongGoals({goals,coachSettings,onGoals,canCreate=true,
         <div className="goal-plan-head">
           <div className="goal-plan-identity">
             <span className="eyebrow">{isEn?'Goal':'هدف'}</span>
-            <h3>{goal.title}</h3>
-            <p><strong>{isEn?'Intention:':'النية:'}</strong> {goal.benefit||(isEn?'Add your intention and hoped-for benefit.':'أضف نيتك والمنفعة التي ترجوها.')}</p>
+            <h3 data-no-translate="true">{goal.title}</h3>
+            <p><strong>{isEn?'Intention:':'النية:'}</strong> {goal.benefit?<span data-no-translate="true">{goal.benefit}</span>:(isEn?'Add your intention and hoped-for benefit.':'أضف نيتك والمنفعة التي ترجوها.')}</p>
             <span className="goal-summary-count">{isEn?`${completed} of ${steps.length} steps this period`:`${completed.toLocaleString(numLoc)} من ${steps.length.toLocaleString(numLoc)} خطوات هذه الفترة`}</span>
           </div>
           <div className="goal-head-actions">

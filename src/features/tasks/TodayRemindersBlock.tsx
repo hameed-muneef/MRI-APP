@@ -6,7 +6,6 @@ import {nextDueDate} from '../../notifications/scheduler';
 import {toggleReminder} from '../../notifications/service';
 import type {Reminder} from '../../notifications/types';
 import {useLocale} from '../../i18n/locale';
-import {translateUiPhrase} from '../../i18n/phrase-map';
 
 const clockFmt = new Intl.DateTimeFormat('en-US', {hour: 'numeric', minute: '2-digit'});
 
@@ -82,12 +81,12 @@ export default function TodayRemindersBlock() {
       <div className="today-task-heading" role="heading" aria-level={3}>{isEn ? 'Today’s Reminders' : 'تذكيرات اليوم'}</div>
       <ul className="today-task-list">
         {rows.map(({reminder, at}) => {
-          const displayTitle = isEn ? (translateUiPhrase(reminder.title) ?? reminder.title) : reminder.title;
+          const displayTitle = reminder.title;
           return (
             <li key={reminder.id} className="today-task-card today-reminder-row">
               <div className="today-task-head">
                 <div className="today-task-info">
-                  <strong className="today-task-title">{displayTitle}</strong>
+                  <strong className="today-task-title" data-no-translate="true">{displayTitle}</strong>
                   <span className="today-task-meta-item"><Clock3 size={13} aria-hidden="true"/> <span dir="ltr">{clockFmt.format(at)}</span></span>
                 </div>
                 <button
