@@ -120,6 +120,55 @@ export async function requestLocationPermission(): Promise<LocationPermissionSta
   return checkLocationPermission();
 }
 
+type ReadOptions = { enableHighAccuracy: boolean; timeout: number; maximumAge: number };
+type ReadPosition = { coords: DeviceCoords };
+
+function isAndroidNative(): boolean {
+  try {
+    return (
+      isNativePlatform() &&
+      typeof Capacitor?.getPlatform === 'function' &&
+      Capacitor.getPlatform() === 'android'
+    );
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * قراءة موقع واحدة. على أندرويد نستخدم إضافتنا الأصلية NativeLocation لأن مسار الاحتياطي
+ * في @capacitor/geolocation يرمي IllegalStateException "Already resumed" على الأجهزة بلا
+ * Fused Location Provider (API 28 وما شابه). إن لم تكن الإضافة موجودة (بناء ويب أو APK
+ * أقدم) نكمل إلى إضافة Capacitor كما كان.
+ */
+async function readPosition(opts: ReadOptions): Promise<ReadPosition> {
+  if (isAndroidNative()) {
+    try {
+      const { NativeLocation } = await import('./native-location');
+      const fix = await NativeLocation.getCurrentLocation(opts);
+      return {
+        coords: {
+          latitude: fix.latitude,
+          longitude: fix.longitude,
+          accuracy: fix.accuracy ?? 0,
+        },
+      };
+    } catch (e) {
+      const { isPluginMissing } = await import('./native-location');
+      if (!isPluginMissing(e)) throw e;
+    }
+  }
+  const { Geolocation } = await import('@capacitor/geolocation');
+  const pos = await Geolocation.getCurrentPosition(opts);
+  return {
+    coords: {
+      latitude: pos.coords.latitude,
+      longitude: pos.coords.longitude,
+      accuracy: pos.coords.accuracy ?? 0,
+    },
+  };
+}
+
 export async function requestDeviceLocation(options?: { timeout?: number; maximumAge?: number }): Promise<LocationResult> {
   const timeout = options?.timeout ?? 15000;
   const maximumAge = options?.maximumAge ?? 0;
@@ -141,14 +190,12 @@ export async function requestDeviceLocation(options?: { timeout?: number; maximu
       }
     }
     try {
-      const { Geolocation } = await import('@capacitor/geolocation');
       // حارس صلب: لا يبقى الزر «جارٍ التحديد» إلى الأبد إن لم يردّ المستشعر.
       const withGuard = <T,>(p: Promise<T>, ms: number): Promise<T> => Promise.race([
         p,
         new Promise<T>((_, reject) => setTimeout(() => reject(new Error('timeout')), ms)),
       ]);
-      const readOnce = (opts: { enableHighAccuracy: boolean; timeout: number; maximumAge: number }) =>
-        withGuard(Geolocation.getCurrentPosition(opts), opts.timeout + 4000);
+      const readOnce = (opts: ReadOptions) => withGuard(readPosition(opts), opts.timeout + 4000);
       let pos;
       try {
         // قراءة دقيقة أولًا، عشان المسافات وترتيب المساجد ما يبقوش على مستوى المدينة.
