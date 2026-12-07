@@ -5,6 +5,7 @@ import {
   LOCALE_STORAGE_KEY,
   applyLocale,
   currentLocale,
+  deviceLocale,
   installLocale,
   setLocale,
   t,
@@ -37,9 +38,18 @@ function createMemoryStorage(): Storage {
   };
 }
 
+function setDeviceLanguages(langs: string[]) {
+  Object.defineProperty(globalThis, 'navigator', {
+    value: { language: langs[0] ?? 'en-US', languages: langs },
+    configurable: true,
+    writable: true,
+  });
+}
+
 describe('i18n locale manager & dictionaries', () => {
   const origWindow = globalThis.window;
   const origDocument = globalThis.document;
+  const origNavigator = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
 
   beforeEach(() => {
     const localStorage = createMemoryStorage();
@@ -53,12 +63,18 @@ describe('i18n locale manager & dictionaries', () => {
     };
     (globalThis as unknown as Record<string, unknown>).window = fakeWindow;
     (globalThis as unknown as Record<string, unknown>).document = fakeDocument;
+    setDeviceLanguages(['ar-EG', 'en-US']);
     applyLocale('ar');
   });
 
   afterEach(() => {
     (globalThis as unknown as Record<string, unknown>).window = origWindow;
     (globalThis as unknown as Record<string, unknown>).document = origDocument;
+    if (origNavigator) {
+      Object.defineProperty(globalThis, 'navigator', origNavigator);
+    } else {
+      delete (globalThis as unknown as Record<string, unknown>).navigator;
+    }
   });
 
   it('keeps complete key parity between Arabic and English dictionaries with no empty values', () => {
@@ -85,10 +101,53 @@ describe('i18n locale manager & dictionaries', () => {
     expect(en['home.zakat']).toBe('Zakat');
   });
 
-  it('defaults to Arabic RTL on first launch and switches cleanly to English LTR with persistence', () => {
+  it('maps the device language on first launch: Arabic stays Arabic', () => {
+    setDeviceLanguages(['ar-EG', 'en-US']);
+    expect(deviceLocale()).toBe('ar');
     expect(installLocale()).toBe('ar');
     expect(document.documentElement.lang).toBe('ar');
     expect(document.documentElement.dir).toBe('rtl');
+  });
+
+  it('maps the device language on first launch: English becomes English', () => {
+    setDeviceLanguages(['en-US', 'ar-EG']);
+    expect(deviceLocale()).toBe('en');
+    expect(installLocale()).toBe('en');
+    expect(document.documentElement.lang).toBe('en');
+    expect(document.documentElement.dir).toBe('ltr');
+    expect(document.title).toContain('Al-Rabbaniyyun');
+  });
+
+  it('falls back to English for any other device language', () => {
+    setDeviceLanguages(['fr-FR']);
+    expect(deviceLocale()).toBe('en');
+    expect(installLocale()).toBe('en');
+  });
+
+  it('does not persist the device-derived locale', () => {
+    setDeviceLanguages(['en-GB']);
+    installLocale();
+    expect(window.localStorage.getItem(LOCALE_STORAGE_KEY)).toBeNull();
+    expect(currentLocale()).toBe('en');
+  });
+
+  it('lets a stored choice win over the device language in both directions', () => {
+    setDeviceLanguages(['en-US']);
+    installLocale();
+    setLocale('ar');
+    setDeviceLanguages(['en-US', 'ar-EG']);
+    expect(installLocale()).toBe('ar');
+    expect(document.documentElement.dir).toBe('rtl');
+
+    setLocale('en');
+    setDeviceLanguages(['ar-EG']);
+    expect(installLocale()).toBe('en');
+    expect(document.documentElement.dir).toBe('ltr');
+    expect(window.localStorage.getItem(LOCALE_STORAGE_KEY)).toBe('en');
+  });
+
+  it('switches cleanly to English LTR with persistence and back', () => {
+    expect(installLocale()).toBe('ar');
 
     setLocale('en');
     expect(currentLocale()).toBe('en');
