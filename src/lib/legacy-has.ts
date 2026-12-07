@@ -55,7 +55,17 @@ export function installHasMarkers() {
       applyHasMarkers();
     }, 250);
   };
-  applyHasMarkers();
+  // أول حساب بعد أول رسم (وقت الخمول) حتى ما نضيفش شغل على بداية التشغيل: بعض اختبارات
+  // E2E بتتفاعل مع الصفحة فورًا بعد التحميل.
+  if (typeof window.requestIdleCallback === 'function') {
+    window.requestIdleCallback(() => {
+      if (document.visibilityState !== 'hidden') applyHasMarkers();
+    }, {timeout: 800});
+  } else {
+    window.setTimeout(() => {
+      if (document.visibilityState !== 'hidden') applyHasMarkers();
+    }, 0);
+  }
   window.addEventListener('hashchange', schedule);
   window.addEventListener('popstate', schedule);
   const observer = new MutationObserver(schedule);
