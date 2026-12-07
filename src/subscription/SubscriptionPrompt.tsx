@@ -65,7 +65,7 @@ const REASON_COPY_AR: Record<SubscriptionReason, { title: string; subtitle: stri
 
 const REASON_COPY_EN: Record<SubscriptionReason, { title: string; subtitle: string }> = {
   general: {
-    title: 'Al-Rabbaniyyun Plus',
+    title: 'الربانيون بلس',
     subtitle: 'Support ongoing development and unlock long-term planners, Hifz audio tools, and offline recitations.',
   },
   goals: {
@@ -129,7 +129,7 @@ const MESSAGE_AR: Partial<Record<PurchaseOutcome, string>> = {
 };
 
 const MESSAGE_EN: Partial<Record<PurchaseOutcome, string>> = {
-  purchased: 'Al-Rabbaniyyun Plus is now active on your Google Play account.',
+  purchased: 'الربانيون بلس is now active on your Google Play account.',
   pending: 'Your Google Play payment is pending confirmation. Plus features will unlock automatically once complete.',
   canceled: 'Purchase canceled.',
   unavailable: 'Subscriptions are available through the Android app on Google Play.',
@@ -191,12 +191,12 @@ export default function SubscriptionPrompt({
   };
 
   return (
-    <section className="panel sub-prompt" role="region" aria-label={isEn ? 'Al-Rabbaniyyun Plus' : 'باقة الربانيون بلس'}>
+    <section className="panel sub-prompt" role="region" aria-label={isEn ? 'الربانيون بلس' : 'باقة الربانيون بلس'}>
       <header className="sub-head">
         <div className="sub-head-main">
           <span className="sub-badge">
             <Crown size={15} aria-hidden="true" />
-            {isEn ? 'Al-Rabbaniyyun Plus' : 'الربانيون بلس'}
+            {isEn ? 'الربانيون بلس' : 'الربانيون بلس'}
           </span>
           <h2>{copy.title}</h2>
           <p className="sub-subtitle">{copy.subtitle}</p>
@@ -213,7 +213,7 @@ export default function SubscriptionPrompt({
         )}
       </header>
 
-      <ul className="sub-benefits" aria-label={isEn ? 'Al-Rabbaniyyun Plus benefits' : 'مزايا الربانيون بلس'}>
+      <ul className="sub-benefits" aria-label={isEn ? 'الربانيون بلس benefits' : 'مزايا الربانيون بلس'}>
         {benefits.map((item) => (
           <li key={item}>
             <Check size={16} aria-hidden="true" />

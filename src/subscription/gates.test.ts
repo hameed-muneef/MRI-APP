@@ -119,7 +119,7 @@ describe('canChangeMosqueLocation', () => {
   });
 });
 
-describe('Al-Rabbaniyyun Plus feature gates', () => {
+describe('الربانيون بلس feature gates', () => {
   const gates = [
     canUseLongTermPlanners,
     canUseVoiceRecitation,

@@ -306,10 +306,10 @@ export default function SettingsView({state, onReplace, notify, onOpenProfile, o
         <div className="settings-section-stack">
           <LanguagePanel/>
 
-          <section className="panel sub-settings-card" aria-label={isEn ? 'Al-Rabbaniyyun Plus' : 'باقة الربانيون بلس'}>
+          <section className="panel sub-settings-card" aria-label={isEn ? 'الربانيون بلس' : 'باقة الربانيون بلس'}>
             <div className="sub-settings-row">
               <div>
-                <h3><Crown size={18}/> {isEn ? 'Al-Rabbaniyyun Plus' : 'باقة الربانيون بلس'}</h3>
+                <h3><Crown size={18}/> {isEn ? 'الربانيون بلس' : 'باقة الربانيون بلس'}</h3>
                 <p className="muted">
                   {entitlement.premium
                     ? (isEn

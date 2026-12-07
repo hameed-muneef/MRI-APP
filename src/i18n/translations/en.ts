@@ -217,14 +217,14 @@ export const en: Record<TranslationKey, string> = {
   'settings.notifications': 'Alerts & Reminders',
   'settings.offline': 'Offline Library',
   'settings.backup': 'Backup & Data',
-  'settings.subscription': 'Al-Rabbaniyyun Plus',
+  'settings.subscription': 'الربانيون بلس',
   'settings.about': 'About',
   'settings.privacy': 'Privacy Policy',
   'settings.version': 'Version',
   'settings.feedback': 'Feedback',
 
   // Subscription (Al-Rabbaniyyun Plus)
-  'sub.brand': 'Al-Rabbaniyyun Plus',
+  'sub.brand': 'الربانيون بلس',
   'sub.active': 'Subscription Active',
   'sub.trial': '7-Day Free Trial',
   'sub.monthly': 'Monthly Plan',
@@ -235,7 +235,7 @@ export const en: Record<TranslationKey, string> = {
   'sub.restore': 'Restore Purchases',
   'sub.manage': 'Manage Subscription',
   'sub.continueFree': 'Continue with Free Version',
-  'sub.unlockFeature': 'Unlock this feature with Al-Rabbaniyyun Plus',
+  'sub.unlockFeature': 'Unlock this feature with الربانيون بلس',
   'sub.freeForeverNote': 'Quran, Prayer Times, Qibla, and Adhkar remain free forever with zero ads.',
 
   // Planners & Goals
