@@ -14,6 +14,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(PlayBillingPlugin.class);
         registerPlugin(EntitlementStorePlugin.class);
         registerPlugin(LocalePlugin.class);
+        registerPlugin(NativeLocationPlugin.class);
         super.onCreate(savedInstanceState);
     }
 }
