@@ -88,3 +88,79 @@ describe('تطابق المعروض مع المسلَّح', () => {
     }
   });
 });
+
+// الاختيار الجديد: القاعدة صارت إعدادًا في شاشة الموقع بدل قاعدة واحدة مفروضة.
+// الافتراضي (بلا اختيار) يبقى سُبع الليل، فلا يتغيّر وقت أحد إلا إذا اختار غير ذلك.
+const londonWeek = (highLatitude?: 'seventh' | 'middle' | 'angle') =>
+  Array.from({length: 7}, (_, i) => {
+    const map = computeDayPrayerStrings(
+      {latitude: 51.5074, longitude: -0.1278, ...(highLatitude ? {highLatitude} : {})},
+      new Date(Date.UTC(2026, 5, 13 + i, 12)),
+      'MuslimWorldLeague',
+      'Shafi',
+      'Europe/London',
+    );
+    return `${map['الفجر']}/${map['العشاء']}`;
+  });
+
+const cairoWeek = (highLatitude?: 'seventh' | 'middle' | 'angle') =>
+  Array.from({length: 7}, (_, i) =>
+    computeDayPrayerStrings(
+      {latitude: 30.0444, longitude: 31.2357, ...(highLatitude ? {highLatitude} : {})},
+      new Date(Date.UTC(2026, 11, 7 + i, 12)),
+      'Egyptian',
+      'Shafi',
+      'Africa/Cairo',
+    ),
+  );
+
+describe('اختيار قاعدة خطوط العرض العالية', () => {
+  it('الافتراضي (بلا اختيار) هو سُبع الليل: لندن يونيو لا تتغيّر عمّا كانت عليه', () => {
+    expect(londonWeek()).toEqual(londonWeek('seventh'));
+    // نفس أرقام ما قبل التغيير، أسبوع 13–19 يونيو 2026 بتوقيت لندن الصيفي.
+    expect(londonWeek()).toEqual([
+      '03:40/22:22', '03:39/22:22', '03:39/22:23', '03:39/22:23',
+      '03:39/22:24', '03:40/22:24', '03:40/22:24',
+    ]);
+  });
+
+  it('القاهرة: القواعد الثلاث تعطي الأوقات نفسها (الشمس تصل الزاوية طول السنة)', () => {
+    const base = cairoWeek();
+    expect(cairoWeek('seventh')).toEqual(base);
+    expect(cairoWeek('middle')).toEqual(base);
+    expect(cairoWeek('angle')).toEqual(base);
+    expect(base[0]['الفجر']).toBe('05:06');
+  });
+
+  it('لندن 21 يونيو 2026: لكل قاعدة نتيجتها', () => {
+    const one = (rule: 'seventh' | 'middle' | 'angle') => {
+      const map = computeDayPrayerStrings(
+        {latitude: 51.5074, longitude: -0.1278, highLatitude: rule},
+        new Date(Date.UTC(2026, 5, 21, 12)),
+        'MuslimWorldLeague',
+        'Shafi',
+        'Europe/London',
+      );
+      return `${map['الفجر']}/${map['العشاء']}`;
+    };
+    expect(one('seventh')).toBe('03:40/22:25');
+    expect(one('middle')).toBe('01:02/01:02');
+    expect(one('angle')).toBe('02:31/23:27');
+  });
+
+  it('زاوية الشفق هي الأقرب لجدول لندن الموحد (الفجر 02:40)، لا سُبع الليل', () => {
+    // East London Mosque (London Unified) في 21 يونيو 2026: يبدأ الفجر 02:40 والعشاء 22:43.
+    const minutes = (hhmm: string) => Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3));
+    const gap = (hhmm: string, target: string) => Math.abs(minutes(hhmm) - minutes(target));
+    const map = (rule: 'seventh' | 'middle' | 'angle') =>
+      computeDayPrayerStrings(
+        {latitude: 51.5074, longitude: -0.1278, highLatitude: rule},
+        new Date(Date.UTC(2026, 5, 21, 12)),
+        'MuslimWorldLeague',
+        'Shafi',
+        'Europe/London',
+      );
+    expect(gap(map('angle')['الفجر'], '02:40')).toBeLessThan(gap(map('seventh')['الفجر'], '02:40'));
+    expect(gap(map('angle')['الفجر'], '02:40')).toBeLessThanOrEqual(10);
+  });
+});

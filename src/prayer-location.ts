@@ -1,4 +1,10 @@
-export type PrayerLocation={name:string;country:string;latitude:number;longitude:number;timezone:string;method?:number;school?:0|1};
+// قاعدة خطوط العرض العالية: اختيار صريح للمستخدم بدل قاعدة واحدة مفروضة عالميًا.
+// 'seventh' هي الافتراضي (سُبع الليل) وهو ما كان يعمل به التطبيق فوق 48°.
+import type { HighLatitudeChoice } from './lib/prayer-schedule';
+export type { HighLatitudeChoice };
+export const highLatitudeChoices:HighLatitudeChoice[]=['seventh','middle','angle'];
+
+export type PrayerLocation={name:string;country:string;latitude:number;longitude:number;timezone:string;method?:number;school?:0|1;highLatitude?:HighLatitudeChoice};
 
 // أرقام طرق الحساب في AlAdhan. غياب القيمة يعني «تلقائي حسب الموقع»، ويُحدَّد محليًا
 // عبر defaultMethodForCoordinates دون أي طلب شبكي.
@@ -35,12 +41,15 @@ export function sanitizePrayerLocation(value:unknown):PrayerLocation|undefined{
     ||typeof item.timezone!=='string'||!validZone(item.timezone))return undefined;
   if(item.latitude<-90||item.latitude>90||item.longitude<-180||item.longitude>180)return undefined;
   const method=typeof item.method==='number'&&Number.isInteger(item.method)&&item.method>=0&&item.method<=23?item.method:undefined;
-  return {name:item.name.slice(0,80),country:typeof item.country==='string'?item.country.slice(0,80):'',
+  const clean:PrayerLocation={name:item.name.slice(0,80),country:typeof item.country==='string'?item.country.slice(0,80):'',
     latitude:item.latitude,longitude:item.longitude,timezone:item.timezone,method,school:item.school===1?1:item.school===0?0:undefined};
+  // لا نضيف المفتاح إلا عند اختيار صريح، حتى تبقى المدن المحفوظة كما هي تمامًا.
+  if(highLatitudeChoices.includes(item.highLatitude as HighLatitudeChoice))clean.highLatitude=item.highLatitude as HighLatitudeChoice;
+  return clean;
 }
 
 export function prayerLocationKey(location:PrayerLocation){
-  return `city:${location.latitude.toFixed(3)},${location.longitude.toFixed(3)},${location.timezone},${location.method??'auto'},${location.school??0}`;
+  return `city:${location.latitude.toFixed(3)},${location.longitude.toFixed(3)},${location.timezone},${location.method??'auto'},${location.school??0},${location.highLatitude??'seventh'}`;
 }
 
 export function prayerTimingsQuery(location:{latitude:number;longitude:number},zone:string,options:{method?:number;school?:number}={}){

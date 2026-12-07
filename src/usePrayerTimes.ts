@@ -74,7 +74,8 @@ export default function usePrayerTimes(enabled: boolean, saved?: PrayerLocation)
         const {computeDayPrayerStrings,defaultMethodForCoordinates,mapAlAdhanMadhab,mapAlAdhanMethod}=await import('./lib/prayer-schedule');
         const method=loc.method===undefined?defaultMethodForCoordinates(loc.latitude,loc.longitude):mapAlAdhanMethod(loc.method);
         const times=computeDayPrayerStrings(
-          {latitude:loc.latitude,longitude:loc.longitude},
+          // القاعدة المختارة تُمرَّر كما هي، وإلا اختلف المعروض عن المسلَّح في خطوط العرض العالية.
+          {latitude:loc.latitude,longitude:loc.longitude,highLatitude:loc.highLatitude},
           new Date(),
           method,
           mapAlAdhanMadhab(loc.school),

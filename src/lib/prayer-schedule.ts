@@ -10,7 +10,11 @@ export type PrayerMethod =
 
 export type PrayerMadhab = 'Shafi' | 'Hanafi';
 
-export interface PrayerLocation { latitude: number; longitude: number; }
+// قاعدة خطوط العرض العالية: سُبع الليل (الافتراضي، وهو سلوك التطبيق الحالي فوق 48°)،
+// نصف الليل، أو الزاوية (18° للفجر و17° للعشاء كما في adhan).
+export type HighLatitudeChoice = 'seventh' | 'middle' | 'angle';
+
+export interface PrayerLocation { latitude: number; longitude: number; highLatitude?: HighLatitudeChoice; }
 
 export interface PrayerAdjustments {
   fajr?: number; dhuhr?: number; asr?: number; maghrib?: number; isha?: number;
@@ -84,13 +88,20 @@ export function prayerNameAr(p: ScheduledPrayer['prayer']): string {
   return PRAYER_NAMES_AR[p];
 }
 
+const HIGH_LATITUDE_RULES: Record<HighLatitudeChoice, CalculationParameters['highLatitudeRule']> = {
+  seventh: HighLatitudeRule.SeventhOfTheNight,
+  middle: HighLatitudeRule.MiddleOfTheNight,
+  angle: HighLatitudeRule.TwilightAngle,
+};
+
 function paramsFor(method: PrayerMethod, madhab: PrayerMadhab, location: PrayerLocation): CalculationParameters {
   const factory = (CalculationMethod as Record<string, () => CalculationParameters>)[method];
   const p = factory ? factory() : CalculationMethod.MuslimWorldLeague();
   p.madhab = Madhab[madhab];
-  // قاعدة خطوط العرض العالية: نصف الليل تحت 48°، وسُبع الليل فوقها (حيث لا يغيب الشفق
-  // الحقيقي في الصيف ولا يظهر بزاوية 18° في الشتاء). تحت 48° لا يغيّر هذا شيئًا.
-  p.highLatitudeRule = HighLatitudeRule.recommended(new Coordinates(location.latitude, location.longitude));
+  // قاعدة خطوط العرض العالية صارت اختيارًا في الإعدادات (الافتراضي: سُبع الليل).
+  // قاعدة واحدة مفروضة لا تناسب كل البلدان: جدول لندن الموحد مثلًا يعطي فجرًا أبكر بساعة
+  // في يونيو. القاعدة لا تؤثر إطلاقًا حيث تصل الشمس إلى الزاوية (القاهرة طول السنة).
+  p.highLatitudeRule = HIGH_LATITUDE_RULES[location.highLatitude ?? 'seventh'];
   return p;
 }
 

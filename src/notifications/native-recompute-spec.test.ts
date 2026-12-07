@@ -19,6 +19,9 @@ describe('buildNativeRecomputeSpec', () => {
     expect(s.prayers.Fajr.nameAr).toBe('الفجر');
     expect(s.quiet).toEqual({enabled: true, start: '23:00', end: '04:00'});
     expect(Object.keys(s.prayers)).toEqual(['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha']);
+    // قاعدة خطوط العرض العالية تصل للمسلَّح: الافتراضي سُبع الليل، والاختيار يُرمَّز برقم.
+    expect(s.highLat).toBe(0);
+    expect(s.v).toBe(2);
   });
 
   it('returns null (native stays idle) when master, DND or the prayer category blocks scheduling', () => {
@@ -26,6 +29,14 @@ describe('buildNativeRecomputeSpec', () => {
     const b = prefs(); b.dnd_enabled = true;
     const c = prefs(); c.categories.prayer = false;
     for (const p of [a, b, c]) expect(buildNativeRecomputeSpec({location: loc, prefs: p})).toBeNull();
+  });
+
+  it('maps the chosen high-latitude rule to the native code (0 seventh, 1 middle, 2 angle)', () => {
+    const code = (highLatitude: 'seventh' | 'middle' | 'angle') =>
+      buildNativeRecomputeSpec({location: {latitude: 30.0444, longitude: 31.2357, label: 'Cairo', highLatitude} as never, prefs: prefs()})!.highLat;
+    expect(code('seventh')).toBe(0);
+    expect(code('middle')).toBe(1);
+    expect(code('angle')).toBe(2);
   });
 
   it('returns null for a non-finite location', () => {

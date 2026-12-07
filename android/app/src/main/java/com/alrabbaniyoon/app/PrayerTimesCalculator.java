@@ -336,10 +336,28 @@ public final class PrayerTimesCalculator {
     }
 
     /**
+     * Mirrors CalculationParameters.nightPortions() in adhan: seventh of the night, half of the night,
+     * or the prayer's own twilight angle divided by 60.
+     */
+    private static double nightPortion(int highLat, double angle) {
+        if (highLat == 1) return 1.0 / 2;
+        if (highLat == 2) return angle / 60.0;
+        return 1.0 / 7;
+    }
+
+    /**
      * Computes the five prayer times (Fajr, Dhuhr, Asr, Maghrib, Isha) in epoch ms for the given local calendar date,
      * before any user adjust_minutes. NaN where JS adhan would produce an invalid date.
      */
     public static double[] compute(double latitude, double longitude, String method, boolean hanafi, int year, int month, int day) {
+        return compute(latitude, longitude, method, hanafi, 0, year, month, day);
+    }
+
+    /**
+     * Same as above with the user's high-latitude rule (HighLatitudeRule in adhan):
+     * 0 = seventh of the night (default), 1 = middle of the night, 2 = twilight angle.
+     */
+    public static double[] compute(double latitude, double longitude, String method, boolean hanafi, int highLat, int year, int month, int day) {
         Params p = paramsFor(method, hanafi);
         LocalDate date = LocalDate.of(year, month, day);
         SolarTime solar = new SolarTime(date, latitude, longitude);
@@ -362,9 +380,8 @@ public final class PrayerTimesCalculator {
         if (moon) {
             safeFajr = seasonAdjustedMorningTwilight(latitude, dayOfYear(date), year, sunriseTime);
         } else {
-            // HighLatitudeRule.recommended: سُبع الليل فوق 48°، ونصفه تحتها — نفس قاعدة adhan
-            // المستخدمة في الواجهة، وإلا اختلف وقت المنبه عن الوقت المعروض في أوروبا شتاءً.
-            double portion = latitude > 48 ? 1.0 / 7 : 1.0 / 2;
+            // نفس قاعدة adhan المختارة في الإعدادات (nightPortions)، وإلا اختلف المنبه عن المعروض.
+            double portion = nightPortion(highLat, p.fajrAngle);
             double nightFraction = portion * night;
             safeFajr = addSeconds(sunriseTime, -nightFraction);
         }
@@ -383,7 +400,7 @@ public final class PrayerTimesCalculator {
             if (moon) {
                 safeIsha = seasonAdjustedEveningTwilight(latitude, dayOfYear(date), year, sunsetTime);
             } else {
-                double portion = latitude > 48 ? 1.0 / 7 : 1.0 / 2;
+                double portion = nightPortion(highLat, p.ishaAngle);
                 double nightFraction = portion * night;
                 safeIsha = addSeconds(sunsetTime, nightFraction);
             }
