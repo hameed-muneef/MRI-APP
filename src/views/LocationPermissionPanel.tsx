@@ -7,6 +7,7 @@ import { CheckCircle2, MapPin, RotateCcw, Search, Settings2 } from 'lucide-react
 import { useCentralLocation } from '../hooks/useCentralLocation';
 import { searchCities } from '../lib/qibla-cities';
 import { shouldShowLocationError } from '../lib/location-status';
+import { cityLabel, countryLabel, localizedPlaceName } from '../i18n/display-names';
 import { useLocale } from '../i18n/locale';
 
 const STATUS_TEXT_AR: Record<string, string> = {
@@ -61,7 +62,7 @@ export default function LocationPermissionPanel({ notify }: { notify?: (message:
           <strong>{isEn ? 'Location Status:' : 'حالة الموقع:'}</strong>{' '}
           <span role="status">
             {STATUS_TEXT[central.status]}
-            {central.source === 'manual' && central.manual ? (isEn ? ` Selected city: ${central.manual.label}.` : ` المدينة المختارة: ${central.manual.label}.`) : ''}
+            {central.source === 'manual' && central.manual ? (isEn ? ` Selected city: ${localizedPlaceName(central.manual.label, isEn)}.` : ` المدينة المختارة: ${localizedPlaceName(central.manual.label, isEn)}.`) : ''}
             {central.source === 'device' && central.coords ? ` (${central.coords.latitude.toFixed(3)}°, ${central.coords.longitude.toFixed(3)}°)` : ''}
           </span>
           {shouldShowLocationError(central.status, central.error) && <span className="muted small"> {central.error}</span>}
@@ -98,8 +99,8 @@ export default function LocationPermissionPanel({ notify }: { notify?: (message:
           <ul className="qibla-picker-list">
             {filtered.map((c) => (
               <li key={`${c.name}-${c.country}`}>
-                <button type="button" onClick={() => { central.setManual(c.lat, c.lon, `${c.name}${isEn ? ', ' : '، '}${c.country}`); setShowPicker(false); setQuery(''); notify?.(isEn ? `Selected ${c.name}, ${c.country} — applied across the app.` : `تم اختيار ${c.name}، ${c.country} — ستُستخدم في كل أجزاء التطبيق`); }}>
-                  {c.name} <small>{c.country}</small>
+                <button type="button" onClick={() => { central.setManual(c.lat, c.lon, `${c.name}، ${c.country}`); setShowPicker(false); setQuery(''); notify?.(isEn ? `Selected ${cityLabel(c.name, isEn)}, ${countryLabel(c.country, isEn)} — applied across the app.` : `تم اختيار ${c.name}، ${c.country} — ستُستخدم في كل أجزاء التطبيق`); }}>
+                  {cityLabel(c.name, isEn)} <small>{countryLabel(c.country, isEn)}</small>
                 </button>
               </li>
             ))}

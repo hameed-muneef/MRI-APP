@@ -11,7 +11,7 @@ import { findNearestCity, searchCities, type QiblaCity } from '../../lib/qibla-c
 import { describeLocationSource } from '../../lib/location-source';
 import { useLocale } from '../../i18n/locale';
 import CompassDial from './CompassDial';
-import {cityLabel, countryLabel} from '../../i18n/display-names';
+import {cityLabel, countryLabel, localizedPlaceName} from '../../i18n/display-names';
 
 interface Props { notify?: (t: string) => void; }
 
@@ -225,7 +225,7 @@ export default function QiblaScreen({ notify }: Props) {
               <span>{isEn ? 'Location' : 'الموقع'}</span>
               <strong>
                 {manualCity
-                  ? manualCity.name
+                  ? localizedPlaceName(manualCity.name, isEn)
                   : isEn
                     ? 'Device GPS'
                     : describeLocationSource({

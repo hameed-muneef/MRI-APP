@@ -447,7 +447,7 @@ export default function SoundPanel({notify}: {notify: (message: string) => void}
               type="button"
               className="soft-btn notif-play"
               onClick={() => playing === sound.soundId ? stop() : play({id: sound.soundId, title: sound.name, kind: 'adhan', url: sound.url})}
-              aria-label={playing === sound.soundId ? (isEn ? `Stop ${adhanLabel(sound, isEn)}` : `إيقاف ${sound.name}`) : (isEn ? `Play ${sound.name}` : `تشغيل ${sound.name}`)}
+              aria-label={playing === sound.soundId ? (isEn ? `Stop ${adhanLabel(sound, isEn)}` : `إيقاف ${sound.name}`) : (isEn ? `Play ${adhanLabel(sound, isEn)}` : `تشغيل ${sound.name}`)}
             >
               {playing === sound.soundId ? <Square size={15}/> : <Play size={15}/>}
             </button>
@@ -464,7 +464,7 @@ export default function SoundPanel({notify}: {notify: (message: string) => void}
               type="button"
               className="soft-btn notif-play"
               onClick={() => playing === takbeer.soundId ? stop() : play({id: takbeer.soundId, title: takbeer.name, kind: 'adhan', url: takbeer.url})}
-              aria-label={playing === takbeer.soundId ? (isEn ? `Stop ${adhanLabel(takbeer, isEn)}` : `إيقاف ${takbeer.name}`) : (isEn ? `Play ${takbeer.name}` : `تشغيل ${takbeer.name}`)}
+              aria-label={playing === takbeer.soundId ? (isEn ? `Stop ${adhanLabel(takbeer, isEn)}` : `إيقاف ${takbeer.name}`) : (isEn ? `Play ${adhanLabel(takbeer, isEn)}` : `تشغيل ${takbeer.name}`)}
             >
               {playing === takbeer.soundId ? <Square size={15}/> : <Play size={15}/>}
             </button>
@@ -481,7 +481,7 @@ export default function SoundPanel({notify}: {notify: (message: string) => void}
               type="button"
               className="soft-btn notif-play"
               onClick={() => playing === tone.soundId ? stop() : play({id: tone.soundId, title: tone.name, kind: 'tone', url: tone.url})}
-              aria-label={playing === tone.soundId ? (isEn ? `Stop ${toneLabel(tone, isEn)}` : `إيقاف ${tone.name}`) : (isEn ? `Play ${tone.name}` : `تشغيل ${tone.name}`)}
+              aria-label={playing === tone.soundId ? (isEn ? `Stop ${toneLabel(tone, isEn)}` : `إيقاف ${tone.name}`) : (isEn ? `Play ${toneLabel(tone, isEn)}` : `تشغيل ${tone.name}`)}
             >
               {playing === tone.soundId ? <Square size={15}/> : <Play size={15}/>}
             </button>
