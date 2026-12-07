@@ -9,7 +9,8 @@ package com.alrabbaniyoon.app;
  */
 /**
  * Faithful Java port of the adhan-js 4.4.6 algorithm exactly as the app's JS scheduler uses it
- * (src/lib/prayer-schedule.ts): default MiddleOfTheNight high-latitude rule, polar-circle resolution
+ * (src/lib/prayer-schedule.ts): high-latitude rule = HighLatitudeRule.recommended (سُبع الليل فوق 48°،
+ * ونصفه تحتها — نفس ما تختاره adhan في الواجهة), polar-circle resolution
  * left Unresolved, rounding "nearest" (Singapore: "up"), no extra manual adjustments.
  * Every result is checked against fixtures generated from the JS implementation by PrayerParityTest.
  * Times are epoch milliseconds as doubles; NaN means "not computable" like an invalid JS Date.
