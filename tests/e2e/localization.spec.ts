@@ -7,7 +7,7 @@ test.describe('Arabic <-> English Localization & RTL/LTR Switching', () => {
     await page.goto('/');
     await page.locator('[data-testid="language-toggle"]').waitFor();
 
-    // 1. Default first launch is Arabic RTL
+    // 1. First launch follows the device language (the suite runs with an Arabic device: see playwright.config.ts)
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
     await expect(page.locator('html')).toHaveAttribute('lang', 'ar');
     await expect(page.locator('[data-testid="language-toggle"]')).toHaveText('EN');
@@ -57,5 +57,35 @@ test.describe('Arabic <-> English Localization & RTL/LTR Switching', () => {
 
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
     await expect(page.locator('html')).toHaveAttribute('lang', 'ar');
+  });
+});
+
+test.describe('First launch follows the device language', () => {
+  test.use({ viewport: { width: 390, height: 844 }, locale: 'en-US' });
+
+  test('an English device starts in English LTR and stores nothing', async ({ page }) => {
+    await page.goto('/');
+    await page.locator('[data-testid="language-toggle"]').waitFor();
+
+    await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+    await expect(page.locator('[data-testid="language-toggle"]')).toHaveText('ع');
+
+    // The device answer is not a choice: nothing is written, so the app keeps following the device.
+    expect(await page.evaluate(() => localStorage.getItem('rb.locale.v1'))).toBeNull();
+  });
+});
+
+test.describe('A stored choice beats the device language', () => {
+  test.use({ viewport: { width: 390, height: 844 }, locale: 'en-US' });
+
+  test('stored Arabic wins over an English device', async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem('rb.locale.v1', 'ar'));
+    await page.goto('/');
+    await page.locator('[data-testid="language-toggle"]').waitFor();
+
+    await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'ar');
+    await expect(page.locator('[data-testid="language-toggle"]')).toHaveText('EN');
   });
 });
