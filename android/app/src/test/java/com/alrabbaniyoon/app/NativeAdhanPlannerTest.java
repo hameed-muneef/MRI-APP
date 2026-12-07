@@ -74,8 +74,14 @@ public class NativeAdhanPlannerTest {
         int n = NativeAdhanPlanner.plan(ok, now, tz, 7).size();
         assertTrue("n=" + n, n >= 30 && n <= 35);
 
-        JSONObject v2 = new JSONObject(ok.toString()); v2.put("v", 2);
-        assertNull(NativeAdhanPlanner.plan(v2, now, tz, 7));
+        // v1 (بلا highLat) وv2 (مع highLat) مقبولان؛ ما بعدهما مرفوض.
+        JSONObject v2 = new JSONObject(ok.toString()); v2.put("v", 2).put("highLat", 3);
+        assertNull(NativeAdhanPlanner.validate(v2));
+        assertTrue(NativeAdhanPlanner.plan(v2, now, tz, 7).size() >= 30);
+        JSONObject v3 = new JSONObject(ok.toString()); v3.put("v", 3);
+        assertNull(NativeAdhanPlanner.plan(v3, now, tz, 7));
+        JSONObject badHighLat = new JSONObject(ok.toString()); badHighLat.put("highLat", 4);
+        assertEquals("invalid_high_latitude", NativeAdhanPlanner.validate(badHighLat));
         JSONObject badMethod = new JSONObject(ok.toString()); badMethod.put("method", "Turkey2");
         assertEquals("unsupported_method", NativeAdhanPlanner.validate(badMethod));
         assertNull(NativeAdhanPlanner.plan(badMethod, now, tz, 7));

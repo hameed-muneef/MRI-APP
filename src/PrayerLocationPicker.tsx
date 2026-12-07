@@ -85,8 +85,8 @@ export default function PrayerLocationPicker({location,onChange}:Props){
         <label>{isEn?'Asr Juristic Method':'وقت العصر'}<select value={location.school??0} onChange={event=>onChange({...location,school:event.target.value==='1'?1:0})}>
           <option value="0">{isEn?'Standard (Shafi‘i, Maliki, Hanbali)':'الجمهور (الشافعي والمالكي والحنبلي)'}</option><option value="1">{isEn?'Hanafi':'الحنفي'}</option>
         </select></label>
-        <label>{isEn?'High-Latitude Rule (above 48°)':'قاعدة خطوط العرض العالية (فوق 48°)'}<select value={location.highLatitude??'seventh'} onChange={event=>onChange({...location,highLatitude:event.target.value as HighLatitudeChoice})}>
-          <option value="seventh">{isEn?'One-Seventh of the Night (default)':'سُبع الليل (افتراضي)'}</option><option value="middle">{isEn?'Middle of the Night':'نصف الليل'}</option><option value="angle">{isEn?'Twilight Angle (18° / 17°)':'زاوية الشفق (18° / 17°)'}</option>
+        <label>{isEn?'High-Latitude Rule (above 48°)':'قاعدة خطوط العرض العالية (فوق 48°)'}<select value={location.highLatitude??'auto'} onChange={event=>onChange({...location,highLatitude:event.target.value as HighLatitudeChoice})}>
+          <option value="auto">{isEn?'Automatic (one-seventh above 48°, half below)':'تلقائي (سُبع الليل فوق 48°، ونصفه تحته)'}</option><option value="seventh">{isEn?'One-Seventh of the Night':'سُبع الليل'}</option><option value="middle">{isEn?'Middle of the Night':'نصف الليل'}</option><option value="angle">{isEn?'Twilight Angle (18° / 17°)':'زاوية الشفق (18° / 17°)'}</option>
         </select></label>
       </div>
       <button type="button" className="soft-btn" onClick={()=>onChange(undefined)}>{isEn?'Clear Saved Location':'إلغاء الموقع المحفوظ'}</button>

@@ -1,8 +1,8 @@
-// قاعدة خطوط العرض العالية: اختيار صريح للمستخدم بدل قاعدة واحدة مفروضة عالميًا.
-// 'seventh' هي الافتراضي (سُبع الليل) وهو ما كان يعمل به التطبيق فوق 48°.
+// قاعدة خطوط العرض العالية: اختيار للمستخدم بدل قاعدة واحدة مفروضة عالميًا.
+// 'auto' هي الافتراضي = recommended() = سلوك التطبيق قبل هذا التغيير.
 import type { HighLatitudeChoice } from './lib/prayer-schedule';
 export type { HighLatitudeChoice };
-export const highLatitudeChoices:HighLatitudeChoice[]=['seventh','middle','angle'];
+export const highLatitudeChoices:HighLatitudeChoice[]=['auto','seventh','middle','angle'];
 
 export type PrayerLocation={name:string;country:string;latitude:number;longitude:number;timezone:string;method?:number;school?:0|1;highLatitude?:HighLatitudeChoice};
 

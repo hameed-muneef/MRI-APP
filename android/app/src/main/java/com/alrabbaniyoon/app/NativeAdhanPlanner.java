@@ -63,7 +63,7 @@ public final class NativeAdhanPlanner {
         if (Double.isNaN(lat) || Double.isNaN(lon) || lat < -90 || lat > 90 || lon < -180 || lon > 180) return "invalid_location";
         if (!PrayerTimesCalculator.isSupportedMethod(spec.optString("method", ""))) return "unsupported_method";
         int highLat = spec.optInt("highLat", 0);
-        if (highLat < 0 || highLat > 2) return "invalid_high_latitude";
+        if (highLat < 0 || highLat > 3) return "invalid_high_latitude";
         JSONObject prayers = spec.optJSONObject("prayers");
         JSONObject adjust = spec.optJSONObject("adjust");
         if (prayers == null || adjust == null) return "invalid_prayers";

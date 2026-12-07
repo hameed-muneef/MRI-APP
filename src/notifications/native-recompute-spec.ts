@@ -13,7 +13,7 @@ import {getSelectedDefaultAdhanId, resolvePrayerAdhan} from '../sounds/adhan-cat
 import type {NotificationPreference, PrayerName} from './types';
 
 export const NATIVE_RECOMPUTE_SPEC_VERSION = 2;
-const HIGH_LAT_CODE: Record<'seventh' | 'middle' | 'angle', 0 | 1 | 2> = {seventh: 0, middle: 1, angle: 2};
+const HIGH_LAT_CODE: Record<'auto' | 'seventh' | 'middle' | 'angle', 0 | 1 | 2 | 3> = {auto: 0, seventh: 1, middle: 2, angle: 3};
 const KEYS = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'] as const;
 const AR: Record<(typeof KEYS)[number], PrayerName> = {Fajr: 'الفجر', Dhuhr: 'الظهر', Asr: 'العصر', Maghrib: 'المغرب', Isha: 'العشاء'};
 
@@ -23,8 +23,8 @@ export interface NativeRecomputeSpec {
   lon: number;
   method: PrayerMethod;
   hanafi: boolean;
-  /** قاعدة خطوط العرض العالية: 0 = سُبع الليل (الافتراضي)، 1 = نصف الليل، 2 = زاوية الشفق. */
-  highLat: 0 | 1 | 2;
+  /** قاعدة خطوط العرض العالية: 0 = تلقائي (الافتراضي)، 1 = سُبع الليل، 2 = نصف الليل، 3 = زاوية الشفق. */
+  highLat: 0 | 1 | 2 | 3;
   adjust: Record<(typeof KEYS)[number], number>;
   quiet: {enabled: boolean; start: string; end: string};
   prayers: Record<(typeof KEYS)[number], {enabled: boolean; type: 'full' | 'short' | 'silent'; raw: string; sound: string; nameAr: string}>;
@@ -67,7 +67,7 @@ export function buildNativeRecomputeSpec(opts: {
     lon: location.longitude,
     method,
     hanafi: madhab === 'Hanafi',
-    highLat: HIGH_LAT_CODE[location.highLatitude ?? 'seventh'],
+    highLat: HIGH_LAT_CODE[location.highLatitude ?? 'auto'],
     adjust,
     quiet: {
       enabled: !!prefs.quiet_hours?.enabled,

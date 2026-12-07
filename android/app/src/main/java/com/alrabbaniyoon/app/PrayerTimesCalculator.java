@@ -339,10 +339,11 @@ public final class PrayerTimesCalculator {
      * Mirrors CalculationParameters.nightPortions() in adhan: seventh of the night, half of the night,
      * or the prayer's own twilight angle divided by 60.
      */
-    private static double nightPortion(int highLat, double angle) {
-        if (highLat == 1) return 1.0 / 2;
-        if (highLat == 2) return angle / 60.0;
-        return 1.0 / 7;
+    private static double nightPortion(int highLat, double angle, double latitude) {
+        if (highLat == 2) return 1.0 / 2;
+        if (highLat == 3) return angle / 60.0;
+        if (highLat == 1) return 1.0 / 7;
+        return latitude > 48 ? 1.0 / 7 : 1.0 / 2; // HighLatitudeRule.recommended
     }
 
     /**
@@ -355,7 +356,8 @@ public final class PrayerTimesCalculator {
 
     /**
      * Same as above with the user's high-latitude rule (HighLatitudeRule in adhan):
-     * 0 = seventh of the night (default), 1 = middle of the night, 2 = twilight angle.
+     * 0 = automatic (recommended: seventh above 48°, middle below), 1 = seventh, 2 = middle,
+     * 3 = twilight angle.
      */
     public static double[] compute(double latitude, double longitude, String method, boolean hanafi, int highLat, int year, int month, int day) {
         Params p = paramsFor(method, hanafi);
@@ -381,7 +383,7 @@ public final class PrayerTimesCalculator {
             safeFajr = seasonAdjustedMorningTwilight(latitude, dayOfYear(date), year, sunriseTime);
         } else {
             // نفس قاعدة adhan المختارة في الإعدادات (nightPortions)، وإلا اختلف المنبه عن المعروض.
-            double portion = nightPortion(highLat, p.fajrAngle);
+            double portion = nightPortion(highLat, p.fajrAngle, latitude);
             double nightFraction = portion * night;
             safeFajr = addSeconds(sunriseTime, -nightFraction);
         }
@@ -400,7 +402,7 @@ public final class PrayerTimesCalculator {
             if (moon) {
                 safeIsha = seasonAdjustedEveningTwilight(latitude, dayOfYear(date), year, sunsetTime);
             } else {
-                double portion = nightPortion(highLat, p.ishaAngle);
+                double portion = nightPortion(highLat, p.ishaAngle, latitude);
                 double nightFraction = portion * night;
                 safeIsha = addSeconds(sunsetTime, nightFraction);
             }

@@ -10,9 +10,9 @@ export type PrayerMethod =
 
 export type PrayerMadhab = 'Shafi' | 'Hanafi';
 
-// قاعدة خطوط العرض العالية: سُبع الليل (الافتراضي، وهو سلوك التطبيق الحالي فوق 48°)،
-// نصف الليل، أو الزاوية (18° للفجر و17° للعشاء كما في adhan).
-export type HighLatitudeChoice = 'seventh' | 'middle' | 'angle';
+// قاعدة خطوط العرض العالية: 'auto' = HighLatitudeRule.recommended() وهو سلوك التطبيق الحالي
+// (سُبع الليل فوق 48° ونصفه تحته)، أو اختيار صريح: سُبع الليل، نصف الليل، أو الزاوية (18°/17°).
+export type HighLatitudeChoice = 'auto' | 'seventh' | 'middle' | 'angle';
 
 export interface PrayerLocation { latitude: number; longitude: number; highLatitude?: HighLatitudeChoice; }
 
@@ -88,7 +88,7 @@ export function prayerNameAr(p: ScheduledPrayer['prayer']): string {
   return PRAYER_NAMES_AR[p];
 }
 
-const HIGH_LATITUDE_RULES: Record<HighLatitudeChoice, CalculationParameters['highLatitudeRule']> = {
+const HIGH_LATITUDE_RULES: Record<Exclude<HighLatitudeChoice, 'auto'>, CalculationParameters['highLatitudeRule']> = {
   seventh: HighLatitudeRule.SeventhOfTheNight,
   middle: HighLatitudeRule.MiddleOfTheNight,
   angle: HighLatitudeRule.TwilightAngle,
@@ -98,10 +98,13 @@ function paramsFor(method: PrayerMethod, madhab: PrayerMadhab, location: PrayerL
   const factory = (CalculationMethod as Record<string, () => CalculationParameters>)[method];
   const p = factory ? factory() : CalculationMethod.MuslimWorldLeague();
   p.madhab = Madhab[madhab];
-  // قاعدة خطوط العرض العالية صارت اختيارًا في الإعدادات (الافتراضي: سُبع الليل).
-  // قاعدة واحدة مفروضة لا تناسب كل البلدان: جدول لندن الموحد مثلًا يعطي فجرًا أبكر بساعة
-  // في يونيو. القاعدة لا تؤثر إطلاقًا حيث تصل الشمس إلى الزاوية (القاهرة طول السنة).
-  p.highLatitudeRule = HIGH_LATITUDE_RULES[location.highLatitude ?? 'seventh'];
+  // قاعدة خطوط العرض العالية صارت اختيارًا في الإعدادات. الافتراضي 'auto' هو
+  // HighLatitudeRule.recommended() أي سلوك التطبيق قبل هذا التغيير حرفيًا، فلا يتغيّر
+  // وقت أحد. القاعدة تهمّ فوق 48° وفي ليالي الصيف القصيرة حيث يقيّد الحدّ الآمن الفجر.
+  const rule = location.highLatitude ?? 'auto';
+  p.highLatitudeRule = rule === 'auto'
+    ? HighLatitudeRule.recommended(new Coordinates(location.latitude, location.longitude))
+    : HIGH_LATITUDE_RULES[rule];
   return p;
 }
 

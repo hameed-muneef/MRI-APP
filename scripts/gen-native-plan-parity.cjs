@@ -25,8 +25,8 @@ if (!process.env.PARITY_TZ) {
   const adjustSets = [{}, {Fajr: 3, Dhuhr: -2, Asr: 5, Maghrib: 1, Isha: -4}];
   const keys = {Fajr: 'الفجر', Dhuhr: 'الظهر', Asr: 'العصر', Maghrib: 'المغرب', Isha: 'العشاء'};
   let n = 0;
-  const rules = ['seventh', 'middle', 'angle'];
-  for (const [lat, lon, method] of locs) for (const iso of nows) for (let v = 0; v < 3; v++) {
+  const rules = ['auto', 'seventh', 'middle', 'angle'];
+  for (const [lat, lon, method] of locs) for (const iso of nows) for (let v = 0; v < 4; v++) {
     const vi = v % 2;
     const prefs = JSON.parse(JSON.stringify(m.P));
     prefs.global_enabled = true; prefs.dnd_enabled = false;
@@ -42,7 +42,7 @@ if (!process.env.PARITY_TZ) {
       prefs.quiet_hours = {enabled: true, start: '23:00', end: '04:30'};
     }
     // The rule only binds above 48°, so cycle it there (London, Oslo) and keep the default elsewhere.
-    const highLatitude = Math.abs(lat) > 48 ? rules[v] : 'seventh';
+    const highLatitude = Math.abs(lat) > 48 ? rules[v] : 'auto';
     const location = {latitude: lat, longitude: lon, method: undefined, school: vi === 1 ? 1 : 0, label: 'x', highLatitude};
     const now = new Date(iso);
     const opts = {location, prefs, method, madhab: vi === 1 ? 'Hanafi' : 'Shafi', days: 7, now, defaultAdhanId: undefined};
