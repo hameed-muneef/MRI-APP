@@ -54,15 +54,15 @@ export default function MonthlyPlanner({tasks,onTasks}:Props){
     </div>
     {!allowed&&(showPlans
       ? <SubscriptionPrompt reason="planners" onClose={()=>setShowPlans(false)}/>
-      : <section className="panel sub-inline-lock" aria-label={isEn?'Al-Rabbaniyyun Plus Feature':'ميزة الربانيون بلس'}>
+      : <section className="panel sub-inline-lock" aria-label={isEn?'الربانيون بلس Feature':'ميزة الربانيون بلس'}>
           <div className="sub-settings-row">
             <p className="muted">
               {isEn
-                ? <>Weekly and monthly planning are part of <strong>Al-Rabbaniyyun Plus</strong> (Daily planning and Today’s Tasks are always free).</>
+                ? <>Weekly and monthly planning are part of <strong>الربانيون بلس</strong> (Daily planning and Today’s Tasks are always free).</>
                 : <>التخطيط الأسبوعي والشهري ضمن باقة <strong>الربانيون بلس</strong> (التخطيط اليومي ومهام اليوم مجانية دائمًا).</>}
             </p>
             <button type="button" className="primary" onClick={()=>setShowPlans(true)}>
-              <Crown size={16}/> {isEn?'Activate Al-Rabbaniyyun Plus':'تفعيل الربانيون بلس'}
+              <Crown size={16}/> {isEn?'Activate الربانيون بلس':'تفعيل الربانيون بلس'}
             </button>
           </div>
         </section>)}

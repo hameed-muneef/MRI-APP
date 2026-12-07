@@ -187,7 +187,7 @@ export function SoundSelectField({value, onChange, allowNone = true, defaultLabe
           const unlocked = isAdhanVoiceUnlocked(index, entitlement.premium, entitlement.enforced);
           return (
             <option key={sound.soundId} value={sound.soundId} disabled={!unlocked}>
-              {adhanLabel(sound, isEn)}{unlocked ? '' : (isEn ? ' (Al-Rabbaniyyun Plus)' : ' (الربانيون بلس)')}
+              {adhanLabel(sound, isEn)}{unlocked ? '' : (isEn ? ' (الربانيون بلس)' : ' (الربانيون بلس)')}
             </option>
           );
         })}

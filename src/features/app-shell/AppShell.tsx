@@ -125,7 +125,7 @@ export function AppShell({shell, canRenderView, children}: {shell: AppShellConte
                 <img src="/brand/book-mark.svg" alt="" />
               </span>
               <span className="topbar-brand-text">
-                <span className="topbar-brand-name">{isEn ? 'Al-Rabbaniyyun' : 'الرَّبَّانِيُّون'}</span>
+                <span className="topbar-brand-name" dir="rtl" lang="ar" data-no-translate="true">الرَّبَّانِيُّون</span>
                 {isHome && <span className="topbar-brand-sub">{isEn ? 'Guided by Quran & Sunnah' : 'على هدي الكتاب والسنة'}</span>}
               </span>
             </button>

@@ -50,7 +50,7 @@ export default function LocationPermissionPanel({ notify }: { notify?: (message:
 
   const handleOpenSettings = async () => {
     const opened = await central.openSettings();
-    if (!opened) notify?.(isEn ? 'Open Phone Settings → Apps → Al-Rabbaniyyun → Permissions → Location.' : 'افتح إعدادات الهاتف ← التطبيقات ← الربانيون ← الأذونات ← الموقع.');
+    if (!opened) notify?.(isEn ? 'Open Phone Settings → Apps → الربانيون → Permissions → Location.' : 'افتح إعدادات الهاتف ← التطبيقات ← الربانيون ← الأذونات ← الموقع.');
   };
 
   const filtered = searchCities(query);

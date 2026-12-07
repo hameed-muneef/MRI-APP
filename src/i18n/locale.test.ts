@@ -115,7 +115,7 @@ describe('i18n locale manager & dictionaries', () => {
     expect(installLocale()).toBe('en');
     expect(document.documentElement.lang).toBe('en');
     expect(document.documentElement.dir).toBe('ltr');
-    expect(document.title).toContain('Al-Rabbaniyyun');
+    expect(document.title).toContain('الربانيون');
   });
 
   it('falls back to English for any other device language', () => {
@@ -154,7 +154,7 @@ describe('i18n locale manager & dictionaries', () => {
     expect(window.localStorage.getItem(LOCALE_STORAGE_KEY)).toBe('en');
     expect(document.documentElement.lang).toBe('en');
     expect(document.documentElement.dir).toBe('ltr');
-    expect(document.title).toContain('Al-Rabbaniyyun');
+    expect(document.title).toContain('الربانيون');
 
     // Simulates restart
     expect(installLocale()).toBe('en');
