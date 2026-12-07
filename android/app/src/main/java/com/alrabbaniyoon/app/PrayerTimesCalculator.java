@@ -9,7 +9,8 @@ package com.alrabbaniyoon.app;
  */
 /**
  * Faithful Java port of the adhan-js 4.4.6 algorithm exactly as the app's JS scheduler uses it
- * (src/lib/prayer-schedule.ts): default MiddleOfTheNight high-latitude rule, polar-circle resolution
+ * (src/lib/prayer-schedule.ts): high-latitude rule = HighLatitudeRule.recommended (سُبع الليل فوق 48°،
+ * ونصفه تحتها — نفس ما تختاره adhan في الواجهة), polar-circle resolution
  * left Unresolved, rounding "nearest" (Singapore: "up"), no extra manual adjustments.
  * Every result is checked against fixtures generated from the JS implementation by PrayerParityTest.
  * Times are epoch milliseconds as doubles; NaN means "not computable" like an invalid JS Date.
@@ -277,7 +278,11 @@ public final class PrayerTimesCalculator {
         if (Double.isNaN(t)) return Double.NaN;
         long ms = (long) t;
         long sec = Math.floorMod(Math.floorDiv(ms, 1000L), 60L);
+        // التقريب لأعلى دقيقة: يطابق تقريب الواجهة (ceilToMinute في prayer-schedule.ts)
+        // حتى يقع المنبه في الدقيقة نفسها التي يراها المستخدم، ولا يسبق دخول الوقت.
         long offset = sec >= 30 ? 60 - sec : -1 * sec;
+        // adhan: Rounding.Up = 60 - seconds دائمًا، حتى لو الثواني صفر (فتزيد دقيقة كاملة).
+        // أي «تحسين» هنا يكسر التكافؤ مع الواجهة، فيختلف المنبه عن الوقت المعروض.
         if (up) offset = 60 - sec;
         return addSeconds(t, offset);
     }
@@ -357,7 +362,9 @@ public final class PrayerTimesCalculator {
         if (moon) {
             safeFajr = seasonAdjustedMorningTwilight(latitude, dayOfYear(date), year, sunriseTime);
         } else {
-            double portion = 1.0 / 2; // MiddleOfTheNight (the app never sets another rule)
+            // HighLatitudeRule.recommended: سُبع الليل فوق 48°، ونصفه تحتها — نفس قاعدة adhan
+            // المستخدمة في الواجهة، وإلا اختلف وقت المنبه عن الوقت المعروض في أوروبا شتاءً.
+            double portion = latitude > 48 ? 1.0 / 7 : 1.0 / 2;
             double nightFraction = portion * night;
             safeFajr = addSeconds(sunriseTime, -nightFraction);
         }
@@ -376,7 +383,7 @@ public final class PrayerTimesCalculator {
             if (moon) {
                 safeIsha = seasonAdjustedEveningTwilight(latitude, dayOfYear(date), year, sunsetTime);
             } else {
-                double portion = 1.0 / 2;
+                double portion = latitude > 48 ? 1.0 / 7 : 1.0 / 2;
                 double nightFraction = portion * night;
                 safeIsha = addSeconds(sunsetTime, nightFraction);
             }
@@ -387,6 +394,7 @@ public final class PrayerTimesCalculator {
             double angleBased = utcDate(solar.hourAngle(-1 * p.maghribAngle, true), date);
             if (sunsetTime < angleBased && ishaTime > angleBased) maghribTime = angleBased;
         }
+        // نفس تقريب adhan في الواجهة (أقرب دقيقة) حتى يتطابق المعروض مع المسلَّح.
         double fajr = roundedMinute(addMinutes(fajrTime, p.adjFajr), p.roundUp);
         double dhuhr = roundedMinute(addMinutes(dhuhrTime, p.adjDhuhr), p.roundUp);
         double asr = roundedMinute(addMinutes(asrTime, p.adjAsr), p.roundUp);
