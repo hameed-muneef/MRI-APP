@@ -735,9 +735,6 @@ html[data-theme="dark"]:root:root:root #root .app .mf-sheet.mf-search-sheet {
 html[data-theme="dark"]:root:root:root #root .app .mf-search-sheet :is(li,strong,em,small,p,label,h2,h3) {
   color: #f1efe5 !important;
 }
-html[data-theme="dark"]:root:root:root #root .app .mf-search-sheet li :is(span,small) {
-  color: #afc0bb !important;
-}
 html[data-theme="dark"]:root:root:root #root .app .mf-search-sheet :is(select,input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),textarea) {
   color-scheme: dark;
   background: #20352F !important;
