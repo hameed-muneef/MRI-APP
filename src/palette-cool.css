@@ -168,7 +168,9 @@ html:root:root:root:root[data-theme="light"] #root .app.app main.main header.top
   border: 0 !important;
   box-shadow: 0 2px 10px rgba(46, 40, 34, .18) !important;
 }
-html:root:root:root:root[data-theme="light"] #root .app.app main.main header.topbar :is(button, a, span, div):not(.notif-panel, .notif-panel *) {
+/* الاسم العربي مستثنى: الشريط في الثيم الفاتح خلفيته فاتحة (styles/topbar.css)، فالنص
+   الأبيض هنا كان بيمسحه (تباين ١٫٠٥ مقابل المطلوب ٤٫٥). */
+html:root:root:root:root[data-theme="light"] #root .app.app main.main header.topbar :is(button, a, span, div):not(.notif-panel, .notif-panel *, .topbar-brand-name, .topbar-brand-sub) {
   background: transparent !important;
   border-color: transparent !important;
   box-shadow: none !important;
