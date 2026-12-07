@@ -177,6 +177,17 @@ html[dir='ltr'] .section-head {
   }
 }
 
+/* صفوف القوائم في الوضع الإنجليزي: عنوان المهمة كان بيورث direction: rtl (عشان عناوين
+   عربية في الوضع العربي)، فالعنوان الإنجليزي كان يتزحزح لليمين ويلزق بزر الإنجاز.
+   unicode-bidi: plaintext يخلّي الاتجاه يتبع أول حرف قوي: عنوان إنجليزي = LTR،
+   وعنوان عربي مكتوب بالإيد في الوضع الإنجليزي يفضل RTL زي ما هو. */
+html[dir='ltr'] .home-task-name,
+html[dir='ltr'] .home-task-meta {
+  direction: ltr;
+  unicode-bidi: plaintext;
+  text-align: start;
+}
+
 /* Sacred Arabic Quranic verses & Dhikr inside English DayMessage dialogs */
 html[dir='ltr'] .day-message-arabic-verse {
   font-family: 'Amiri', 'Noto Naskh Arabic', serif;
