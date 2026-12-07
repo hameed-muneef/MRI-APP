@@ -52,6 +52,7 @@ import {
 import {getNativeBackgroundAudioPlugin} from '../../audio/native-bridge';
 import {stopNativeAdhan} from '../../lib/settings-opener';
 import {useLocale} from '../../i18n/locale';
+import {adhanLabel} from '../../i18n/display-names';
 
 type PrayerSetting = NotificationPreference['prayer_settings'][PrayerName];
 
@@ -455,7 +456,7 @@ export default function PrayerNotifications({notify, prayerLocation, onPrayerLoc
             onChange={event => void handleUnifiedAdhanChange(event.target.value)}
           >
             {BUNDLED_ADHAN_SOUNDS.map(sound => (
-              <option key={sound.id} value={sound.id}>{sound.name}</option>
+              <option key={sound.id} value={sound.id}>{adhanLabel(sound, isEn)}</option>
             ))}
           </select>
           <button
@@ -574,7 +575,7 @@ export default function PrayerNotifications({notify, prayerLocation, onPrayerLoc
                             <SoundSelectField
                               value={setting.sound_id}
                               onChange={sound => update(prayer, {sound_id: sound})}
-                              defaultLabel={isEn ? `Default muezzin (${defaultAdhan.name})` : `حسب المؤذن المختار (${defaultAdhan.name})`}
+                              defaultLabel={isEn ? `Default muezzin (${adhanLabel(defaultAdhan, isEn)})` : `حسب المؤذن المختار (${defaultAdhan.name})`}
                               hideTakbeer
                               showTones={false}
                             />
@@ -638,7 +639,7 @@ export default function PrayerNotifications({notify, prayerLocation, onPrayerLoc
       </details>
 
       {!extrasOpen && (
-        <p className="muted notif-extras-summary">{summarizePerPrayerExtras(prefs, defaultAdhan.name, isEn)}</p>
+        <p className="muted notif-extras-summary">{summarizePerPrayerExtras(prefs, adhanLabel(defaultAdhan, isEn), isEn)}</p>
       )}
     </div>
   );

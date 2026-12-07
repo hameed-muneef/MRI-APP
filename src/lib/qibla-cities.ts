@@ -92,6 +92,9 @@ export function searchCities(query: string): QiblaCity[] {
   const q = query.trim().toLowerCase();
   if (!q) return QIBLA_CITIES.slice(0, 30);
   return QIBLA_CITIES.filter((c) =>
-    c.name.toLowerCase().includes(q) || c.country.toLowerCase().includes(q),
+    c.name.toLowerCase().includes(q) ||
+    c.country.toLowerCase().includes(q) ||
+    c.nameEn.toLowerCase().includes(q) ||
+    c.countryEn.toLowerCase().includes(q),
   ).slice(0, 40);
 }
