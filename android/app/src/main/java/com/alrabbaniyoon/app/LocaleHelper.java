@@ -3,7 +3,9 @@ package com.alrabbaniyoon.app;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.content.res.Configuration;
+import android.content.res.Resources;
 import android.os.Handler;
+import android.os.LocaleList;
 import android.os.Looper;
 
 import androidx.appcompat.app.AppCompatDelegate;
@@ -23,12 +25,16 @@ public final class LocaleHelper {
 
     private static final String PREFS_NAME = "rb_locale_prefs";
     private static final String KEY_LOCALE = "locale";
-    public static final String DEFAULT_LOCALE = "ar";
+    /**
+     * Locale used when there is neither a stored choice nor a usable device language.
+     * Matches the web layer: any device language other than Arabic gets English.
+     */
+    public static final String FALLBACK_LOCALE = "en";
 
     private LocaleHelper() {}
 
     public static String normalize(String lang) {
-        if (lang == null) return DEFAULT_LOCALE;
+        if (lang == null) return FALLBACK_LOCALE;
         String clean = lang.trim().toLowerCase(Locale.US);
         if (clean.equals("en") || clean.startsWith("en-") || clean.startsWith("en_")) {
             return "en";
@@ -36,11 +42,48 @@ public final class LocaleHelper {
         return "ar";
     }
 
-    public static String getSavedLocale(Context context) {
-        if (context == null) return DEFAULT_LOCALE;
+    /**
+     * Device language mapping for a first launch: Arabic gets Arabic, everything else
+     * gets English. Kept identical to {@code deviceLocale()} in src/i18n/locale.ts.
+     */
+    public static String fromDeviceTag(String tag) {
+        if (tag == null) return FALLBACK_LOCALE;
+        String clean = tag.trim().toLowerCase(Locale.US);
+        if (clean.equals("ar") || clean.startsWith("ar-") || clean.startsWith("ar_")) {
+            return "ar";
+        }
+        return FALLBACK_LOCALE;
+    }
+
+    /** The system language, independent of any per-app override. */
+    public static String deviceLocale() {
+        try {
+            LocaleList list = Resources.getSystem().getConfiguration().getLocales();
+            if (list != null && !list.isEmpty()) {
+                return fromDeviceTag(list.get(0).toLanguageTag());
+            }
+        } catch (RuntimeException ignored) {
+            // Fall through to the JVM default below.
+        }
+        return fromDeviceTag(Locale.getDefault().toLanguageTag());
+    }
+
+    /**
+     * The locale the app should use right now: the user's stored choice when there is one,
+     * otherwise the device language. Used by the plugin, by background services and by the
+     * Activity's startup apply, so they can never disagree.
+     */
+    public static String resolveLocale(Context context) {
+        if (context == null) return deviceLocale();
         SharedPreferences prefs = context.getApplicationContext()
             .getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
-        return normalize(prefs.getString(KEY_LOCALE, DEFAULT_LOCALE));
+        String saved = prefs.getString(KEY_LOCALE, null);
+        return saved == null ? deviceLocale() : normalize(saved);
+    }
+
+    /** The stored choice, or the device language when the user has not chosen yet. */
+    public static String getSavedLocale(Context context) {
+        return resolveLocale(context);
     }
 
     public static void setLocale(Context context, String lang) {
@@ -53,7 +96,7 @@ public final class LocaleHelper {
     }
 
     public static void applySavedLocale(Context context) {
-        applyAppLocale(getSavedLocale(context));
+        applyAppLocale(resolveLocale(context));
     }
 
     private static void applyAppLocale(String normalized) {

@@ -23,7 +23,7 @@ public class LocalePlugin extends Plugin {
 
     @PluginMethod
     public void setLocale(PluginCall call) {
-        String requested = call.getString("locale", LocaleHelper.DEFAULT_LOCALE);
+        String requested = call.getString("locale", LocaleHelper.FALLBACK_LOCALE);
         String normalized = LocaleHelper.normalize(requested);
         LocaleHelper.setLocale(getContext(), normalized);
         JSObject ret = new JSObject();

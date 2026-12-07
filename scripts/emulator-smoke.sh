@@ -145,16 +145,23 @@ adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true
 adb shell cat /sdcard/ui.xml 2>/dev/null | tr -d '\r' > /tmp/ui.xml || true
 echo "ui nodes: $(grep -o '<node ' /tmp/ui.xml | wc -l)"
 grep -o '\(text\|content-desc\)="[^"]\+"' /tmp/ui.xml | head -30 || true
-if grep -q "الرئيسية" /tmp/ui.xml && grep -q "القرآن" /tmp/ui.xml; then
-  echo "ok: home screen rendered (bottom navigation labels found in the accessibility tree)"
+# The app follows the device language on a first launch and these emulators are en-US, so
+# accept the home screen in either UI language. The hero call to action is unique to it; the
+# bottom navigation labels are not always exposed in the WebView's accessibility tree.
+if grep -q "ابدأ يومك" /tmp/ui.xml || grep -q 'text="Start Your Day"' /tmp/ui.xml; then
+  echo "ok: home screen rendered (hero call to action found in the accessibility tree)"
 else
-  echo "FAIL: home screen not rendered (navigation labels not found)"; fail=1
+  echo "FAIL: home screen not rendered (hero call to action not found)"; fail=1
 fi
 adb exec-out screencap -p > /tmp/shot.png 2>/dev/null || true
 pid2=$(adb shell pidof "$PKG" | tr -d '\r')
 resumed2=$(adb shell dumpsys activity activities | tr -d '\r' | grep -m1 -E "mResumedActivity|ResumedActivity" || true)
 case "$resumed2" in *"$PKG"*) echo "ok: app still in the foreground at screenshot time (pid $pid2)" ;; *) echo "FAIL: app not in the foreground at screenshot time: $resumed2"; fail=1 ;; esac
-mkdir -p smoke-out && cp /tmp/shot.png "smoke-out/shot-api$(adb shell getprop ro.build.version.sdk | tr -d '\r').png" 2>/dev/null || true
+API=$(adb shell getprop ro.build.version.sdk | tr -d '\r')
+mkdir -p smoke-out && cp /tmp/shot.png "smoke-out/shot-api$API.png" 2>/dev/null || true
+# Keep the evidence that explains a failure: the accessibility tree and the device log.
+cp /tmp/ui.xml "smoke-out/ui-api$API.xml" 2>/dev/null || true
+tail -3000 /tmp/logcat.txt > "smoke-out/logcat-api$API.txt" 2>/dev/null || true
 echo "SHOT_BEGIN"
 base64 -w0 /tmp/shot.png 2>/dev/null || true
 echo
