@@ -156,15 +156,15 @@ export default function NativeAdhanPanel({ prayerLocation, onNotify, embedded = 
   const openAppSettings = async () => {
     const r = await openNativeAppSettings();
     if (r.opened) onNotify(isEn ? 'Opened app settings.' : 'تم فتح إعدادات التطبيق.');
-    else if (r.error === 'not-native') onNotify(isEn ? 'Available in the Android app only. Manually: Settings -> Apps -> Al-Rabbaniyyun -> Permissions.' : 'متاح في تطبيق Android فقط. يدويا: Settings -> Apps -> Al-Rabbaniyyun -> Permissions.');
-    else onNotify(isEn ? 'Could not open settings. Manually: Settings -> Apps -> Al-Rabbaniyyun -> Permissions.' : 'تعذر فتح الإعدادات. يدويا: Settings -> Apps -> Al-Rabbaniyyun -> Permissions.');
+    else if (r.error === 'not-native') onNotify(isEn ? 'Available in the Android app only. Manually: Settings -> Apps -> الربانيون -> Permissions.' : 'متاح في تطبيق Android فقط. يدويا: Settings -> Apps -> الربانيون -> Permissions.');
+    else onNotify(isEn ? 'Could not open settings. Manually: Settings -> Apps -> الربانيون -> Permissions.' : 'تعذر فتح الإعدادات. يدويا: Settings -> Apps -> الربانيون -> Permissions.');
   };
 
   const openBatterySettings = async () => {
     const r = await openNativeBatterySettings();
     if (r.opened) onNotify(isEn ? 'Opened battery optimization settings.' : 'تم فتح إعدادات توفير البطارية.');
-    else if (r.error === 'not-native') onNotify(isEn ? "Available in the Android app only. Manually: Settings -> Battery -> Battery optimization -> Al-Rabbaniyyun -> Don't optimize." : 'متاح في تطبيق Android فقط. يدويا: Settings -> Battery -> Battery optimization -> Al-Rabbaniyyun -> Don\'t optimize.');
-    else onNotify(isEn ? "Could not open battery settings. Manually: Settings -> Battery -> Battery optimization -> Al-Rabbaniyyun -> Don't optimize." : 'تعذر فتح إعدادات البطارية. يدويا: Settings -> Battery -> Battery optimization -> Al-Rabbaniyyun -> Don\'t optimize.');
+    else if (r.error === 'not-native') onNotify(isEn ? "Available in the Android app only. Manually: Settings -> Battery -> Battery optimization -> الربانيون -> Don't optimize." : 'متاح في تطبيق Android فقط. يدويا: Settings -> Battery -> Battery optimization -> الربانيون -> Don\'t optimize.');
+    else onNotify(isEn ? "Could not open battery settings. Manually: Settings -> Battery -> Battery optimization -> الربانيون -> Don't optimize." : 'تعذر فتح إعدادات البطارية. يدويا: Settings -> Battery -> Battery optimization -> الربانيون -> Don\'t optimize.');
   };
 
   const openExactAlarmSettings = async () => {
@@ -179,7 +179,7 @@ export default function NativeAdhanPanel({ prayerLocation, onNotify, embedded = 
       setPerm((prev) => ({ ...prev, exact: changed.exact_alarm }));
       onNotify(isEn ? 'Opened exact alarm settings.' : 'تم فتح إعدادات المنبهات الدقيقة.');
     } catch {
-      onNotify(isEn ? 'Could not open exact alarm settings. Manually: Settings -> Apps -> Al-Rabbaniyyun -> Alarms & reminders.' : 'تعذر فتح إعدادات المنبهات الدقيقة. يدويا: Settings -> Apps -> Al-Rabbaniyyun -> Alarms & reminders.');
+      onNotify(isEn ? 'Could not open exact alarm settings. Manually: Settings -> Apps -> الربانيون -> Alarms & reminders.' : 'تعذر فتح إعدادات المنبهات الدقيقة. يدويا: Settings -> Apps -> الربانيون -> Alarms & reminders.');
     }
   };
 
@@ -417,14 +417,14 @@ export default function NativeAdhanPanel({ prayerLocation, onNotify, embedded = 
             <>
               <li>Android 13+: Allow POST_NOTIFICATIONS when prompted.</li>
               <li>Android 12+: Allow Alarms & reminders (SCHEDULE_EXACT_ALARM) in system settings; approximate alarms are used as fallback if denied.</li>
-              <li>Exclude from battery optimization: Settings → Battery → Battery optimization → Al-Rabbaniyyun → Don't optimize.</li>
+              <li>Exclude from battery optimization: Settings → Battery → Battery optimization → الربانيون → Don't optimize.</li>
               <li>Xiaomi / Huawei / Oppo: Enable Auto-start, Background activity, and Lock screen notifications.</li>
             </>
           ) : (
             <>
               <li>Android 13+: صلاحية POST_NOTIFICATIONS (تُطلب وقت التشغيل).</li>
               <li>Android 12+: صلاحية SCHEDULE_EXACT_ALARM (exact alarm) — توجيه المستخدم لإعدادات النظام، مع استمرار العمل بالمنبه التقريبي عند الرفض.</li>
-              <li>استثناء توفير البطارية: Settings → Battery → Battery optimization → Al-Rabbaniyyun → Don't optimize.</li>
+              <li>استثناء توفير البطارية: Settings → Battery → Battery optimization → الربانيون → Don't optimize.</li>
               <li>Xiaomi/Huawei/Oppo: فعّل "التشغيل التلقائي" (Auto-start) و"التشغيل في الخلفية" (Background activity) و"عرض الإشعارات على شاشة القفل".</li>
             </>
           )}

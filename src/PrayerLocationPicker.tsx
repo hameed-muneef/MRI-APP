@@ -63,7 +63,7 @@ export default function PrayerLocationPicker({location,onChange}:Props){
   };
   const handleOpenSettings=async()=>{
     const r=await openAppSettings();
-    if(!r.opened) setMessage(isEn?'Open Phone Settings → Apps → Al-Rabbaniyyun → Permissions → Location.':'افتح إعدادات الهاتف ← التطبيقات ← الربانيون ← الأذونات ← الموقع.');
+    if(!r.opened) setMessage(isEn?'Open Phone Settings → Apps → الربانيون → Permissions → Location.':'افتح إعدادات الهاتف ← التطبيقات ← الربانيون ← الأذونات ← الموقع.');
   };
   return <div className="prayer-city-picker">
     <button type="button" className="soft-btn" onClick={detect} disabled={busy}><MapPin size={16}/> {isEn?'Auto-detect prayer times from my location':'ضبط المواقيت تلقائيًا من موقعي'}</button>

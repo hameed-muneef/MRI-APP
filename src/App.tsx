@@ -120,7 +120,7 @@ export default function App(){
     const privatePath=Boolean(user)||/^\/(admin|invite|reset-password)(\/|$)/.test(window.location.pathname);
     const robots=document.querySelector<HTMLMetaElement>('meta[name="robots"]');
     if(robots) robots.content=privatePath?'noindex,nofollow,noarchive':'index,follow,max-image-preview:large';
-    if(privatePath) document.title=window.location.pathname.startsWith('/admin')?(locale==='en'?'Al-Rabbaniyyun Admin':'لوحة إدارة الربانيون'):(locale==='en'?'Al-Rabbaniyyun':'الربانيون');
+    if(privatePath) document.title=window.location.pathname.startsWith('/admin')?(locale==='en'?'الربانيون — Admin Panel':'لوحة إدارة الربانيون'):'الربانيون';
   },[user,locale]);
   useEffect(()=>{
     if(LOCAL_ONLY||!authClient)return;

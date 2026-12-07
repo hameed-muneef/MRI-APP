@@ -140,7 +140,7 @@ export function PermissionStatus() {
           if (result === 'granted') return;
           const opened = await openAppSettings();
           if (!opened.opened) {
-            setEnableNote(isEn ? 'Notifications are blocked. Enable them in Device Settings > Apps > Al-Rabbaniyyun.' : 'الإشعارات محظورة. فعّلها من إعدادات الجهاز > التطبيقات > الربانيون.');
+            setEnableNote(isEn ? 'Notifications are blocked. Enable them in Device Settings > Apps > الربانيون.' : 'الإشعارات محظورة. فعّلها من إعدادات الجهاز > التطبيقات > الربانيون.');
           }
         })()}
       >

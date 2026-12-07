@@ -6,9 +6,9 @@ import type { TranslationKey } from './ar';
  */
 export const en: Record<TranslationKey, string> = {
   // Brand & App Meta
-  'app.name': 'Al-Rabbaniyyun',
+  'app.name': 'الربانيون',
   'app.subtitle': 'Your Daily Faith Companion',
-  'app.title': 'Al-Rabbaniyyun — Your Daily Faith Companion',
+  'app.title': 'الربانيون — Your Daily Faith Companion',
   'app.tagline': '"Be people of the Lord because you have taught the Scripture and because you have studied it."',
 
   // Common Actions & Labels

@@ -7,8 +7,9 @@
  */
 export const UI_PHRASE_MAP: Readonly<Record<string, string>> = {
   // Brand & Core Sections
-  'الربانيون': 'Al-Rabbaniyyun',
-  'الرَّبَّانِيُّون': 'Al-Rabbaniyyun',
+  // الاسم علامة تجارية: يبقى عربيًا كما هو في اللغتين، فلا يُنقل إلى حروف لاتينية.
+  'الربانيون': 'الربانيون',
+  'الرَّبَّانِيُّون': 'الرَّبَّانِيُّون',
   'الربانيون بلس': 'Al-Rabbaniyyun Plus',
   'الرئيسية': 'Home',
   'يومي': 'Daily',

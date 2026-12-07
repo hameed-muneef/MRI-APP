@@ -13,7 +13,7 @@
 [[headers]]
   for = "/*"
   [headers.values]
-    Content-Security-Policy = "default-src 'self'; script-src 'self' 'sha256-js7EUT5PMGh0GuXjyHZSfxpVZgGppP/Tk7Hf5x0D7u0=' 'sha256-aMLYmCpi+H58Joyyph8r1lqnLDityBnpRkOpYFz1PN4=' 'sha256-yPRaf65H2yJAOuU1hOc1zbqUkpZeADYqFOIykjjqTUw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; media-src 'self' https: blob: data:; connect-src 'self' https:; worker-src 'self' blob:; manifest-src 'self'; frame-src 'self' https://aloula.sba.sa; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
+    Content-Security-Policy = "default-src 'self'; script-src 'self' 'sha256-js7EUT5PMGh0GuXjyHZSfxpVZgGppP/Tk7Hf5x0D7u0=' 'sha256-aMLYmCpi+H58Joyyph8r1lqnLDityBnpRkOpYFz1PN4=' 'sha256-yPRaf65H2yJAOuU1hOc1zbqUkpZeADYqFOIykjjqTUw=' 'sha256-vbr11KasnxjEKmUI4xOGkFueViGbRhhpz0qCRZKic9M='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; media-src 'self' https: blob: data:; connect-src 'self' https:; worker-src 'self' blob:; manifest-src 'self'; frame-src 'self' https://aloula.sba.sa; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
     Permissions-Policy = "camera=(), microphone=(), geolocation=(self)"
     Referrer-Policy = "strict-origin-when-cross-origin"
     X-Content-Type-Options = "nosniff"

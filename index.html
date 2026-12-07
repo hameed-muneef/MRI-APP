@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover" />
   <meta name="theme-color" content="#173F35" />
   <!-- السياسة مكررة في netlify.toml؛ اختبار src/csp.test.ts يفشل إذا انحرفت النسختان أو تغيّر نص سكربت داخلي بلا تحديث بصمته. -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-js7EUT5PMGh0GuXjyHZSfxpVZgGppP/Tk7Hf5x0D7u0=' 'sha256-aMLYmCpi+H58Joyyph8r1lqnLDityBnpRkOpYFz1PN4=' 'sha256-yPRaf65H2yJAOuU1hOc1zbqUkpZeADYqFOIykjjqTUw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; media-src 'self' https: blob: data:; connect-src 'self' https:; worker-src 'self' blob:; manifest-src 'self'; frame-src 'self' https://aloula.sba.sa; object-src 'none'; base-uri 'self'; form-action 'self'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-js7EUT5PMGh0GuXjyHZSfxpVZgGppP/Tk7Hf5x0D7u0=' 'sha256-aMLYmCpi+H58Joyyph8r1lqnLDityBnpRkOpYFz1PN4=' 'sha256-yPRaf65H2yJAOuU1hOc1zbqUkpZeADYqFOIykjjqTUw=' 'sha256-vbr11KasnxjEKmUI4xOGkFueViGbRhhpz0qCRZKic9M='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; media-src 'self' https: blob: data:; connect-src 'self' https:; worker-src 'self' blob:; manifest-src 'self'; frame-src 'self' https://aloula.sba.sa; object-src 'none'; base-uri 'self'; form-action 'self'" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -17,6 +17,29 @@
       document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
       document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
     } catch (e) {} })();
+  </script>
+  <script>
+    // اللغة والاتجاه قبل أول رسم: يمنع وميض RTL عند الإقلاع على جهاز لغته غير العربية.
+    // نفس منطق src/i18n/locale.ts: الاختيار المحفوظ أولًا، ثم لغة الجهاز (ar* عربي، غيرها إنجليزي).
+    (function () {
+      try {
+        var stored = null;
+        try { stored = window.localStorage.getItem('rb.locale.v1'); } catch (e) {}
+        var locale;
+        if (stored) {
+          var s = String(stored).trim().toLowerCase();
+          locale = (s === 'en' || s.indexOf('en-') === 0 || s.indexOf('en_') === 0) ? 'en' : 'ar';
+        } else {
+          var first = (navigator.languages && navigator.languages[0]) || navigator.language || '';
+          var l = String(first).trim().toLowerCase();
+          locale = (l === 'ar' || l.indexOf('ar-') === 0 || l.indexOf('ar_') === 0) ? 'ar' : 'en';
+        }
+        var html = document.documentElement;
+        html.lang = locale;
+        html.dir = locale === 'ar' ? 'rtl' : 'ltr';
+        html.setAttribute('data-locale', locale);
+      } catch (e) {}
+    })();
   </script>
   <title>الربانيون | منصة للتعلم والعمل بالقرآن والسنة وتزكية النفس</title>
   <meta name="description" content="الربانيون منصة إسلامية للتعلم والعمل بالقرآن والسنة، وبناء الإيمان، وتعلم العقيدة، وتزكية النفس، والسير في منهج متدرج يجمع بين العلم والعمل." />
