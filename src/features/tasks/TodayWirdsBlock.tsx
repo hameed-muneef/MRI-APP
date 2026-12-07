@@ -5,9 +5,9 @@ import {periodKey} from '../../wird-periods';
 import {TaskTimeSelect} from '../../TaskTimeSelect';
 import {dateLabel, timeLabel} from '../../day-timing';
 import {useLocale} from '../../i18n/locale';
-import {translateUiPhrase} from '../../i18n/phrase-map';
 import {isAgendaScheduleMissed} from './agenda-order';
 import {effectiveWirdScheduleDate} from './agenda-logic';
+import {builtinTitle} from '../../i18n/builtin-labels';
 
 const PERIOD_LABEL: Record<Period, string> = {daily: 'يومي', weekly: 'أسبوعي', monthly: 'شهري'};
 const PERIOD_LABEL_EN: Record<Period, string> = {daily: 'Daily', weekly: 'Weekly', monthly: 'Monthly'};
@@ -118,7 +118,7 @@ export default function TodayWirdsBlock({
           const dateValue = draftDate[wird.id] ?? (isMissed ? todayDate : scheduledDate ?? todayDate);
           const timeValue = draftTime[wird.id] ?? ((isMissed ? '' : scheduledTime) || currentClock(nowDate));
           const notifyEnabled = draftNotify[wird.id] ?? schedule?.notifyEnabled ?? true;
-          const displayTitle = isEn ? (translateUiPhrase(wird.title) ?? wird.title) : wird.title;
+          const displayTitle = builtinTitle(wird.id, wird.title, isEn);
           const scheduleBtnLabel = isMissed
             ? (isEn ? 'Reschedule' : 'إعادة جدولة')
             : scheduledDate
@@ -129,7 +129,7 @@ export default function TodayWirdsBlock({
             <li key={wird.id} className={`today-task-card today-wird-row${isMissed ? ' is-missed' : ''}${isOpen ? ' is-schedule-open' : ''}`}>
               <div className="today-task-head">
                 <div className="today-task-info">
-                  <strong className="today-task-title">{displayTitle}</strong>
+                  <strong className="today-task-title" data-no-translate="true">{displayTitle}</strong>
                   <span className="today-task-source">
                     <span>{isEn ? `${PERIOD_LABEL_EN[wird.period]} Wird` : `ورد ${PERIOD_LABEL[wird.period]}`}</span>
                     <span aria-hidden="true">·</span>

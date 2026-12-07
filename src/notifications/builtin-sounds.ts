@@ -7,42 +7,54 @@ import {noteNotifFailure} from './diagnostics';
 export type SoundOption = {
   id: string;
   title: string;
+  /** English display label for the English UI. */
+  titleEn?: string;
   kind: 'system' | 'tone' | 'adhan' | 'silent' | 'custom';
   /** عنوان URL للصوت المخصص أو تسجيل؛ فارغ للنغمات المولّدة محليًا */
   url?: string;
   description?: string;
+  descriptionEn?: string;
 };
 
 export const BUILTIN_SOUNDS: SoundOption[] = [
   {
     id: 'builtin:chime',
     title: 'نغمة جرس هادئة',
+    titleEn: 'Calm Bell',
     kind: 'tone',
     description: 'ورتان متساويان، مناسبة للتنبيه اللطيف.',
+    descriptionEn: 'Two even notes for a gentle alert.',
   },
   {
     id: 'builtin:asc',
     title: 'نغمة تنبيه صاعدة',
+    titleEn: 'Rising Chime',
     kind: 'tone',
     description: 'ثلاث نغمات متصاعدة، مناسبة للتذكير قبْل الأذان.',
+    descriptionEn: 'Three rising notes, for a reminder before the adhan.',
   },
   {
     id: 'builtin:soft',
     title: 'نغمة خفيفة',
+    titleEn: 'Soft Tone',
     kind: 'tone',
     description: 'نغمة واحدة قصيرة، جيدة للتذكير اللافت دون ازعاج.',
+    descriptionEn: 'One short note, noticeable without being intrusive.',
   },
   {
     id: 'builtin:silent',
     title: 'صامت',
+    titleEn: 'Silent',
     kind: 'silent',
     description: 'إشعار داخل التطبيق بدون صوت.',
+    descriptionEn: 'In-app notification with no sound.',
   },
 ];
 
-export function soundTitle(id: string | undefined): string {
+export function soundTitle(id: string | undefined, isEn = false): string {
   const found = BUILTIN_SOUNDS.find(sound => sound.id === id);
-  return found?.title ?? (id ? 'صوت مخصص' : 'افتراضي');
+  if (!found) return isEn ? (id ? 'Custom sound' : 'Default') : (id ? 'صوت مخصص' : 'افتراضي');
+  return isEn ? (found.titleEn ?? found.title) : found.title;
 }
 
 let context: AudioContext | null = null;

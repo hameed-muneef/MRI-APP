@@ -1,0 +1,26 @@
+// The location layer stores a ready-made Arabic message in app state. The UI localizes it at
+// render time, so switching language updates the banner immediately instead of leaving a
+// message stuck in the previous language.
+const PAIRS: ReadonlyArray<readonly [string, string]> = [
+  [
+    'لم يُسمح بالوصول للموقع. يمكنك السماح به أو اختيار مدينتك يدويًا.',
+    'Location access was not granted. You can allow it or choose your city manually.',
+  ],
+  [
+    'لم يُسمح بالوصول للموقع. يمكنك اختيار مدينتك يدويًا.',
+    'Location access was not granted. You can choose your city manually.',
+  ],
+  [
+    'تعذر تحديد موقعك. تحقق من تفعيل GPS ثم أعد المحاولة.',
+    'Could not determine your location. Check that GPS is on, then try again.',
+  ],
+  ['انتهت مهلة تحديد الموقع. أعد المحاولة.', 'Locating your position timed out. Please try again.'],
+  ['تعذر تحديد موقعك.', 'Could not determine your location.'],
+];
+
+const MAP = new Map(PAIRS);
+
+export function localizeLocationMessage(message: string, isEn: boolean): string {
+  if (!isEn || !message) return message;
+  return MAP.get(message) ?? message;
+}

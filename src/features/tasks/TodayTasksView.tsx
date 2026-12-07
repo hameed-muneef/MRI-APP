@@ -39,6 +39,7 @@ import type {DayRecords} from '../../day-tracking';
 import type {MemorizationPassage} from '../../quran/types';
 import {toLatinDigits} from '../../lib/ui-numbers';
 import {useLocale} from '../../i18n/locale';
+import {builtinTitle} from '../../i18n/builtin-labels';
 
 const toAr = (n: number | string) => toLatinDigits(n);
 
@@ -848,7 +849,7 @@ export default function TodayTasksView({
                   <li className={`today-task-card${isMissed ? ' is-missed' : ''}${isOpen ? ' is-schedule-open' : ''}${menuOpen ? ' is-menu-open' : ''}`}>
                     <div className="today-task-head">
                       <div className="today-task-info">
-                        <strong className="today-task-title">{item.title}</strong>
+                        <strong className="today-task-title" data-no-translate="true">{builtinTitle(item.id, item.title, isEn)}</strong>
                         <span className="today-task-source">
                           <span>{itemSource}</span>
                         </span>
@@ -1053,7 +1054,7 @@ export default function TodayTasksView({
             <ul>
               {doneInActivePeriod.map(task => (
                 <li key={task.id}>
-                  <span className="agenda-done-title">{task.title}</span>
+                  <span className="agenda-done-title" data-no-translate="true">{builtinTitle(task.id, task.title, isEn)}</span>
                   <button
                     type="button"
                     className="soft-btn agenda-undo-item-btn"

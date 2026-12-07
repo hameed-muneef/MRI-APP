@@ -11,6 +11,7 @@ import { findNearestCity, searchCities, type QiblaCity } from '../../lib/qibla-c
 import { describeLocationSource } from '../../lib/location-source';
 import { useLocale } from '../../i18n/locale';
 import CompassDial from './CompassDial';
+import {cityLabel, countryLabel} from '../../i18n/display-names';
 
 interface Props { notify?: (t: string) => void; }
 
@@ -234,7 +235,7 @@ export default function QiblaScreen({ notify }: Props) {
                       })}
                 <small>
                   {' '}({coords.latitude.toFixed(3)}°, {coords.longitude.toFixed(3)}°
-                  {!manualCity && nearest ? ` · ${nearest.name}` : ''})
+                  {!manualCity && nearest ? ` · ${cityLabel(nearest.name, isEn)}` : ''})
                 </small>
               </strong>
             </div>
@@ -316,7 +317,7 @@ export default function QiblaScreen({ notify }: Props) {
             {filtered.map((c) => (
               <li key={`${c.name}-${c.country}`}>
                 <button onClick={() => handleSelectCity(c)}>
-                  {c.name} <small>{c.country}</small>
+                  {cityLabel(c.name, isEn)} <small>{countryLabel(c.country, isEn)}</small>
                 </button>
               </li>
             ))}

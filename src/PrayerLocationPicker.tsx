@@ -5,6 +5,7 @@ import {parseGeocodingResults,prayerMethods,sanitizePrayerLocation,type PrayerLo
 import {openAppSettings} from './lib/settings-opener';
 import {setManualLocation,clearManualLocation} from './lib/location-store';
 import {useLocale} from './i18n/locale';
+import {localizedPlaceName} from './i18n/display-names';
 
 const PRAYER_METHOD_EN: Record<number, string> = {
   4: 'Umm al-Qura University, Makkah',
@@ -76,7 +77,7 @@ export default function PrayerLocationPicker({location,onChange}:Props){
       <button type="button" onClick={()=>choose(item)}><MapPin size={15}/> {item.name}{item.country?`${isEn?', ':'، '}${item.country}`:''} <small>{item.timezone}</small></button>
     </li>)}</ul>}
     {location&&<div className="prayer-city-selected">
-      <p><MapPin size={16}/> {isEn?'Saved City: ':'المدينة المحفوظة: '}<strong>{location.name}{location.country?`${isEn?', ':'، '}${location.country}`:''}</strong> · {isEn?'Saved on this device.':'تُحفظ على هذا الجهاز.'}</p>
+      <p><MapPin size={16}/> {isEn?'Saved City: ':'المدينة المحفوظة: '}<strong>{localizedPlaceName(location.country?`${location.name}، ${location.country}`:location.name, isEn)}</strong> · {isEn?'Saved on this device.':'تُحفظ على هذا الجهاز.'}</p>
       <div className="form-grid">
         <label>{isEn?'Calculation Method':'طريقة الحساب'}<select value={location.method??''} onChange={event=>onChange({...location,method:event.target.value===''?undefined:Number(event.target.value)})}>
           <option value="">{isEn?'Automatic by location':'تلقائية حسب الموقع'}</option>{prayerMethods.map(method=><option key={method.value} value={method.value}>{isEn?(PRAYER_METHOD_EN[method.value]??method.label):method.label}</option>)}

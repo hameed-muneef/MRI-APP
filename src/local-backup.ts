@@ -341,9 +341,9 @@ export function importLocalBackup(rawJson: string, activeStateKey = 'rabbani-v1'
   return restored;
 }
 
-export function formatStorageBytes(bytes: number | null): string {
-  if (bytes === null || !Number.isFinite(bytes)) return 'غير متاح';
-  if (bytes < 1024) return `${bytes} بايت`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} ك.ب`;
-  return `${(bytes / (1024 * 1024)).toFixed(2)} م.ب`;
+export function formatStorageBytes(bytes: number | null, isEn = false): string {
+  if (bytes === null || !Number.isFinite(bytes)) return isEn ? 'Unavailable' : 'غير متاح';
+  if (bytes < 1024) return isEn ? `${bytes} B` : `${bytes} بايت`;
+  if (bytes < 1024 * 1024) return isEn ? `${(bytes / 1024).toFixed(1)} KB` : `${(bytes / 1024).toFixed(1)} ك.ب`;
+  return isEn ? `${(bytes / (1024 * 1024)).toFixed(2)} MB` : `${(bytes / (1024 * 1024)).toFixed(2)} م.ب`;
 }

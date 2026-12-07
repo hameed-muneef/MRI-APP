@@ -739,7 +739,7 @@ export default function RemindersPanel({
                   <div className="notif-reminder-main">
                     <div className="notif-reminder-title-row">
                       <span className="notif-reminder-clock" dir="ltr">{info.clock}</span>
-                      <strong>{reminder.title}</strong>
+                      <strong data-no-translate="true">{reminder.title}</strong>
                     </div>
                     <small className="notif-reminder-meta">
                       {recurrenceHint(reminder, isEn)} · {catLabel}

@@ -39,6 +39,7 @@ import {
 } from '../../notifications/native-prayer-scheduler';
 
 import { useLocale } from '../../i18n/locale';
+import {adhanLabel} from '../../i18n/display-names';
 
 const PRAYER_EN_MAP: Record<string, string> = {
   'الفجر': 'Fajr',
@@ -263,7 +264,7 @@ export default function NativeAdhanPanel({ prayerLocation, onNotify, embedded = 
         delayMs: 250,
       });
       setTimeout(() => { void refresh(); }, 600);
-      onNotify(isEn ? `Sent test Adhan notification (${active.name}).` : `تم إرسال إشعار الأذان التجريبي بصوت ${active.name}.`);
+      onNotify(isEn ? `Sent test Adhan notification (${adhanLabel(active, isEn)}).` : `تم إرسال إشعار الأذان التجريبي بصوت ${active.name}.`);
     } catch {
       onNotify(isEn ? 'Could not play test Adhan.' : 'تعذر تشغيل الأذان التجريبي.');
     }

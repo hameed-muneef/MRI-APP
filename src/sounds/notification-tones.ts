@@ -18,7 +18,11 @@ export interface NotificationTone {
   /** الاسم المختصر: يُستخدم كذلك كاسم ملف الويب. */
   id: string;
   name: string;
+  /** English display label for the English UI. */
+  nameEn?: string;
   description: string;
+  /** English display description for the English UI. */
+  descriptionEn?: string;
   durationSec: number;
   /** اسم مورد أندرويد في res/raw (حروف صغيرة وأرقام وأندر سكور فقط). */
   rawName: string;
@@ -34,7 +38,9 @@ export const NOTIFICATION_TONES: readonly NotificationTone[] = [
     soundId: 'tone:hijaz-dawn',
     id: 'hijaz-dawn',
     name: 'ندى الفجر',
+    nameEn: "Dawn Dew",
     description: 'نسائم هادئة ولطيفة لبداية اليوم والتنبيهات الصباحية.',
+    descriptionEn: 'Gentle morning air for the start of the day.',
     durationSec: 3.5,
     rawName: 'tone_hijaz_dawn',
     fileName: 'hijaz-dawn.ogg',
@@ -45,7 +51,9 @@ export const NOTIFICATION_TONES: readonly NotificationTone[] = [
     soundId: 'tone:madinah-breeze',
     id: 'madinah-breeze',
     name: 'نسيم السحر',
+    nameEn: "Night Breeze",
     description: 'رنّة دافئة ومريحة للتنبيهات اليومية والأذكار.',
+    descriptionEn: 'A warm, comfortable chime for daily alerts and adhkar.',
     durationSec: 3.6,
     rawName: 'tone_madinah_breeze',
     fileName: 'madinah-breeze.ogg',
@@ -56,7 +64,9 @@ export const NOTIFICATION_TONES: readonly NotificationTone[] = [
     soundId: 'tone:dhikr-chime',
     id: 'dhikr-chime',
     name: 'رنين الهدوء',
+    nameEn: "Calm Chime",
     description: 'رنين ناعم ومتوازن يناسب المهام والتذكيرات.',
+    descriptionEn: 'A soft, even chime for tasks and reminders.',
     durationSec: 3.0,
     rawName: 'tone_dhikr_chime',
     fileName: 'dhikr-chime.ogg',
@@ -67,7 +77,9 @@ export const NOTIFICATION_TONES: readonly NotificationTone[] = [
     soundId: 'tone:quran-wird',
     id: 'quran-wird',
     name: 'إشراقة',
+    nameEn: "Radiance",
     description: 'تنبيه رقيق ومهيب بوضوح لطيف دون إزعاج.',
+    descriptionEn: 'A light, dignified alert that stays unobtrusive.',
     durationSec: 3.4,
     rawName: 'tone_quran_wird',
     fileName: 'quran-wird.ogg',
@@ -78,7 +90,9 @@ export const NOTIFICATION_TONES: readonly NotificationTone[] = [
     soundId: 'tone:qiyam-serene',
     id: 'qiyam-serene',
     name: 'طمأنينة',
+    nameEn: "Serenity",
     description: 'همسة هادئة ومريحة جدًا للتنبيهات الليلية.',
+    descriptionEn: 'A very calm whisper for night alerts.',
     durationSec: 3.8,
     rawName: 'tone_qiyam_serene',
     fileName: 'qiyam-serene.ogg',
@@ -89,7 +103,9 @@ export const NOTIFICATION_TONES: readonly NotificationTone[] = [
     soundId: 'tone:masjid-serenity',
     id: 'masjid-serenity',
     name: 'نور الصباح',
+    nameEn: "Morning Light",
     description: 'رنّة قصيرة وصافية للتنبيهات السريعة والمنبهات.',
+    descriptionEn: 'A short, clear chime for quick alerts and alarms.',
     durationSec: 2.7,
     rawName: 'tone_masjid_serenity',
     fileName: 'masjid-serenity.ogg',

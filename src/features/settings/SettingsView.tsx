@@ -365,7 +365,7 @@ export default function SettingsView({state, onReplace, notify, onOpenProfile, o
             {storageSummary && (
               <div className="hint settings-storage-hint">
                 <div><strong>{isEn ? 'Persistent storage:' : 'حالة الحفظ الدائم:'}</strong> {storageSummary.persisted === true ? (isEn ? 'Enabled on device' : 'مفعّل على الجهاز') : storageSummary.persisted === false ? (isEn ? 'Standard local storage' : 'تخزين محلي قياسي') : (isEn ? 'Available locally' : 'متاح محليًا')}</div>
-                <div><strong>{isEn ? 'Saved records:' : 'السجلات المحفوظة:'}</strong> {isEn ? `${storageSummary.localKeysCount} records` : `${storageSummary.localKeysCount} سجلًا`}{storageSummary.usageBytes !== null ? (isEn ? ` · Space: ${formatStorageBytes(storageSummary.usageBytes)}` : ` · المساحة: ${formatStorageBytes(storageSummary.usageBytes)}`) : ''}</div>
+                <div><strong>{isEn ? 'Saved records:' : 'السجلات المحفوظة:'}</strong> {isEn ? `${storageSummary.localKeysCount} records` : `${storageSummary.localKeysCount} سجلًا`}{storageSummary.usageBytes !== null ? (isEn ? ` · Space: ${formatStorageBytes(storageSummary.usageBytes, true)}` : ` · المساحة: ${formatStorageBytes(storageSummary.usageBytes)}`) : ''}</div>
               </div>
             )}
             <p className="muted">{isEn ? 'Excludes voice recordings and downloaded offline audio packs.' : 'لا تشمل التسجيلات الصوتية ولا الحزم المنزّلة.'}</p>

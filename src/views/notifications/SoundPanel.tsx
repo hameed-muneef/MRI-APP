@@ -31,6 +31,7 @@ import {useEntitlement} from '../../subscription/useEntitlement';
 import {canUseCustomAudioLibrary, isAdhanVoiceUnlocked} from '../../subscription/gates';
 import SubscriptionPrompt from '../../subscription/SubscriptionPrompt';
 import {useLocale} from '../../i18n/locale';
+import {adhanLabel, toneLabel} from '../../i18n/display-names';
 
 const MAX_SIZE = 10 * 1024 * 1024;
 const CHANNEL_LABELS: Record<NotificationChannel, string> = {
@@ -186,7 +187,7 @@ export function SoundSelectField({value, onChange, allowNone = true, defaultLabe
           const unlocked = isAdhanVoiceUnlocked(index, entitlement.premium, entitlement.enforced);
           return (
             <option key={sound.soundId} value={sound.soundId} disabled={!unlocked}>
-              {sound.name}{unlocked ? '' : (isEn ? ' (Al-Rabbaniyyun Plus)' : ' (الربانيون بلس)')}
+              {adhanLabel(sound, isEn)}{unlocked ? '' : (isEn ? ' (Al-Rabbaniyyun Plus)' : ' (الربانيون بلس)')}
             </option>
           );
         })}
@@ -194,18 +195,18 @@ export function SoundSelectField({value, onChange, allowNone = true, defaultLabe
       </optgroup>
       {!hideTakbeer && (
         <optgroup label={isEn ? 'Takbeerat' : 'تكبيرات'}>
-          {EID_TAKBEERAT_SOUNDS.map(sound => <option key={sound.soundId} value={sound.soundId}>{sound.name}</option>)}
+          {EID_TAKBEERAT_SOUNDS.map(sound => <option key={sound.soundId} value={sound.soundId}>{adhanLabel(sound, isEn)}</option>)}
           {customTakbeers.map(sound => <option key={sound.id} value={sound.id}>{sound.title}{importedSuffix}</option>)}
         </optgroup>
       )}
       <optgroup label={isEn ? 'General Tones' : 'نغمات عامة'}>
-        {BUILTIN_SOUNDS.map(sound => <option key={sound.id} value={sound.id}>{sound.title}</option>)}
+        {BUILTIN_SOUNDS.map(sound => <option key={sound.id} value={sound.id}>{isEn ? (sound.titleEn ?? sound.title) : sound.title}</option>)}
         {customGenerals.map(sound => <option key={sound.id} value={sound.id}>{sound.title}{importedSuffix}</option>)}
         {(legacyAlarm || customAlarmUrl) && <option value="custom:alarm">{legacyAlarm ? `${legacyAlarm.title}${importedSuffix}` : (isEn ? 'External tone (file from device)' : 'نغمة خارجية (ملف من جهازك)')}</option>}
       </optgroup>
       {showTones && NOTIFICATION_TONES.length > 0 && (
         <optgroup label={isEn ? 'Islamic Tones' : 'نغمات إسلامية'}>
-          {NOTIFICATION_TONES.map(tone => <option key={tone.soundId} value={tone.soundId}>{tone.name}</option>)}
+          {NOTIFICATION_TONES.map(tone => <option key={tone.soundId} value={tone.soundId}>{toneLabel(tone, isEn)}</option>)}
         </optgroup>
       )}
       {cloud.length > 0 && <optgroup label={isEn ? 'Approved Adhan & Tones' : 'الأذان والنغمات المعتمدة'}>{cloud.map(sound => <option key={sound.id} value={sound.id}>{sound.title}</option>)}</optgroup>}
@@ -439,14 +440,14 @@ export default function SoundPanel({notify}: {notify: (message: string) => void}
         {showAdhan && BUNDLED_ADHAN_SOUNDS.map(sound => (
           <li key={sound.soundId}>
             <div className="notif-sound-main">
-              <strong>{sound.name}</strong>
+              <strong>{adhanLabel(sound, isEn)}</strong>
               <small>{isEn ? 'Adhan · Built-in' : 'أذان · مدمج'}</small>
             </div>
             <button
               type="button"
               className="soft-btn notif-play"
               onClick={() => playing === sound.soundId ? stop() : play({id: sound.soundId, title: sound.name, kind: 'adhan', url: sound.url})}
-              aria-label={playing === sound.soundId ? (isEn ? `Stop ${sound.name}` : `إيقاف ${sound.name}`) : (isEn ? `Play ${sound.name}` : `تشغيل ${sound.name}`)}
+              aria-label={playing === sound.soundId ? (isEn ? `Stop ${adhanLabel(sound, isEn)}` : `إيقاف ${sound.name}`) : (isEn ? `Play ${sound.name}` : `تشغيل ${sound.name}`)}
             >
               {playing === sound.soundId ? <Square size={15}/> : <Play size={15}/>}
             </button>
@@ -456,14 +457,14 @@ export default function SoundPanel({notify}: {notify: (message: string) => void}
         {showTakbeer && EID_TAKBEERAT_SOUNDS.map(takbeer => (
           <li key={takbeer.soundId}>
             <div className="notif-sound-main">
-              <strong>{takbeer.name}</strong>
+              <strong>{adhanLabel(takbeer, isEn)}</strong>
               <small>{isEn ? 'Takbeerat · Built-in' : 'تكبيرات · مدمج'}</small>
             </div>
             <button
               type="button"
               className="soft-btn notif-play"
               onClick={() => playing === takbeer.soundId ? stop() : play({id: takbeer.soundId, title: takbeer.name, kind: 'adhan', url: takbeer.url})}
-              aria-label={playing === takbeer.soundId ? (isEn ? `Stop ${takbeer.name}` : `إيقاف ${takbeer.name}`) : (isEn ? `Play ${takbeer.name}` : `تشغيل ${takbeer.name}`)}
+              aria-label={playing === takbeer.soundId ? (isEn ? `Stop ${adhanLabel(takbeer, isEn)}` : `إيقاف ${takbeer.name}`) : (isEn ? `Play ${takbeer.name}` : `تشغيل ${takbeer.name}`)}
             >
               {playing === takbeer.soundId ? <Square size={15}/> : <Play size={15}/>}
             </button>
@@ -473,14 +474,14 @@ export default function SoundPanel({notify}: {notify: (message: string) => void}
         {showGeneral && NOTIFICATION_TONES.map(tone => (
           <li key={tone.soundId}>
             <div className="notif-sound-main">
-              <strong>{tone.name}</strong>
-              <small>{isEn ? `Islamic Tones · ${tone.description}` : `نغمات إسلامية · ${tone.description}`}</small>
+              <strong>{toneLabel(tone, isEn)}</strong>
+              <small>{isEn ? `Islamic Tones · ${tone.descriptionEn ?? tone.description}` : `نغمات إسلامية · ${tone.description}`}</small>
             </div>
             <button
               type="button"
               className="soft-btn notif-play"
               onClick={() => playing === tone.soundId ? stop() : play({id: tone.soundId, title: tone.name, kind: 'tone', url: tone.url})}
-              aria-label={playing === tone.soundId ? (isEn ? `Stop ${tone.name}` : `إيقاف ${tone.name}`) : (isEn ? `Play ${tone.name}` : `تشغيل ${tone.name}`)}
+              aria-label={playing === tone.soundId ? (isEn ? `Stop ${toneLabel(tone, isEn)}` : `إيقاف ${tone.name}`) : (isEn ? `Play ${tone.name}` : `تشغيل ${tone.name}`)}
             >
               {playing === tone.soundId ? <Square size={15}/> : <Play size={15}/>}
             </button>
@@ -490,8 +491,8 @@ export default function SoundPanel({notify}: {notify: (message: string) => void}
         {showGeneral && BUILTIN_SOUNDS.map(sound => (
           <li key={sound.id}>
             <div className="notif-sound-main">
-              <strong>{sound.title}</strong>
-              <small>{isEn ? `General Tones · ${sound.description}` : `نغمات عامة · ${sound.description}`}</small>
+              <strong>{isEn ? (sound.titleEn ?? sound.title) : sound.title}</strong>
+              <small>{isEn ? `General Tones · ${sound.descriptionEn ?? sound.description}` : `نغمات عامة · ${sound.description}`}</small>
             </div>
             {sound.kind === 'silent'
               ? <span className="muted small">—</span>
@@ -499,7 +500,7 @@ export default function SoundPanel({notify}: {notify: (message: string) => void}
                   type="button"
                   className="soft-btn notif-play"
                   onClick={() => playing === sound.id ? stop() : play(sound)}
-                  aria-label={playing === sound.id ? (isEn ? `Stop ${sound.title}` : `إيقاف ${sound.title}`) : (isEn ? `Play ${sound.title}` : `تشغيل ${sound.title}`)}
+                  aria-label={playing === sound.id ? (isEn ? `Stop ${sound.titleEn ?? sound.title}` : `إيقاف ${sound.title}`) : (isEn ? `Play ${sound.titleEn ?? sound.title}` : `تشغيل ${sound.title}`)}
                 >
                   {playing === sound.id ? <Square size={15}/> : <Play size={15}/>}
                 </button>}
