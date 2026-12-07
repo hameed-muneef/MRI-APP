@@ -4,6 +4,7 @@ import React from 'react';
 import {createRoot} from 'react-dom/client';
 import App from './App';
 import ErrorBoundary from './ErrorBoundary';
+import {installHasMarkers} from './lib/legacy-has';
 import './styles.css';
 import './day-planner.css';
 import './design-system.css';
@@ -69,4 +70,6 @@ installLocale();
 // قبل ما تسجّلهم من جديد، فما بتتراكمش مستمعات مكررة.
 const uninstallGlobalErrorCapture = installGlobalErrorCapture();
 if (import.meta.hot) import.meta.hot.dispose(uninstallGlobalErrorCapture);
+// أصناف بديل :has() تُحسب قبل أول رسم، ثم تُحدَّث عند تبديل الشاشات (WebView قديم فقط يحتاجها).
+installHasMarkers();
 createRoot(document.getElementById('root')!).render(<React.StrictMode><ErrorBoundary><App/></ErrorBoundary></React.StrictMode>);

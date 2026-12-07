@@ -4,6 +4,13 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import {VitePWA} from 'vite-plugin-pwa';
 import {quranAssetRevision} from './scripts/quran-revision.mjs';
+// توسيع :is()/:where()/:not(a, b) إلى محددات قديمة يفهمها WebView على Android 9 (Chrome 69)،
+// وإلا تُسقط هذه القواعد بالكامل فينكسر التخطيط. التفاصيل في scripts/expand-selectors.mjs.
+import {expandCssSelectors} from './scripts/expand-selectors.mjs';
+// :has() غير مدعوم قبل Chrome 105، فبيتحول لصنف يضيفه src/lib/legacy-has.ts وقت التشغيل.
+import {transformHas} from './scripts/legacy-has.mjs';
+// clamp()/min()/max() غير مدعومة قبل Chrome 79: نضيف قيمة احتياطية ثابتة قبلها.
+import {addValueFallbacks} from './scripts/legacy-values.mjs';
 import {readFileSync} from 'node:fs';
 
 // public/assets/aistudio holds raw upload files nothing references. Keep them in the repo but out of dist (web build and APK).
@@ -15,12 +22,23 @@ const stripChatUploadsPlugin = {
     } catch { /* ignore */ }
   },
 };
+const legacySelectorPlugin = {
+  name: 'legacy-selector-expand',
+  enforce: 'pre' as const,
+  transform(code: string, id: string) {
+    if (!id.endsWith('.css')) return null;
+    const expanded = expandCssSelectors(code);
+    const withHas = transformHas(expanded).css;
+    const next = addValueFallbacks(withHas).css;
+    return next === code ? null : {code: next, map: null};
+  },
+};
 // مصدر الإصدار الوحيد هو package.json؛ يُحقن في الشيفرة وقت البناء ويقرأه اختبار tests/version-consistency.test.mjs.
 const appVersion = JSON.parse(readFileSync(resolve(process.cwd(), 'package.json'), 'utf8')).version as string;
 
 export default defineConfig({
   define: {__APP_VERSION__: JSON.stringify(appVersion)},
-  plugins:[react(),stripChatUploadsPlugin,VitePWA({
+  plugins:[react(),legacySelectorPlugin,stripChatUploadsPlugin,VitePWA({
   registerType:'autoUpdate',
   // لاحقنة تسجيل تلقائية: التسجيل يدوي في src/sw-register.ts مع إعادة تحميل تلقائية
   // عند جاهزية النسخة الجديدة (controllerchange) بدل إجبار المستخدم على refresh يدوي.
