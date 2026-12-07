@@ -25,23 +25,27 @@ if (!process.env.PARITY_TZ) {
   const adjustSets = [{}, {Fajr: 3, Dhuhr: -2, Asr: 5, Maghrib: 1, Isha: -4}];
   const keys = {Fajr: 'الفجر', Dhuhr: 'الظهر', Asr: 'العصر', Maghrib: 'المغرب', Isha: 'العشاء'};
   let n = 0;
-  for (const [lat, lon, method] of locs) for (const iso of nows) for (let v = 0; v < 2; v++) {
+  const rules = ['auto', 'seventh', 'middle', 'angle'];
+  for (const [lat, lon, method] of locs) for (const iso of nows) for (let v = 0; v < 4; v++) {
+    const vi = v % 2;
     const prefs = JSON.parse(JSON.stringify(m.P));
     prefs.global_enabled = true; prefs.dnd_enabled = false;
     prefs.categories = {...(prefs.categories || {}), prayer: true};
     for (const k of Object.keys(keys)) {
       const s = prefs.prayer_settings[keys[k]]; s.enabled = true; s.adhan_type = 'full';
-      s.adjust_minutes = adjustSets[v][k] ?? 0;
+      s.adjust_minutes = adjustSets[vi][k] ?? 0;
     }
-    if (v === 1) {
+    if (vi === 1) {
       prefs.prayer_settings['الظهر'].adhan_type = 'short';
       prefs.prayer_settings['العصر'].adhan_type = 'silent';
       prefs.prayer_settings['المغرب'].enabled = false;
       prefs.quiet_hours = {enabled: true, start: '23:00', end: '04:30'};
     }
-    const location = {latitude: lat, longitude: lon, method: undefined, school: v === 1 ? 1 : 0, label: 'x'};
+    // The rule only binds above 48°, so cycle it there (London, Oslo) and keep the default elsewhere.
+    const highLatitude = Math.abs(lat) > 48 ? rules[v] : 'auto';
+    const location = {latitude: lat, longitude: lon, method: undefined, school: vi === 1 ? 1 : 0, label: 'x', highLatitude};
     const now = new Date(iso);
-    const opts = {location, prefs, method, madhab: v === 1 ? 'Hanafi' : 'Shafi', days: 7, now, defaultAdhanId: undefined};
+    const opts = {location, prefs, method, madhab: vi === 1 ? 'Hanafi' : 'Shafi', days: 7, now, defaultAdhanId: undefined};
     const expected = m.buildNativeAdhanAlarmInputs(opts);
     const spec = m.buildNativeRecomputeSpec(opts);
     process.stdout.write(JSON.stringify({tz: process.env.PARITY_TZ, nowMs: now.getTime(), spec, expected}) + '\n');

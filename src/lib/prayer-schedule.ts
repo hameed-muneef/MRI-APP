@@ -10,7 +10,11 @@ export type PrayerMethod =
 
 export type PrayerMadhab = 'Shafi' | 'Hanafi';
 
-export interface PrayerLocation { latitude: number; longitude: number; }
+// قاعدة خطوط العرض العالية: 'auto' = HighLatitudeRule.recommended() وهو سلوك التطبيق الحالي
+// (سُبع الليل فوق 48° ونصفه تحته)، أو اختيار صريح: سُبع الليل، نصف الليل، أو الزاوية (18°/17°).
+export type HighLatitudeChoice = 'auto' | 'seventh' | 'middle' | 'angle';
+
+export interface PrayerLocation { latitude: number; longitude: number; highLatitude?: HighLatitudeChoice; }
 
 export interface PrayerAdjustments {
   fajr?: number; dhuhr?: number; asr?: number; maghrib?: number; isha?: number;
@@ -84,13 +88,23 @@ export function prayerNameAr(p: ScheduledPrayer['prayer']): string {
   return PRAYER_NAMES_AR[p];
 }
 
+const HIGH_LATITUDE_RULES: Record<Exclude<HighLatitudeChoice, 'auto'>, CalculationParameters['highLatitudeRule']> = {
+  seventh: HighLatitudeRule.SeventhOfTheNight,
+  middle: HighLatitudeRule.MiddleOfTheNight,
+  angle: HighLatitudeRule.TwilightAngle,
+};
+
 function paramsFor(method: PrayerMethod, madhab: PrayerMadhab, location: PrayerLocation): CalculationParameters {
   const factory = (CalculationMethod as Record<string, () => CalculationParameters>)[method];
   const p = factory ? factory() : CalculationMethod.MuslimWorldLeague();
   p.madhab = Madhab[madhab];
-  // قاعدة خطوط العرض العالية: نصف الليل تحت 48°، وسُبع الليل فوقها (حيث لا يغيب الشفق
-  // الحقيقي في الصيف ولا يظهر بزاوية 18° في الشتاء). تحت 48° لا يغيّر هذا شيئًا.
-  p.highLatitudeRule = HighLatitudeRule.recommended(new Coordinates(location.latitude, location.longitude));
+  // قاعدة خطوط العرض العالية صارت اختيارًا في الإعدادات. الافتراضي 'auto' هو
+  // HighLatitudeRule.recommended() أي سلوك التطبيق قبل هذا التغيير حرفيًا، فلا يتغيّر
+  // وقت أحد. القاعدة تهمّ فوق 48° وفي ليالي الصيف القصيرة حيث يقيّد الحدّ الآمن الفجر.
+  const rule = location.highLatitude ?? 'auto';
+  p.highLatitudeRule = rule === 'auto'
+    ? HighLatitudeRule.recommended(new Coordinates(location.latitude, location.longitude))
+    : HIGH_LATITUDE_RULES[rule];
   return p;
 }
 

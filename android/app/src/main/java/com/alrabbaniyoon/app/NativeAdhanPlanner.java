@@ -19,7 +19,9 @@ import java.util.TimeZone;
 public final class NativeAdhanPlanner {
     private NativeAdhanPlanner() {}
 
-    public static final int SPEC_VERSION = 1;
+    public static final int SPEC_VERSION = 2;
+    // v1 specs (no highLat field) are still accepted: they mean the old default rule (seventh of the night).
+    public static final int MIN_SPEC_VERSION = 1;
     // حصة الأذان من ميزانية المنبهات الواحدة: 450 إجمالًا (JS: src/notifications/alarm-budget.ts).
     // 300 للأذان + 100 لطابور التذكيرات + 50 لتنبيهات Capacitor = 450.
     public static final int MAX_ALARMS = 300;
@@ -55,10 +57,13 @@ public final class NativeAdhanPlanner {
     /** Returns null when the spec cannot be trusted; the caller then leaves existing alarms untouched. */
     public static String validate(JSONObject spec) {
         if (spec == null) return "missing";
-        if (spec.optInt("v", -1) != SPEC_VERSION) return "version";
+        int v = spec.optInt("v", -1);
+        if (v < MIN_SPEC_VERSION || v > SPEC_VERSION) return "version";
         double lat = spec.optDouble("lat", Double.NaN), lon = spec.optDouble("lon", Double.NaN);
         if (Double.isNaN(lat) || Double.isNaN(lon) || lat < -90 || lat > 90 || lon < -180 || lon > 180) return "invalid_location";
         if (!PrayerTimesCalculator.isSupportedMethod(spec.optString("method", ""))) return "unsupported_method";
+        int highLat = spec.optInt("highLat", 0);
+        if (highLat < 0 || highLat > 3) return "invalid_high_latitude";
         JSONObject prayers = spec.optJSONObject("prayers");
         JSONObject adjust = spec.optJSONObject("adjust");
         if (prayers == null || adjust == null) return "invalid_prayers";
@@ -93,6 +98,7 @@ public final class NativeAdhanPlanner {
         double lat = spec.optDouble("lat"), lon = spec.optDouble("lon");
         String method = spec.optString("method");
         boolean hanafi = spec.optBoolean("hanafi", false);
+        int highLat = spec.optInt("highLat", 0);
         JSONObject prayers = spec.optJSONObject("prayers");
         JSONObject adjust = spec.optJSONObject("adjust");
         JSONObject q = spec.optJSONObject("quiet");
@@ -104,7 +110,7 @@ public final class NativeAdhanPlanner {
         Calendar cur = Calendar.getInstance(tz);
         List<Planned> out = new ArrayList<>();
         for (int i = 0; i < horizon; i++) {
-            double[] t = PrayerTimesCalculator.compute(lat, lon, method, hanafi, y, m, d);
+            double[] t = PrayerTimesCalculator.compute(lat, lon, method, hanafi, highLat, y, m, d);
             for (int k = 0; k < KEYS.length; k++) {
                 if (Double.isNaN(t[k])) continue;
                 JSONObject p = prayers.optJSONObject(KEYS[k]);

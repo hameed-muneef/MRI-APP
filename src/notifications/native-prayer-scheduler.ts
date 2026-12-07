@@ -340,7 +340,7 @@ export function buildNativeAdhanAlarmInputs(opts: {
   const fallbackAdhanId = opts.defaultAdhanId ?? getSelectedDefaultAdhanId();
 
   const schedule = computePrayerSchedule(
-    { latitude: location.latitude, longitude: location.longitude },
+    { latitude: location.latitude, longitude: location.longitude, highLatitude: location.highLatitude },
     now,
     days,
     method,
@@ -409,7 +409,7 @@ export function buildNativeBeforeAfterPayloads(opts: {
   const isExact = opts.exactAlarm !== false;
 
   const schedule = computePrayerSchedule(
-    { latitude: location.latitude, longitude: location.longitude },
+    { latitude: location.latitude, longitude: location.longitude, highLatitude: location.highLatitude },
     now,
     days,
     method,
