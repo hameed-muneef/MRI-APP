@@ -7,6 +7,10 @@ import {quranAssetRevision} from './scripts/quran-revision.mjs';
 // توسيع :is()/:where()/:not(a, b) إلى محددات قديمة يفهمها WebView على Android 9 (Chrome 69)،
 // وإلا تُسقط هذه القواعد بالكامل فينكسر التخطيط. التفاصيل في scripts/expand-selectors.mjs.
 import {expandCssSelectors} from './scripts/expand-selectors.mjs';
+// :has() غير مدعوم قبل Chrome 105، فبيتحول لصنف يضيفه src/lib/legacy-has.ts وقت التشغيل.
+import {transformHas} from './scripts/legacy-has.mjs';
+// clamp()/min()/max() غير مدعومة قبل Chrome 79: نضيف قيمة احتياطية ثابتة قبلها.
+import {addValueFallbacks} from './scripts/legacy-values.mjs';
 import {readFileSync} from 'node:fs';
 
 // public/assets/aistudio holds raw upload files nothing references. Keep them in the repo but out of dist (web build and APK).
@@ -23,7 +27,9 @@ const legacySelectorPlugin = {
   enforce: 'pre' as const,
   transform(code: string, id: string) {
     if (!id.endsWith('.css')) return null;
-    const next = expandCssSelectors(code);
+    const expanded = expandCssSelectors(code);
+    const withHas = transformHas(expanded).css;
+    const next = addValueFallbacks(withHas).css;
     return next === code ? null : {code: next, map: null};
   },
 };
