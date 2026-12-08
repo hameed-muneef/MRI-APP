@@ -50,9 +50,14 @@ import {ALARM_BUDGET_SPLIT,FAR_QUEUE_BUDGET} from './alarm-budget';
 // الصوت بتتعمل هناك بالـid ده، فأي id مختلف هنا بيبعت الإشعار على قناة مش موجودة فيضيع الصوت.
 // اختبار channel-id-contract.test.ts بيفشل لو الاتنين اختلفوا تاني.
 export const ADHAN_CHANNEL_ID = 'al-rabbani-adhan-adhan_almulla-v2';
-/** القناة العامة القديمة: كانت تعتمد على نغمة النظام الافتراضية فقد تصل صامتة. */
+/** القنوات العامة القديمة: كانت تعتمد على نغمة النظام الافتراضية فقد تصل صامتة. */
 const LEGACY_GENERAL_CHANNEL_ID = 'al-rabbani-general';
-export const GENERAL_CHANNEL_ID = 'al-rabbani-general-v2';
+const LEGACY_GENERAL_CHANNEL_V2_ID = 'al-rabbani-general-v2';
+/**
+ * v3: قناة جديدة بصوت صريح. أندرويد يثبّت صوت القناة لحظة إنشائها ولا يسمح بتغييره بعد ذلك،
+ * فأي جهاز أنشأ القناة قبل وجود `reminder_tone` يبقى صامتًا للأبد على نفس الـid مهما تغيّر الكود.
+ */
+export const GENERAL_CHANNEL_ID = 'al-rabbani-general-v3';
 /** قناة تذكيرات الصلوات الصامتة: إشعار على الجهاز بلا صوت ولا اهتزاز. */
 export const SILENT_REMINDER_CHANNEL_ID = 'al-rabbani-reminder-silent-v1';
 
@@ -741,9 +746,11 @@ export async function ensureChannels(): Promise<ActiveChannelInfo> {
           sound: 'reminder_tone.ogg',
         });
       }
-      // القناة القديمة بلا صوت صريح: تُحذف حتى لا تبقى في إعدادات الهاتف.
-      if (existingChannels.some((c) => c.id === LEGACY_GENERAL_CHANNEL_ID)) {
-        try { await LN.deleteChannel({ id: LEGACY_GENERAL_CHANNEL_ID }); } catch { /* ignore */ }
+      // القنوات القديمة بلا صوت صريح: تُحذف حتى لا تبقى في إعدادات الهاتف.
+      for (const legacy of [LEGACY_GENERAL_CHANNEL_ID, LEGACY_GENERAL_CHANNEL_V2_ID]) {
+        if (existingChannels.some((c) => c.id === legacy)) {
+          try { await LN.deleteChannel({ id: legacy }); } catch { /* ignore */ }
+        }
       }
     } catch { /* ignore */ }
   }

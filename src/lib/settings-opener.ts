@@ -18,6 +18,18 @@ export interface AndroidEnvironmentStatus {
   scheduledAdhanCount?: number;
 }
 
+/** حالة قناة إشعارات على الجهاز: اللي بيحدّد هل الإشعار هيوصل بصوت ولا لأ. */
+export interface NotificationChannelState {
+  channelId: string;
+  supported?: boolean;
+  exists?: boolean;
+  importance?: number;
+  hasSound?: boolean;
+  sound?: string | null;
+  vibration?: boolean;
+  notificationsEnabled?: boolean;
+}
+
 export interface NativeRecomputeState {
   result: 'never_run' | 'no_spec' | 'ok' | 'unsupported' | 'invalid_spec' | 'failed' | string;
   lastRunMs: number;
@@ -42,6 +54,9 @@ interface SettingsOpenerPlugin {
   openExactAlarmSettings(): Promise<OpenSettingsResult>;
   getEnvironmentStatus(): Promise<AndroidEnvironmentStatus>;
   ensureNativeAdhanChannel(opts: { rawSound: string; soundTitle: string }): Promise<{ channelId: string }>;
+  getNotificationChannelState(opts: { channelId: string }): Promise<NotificationChannelState>;
+  postTestNotification(opts: { channelId: string; title: string; body: string }): Promise<{ posted: boolean; error?: string }>;
+  openNotificationChannelSettings(opts: { channelId: string }): Promise<{ opened: boolean; error?: string }>;
   scheduleNativeAdhanAlarms(opts: { alarms: NativeAdhanAlarmInput[] }): Promise<{ scheduled: number; exact: boolean }>;
   cancelNativeAdhanAlarms(): Promise<{ cancelled: number }>;
   setNativeRecomputeSpec(opts: { spec: string }): Promise<void>;
@@ -109,6 +124,35 @@ export async function ensureNativeAdhanChannel(rawSound: string, soundTitle: str
     return res.channelId;
   } catch {
     return null;
+  }
+}
+
+export async function getNotificationChannelState(channelId: string): Promise<NotificationChannelState | null> {
+  if (!isNative()) return null;
+  try {
+    return await SettingsOpener.getNotificationChannelState({ channelId });
+  } catch {
+    return null;
+  }
+}
+
+export async function postTestNotification(channelId: string, title: string, body: string): Promise<boolean> {
+  if (!isNative()) return false;
+  try {
+    const res = await SettingsOpener.postTestNotification({ channelId, title, body });
+    return res.posted === true;
+  } catch {
+    return false;
+  }
+}
+
+export async function openNotificationChannelSettings(channelId: string): Promise<boolean> {
+  if (!isNative()) return false;
+  try {
+    const res = await SettingsOpener.openNotificationChannelSettings({ channelId });
+    return res.opened === true;
+  } catch {
+    return false;
   }
 }
 

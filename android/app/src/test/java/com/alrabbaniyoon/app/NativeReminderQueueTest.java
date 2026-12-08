@@ -159,12 +159,13 @@ public class NativeReminderQueueTest {
         Notification n = shadowOf(nm).getActiveNotifications()[0].getNotification();
         assertEquals(Notification.PRIORITY_HIGH, n.priority);
         assertEquals(Notification.VISIBILITY_PRIVATE, n.visibility);
-        assertEquals("al-rabbani-general-v2", n.getChannelId());
+        // القنوات القديمة (v1/v2) تُطبَّع إلى v3 لأن صوت القناة يُثبَّت لحظة إنشائها
+        assertEquals(NativeReminderQueue.GENERAL_CHANNEL_ID, n.getChannelId());
         assertTrue((n.flags & Notification.FLAG_AUTO_CANCEL) != 0);
         assertTrue((n.flags & Notification.FLAG_ONLY_ALERT_ONCE) != 0);
         assertEquals(null, n.category);
-        assertEquals(NotificationManager.IMPORTANCE_HIGH, nm.getNotificationChannel("al-rabbani-general-v2").getImportance());
-        assertTrue(nm.getNotificationChannel("al-rabbani-general-v2").shouldVibrate());
+        assertEquals(NotificationManager.IMPORTANCE_HIGH, nm.getNotificationChannel(NativeReminderQueue.GENERAL_CHANNEL_ID).getImportance());
+        assertTrue(nm.getNotificationChannel(NativeReminderQueue.GENERAL_CHANNEL_ID).shouldVibrate());
         NativeReminderQueue.onFire(ctx, 91, "t", "b", NativeReminderQueue.SILENT_REMINDER_CHANNEL_ID); // creates the silent channel
         assertEquals(NotificationManager.IMPORTANCE_LOW, nm.getNotificationChannel(NativeReminderQueue.SILENT_REMINDER_CHANNEL_ID).getImportance());
     }

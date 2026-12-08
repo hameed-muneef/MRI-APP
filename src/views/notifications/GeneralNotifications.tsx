@@ -19,6 +19,7 @@ import {playAudio, stopAudio, unlockAudioPlayback} from '../../notifications/aud
 import {playBuiltInTone} from '../../notifications/builtin-sounds';
 import {soundPlanForReminder} from '../../notifications/sound-selection';
 import {useLocale} from '../../i18n/locale';
+import NotificationChannelCheck from './NotificationChannelCheck';
 
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 const GENERAL_KEYS = ['global_enabled', 'dnd_enabled', 'quiet_hours', 'reminder_settings'] as const;
@@ -158,6 +159,7 @@ export default function GeneralNotifications({notify}: {notify: (message: string
       <p className="hint notif-stop-hint">
         <Square size={15} aria-hidden="true"/> {isEn ? 'To stop any playing Adhan or alarm sound, tap the Stop Sound button in the top bar or notification.' : STOP_HINT_TEXT}
       </p>
+      <NotificationChannelCheck notify={notify}/>
       <div className="notif-form-actions">
         <button type="button" className="primary" disabled={saving || !dirty} onClick={() => void save()}>
           {saving ? (isEn ? 'Saving…' : 'جارٍ الحفظ…') : dirty ? (isEn ? 'Save changes' : 'حفظ التغييرات') : (isEn ? 'Saved' : 'تم الحفظ')}
