@@ -146,15 +146,6 @@ html:root:root:root:root:root[data-theme] #root .app.app main.main header.topbar
   border-inline-start: 1px solid var(--rb-border-divider);
 }
 
-/* Visible refined breadcrumb separator */
-html:root:root:root:root:root[data-theme] #root .app.app main.main header.topbar > .crumb > svg.crumb-sep {
-  display: inline-flex !important;
-  flex-shrink: 0;
-  color: var(--rb-chevron) !important;
-  stroke: var(--rb-chevron) !important;
-  opacity: 0.7;
-}
-
 html:root:root:root:root:root[data-theme] #root .app.app main.main header.topbar > .crumb strong.crumb-current {
   font-size: 0.95rem !important;
   font-weight: 700 !important;
@@ -408,8 +399,7 @@ html:root:root:root:root:root[data-theme] #root .app.app main.main header.topbar
     display: none !important;
   }
   /* On inner screens on mobile phones: show [Back Arrow] + [Page Title] cleanly */
-  html:root:root:root:root:root[data-theme] #root .app.app main.main header.topbar.is-inner .crumb-home,
-  html:root:root:root:root:root[data-theme] #root .app.app main.main header.topbar.is-inner .crumb-sep {
+  html:root:root:root:root:root[data-theme] #root .app.app main.main header.topbar.is-inner .crumb-home {
     display: none !important;
   }
 }
@@ -428,5 +418,20 @@ html:root:root:root:root:root[data-theme] #root .app.app main.main header.topbar
     overflow: visible !important;
     overflow-wrap: anywhere;
     text-overflow: clip !important;
+  }
+}
+
+/* عنوان متحرك في الشريط العلوي: مخفي وهو في أول الشاشة (العنوان ظاهر في الصفحة)،
+   وبيظهر لما عنوان الصفحة يطلع فوق الشريط. شفافية فقط، فمفيش أي تغيّر في الارتفاع. */
+html:root:root:root:root:root[data-theme] #root .app.app main.main header.topbar > .crumb > strong.crumb-current {
+  opacity: 0;
+  transition: opacity 180ms ease;
+}
+html:root:root:root:root:root[data-theme] #root .app.app main.main header.topbar > .crumb.is-scrolled > strong.crumb-current {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  html:root:root:root:root:root[data-theme] #root .app.app main.main header.topbar > .crumb > strong.crumb-current {
+    transition: none;
   }
 }
