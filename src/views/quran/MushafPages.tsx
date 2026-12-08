@@ -1461,8 +1461,8 @@ export default function MushafPages({asset, state, onState, notify, autoPlayToke
         <p className="mf-sheet-foot">
           <InternetBadge compact/>{' '}
           {isEn
-            ? `Recitation: ${currentReciter?.name ?? 'Mishary Al-Afasy'} — streams online or plays offline for downloaded Surahs; Mushaf text and cached Tafsir work offline.`
-            : `التلاوة: ${currentReciter?.name ?? 'مشاري العفاسي'} — تعمل مباشرة عبر الإنترنت أو دون اتصال للسور المنزَّلة؛ النص والتفسير المحفوظ لا يحتاجان.`}
+            ? 'Recitation and Tafsir work offline for what is saved on this device.'
+            : 'التلاوة والتفسير يعملان دون إنترنت لما هو محفوظ على الجهاز.'}
         </p>
       </div>
     </div>}

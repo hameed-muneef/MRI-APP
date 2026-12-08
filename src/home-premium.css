@@ -203,6 +203,15 @@ html:root { --font-body: 'Cairo', Tajawal, Arial, sans-serif; --font-heading: 'C
 html[data-theme="dark"]:root:root .mf-marker { color: #E2C06E; }
 html[data-theme="dark"]:root:root #root .app .soft-btn { background: var(--hm-surface-2) !important; border-color: var(--hm-border) !important; color: #F3EFE4 !important; }
 html[data-theme="dark"]:root:root #root .app .mf-btn { background: #2A725E !important; border-color: #2A725E !important; color: #F3EFE4 !important; }
+/* الحالة المختارة داخل صفوف الأزرار في الوضع الداكن: كل الأزرار كانت نفس الأخضر المصمت،
+   فما كانش يُعرف المختار. المختار بقى حبة فاتحة بنص داكن — تفرّق فورًا عن الجيران. */
+html[data-theme="dark"]:root:root:root #root .app .mf-btn.selected {
+  background: #7FD2AE !important;
+  border-color: #7FD2AE !important;
+  color: #0F2822 !important;
+  box-shadow: none !important;
+}
+html[data-theme="dark"]:root:root:root #root .app .mf-btn.selected svg { color: #0F2822 !important; }
 
 /* Form controls and native dropdown lists use the palette tokens */
 html:root:root #root input:not([type=checkbox]):not([type=radio]):not([type=range]), html:root:root #root select, html:root:root #root textarea { color: var(--hm-text); background-color: var(--hm-surface) !important; }
