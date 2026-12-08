@@ -12,15 +12,15 @@ const verseEntries = ENCOURAGEMENT_ENTRIES.filter(entry => entry.surah && entry.
 const lineEntries = ENCOURAGEMENT_ENTRIES.filter(entry => !entry.surah);
 
 describe('ملف المحتوى', () => {
-  it('فيه ٩٩ بند موزّعين على الحالات', () => {
+  it('فيه ١٠٣ بند موزّعين على الحالات', () => {
     const count = (state: string) => ENCOURAGEMENT_ENTRIES.filter(entry => entry.state === state).length;
-    expect(ENCOURAGEMENT_ENTRIES).toHaveLength(99);
-    expect(count('general')).toBe(57);
+    expect(ENCOURAGEMENT_ENTRIES).toHaveLength(103);
+    expect(count('general')).toBe(61);
     expect(count('behind3')).toBe(10);
     expect(count('behindWeek')).toBe(12);
     expect(count('restartFear')).toBe(12);
     expect(count('loadBigger')).toBe(8);
-    expect(lineEntries).toHaveLength(15);
+    expect(lineEntries).toHaveLength(19);
     expect(verseEntries).toHaveLength(84);
   });
 
