@@ -25,6 +25,7 @@ import {
 import RecitersAudioLibrary from './RecitersAudioLibrary';
 import {backgroundAudio, formatAudioClock} from '../../audio/background-player';
 import {playReadiness} from './play-readiness';
+import {PlayStatusNotice} from './PlayStatusNotice';
 import {useBackgroundAudio} from '../../audio/useBackgroundAudio';
 import type {AudioTrack} from '../../audio/types';
 import {InternetBadge, useOnline} from '../../online';
@@ -1266,24 +1267,13 @@ export default function MushafPages({asset, state, onState, notify, autoPlayToke
             >{clockPlaying ? <Pause size={30}/> : <Play size={30}/>}</button>
             <button type="button" className="mf-skip" aria-label={isEn ? 'Forward 15 seconds' : 'تقديم 15 ثانية'} onClick={() => seekBy(15)} disabled={!clockDuration}><RotateCw size={26}/><i>15</i></button>
           </div>
-          {playState === 'idle' && !readiness.ready && (
-            <p className="mf-play-status" role="status">
-              {readiness.reason === 'reciters'
-                ? (isEn ? 'The reciter list is still loading.' : 'قائمة القراء لسه بتتحمّل.')
-                : (isEn ? 'This surah is not available for the chosen reciter.' : 'السورة دي مش متاحة للقارئ المختار.')}
-              <button
-                type="button"
-                className="mf-play-retry"
-                onClick={() => {
-                  if (readiness.reason === 'reciters') loadReciterList();
-                  else setRecitersModalOpen(true);
-                }}
-              >
-                {readiness.reason === 'reciters'
-                  ? (isEn ? 'Retry' : 'إعادة المحاولة')
-                  : (isEn ? 'Choose another reciter' : 'اختيار قارئ آخر')}
-              </button>
-            </p>
+          {playState === 'idle' && !readiness.ready && readiness.reason && (
+            <PlayStatusNotice
+              reason={readiness.reason}
+              isEn={isEn}
+              onRetry={loadReciterList}
+              onChooseReciter={() => setRecitersModalOpen(true)}
+            />
           )}
         </section>
 
