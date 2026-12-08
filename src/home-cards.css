@@ -1134,7 +1134,7 @@ html #root .mosques-radius-custom input[type=range]{grid-area:range;min-width:0;
 html #root .mosques-radius-custom input[type=number]{grid-area:num}
 html #root .mosques-radius-custom label{grid-area:label}
 html #root .mosques-chip-btn.active,html #root .mosques-chip-btn.active *{color:#fff!important}
-html #root .mosques-radius-group{display:grid!important;grid-template-columns:repeat(4,1fr)!important;gap:8px}html #root .mosques-radius-group .mosques-chip-btn{padding-inline:4px}
+html #root .mosques-radius-group{display:grid!important;grid-template-columns:repeat(5,1fr)!important;gap:6px}html #root .mosques-radius-group .mosques-chip-btn{padding-inline:4px}
 
 /* PR-14/ب: الشبكة تبقى كما هي — لا حذف لبطاقة ولا لقسم.
    الغرض: توحيد ارتفاع بطاقات الصف الواحد ومحاذاة الوصف ورابط السهم.

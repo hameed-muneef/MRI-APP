@@ -291,8 +291,8 @@ html:root:root:root:root:root[data-theme] #root .app.app main.main .mosques-radi
 
 html:root:root:root:root:root[data-theme] #root .app.app main.main .mosques-radius-group {
   display: grid !important;
-  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
-  gap: 8px;
+  grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+  gap: 6px;
 }
 
 html:root:root:root:root:root[data-theme] #root .app.app main.main .mosques-chip-btn {
