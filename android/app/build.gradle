@@ -7,8 +7,8 @@ android {
         applicationId "com.alrabbaniyoon.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 6
-        versionName "1.0.5"
+        versionCode 7
+        versionName "1.0.6"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         // مفتاح Play العام (ليس سرًّا، لكنه يُحقن وقت البناء حتى لا يعيش في المستودع).
         // غيابه = بناء بلا تحقق توقيع، ويظهر ذلك في القرار (configured.playKey).
