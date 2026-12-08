@@ -9,7 +9,6 @@ import {
   mapAlAdhanMadhab,
   mapAlAdhanMethod,
   prayerId,
-  prayerNameAr,
   type PrayerMadhab,
   type PrayerMethod,
 } from '../lib/prayer-schedule';
@@ -23,6 +22,16 @@ import {
 } from '../lib/settings-opener';
 import type { PrayerLocation } from '../prayer-location';
 import type { MemorizationPassage } from '../quran/types';
+import {
+  adhanBody,
+  adhanTitle,
+  afterBody,
+  afterTitle,
+  beforeBody,
+  beforeTitle,
+  notificationLocale,
+  type NotificationLocale,
+} from './prayer-copy';
 import {
   findOrdinaryAdhan,
   getSelectedDefaultAdhanId,
@@ -329,6 +338,7 @@ export function buildNativeAdhanAlarmInputs(opts: {
   madhab?: PrayerMadhab;
   now?: Date;
   defaultAdhanId?: string;
+  locale?: NotificationLocale;
 }): NativeAdhanAlarmInput[] {
   const { prefs, location } = opts;
   if (!prefs.global_enabled || prefs.dnd_enabled || prefs.categories?.prayer === false) {
@@ -343,6 +353,7 @@ export function buildNativeAdhanAlarmInputs(opts: {
     : mapAlAdhanMethod(location.method));
   const madhab = opts.madhab ?? mapAlAdhanMadhab(location.school);
   const fallbackAdhanId = opts.defaultAdhanId ?? getSelectedDefaultAdhanId();
+  const locale = opts.locale ?? notificationLocale();
 
   const schedule = computePrayerSchedule(
     { latitude: location.latitude, longitude: location.longitude, highLatitude: location.highLatitude },
@@ -368,11 +379,16 @@ export function buildNativeAdhanAlarmInputs(opts: {
 
     if (item.at.getTime() > nowMs + 1000 && !isQuietHoursActive(prefs, item.at)) {
       const adhan = resolvePrayerAdhan(setting.sound_id, fallbackAdhanId);
+      // اسم الأذان في كتالوج الأصوات له label إنجليزي جاهز (nameEn)؛ بنستخدمه في واجهة إنجليزي
+      // عشان الإشعار ما يبقاش فيه نص عربي، وبيرجع للاسم العربي لو مفيش label إنجليزي.
+      const adhanLabel = adhanType === 'silent'
+        ? undefined
+        : (locale === 'en' ? (adhan.nameEn ?? adhan.name) : adhan.name);
       alarms.push({
         id: prayerId(item.date, item.prayer),
         triggerAtMs: item.at.getTime(),
-        title: `حان وقت صلاة ${prayerNameAr(item.prayer)}`,
-        body: adhanType === 'silent' ? `وقت ${prayerNameAr(item.prayer)}: ${item.hhmm}` : `وقت ${prayerNameAr(item.prayer)}: ${item.hhmm} · ${adhan.name}`,
+        title: adhanTitle(locale, item.prayer),
+        body: adhanBody(locale, item.prayer, item.hhmm, adhanLabel),
         rawSound: adhan.rawName,
         soundTitle: adhan.name,
         adhanType: adhanType === 'short' ? 'short' : adhanType === 'silent' ? 'silent' : 'full',
@@ -397,6 +413,7 @@ export function buildNativeBeforeAfterPayloads(opts: {
   now?: Date;
   generalChannelId?: string;
   exactAlarm?: boolean;
+  locale?: NotificationLocale;
 }): NativeNotificationPayload[] {
   const { prefs, location } = opts;
   if (!prefs.global_enabled || prefs.dnd_enabled || prefs.categories?.prayer === false) {
@@ -412,6 +429,7 @@ export function buildNativeBeforeAfterPayloads(opts: {
   const madhab = opts.madhab ?? mapAlAdhanMadhab(location.school);
   const generalChannelId = opts.generalChannelId ?? GENERAL_CHANNEL_ID;
   const isExact = opts.exactAlarm !== false;
+  const locale = opts.locale ?? notificationLocale();
 
   const schedule = computePrayerSchedule(
     { latitude: location.latitude, longitude: location.longitude, highLatitude: location.highLatitude },
@@ -443,8 +461,8 @@ export function buildNativeBeforeAfterPayloads(opts: {
       if (beforeAt.getTime() > nowMs + 1000 && !isQuietHoursActive(prefs, beforeAt)) {
         notifications.push({
           id: prayerId(item.date, `${item.prayer}-before`),
-          title: `تذكير: ${prayerNameAr(item.prayer)} بعد ${before} دقيقة`,
-          body: 'استعد للصلاة.',
+          title: beforeTitle(locale, item.prayer, before),
+          body: beforeBody(locale),
           schedule: { at: beforeAt, allowWhileIdle: true },
           channelId: reminderChannelId,
           foreground: true,
@@ -460,8 +478,8 @@ export function buildNativeBeforeAfterPayloads(opts: {
       if (afterAt.getTime() > nowMs + 1000 && !isQuietHoursActive(prefs, afterAt)) {
         notifications.push({
           id: prayerId(item.date, `${item.prayer}-after`),
-          title: `بعد أذان ${prayerNameAr(item.prayer)} · ${after} دقيقة`,
-          body: 'اتبع الصلاة بالذكر والاستغفار.',
+          title: afterTitle(locale, item.prayer, after),
+          body: afterBody(locale),
           schedule: { at: afterAt, allowWhileIdle: true },
           channelId: reminderChannelId,
           foreground: true,
