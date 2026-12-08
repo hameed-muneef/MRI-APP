@@ -100,12 +100,6 @@ const versesLabel = (count: number, isEn: boolean): string => {
   if (count <= 10) return `${toLatinDigits(count)} آيات`;
   return `${toLatinDigits(count)} آية`;
 };
-const daySetKindLabel = (kind: DaySetItem['kind'], isEn: boolean): string => {
-  if (kind === 'new') return isEn ? 'New portion' : 'مقرر جديد';
-  if (kind === 'near') return isEn ? 'Near review' : 'مراجعة قريبة';
-  if (kind === 'far') return isEn ? 'Far review' : 'مراجعة بعيدة';
-  return isEn ? 'Link to what precedes' : 'ربط الجديد بما قبله';
-};
 // الجملة كاملة من هنا: الصفر ليه صياغته، ومابيتحطّش قبلها فعل فيطلع كلام مقلوب.
 const completedPortionsLabel = (count: number, isEn: boolean): string => {
   if (isEn) return count === 0 ? 'no portions yet' : `${toLatinDigits(count)} ${count === 1 ? 'portion completed' : 'portions completed'}`;
@@ -114,22 +108,6 @@ const completedPortionsLabel = (count: number, isEn: boolean): string => {
   if (count === 2) return 'أُنجز مقرران';
   if (count <= 10) return `أُنجز ${toLatinDigits(count)} مقررات`;
   return `أُنجز ${toLatinDigits(count)} مقررًا`;
-};
-
-// عنوان الخطة وقوسين ورا بعض كانوا بيتقروا غلط: «(5 أوجه) (5 أشهر)» بقى «· 5 أوجه في 5 أشهر».
-const planHeadline = (title: string, durationLabel: string, isEn: boolean): string => {
-  const match = title.match(/^(.*?)\s*\(([^)]+)\)\s*$/);
-  if (match) return isEn ? `${match[1]} · ${match[2]} in ${durationLabel}` : `${match[1]} · ${match[2]} في ${durationLabel}`;
-  return `${title} · ${durationLabel}`;
-};
-
-// عدّاد المقاطع للصفوف اللي فيها أكتر من مقطع: العدد أولى من سطر بيتقصّ.
-const segmentsLabel = (count: number, isEn: boolean): string => {
-  if (isEn) return `${toLatinDigits(count)} ${count === 1 ? 'segment' : 'segments'}`;
-  if (count === 1) return 'مقطع واحد';
-  if (count === 2) return 'مقطعان';
-  if (count <= 10) return `${toLatinDigits(count)} مقاطع`;
-  return `${toLatinDigits(count)} مقطعًا`;
 };
 
 const readSaved = (): Saved | null => {
@@ -268,13 +246,11 @@ export default function HifzMushafMode({asset, notify, onDetailed, onExit, tasks
 
   // المستحق اللي اليوم مايستوعبهوش مايفضلش متكدّس: بيتوزّع على الأيام الجاية أوتوماتيك،
   // وبيتقال للمستخدم بصراحة إن الخطة اتحركت.
-  const [spread, setSpread] = useState(0);
-  const [expandedSet, setExpandedSet] = useState<DaySetItem['kind'] | null>(null);
   useEffect(() => {
     if (!activePlan || !activeCurrentStep) return;
     const spaced = spaceDaySetBacklog({root: rootRef.current});
     if (!spaced.moved) return;
-    if (commit(() => spaced.root)) setSpread(spaced.moved);
+    commit(() => spaced.root);
   }, [root, activePlan, activeCurrentStep]);
   const [phase, setPhase] = useState<'entry' | 'range' | 'plans'>('entry');
   const [rangeKind, setRangeKind] = useState<'ayah' | 'page'>('ayah');
@@ -722,7 +698,6 @@ export default function HifzMushafMode({asset, notify, onDetailed, onExit, tasks
       if (pageFrom < 1 || pageTo > 604 || pageTo < pageFrom || !pageInfo) { setValidation(isEn ? 'Enter valid page numbers from 1 to 604, with the end page greater than or equal to the start page.' : 'اختر صفحات صحيحة من ١ إلى ٦٠٤، ونهاية المدى بعد البداية أو تساويها.'); return; }
       begin(mode, false, {surah: pageInfo.surah, from: pageInfo.from, to: pageInfo.to, tail: pageInfo.list.slice(1)});
     };
-    const activePlanCopy = activePlanSpec ? bilQuranPlanCopy(activePlanSpec, isEn) : null;
     const completedSteps = activePlan?.completedIndices.length ?? 0;
     const daySet = activePlan && activeCurrentStep
       ? buildDaySet({
@@ -734,13 +709,24 @@ export default function HifzMushafMode({asset, notify, onDetailed, onExit, tasks
         })(),
       })
       : null;
-    const startDaySet = () => {
-      const [first, ...rest] = daySet?.items ?? [];
-      if (!first || !first.ranges.length) return;
-      dayQueue.current = rest;
-      const [head, ...tail] = first.ranges;
-      activePlanStepRef.current = first.kind === 'new' ? activePlan?.currentIndex ?? null : null;
-      begin(first.kind === 'new' ? 'new' : 'review', false, {surah: head.surah, from: head.from, to: head.to, tail});
+    const newItem = daySet?.items.find(item => item.kind === 'new') ?? null;
+    const reviewItems = (daySet?.items ?? []).filter(item => item.kind !== 'new');
+    const reviewVerses = reviewItems.reduce((total, item) => total + item.verseCount, 0);
+    // «حفظ» بيفتح مقرر اليوم الجديد، و«مراجعة» بيفتح المستحق بالترتيب: قريبة ثم بعيدة ثم ربط.
+    const startMemorize = () => {
+      activePlanStepRef.current = activePlan?.currentIndex ?? null;
+      if (!newItem || !newItem.ranges.length) { dayQueue.current = []; setMode('new'); setPhase('range'); setValidation(''); return; }
+      dayQueue.current = [];
+      const [head, ...rest] = newItem.ranges;
+      begin('new', false, {surah: head.surah, from: head.from, to: head.to, tail: rest});
+    };
+    const startReview = () => {
+      activePlanStepRef.current = null;
+      const first = reviewItems[0];
+      if (!first || !first.ranges.length) { dayQueue.current = []; setMode('review'); setPhase('range'); setValidation(''); return; }
+      dayQueue.current = reviewItems.slice(1);
+      const [head, ...rest] = first.ranges;
+      begin('review', false, {surah: head.surah, from: head.from, to: head.to, tail: rest});
     };
     return <section className="hf-screen hf-entry" dir={isEn ? 'ltr' : 'rtl'} aria-label={isEn ? 'Hifz & Mastery Mushaf' : 'مصحف الحفظ والإتقان'}>
       <header className="hf-entry-head">
@@ -778,81 +764,25 @@ export default function HifzMushafMode({asset, notify, onDetailed, onExit, tasks
           <button type="button" className="hf-ghost" onClick={() => setPlanConfirm(null)}>{isEn ? 'Back' : 'رجوع'}</button>
         </div>
       </div>}
-      {phase === 'entry' ? <div className="hf-entry-body">
+      {phase === 'entry' ? <div className="hf-entry-body hf-entry-min">
         {summary && <div className="qm-notice" role="status">{summary}</div>}
 
-        {activePlan && activePlanSpec && activePlanCopy && activeCurrentStep && (
-          <section className="hf-active-plan" aria-label={isEn ? 'My Active Hifz Plan' : 'خطتي النشطة في الحفظ'}>
-            <div className="hf-active-plan-head">
-              <span className="hf-plan-kicker">
-                {isEn
-                  ? `Active Plan · ${bilQuranDirectionLabel(activePlan.direction, true)}`
-                  : `خطتي المعتمدة · ${activePlan.direction === 'nas' ? 'من الناس ← البقرة' : 'من البقرة ← الناس'}`}
-              </span>
-              <strong>{planHeadline(activePlanCopy.title, activePlanCopy.durationLabel, isEn)}</strong>
-              <p className="hf-active-plan-meta">
-                {isEn
-                  ? `Day ${toLatinDigits(activeCurrentStep.dayNumber)} of ${toLatinDigits(activePlanSteps.length)} · ${toLatinDigits(activePlan.completedIndices.length)} portions completed${activeCurrentStep.isWeeklyMilestone ? ' · Weekly linking milestone' : ''}`
-                  : <>اليوم {toLatinDigits(activeCurrentStep.dayNumber)} من {toLatinDigits(activePlanSteps.length)}{' · '}{completedPortionsLabel(activePlan.completedIndices.length, false)}{activeCurrentStep.isWeeklyMilestone ? ' · محطة ربط أسبوعي' : ''}</>}
-              </p>
-            </div>
-            <div className="hf-plan-progress" aria-hidden="true">
-              <div style={{width: `${Math.min(100, Math.round((activePlan.completedIndices.length / Math.max(1, activePlanSteps.length)) * 100))}%`}}/>
-            </div>
-            <div className="hf-day-set">
-              <h3>{isEn ? 'Today’s set' : 'مجموعة اليوم'}</h3>
-              <ul>
-                {daySet?.items.map(item => {
-                  const multi = item.ranges.length > 1;
-                  const open = expandedSet === item.kind;
-                  const rangeList = item.ranges.map(range => localizedRefLabel(asset, range.surah, range.from, range.to, isEn)).join(' · ');
-                  if (!multi) return <li key={item.kind}>
-                    <span>{daySetKindLabel(item.kind, isEn)}</span>
-                    <small>{rangeList}</small>
-                    <b>{versesLabel(item.verseCount, isEn)}</b>
-                  </li>;
-                  return <li key={item.kind} className="hf-day-set-multi">
-                    <span>{daySetKindLabel(item.kind, isEn)}</span>
-                    <button type="button" className="hf-day-set-more" aria-expanded={open} onClick={() => setExpandedSet(open ? null : item.kind)}>
-                      {segmentsLabel(item.ranges.length, isEn)} · {versesLabel(item.verseCount, isEn)}
-                    </button>
-                    {open && <small className="hf-day-set-ranges">{rangeList}</small>}
-                  </li>;
-                })}
-              </ul>
-              {spread > 0 && <p className="hf-list-sub">{isEn
-                ? `${toLatinDigits(spread)} due passages were spread over the coming days so today stays doable.`
-                : <>اتوزّع {toLatinDigits(spread)} مستحق على الأيام الجاية عشان يوم النهاردة يفضل مقدور عليه.</>}</p>}
-              {daySet && daySet.deferred > 0 && <p className="hf-list-sub">{isEn
-                ? `${toLatinDigits(daySet.deferred)} due passages are still waiting: the schedule could not move them.`
-                : <>فضل {toLatinDigits(daySet.deferred)} مستحق مستني: ماقدرناش نحرّك مواعيدهم.</>}</p>}
-            </div>
-            <div className="hf-active-plan-actions">
-              <button type="button" className="hf-ok" onClick={startDaySet}>
-                {isEn ? 'Start' : 'ابدأ'}
-              </button>
-            </div>
+        <div className="hf-two">
+          <button type="button" className="hf-big" onClick={startMemorize}>
+            <strong>{isEn ? 'Memorize' : 'حفظ'}</strong>
+            {newItem && <small>{newItem.ranges.map(range => localizedRefLabel(asset, range.surah, range.from, range.to, isEn)).join(' · ')}</small>}
+          </button>
 
-          </section>
-        )}
-
-        <p className="hf-mode-line">
-          <span>{activePlan ? (isEn ? 'Or start a mode on its own:' : 'أو ابدأ وضعًا لوحده:') : (isEn ? 'Start:' : 'ابدأ:')}</span>
-          <button type="button" className="hf-link" onClick={() => { activePlanStepRef.current = null; setMode('new'); setPhase('range'); setValidation(''); }}>{isEn ? 'Free Memorize' : 'حفظ حر'}</button>
-          <span className="hf-mode-dot" aria-hidden="true">·</span>
-          <button type="button" className="hf-link" onClick={() => { activePlanStepRef.current = null; setMode('review'); setPhase('range'); setValidation(''); }}>{isEn ? 'Revise' : 'مراجعة'}</button>
-        </p>
-
-        {saved?.started && <button type="button" className="hf-link" onClick={() => { setSurah(saved.surah); setFrom(saved.from); setTo(saved.to); setTail(saved.tail ?? []); setTailIds(saved.tailIds ?? []); setPageIdx(saved.page); begin(saved.mode, true, undefined); }}>
-          {isEn ? 'Resume where you left off: ' : 'تابع من حيث توقفت: '}{[{surah: saved.surah, from: saved.from, to: saved.to}, ...(saved.tail ?? [])].map(g => localizedRefLabel(asset, g.surah, g.from, g.to, isEn)).join(' + ')}
-        </button>}
+          <button type="button" className="hf-big" onClick={startReview}>
+            <strong>{isEn ? 'Revise' : 'مراجعة'}</strong>
+            {reviewVerses > 0 && <small>{versesLabel(reviewVerses, isEn)}</small>}
+          </button>
+        </div>
 
         <button type="button" className="hf-plans-row" onClick={() => setPhase('plans')}>
           <span>{isEn ? 'My Plans' : 'خططي'}</span>
           {isEn ? <ChevronRight size={18}/> : <ChevronLeft size={18}/>}
         </button>
-
-        {onDetailed && <button type="button" className="hf-link" data-hifz-detailed onClick={onDetailed}>{isEn ? 'Detailed Session: Listen, Repeat & Recite Step by Step' : 'الجلسة المفصّلة: استماع وتكرار وتسميع خطوة بخطوة'}</button>}
       </div> : phase === 'plans' ? <div className="hf-entry-body">
         <BilQuranPlansBrowser asset={asset} activePlan={activePlan} onActivatePlan={handleActivatePlan}/>
 
@@ -881,6 +811,8 @@ export default function HifzMushafMode({asset, notify, onDetailed, onExit, tasks
         {activePlan && <button type="button" className="hf-link hf-link-quiet" onClick={() => { if (completedSteps > 0) { setPlanConfirm({kind: 'stop'}); return; } clearActiveBilQuranPlan(); setActivePlan(null); }}>
           {isEn ? 'Pause Plan' : 'إيقاف الخطة'}
         </button>}
+
+        {onDetailed && <button type="button" className="hf-link" data-hifz-detailed onClick={onDetailed}>{isEn ? 'Detailed Session: Listen, Repeat & Recite Step by Step' : 'الجلسة المفصّلة: استماع وتكرار وتسميع خطوة بخطوة'}</button>}
 
         {state && onState && <Suspense fallback={null}>
           <QuranPlansCard asset={asset} state={state} onState={onState} notify={notify} onOpen={onOpenSection ?? (() => {})} onOpenHifz={openPendingRange}/>

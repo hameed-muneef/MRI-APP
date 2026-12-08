@@ -76,7 +76,13 @@ export function navigationTarget(asset: QuranAsset, kind: 'juz' | 'hizb' | 'page
 
 export function referenceLabel(asset: QuranAsset, surah: number, ayah: number, ayahEnd?: number): string {
   const name = surahInfo(asset, surah)?.name ?? `سورة ${surah}`;
-  return ayahEnd && ayahEnd !== ayah ? `${name}: ${toArabicNumber(ayah)}–${toArabicNumber(ayahEnd)}` : `${name}: ${toArabicNumber(ayah)}`;
+  // الأرقام في وسط نص عربي بتتقلب بالـbidi، فـ«٧–٩» كانت بتتقري «٩–٧». العزل ده بيخلّي
+  // النطاق يتقري دايمًا من بدايته لآخره، مهما كان اتجاه السطر.
+  // الشرطة نفسها محايدة (bidi class ON)، فالنص العربي بيحط الرقمين حوليها بالعكس
+  // ويطلع «٩–٧» بدل «٧–٩». علامة LRM حوالين الشرطة بتخلّي الترتيب من البداية للنهاية.
+  return ayahEnd && ayahEnd !== ayah
+    ? `${name}: ${toArabicNumber(ayah)}\u200E–\u200E${toArabicNumber(ayahEnd)}`
+    : `${name}: ${toArabicNumber(ayah)}`;
 }
 
 export function rangeVerses(asset: QuranAsset, start: QuranVerse, end: QuranVerse): QuranVerse[] {

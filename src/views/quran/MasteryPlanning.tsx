@@ -12,6 +12,13 @@ import {assessmentLabel,localizedRefLabel,surahDisplayName,weekdayLabel} from '.
 
 const presets=[['beginner','مبتدئ','Beginner',3,20],['limited','وقت محدود','Limited Time',1,10],['regular','منتظم','Regular',5,30],['full','رحلة القرآن كاملًا','Full Quran Journey',5,45],['revision','المراجعة أولًا','Revision First',3,20]] as const;
 const days=[0,1,2,3,4,5,6];
+// التاريخ بالحروف يومًا أولًا: 12/08/2026 بتتقري 12 أغسطس عندنا، والحقل الأصلي بيتبع لغة المتصفح.
+const deferralDateLabel = (iso: string, isEn: boolean): string => {
+  const date = new Date(`${iso}T12:00:00Z`);
+  if (Number.isNaN(date.getTime())) return '';
+  return new Intl.DateTimeFormat(isEn ? 'en-GB' : 'ar-EG-u-nu-latn', {day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC'}).format(date);
+};
+
 type Props={asset:QuranAsset;root:MasteryStateRoot;commit:(fn:(r:MasteryStateRoot)=>MasteryStateRoot)=>boolean;open:(range:VerseRange,id:string,resume:undefined,purpose:'new'|'revision')=>void};
 
 export default function MasteryPlanning({asset,root,commit,open}:Props){
@@ -113,7 +120,7 @@ export default function MasteryPlanning({asset,root,commit,open}:Props){
       {queue.slice(0,limit).map(s=><div className="qm-passage" key={s.passageId}>
         <div><strong>{label(s.passageId)}</strong><p>{s.dueDate}{s.dueTime?` · ${s.dueTime}`:''} · {s.timezone}{s.scheduledSessionId?(isEn ? ' · Scheduled recitation' : ' · تسميع مجدول'):''}</p></div>
         <button onClick={()=>{const p=root.passages.find(p=>p.id===s.passageId);if(p)open(p.range,p.id,undefined,'revision');}}>{isEn ? 'Start Review' : 'ابدأ هذه المراجعة'}</button>
-        <label>{isEn ? 'Defer to' : 'تأجيل إلى'}<input type="date" min={localDay(new Date(),s.timezone)} value={s.dueDate} onChange={e=>{const date=e.target.value;if(date>=localDay(new Date(),s.timezone)&&date>=s.dueDate)commit(r=>({...r,schedules:r.schedules.map(x=>x.passageId===s.passageId?{...x,dueDate:date,deferrals:[...x.deferrals,{date,reason:'learner requested'}],updatedAt:new Date().toISOString()}:x)}));}}/></label>
+        <label>{isEn ? 'Defer to' : 'تأجيل إلى'}<input type="date" lang={isEn ? 'en-GB' : 'ar-EG'} min={localDay(new Date(),s.timezone)} value={s.dueDate} onChange={e=>{const date=e.target.value;if(date>=localDay(new Date(),s.timezone)&&date>=s.dueDate)commit(r=>({...r,schedules:r.schedules.map(x=>x.passageId===s.passageId?{...x,dueDate:date,deferrals:[...x.deferrals,{date,reason:'learner requested'}],updatedAt:new Date().toISOString()}:x)}));}}/><span className="qm-date-text">{deferralDateLabel(s.dueDate, isEn)}</span></label>
       </div>)}
       {queue.length>limit&&<p>{isEn ? `${queue.length-limit} more reviews waiting. Use Catch-Up to spread them calmly — no need to finish all today.` : `مراجعات أخرى: ${queue.length-limit}. استخدم التعويض لتوزيعها، ليست مطالبة بإنهائها اليوم.`}</p>}
     </section>

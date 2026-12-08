@@ -1249,3 +1249,17 @@ html #root .hf-day-set li.hf-day-set-multi{flex-wrap:wrap}
 html #root .hf-day-set-more{background:none;border:0;padding:2px 0;margin:0;font:inherit;font-size:12.5px;color:#1E6F5C;text-decoration:underline;cursor:pointer;text-align:right}
 html #root .hf-day-set-ranges{flex-basis:100%;margin-top:2px;line-height:1.6}
 html[data-theme="dark"] #root .hf-day-set-more{color:#7AD6B8}
+
+/* التاريخ بالحروف جانب حقل التاريخ: الحقل الأصلي بيتبع لغة المتصفح وممكن يتقري قلبه */
+html #root .qm-date-text{display:block;margin-top:2px;font-size:12.5px;color:#6b6b6b}
+html[data-theme="dark"] #root .qm-date-text{color:#C9C3B4}
+
+/* شاشة الدخول: زرّان جانب بعض، وتحتهما صف «خططي». مفيش حاجة تانية. */
+html #root .hf-entry-body.hf-entry-min{justify-content:flex-start;padding-top:12px}
+html #root .hf-two{display:flex;gap:10px;width:100%}
+html #root .hf-two .hf-big{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px;padding:26px 10px;border:1px solid #dcdcdc;border-radius:16px;background:#fff;color:#1E6F5C;cursor:pointer}
+html #root .hf-two .hf-big strong{font-size:26px;font-weight:700;color:#174F41}
+html #root .hf-two .hf-big small{font-size:12.5px;color:#6b6b6b;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html[data-theme="dark"] #root .hf-two .hf-big{background:var(--hm-surface);border-color:var(--hm-border)}
+html[data-theme="dark"] #root .hf-two .hf-big strong{color:#9FD0BF}
+html[data-theme="dark"] #root .hf-two .hf-big small{color:#C9C3B4}
