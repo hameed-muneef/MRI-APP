@@ -161,7 +161,7 @@ describe('ربط الاتجاه بالقبلة (أرقام معروفة)', () =>
   const REF = {Cairo: [30.0444, 31.2357, 136.137], Riyadh: [24.7136, 46.6753, 243.798], Istanbul: [41.0082, 28.9784, 151.621], NewYork: [40.7128, -74.006, 58.482], Jakarta: [-6.2088, 106.8456, 295.152]} as const;
   for (const [name, [lat, lon, want]] of Object.entries(REF)) {
     it(`${name}: الزاوية ${want}° وعند توجيه الجهاز لها التعليمة "aligned"`, () => {
-      const b = qiblaBearing(lat, lon);
+      const b = qiblaBearing(lat, lon)!;
       expect(diff(b, want)).toBeLessThan(0.01);
       // الهاتف مسطح ورأسه نحو القبلة بالضبط: alpha = 360 - bearing
       const h = headingFromOrientation((360 - b) % 360, 0, 0, 0);
