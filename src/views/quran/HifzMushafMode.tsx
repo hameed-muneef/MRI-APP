@@ -22,13 +22,17 @@ import type {MasterySession, MasteryStateRoot, RecallHelpEvent} from '../../qura
 import {
   BILQURAN_PLAN_CHANGED_EVENT,
   buildBilQuranDailySteps,
+  archiveBilQuranPlan,
   buildWeeklyReviewSegments,
   clearActiveBilQuranPlan,
   completeBilQuranStep,
   findBilQuranPlan,
   loadActiveBilQuranPlan,
+  loadBilQuranPlanArchive,
+  removeArchivedBilQuranPlan,
   saveActiveBilQuranPlan,
   type ActiveBilQuranPlanState,
+  type ArchivedBilQuranPlan,
   type BilQuranDailyStep,
   type BilQuranDirection,
   type BilQuranPlanSpec,
@@ -148,8 +152,13 @@ export default function HifzMushafMode({asset, notify, onDetailed, onExit, tasks
   const helpRef = useRef<RecallHelpEvent[]>([]);
   const activePlanStepRef = useRef<number | null>(null);
   const [activePlan, setActivePlan] = useState<ActiveBilQuranPlanState | null>(() => loadActiveBilQuranPlan());
-  // تبديل الخطة أو الاتجاه بيصفّر الخطوات المنجزة، فبنطلب تأكيدًا داخل الشاشة قبل التنفيذ.
-  const [planSwitch, setPlanSwitch] = useState<{plan: BilQuranPlanSpec; dir: BilQuranDirection; startIndex: number} | null>(null);
+  // تبديل الخطة أو الاتجاه أو إيقافها بيصفّر الخطوات المنجزة، فبنطلب تأكيدًا داخل الشاشة قبل التنفيذ.
+  const [archive, setArchive] = useState<ArchivedBilQuranPlan[]>(() => loadBilQuranPlanArchive());
+  const [planConfirm, setPlanConfirm] = useState<
+    | {kind: 'switch'; plan: BilQuranPlanSpec; dir: BilQuranDirection; startIndex: number}
+    | {kind: 'stop'}
+    | null
+  >(null);
 
   useEffect(() => {
     const syncPlan = () => setActivePlan(loadActiveBilQuranPlan());
@@ -552,6 +561,8 @@ export default function HifzMushafMode({asset, notify, onDetailed, onExit, tasks
     const steps = buildBilQuranDailySteps(asset, plan, dir);
     const safeStart = Math.min(Math.max(0, startIndex), Math.max(0, steps.length - 1));
     const existingSame = activePlan && activePlan.planId === plan.id && activePlan.direction === dir;
+    // الخطة السابقة بتتنقل للأرشيف بتقدمها بدل ما تتمسح.
+    if (!existingSame && activePlan) setArchive(archiveBilQuranPlan(activePlan));
     const nowIso = new Date().toISOString();
     const nextState = saveActiveBilQuranPlan({
       planId: plan.id,
@@ -573,10 +584,25 @@ export default function HifzMushafMode({asset, notify, onDetailed, onExit, tasks
   const handleActivatePlan = (plan: BilQuranPlanSpec, dir: BilQuranDirection, startIndex = 0) => {
     const existingSame = activePlan && activePlan.planId === plan.id && activePlan.direction === dir;
     if (!existingSame && activePlan && activePlan.completedIndices.length > 0) {
-      setPlanSwitch({plan, dir, startIndex});
+      setPlanConfirm({kind: 'switch', plan, dir, startIndex});
       return;
     }
     applyPlanActivation(plan, dir, startIndex);
+  };
+
+  // استئناف خطة مؤرشفة: النشطة الحالية بتتنقل للأرشيف، والمؤرشفة بترجع بتقدمها.
+  const resumeArchivedPlan = (entry: ArchivedBilQuranPlan) => {
+    if (activePlan) archiveBilQuranPlan(activePlan);
+    saveActiveBilQuranPlan({
+      planId: entry.planId,
+      direction: entry.direction,
+      currentIndex: entry.currentIndex,
+      completedIndices: entry.completedIndices,
+      startedAt: entry.startedAt,
+      updatedAt: new Date().toISOString(),
+    });
+    setArchive(removeArchivedBilQuranPlan(entry.planId, entry.direction));
+    setActivePlan(loadActiveBilQuranPlan());
   };
 
   if (!started) {
@@ -592,20 +618,37 @@ export default function HifzMushafMode({asset, notify, onDetailed, onExit, tasks
       begin(mode, false, {surah: pageInfo.surah, from: pageInfo.from, to: pageInfo.to, tail: pageInfo.list.slice(1)});
     };
     const activePlanCopy = activePlanSpec ? bilQuranPlanCopy(activePlanSpec, isEn) : null;
+    const completedSteps = activePlan?.completedIndices.length ?? 0;
     return <section className="hf-screen hf-entry" dir={isEn ? 'ltr' : 'rtl'} aria-label={isEn ? 'Hifz & Mastery Mushaf' : 'مصحف الحفظ والإتقان'}>
       <header className="hf-entry-head">
         <button type="button" className="hf-icon-btn" aria-label={isEn ? 'Back' : 'رجوع'} onClick={() => { if (phase !== 'entry') { setPhase('entry'); setValidation(''); } else (onExit ? onExit() : window.history.back()); }}>{isEn ? <ChevronLeft size={22}/> : <ChevronRight size={22}/>}</button>
         <strong>{isEn ? 'Hifz & Mastery Mushaf' : 'مصحف الحفظ والإتقان'}</strong>
       </header>
-      {planSwitch && <div className="hf-sheet-wrap" role="dialog" aria-modal="true" aria-label={isEn ? 'Switch plan?' : 'تبديل الخطة؟'}>
-        <button type="button" className="hf-sheet-scrim" aria-label={isEn ? 'Back' : 'رجوع'} onClick={() => setPlanSwitch(null)}/>
+      {planConfirm && <div className="hf-sheet-wrap" role="dialog" aria-modal="true" aria-label={planConfirm.kind === 'stop' ? (isEn ? 'Pause plan?' : 'إيقاف الخطة؟') : (isEn ? 'Switch plan?' : 'تبديل الخطة؟')}>
+        <button type="button" className="hf-sheet-scrim" aria-label={isEn ? 'Back' : 'رجوع'} onClick={() => setPlanConfirm(null)}/>
         <div className="hf-sheet hf-ask">
-          <h3>{isEn ? 'Switch Plan?' : 'تبديل الخطة؟'}</h3>
-          <p>{isEn
-            ? `The current plan has ${toArabicNumber(activePlan?.completedIndices.length ?? 0)} completed ${(activePlan?.completedIndices.length ?? 0) === 1 ? 'step' : 'steps'}. Switching to «${planSwitch.plan.title}» will clear them.`
-            : <>الخطة الحالية فيها {toArabicNumber(activePlan?.completedIndices.length ?? 0)} خطوة منجزة. التبديل إلى «{planSwitch.plan.title}» هيصفّرها.</>}</p>
-          <button type="button" className="hf-ok" onClick={() => { const next = planSwitch; setPlanSwitch(null); applyPlanActivation(next.plan, next.dir, next.startIndex); }}>{isEn ? 'Switch Anyway' : 'كمّل التبديل'}</button>
-          <button type="button" className="hf-ghost" onClick={() => setPlanSwitch(null)}>{isEn ? 'Back' : 'رجوع'}</button>
+          <h3>{planConfirm.kind === 'stop' ? (isEn ? 'Pause Plan?' : 'إيقاف الخطة؟') : (isEn ? 'Switch Plan?' : 'تبديل الخطة؟')}</h3>
+          {planConfirm.kind === 'stop'
+            ? <>
+              <p>{isEn
+                ? `The plan moves to the archive with its ${toLatinDigits(completedSteps)} completed ${completedSteps === 1 ? 'step' : 'steps'}, and you can resume it whenever you want.`
+                : <>الخطة بتتنقل للأرشيف ومعاها {toLatinDigits(completedSteps)} خطوة منجزة، وتقدر تستأنفها وقت ما تحب.</>}</p>
+              <p>{isEn ? 'Your log and your mastery are unaffected: they are tied to the verses, not to the plan.' : 'سجلك وحفظك مش بيتأثروا: مربوطين بالآيات مش بالخطة.'}</p>
+            </>
+            : <>
+              <p>{isEn
+                ? `The current plan moves to the archive with its ${toLatinDigits(completedSteps)} completed ${completedSteps === 1 ? 'step' : 'steps'}, and you can resume it whenever you want.`
+                : <>الخطة الحالية بتتنقل للأرشيف ومعاها {toLatinDigits(completedSteps)} خطوة منجزة، وتقدر تستأنفها وقت ما تحب.</>}</p>
+              <p>{isEn ? 'Your log and your mastery are unaffected: they are tied to the verses, not to the plan.' : 'سجلك وحفظك مش بيتأثروا: مربوطين بالآيات مش بالخطة.'}</p>
+              <p>{isEn ? `The new plan, ${planConfirm.plan.title}, starts from day one.` : <>الخطة الجديدة، {planConfirm.plan.title}، بتبدأ من اليوم الأول.</>}</p>
+            </>}
+          <button type="button" className="hf-ok" onClick={() => {
+            const next = planConfirm;
+            setPlanConfirm(null);
+            if (next.kind === 'stop') { setArchive(archiveBilQuranPlan(activePlan)); clearActiveBilQuranPlan(); setActivePlan(null); }
+            else applyPlanActivation(next.plan, next.dir, next.startIndex);
+          }}>{planConfirm.kind === 'stop' ? (isEn ? 'Pause Plan' : 'أوقف الخطة') : (isEn ? 'Switch Anyway' : 'كمّل التبديل')}</button>
+          <button type="button" className="hf-ghost" onClick={() => setPlanConfirm(null)}>{isEn ? 'Back' : 'رجوع'}</button>
         </div>
       </div>}
       {phase === 'entry' ? <div className="hf-entry-body">
@@ -679,7 +722,7 @@ export default function HifzMushafMode({asset, notify, onDetailed, onExit, tasks
               <button type="button" className="hf-chip" onClick={() => setPhase('plans')}>
                 {isEn ? 'Change Plan' : 'تغيير الخطة'}
               </button>
-              <button type="button" className="hf-link hf-link-quiet" onClick={() => { clearActiveBilQuranPlan(); setActivePlan(null); }}>
+              <button type="button" className="hf-link hf-link-quiet" onClick={() => { if (completedSteps > 0) { setPlanConfirm({kind: 'stop'}); return; } clearActiveBilQuranPlan(); setActivePlan(null); }}>
                 {isEn ? 'Pause Plan' : 'إيقاف الخطة'}
               </button>
             </div>
@@ -690,6 +733,24 @@ export default function HifzMushafMode({asset, notify, onDetailed, onExit, tasks
           <button type="button" className="hf-choice" onClick={() => { activePlanStepRef.current = null; setMode('new'); setPhase('range'); setValidation(''); }}><span>{isEn ? 'Memorize' : 'حفظ'}</span><small>{isEn ? 'New passage step by step' : 'مقطع جديد على خطوات'}</small></button>
           <button type="button" className="hf-choice" onClick={() => { activePlanStepRef.current = null; setMode('review'); setPhase('range'); setValidation(''); }}><span>{isEn ? 'Revise' : 'مراجعة'}</span><small>{isEn ? 'Recite from memory & self-assess' : 'سمّع من حفظك ثم قيّم'}</small></button>
         </div>
+
+        {archive.length > 0 && <section className="qm-notice" aria-label={isEn ? 'Archived plans' : 'خطط في الأرشيف'}>
+          <h3>{isEn ? 'Archived Plans' : 'خطط في الأرشيف'}</h3>
+          {archive.map(entry => {
+            const spec = findBilQuranPlan(entry.planId);
+            if (!spec) return null;
+            const copy = bilQuranPlanCopy(spec, isEn);
+            return <div className="hf-archive-row" key={`${entry.planId}-${entry.direction}`}>
+              <div>
+                <strong>{copy.title}</strong>
+                <small className="hf-list-sub">{isEn
+                  ? `${bilQuranDirectionLabel(entry.direction, true)} · ${toLatinDigits(entry.completedIndices.length)} portions completed`
+                  : `${entry.direction === 'nas' ? 'من الناس ← البقرة' : 'من البقرة ← الناس'} · أُنجز ${toLatinDigits(entry.completedIndices.length)} مقررًا`}</small>
+              </div>
+              <button type="button" className="hf-ghost" onClick={() => resumeArchivedPlan(entry)}>{isEn ? 'Resume' : 'استئناف'}</button>
+            </div>;
+          })}
+        </section>}
 
         <button type="button" className="hf-plan-launch" onClick={() => setPhase('plans')}>
           <div>
