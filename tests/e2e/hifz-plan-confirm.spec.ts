@@ -58,9 +58,10 @@ test.describe('hifz plan confirmations', () => {
     // الشيت بيطمّن: أرشيف واستئناف، والسجل مش متأثر، والخطة الجديدة من اليوم الأول
     await expect(sheet).toContainText('بتتنقل للأرشيف');
     await expect(sheet).toContainText('سجلك وحفظك مش بيتأثروا');
+    await expect(sheet).toContainText('هتبدأ');
     await expect(sheet).toContainText('من اليوم الأول');
-    // أرقام لاتينية زي باقي الشاشة، مش هندية
-    await expect(sheet).toContainText('1 خطوة');
+    // صيغة العدد صحيحة، وأرقام لاتينية زي باقي الشاشة
+    await expect(sheet).toContainText('خطوة واحدة منجزة');
     await expect(sheet).not.toContainText('١');
 
     await sheet.locator('.hf-ghost').click();
@@ -83,12 +84,12 @@ test.describe('hifz plan confirmations', () => {
     expect(archived[0].planId).toBe(before.planId);
     expect(archived[0].completedIndices).toEqual([0]);
 
-    // الرجوع لشاشة الدخول: الخطة القديمة ظاهرة في الأرشيف بعدّادها، والاستئناف بيرجّعها
+    // الأرشيف ظاهر في «خططي» بعدّاده، والاستئناف بيرجّع الخطة القديمة بتقدمها
     await page.locator('.hf-icon-btn').first().click();
-    const row = page.locator('.hf-archive-row', {hasText: 'أُنجز 1 مقررًا'});
+    await page.locator('.hf-plan-launch').click();
+    const row = page.locator('.hf-archive-row', {hasText: 'أُنجز مقرر واحد'});
     await expect(row).toBeVisible({timeout: 10_000});
     await row.locator('button', {hasText: 'استئناف'}).click();
-    await expect(page.locator('.hf-active-plan')).toBeVisible({timeout: 10_000});
     const resumed = await planState(page);
     expect(resumed.planId).toBe(before.planId);
     expect(resumed.completedIndices).toEqual([0]);
@@ -102,24 +103,30 @@ test.describe('hifz plan confirmations', () => {
     await startPlanWithOneDay(page);
     const before = await planState(page);
 
+    await page.locator('.hf-plan-launch').click();
     await page.locator('.hf-link-quiet', {hasText: 'إيقاف الخطة'}).click();
     const sheet = page.locator('.hf-sheet', {hasText: 'إيقاف الخطة؟'});
     await expect(sheet).toBeVisible({timeout: 10_000});
     await expect(sheet).toContainText('بتتنقل للأرشيف');
+    await expect(sheet).toContainText('خطوة واحدة منجزة');
 
     await sheet.locator('.hf-ghost').click();
     await expect(sheet).toBeHidden();
-    await expect(page.locator('.hf-active-plan')).toBeVisible();
     expect(await planState(page)).toEqual(before);
+    await page.locator('.hf-icon-btn').first().click();
+    await expect(page.locator('.hf-active-plan')).toBeVisible({timeout: 10_000});
 
+    await page.locator('.hf-plan-launch').click();
     await page.locator('.hf-link-quiet', {hasText: 'إيقاف الخطة'}).click();
     await page.locator('.hf-sheet', {hasText: 'إيقاف الخطة؟'}).locator('.hf-ok').click();
+    await page.locator('.hf-icon-btn').first().click();
     await expect(page.locator('.hf-active-plan')).toBeHidden();
     expect(await planState(page)).toBeNull();
     const archived = await archiveState(page);
     expect(archived).toHaveLength(1);
     expect(archived[0].planId).toBe(before.planId);
     expect(archived[0].completedIndices).toEqual([0]);
-    await expect(page.locator('.hf-archive-row', {hasText: 'أُنجز 1 مقررًا'})).toBeVisible({timeout: 10_000});
+    await page.locator('.hf-plan-launch').click();
+    await expect(page.locator('.hf-archive-row', {hasText: 'أُنجز مقرر واحد'})).toBeVisible({timeout: 10_000});
   });
 });
