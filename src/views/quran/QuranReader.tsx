@@ -18,6 +18,7 @@ import {EmptyNote, QuranVerseText, ReferenceBadge, copyText, shareText} from './
 import {fetchTranslation, fetchTafsir, TRANSLATIONS, TAFSIRS, type FetchState} from '../../quran/content-api';
 import {buildSequentialQueue} from '../../quran/audio-adapter';
 import {loadReciters, audioUrl, defaultMoshaf, moshafCategory, type Reciter} from '../../quran/audio';
+import {readerSurahQueue} from './reader-queue';
 import {fetchAyahAudioUrl, fetchSurahAyahAudioUrls} from '../../quran/ayah-audio';
 import {backgroundAudio} from '../../audio/background-player';
 import {useBackgroundAudio} from '../../audio/useBackgroundAudio';
@@ -140,9 +141,7 @@ export default function QuranReader({asset, state, onState, notify}: Props) {
     if (!currentMoshaf) return;
     if(moshafCategory(currentMoshaf.name)!=='hafs'){notify('الرواية غير حفص متاحة للاستماع فقط من مكتبة القراء، ولا تُربط بنص حفص المعروض.');return;}
     // من موضعك لآخر المصحف: طابور متصل ينتقل للسورة التالية تلقائيًا
-    const from = Math.min(114, Math.max(1, surahNumber));
-    const available = (currentMoshaf.surahList ?? []).filter(n => n >= from).sort((a, b) => a - b);
-    const surahs = available.length ? available : [from];
+    const surahs = readerSurahQueue(currentMoshaf.surahList ?? [], surahNumber);
     const tracks = surahs.map(n => {
       const info = surahInfo(asset, n);
       return {
