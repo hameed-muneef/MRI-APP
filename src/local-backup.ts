@@ -60,7 +60,6 @@ export const USER_DATA_KEYS: readonly string[] = [
   'rabbani-mastery-recordings-v1',
   'rabbani-hifz-mushaf-v1',
   'rabbani-hifz-pending-range-v1',
-  'rabbani-hifz-pending-task-v1',
   'rabbani-verse-notes-v1',
   'rabbani-quran-offline-audio-v1',
   'quran-play-scope-v2',

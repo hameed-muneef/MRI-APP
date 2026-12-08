@@ -148,6 +148,8 @@ export default function HifzMushafMode({asset, notify, onDetailed, onExit, tasks
   const helpRef = useRef<RecallHelpEvent[]>([]);
   const activePlanStepRef = useRef<number | null>(null);
   const [activePlan, setActivePlan] = useState<ActiveBilQuranPlanState | null>(() => loadActiveBilQuranPlan());
+  // تبديل الخطة أو الاتجاه بيصفّر الخطوات المنجزة، فبنطلب تأكيدًا داخل الشاشة قبل التنفيذ.
+  const [planSwitch, setPlanSwitch] = useState<{plan: BilQuranPlanSpec; dir: BilQuranDirection; startIndex: number} | null>(null);
 
   useEffect(() => {
     const syncPlan = () => setActivePlan(loadActiveBilQuranPlan());
@@ -522,14 +524,8 @@ export default function HifzMushafMode({asset, notify, onDetailed, onExit, tasks
   useEffect(() => {
     if (taskOpened.current) return;
     taskOpened.current = true;
-    try {
-      const raw = localStorage.getItem('rabbani-hifz-pending-task-v1');
-      if (raw) {
-        localStorage.removeItem('rabbani-hifz-pending-task-v1');
-        const h = JSON.parse(raw) as {surah: number; from: number; to: number; tail?: Seg[]};
-        if (typeof h.surah === 'number') { begin('review', false, {surah: h.surah, from: h.from, to: h.to, tail: h.tail ?? []}); return; }
-      }
-    } catch { /* ignore */ }
+    // المفتاح القديم rabbani-hifz-pending-task-v1 اتوحّد مع PENDING_RANGE_KEY اللي بيُقرأ في readSaved.
+    try { localStorage.removeItem('rabbani-hifz-pending-task-v1'); } catch { /* ignore */ }
     if (saved?.autoStart) {
       activePlanStepRef.current = typeof saved.planStepIndex === 'number' ? saved.planStepIndex : null;
       begin(saved.mode, false, {surah: saved.surah, from: saved.from, to: saved.to, tail: saved.tail ?? []});
@@ -552,7 +548,7 @@ export default function HifzMushafMode({asset, notify, onDetailed, onExit, tasks
     begin(nextMode, false, {surah: first.surah, from: first.from, to: first.to, tail: rest});
   };
 
-  const handleActivatePlan = (plan: BilQuranPlanSpec, dir: BilQuranDirection, startIndex = 0) => {
+  const applyPlanActivation = (plan: BilQuranPlanSpec, dir: BilQuranDirection, startIndex = 0) => {
     const steps = buildBilQuranDailySteps(asset, plan, dir);
     const safeStart = Math.min(Math.max(0, startIndex), Math.max(0, steps.length - 1));
     const existingSame = activePlan && activePlan.planId === plan.id && activePlan.direction === dir;
@@ -574,6 +570,15 @@ export default function HifzMushafMode({asset, notify, onDetailed, onExit, tasks
     }
   };
 
+  const handleActivatePlan = (plan: BilQuranPlanSpec, dir: BilQuranDirection, startIndex = 0) => {
+    const existingSame = activePlan && activePlan.planId === plan.id && activePlan.direction === dir;
+    if (!existingSame && activePlan && activePlan.completedIndices.length > 0) {
+      setPlanSwitch({plan, dir, startIndex});
+      return;
+    }
+    applyPlanActivation(plan, dir, startIndex);
+  };
+
   if (!started) {
     const pageInfo = rangeKind === 'page' ? pagesToRange(pageFrom, pageTo) : null;
     const confirmRange = () => {
@@ -592,6 +597,17 @@ export default function HifzMushafMode({asset, notify, onDetailed, onExit, tasks
         <button type="button" className="hf-icon-btn" aria-label={isEn ? 'Back' : 'رجوع'} onClick={() => { if (phase !== 'entry') { setPhase('entry'); setValidation(''); } else (onExit ? onExit() : window.history.back()); }}>{isEn ? <ChevronLeft size={22}/> : <ChevronRight size={22}/>}</button>
         <strong>{isEn ? 'Hifz & Mastery Mushaf' : 'مصحف الحفظ والإتقان'}</strong>
       </header>
+      {planSwitch && <div className="hf-sheet-wrap" role="dialog" aria-modal="true" aria-label={isEn ? 'Switch plan?' : 'تبديل الخطة؟'}>
+        <button type="button" className="hf-sheet-scrim" aria-label={isEn ? 'Back' : 'رجوع'} onClick={() => setPlanSwitch(null)}/>
+        <div className="hf-sheet hf-ask">
+          <h3>{isEn ? 'Switch Plan?' : 'تبديل الخطة؟'}</h3>
+          <p>{isEn
+            ? `The current plan has ${toArabicNumber(activePlan?.completedIndices.length ?? 0)} completed ${(activePlan?.completedIndices.length ?? 0) === 1 ? 'step' : 'steps'}. Switching to «${planSwitch.plan.title}» will clear them.`
+            : <>الخطة الحالية فيها {toArabicNumber(activePlan?.completedIndices.length ?? 0)} خطوة منجزة. التبديل إلى «{planSwitch.plan.title}» هيصفّرها.</>}</p>
+          <button type="button" className="hf-ok" onClick={() => { const next = planSwitch; setPlanSwitch(null); applyPlanActivation(next.plan, next.dir, next.startIndex); }}>{isEn ? 'Switch Anyway' : 'كمّل التبديل'}</button>
+          <button type="button" className="hf-ghost" onClick={() => setPlanSwitch(null)}>{isEn ? 'Back' : 'رجوع'}</button>
+        </div>
+      </div>}
       {phase === 'entry' ? <div className="hf-entry-body">
         <h2>{isEn ? 'What would you like to do today?' : 'ماذا تريد اليوم؟'}</h2>
         {summary && <div className="qm-notice" role="status">{summary}</div>}
