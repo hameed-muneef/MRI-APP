@@ -12,7 +12,9 @@ import type {MasteryStateRoot} from '../quran-mastery/types';
 import {buildSmartTodayPlan, buildWeeklyReport, type SmartCoachInput, type SmartTodayItem} from './smart';
 import {localDateKey} from '../day-tracking';
 import {useLocale} from '../i18n/locale';
-import {ENCOURAGEMENT_WEEK_KEY, ayahLabel, isoWeekKey, pickEncouragement, shouldShowEncouragement} from './encouragement';
+import {ENCOURAGEMENT_OPEN_KEY, ayahLabel, pickEntry, resolveEncouragement} from './encouragement';
+import {loadQuran} from '../quran/content';
+import type {QuranAsset} from '../quran/types';
 
 type Props = {
   goals: Goal[];
@@ -47,11 +49,12 @@ function readSeen(): boolean {
 function writeSeen() {
   try { localStorage.setItem(SEEN_KEY, '1'); } catch {/* تخزين محلي غير متاح */}
 }
-function readEncouragementWeek(): string | null {
-  try { return localStorage.getItem(ENCOURAGEMENT_WEEK_KEY); } catch { return null; }
-}
-function writeEncouragementWeek(week: string) {
-  try { localStorage.setItem(ENCOURAGEMENT_WEEK_KEY, week); } catch {/* تخزين محلي غير متاح */}
+function bumpOpenCount(): number {
+  try {
+    const next = Number(localStorage.getItem(ENCOURAGEMENT_OPEN_KEY) ?? '0') + 1;
+    localStorage.setItem(ENCOURAGEMENT_OPEN_KEY, String(next));
+    return next;
+  } catch { return 0; }
 }
 
 const reasonAr: Record<string, string> = {behind: 'متأخر عنها', deadline: 'موعدها قريب', due: 'مستحقة'};
@@ -85,13 +88,17 @@ export default function CoachScreen({
 
   const behindDays = plan.recovery.active ? Math.max(3, plan.recovery.gapDays) : 0;
   const overloaded = plan.workload.exceedsCapacity;
-  const encouragement = useMemo(() => {
-    if (!shouldShowEncouragement({behindDays, now, lastShownWeek: readEncouragementWeek()})) return null;
-    return pickEncouragement({behindDays, overloaded});
-  }, [behindDays, overloaded, now]);
+  const [openCount] = useState(() => bumpOpenCount());
+  const [quranAsset, setQuranAsset] = useState<QuranAsset | null>(null);
   useEffect(() => {
-    if (encouragement) writeEncouragementWeek(isoWeekKey(now));
-  }, [encouragement, now]);
+    let alive = true;
+    loadQuran().then(asset => { if (alive) setQuranAsset(asset); }).catch(() => {/* بدون بيانات قرآن تختفي البطاقة */});
+    return () => { alive = false; };
+  }, []);
+  const encouragement = useMemo(() => {
+    if (!quranAsset) return null;
+    return resolveEncouragement(pickEntry({behindDays, overloaded, openCount}), quranAsset);
+  }, [quranAsset, behindDays, overloaded, openCount]);
 
   const keepAsIs = () => { writeKept(todayKey); setKept(true); };
   const accept = () => { if (suggestion && onScheduleSmartItem) onScheduleSmartItem(suggestion); };
