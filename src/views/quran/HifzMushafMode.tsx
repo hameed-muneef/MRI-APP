@@ -92,14 +92,6 @@ const archiveFailureLabel = (reason: 'storage' | 'full', isEn: boolean): string 
     : 'ماحصلش تغيير: ماقدرناش نحفظ الخطة في الأرشيف. خطتك الحالية زي ما هي.';
 };
 
-const versesLabel = (count: number, isEn: boolean): string => {
-  if (isEn) return `${toLatinDigits(count)} ${count === 1 ? 'ayah' : 'ayahs'}`;
-  if (count === 0) return 'بدون آيات';
-  if (count === 1) return 'آية واحدة';
-  if (count === 2) return 'آيتان';
-  if (count <= 10) return `${toLatinDigits(count)} آيات`;
-  return `${toLatinDigits(count)} آية`;
-};
 // الجملة كاملة من هنا: الصفر ليه صياغته، ومابيتحطّش قبلها فعل فيطلع كلام مقلوب.
 const completedPortionsLabel = (count: number, isEn: boolean): string => {
   if (isEn) return count === 0 ? 'no portions yet' : `${toLatinDigits(count)} ${count === 1 ? 'portion completed' : 'portions completed'}`;
@@ -711,7 +703,6 @@ export default function HifzMushafMode({asset, notify, onDetailed, onExit, tasks
       : null;
     const newItem = daySet?.items.find(item => item.kind === 'new') ?? null;
     const reviewItems = (daySet?.items ?? []).filter(item => item.kind !== 'new');
-    const reviewVerses = reviewItems.reduce((total, item) => total + item.verseCount, 0);
     // «حفظ» بيفتح مقرر اليوم الجديد، و«مراجعة» بيفتح المستحق بالترتيب: قريبة ثم بعيدة ثم ربط.
     const startMemorize = () => {
       activePlanStepRef.current = activePlan?.currentIndex ?? null;
@@ -767,22 +758,24 @@ export default function HifzMushafMode({asset, notify, onDetailed, onExit, tasks
       {phase === 'entry' ? <div className="hf-entry-body hf-entry-min">
         {summary && <div className="qm-notice" role="status">{summary}</div>}
 
-        <div className="hf-two">
-          <button type="button" className="hf-big" onClick={startMemorize}>
-            <strong>{isEn ? 'Memorize' : 'حفظ'}</strong>
-            {newItem && <small>{newItem.ranges.map(range => localizedRefLabel(asset, range.surah, range.from, range.to, isEn)).join(' · ')}</small>}
-          </button>
+        <div className="hf-start-group">
+          <div className="hf-two">
+            <button type="button" className="hf-big" onClick={startMemorize}>
+              <strong>{isEn ? 'Memorize' : 'حفظ'}</strong>
+              <small>{isEn ? "Today's portion" : 'مقرر اليوم'}</small>
+            </button>
 
-          <button type="button" className="hf-big" onClick={startReview}>
-            <strong>{isEn ? 'Revise' : 'مراجعة'}</strong>
-            {reviewVerses > 0 && <small>{versesLabel(reviewVerses, isEn)}</small>}
+            <button type="button" className="hf-big" onClick={startReview}>
+              <strong>{isEn ? 'Revise' : 'مراجعة'}</strong>
+              <small>{isEn ? 'Due today' : 'المستحق'}</small>
+            </button>
+          </div>
+
+          <button type="button" className="hf-plans-row" onClick={() => setPhase('plans')}>
+            <span>{isEn ? 'My Plans' : 'خططي'}</span>
+            {isEn ? <ChevronRight size={18}/> : <ChevronLeft size={18}/>}
           </button>
         </div>
-
-        <button type="button" className="hf-plans-row" onClick={() => setPhase('plans')}>
-          <span>{isEn ? 'My Plans' : 'خططي'}</span>
-          {isEn ? <ChevronRight size={18}/> : <ChevronLeft size={18}/>}
-        </button>
       </div> : phase === 'plans' ? <div className="hf-entry-body">
         <BilQuranPlansBrowser asset={asset} activePlan={activePlan} onActivatePlan={handleActivatePlan}/>
 
