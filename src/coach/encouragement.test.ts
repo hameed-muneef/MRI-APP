@@ -61,9 +61,9 @@ describe('اختيار البند', () => {
   it('حالة التأخير حسب المدة', () => {
     expect(latenessState({behindDays: 2, overloaded: false})).toBeNull();
     expect(latenessState({behindDays: 3, overloaded: false})).toBe('behind3');
-    expect(latenessState({behindDays: 10, overloaded: false})).toBe('longAbsence');
-    expect(latenessState({behindDays: 45, overloaded: false})).toBe('afraidRestart');
-    expect(latenessState({behindDays: 45, overloaded: true})).toBe('overloaded');
+    expect(latenessState({behindDays: 10, overloaded: false})).toBe('behindWeek');
+    expect(latenessState({behindDays: 45, overloaded: false})).toBe('restartFear');
+    expect(latenessState({behindDays: 45, overloaded: true})).toBe('loadBigger');
   });
 
   it('لو مش متأخر بيدور على القائمة العامة', () => {
@@ -82,7 +82,7 @@ describe('اختيار البند', () => {
 
   it('لو متأخر بياخد بند الحالة', () => {
     expect(pickEntry({behindDays: 4, overloaded: false, openCount: 7}).state).toBe('behind3');
-    expect(pickEntry({behindDays: 60, overloaded: false, openCount: 7}).state).toBe('afraidRestart');
+    expect(pickEntry({behindDays: 60, overloaded: false, openCount: 7}).state).toBe('restartFear');
   });
 
   it('تسمية الآية', () => {

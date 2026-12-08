@@ -3,7 +3,7 @@
 // نص الآية مش مخزّن هنا عن قصد؛ بيتقرأ وقت العرض من ملف القرآن اللي جوه التطبيق
 // (public/quran/quran-hafs-uthmani.json عبر loadQuran)، فالمرجع هو المصدر الوحيد.
 // الاختبار encouragement.test.ts بيتأكد إن كل مرجع موجود فعلًا في الملف.
-export type EncouragementState = 'behind3' | 'longAbsence' | 'afraidRestart' | 'overloaded' | 'general';
+export type EncouragementState = 'behind3' | 'behindWeek' | 'restartFear' | 'loadBigger' | 'general';
 
 export type EncouragementEntry = {
   id: string;
@@ -29,26 +29,26 @@ export const ENCOURAGEMENT_ENTRIES: readonly EncouragementEntry[] = [
     lineEn: 'A few missed days did not undo what you built. Start with one small step today.',
   },
   {
-    id: 'longAbsence-29',
+    id: 'behindWeek-29',
     surah: 29,
     ayahs: [69],
-    state: 'longAbsence',
+    state: 'behindWeek',
     lineAr: 'الرجوع بعد فترة غياب بداية جديدة مش نهاية، وخد أول خطوة على راحتك.',
     lineEn: 'Coming back after a long gap is a new beginning, not an ending. Take the first step at your own pace.',
   },
   {
-    id: 'afraidRestart-39',
+    id: 'restartFear-39',
     surah: 39,
     ayahs: [53],
-    state: 'afraidRestart',
+    state: 'restartFear',
     lineAr: 'اللي فات مش مطلوب منك تعوّضه كله مرة واحدة، ابدأ باللي تقدر عليه النهارده.',
     lineEn: 'You are not asked to make up for everything at once. Start with what you can do today.',
   },
   {
-    id: 'overloaded-23',
+    id: 'loadBigger-23',
     surah: 23,
     ayahs: [62],
-    state: 'overloaded',
+    state: 'loadBigger',
     lineAr: 'خفف الحمل النهارده، وخلي المطلوب أقل من الوقت المتاح.',
     lineEn: 'Lighten today. Keep what is asked smaller than the time you actually have.',
   },

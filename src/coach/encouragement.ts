@@ -29,9 +29,9 @@ export function ayahLabel(ayahs: number[], isEn: boolean): string {
 /** الحالة اللي بتناسب حجم التأخير، أو null لو مش متأخر ٣ أيام. */
 export function latenessState({behindDays, overloaded}: {behindDays: number; overloaded: boolean}): EncouragementState | null {
   if (behindDays < 3) return null;
-  if (overloaded) return 'overloaded';
-  if (behindDays >= 30) return 'afraidRestart';
-  if (behindDays >= 7) return 'longAbsence';
+  if (overloaded) return 'loadBigger';
+  if (behindDays >= 30) return 'restartFear';
+  if (behindDays >= 7) return 'behindWeek';
   return 'behind3';
 }
 
