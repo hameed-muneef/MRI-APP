@@ -130,3 +130,45 @@ test.describe('hifz plan confirmations', () => {
     await expect(page.locator('.hf-archive-row', {hasText: 'أُنجز مقرر واحد'})).toBeVisible({timeout: 10_000});
   });
 });
+
+test.describe('hifz plan archive failures', () => {
+  test.use({viewport: {width: 360, height: 780}});
+
+  const breakArchiveWrites = (page: Page) => page.evaluate(() => {
+    const original = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (key: string, value: string) {
+      if (key === 'rabbani-bilquran-plan-archive-v1') throw new Error('QuotaExceededError');
+      return original.call(this, key, value);
+    };
+  });
+
+  test('a failed archive write aborts the switch and leaves the plan as it was', async ({page}) => {
+    await startPlanWithOneDay(page);
+    const before = await planState(page);
+    await breakArchiveWrites(page);
+
+    await page.locator('.hf-plans-row').click();
+    await page.locator('.hf-plan-card button', {hasText: 'معاينة الجدول'}).nth(1).click();
+    await page.locator('.hf-plan-preview-actions .hf-ok').click();
+    await page.locator('.hf-sheet', {hasText: 'تبديل الخطة؟'}).locator('.hf-ok').click();
+
+    await expect(page.locator('.hf-reading')).toHaveCount(0);
+    expect(await planState(page)).toEqual(before);
+    expect(await archiveState(page)).toEqual([]);
+  });
+
+  test('a failed archive write aborts pausing and leaves the plan active', async ({page}) => {
+    await startPlanWithOneDay(page);
+    const before = await planState(page);
+    await breakArchiveWrites(page);
+
+    await page.locator('.hf-plans-row').click();
+    await page.locator('.hf-link-quiet', {hasText: 'إيقاف الخطة'}).click();
+    await page.locator('.hf-sheet', {hasText: 'إيقاف الخطة؟'}).locator('.hf-ok').click();
+
+    expect(await planState(page)).toEqual(before);
+    expect(await archiveState(page)).toEqual([]);
+    await page.locator('.hf-icon-btn').first().click();
+    await expect(page.locator('.hf-active-plan')).toBeVisible({timeout: 10_000});
+  });
+});

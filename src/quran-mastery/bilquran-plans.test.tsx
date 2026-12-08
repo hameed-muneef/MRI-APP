@@ -165,7 +165,8 @@ describe('bilquran Hifz plans catalog and scheduler', () => {
     const htmlEntry = renderToStaticMarkup(<HifzMushafMode asset={quranAsset} notify={() => {}} />);
     expect(htmlEntry).toContain('خطتي المعتمدة');
     expect(htmlEntry).toContain('من الناس ← البقرة');
-    expect(htmlEntry).toContain('ابدأ مقرر اليوم');
+    expect(htmlEntry).toContain('مجموعة اليوم');
+    expect(htmlEntry).toContain('ابدأ');
     expect(htmlEntry).toContain('خططي');
     // الشاشة بتجاوب سؤال واحد، فمفيش عنوان بيحط المستخدم في وضع الاختيار
     expect(htmlEntry).not.toContain('ماذا تريد اليوم؟');
