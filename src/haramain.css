@@ -16,7 +16,7 @@
 .haramain-tab svg{color:var(--section-accent);flex:none}
 .haramain-tab span{display:flex;flex-direction:column;gap:1px}
 .haramain-tab strong{font-size:14.5px}
-.haramain-tab small{font-size:12px;color:var(--color-body);opacity:.85}
+.haramain-tab small{font-size:12px;color:#6B736B;opacity:1}
 .haramain-tab:hover{border-color:var(--section-accent)}
 .haramain-tab.active{border-color:var(--section-accent);box-shadow:inset 0 0 0 1.5px var(--section-accent)}
 

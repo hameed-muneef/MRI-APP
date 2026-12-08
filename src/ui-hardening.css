@@ -4043,3 +4043,13 @@ html:root:root #root .app .mf-page .mf-surah-band-inner::after {
 html:root:root #root .app .mf-page .mf-surah-band-inner::before { inset-inline-start: 16px; }
 html:root:root #root .app .mf-page .mf-surah-band-inner::after { inset-inline-end: 16px; }
 html:not([data-theme="dark"]):root:root #root .app .mf-page .mf-surah-band-inner { color: #4a300a; }
+
+/* أيقونة تاب قسم القرآن النشط: الـsvg كان بياخد أخضر على أخضر (≈1.0:1) */
+html:root:root:root:root[data-theme="light"] #root .app.app main.main .quran-section-grid button.active .quran-section-icon :is(svg, path, circle, polyline, rect) {
+  color: #FFFFFF !important;
+  stroke: #FFFFFF !important;
+}
+html:root:root:root:root[data-theme="dark"] #root .app.app main.main .quran-section-grid button.active .quran-section-icon :is(svg, path, circle, polyline, rect) {
+  color: #0D1924 !important;
+  stroke: #0D1924 !important;
+}

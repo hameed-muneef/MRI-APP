@@ -1702,3 +1702,12 @@ html[data-theme="dark"] .refl-confirm-delete {
   background: rgba(246, 200, 205, 0.13);
   border-color: rgba(246, 200, 205, 0.32);
 }
+
+/* تباين تاب «وقفة اليوم» النشط في الثيم الفاتح: كان النص #1F2A2A على أخضر #1E6F5C = 2.43:1 */
+html:root:root:root:root[data-theme="light"] #root .app.app main.main .refl-inner-tabs button.is-active,
+html:root:root:root:root[data-theme="light"] #root .app.app main.main .refl-inner-tabs button.is-active :is(span, svg, path, strong) {
+  color: #FFFFFF !important;
+}
+html:root:root:root:root[data-theme="light"] #root .app.app main.main .refl-inner-tabs button.is-active :is(svg, path) {
+  stroke: #FFFFFF !important;
+}

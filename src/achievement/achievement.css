@@ -1357,3 +1357,8 @@
     transform: none;
   }
 }
+
+/* تاريخ «الثلاثاء، 8 ديسمبر» الصغير في هيرو الإنجاز: كان #626E66 على #EEEADE = 4.43:1 */
+html:root:root:root:root[data-theme="light"] #root .app.app main.main .ach-page .ach-range-meta {
+  color: #5C6A62 !important;
+}
