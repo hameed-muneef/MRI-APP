@@ -189,6 +189,8 @@ export default function MushafPages({asset, state, onState, notify, autoPlayToke
   const [reciterId, setReciterId] = useState<number>(() => getSelectedReciterPref()?.reciterId ?? DEFAULT_MP3QURAN_RECITER_ID);
   const [moshafId, setMoshafId] = useState<number>(() => getSelectedReciterPref()?.moshafId ?? 0);
   const [recitersModalOpen, setRecitersModalOpen] = useState(false);
+  // قائمة «المزيد» داخل بطاقة الآية: كل ما لا يخصّ النص يُخفى خلف مدخل واحد.
+  const [sheetMoreOpen, setSheetMoreOpen] = useState(false);
   const [playScope, setPlayScope] = useState<'surah' | 'fromHere' | 'all'>(() => {
     return readPlayScope();
   });
@@ -570,11 +572,13 @@ export default function MushafPages({asset, state, onState, notify, autoPlayToke
   }, []);
 
   const closePopover = useCallback(() => {
+    setSheetMoreOpen(false);
     setActive(null);
   }, []);
 
   // الرجوع يغلق الطبقة الأعلى المفتوحة في المصحف: قائمة القراء أولًا ثم بطاقة الآية، ثم الختمة، ثم العلامات، ثم البحث، ثم المزيد، ثم أدوات التمرير.
   useBackHandler(() => {
+    if (sheetMoreOpen) { setSheetMoreOpen(false); return; }
     if (recitersModalOpen) { setRecitersModalOpen(false); return; }
     if (active) { closePopover(); return; }
     if (khatmahOpen) { setKhatmahOpen(false); setConfirmKhatmahReset(false); return; }
@@ -582,7 +586,7 @@ export default function MushafPages({asset, state, onState, notify, autoPlayToke
     if (searchOpen) { setSearchOpen(false); return; }
     if (moreOpen) { setMoreOpen(false); return; }
     if (toolsOpen) { setToolsOpen(false); }
-  }, Boolean(active || recitersModalOpen || khatmahOpen || bookmarksOpen || searchOpen || moreOpen || toolsOpen));
+  }, Boolean(active || sheetMoreOpen || recitersModalOpen || khatmahOpen || bookmarksOpen || searchOpen || moreOpen || toolsOpen));
 
   const pauseContinuous = useCallback(() => {
     void backgroundAudio.pause();
@@ -850,12 +854,12 @@ export default function MushafPages({asset, state, onState, notify, autoPlayToke
 
   // أثناء فتح لوحة: منع تمرير الصفحة (لتوسيط صحيح وتجنب شريط التمرير).
   useEffect(() => {
-    const open = Boolean(active) || bookmarksOpen || khatmahOpen || recitersModalOpen || searchOpen || moreOpen;
+    const open = Boolean(active) || bookmarksOpen || khatmahOpen || recitersModalOpen || searchOpen || moreOpen || sheetMoreOpen;
     const prevBody = document.body.style.overflow;
     const prevHtml = document.documentElement.style.overflow;
     if (open) { document.body.style.overflow = 'hidden'; document.documentElement.style.overflow = 'hidden'; }
     return () => { document.body.style.overflow = prevBody; document.documentElement.style.overflow = prevHtml; };
-  }, [active, bookmarksOpen, khatmahOpen, recitersModalOpen, searchOpen, moreOpen]);
+  }, [active, bookmarksOpen, khatmahOpen, recitersModalOpen, searchOpen, moreOpen, sheetMoreOpen]);
 
   // انتقال واحد لكل الحالات: صفحات المصحف بتتشال من DOM في الاستماع، فالانتقال
   // بيتسجّل في pendingPage وبيتنفّذ بعد ما الوضع يبقى قراءة.
@@ -1003,6 +1007,7 @@ export default function MushafPages({asset, state, onState, notify, autoPlayToke
     if (!active) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
+        if (sheetMoreOpen) { setSheetMoreOpen(false); return; }
         if (recitersModalOpen) { setRecitersModalOpen(false); return; }
         closePopover();
       }
@@ -1034,7 +1039,7 @@ export default function MushafPages({asset, state, onState, notify, autoPlayToke
         handle.removeEventListener('touchend', onTouchEnd);
       }
     };
-  }, [active, closePopover, recitersModalOpen]);
+  }, [active, closePopover, recitersModalOpen, sheetMoreOpen]);
 
   const meta = pageMeta.get(page);
 
@@ -1415,46 +1420,14 @@ export default function MushafPages({asset, state, onState, notify, autoPlayToke
           <button type="button" className="mf-icon-btn" onClick={() => { closePopover(); }} aria-label={isEn ? 'Close' : 'إغلاق'}><X size={18}/></button>
         </div>
 
-        <div className="mf-sheet-reciter-bar">
-          <label className="mf-sheet-reciter-select">
-            <span className="mf-sheet-reciter-label"><Users size={14} aria-hidden="true"/> {isEn ? 'Reciter' : 'القارئ'}</span>
-            <select
-              value={reciterId}
-              aria-label={isEn ? 'Select reciter for this Ayah or continuous playback' : 'اختيار القارئ لتلاوة الآية أو المواصلة من هنا'}
-              onChange={event => {
-                const id = Number(event.target.value);
-                setReciterId(id);
-                const picked = reciters.find(r => r.id === id);
-                const m = picked ? defaultMoshaf(picked) : undefined;
-                if (m) setMoshafId(m.id);
-              }}
-            >
-              {selectOptionsReciters.map(r => (
-                <option key={r.id} value={r.id}>{r.name}</option>
-              ))}
-            </select>
-          </label>
-          <button
-            type="button"
-            className="mf-btn soft mf-sheet-reciter-more"
-            onClick={() => setRecitersModalOpen(true)}
-            aria-label={isEn ? 'Open all reciters list' : 'فتح قائمة كل القراء'}
-          >
-            <Users size={15} aria-hidden="true"/> {isEn ? 'All Reciters' : 'كل القراء'}
-          </button>
-        </div>
-
         <div className="mf-sheet-actions">
           <button type="button" className={sheetTab === 'tafsir' ? 'mf-btn selected' : 'mf-btn soft'} onClick={() => setSheetTab('tafsir')}>{isEn ? 'Tafsir' : 'تفسير'}</button>
           <button type="button" className={sheetTab === 'translation' ? 'mf-btn selected' : 'mf-btn soft'} onClick={() => setSheetTab('translation')}>{isEn ? 'Translation' : 'ترجمة'}</button>
           <button type="button" className={playingKey === `${active.s}:${active.a}` ? 'mf-btn selected' : 'mf-btn soft'} onClick={() => void playAyah(active)}>
             {audioLoading ? <Loader2 size={18} className="spin"/> : playingKey === `${active.s}:${active.a}` ? <Square size={18}/> : <Play size={18}/>} {isEn ? (playingKey === `${active.s}:${active.a}` ? 'Stop' : 'Play') : 'تشغيل'}
           </button>
-          <button type="button" className="mf-btn soft" onClick={() => { if (active) { const idx = asset.verses.findIndex(v => v.s === active.s && v.a === active.a); if (idx >= 0) { setActive(null); void playContinuousFrom(idx, undefined); } } }}><Play size={18}/> {isEn ? 'Play from here' : 'متواصل من هنا'}</button>
-          <button type="button" className="mf-btn soft" onClick={async () => { await copyText(`${verseBody(active.t)} (${surahTitle(active.s)}: ${num(active.a)})`); notify(isEn ? 'Ayah copied with reference.' : 'نُسخت الآية مع مرجعها.'); }}><Copy size={18}/> {isEn ? 'Copy' : 'نسخ'}</button>
-          <button type="button" className="mf-btn soft" onClick={async () => { const result = await shareText(`${verseBody(active.t)} (${surahTitle(active.s)}: ${num(active.a)})`); notify(result === 'shared' ? (isEn ? 'Share opened.' : 'فُتحت المشاركة.') : (isEn ? 'Ayah copied for sharing.' : 'نُسخت الآية للمشاركة.')); }}><Share2 size={18}/> {isEn ? 'Share' : 'مشاركة'}</button>
-          <button type="button" className={isBookmarked(active) ? 'mf-btn selected' : 'mf-btn soft'} onClick={() => toggleBookmark(active)}>
-            {isBookmarked(active) ? <BookmarkCheck size={18}/> : <Bookmark size={18}/>} {isEn ? 'Bookmark' : 'علامة'}
+          <button type="button" className={sheetMoreOpen ? 'mf-btn selected' : 'mf-btn soft'} onClick={() => setSheetMoreOpen(true)} aria-haspopup="dialog" aria-label={isEn ? 'More actions for this Ayah' : 'أفعال أخرى لهذه الآية'}>
+            <MoreHorizontal size={18}/> {isEn ? 'More' : 'المزيد'}
           </button>
         </div>
 
@@ -1491,6 +1464,27 @@ export default function MushafPages({asset, state, onState, notify, autoPlayToke
             ? `Recitation: ${currentReciter?.name ?? 'Mishary Al-Afasy'} — streams online or plays offline for downloaded Surahs; Mushaf text and cached Tafsir work offline.`
             : `التلاوة: ${currentReciter?.name ?? 'مشاري العفاسي'} — تعمل مباشرة عبر الإنترنت أو دون اتصال للسور المنزَّلة؛ النص والتفسير المحفوظ لا يحتاجان.`}
         </p>
+      </div>
+    </div>}
+
+    {sheetMoreOpen && active && <div className="mf-sheet-backdrop mf-scrim-light" onClick={() => setSheetMoreOpen(false)}>
+      <div className="mf-sheet mf-more-sheet" role="dialog" aria-modal="true" aria-label={isEn ? 'More' : 'المزيد'} onClick={event => event.stopPropagation()}>
+        <div className="mf-drag-handle" aria-hidden="true"/>
+        <button type="button" className="mf-link-row" onClick={() => { setSheetMoreOpen(false); setRecitersModalOpen(true); }}>
+          <span><Users size={16}/> {isEn ? `Reciter · ${currentReciter?.name ?? 'Mishary Al-Afasy'}` : `القارئ · ${currentReciter?.name ?? 'مشاري العفاسي'}`}</span><ForwardChev size={17} aria-hidden="true"/>
+        </button>
+        <button type="button" className="mf-link-row" onClick={() => { const idx = asset.verses.findIndex(v => v.s === active.s && v.a === active.a); if (idx >= 0) { setSheetMoreOpen(false); setActive(null); void playContinuousFrom(idx, undefined); } }}>
+          <span><Play size={16}/> {isEn ? 'Play from here' : 'متواصل من هنا'}</span><ForwardChev size={17} aria-hidden="true"/>
+        </button>
+        <button type="button" className="mf-link-row" onClick={async () => { setSheetMoreOpen(false); await copyText(`${verseBody(active.t)} (${surahTitle(active.s)}: ${num(active.a)})`); notify(isEn ? 'Ayah copied with reference.' : 'نُسخت الآية مع مرجعها.'); }}>
+          <span><Copy size={16}/> {isEn ? 'Copy Ayah' : 'نسخ الآية'}</span><ForwardChev size={17} aria-hidden="true"/>
+        </button>
+        <button type="button" className="mf-link-row" onClick={async () => { setSheetMoreOpen(false); const result = await shareText(`${verseBody(active.t)} (${surahTitle(active.s)}: ${num(active.a)})`); notify(result === 'shared' ? (isEn ? 'Share opened.' : 'فُتحت المشاركة.') : (isEn ? 'Ayah copied for sharing.' : 'نُسخت الآية للمشاركة.')); }}>
+          <span><Share2 size={16}/> {isEn ? 'Share Ayah' : 'مشاركة الآية'}</span><ForwardChev size={17} aria-hidden="true"/>
+        </button>
+        <button type="button" className="mf-link-row" onClick={() => { toggleBookmark(active); setSheetMoreOpen(false); }}>
+          <span>{isBookmarked(active) ? <BookmarkCheck size={16}/> : <Bookmark size={16}/>} {isBookmarked(active) ? (isEn ? 'Remove bookmark' : 'إزالة العلامة') : (isEn ? 'Bookmark' : 'علامة')}</span><ForwardChev size={17} aria-hidden="true"/>
+        </button>
       </div>
     </div>}
 
