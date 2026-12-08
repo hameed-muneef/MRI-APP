@@ -585,7 +585,7 @@ html #root .hf-list-row{display:flex;justify-content:space-between;align-items:c
 html #root .hf-list-row[aria-current="true"]{background:var(--hm-bg)}
 html #root .hf-plans-row{display:flex;align-items:center;justify-content:space-between;width:100%;gap:8px;padding:11px 14px;margin-top:10px;background:#fff;border:1px solid #e5e5e5;border-radius:12px;font-size:15px;color:#222;cursor:pointer}
 html #root .hf-plans-row svg{opacity:.55}
-html[data-theme="dark"] #root .hf-plans-row{background:var(--hm-surface)!important;border-color:var(--hm-border)!important;color:#F3EFE4!important}
+html[data-theme="dark"] #root .hf-plans-row{background:var(--hm-surface);border-color:var(--hm-border);color:#F3EFE4}
 html #root .hf-secondary{display:flex;gap:8px;margin-top:10px}
 html #root .hf-secondary .hf-chip{flex:1}
 html #root .hf-archive-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 12px;margin-top:8px;background:#fff;border:1px solid #e5e5e5;border-radius:12px}
@@ -1232,14 +1232,14 @@ html #root .hf-day-set li{display:flex;align-items:baseline;gap:8px;font-size:14
 html #root .hf-day-set li span{font-weight:600;white-space:nowrap}
 html #root .hf-day-set li small{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#6B6B6B;font-size:12px}
 html #root .hf-day-set li b{white-space:nowrap;font-weight:600;font-size:12.5px;color:#2C4A3F}
-html[data-theme="dark"] #root .hf-day-set{background:var(--hm-surface)!important;border-color:var(--hm-border)!important}
-html[data-theme="dark"] #root .hf-day-set h3,html[data-theme="dark"] #root .hf-day-set li b{color:#9FD0BF!important}
-html[data-theme="dark"] #root .hf-day-set li{color:#F3EFE4!important}
-html[data-theme="dark"] #root .hf-day-set li small{color:#C9C3B4!important}
+html[data-theme="dark"] #root .hf-day-set{background:var(--hm-surface);border-color:var(--hm-border)}
+html[data-theme="dark"] #root .hf-day-set h3,html[data-theme="dark"] #root .hf-day-set li b{color:#9FD0BF}
+html[data-theme="dark"] #root .hf-day-set li{color:#F3EFE4}
+html[data-theme="dark"] #root .hf-day-set li small{color:#C9C3B4}
 
 /* سطر واحد هادي للمخارج الجانبية: حفظ حر · مراجعة */
 html #root .hf-mode-line{display:flex;flex-wrap:wrap;align-items:center;gap:2px;margin:10px 0 0;font-size:13.5px;color:#6b6b6b}
 html #root .hf-mode-line .hf-link{font-size:13.5px;padding:4px 2px;min-height:0;color:#1E6F5C}
 html #root .hf-mode-line .hf-mode-dot{opacity:.5}
-html[data-theme="dark"] #root .hf-mode-line{color:#C9C1B2!important}
-html[data-theme="dark"] #root .hf-mode-line .hf-link{color:#7AD6B8!important}
+html[data-theme="dark"] #root .hf-mode-line{color:#C9C1B2}
+html[data-theme="dark"] #root .hf-mode-line .hf-link{color:#7AD6B8}

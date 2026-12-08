@@ -97,13 +97,14 @@ const daySetKindLabel = (kind: DaySetItem['kind'], isEn: boolean): string => {
   if (kind === 'far') return isEn ? 'Far review' : 'مراجعة بعيدة';
   return isEn ? 'Link to what precedes' : 'ربط الجديد بما قبله';
 };
+// الجملة كاملة من هنا: الصفر ليه صياغته، ومابيتحطّش قبلها فعل فيطلع كلام مقلوب.
 const completedPortionsLabel = (count: number, isEn: boolean): string => {
-  if (isEn) return `${toLatinDigits(count)} ${count === 1 ? 'portion' : 'portions'}`;
+  if (isEn) return count === 0 ? 'no portions yet' : `${toLatinDigits(count)} ${count === 1 ? 'portion completed' : 'portions completed'}`;
   if (count === 0) return 'لا مقررات بعد';
-  if (count === 1) return 'مقرر واحد';
-  if (count === 2) return 'مقرران';
-  if (count <= 10) return `${toLatinDigits(count)} مقررات`;
-  return `${toLatinDigits(count)} مقررًا`;
+  if (count === 1) return 'أُنجز مقرر واحد';
+  if (count === 2) return 'أُنجز مقرران';
+  if (count <= 10) return `أُنجز ${toLatinDigits(count)} مقررات`;
+  return `أُنجز ${toLatinDigits(count)} مقررًا`;
 };
 
 const readSaved = (): Saved | null => {
@@ -755,7 +756,7 @@ export default function HifzMushafMode({asset, notify, onDetailed, onExit, tasks
               <p className="hf-active-plan-meta">
                 {isEn
                   ? `Day ${toLatinDigits(activeCurrentStep.dayNumber)} of ${toLatinDigits(activePlanSteps.length)} · ${toLatinDigits(activePlan.completedIndices.length)} portions completed${activeCurrentStep.isWeeklyMilestone ? ' · Weekly linking milestone' : ''}`
-                  : <>اليوم {toLatinDigits(activeCurrentStep.dayNumber)} من {toLatinDigits(activePlanSteps.length)}{' · '}أُنجز {completedPortionsLabel(activePlan.completedIndices.length, false)}{activeCurrentStep.isWeeklyMilestone ? ' · محطة ربط أسبوعي' : ''}</>}
+                  : <>اليوم {toLatinDigits(activeCurrentStep.dayNumber)} من {toLatinDigits(activePlanSteps.length)}{' · '}{completedPortionsLabel(activePlan.completedIndices.length, false)}{activeCurrentStep.isWeeklyMilestone ? ' · محطة ربط أسبوعي' : ''}</>}
               </p>
             </div>
             <div className="hf-plan-progress" aria-hidden="true">
@@ -814,8 +815,8 @@ export default function HifzMushafMode({asset, notify, onDetailed, onExit, tasks
               <div>
                 <strong>{copy.title}</strong>
                 <small className="hf-list-sub">{isEn
-                  ? `${bilQuranDirectionLabel(entry.direction, true)} · ${completedPortionsLabel(entry.completedIndices.length, true)} completed`
-                  : `${entry.direction === 'nas' ? 'من الناس ← البقرة' : 'من البقرة ← الناس'} · أُنجز ${completedPortionsLabel(entry.completedIndices.length, false)}`}</small>
+                  ? `${bilQuranDirectionLabel(entry.direction, true)} · ${completedPortionsLabel(entry.completedIndices.length, true)}`
+                  : `${entry.direction === 'nas' ? 'من الناس ← البقرة' : 'من البقرة ← الناس'} · ${completedPortionsLabel(entry.completedIndices.length, false)}`}</small>
               </div>
               <button type="button" className="hf-ghost" onClick={() => resumeArchivedPlan(entry)}>{isEn ? 'Resume' : 'استئناف'}</button>
             </div>;
