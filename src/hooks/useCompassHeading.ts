@@ -26,6 +26,8 @@ export interface CompassState {
   source: CompassSource;
   /** دقة مستشعر أندرويد (0 غير موثوق، 3 عالية) — null على الويب. */
   sensorAccuracy: number | null;
+  /** تقدير المنصة لدقة الاتجاه بالدرجات (values[4] في متجه الدوران)، أو null إذا لم يوفّره المستشعر. */
+  sensorAccuracyDeg: number | null;
   /** true فقط عندما يكون الاتجاه مرجعيًا للشمال (native / webkit / absolute) وليس نسبيًا. */
   isReliable: boolean;
   /** الانحراف المغناطيسي المطبّق بالدرجات (موجب شرقًا، سالب غربًا). */
@@ -44,6 +46,8 @@ interface CompassReading {
   sensorAccuracy?: number;
   /** دقة iOS webkitCompassAccuracy بالدرجات (أقل = أدق، >25 يحتاج معايرة) */
   webkitAccuracyDeg?: number;
+  /** تقدير المنصة لدقة الاتجاه بالراديان من متجه الدوران (values[4])، أو -1 إذا لم يوفّره */
+  accuracyRad?: number;
 }
 
 interface CompassProvider {
@@ -226,6 +230,7 @@ class NativeCompassProvider implements CompassProvider {
             gamma: data.roll,
             source: 'native',
             sensorAccuracy: data.accuracy,
+            accuracyRad: typeof data.accuracyRad === 'number' ? data.accuracyRad : undefined,
           });
         });
         if (!this.running) {
@@ -264,6 +269,7 @@ export function useCompassHeading(
   const [hasSensor, setHasSensor] = useState(true);
   const [source, setSource] = useState<CompassSource>(null);
   const [sensorAccuracy, setSensorAccuracy] = useState<number | null>(null);
+  const [sensorAccuracyDeg, setSensorAccuracyDeg] = useState<number | null>(null);
   const [declination, setDeclination] = useState<number>(() =>
     lat !== null && lon !== null ? computeMagneticDeclination(lat, lon) : 0,
   );
@@ -390,7 +396,15 @@ export function useCompassHeading(
 
       provider.start((reading) => {
         if (!mountedRef.current) return;
-        const { heading: rawH, beta, gamma, source: src, sensorAccuracy: nativeAcc, webkitAccuracyDeg } = reading;
+        const {
+          heading: rawH,
+          beta,
+          gamma,
+          source: src,
+          sensorAccuracy: nativeAcc,
+          webkitAccuracyDeg,
+          accuracyRad,
+        } = reading;
         eventCountRef.current += 1;
 
         if (noSensorTimerRef.current !== null) {
@@ -432,10 +446,19 @@ export function useCompassHeading(
           setSource((prev) => (prev === src ? prev : src));
           const nextAcc = typeof nativeAcc === 'number' ? nativeAcc : null;
           setSensorAccuracy((prev) => (prev === nextAcc ? prev : nextAcc));
+          const nextAccDeg =
+            typeof accuracyRad === 'number' && Number.isFinite(accuracyRad) && accuracyRad >= 0
+              ? (accuracyRad * 180) / Math.PI
+              : null;
+          setSensorAccuracyDeg((prev) => (prev === nextAccDeg ? prev : nextAccDeg));
           setHeading(smoothed);
 
+          // المنصة نفسها تقول إن الاتجاه غير مؤكد بأكثر من 10 درجات: هذا أدق من SENSOR_STATUS وحده،
+          // لأن متجه الدوران يبقى «عالي الدقة» على أجهزة كثيرة حتى مع انحراف فعلي.
+          const platformUnsure = typeof accuracyRad === 'number' && accuracyRad >= 0 && (accuracyRad * 180) / Math.PI > 10;
           const needsCalib =
             (src === 'native' && typeof nativeAcc === 'number' && nativeAcc <= 1) ||
+            (src === 'native' && platformUnsure) ||
             (src === 'webkit' && typeof webkitAccuracyDeg === 'number' && webkitAccuracyDeg > 25);
           setStatus(needsCalib ? 'needs-calibration' : 'ready');
         }
@@ -468,6 +491,7 @@ export function useCompassHeading(
     hasSensor,
     source,
     sensorAccuracy,
+    sensorAccuracyDeg,
     isReliable,
     declination,
   };

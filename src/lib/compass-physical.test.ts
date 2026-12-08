@@ -78,13 +78,36 @@ describe('headingFromOrientation مقابل الحقيقة الفيزيائية'
           const h = headingFromOrientation(a.alpha, a.beta, a.gamma, screen);
           const step = diff(h, prev);
           maxJump = Math.max(maxJump, step);
-          if (pitch <= 20 || pitch >= 50) maxJumpOutside = Math.max(maxJumpOutside, step);
+          if (pitch <= 8 || pitch >= 40) maxJumpOutside = Math.max(maxJumpOutside, step);
           prev = h;
         }
-        // الحد النظري: أقصى فرق بين المرجعين 180° موزّعًا على شريط 15° من الميل = 12°/درجة
+        // الحد النظري: أقصى فرق بين المرجعين 180° موزّعًا على شريط 23° من الميل (12°→35°)
         expect(maxJump, `roll=${roll} screen=${screen}`).toBeLessThan(13.5);
         expect(maxJumpOutside, `roll=${roll} screen=${screen}`).toBeLessThan(1.5);
       }
+    }
+  });
+
+  it('مرفوعًا 35° أو أكثر: لفّ الهاتف حول محور الشاشة لا يغيّر الاتجاه (ظهر الهاتف مرجع ثابت)', () => {
+    for (const pitch of [35, 45, 60, 75, 90]) {
+      for (const screen of [0, 90]) {
+        const a0 = w3c(poseR(136.137, pitch, 0));
+        const ref = headingFromOrientation(a0.alpha, a0.beta, a0.gamma, screen);
+        for (const roll of [-45, -30, -15, 15, 30, 45]) {
+          const a = w3c(poseR(136.137, pitch, roll));
+          expect(
+            diff(headingFromOrientation(a.alpha, a.beta, a.gamma, screen), ref),
+            `pitch=${pitch} roll=${roll} screen=${screen}`,
+          ).toBeLessThan(0.01);
+        }
+      }
+    }
+  });
+
+  it('انحدار العطل: ميل 30° مع لفّ 40° كان يقرأ خطأ 32°، والآن أقل من 6°', () => {
+    for (const roll of [-40, 40]) {
+      const a = w3c(poseR(136.137, 30, roll));
+      expect(diff(headingFromOrientation(a.alpha, a.beta, a.gamma, 0), 136.137), `roll=${roll}`).toBeLessThan(6);
     }
   });
 

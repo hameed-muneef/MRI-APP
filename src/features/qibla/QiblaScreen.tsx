@@ -80,11 +80,21 @@ export default function QiblaScreen({ notify }: Props) {
     try { navigator.vibrate?.([90, 60, 160]); } catch { /* ignore */ }
   }, [aligned]);
 
-  const headingSourceLabel = (source: typeof compass.source, accuracy: number | null): string => {
+  const headingSourceLabel = (
+    source: typeof compass.source,
+    accuracy: number | null,
+    accuracyDeg: number | null,
+  ): string => {
     if (compass.permissionState === 'prompt') return isEn ? 'Waiting for compass permission' : 'بانتظار تفعيل البوصلة';
     if (source === null) return '—';
     if (source === 'native') {
       if (accuracy !== null && accuracy <= 1) return isEn ? 'Device Sensor · Needs calibration' : 'مستشعر الجهاز · يحتاج معايرة';
+      // تقدير المنصة نفسه أهم من تصنيف SENSOR_STATUS: كثير من الأجهزة تبقى «عالية» مع انحراف فعلي.
+      if (accuracyDeg !== null && accuracyDeg > 10) {
+        return isEn
+          ? `Device Sensor · Uncertain (±${Math.round(accuracyDeg)}°)`
+          : `مستشعر الجهاز · غير مؤكد (±${Math.round(accuracyDeg)}°)`;
+      }
       if (accuracy === 2) return isEn ? 'Device Sensor · Medium accuracy' : 'مستشعر الجهاز · دقة متوسطة';
       return isEn ? 'Device Sensor · High accuracy' : 'مستشعر الجهاز · دقة عالية';
     }
@@ -214,7 +224,7 @@ export default function QiblaScreen({ notify }: Props) {
           </div>
           <div className="qibla-info-row">
             <span>{isEn ? 'Heading Source' : 'مصدر الاتجاه'}</span>
-            <strong>{headingSourceLabel(compass.source, compass.sensorAccuracy)}</strong>
+            <strong>{headingSourceLabel(compass.source, compass.sensorAccuracy, compass.sensorAccuracyDeg)}</strong>
           </div>
           <div className="qibla-info-row">
             <span>{isEn ? 'Distance to Kaaba' : 'المسافة إلى الكعبة'}</span>
