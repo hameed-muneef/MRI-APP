@@ -81,6 +81,16 @@ export interface GridSearchOptions {
  * Search the grid index using expanding Chebyshev rings around the user's cell.
  * Guarantees accurate boundary handling near cell edges and expands further if needed.
  */
+export interface GridSearchResult {
+  /** أقرب المساجد داخل النطاق، مقطوعة عند limit فقط كصمام أمان. */
+  items: NearbyMosque[];
+  widenedBeyondRadius: boolean;
+  /** عدد كل المساجد داخل النطاق قبل أي قطع (لعرض رقم صادق في الواجهة). */
+  totalWithinRadius: number;
+  /** بُعد أبعد مسجد داخل النطاق نفسه، لا أبعد مسجد معروض. */
+  farthestMeters: number;
+}
+
 export function searchGridIndex(
   index: GridIndex,
   lat: number,
@@ -88,9 +98,9 @@ export function searchGridIndex(
   radiusMeters: number,
   limit: number,
   options: GridSearchOptions = {},
-): { items: NearbyMosque[]; widenedBeyondRadius: boolean } {
+): GridSearchResult {
   if (index.count === 0 || limit <= 0) {
-    return { items: [], widenedBeyondRadius: false };
+    return { items: [], widenedBeyondRadius: false, totalWithinRadius: 0, farthestMeters: 0 };
   }
 
   const centerLatCell = cellCoord(lat);
@@ -116,8 +126,12 @@ export function searchGridIndex(
     collected.filter((m) => m.distanceMeters <= radiusMeters),
   );
 
-  if (withinRadius.length >= limit) {
-    return { items: withinRadius.slice(0, limit), widenedBeyondRadius: false };
+  const totalWithinRadius = withinRadius.length;
+  const farthestMeters = totalWithinRadius > 0 ? withinRadius[totalWithinRadius - 1].distanceMeters : 0;
+
+  if (totalWithinRadius >= limit) {
+    // صمام أمان فقط: النطاق يُغطَّى كاملًا ما لم يتجاوز العدد السقف، والواجهة تقول ذلك صراحة.
+    return { items: withinRadius.slice(0, limit), widenedBeyondRadius: false, totalWithinRadius, farthestMeters };
   }
 
   // If strictly within radius yielded some results (or zero), return what's within radius unless caller asks?
@@ -130,15 +144,15 @@ export function searchGridIndex(
   // wait: what if radiusMeters is large (e.g. 5000m) and we start with ring 0..1 then expand ring by ring up to minRingsForRadius?
   // Let's do true ring-by-ring expansion: start at ring 0..1, and if fewer than `limit` results within `radiusMeters`, expand rings until `minRingsForRadius` is reached;
   // if `withinRadius.length === 0`, return `[]` so the UI "widen radius" empty state works cleanly, while guaranteeing every mosque within `radiusMeters` was checked!
-  if (withinRadius.length > 0) {
-    return { items: withinRadius.slice(0, limit), widenedBeyondRadius: false };
+  if (totalWithinRadius > 0) {
+    return { items: withinRadius, widenedBeyondRadius: false, totalWithinRadius, farthestMeters };
   }
 
   // Also check slightly beyond radius only up to maxFallbackRings? No — if user picks 500 m and nearest is 800 m,
   // returning empty lets the UI show "لا توجد مساجد ضمن 500 م — توسيع النطاق" cleanly!
   // Still expose `widenedBeyondRadius` when callers explicitly want fallback expansion beyond radius if configured.
   void maxFallbackRings;
-  return { items: [], widenedBeyondRadius: false };
+  return { items: [], widenedBeyondRadius: false, totalWithinRadius: 0, farthestMeters: 0 };
 }
 
 export interface CountrySelection {

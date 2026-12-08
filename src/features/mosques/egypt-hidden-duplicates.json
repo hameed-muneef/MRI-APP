@@ -1,0 +1,394 @@
+[
+  {
+    "keptId": "HF_63168",
+    "keptName": "Musab bin Amir mosque",
+    "hiddenId": "1180984107",
+    "hiddenName": "",
+    "meters": 1.5,
+    "reason": "empty-name"
+  },
+  {
+    "keptId": "HF_117473",
+    "keptName": "مسجد المبني الإداري جامعة الأزهر",
+    "hiddenId": "1225407787",
+    "hiddenName": "",
+    "meters": 1,
+    "reason": "empty-name"
+  },
+  {
+    "keptId": "1322303403",
+    "keptName": "مسجد تربانة",
+    "hiddenId": "HF_112399",
+    "hiddenName": "Terbanh Mosque",
+    "meters": 2.2,
+    "reason": "arabic-vs-latin"
+  },
+  {
+    "keptId": "HF_296826",
+    "keptName": "مسجد الصحابة مدينة الشروق",
+    "hiddenId": "1435730858",
+    "hiddenName": "",
+    "meters": 3,
+    "reason": "empty-name"
+  },
+  {
+    "keptId": "HF_296826",
+    "keptName": "مسجد الصحابة مدينة الشروق",
+    "hiddenId": "13196376871",
+    "hiddenName": "",
+    "meters": 1.9,
+    "reason": "empty-name"
+  },
+  {
+    "keptId": "HF_20611",
+    "keptName": "Al Haramein Mosque",
+    "hiddenId": "641480969",
+    "hiddenName": "",
+    "meters": 2.2,
+    "reason": "empty-name"
+  },
+  {
+    "keptId": "HF_83355",
+    "keptName": "مسجد الشيخ صالح الجعفري",
+    "hiddenId": "1149074563",
+    "hiddenName": "",
+    "meters": 1,
+    "reason": "empty-name"
+  },
+  {
+    "keptId": "HF_83355",
+    "keptName": "مسجد الشيخ صالح الجعفري",
+    "hiddenId": "14114073173",
+    "hiddenName": "Masjid syaikh Solah ja'fari",
+    "meters": 2.2,
+    "reason": "arabic-vs-latin"
+  },
+  {
+    "keptId": "HF_24783",
+    "keptName": "مسجد الطالبات",
+    "hiddenId": "1172237853",
+    "hiddenName": "",
+    "meters": 1,
+    "reason": "empty-name"
+  },
+  {
+    "keptId": "HF_216111",
+    "keptName": "مسجد الشيخ دياب شرق",
+    "hiddenId": "1258859743",
+    "hiddenName": "",
+    "meters": 2,
+    "reason": "empty-name"
+  },
+  {
+    "keptId": "12631236228",
+    "keptName": "مسجد المتوكل",
+    "hiddenId": "1275942405",
+    "hiddenName": "",
+    "meters": 1,
+    "reason": "empty-name"
+  },
+  {
+    "keptId": "34204833",
+    "keptName": "جامع الأقمر",
+    "hiddenId": "HF_117930",
+    "hiddenName": "Al-Aqmar Mosque",
+    "meters": 1.1,
+    "reason": "arabic-vs-latin"
+  },
+  {
+    "keptId": "HF_71975",
+    "keptName": "Nasr Mosque",
+    "hiddenId": "167442778",
+    "hiddenName": "",
+    "meters": 2.2,
+    "reason": "empty-name"
+  },
+  {
+    "keptId": "203406726",
+    "keptName": "مسجد الدماطي",
+    "hiddenId": "HF_260588",
+    "hiddenName": "Al Damatti Mosque",
+    "meters": 2.4,
+    "reason": "arabic-vs-latin"
+  },
+  {
+    "keptId": "358418078",
+    "keptName": "مسجد البديع",
+    "hiddenId": "HF_5456",
+    "hiddenName": "Masjid Al- Badee",
+    "meters": 2.4,
+    "reason": "arabic-vs-latin"
+  },
+  {
+    "keptId": "4500594027",
+    "keptName": "مسجد عمر بن عبد العزيز",
+    "hiddenId": "601078537",
+    "hiddenName": "",
+    "meters": 1.5,
+    "reason": "empty-name"
+  },
+  {
+    "keptId": "HF_164368",
+    "keptName": "مسجد التقوى",
+    "hiddenId": "641133714",
+    "hiddenName": "",
+    "meters": 2.4,
+    "reason": "empty-name"
+  },
+  {
+    "keptId": "HF_248334",
+    "keptName": "جامع عثمان بن عفان",
+    "hiddenId": "641479366",
+    "hiddenName": "",
+    "meters": 2.9,
+    "reason": "empty-name"
+  },
+  {
+    "keptId": "881717885",
+    "keptName": "التقوى",
+    "hiddenId": "8200830243",
+    "hiddenName": "",
+    "meters": 2.2,
+    "reason": "empty-name"
+  },
+  {
+    "keptId": "881837585",
+    "keptName": "الرحمة",
+    "hiddenId": "8200830247",
+    "hiddenName": "",
+    "meters": 2.2,
+    "reason": "empty-name"
+  },
+  {
+    "keptId": "HF_92755",
+    "keptName": "مسجد المرحوم خالد",
+    "hiddenId": "1458603256",
+    "hiddenName": "",
+    "meters": 2.3,
+    "reason": "empty-name"
+  },
+  {
+    "keptId": "1481069062",
+    "keptName": "مسجد الصمد",
+    "hiddenId": "HF_286209",
+    "hiddenName": "El Samad mosque",
+    "meters": 2.9,
+    "reason": "arabic-vs-latin"
+  },
+  {
+    "keptId": "1481069063",
+    "keptName": "مسجد العزيز",
+    "hiddenId": "HF_87888",
+    "hiddenName": "Aziz Mosque",
+    "meters": 2.2,
+    "reason": "arabic-vs-latin"
+  },
+  {
+    "keptId": "HF_300235",
+    "keptName": "masjed master express al sokhna",
+    "hiddenId": "1566893366",
+    "hiddenName": "",
+    "meters": 2.2,
+    "reason": "empty-name"
+  },
+  {
+    "keptId": "678457933",
+    "keptName": "السيدة صفية",
+    "hiddenId": "81622461",
+    "hiddenName": "",
+    "meters": 1.1,
+    "reason": "empty-name"
+  },
+  {
+    "keptId": "881717884~dl",
+    "keptName": "مسجد في شلبي",
+    "hiddenId": "8200830242",
+    "hiddenName": "",
+    "meters": 2.2,
+    "reason": "empty-name"
+  },
+  {
+    "keptId": "HF_12589",
+    "keptName": "مسجد شبان المسلمين",
+    "hiddenId": "1106523599",
+    "hiddenName": "",
+    "meters": 2.3,
+    "reason": "empty-name"
+  },
+  {
+    "keptId": "HF_15309",
+    "keptName": "مسجد الكيان العسكري",
+    "hiddenId": "1123841204",
+    "hiddenName": "",
+    "meters": 1,
+    "reason": "empty-name"
+  },
+  {
+    "keptId": "HF_292887",
+    "keptName": "Sports Club Mosque",
+    "hiddenId": "1139027083",
+    "hiddenName": "",
+    "meters": 1.5,
+    "reason": "empty-name"
+  },
+  {
+    "keptId": "1184253805",
+    "keptName": "مسجد الشهداء",
+    "hiddenId": "HF_182873",
+    "hiddenName": "Martyrs - Ahmad Hilmi",
+    "meters": 1.5,
+    "reason": "arabic-vs-latin"
+  },
+  {
+    "keptId": "1954835300",
+    "keptName": "مسجد الرحمن",
+    "hiddenId": "1190823323",
+    "hiddenName": "",
+    "meters": 2.9,
+    "reason": "empty-name"
+  },
+  {
+    "keptId": "HF_179912~dl",
+    "keptName": "مسجد في As Sabheyah WA Izbat Sharkas WA Izbat Raafat",
+    "hiddenId": "1227166312",
+    "hiddenName": "",
+    "meters": 1.5,
+    "reason": "empty-name"
+  },
+  {
+    "keptId": "HF_162466",
+    "keptName": "مسجد ابن مسعود",
+    "hiddenId": "271088259",
+    "hiddenName": "",
+    "meters": 2.4,
+    "reason": "empty-name"
+  },
+  {
+    "keptId": "288784634",
+    "keptName": "مسجد الغفران",
+    "hiddenId": "HF_73294",
+    "hiddenName": "El Ghofran Mosque",
+    "meters": 1.5,
+    "reason": "arabic-vs-latin"
+  },
+  {
+    "keptId": "HF_73071",
+    "keptName": "مسجد مارينا ٧",
+    "hiddenId": "376943197",
+    "hiddenName": "",
+    "meters": 1.5,
+    "reason": "empty-name"
+  },
+  {
+    "keptId": "HF_11936",
+    "keptName": "EL Mustafa Mosque",
+    "hiddenId": "654450919",
+    "hiddenName": "",
+    "meters": 2.9,
+    "reason": "empty-name"
+  },
+  {
+    "keptId": "HF_271308",
+    "keptName": "مسجد السوق",
+    "hiddenId": "875172220",
+    "hiddenName": "",
+    "meters": 1.5,
+    "reason": "empty-name"
+  },
+  {
+    "keptId": "5168372821",
+    "keptName": "دار مناسبات مسجد الشرطة",
+    "hiddenId": "HF_158404",
+    "hiddenName": "Police Mosque",
+    "meters": 1.5,
+    "reason": "arabic-vs-latin"
+  },
+  {
+    "keptId": "6095347285",
+    "keptName": "مسجد سليمان محمود",
+    "hiddenId": "HF_284234",
+    "hiddenName": "Soliman Mahmoud Mosque-Belal Ibn Rabah Chairty",
+    "meters": 1.1,
+    "reason": "arabic-vs-latin"
+  },
+  {
+    "keptId": "6185862030",
+    "keptName": "مسجد مصر للإسكان و التعمير",
+    "hiddenId": "HF_183748",
+    "hiddenName": "Misr LelTameer",
+    "meters": 2.9,
+    "reason": "arabic-vs-latin"
+  },
+  {
+    "keptId": "HF_195150",
+    "keptName": "مسجد قباء",
+    "hiddenId": "1123165347",
+    "hiddenName": "",
+    "meters": 1,
+    "reason": "empty-name"
+  },
+  {
+    "keptId": "14184259801",
+    "keptName": "مسجد علياء",
+    "hiddenId": "HF_86466",
+    "hiddenName": "Aliaa Mosque",
+    "meters": 1.1,
+    "reason": "arabic-vs-latin"
+  },
+  {
+    "keptId": "HF_212431",
+    "keptName": "مسجد سيد الشهداء",
+    "hiddenId": "687745922",
+    "hiddenName": "",
+    "meters": 2.2,
+    "reason": "empty-name"
+  },
+  {
+    "keptId": "a7118f41-4c1b-429c-ac84-6b5e37ac3a4c",
+    "keptName": "مسجد الشهيد عبد المنعم رياض",
+    "hiddenId": "HF_5435",
+    "hiddenName": "El Shohada Mosque",
+    "meters": 1.5,
+    "reason": "arabic-vs-latin"
+  },
+  {
+    "keptId": "HF_208684",
+    "keptName": "مسجد سيدي محمد أبو الدلايل",
+    "hiddenId": "8184dd75-bba1-4010-a549-c63358d9a4d8",
+    "hiddenName": "Sidi Mohamed Abu Aldalail Mosque",
+    "meters": 2.4,
+    "reason": "arabic-vs-latin"
+  },
+  {
+    "keptId": "4bf902df-0149-49b8-9828-a3d755266aa6",
+    "keptName": "مسجد نور النبوة",
+    "hiddenId": "HF_95567",
+    "hiddenName": "Noor Mosque prophecy",
+    "meters": 1.1,
+    "reason": "arabic-vs-latin"
+  },
+  {
+    "keptId": "0e45d1a2-cc18-4712-97a5-5fe2526b35cc",
+    "keptName": "مسجد الهداية المحمدية",
+    "hiddenId": "HF_111620",
+    "hiddenName": "El Hedaya El Mohamadeya Mosque",
+    "meters": 2.2,
+    "reason": "arabic-vs-latin"
+  },
+  {
+    "keptId": "HF_286175",
+    "keptName": "مسجد صالة 3 مطار القاهرة",
+    "hiddenId": "fe6edbaf-6902-4080-9cd4-e595d3f8e609",
+    "hiddenName": "Mosque Hall 3 Cairo Airport",
+    "meters": 1,
+    "reason": "arabic-vs-latin"
+  },
+  {
+    "keptId": "HF_68362",
+    "keptName": "المسجد الغربي",
+    "hiddenId": "HF_132325",
+    "hiddenName": "Maritime Mosque - Kafr Vrciss",
+    "meters": 1.5,
+    "reason": "arabic-vs-latin"
+  }
+]

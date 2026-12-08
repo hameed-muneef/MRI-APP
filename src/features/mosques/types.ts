@@ -46,6 +46,10 @@ export interface FindNearbyResult {
   outsideCoveredRegion: boolean;
   /** True when search widened beyond requested radius because too few results were inside radius. */
   widenedBeyondRadius: boolean;
+  /** عدد كل المساجد داخل النطاق المطلوب قبل أي قطع. */
+  totalWithinRadius: number;
+  /** بُعد أبعد مسجد داخل النطاق المطلوب (لا أبعد مسجد معروض إن قُطعت القائمة). */
+  farthestMeters: number;
   parseMs: number;
   searchMs: number;
 }
