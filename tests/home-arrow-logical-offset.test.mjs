@@ -23,3 +23,11 @@ test('card arrow offset is logical in home-unified-cards.css', async () => {
   assert.match(b, /inset-inline-end:\s*12px\s*!important/);
   assert.doesNotMatch(b, /(^|[\s;])(left|right):/);
 });
+
+test('base .feature-arrow rule in styles.css has no physical left/right', async () => {
+  const css = await readFile(new URL('../src/styles.css', import.meta.url), 'utf8');
+  const m = css.match(/\.feature-arrow\{[^}]*\}/);
+  assert.ok(m, 'base .feature-arrow rule not found');
+  assert.match(m[0], /inset-inline-end:\s*15px/);
+  assert.doesNotMatch(m[0], /(^|[{;])(left|right):/);
+});
