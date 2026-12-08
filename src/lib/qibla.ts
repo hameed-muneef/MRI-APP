@@ -23,11 +23,15 @@ export function shortestAngularDifference(from: number, to: number): number {
   return a;
 }
 
-/** زاوية القبلة (Initial Bearing) من (lat,lon) إلى الكعبة، بالدرجات [0,360). */
-export function qiblaBearing(lat: number, lon: number): number {
-  // حالات حدية
-  if (!Number.isFinite(lat) || !Number.isFinite(lon)) return 0;
-  if (lat < -90 || lat > 90 || lon < -180 || lon > 180) return 0;
+/**
+ * زاوية القبلة (Initial Bearing) من (lat,lon) إلى الكعبة، بالدرجات [0,360).
+ * `null` معناها إن الإحداثيات غير صالحة: مفيش اتجاه نقدر نقوله بثقة.
+ * (قبل كده كانت بترجع 0 = «شمال» بهدوء، والشاشة كانت بتعرض اتجاه وهمي.)
+ */
+export function qiblaBearing(lat: number, lon: number): number | null {
+  // حالات حدية: إحداثيات مش صالحة = مفيش اتجاه
+  if (!Number.isFinite(lat) || !Number.isFinite(lon)) return null;
+  if (lat < -90 || lat > 90 || lon < -180 || lon > 180) return null;
   // المستخدم داخل/قرب الكعبة
   const dLat = Math.abs(lat - KAABA.latitude);
   const dLon = Math.abs(lon - KAABA.longitude);
@@ -74,4 +78,22 @@ export function turnInstruction(deviceHeading: number, qibla: number): { directi
   const abs = Math.abs(diff);
   if (abs <= 3) return { direction: 'aligned', degrees: 0 };
   return { direction: diff > 0 ? 'right' : 'left', degrees: Math.round(abs) };
+}
+
+/**
+ * هل نأكّد للمستخدم إنه «على القبلة»؟ (الاهتزاز والشاشة البيضاء)
+ * التأكيد بيتوقف على دقة المستشعر المعلنة: لو الخطأ المعلن أكبر من الحد، المستشعر نفسه
+ * بيقول إنه مش متأكد، فمينفعش نقول «أنت على القبلة». `null` = المستشعر مش بيبلّغ عن الخطأ
+ * (شائع في بوصلة المتصفح) فبنسمح، ولو عايز نمنع الحالة دي برضه غيّر `allowUnknown` لـfalse.
+ */
+export function qiblaAlignedSignal(opts: {
+  accuracyDeg: number | null;
+  maxAccuracyDeg?: number;
+  allowUnknown?: boolean;
+}): boolean {
+  const limit = opts.maxAccuracyDeg ?? 10;
+  const allowUnknown = opts.allowUnknown ?? true;
+  if (opts.accuracyDeg === null) return allowUnknown;
+  if (!Number.isFinite(opts.accuracyDeg)) return false;
+  return opts.accuracyDeg <= limit;
 }

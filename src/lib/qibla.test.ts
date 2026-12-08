@@ -1,7 +1,7 @@
 // src/lib/qibla.test.ts
 import { describe, it, expect } from 'vitest';
 import {
-  qiblaBearing, haversineKm, distanceToKaabaKm, normalizeAngle,
+  qiblaBearing, haversineKm, distanceToKaabaKm, normalizeAngle, qiblaAlignedSignal,
   shortestAngularDifference, bearingToCardinal, turnInstruction, KAABA,
 } from './qibla';
 
@@ -21,7 +21,7 @@ const REF: Record<string, { lat: number; lon: number; bearing: number }> = {
 describe('qiblaBearing', () => {
   for (const [name, v] of Object.entries(REF)) {
     it(`matches reference for ${name} (≤0.5°)`, () => {
-      const got = qiblaBearing(v.lat, v.lon);
+      const got = qiblaBearing(v.lat, v.lon) ?? NaN;
       expect(Math.abs(shortestAngularDifference(got, v.bearing))).toBeLessThanOrEqual(0.5);
     });
   }
@@ -29,20 +29,20 @@ describe('qiblaBearing', () => {
     expect(qiblaBearing(KAABA.latitude, KAABA.longitude)).toBe(0);
   });
   it('handles ±180 longitude', () => {
-    const a = qiblaBearing(0, 179.9);
-    const b = qiblaBearing(0, -179.9);
+    const a = qiblaBearing(0, 179.9) ?? NaN;
+    const b = qiblaBearing(0, -179.9) ?? NaN;
     expect(Number.isFinite(a) && Number.isFinite(b)).toBe(true);
     expect(a).toBeGreaterThanOrEqual(0);
     expect(a).toBeLessThan(360);
   });
   it('handles poles', () => {
-    expect(Number.isFinite(qiblaBearing(89, 0))).toBe(true);
-    expect(Number.isFinite(qiblaBearing(-89, 0))).toBe(true);
+    expect(qiblaBearing(89, 0)).not.toBeNull();
+    expect(qiblaBearing(-89, 0)).not.toBeNull();
   });
   it('rejects invalid input', () => {
-    expect(qiblaBearing(NaN, 0)).toBe(0);
-    expect(qiblaBearing(0, NaN)).toBe(0);
-    expect(qiblaBearing(100, 0)).toBe(0);
+    expect(qiblaBearing(NaN, 0)).toBeNull();
+    expect(qiblaBearing(0, NaN)).toBeNull();
+    expect(qiblaBearing(100, 0)).toBeNull();
   });
 });
 
@@ -88,4 +88,32 @@ describe('turnInstruction', () => {
   it('right', () => expect(turnInstruction(10, 40)).toEqual({ direction: 'right', degrees: 30 }));
   it('left', () => expect(turnInstruction(40, 10)).toEqual({ direction: 'left', degrees: 30 }));
   it('wrap', () => expect(turnInstruction(350, 10)).toEqual({ direction: 'right', degrees: 20 }));
+});
+
+describe('إحداثيات غير صالحة: مفيش اتجاه بدل «شمال» بهدوء', () => {
+  it('ترجع null لكل إحداثي غير صالح', () => {
+    expect(qiblaBearing(NaN, 31.2)).toBeNull();
+    expect(qiblaBearing(30, Infinity)).toBeNull();
+    expect(qiblaBearing(91, 31)).toBeNull();
+    expect(qiblaBearing(30, 181)).toBeNull();
+    expect(qiblaBearing(-90.5, 0)).toBeNull();
+  });
+});
+
+describe('qiblaAlignedSignal: التأكيد بيتوقف على دقة المستشعر المعلنة', () => {
+  it('دقة معلنة جيدة (≤10°) → نأكّد', () => {
+    expect(qiblaAlignedSignal({accuracyDeg: 0})).toBe(true);
+    expect(qiblaAlignedSignal({accuracyDeg: 10})).toBe(true);
+  });
+  it('دقة معلنة سيئة (>10°) → مفيش تأكيد ولا اهتزاز', () => {
+    expect(qiblaAlignedSignal({accuracyDeg: 10.5})).toBe(false);
+    expect(qiblaAlignedSignal({accuracyDeg: 25})).toBe(false);
+  });
+  it('مستشعر مش بيبلّغ عن الخطأ (null) → مسموح افتراضيًا، وممنوع لو allowUnknown=false', () => {
+    expect(qiblaAlignedSignal({accuracyDeg: null})).toBe(true);
+    expect(qiblaAlignedSignal({accuracyDeg: null, allowUnknown: false})).toBe(false);
+  });
+  it('قيمة غير رقمية → مفيش تأكيد', () => {
+    expect(qiblaAlignedSignal({accuracyDeg: NaN})).toBe(false);
+  });
 });
