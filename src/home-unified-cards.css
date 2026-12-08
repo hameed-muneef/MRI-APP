@@ -109,7 +109,7 @@ html:root:root:root:root:root[data-theme="light"] #root .app.app main.main :is(.
 html:root:root:root:root:root[data-theme="light"] #root .app.app main.main :is(.feature-card[data-view], .wide-card[data-section]) :is(.feature-arrow, .card-arrow) {
   position: absolute !important;
   bottom: 9px !important;
-  left: 12px !important;
+  inset-inline-end: 12px !important;
   width: 12px !important;
   height: 12px !important;
   opacity: .4 !important;
