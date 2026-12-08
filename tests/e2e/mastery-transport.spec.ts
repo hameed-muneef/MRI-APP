@@ -1,4 +1,5 @@
 import {test,expect} from '@playwright/test';
+import {shot} from './shot';
 async function setup(page:import('@playwright/test').Page){
  await page.addInitScript(()=>{
   const Original=window.Audio;
@@ -18,7 +19,7 @@ test('true pause/resume preserves time, rate and evidence; navigation interrupts
  await ui.locator('.qm-card',{has:page.getByRole('heading',{name:'التكرار الصوتي'})}).getByRole('button',{name:'إيقاف مؤقت',exact:true}).click();const before=await audio(page);expect(before.rate).toBe(.75);expect(before.paused).toBe(true);
  await page.waitForTimeout(400);expect((await audio(page)).time).toBeCloseTo(before.time,1);
  expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('rabbani-mastery-v1')!).repetitionEvents.at(-1).completed)).toBe(0);
- await ui.locator('.qm-card',{has:page.getByRole('heading',{name:'التكرار الصوتي'})}).getByRole('button',{name:'استكمال من نفس الموضع',exact:true}).scrollIntoViewIfNeeded();await page.screenshot({path:`/downloads/audio-paused-${info.project.name}.png`});
+ await ui.locator('.qm-card',{has:page.getByRole('heading',{name:'التكرار الصوتي'})}).getByRole('button',{name:'استكمال من نفس الموضع',exact:true}).scrollIntoViewIfNeeded();await page.screenshot({path:shot(`audio-paused-${info.project.name}.png`)});
  await ui.locator('.qm-card',{has:page.getByRole('heading',{name:'التكرار الصوتي'})}).getByRole('button',{name:'استكمال من نفس الموضع',exact:true}).click();await expect.poll(async()=>(await audio(page)).time).toBeGreaterThan(before.time+.15);
  await ui.getByLabel('سرعة التشغيل',{exact:true}).selectOption('1.25');expect((await audio(page)).rate).toBe(1.25);
  await ui.getByRole('button',{name:'الآية التالية',exact:true}).click();await expect(ui).toContainText('الآية المحددة: ٢');await expect(ui.locator('.qm-current-verse')).toHaveCount(0);
