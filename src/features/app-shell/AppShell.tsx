@@ -2,7 +2,7 @@
 // التذييل، وشريط عدم الاتصال، والرسائل القصيرة. تُستقبل ككائن واحد بدل عشرات
 // الـprops، والمحتوى يُمرَّر كأبناء. لا منطق هنا: عرض فقط.
 import {useEffect, useState, type ReactNode} from 'react';
-import {ArrowRight, Check, ChevronLeft, ChevronRight, CreditCard, Settings2, ShieldCheck, UserRound, WifiOff} from 'lucide-react';
+import {ArrowRight, Check, CreditCard, Settings2, ShieldCheck, UserRound, WifiOff} from 'lucide-react';
 import {AppearanceToggle} from '../../AppearanceToggle';
 import {LanguageToggle} from '../../i18n/LanguageToggle';
 import {useT} from '../../i18n/locale';
@@ -20,11 +20,10 @@ import {LOCAL_ONLY} from '../../config';
 import type {AppShellContext} from './app-shell-context';
 
 export function AppShell({shell, canRenderView, children}: {shell: AppShellContext; canRenderView: boolean; children: ReactNode}) {
-  const {view, navigate, navigateBack, user, admin, profile, state, notify, syncStatus, retrySync, isOnline, toast, openAudioCategory, crumbs, onLeave} = shell;
+  const {view, navigate, navigateBack, user, admin, profile, state, notify, syncStatus, retrySync, isOnline, toast, openAudioCategory, onLeave} = shell;
   const {locale, t} = useT();
   const isEn = locale === 'en';
   const isHome = view === 'home';
-  const CrumbSep = isEn ? ChevronRight : ChevronLeft;
   // إشعار عدم الاتصال مؤقت: يظهر عند انقطاع الاتصال ويختفي بعد 5 ثوانٍ،
   // ولا يظهر إطلاقًا في شاشة المصحف (القراءة والتمرير التلقائي) — انظر ui-hardening.css.
   const [offlineNotice, setOfflineNotice] = useState(false);
@@ -129,12 +128,6 @@ export function AppShell({shell, canRenderView, children}: {shell: AppShellConte
                 {isHome && <span className="topbar-brand-sub">{isEn ? 'Guided by Quran & Sunnah' : 'على هدي الكتاب والسنة'}</span>}
               </span>
             </button>
-            {!isHome && (
-              <>
-                <CrumbSep className="crumb-sep" size={14} aria-hidden="true" />
-                <strong className="crumb-current">{crumbs[view]}</strong>
-              </>
-            )}
           </div>
 
           <div className="top-actions">
