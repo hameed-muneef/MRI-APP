@@ -107,6 +107,22 @@ const completedPortionsLabel = (count: number, isEn: boolean): string => {
   return `أُنجز ${toLatinDigits(count)} مقررًا`;
 };
 
+// عنوان الخطة وقوسين ورا بعض كانوا بيتقروا غلط: «(5 أوجه) (5 أشهر)» بقى «· 5 أوجه في 5 أشهر».
+const planHeadline = (title: string, durationLabel: string, isEn: boolean): string => {
+  const match = title.match(/^(.*?)\s*\(([^)]+)\)\s*$/);
+  if (match) return isEn ? `${match[1]} · ${match[2]} in ${durationLabel}` : `${match[1]} · ${match[2]} في ${durationLabel}`;
+  return `${title} · ${durationLabel}`;
+};
+
+// عدّاد المقاطع للصفوف اللي فيها أكتر من مقطع: العدد أولى من سطر بيتقصّ.
+const segmentsLabel = (count: number, isEn: boolean): string => {
+  if (isEn) return `${toLatinDigits(count)} ${count === 1 ? 'segment' : 'segments'}`;
+  if (count === 1) return 'مقطع واحد';
+  if (count === 2) return 'مقطعان';
+  if (count <= 10) return `${toLatinDigits(count)} مقاطع`;
+  return `${toLatinDigits(count)} مقطعًا`;
+};
+
 const readSaved = (): Saved | null => {
   try {
     const pending = localStorage.getItem(PENDING_RANGE_KEY);
@@ -233,6 +249,7 @@ export default function HifzMushafMode({asset, notify, onDetailed, onExit, tasks
   // المستحق اللي اليوم مايستوعبهوش مايفضلش متكدّس: بيتوزّع على الأيام الجاية أوتوماتيك،
   // وبيتقال للمستخدم بصراحة إن الخطة اتحركت.
   const [spread, setSpread] = useState(0);
+  const [expandedSet, setExpandedSet] = useState<DaySetItem['kind'] | null>(null);
   useEffect(() => {
     if (!activePlan || !activeCurrentStep) return;
     const spaced = spaceDaySetBacklog({root: rootRef.current});
@@ -752,7 +769,7 @@ export default function HifzMushafMode({asset, notify, onDetailed, onExit, tasks
                   ? `Active Plan · ${bilQuranDirectionLabel(activePlan.direction, true)}`
                   : `خطتي المعتمدة · ${activePlan.direction === 'nas' ? 'من الناس ← البقرة' : 'من البقرة ← الناس'}`}
               </span>
-              <strong>{activePlanCopy.title} ({activePlanCopy.durationLabel})</strong>
+              <strong>{planHeadline(activePlanCopy.title, activePlanCopy.durationLabel, isEn)}</strong>
               <p className="hf-active-plan-meta">
                 {isEn
                   ? `Day ${toLatinDigits(activeCurrentStep.dayNumber)} of ${toLatinDigits(activePlanSteps.length)} · ${toLatinDigits(activePlan.completedIndices.length)} portions completed${activeCurrentStep.isWeeklyMilestone ? ' · Weekly linking milestone' : ''}`
@@ -765,11 +782,23 @@ export default function HifzMushafMode({asset, notify, onDetailed, onExit, tasks
             <div className="hf-day-set">
               <h3>{isEn ? 'Today’s set' : 'مجموعة اليوم'}</h3>
               <ul>
-                {daySet?.items.map(item => <li key={item.kind}>
-                  <span>{daySetKindLabel(item.kind, isEn)}</span>
-                  <small>{item.ranges.map(range => localizedRefLabel(asset, range.surah, range.from, range.to, isEn)).join(' · ')}</small>
-                  <b>{versesLabel(item.verseCount, isEn)}</b>
-                </li>)}
+                {daySet?.items.map(item => {
+                  const multi = item.ranges.length > 1;
+                  const open = expandedSet === item.kind;
+                  const rangeList = item.ranges.map(range => localizedRefLabel(asset, range.surah, range.from, range.to, isEn)).join(' · ');
+                  if (!multi) return <li key={item.kind}>
+                    <span>{daySetKindLabel(item.kind, isEn)}</span>
+                    <small>{rangeList}</small>
+                    <b>{versesLabel(item.verseCount, isEn)}</b>
+                  </li>;
+                  return <li key={item.kind} className="hf-day-set-multi">
+                    <span>{daySetKindLabel(item.kind, isEn)}</span>
+                    <button type="button" className="hf-day-set-more" aria-expanded={open} onClick={() => setExpandedSet(open ? null : item.kind)}>
+                      {segmentsLabel(item.ranges.length, isEn)} · {versesLabel(item.verseCount, isEn)}
+                    </button>
+                    {open && <small className="hf-day-set-ranges">{rangeList}</small>}
+                  </li>;
+                })}
               </ul>
               {spread > 0 && <p className="hf-list-sub">{isEn
                 ? `${toLatinDigits(spread)} due passages were spread over the coming days so today stays doable.`

@@ -1243,3 +1243,9 @@ html #root .hf-mode-line .hf-link{font-size:13.5px;padding:4px 2px;min-height:0;
 html #root .hf-mode-line .hf-mode-dot{opacity:.5}
 html[data-theme="dark"] #root .hf-mode-line{color:#C9C1B2}
 html[data-theme="dark"] #root .hf-mode-line .hf-link{color:#7AD6B8}
+
+/* صف فيه أكتر من مقطع: العدد والآيات، والمقاطع بتتفتح بالضغط */
+html #root .hf-day-set li.hf-day-set-multi{flex-wrap:wrap}
+html #root .hf-day-set-more{background:none;border:0;padding:2px 0;margin:0;font:inherit;font-size:12.5px;color:#1E6F5C;text-decoration:underline;cursor:pointer;text-align:right}
+html #root .hf-day-set-ranges{flex-basis:100%;margin-top:2px;line-height:1.6}
+html[data-theme="dark"] #root .hf-day-set-more{color:#7AD6B8}
