@@ -24,8 +24,8 @@ export const ENCOURAGEMENTS: readonly Encouragement[] = [
     surahNameEn: "The Consolation",
     ayahs: [5, 6],
     text: "فَإِنَّ مَعَ ٱلۡعُسۡرِ يُسۡرًا ۝٥ إِنَّ مَعَ ٱلۡعُسۡرِ يُسۡرࣰا ۝٦",
-    lineAr: "يومين غياب مش هدّوا اللي بنيته، ابدأ النهارده بخطوة صغيرة.",
-    lineEn: "A couple of missed days did not undo what you built. Start with one small step today.",
+    lineAr: "غياب كام يوم مش هدّ اللي بنيته، ابدأ النهارده بخطوة صغيرة.",
+    lineEn: "A few missed days did not undo what you built. Start with one small step today.",
   },
   {
     state: 'longAbsence',
