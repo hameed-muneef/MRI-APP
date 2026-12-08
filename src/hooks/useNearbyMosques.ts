@@ -45,7 +45,7 @@ export interface ActiveCoords {
   label?: string;
 }
 
-export const RADIUS_OPTIONS = [1000, 5000, 10000, 20000, 40000] as const;
+export const RADIUS_OPTIONS = [1000, 5000, 10000] as const; // ثلاثة أزرار سريعة فقط حتى لا يتجاوز الصف عرض الشاشة؛ أي نطاق آخر (20، 40، 12.5) يُكتب في حقل «نطاق مخصص»
 export const MAX_RADIUS_METERS = 40000;
 export const MIN_RADIUS_METERS = 100;
 export const DEFAULT_RADIUS_METERS = 1000;

@@ -493,9 +493,8 @@
 /* Polish: calmer controls panel and compact cards */
 .mosques-controls{display:grid;gap:12px;padding:14px;border-radius:18px}
 .mosques-control-row{display:grid;gap:12px}
-.mosques-radius-group{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
-.mosques-mode-group{display:grid;grid-template-columns:repeat(auto-fit,minmax(64px,1fr));gap:8px}
-.mosques-chip-btn{justify-content:center;min-height:42px;border-radius:12px;padding-inline:4px;font-size:.85rem}
+.mosques-radius-group,.mosques-mode-group{display:grid;grid-template-columns:repeat(auto-fit,minmax(64px,1fr));gap:8px}
+.mosques-chip-btn{justify-content:center;min-height:42px;border-radius:12px}
 .mosques-radius-custom{display:grid;grid-template-columns:1fr auto;grid-template-areas:"label label" "range num";align-items:center;gap:8px 12px}
 .mosques-radius-custom label{grid-area:label;font-size:.9rem;font-weight:600}
 .mosques-radius-custom input[type=range]{grid-area:range;width:100%;margin:0;accent-color:var(--primary,#1d4e72);height:28px;background:transparent;box-shadow:none;border:0;padding:0}
