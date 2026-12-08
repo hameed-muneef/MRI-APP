@@ -12,6 +12,7 @@ import {sessionAudio} from '../../quran/audio-adapter';
 import {createBrowserRecorder, type SessionRecorder} from '../../quran-mastery/recorder';
 import {buildPageLines, loadPageLines, type LineStart} from './MasteryWorkspace';
 import UnderstandingSheet from './UnderstandingSheet';
+import {requestCoachScreen} from '../../coach/open-coach';
 import {uid} from '../../id';
 import {loadMasteryState, saveMasteryState} from '../../quran-mastery/storage';
 import {useBackHandler} from '../../navigation/useBackHandler';
@@ -778,6 +779,11 @@ export default function HifzMushafMode({asset, notify, onDetailed, onExit, tasks
         </div>
       </div> : phase === 'plans' ? <div className="hf-entry-body">
         <BilQuranPlansBrowser asset={asset} activePlan={activePlan} onActivatePlan={handleActivatePlan}/>
+
+        <button type="button" className="hf-plans-row" onClick={() => requestCoachScreen()}>
+          <span>{isEn ? 'Coach' : 'المدرّب'}</span>
+          {isEn ? <ChevronRight size={18}/> : <ChevronLeft size={18}/>}
+        </button>
 
         {archive.length > 0 && <section className="qm-notice" aria-label={isEn ? 'Archived plans' : 'خطط في الأرشيف'}>
           <h3>{isEn ? 'Archived Plans' : 'خطط في الأرشيف'}</h3>
