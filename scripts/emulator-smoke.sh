@@ -168,4 +168,53 @@ base64 -w0 /tmp/shot.png 2>/dev/null || true
 echo
 echo "SHOT_END"
 
+
+echo "== mushaf play: زر التشغيل لازم يبان غير متاح لو القارئ مش عنده السورة =="
+ui_dump() { adb shell uiautomator dump /sdcard/play.xml >/dev/null 2>&1 || true; adb shell cat /sdcard/play.xml 2>/dev/null | tr -d '\r'; }
+tap_text() {
+  text="$1"; tries="${2:-6}"; i=0; xy=""
+  while [ "$i" -lt "$tries" ]; do
+    xy=$(ui_dump | python3 -c 'import re,sys
+text=sys.argv[1]; data=sys.stdin.read(); out=""
+for m in re.finditer(r"<node[^>]*>", data):
+    tag=m.group(0)
+    t=re.search(r"text=\"([^\"]*)\"", tag)
+    if not t or text not in t.group(1):
+        continue
+    b=re.search(r"bounds=\"\[(\d+),(\d+)\]\[(\d+),(\d+)\]\"", tag)
+    if b:
+        x1,y1,x2,y2=map(int,b.groups())
+        out="%d %d" % ((x1+x2)//2, (y1+y2)//2)
+        break
+print(out)' "$text")
+    if [ -n "$xy" ]; then adb shell input tap $xy >/dev/null 2>&1; echo "tapped '$text' at $xy"; sleep 4; return 0; fi
+    i=$((i+1)); sleep 2
+  done
+  echo "NOTE: '$text' not found in the accessibility tree"; return 1
+}
+tap_text "القرآن" 8 || fail=1
+sleep 2
+tap_text "المصحف الشريف" 8 || fail=1
+sleep 5
+tap_text "الاستماع" 8 || fail=1
+sleep 3
+tap_text "التالي" 6 || true
+sleep 4
+PICKED=0
+if tap_text "محمد البراك" 6; then PICKED=1; fi
+sleep 4
+PLAY_XML=$(ui_dump)
+printf '%s' "$PLAY_XML" > "/tmp/play-ui-$API.xml"
+if printf '%s' "$PLAY_XML" | grep -q "غير متاحة للقارئ"; then
+  echo "ok: زر التشغيل بيبان غير متاح مع قارئ مش عنده السورة"
+elif [ "$PICKED" = "1" ]; then
+  echo "FAIL: اخترنا قارئًا مش عنده السورة لكن حالة «غير متاح» مش ظاهرة"
+  fail=1
+else
+  echo "NOTE: ماقدرناش نختار القارئ من شجرة إمكانية الوصول؛ الحالة مش متحققة في التشغيل ده"
+fi
+adb exec-out screencap -p > "/tmp/play-$API.png" 2>/dev/null || true
+cp "/tmp/play-$API.png" "smoke-out/play-api$API.png" 2>/dev/null || true
+cp "/tmp/play-ui-$API.xml" "smoke-out/play-ui-api$API.xml" 2>/dev/null || true
+
 exit $fail
