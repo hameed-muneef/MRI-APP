@@ -15,28 +15,25 @@ test.describe('hifz hardware back navigation', () => {
     await tab(page, 'hifz').click();
     await expect(page.locator('.hf-entry')).toBeVisible({timeout: 15_000});
 
-    // شاشة فرعية → الدخول
-    await page.getByRole('button', {name: 'حفظ حر', exact: true}).click();
-    await expect(page.locator('.hf-fields')).toBeVisible();
+    // المصحف المفصّل → الرجوع يغلق المصحف ويعود إلى شاشة الدخول للحفظ
+    await page.locator('.hf-plans-row').click();
+    await page.locator('[data-hifz-detailed]').click();
+    const workspace = page.locator('.qm-workspace');
+    await expect(workspace).toBeVisible({timeout: 15_000});
     await back(page);
-    await expect(page.locator('.hf-fields')).toHaveCount(0);
+    await expect(workspace).toHaveCount(0);
     await expect(page.locator('.hf-entry')).toBeVisible();
 
-    // الجلسة → نافذة الإعدادات تُغلق أولًا، ثم الجلسة، دون مغادرة مصحف الحفظ
-    await page.getByRole('button', {name: 'حفظ حر', exact: true}).click();
-    await page.locator('.hf-ok', {hasText: 'موافق'}).click();
-    await expect(page.locator('.hf-reading')).toBeVisible({timeout: 15_000});
-    const scrim = page.locator('.hf-scrim');
-    if (await scrim.count()) await scrim.click();
-    await page.locator('.hf-step', {hasText: 'الاستماع'}).click();
-    await expect(page.locator('.hf-sheet')).toBeVisible();
+    // جلسة داخل المصحف: الرجوع يغلق طبقة المصحف كاملة ويعود إلى شاشة الدخول للحفظ
+    await page.locator('.hf-plans-row').click();
+    await page.locator('[data-hifz-detailed]').click();
+    await expect(workspace).toBeVisible({timeout: 15_000});
+    await workspace.getByRole('navigation', {name: 'مسار الحفظ والمراجعة'}).getByRole('button', {name: 'حفظ جديد', exact: true}).click();
+    await workspace.getByRole('button', {name: 'ابدأ الحفظ', exact: true}).click();
+    await expect(workspace.locator('.qm-steps')).toBeVisible({timeout: 15_000});
     await back(page);
-    await expect(page.locator('.hf-sheet')).toHaveCount(0);
-    await expect(page.locator('.hf-reading')).toBeVisible();
-    await back(page);
-    await expect(page.locator('.hf-reading')).toHaveCount(0);
+    await expect(workspace).toHaveCount(0);
     await expect(page.locator('.hf-entry')).toBeVisible();
-
     // من شاشة الدخول: يعود إلى القسم السابق (التفسير) وليس إلى المصحف
     await back(page);
     await expect(page.locator('.hf-entry')).toHaveCount(0);
