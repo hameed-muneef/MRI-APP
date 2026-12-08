@@ -161,29 +161,11 @@ html:root:root:root:root[data-theme="light"] #root .app.app main.main .quran-sec
   border-color: #1e6f5c !important;
 }
 
-/* top bar: deep navy gradient */
-html:root:root:root:root[data-theme="light"] #root .app.app main.main header.topbar {
-  background: linear-gradient(90deg, #232a4b 0%, #2e3660 100%) !important;
-  color: #f8faff !important;
-  border: 0 !important;
-  box-shadow: 0 2px 10px rgba(46, 40, 34, .18) !important;
-}
-/* الاسم العربي مستثنى: الشريط في الثيم الفاتح خلفيته فاتحة (styles/topbar.css)، فالنص
-   الأبيض هنا كان بيمسحه (تباين ١٫٠٥ مقابل المطلوب ٤٫٥). */
-html:root:root:root:root[data-theme="light"] #root .app.app main.main header.topbar :is(button, a, span, div):not(.notif-panel, .notif-panel *, .topbar-brand-name, .topbar-brand-sub) {
-  background: transparent !important;
-  border-color: transparent !important;
-  box-shadow: none !important;
-  color: #f8faff !important;
-}
-html:root:root:root:root[data-theme="light"] #root .app.app main.main header.topbar :is(svg, path):not(.notif-panel *) {
-  color: #f8faff !important;
-  stroke: #f8faff !important;
-}
-/* عنوان الشريط العلوي: كان بياخد لون النص الغامق بتاع الثيم (كحلي #0F2942) على خلفية كحلية، تباينه ١٫٠٦ */
-html:root:root:root:root[data-theme="light"] #root .app.app main.main header.topbar :is(strong, b, h1, h2, h3, small, p, em, time):not(.home-date-bar *, .notif-panel *) {
-  color: #f8faff !important;
-}
+/* الشريط العلوي في الثيم الفاتح خلفيته فاتحة (--hm-bg من home-premium.css)، وقد كانت هنا
+   كتلة «شريط كحلي متدرّج» تدهن النص والأيقونات بـ #f8faff. خلفيتها الكحلية لم تفز أبدًا
+   بالشريط، فبقي النص شبه الأبيض على شريط فاتح (تباين 1.07). وكانت تعمل بالصدفة فقط لأن
+   :not(a, b, c, d) القديم كان يحتسب صنفًا واحدًا؛ توسيع #168 إلى :not(a):not(b):not(c):not(d)
+   رفع تخصيصها ثلاثة أصناف فصارت تفوز — ومن هنا انقلب لون الأيقونات. أُزيلت الكتلة كاملة. */
 html:root:root:root:root[data-theme="light"] #root .app.app main.main header.topbar .home-date-bar {
   background: #f8faff !important;
   border: 1px solid #DFD5C0 !important;
