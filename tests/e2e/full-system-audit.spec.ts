@@ -169,14 +169,17 @@ test.describe('full-system audit',()=>{
     const problems=collectProblems(page);
     await page.goto('/');
     await sideNav(page,'المحاسبة');
-    await page.getByPlaceholder('اكتب لنفسك فقط...').fill('مراجعة اختبارية');
-    await page.getByRole('button',{name:'حفظ خاص'}).click();
+    await page.getByRole('tab',{name:'كتابة حرة'}).click();
+    await page.getByPlaceholder(/اكتب لنفسك فقط/).fill('مراجعة اختبارية');
+    await page.getByRole('button',{name:/حفظ خاص/}).click();
     await expect(page.locator('.reflection-entry',{hasText:'مراجعة اختبارية'})).toBeVisible();
     await page.reload();
     await sideNav(page,'المحاسبة');
     await expect(page.locator('.reflection-entry',{hasText:'مراجعة اختبارية'})).toBeVisible();
-    await page.locator('.reflection-entry',{hasText:'مراجعة اختبارية'}).getByRole('button',{name:'حذف المراجعة'}).click();
-    await expect(page.locator('.reflection-entry',{hasText:'مراجعة اختبارية'})).toHaveCount(0);
+    const entry=page.locator('.reflection-entry',{hasText:'مراجعة اختبارية'});
+    await entry.getByRole('button',{name:'حذف المراجعة'}).click();
+    await entry.getByRole('button',{name:'تأكيد الحذف'}).click();
+    await expect(entry).toHaveCount(0);
     expect(problems,problems.join('\n')).toEqual([]);
   });
 
