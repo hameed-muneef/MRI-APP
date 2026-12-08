@@ -1,4 +1,5 @@
 import {test,expect,type Page} from '@playwright/test';
+import {openSection} from './nav';
 
 // Unified coach phase 2 (course tasks). Uses the real plan activation flow; runs in Chrome, not on a device.
 const PLAN_KEY='rabbani-bilquran-plan-v1';
@@ -14,7 +15,7 @@ async function activate(page:Page){
 }
 const read=(page:Page)=>page.evaluate(()=>JSON.parse(localStorage.getItem('rabbani-v1')!));
 async function openTasks(page:Page){
-  await page.locator('.mobile-nav').getByRole('button',{name:'حياتي'}).click();
+  await openSection(page, 'حياتي');
   await page.locator('.section-subnav').getByRole('button',{name:'الأجندة'}).click();
 }
 async function prepare(page:Page){

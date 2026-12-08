@@ -1,4 +1,5 @@
 import {expect,test} from '@playwright/test';
+import {shot} from './shot';
 
 async function mockUnderstandingApis(page:import('@playwright/test').Page){
  await page.route('**/api.quran.com/api/v4/tafsirs/**',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({tafsir:{text:'نص تفسير تجريبي للآية.'}})}));
@@ -39,9 +40,9 @@ test('understanding sheet: attribution, gates, private notes, session preserved'
  const stored=await page.evaluate(()=>JSON.parse(localStorage.getItem('rabbani-verse-notes-v1')!));
  expect(stored.notes['1:1'].text).toBe('تدبر تجريبي للآية الأولى');
  await sheet.evaluate(el=>el.scrollTop=0);
- await page.screenshot({path:'/downloads/phase3-sheet-top-360.png'});
+ await page.screenshot({path:shot('phase3-sheet-top-360.png')});
  await sheet.getByRole('button',{name:'حفظ الملاحظة محليًا',exact:true}).scrollIntoViewIfNeeded();
- await page.screenshot({path:'/downloads/phase3-sheet-360.png'});
+ await page.screenshot({path:shot('phase3-sheet-360.png')});
  // الإغلاق يعيد الجلسة كما كانت
  await sheet.getByRole('button',{name:'إغلاق لوحة الفهم',exact:true}).click();
  await expect(ui.locator('h2')).toHaveText('استمع');
@@ -71,7 +72,7 @@ test('non-Hafs reciters carry a listen-only badge in the library',async({page})=
  await expect(badge).toContainText('للاستماع فقط');
  await badge.scrollIntoViewIfNeeded();
  await expect(badge).toBeInViewport();
- await page.screenshot({path:'/downloads/phase3-narration-360.png'});
+ await page.screenshot({path:shot('phase3-narration-360.png')});
 });
 
 test('understanding failure is retryable; source changes retain unsaved notes and Escape restores focus',async({page})=>{

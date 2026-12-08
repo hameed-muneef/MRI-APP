@@ -1,4 +1,5 @@
 import {test,expect,type Page} from '@playwright/test';
+import {openSection} from './nav';
 
 // Unified coach phase 3 (habits and wirds). Fixture state in Chrome, not a device.
 async function open(page:Page,wird:string){
@@ -10,7 +11,7 @@ async function open(page:Page,wird:string){
     localStorage.setItem('rabbani-v1',JSON.stringify(state));
   },wird);
   await page.reload();
-  await page.locator('.mobile-nav').getByRole('button',{name:'حاسب نفسك'}).click();
+  await openSection(page, 'حاسب نفسك');
   await page.getByRole('tab',{name:'زكِّ نفسك'}).click();
 }
 const wirds=(page:Page)=>page.evaluate(()=>JSON.parse(localStorage.getItem('rabbani-v1')!).wirds);

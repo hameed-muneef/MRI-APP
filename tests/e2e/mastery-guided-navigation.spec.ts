@@ -1,4 +1,5 @@
 import {test,expect} from '@playwright/test';
+import {shot} from './shot';
 for(const theme of ['light','dark'])for(const width of [320,390,1280])test(`unified mastery navigation and palette ${theme} ${width}`,async({page})=>{
  await page.setViewportSize({width,height:900});
  await page.addInitScript(t=>localStorage.setItem('rabbani-theme-v1',t),theme);
@@ -19,7 +20,7 @@ for(const theme of ['light','dark'])for(const width of [320,390,1280])test(`unif
  await page.keyboard.press("Tab");
  await nav.locator('[data-quran-tab="hifz"]').focus();
  expect(await nav.locator('[data-quran-tab="hifz"]').evaluate(e=>getComputedStyle(e).outlineStyle)).toBe('solid');
- await nav.screenshot({path:`/downloads/quran-menu-${theme}-${width}.png`});
+ await nav.screenshot({path:shot(`quran-menu-${theme}-${width}.png`)});
  const paths=ui.getByRole('navigation',{name:'مسار الحفظ والمراجعة'});
  await paths.getByRole('button',{name:'مراجعة واسترجاع',exact:true}).click();
  await expect(ui.getByRole('button',{name:'ابدأ الاسترجاع',exact:true})).toBeVisible();
@@ -37,7 +38,7 @@ for(const theme of ['light','dark'])for(const width of [320,390,1280])test(`unif
  expect(JSON.parse(snapshot!).sessions).toHaveLength(1);
  expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('rabbani-mastery-v1')!).sessions.length)).toBe(2);
  await ui.locator('h2').scrollIntoViewIfNeeded();
- await page.screenshot({path:`/downloads/mastery-unified-${theme}-${width}.png`});
+ await page.screenshot({path:shot(`mastery-unified-${theme}-${width}.png`)});
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
  const contrastFailures=await nav.locator('button').evaluateAll(els=>{
   const lum=(s:string)=>{const c=(s.match(/[\d.]+/g)??[]).slice(0,3).map(Number).map(v=>v/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);return .2126*c[0]+.7152*c[1]+.0722*c[2]};
@@ -52,13 +53,13 @@ for(const theme of ['light','dark'])for(const width of [320,390,1280])test(`guid
  await expect(ui.getByRole('button',{name:'ابدأ الحفظ',exact:true})).toBeVisible();
  await expect(ui.getByRole('heading',{name:'تقدم مبني على التقييم الذاتي'})).toBeHidden();
  await expect(ui.locator('.qm-offline')).not.toHaveAttribute('open','');
- await ui.screenshot({path:`/downloads/guided-start-${theme}-${width}.png`});
+ await ui.screenshot({path:shot(`guided-start-${theme}-${width}.png`)});
  await ui.getByRole('button',{name:'ابدأ الحفظ',exact:true}).click();
  await expect(ui.locator('.qm-guidance')).toContainText('الآيات أمامك كاملة');
  const next=ui.getByRole('button',{name:'التالي: افهم',exact:true});const box=await next.boundingBox();expect(box!.y+box!.height).toBeLessThanOrEqual(900);expect(box!.y).toBeGreaterThan(0);
  await expect(page.locator('.quran-section-grid')).toBeHidden();
  await expect(ui.getByLabel('القارئ',{exact:true})).toBeVisible();
- await ui.locator('h2').scrollIntoViewIfNeeded();await page.screenshot({path:`/downloads/guided-session-${theme}-${width}.png`});
+ await ui.locator('h2').scrollIntoViewIfNeeded();await page.screenshot({path:shot(`guided-session-${theme}-${width}.png`)});
  await ui.getByRole('button',{name:'التالي: افهم',exact:true}).click();await expect(ui.locator('.qm-guidance')).toContainText('اقرأ الآيات');
  await ui.getByRole('button',{name:'التالي: احفظ',exact:true}).click();
  await ui.getByRole('button',{name:'اختبار استرجاع كامل',exact:true}).click();await expect(ui.getByRole('status').filter({hasText:'المخفي: ١، ٢، ٣'})).toBeVisible();
@@ -76,8 +77,8 @@ for(const theme of ['light','dark'])test(`one understanding source and simple se
  await ui.getByRole('button',{name:'فهم الآيات',exact:true}).click();const sheet=page.getByRole('dialog',{name:'لوحة فهم الآية'});
  await expect(sheet.getByLabel('التفسير',{exact:true})).toBeVisible();await expect(sheet.getByLabel('الترجمة',{exact:true})).toHaveCount(0);
  await sheet.getByRole('button',{name:'ترجمة',exact:true}).click();await expect(sheet.getByLabel('الترجمة',{exact:true})).toBeVisible();await expect(sheet.getByLabel('التفسير',{exact:true})).toHaveCount(0);
- await sheet.getByRole('button',{name:'معاني الكلمات',exact:true}).click();await expect(sheet.locator('select')).toHaveCount(0);await page.screenshot({path:`/downloads/understanding-simple-${theme}.png`});
+ await sheet.getByRole('button',{name:'معاني الكلمات',exact:true}).click();await expect(sheet.locator('select')).toHaveCount(0);await page.screenshot({path:shot(`understanding-simple-${theme}.png`)});
  await sheet.getByRole('button',{name:'إغلاق لوحة الفهم'}).click();await ui.getByRole('button',{name:'رجوع وحفظ الموضع'}).click();
  await page.goto('/');await page.getByRole('button',{name:/الإعدادات/}).first().click();
- await page.getByRole('tab',{name:'الهدوء والإشعارات',exact:true}).click();await expect(page.getByLabel('مكان ظهور التذكير')).toBeHidden();await page.getByText('خيارات إضافية للتنبيهات',{exact:true}).click();await expect(page.getByLabel('مكان ظهور التذكير')).toBeVisible();await page.screenshot({path:`/downloads/settings-simple-${theme}.png`});
+ await page.getByRole('tab',{name:'الهدوء والإشعارات',exact:true}).click();await expect(page.getByLabel('مكان ظهور التذكير')).toBeHidden();await page.getByText('خيارات إضافية للتنبيهات',{exact:true}).click();await expect(page.getByLabel('مكان ظهور التذكير')).toBeVisible();await page.screenshot({path:shot(`settings-simple-${theme}.png`)});
 });

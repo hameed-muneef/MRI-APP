@@ -1,4 +1,5 @@
 import {test,expect} from '@playwright/test';
+import {shot} from './shot';
 test('local audio download, offline check, resume and delete preserves progress',async({page,context},info)=>{
  await page.route('**/api.quran.com/api/v4/recitations/7/by_ayah/**',route=>route.fulfill({contentType:'application/json',body:JSON.stringify({audio_files:[{url:'https://verses.quran.com/test/audio.mp3'}]})}));
  await page.route('https://verses.quran.com/test/audio.mp3',route=>route.fulfill({contentType:'audio/mpeg',body:Buffer.from('x'.repeat(300))}));
@@ -6,9 +7,9 @@ test('local audio download, offline check, resume and delete preserves progress'
  await ui.getByRole('button',{name:'تنزيل أو استئناف صوت الآيات',exact:true}).click();await expect(ui).toContainText('اكتمل تنزيل آيات السورة');
  const before=await page.evaluate(()=>localStorage.getItem('rabbani-mastery-v1'));
  await context.setOffline(true);await ui.getByRole('button',{name:'فحص وجود الملفات',exact:true}).click();await expect(ui).toContainText('ملفات الحزمة موجودة الآن');
- await ui.getByRole('button',{name:'فحص وجود الملفات',exact:true}).evaluate(e=>e.scrollIntoView({block:'center'}));await page.screenshot({path:`/downloads/phase6-offline-${info.project.name}.png`});
+ await ui.getByRole('button',{name:'فحص وجود الملفات',exact:true}).evaluate(e=>e.scrollIntoView({block:'center'}));await page.screenshot({path:shot(`phase6-offline-${info.project.name}.png`)});
  await ui.getByRole('button',{name:'حذف صوت الآيات',exact:true}).click();await expect(ui.getByRole('button',{name:'فحص وجود الملفات',exact:true})).toHaveCount(0);expect(await page.evaluate(()=>localStorage.getItem('rabbani-mastery-v1'))).toBe(before);
- const persist=ui.getByRole('button',{name:'طلب الاحتفاظ بالتخزين من المتصفح',exact:true});await persist.evaluate(e=>e.scrollIntoView({block:'center'}));await persist.click();await expect(ui).toContainText(/الاحتفاظ|لم يمنح/);await page.screenshot({path:`/downloads/phase6-bottom-${info.project.name}.png`});await context.setOffline(false);
+ const persist=ui.getByRole('button',{name:'طلب الاحتفاظ بالتخزين من المتصفح',exact:true});await persist.evaluate(e=>e.scrollIntoView({block:'center'}));await persist.click();await expect(ui).toContainText(/الاحتفاظ|لم يمنح/);await page.screenshot({path:shot(`phase6-bottom-${info.project.name}.png`)});await context.setOffline(false);
 });
 
 test('downloaded audio decodes and full daily learning flow completes without network',async({page,context})=>{

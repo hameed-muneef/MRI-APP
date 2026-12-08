@@ -1,4 +1,5 @@
 import {test,expect,type Page,type TestInfo} from '@playwright/test';
+import {openSection} from './nav';
 
 // Full-system functional + visual audit (user request 6985412).
 // Walks every view and Quran/Sunnah section, records runtime problems and
@@ -39,7 +40,8 @@ const navMap:Record<string,string>={'home':'الرئيسية','day':'حياتي 
 const navAliases:Record<string,string>={day:'حياتي',quran:'القرآن',haramain:'الحرمين',qibla:'القبلة',mosques:'المساجد',reflect:'المحاسبة'};
 async function sideNav(page:Page,name:string|RegExp){
   const key=Object.keys(navMap).find(k=>navMap[k]===name||navAliases[k]===name);
-  if(key)await page.locator('.mobile-nav').getByRole('button',{name:navMap[key]}).click();
+  if(key==='day'||key==='reflect')await openSection(page,navMap[key]);
+  else if(key)await page.locator('.mobile-nav').getByRole('button',{name:navMap[key]}).click();
   else if(name==='الإعدادات')await page.locator('button.topbar-settings').click();
   else if(name==='الرئيسية')await page.locator('.mobile-nav').getByRole('button',{name:'الرئيسية'}).click();
   else throw new Error(`unknown nav ${name}`);
