@@ -1,5 +1,5 @@
 import {Fragment, useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent} from 'react';
-import {Bell, BellOff, BellRing, CalendarClock, CheckCircle2, Clock3, MoreHorizontal, RotateCcw} from 'lucide-react';
+import {Bell, BellOff, CalendarClock, CheckCircle2, Clock3, MoreHorizontal, RotateCcw} from 'lucide-react';
 import type {Period, Task, TaskSchedule, Wird} from '../../app-state';
 import type {Goal} from '../../goal-plan';
 import {goalStepCompletionKey, goalSteps} from '../../goal-plan';
@@ -126,7 +126,6 @@ export default function TodayTasksView({
   onOpenHifzTask,
   onOpenPlanTask,
   onBack,
-  onOpenNotificationSettings,
   onCompletePlanDay,
   onOpenWirds,
 }: Props) {
@@ -531,19 +530,6 @@ export default function TodayTasksView({
       );
     }
   };
-
-  const globalPaused = !prefs.global_enabled || prefs.dnd_enabled || prefs.categories?.task === false;
-  const activeSummary = isEn
-    ? (globalPaused || !taskSettings.enabled
-        ? 'Agenda reminders are paused'
-        : taskSettings.remind_before_minutes > 0
-          ? `Remind ${taskSettings.remind_before_minutes} min before`
-          : 'Remind at scheduled time')
-    : (globalPaused || !taskSettings.enabled
-        ? 'تذكير الأجندة موقوف حاليًا'
-        : taskSettings.remind_before_minutes > 0
-          ? `تذكير قبل الموعد بـ ${toAr(taskSettings.remind_before_minutes)} دقيقة`
-          : 'تذكير عند حلول الموعد');
 
   const doneInActivePeriod = useMemo(
     () =>
@@ -1071,16 +1057,6 @@ export default function TodayTasksView({
             </ul>
           </details>
         )}
-
-        <button
-          type="button"
-          className="soft-btn task-notif-link agenda-notif-footer"
-          onClick={() => onOpenNotificationSettings?.()}
-          aria-label={isEn ? 'Configure agenda reminders in notifications' : 'ضبط تذكيرات الأجندة من التنبيهات'}
-        >
-          <BellRing size={15} aria-hidden="true"/>
-          <span>{activeSummary} · {isEn ? 'Reminder Settings' : 'إعدادات التذكير'}</span>
-        </button>
 
         <div className="today-tasks-back">
           <button type="button" className="soft-btn" onClick={onBack}>{isEn ? 'Back to My Day with Allah' : 'العودة إلى يومي مع الله'}</button>
