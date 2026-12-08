@@ -283,6 +283,19 @@ test.describe('full-system audit',()=>{
         const title=page.locator('main h1').first();
         await expect(title).toBeVisible();
         await expect.poll(async()=>title.evaluate(s=>s.scrollWidth<=s.clientWidth+1)).toBe(true);
+        const bar=page.locator('.topbar .crumb-current');
+        await expect(bar).toHaveCSS('opacity','0');
+        await expect.poll(async()=>bar.evaluate(s=>s.scrollWidth<=s.clientWidth+1)).toBe(true);
+        // مفيش فاصل crumb في الشريط: مفيش أصل يتفصل عنه.
+        await expect(page.locator('.topbar .crumb-sep')).toHaveCount(0);
+        if(nav==='المساجد'){
+          await page.mouse.move(width/2,420);
+          await page.mouse.wheel(0,900);
+          await expect(bar).toHaveCSS('opacity','1',{timeout:4000});
+          await expect.poll(async()=>bar.evaluate(s=>s.scrollWidth<=s.clientWidth+1)).toBe(true);
+          await page.mouse.wheel(0,-900);
+          await expect(bar).toHaveCSS('opacity','0',{timeout:4000});
+        }
       }
     }
     await page.locator('[data-testid="language-toggle"]').click();
@@ -294,6 +307,17 @@ test.describe('full-system audit',()=>{
         const title=page.locator('main h1').first();
         await expect(title).toBeVisible();
         await expect.poll(async()=>title.evaluate(s=>s.scrollWidth<=s.clientWidth+1)).toBe(true);
+        const bar=page.locator('.topbar .crumb-current');
+        await expect(bar).toHaveCSS('opacity','0');
+        await expect.poll(async()=>bar.evaluate(s=>s.scrollWidth<=s.clientWidth+1)).toBe(true);
+        if(nav==='Nearby Mosques'){
+          await page.mouse.move(width/2,420);
+          await page.mouse.wheel(0,900);
+          await expect(bar).toHaveCSS('opacity','1',{timeout:4000});
+          await expect.poll(async()=>bar.evaluate(s=>s.scrollWidth<=s.clientWidth+1)).toBe(true);
+          await page.mouse.wheel(0,-900);
+          await expect(bar).toHaveCSS('opacity','0',{timeout:4000});
+        }
       }
     }
   });
