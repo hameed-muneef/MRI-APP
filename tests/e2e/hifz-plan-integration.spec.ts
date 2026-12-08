@@ -36,7 +36,7 @@ test.describe('hifz plan integration', () => {
 
   test('daily completion advances once, persists on reload, and the plans card matches', async ({page}) => {
     await openHifz(page);
-    await page.locator('.hf-plan-launch').click();
+    await page.locator('.hf-plans-row').click();
     await page.locator('.hf-plan-card button', {hasText: 'معاينة الجدول'}).first().click();
     await page.locator('.hf-plan-preview-actions .hf-ok').click();
     await expect(page.locator('.hf-reading')).toBeVisible({timeout: 15_000});
@@ -45,7 +45,7 @@ test.describe('hifz plan integration', () => {
     expect(before.completedIndices).toEqual([]);
 
     await finishDay(page);
-    await expect(page.locator('.hf-active-plan')).toBeVisible();
+    await expect(page.locator('.hf-entry-body .hf-big').first()).toBeVisible();
     const after = await planState(page);
     expect(after.planId).toBe(before.planId);
     expect(after.completedIndices).toEqual([0]);
@@ -63,12 +63,14 @@ test.describe('hifz plan integration', () => {
     expect(reloaded.currentIndex).toBe(1);
     await page.locator('.mobile-nav button', {hasText: 'القرآن'}).click();
     await page.locator('.quran-section-grid button[data-quran-tab="hifz"]').click();
+    // بطاقة الخطة بقت جوّه «خططي» في شاشة المصحف، مش على صفحة القرآن
+    await page.locator('.hf-plans-row').click();
     const card = page.locator('.quran-plans-card');
     await expect(card).toContainText('اليوم 2');
     await expect(card).toContainText('1 مكتمل');
 
     // فتح مقرر اليوم من البطاقة يبدأ المقرر رقم 2 في المصحف ولا يغيّر التقدم قبل الإتمام
-    await page.locator('.hf-active-plan button', {hasText: 'ابدأ مقرر اليوم'}).click();
+    await card.locator('button', {hasText: 'ابدأ مقرر اليوم'}).click();
     await expect(page.locator('.hf-reading')).toBeVisible({timeout: 15_000});
     const reopened = await planState(page);
     expect(reopened.currentIndex).toBe(1);
@@ -80,7 +82,7 @@ test.describe('hifz plan integration', () => {
       await page.setViewportSize({width: 320, height: 568});
       await openHifz(page);
       await page.evaluate(t => document.documentElement.setAttribute('data-theme', t), theme);
-      await page.locator('.hf-plan-launch').click();
+      await page.locator('.hf-plans-row').click();
       await page.locator('.hf-plan-card button', {hasText: 'معاينة الجدول'}).first().click();
       await page.locator('.hf-plan-preview-actions .hf-ok').click();
       await expect(page.locator('.hf-tip')).toBeVisible({timeout: 15_000});
@@ -108,7 +110,7 @@ test.describe('hifz plan integration', () => {
       await page.setViewportSize({width: 320, height: 568});
       await openHifz(page);
       await page.evaluate(t => document.documentElement.setAttribute('data-theme', t), theme);
-      await page.locator('.hf-plan-launch').click();
+      await page.locator('.hf-plans-row').click();
       await page.locator('.hf-plan-card button', {hasText: 'معاينة الجدول'}).first().click();
       await page.locator('.hf-plan-preview-actions .hf-ok').click();
       await expect(page.locator('.hf-reading')).toBeVisible({timeout: 15_000});

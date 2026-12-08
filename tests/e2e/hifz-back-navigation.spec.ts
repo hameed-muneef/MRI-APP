@@ -16,14 +16,14 @@ test.describe('hifz hardware back navigation', () => {
     await expect(page.locator('.hf-entry')).toBeVisible({timeout: 15_000});
 
     // شاشة فرعية → الدخول
-    await page.locator('.hf-choice', {hasText: 'حفظ'}).first().click();
+    await page.getByRole('button', {name: 'حفظ حر', exact: true}).click();
     await expect(page.locator('.hf-fields')).toBeVisible();
     await back(page);
     await expect(page.locator('.hf-fields')).toHaveCount(0);
     await expect(page.locator('.hf-entry')).toBeVisible();
 
     // الجلسة → نافذة الإعدادات تُغلق أولًا، ثم الجلسة، دون مغادرة مصحف الحفظ
-    await page.locator('.hf-choice', {hasText: 'حفظ'}).first().click();
+    await page.getByRole('button', {name: 'حفظ حر', exact: true}).click();
     await page.locator('.hf-ok', {hasText: 'موافق'}).click();
     await expect(page.locator('.hf-reading')).toBeVisible({timeout: 15_000});
     const scrim = page.locator('.hf-scrim');

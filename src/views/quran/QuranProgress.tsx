@@ -1,33 +1,36 @@
 import {useMemo} from 'react';
-import {dashboard} from '../../quran-mastery/planning';
 import {loadMasteryState} from '../../quran-mastery/storage';
 import {BookOpen, Brain, Clock3, Sparkles, Trash2, TrendingUp} from 'lucide-react';
 import type {QuranAsset, QuranLearningState} from '../../quran/types';
 import {
   consistency, masteredJuzCount, memorizationStats, planProgress, readingStats, dateKey
 } from '../../quran/learning';
+import {verseCoverage} from '../../achievement/selectors';
 import {EmptyNote, ProgressBar} from './ui';
 import {toLatinDigits} from '../../lib/ui-numbers';
 import {useLocale} from '../../i18n/locale';
 import {localizedRefLabel, routineKindLabel} from './i18n-helpers';
 
 type Props = {
-  rootMemorization?: {memorizedVerses: number; masteredVerses: number};
   asset: QuranAsset;
   state: QuranLearningState;
   onState: (next: QuranLearningState) => void;
   notify: (text: string) => void;
 };
 
-export default function QuranProgress({asset, state, onState, notify, rootMemorization}: Props) {
+export default function QuranProgress({asset, state, onState, notify}: Props) {
   const isEn = useLocale() === 'en';
   const surahCounts = useMemo(() => new Map(asset.surahs.map(surah => [surah.n, surah.ayahs])), [asset]);
   const reading = readingStats(state.history);
-  const rootMetrics = useMemo(() => { try { const m = dashboard(loadMasteryState()); return {memorizedVerses: m.started, masteredVerses: m.mastered}; } catch { return undefined; } }, []);
-  rootMemorization = rootMemorization ?? rootMetrics;
   const legacyMemorization = memorizationStats(state.passages, state.revisionEvents, surahCounts);
-  // الجلسات الجديدة محفوظة في مخزن الإتقان؛ يُعرض الأكبر من المصدرين دون جمعهما لتفادي العدّ المزدوج.
-  const memorization = rootMemorization ? {...legacyMemorization, memorizedVerses: Math.max(legacyMemorization.memorizedVerses, rootMemorization.memorizedVerses), masteredVerses: Math.max(legacyMemorization.masteredVerses, rootMemorization.masteredVerses)} : legacyMemorization;
+  // الاتحاد بمفتاح الآية نفسه: verseCoverage يجمع المقاطع القديمة وجلسات الإتقان آيةً بآية،
+  // فمافيش عدّ مزدوج ولا حاجة لأخذ الأكبر من المصدرين.
+  const coverage = useMemo(() => {
+    try { return verseCoverage(loadMasteryState(), state); } catch { return null; }
+  }, [state.passages, state.revisionEvents]);
+  const memorization = coverage
+    ? {...legacyMemorization, memorizedVerses: coverage.started, masteredVerses: coverage.mastered}
+    : legacyMemorization;
   const juz = masteredJuzCount(asset, state.passages);
   const streak = consistency(state.activityLog);
   const plans = state.plans.filter(plan => plan.contentType === 'quran');

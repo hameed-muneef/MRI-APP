@@ -401,6 +401,81 @@ export function saveActiveBilQuranPlan(state: ActiveBilQuranPlanState): ActiveBi
   return normalized;
 }
 
+export const BILQURAN_PLAN_ARCHIVE_KEY = 'rabbani-bilquran-plan-archive-v1';
+/** سقف حماية من التلف، مش سياسة تقليم: سجل الخطة صغير، وماحدش هيوصله. */
+export const BILQURAN_PLAN_ARCHIVE_CAP = 200;
+
+export interface ArchivedBilQuranPlan extends ActiveBilQuranPlanState {
+  archivedAt: string;
+}
+
+/** الخطط المؤرشفة بتقدمها، الأحدث الأول. */
+export function loadBilQuranPlanArchive(): ArchivedBilQuranPlan[] {
+  try {
+    if (typeof window === 'undefined' || !window.localStorage) return [];
+    const raw = window.localStorage.getItem(BILQURAN_PLAN_ARCHIVE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw) as Partial<ArchivedBilQuranPlan>[];
+    if (!Array.isArray(parsed)) return [];
+    return parsed.flatMap(entry => {
+      if (!entry || typeof entry.planId !== 'string' || !findBilQuranPlan(entry.planId)) return [];
+      return [{
+        planId: entry.planId,
+        direction: entry.direction === 'nas' ? 'nas' as const : 'baqarah' as const,
+        currentIndex: typeof entry.currentIndex === 'number' && entry.currentIndex >= 0 ? Math.floor(entry.currentIndex) : 0,
+        completedIndices: Array.isArray(entry.completedIndices)
+          ? [...new Set(entry.completedIndices.filter((n): n is number => typeof n === 'number' && n >= 0))].sort((a, b) => a - b)
+          : [],
+        startedAt: typeof entry.startedAt === 'string' ? entry.startedAt : new Date().toISOString(),
+        updatedAt: typeof entry.updatedAt === 'string' ? entry.updatedAt : new Date().toISOString(),
+        archivedAt: typeof entry.archivedAt === 'string' ? entry.archivedAt : new Date().toISOString(),
+      }];
+    });
+  } catch {
+    return [];
+  }
+}
+
+/** يرجّع false لو الكتابة فشلت أو مااتأكدتش بالقراءة؛ المتصل لازم يوقف العملية. */
+function saveBilQuranPlanArchive(list: ArchivedBilQuranPlan[]): boolean {
+  try {
+    if (typeof window === 'undefined' || !window.localStorage) return false;
+    const raw = JSON.stringify(list);
+    window.localStorage.setItem(BILQURAN_PLAN_ARCHIVE_KEY, raw);
+    if (window.localStorage.getItem(BILQURAN_PLAN_ARCHIVE_KEY) !== raw) return false;
+    window.dispatchEvent?.(new Event(BILQURAN_PLAN_CHANGED_EVENT));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export type ArchiveResult =
+  | {ok: true; list: ArchivedBilQuranPlan[]}
+  | {ok: false; reason: 'storage' | 'full'; list: ArchivedBilQuranPlan[]};
+
+/** ينقل خطة لتقدمها للأرشيف بدل ما يمسحها؛ الخطة المؤرشفة بنفس الاتجاه بتتحدّث في مكانها.
+ * لو الحفظ فشل أو السقف اتملأ، بيرجّع ok:false والمتصل مايكملش العملية. */
+export function archiveBilQuranPlan(state: ActiveBilQuranPlanState | null): ArchiveResult {
+  const current = loadBilQuranPlanArchive();
+  if (!state) return {ok: true, list: current};
+  const entry: ArchivedBilQuranPlan = {
+    ...state,
+    completedIndices: [...new Set(state.completedIndices)].sort((a, b) => a - b),
+    archivedAt: new Date().toISOString(),
+  };
+  const rest = current.filter(item => !(item.planId === entry.planId && item.direction === entry.direction));
+  if (rest.length >= BILQURAN_PLAN_ARCHIVE_CAP) return {ok: false, reason: 'full', list: current};
+  const next = [entry, ...rest];
+  return saveBilQuranPlanArchive(next) ? {ok: true, list: next} : {ok: false, reason: 'storage', list: current};
+}
+
+export function removeArchivedBilQuranPlan(planId: string, direction: BilQuranDirection): ArchivedBilQuranPlan[] {
+  const next = loadBilQuranPlanArchive().filter(item => !(item.planId === planId && item.direction === direction));
+  saveBilQuranPlanArchive(next);
+  return next;
+}
+
 export function clearActiveBilQuranPlan(): void {
   try {
     if (typeof window !== 'undefined' && window.localStorage) {

@@ -583,6 +583,18 @@ html #root .hf-list-sub{text-align:center;margin:0;font-size:13px;opacity:.7}
 html #root .hf-list-group{font-size:12.5px;padding:6px 8px;background:var(--hm-bg);border-radius:8px}
 html #root .hf-list-row{display:flex;justify-content:space-between;align-items:center;min-height:48px;background:#fff;border:0;border-bottom:1px solid #e5e5e5;border-radius:0;font-size:15.5px;color:#222;text-align:right;padding:8px 6px}
 html #root .hf-list-row[aria-current="true"]{background:var(--hm-bg)}
+html #root .hf-plans-row{display:flex;align-items:center;justify-content:space-between;width:100%;gap:8px;padding:11px 14px;margin-top:10px;background:#fff;border:1px solid #e5e5e5;border-radius:12px;font-size:15px;color:#222;cursor:pointer}
+html #root .hf-plans-row svg{opacity:.55}
+html[data-theme="dark"] #root .hf-plans-row{background:var(--hm-surface);border-color:var(--hm-border);color:#F3EFE4}
+html #root .hf-secondary{display:flex;gap:8px;margin-top:10px}
+html #root .hf-secondary .hf-chip{flex:1}
+html #root .hf-archive-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 12px;margin-top:8px;background:#fff;border:1px solid #e5e5e5;border-radius:12px}
+html #root .hf-archive-row>div{display:flex;flex-direction:column;gap:2px;min-width:0;text-align:right}
+html #root .hf-archive-row strong{font-size:15px;color:#222}
+html #root .hf-archive-row small{font-size:12px;color:#6b6b6b}
+html[data-theme="dark"] #root .hf-archive-row{background:var(--hm-surface)!important;border-color:var(--hm-border)!important}
+html[data-theme="dark"] #root .hf-archive-row strong{color:#F3EFE4!important}
+html[data-theme="dark"] #root .hf-archive-row small{color:#C9C3B4!important}
 html #root:has(.hf-reading) .mobile-nav,html #root:has(.hf-reading) .scroll-top-fab-dock{display:none!important}
 html[data-theme="dark"] #root .hf-reading,html[data-theme="dark"] #root .hf-top{background:var(--hm-surface-2);color:#F3EFE4;border-color:var(--hm-border)}
 html[data-theme="dark"] #root .hf-bottom{background:var(--hm-surface-2);border-top-color:var(--hm-border)}
@@ -1207,3 +1219,48 @@ html[data-theme="dark"] #root .hf-legend b{color:#7AD6B8}
   html #root .hf-legend-extra{display:none}
   html #root .hf-tip-ok{margin-top:6px;padding:6px 16px}
 }
+
+/* الإجراءات الثانوية في شاشة الدخول: أزرار صغيرة جنب بعضها، مش كروت كبيرة */
+html #root .hf-secondary .hf-choice{min-height:0;padding:10px 12px;border-radius:12px;font-size:14.5px}
+html #root .hf-secondary .hf-choice span{font-size:14.5px}
+
+/* مجموعة اليوم: أربع بنود بعدّاداتها وزر واحد */
+html #root .hf-day-set{margin-top:10px;padding:10px 12px;border:1px solid #e5e5e5;border-radius:12px;background:#fff}
+html #root .hf-day-set h3{margin:0 0 8px;font-size:14px;color:#2C4A3F}
+html #root .hf-day-set ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+html #root .hf-day-set li{display:flex;align-items:baseline;gap:8px;font-size:14px;color:#222}
+html #root .hf-day-set li span{font-weight:600;white-space:nowrap}
+html #root .hf-day-set li small{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#6B6B6B;font-size:12px}
+html #root .hf-day-set li b{white-space:nowrap;font-weight:600;font-size:12.5px;color:#2C4A3F}
+html[data-theme="dark"] #root .hf-day-set{background:var(--hm-surface);border-color:var(--hm-border)}
+html[data-theme="dark"] #root .hf-day-set h3,html[data-theme="dark"] #root .hf-day-set li b{color:#9FD0BF}
+html[data-theme="dark"] #root .hf-day-set li{color:#F3EFE4}
+html[data-theme="dark"] #root .hf-day-set li small{color:#C9C3B4}
+
+/* سطر واحد هادي للمخارج الجانبية: حفظ حر · مراجعة */
+html #root .hf-mode-line{display:flex;flex-wrap:wrap;align-items:center;gap:2px;margin:10px 0 0;font-size:13.5px;color:#6b6b6b}
+html #root .hf-mode-line .hf-link{font-size:13.5px;padding:4px 2px;min-height:0;color:#1E6F5C}
+html #root .hf-mode-line .hf-mode-dot{opacity:.5}
+html[data-theme="dark"] #root .hf-mode-line{color:#C9C1B2}
+html[data-theme="dark"] #root .hf-mode-line .hf-link{color:#7AD6B8}
+
+/* صف فيه أكتر من مقطع: العدد والآيات، والمقاطع بتتفتح بالضغط */
+html #root .hf-day-set li.hf-day-set-multi{flex-wrap:wrap}
+html #root .hf-day-set-more{background:none;border:0;padding:2px 0;margin:0;font:inherit;font-size:12.5px;color:#1E6F5C;text-decoration:underline;cursor:pointer;text-align:right}
+html #root .hf-day-set-ranges{flex-basis:100%;margin-top:2px;line-height:1.6}
+html[data-theme="dark"] #root .hf-day-set-more{color:#7AD6B8}
+
+/* التاريخ بالحروف جانب حقل التاريخ: الحقل الأصلي بيتبع لغة المتصفح وممكن يتقري قلبه */
+html #root .qm-date-text{display:block;margin-top:2px;font-size:12.5px;color:#6b6b6b}
+html[data-theme="dark"] #root .qm-date-text{color:#C9C3B4}
+
+/* شاشة الدخول: زرّان جانب بعض، وتحتهما صف «خططي». مفيش حاجة تانية. */
+html #root .hf-entry-body.hf-entry-min{justify-content:center;flex:1 1 auto;min-height:0;padding:12px 0}
+html #root .hf-start-group{display:flex;flex-direction:column;gap:12px;width:100%}
+html #root .hf-two{display:flex;gap:10px;width:100%}
+html #root .hf-two .hf-big{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:34px 10px;min-height:132px;border:1px solid #dcdcdc;border-radius:16px;background:#fff;color:#1E6F5C;cursor:pointer}
+html #root .hf-two .hf-big strong{font-size:26px;font-weight:700;color:#174F41}
+html #root .hf-two .hf-big small{font-size:12.5px;color:#6b6b6b;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html[data-theme="dark"] #root .hf-two .hf-big{background:var(--hm-surface);border-color:var(--hm-border)}
+html[data-theme="dark"] #root .hf-two .hf-big strong{color:#9FD0BF}
+html[data-theme="dark"] #root .hf-two .hf-big small{color:#C9C3B4}
