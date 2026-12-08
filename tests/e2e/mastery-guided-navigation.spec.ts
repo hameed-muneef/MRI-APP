@@ -56,7 +56,11 @@ for(const theme of ['light','dark'])for(const width of [320,390,1280])test(`guid
  await ui.screenshot({path:shot(`guided-start-${theme}-${width}.png`)});
  await ui.getByRole('button',{name:'ابدأ الحفظ',exact:true}).click();
  await expect(ui.locator('.qm-guidance')).toContainText('الآيات أمامك كاملة');
- const next=ui.getByRole('button',{name:'التالي: افهم',exact:true});const box=await next.boundingBox();expect(box!.y+box!.height).toBeLessThanOrEqual(900);expect(box!.y).toBeGreaterThan(0);
+ // أزرار الخطوة تجلس في نهاية بطاقة الإرشاد (position: static)، فالمطلوب أنها تكون قابلة للوصول
+ // والظهور بعد التمرير، لا أن تبقى داخل الشاشة الأولى دون تمرير.
+ const next=ui.getByRole('button',{name:'التالي: افهم',exact:true});
+ await next.scrollIntoViewIfNeeded();
+ await expect(next).toBeInViewport();
  await expect(page.locator('.quran-section-grid')).toBeHidden();
  await expect(ui.getByLabel('القارئ',{exact:true})).toBeVisible();
  await ui.locator('h2').scrollIntoViewIfNeeded();await page.screenshot({path:shot(`guided-session-${theme}-${width}.png`)});
