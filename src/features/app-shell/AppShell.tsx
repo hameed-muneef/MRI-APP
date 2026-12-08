@@ -20,7 +20,7 @@ import {LOCAL_ONLY} from '../../config';
 import type {AppShellContext} from './app-shell-context';
 
 export function AppShell({shell, canRenderView, children}: {shell: AppShellContext; canRenderView: boolean; children: ReactNode}) {
-  const {view, navigate, navigateBack, user, admin, profile, state, notify, syncStatus, retrySync, isOnline, toast, openAudioCategory, crumbs, onLeave} = shell;
+  const {view, navigate, navigateBack, user, admin, profile, state, notify, isOnline, toast, openAudioCategory, crumbs, onLeave} = shell;
   const {locale, t} = useT();
   const isEn = locale === 'en';
   const isHome = view === 'home';
@@ -169,21 +169,6 @@ export function AppShell({shell, canRenderView, children}: {shell: AppShellConte
                 <ShieldCheck size={15} aria-hidden="true" />
                 <span>{isEn ? 'Admin' : 'الإدارة'}</span>
               </a>
-            )}
-            {user && (
-              <div className="top-date">
-                {syncStatus === 'offline' ? (
-                  <button type="button" className="cloud-status offline" onClick={retrySync}>
-                    {isEn ? 'Offline · Retry' : 'تعذر الاتصال · إعادة'}
-                  </button>
-                ) : (
-                  <span className={'cloud-status ' + syncStatus}>
-                    {isEn
-                      ? (syncStatus === 'saved' ? 'Saved to cloud' : 'Saving…')
-                      : (syncStatus === 'saved' ? 'محفوظ في السحابة' : 'جارٍ الحفظ…')}
-                  </span>
-                )}
-              </div>
             )}
             {(user || LOCAL_ONLY) && <InstallAppButton />}
             <LiveNotifications

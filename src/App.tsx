@@ -150,7 +150,7 @@ export default function App(){
 function Workspace({user,admin}:{user:User|null;admin:boolean}){
   const [toast,setToast]=useState('');
   // الحالة والحفظ والمزامنة انتقلت إلى store مستقل (PR-21 slice 2).
-  const {storageKey,state,setState,update,cloudReady,syncStatus,retrySync}=useAppStore({user,onStorageError:setToast});
+  const {storageKey,state,setState,update}=useAppStore({user,onStorageError:setToast});
   const [currentDate,setCurrentDate]=useState(today);
   useEntitlementRefresh();
   const entitlement=useEntitlement();
@@ -233,7 +233,7 @@ function Workspace({user,admin}:{user:User|null;admin:boolean}){
   if(!toastNotifier.current)toastNotifier.current=createToastNotifier(setToast);
   useEffect(()=>()=>toastNotifier.current?.dispose(),[]);
   const notify=(t:string)=>toastNotifier.current?.notify(t);
-  const {completePlanDayTask,openPlanTask,completeQuranTask}=useAppEffects({user,state,setState,update,goals,cloudReady,currentDate,retrySync,navigate,setQuranSection,notify});
+  const {completePlanDayTask,openPlanTask,completeQuranTask}=useAppEffects({state,setState,update,goals,currentDate,navigate,setQuranSection,notify});
   const locale=useLocale();
   // زر/إيماءة الرجوع: إغلاق الطبقات ثم العودة للرئيسية ثم تأكيد الخروج بضغطتين.
   useAppBackButton({
@@ -313,8 +313,7 @@ function Workspace({user,admin}:{user:User|null;admin:boolean}){
   const loadingView=loadingViewFor(locale);
   const crumbs=getCrumbs(locale);
   const dailySuiteViews=getDailySuiteViews(locale);
-  if(!cloudReady)return <div className="auth-loading">{locale==='en'?'Loading your data…':'جارٍ تحميل بيانات حسابك…'}</div>;
-  const shell:AppShellContext={view,navigate:navigateFromShell,navigateBack,user,admin,profile,state,notify,syncStatus,retrySync,isOnline,toast,openAudioCategory,crumbs,onLeave};
+  const shell:AppShellContext={view,navigate:navigateFromShell,navigateBack,user,admin,profile,state,notify,isOnline,toast,openAudioCategory,crumbs,onLeave};
   return <AppShell shell={shell} canRenderView={canRenderView}>{view!=='home'&&<div className="page-top-nav">{inDailySuite(view)&&view!=='tasks'&&<nav className="section-subnav" aria-label={locale==='en'?'Daily Life sections':'أقسام حياتي مع الله'}>{dailySuiteViews.map(item=><button key={item.id} type="button" className={view===item.id?'active':''} aria-current={view===item.id?'page':undefined} onClick={()=>navigate(item.id)}>{item.label}</button>)}</nav>}</div>}
     {checkingFeature&&<div className="auth-loading" role="status">{locale==='en'?'Checking feature access…':'جارٍ التحقق من استحقاق الميزة…'}</div>}
     {deniedFeature&&<FeatureDeniedPanel featureAccess={featureAccess} requiredFeature={requiredFeature} navigate={navigate} setPaymentFeature={setPaymentFeature} user={user}/>}
