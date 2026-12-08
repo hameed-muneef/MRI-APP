@@ -15,7 +15,17 @@ export type ResolvedEncouragement = {
   text?: string;
   lineAr: string;
   lineEn: string;
+  /** اسم المؤلف فقط لبنود الحث، بدون اسم الكتاب ولا الصفحة */
+  authorAr?: string;
 };
+
+/** المؤلفين اللي بيظهر اسمهم تحت سطر الحث؛ الكتاب والصفحة للسجل الداخلي فقط. */
+const KNOWN_AUTHORS = ['ابن الجوزي', 'ابن القيم'];
+
+export function authorFromSource(source?: string): string | undefined {
+  if (!source) return undefined;
+  return KNOWN_AUTHORS.find(author => source.includes(author));
+}
 
 export const ENCOURAGEMENT_OPEN_KEY = 'rabbani-coach-encouragement-open-v1';
 
@@ -63,7 +73,12 @@ export function pickEntry({
 /** نص الآية من ملف القرآن نفسه؛ بيرجع null لو المرجع مش موجود. */
 export function resolveEncouragement(entry: EncouragementEntry, asset: QuranAsset): ResolvedEncouragement | null {
   if (!entry.surah || !entry.ayahs) {
-    return {state: entry.state, lineAr: entry.lineAr, lineEn: entry.lineEn};
+    return {
+      state: entry.state,
+      lineAr: entry.lineAr,
+      lineEn: entry.lineEn,
+      authorAr: authorFromSource(entry.sourceNote),
+    };
   }
   const verses = entry.ayahs.map(ayah => asset.verses.find(v => v.s === entry.surah && v.a === ayah));
   if (verses.some(verse => !verse)) return null;

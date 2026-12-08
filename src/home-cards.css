@@ -1285,6 +1285,7 @@ html #root .app main.main .coach-screen-encouragement{background:var(--hm-surfac
 html #root .app main.main .coach-screen-encouragement-verse{margin:0;text-align:center;font-size:16px;line-height:2.1;color:#2a2a2a}
 html #root .app main.main .coach-screen-encouragement-ref{margin:8px 0 0;text-align:center;font-size:12px;color:var(--hm-muted,#6b6b6b)}
 html #root .app main.main .coach-screen-encouragement-line{margin:10px 0 0;text-align:center;font-size:13.5px;line-height:1.9;color:var(--hm-muted,#5b5b5b)}
+html #root .app main.main .coach-screen-encouragement-author{margin:4px 0 0;text-align:center;font-size:12px;color:var(--hm-muted,#6b6b6b)}
 html #root .app main.main .coach-screen-intro{position:relative;background:var(--hm-surface-2,#f7f2e6);border:1px solid var(--hm-border,#e3ded0);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:8px}
 html #root .app main.main .coach-screen-intro .icon-btn{position:absolute;inset-inline-end:8px;inset-block-start:8px}
 html #root .app main.main .coach-screen-intro p{margin:0;font-size:13px;color:var(--hm-muted,#5b5b5b)}

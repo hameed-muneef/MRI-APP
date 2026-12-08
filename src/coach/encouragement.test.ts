@@ -68,6 +68,14 @@ describe('بنود الحث من غير نسبة', () => {
     }
   });
 
+  it('كل بند حث له مؤلف معروف، والمؤلف من غير اسم كتاب ولا صفحة', () => {
+    for (const entry of lineEntries) {
+      const resolved = resolveEncouragement(entry, asset as never);
+      expect(resolved?.authorAr).toMatch(/^ابن (الجوزي|القيم)$/);
+      expect(resolved?.authorAr).not.toMatch(/صيد الخاطر|الفوائد|ص\s*\d+/);
+    }
+  });
+
   it('كل سطور الآيات كذلك من غير نسبة ولا علامات اقتباس', () => {
     for (const entry of verseEntries) {
       for (const line of [entry.lineAr, entry.lineEn]) {

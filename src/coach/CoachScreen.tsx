@@ -140,6 +140,7 @@ export default function CoachScreen({
             </>
           )}
           <p className="coach-screen-encouragement-line">{isEn ? encouragement.lineEn : encouragement.lineAr}</p>
+          {encouragement.authorAr && <p className="coach-screen-encouragement-author">{encouragement.authorAr}</p>}
         </section>
       )}
 
