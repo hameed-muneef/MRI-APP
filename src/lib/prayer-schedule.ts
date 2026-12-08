@@ -75,9 +75,12 @@ export function defaultMethodForCoordinates(latitude: number, longitude: number)
   if (within(24.4, 26.2, 50.7, 51.7)) return 'Qatar';
   if (within(22.5, 26.5, 51, 56.5)) return 'Dubai';
   if (within(28.5, 30.1, 46.5, 48.5)) return 'Kuwait';
+  // اليمن: صندوق مخصوص لحد 52.5 شرق (صلالة وظفار على 54.1+ بره الصندوق وطريقتهم ما بتتغيرش)
+  if (within(12.5, 19, 41, 52.5)) return 'UmmAlQura';
   if (within(16, 32.5, 34, 56.5)) return 'UmmAlQura';
   if (within(35.5, 42.5, 25.5, 45)) return 'Turkey';
-  if (within(24, 40, 44, 63.5)) return 'Tehran';
+  // إيران بس: الحد الغربي 46 شرق عشان بغداد (44.4) ما تاخدش طريقة طهران
+  if (within(24, 40, 46, 63.5)) return 'Tehran';
   if (within(5, 37, 60, 92)) return 'Karachi';
   if (within(-11, 8, 94, 121)) return 'Singapore';
   if (within(14, 73, -170, -50)) return 'NorthAmerica';
