@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import {createPortal} from 'react-dom';
 import { X } from 'lucide-react';
 import { fetchTafsir, fetchTranslation, fetchWordMeanings, WORD_MEANINGS_ATTRIBUTION, WORD_MEANINGS_PROVIDER, TAFSIRS, TRANSLATIONS, type WordMeaning } from '../../quran/content-api';
@@ -16,6 +16,11 @@ export function attributionLabel(sourceName: string, provider?: string, isEn = f
   }
   if (provider) return `المصدر: ${sourceName}، ${provider}`;
   return `المصدر: ${sourceName}، عبر Quran.com API v4، إصدار النص غير محدد من المزود`;
+}
+
+/** سطر المصدر مطويّ افتراضيًا: المستخدم طلب عدم إظهاره، والترخيص يحتاج بقاءه متاحًا. */
+export function AttributionDetails({label, children}: {label: string; children: ReactNode}) {
+  return <details className="qm-attribution-details"><summary>{label}</summary>{children}</details>;
 }
 
 type Props = {
@@ -117,15 +122,15 @@ export default function UnderstandingSheet({ surah, surahName, ayahStart, ayahEn
         <select aria-label={isEn ? 'Tafsir' : 'التفسير'} value={tafsirId} onChange={e=>setTafsirId(Number(e.target.value))}>{TAFSIRS.map(t=><option key={t.id} value={t.id}>{t.name}</option>)}</select>
       </label>
       {loading?<p role="status">{isEn ? 'Loading…' : 'جارٍ التحميل…'}</p>:contentError?<p className="qm-sheet-body">{isEn ? 'Unable to load Tafsir. Check your connection.' : 'تعذر جلب التفسير. تحقق من الاتصال.'}</p>:<p className="qm-sheet-body">{tafsir??(isEn ? 'No Tafsir available for this Ayah in this source.' : 'لا يوجد تفسير لهذه الآية في هذا المصدر.')}</p>}
-      {!loading&&!contentError&&<p className="qm-muted qm-attribution">{attributionLabel(TAFSIRS.find(t=>t.id===tafsirId)?.name??(isEn ? 'Tafsir' : 'التفسير'), undefined, isEn)}</p>}</>}
+      {!loading&&!contentError&&<AttributionDetails label={isEn ? 'Source' : 'المصدر'}><p className="qm-muted qm-attribution">{attributionLabel(TAFSIRS.find(t=>t.id===tafsirId)?.name??(isEn ? 'Tafsir' : 'التفسير'), undefined, isEn)}</p></AttributionDetails>}</>}
       {topic==='translation'&&<><label className="qm-field">{isEn ? 'Translation' : 'الترجمة'}
         <select aria-label={isEn ? 'Translation' : 'الترجمة'} value={translationId} onChange={e=>setTranslationId(Number(e.target.value))}>{TRANSLATIONS.map(t=><option key={t.id} value={t.id}>{t.name}</option>)}</select>
       </label>
       {loading?<p role="status">{isEn ? 'Loading…' : 'جارٍ التحميل…'}</p>:contentError?<p className="qm-sheet-body">{isEn ? 'Unable to load Translation. Check your connection.' : 'تعذر جلب الترجمة. تحقق من الاتصال.'}</p>:<p className="qm-sheet-body">{translation??(isEn ? 'No translation available for this Ayah in this source.' : 'لا توجد ترجمة لهذه الآية في هذا المصدر.')}</p>}
-      {!loading&&!contentError&&<p className="qm-muted qm-attribution">{attributionLabel(TRANSLATIONS.find(t=>t.id===translationId)?.name??(isEn ? 'Translation' : 'الترجمة'), undefined, isEn)}</p>}</>}
+      {!loading&&!contentError&&<AttributionDetails label={isEn ? 'Source' : 'المصدر'}><p className="qm-muted qm-attribution">{attributionLabel(TRANSLATIONS.find(t=>t.id===translationId)?.name??(isEn ? 'Translation' : 'الترجمة'), undefined, isEn)}</p></AttributionDetails>}</>}
       {topic==='words'&&<>
       {loading?<p role="status">{isEn ? 'Loading…' : 'جارٍ التحميل…'}</p>:wordsError?<p className="qm-sheet-body">{isEn ? 'Unable to load word meanings. Check your connection and retry.' : 'تعذر تحميل معاني الكلمات. تحقق من الاتصال وأعد المحاولة.'}</p>:(words&&words.length?<dl className="qm-words">{words.map((w,i)=><div key={i}><dt>{w.word}</dt><dd>{w.meaning}</dd></div>)}</dl>:<p className="qm-sheet-body">{isEn ? 'No word explanations available for this Ayah.' : 'لا توجد شروح كلمات لهذه الآية في هذا المصدر.'}</p>)}
-      {!loading&&!wordsError&&<p className="qm-muted qm-attribution">{attributionLabel(WORD_MEANINGS_ATTRIBUTION,WORD_MEANINGS_PROVIDER, isEn)} <a href="https://tafsir.net" target="_blank" rel="noopener noreferrer">tafsir.net</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">{isEn ? 'CC BY 4.0 License' : 'رخصة CC BY 4.0'}</a></p>}</>}
+      {!loading&&!wordsError&&<AttributionDetails label={isEn ? 'Source' : 'المصدر'}><p className="qm-muted qm-attribution">{attributionLabel(WORD_MEANINGS_ATTRIBUTION,WORD_MEANINGS_PROVIDER, isEn)} <a href="https://tafsir.net" target="_blank" rel="noopener noreferrer">tafsir.net</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">{isEn ? 'CC BY 4.0 License' : 'رخصة CC BY 4.0'}</a></p></AttributionDetails>}</>}
       {!loading&&(((topic==='tafsir'||topic==='translation')&&contentError)||(topic==='words'&&wordsError))&&<button onClick={()=>setRetry(v=>v+1)}>{isEn ? 'Reload Source' : 'إعادة تحميل المصدر'}</button>}
       <details><summary>{isEn ? 'My Private Notes' : 'ملاحظاتي الخاصة'}</summary>
       <h4>{isEn ? 'My Private Notes' : 'ملاحظاتي الخاصة'}</h4>
