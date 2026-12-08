@@ -379,3 +379,10 @@ html:root:root:root:root[data-theme="dark"] #root .app.app nav.mobile-nav button
   color: #A8B7C9 !important;
   stroke: #A8B7C9 !important;
 }
+
+/* عنوان الصفحة مكرر: لما الشاشة تعرض <h1> خاص بيها، عنوان الـcrumb في الشريط العلوي بيتخفي
+   (AppShell بيضيف .has-own-title). زر العودة للرئيسية بيفضل ظاهر. */
+html:root:root:root:root:root[data-theme] #root .app.app main.main header.topbar > .crumb.has-own-title > .crumb-sep,
+html:root:root:root:root:root[data-theme] #root .app.app main.main header.topbar > .crumb.has-own-title > strong.crumb-current {
+  display: none !important;
+}

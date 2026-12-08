@@ -208,7 +208,9 @@ export default function MosquesScreen({ notify, onOpenLicenses }: MosquesScreenP
                   <LocateFixed size={15} aria-hidden="true" />
                   <strong>
                     {isEn
-                      ? (coords.source === 'gps' ? 'Current GPS Location' : (coords.label || 'Selected Location'))
+                      ? (coords.source === 'gps'
+                        ? `Current GPS Location${typeof coords.accuracy === 'number' && coords.accuracy > 0 ? ` · accuracy ±${formatDist(coords.accuracy)}` : ''}`
+                        : (coords.label || 'Selected Location'))
                       : describeLocationSource({
                           source: coords.source === 'gps' ? 'device' : 'manual',
                           accuracy: coords.accuracy,
@@ -216,11 +218,6 @@ export default function MosquesScreen({ notify, onOpenLicenses }: MosquesScreenP
                         })}
                   </strong>
                 </span>
-                {coords.source === 'gps' && typeof coords.accuracy === 'number' && coords.accuracy > 0 && (
-                  <span className="mosques-accuracy-meta">
-                    {isEn ? `Accuracy ±${formatDist(coords.accuracy)}` : `دقة الموقع ±${formatDist(coords.accuracy)}`}
-                  </span>
-                )}
               </div>
 
               <div className="mosques-action-row">

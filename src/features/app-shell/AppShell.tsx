@@ -24,6 +24,12 @@ export function AppShell({shell, canRenderView, children}: {shell: AppShellConte
   const {locale, t} = useT();
   const isEn = locale === 'en';
   const isHome = view === 'home';
+  // الشاشات اللي بتعرض <h1> خاص بيها: عنوان الـcrumb في الشريط العلوي يبقى تكرار، فبيتخفي.
+  const [hasOwnTitle, setHasOwnTitle] = useState(false);
+  useEffect(() => {
+    const id = requestAnimationFrame(() => setHasOwnTitle(!!document.querySelector('#main-content h1')));
+    return () => cancelAnimationFrame(id);
+  }, [view]);
   const CrumbSep = isEn ? ChevronRight : ChevronLeft;
   // إشعار عدم الاتصال مؤقت: يظهر عند انقطاع الاتصال ويختفي بعد 5 ثوانٍ،
   // ولا يظهر إطلاقًا في شاشة المصحف (القراءة والتمرير التلقائي) — انظر ui-hardening.css.
@@ -103,7 +109,7 @@ export function AppShell({shell, canRenderView, children}: {shell: AppShellConte
 
       <main data-section={sectionOfView(view)} className="main">
         <header className={`topbar ${isHome ? 'is-home' : 'is-inner'}`}>
-          <div className="crumb">
+          <div className={`crumb${hasOwnTitle ? ' has-own-title' : ''}`}>
             {!isHome && (
               <button
                 type="button"
