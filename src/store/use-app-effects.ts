@@ -1,11 +1,9 @@
 // آثار الحالة (PR-21): مدرّب الأوراد والمقرر، خطة الحفظ ← المهام، سجل الإنجاز،
-// مزامنة تعلّم القرآن، والمهام اليومية المشتقة. خرجت من App.tsx كما هي حرفيًا.
-import {useEffect, useState} from 'react';
+// والمهام اليومية المشتقة. خرجت من App.tsx كما هي حرفيًا.
+import {useEffect} from 'react';
 import type {Dispatch, SetStateAction} from 'react';
-import type {User} from '@supabase/supabase-js';
 import {today, type State, type Task, type View} from '../app-state';
 import type {Goal} from '../goal-plan';
-import {authClient} from '../auth';
 import {recordCourseCompletions} from '../coach/course';
 import {recordHabitCompletions} from '../coach/habit';
 import {analyzePatterns, analyzeRecovery} from '../coach/smart';
@@ -17,24 +15,19 @@ import {loadMasteryState} from '../quran-mastery/storage';
 import {revisionQueue} from '../quran-mastery/planning';
 import {loadQuran} from '../quran/content';
 import {localDay} from '../quran-mastery/planning';
-import {logRoutineCompletion, mergeQuranState, syncRoutineTasks} from '../quran/learning';
-import {fetchQuranLearningState, saveQuranLearningState} from '../quran/sync';
+import {logRoutineCompletion, syncRoutineTasks} from '../quran/learning';
 import type {QuranSection} from '../features/quran/QuranSunnahView.tsx';
 
-export function useAppEffects({user, state, setState, update, goals, cloudReady, currentDate, retrySync, navigate, setQuranSection, notify}: {
-  user: User | null;
+export function useAppEffects({state, setState, update, goals, currentDate, navigate, setQuranSection, notify}: {
   state: State;
   setState: Dispatch<SetStateAction<State>>;
   update: (fn: (s: State) => State) => void;
   goals: Goal[];
-  cloudReady: boolean;
   currentDate: string;
-  retrySync: () => void;
   navigate: (v: View) => void;
   setQuranSection: (section?: QuranSection) => void;
   notify: (message: string) => void;
 }) {
-  const retrySyncTick = retrySync; // اسم محلي كي تبقى قائمة الاعتماديات كما هي
   // مدرّب المقرر والأوراد يحتفظ بسجل فترات منجزة + تتبع التعافي الهادئ لثلاثة أيام عند التفعيل العام.
   useEffect(()=>{setState(s=>{const wirds=recordHabitCompletions(s.wirds,new Date(),s.coachSettings);return wirds===s.wirds?s:{...s,wirds}})},[state.wirds,state.coachSettings]);
   useEffect(()=>{setState(s=>{const next=recordCourseCompletions(s.courseCoach,s.tasks,new Date(),s.coachSettings);return next===s.courseCoach?s:{...s,courseCoach:next}})},[state.tasks,state.courseCoach?.enabled,state.coachSettings]);
@@ -60,7 +53,6 @@ export function useAppEffects({user, state, setState, update, goals, cloudReady,
   },[state.coachSettings?.globalEnabled,state.coachSettings?.recovery?.startedAt,state.coachSettings?.recovery?.completed,goals,state.wirds,state.dayRecords,state.achievementLog,state.courseCoach]);
   // خطة الحفظ الثابتة ← المهام: مقرر اليوم (يومي)، مراجعة الربط (أسبوعي)، مراجعة الشهر (شهري). معرّفات حتمية، وبلا تنبيهات جديدة.
   useEffect(()=>{
-    if(!cloudReady)return;
     let on=true;
     const sync=async()=>{
       try{
@@ -80,7 +72,7 @@ export function useAppEffects({user, state, setState, update, goals, cloudReady,
     window.addEventListener('rabbani-mastery-changed',sync);
     document.addEventListener('visibilitychange',onVisible);
     return()=>{on=false;window.removeEventListener(BILQURAN_PLAN_CHANGED_EVENT,sync);window.removeEventListener('rabbani-mastery-changed',sync);document.removeEventListener('visibilitychange',onVisible)};
-  },[cloudReady]);
+  },[]);
   const completePlanDayTask=async(task:Task):Promise<'advanced'|'stale'|'failed'>=>{
     try{
       const plan=loadActiveBilQuranPlan();const spec=plan?findBilQuranPlan(plan.planId):undefined;
@@ -110,20 +102,6 @@ export function useAppEffects({user, state, setState, update, goals, cloudReady,
     window.addEventListener(ACHIEVEMENT_LOG_EVENT,onEntry);
     return()=>window.removeEventListener(ACHIEVEMENT_LOG_EVENT,onEntry);
   },[]);
-  // Quran learning sync: merge server rows on load, then save debounced. Local
-  // storage remains the offline source of truth; failures never delete data.
-  const [quranSynced,setQuranSynced]=useState(!user);
-  useEffect(()=>{
-    if(!user||!authClient)return;
-    let active=true;
-    fetchQuranLearningState().then(remote=>{if(active&&remote)setState(current=>({...current,quran:mergeQuranState(current.quran,remote)}))}).catch(()=>{}).finally(()=>{if(active)setQuranSynced(true)});
-    return()=>{active=false};
-  },[user?.id,retrySyncTick]);
-  useEffect(()=>{
-    if(!user||!cloudReady||!quranSynced)return;
-    const timer=window.setTimeout(()=>{saveQuranLearningState(state.quran).catch(()=>{})},1500);
-    return()=>window.clearTimeout(timer);
-  },[state.quran,user?.id,cloudReady,quranSynced]);
   // Keep the daily routine inside the existing task list without a second engine.
   useEffect(()=>{
     const date=currentDate;

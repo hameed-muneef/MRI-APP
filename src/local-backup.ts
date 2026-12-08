@@ -56,6 +56,10 @@ export const USER_DATA_KEYS: readonly string[] = [
   'rabbani-prayer-times-v1',
   // الحفظ والإتقان والمصحف
   'rabbani-mastery-v1',
+  'rabbani-hifz-v2',
+  'rabbani-hifz-v2:quarantine',
+  'rabbani-hifz-v2:pre-migration',
+  'rabbani-hifz-model-v1',
   'rabbani-mastery-audio-packs-v1',
   'rabbani-mastery-recordings-v1',
   'rabbani-hifz-mushaf-v1',

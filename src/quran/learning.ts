@@ -1,7 +1,7 @@
 import type {Task} from '../app-state';
 import type {
   MemorizationPassage, MemorizationPlan, PassageState, QuranAsset, QuranLearningState,
-  QuranReflection, RevisionEvent, RoutineActivity, RoutineKind, RoutineSlot
+  RevisionEvent, RoutineActivity, RoutineKind, RoutineSlot
 } from './types';
 
 export const REVIEW_INTERVALS = [0, 1, 3, 7, 14, 30];
@@ -398,42 +398,3 @@ export function logRoutineCompletion(
   return {...state, activityLog, passages, history, updatedAt: now.toISOString()};
 }
 
-// ============ الدمج الآمن مع الخادم ============
-
-type Stamped = {createdAt?: string; updatedAt?: string; reviewedAt?: string; readAt?: string};
-const stampOf = (item: Stamped) => item.updatedAt ?? item.createdAt ?? item.reviewedAt ?? item.readAt ?? '';
-
-function mergeById<T extends {id: string} & Stamped>(local: T[], remote: T[], prefer?: (a: T, b: T) => T): T[] {
-  const map = new Map<string, T>();
-  for (const item of remote) map.set(item.id, item);
-  for (const item of local) {
-    const existing = map.get(item.id);
-    if (!existing) { map.set(item.id, item); continue; }
-    map.set(item.id, prefer ? prefer(item, existing) : (stampOf(item) >= stampOf(existing) ? item : existing));
-  }
-  return [...map.values()];
-}
-
-export function mergeQuranState(local: QuranLearningState, remote: QuranLearningState, now = new Date()): QuranLearningState {
-  const newer = stampOf(remote) > stampOf(local) ? remote : local;
-  const position = ([local.readingPosition, remote.readingPosition].filter(Boolean) as NonNullable<QuranLearningState['readingPosition']>[])
-    .sort((a, b) => stampOf(b).localeCompare(stampOf(a)))[0];
-  const logs = new Map<string, {activityId: string; date: string; kind: RoutineKind}>();
-  for (const entry of [...remote.activityLog, ...local.activityLog]) logs.set(`${entry.activityId}:${entry.date}`, entry);
-  const reflectionPrefer = (a: QuranReflection, b: QuranReflection) => stampOf(a) >= stampOf(b) ? a : b;
-  return {
-    settings: newer.settings ?? local.settings,
-    readingPosition: position,
-    bookmarks: mergeById(local.bookmarks, remote.bookmarks),
-    notes: mergeById(local.notes, remote.notes),
-    history: mergeById(local.history, remote.history).sort((a, b) => b.readAt.localeCompare(a.readAt)).slice(0, 500),
-    plans: mergeById(local.plans, remote.plans),
-    passages: mergeById(local.passages, remote.passages, (a, b) => a.reviewCount !== b.reviewCount ? (a.reviewCount > b.reviewCount ? a : b) : (stampOf(a) >= stampOf(b) ? a : b)),
-    revisionEvents: mergeById(local.revisionEvents, remote.revisionEvents),
-    reflections: mergeById(local.reflections, remote.reflections, reflectionPrefer),
-    routine: mergeById(local.routine, remote.routine),
-    hadithBookmarks: mergeById(local.hadithBookmarks, remote.hadithBookmarks),
-    activityLog: [...logs.values()],
-    updatedAt: now.toISOString()
-  };
-}
