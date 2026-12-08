@@ -174,7 +174,7 @@ echo "== mushaf play: زر التشغيل لازم يبان غير متاح لو
 # so every read here dumps twice with a pause and uses the second tree.
 ui_dump() {
   adb shell uiautomator dump /sdcard/play1.xml >/dev/null 2>&1 || true
-  sleep 3
+  sleep 2
   adb shell uiautomator dump /sdcard/play.xml >/dev/null 2>&1 || true
   adb shell cat /sdcard/play.xml 2>/dev/null | tr -d '\r'
 }
@@ -206,40 +206,52 @@ for m in re.finditer(r"<node[^>]*>", data):
         out="%d %d" % ((x1+x2)//2, (y1+y2)//2)
         break
 print(out)' "$label")
-    if [ -n "$xy" ]; then adb shell input tap $xy >/dev/null 2>&1; echo "tapped '$label' at $xy"; sleep 6; return 0; fi
-    i=$((i+1)); sleep 3
+    if [ -n "$xy" ]; then adb shell input tap $xy >/dev/null 2>&1; echo "tapped '$label' at $xy"; sleep 5; return 0; fi
+    i=$((i+1)); sleep 2
   done
   echo "NOTE: '$label' not found; labels now: $(labels)"; return 1
 }
 MUSHAF_OK=0
-tap_label "القرآن" 5 || true
-sleep 4
-echo "labels after Quran tab: $(labels)"
-tap_label "المصحف الشريف" 5 || true
-sleep 5
+# من الرئيسية: بطاقة «افتح المصحف الشريف» بتفتح المصحف على طول
+tap_label "افتح المصحف" 6 || true
+sleep 3
 echo "labels in mushaf: $(labels)"
+# البحث والانتقال إلى آل عمران (سورة قصيرة مش عند كل القراء)
+tap_label "بحث" 4 || true
+sleep 3
+echo "labels in jump sheet: $(labels)"
+tap_label "نوع الانتقال" 4 || true
+sleep 2
+tap_label "سورة" 4 || true
+sleep 2
+tap_label "الانتقال إلى" 4 || true
+sleep 2
+tap_label "آل عمران" 4 || true
+sleep 2
+tap_label "اذهب" 4 || true
+sleep 4
+echo "labels after jump: $(labels)"
+# وضع الاستماع ثم قارئ مش عنده السورة
 tap_label "الاستماع" 4 || true
-sleep 4
+sleep 3
 echo "labels in listen: $(labels)"
-tap_label "التالي" 4 || true
-sleep 5
-echo "labels after next surah: $(labels)"
 tap_label "القارئ" 4 || true
-sleep 4
+sleep 3
 echo "labels in reciter list: $(labels)"
 if tap_label "محمد البراك" 4; then
-  sleep 5
+  sleep 4
   PLAY_XML=$(ui_dump)
   printf '%s' "$PLAY_XML" > "/tmp/play-ui-$API.xml"
   if printf '%s' "$PLAY_XML" | grep -q "غير متاحة للقارئ"; then
     echo "ok: زر التشغيل بيبان غير متاح مع قارئ مش عنده السورة"; MUSHAF_OK=1
   else
-    echo "NOTE: اخترنا القارئ لكن حالة «غير متاح» مش ظاهرة (تحقق لاحقًا)"
+    echo "NOTE: حالة «غير متاح» مش ظاهرة بعد اختيار القارئ"
   fi
 else
   echo "NOTE: قائمة القراء مش ظاهرة في شجرة إمكانية الوصول"
 fi
 adb exec-out screencap -p > "/tmp/play-$API.png" 2>/dev/null || true
+mkdir -p smoke-out 2>/dev/null || true
 cp "/tmp/play-$API.png" "smoke-out/play-api$API.png" 2>/dev/null || true
 cp "/tmp/play-ui-$API.xml" "smoke-out/play-ui-api$API.xml" 2>/dev/null || true
 echo "mushaf play check result: $MUSHAF_OK (0 = لم يتحقق بعد، لا يفشل الـjob في هذه المرحلة)"
