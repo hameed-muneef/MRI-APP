@@ -149,6 +149,14 @@ jobs:
           EXPECTED_SIGNING_SHA256: ${{ secrets.EXPECTED_SIGNING_SHA256 }}
         run: ./android/gradlew -p android bundleRelease assembleRelease --no-daemon
 
+      - name: Print release signing certificate (for phone-update checks)
+        if: env.HAS_KEYSTORE == 'true'
+        run: |
+          APK=android/app/build/outputs/apk/release/app-release.apk
+          BT=$(ls -d "${ANDROID_HOME:-/usr/local/lib/android/sdk}"/build-tools/* | sort -V | tail -1)
+          ls -la "$APK" 2>/dev/null || { echo "::warning::release apk not found at $APK"; find android/app/build/outputs -name '*.apk'; }
+          if [ -f "$APK" ]; then "$BT/apksigner" verify --print-certs "$APK" | head -6; fi
+
       - name: Record artifact sizes and R8 outputs (PR-18 baseline)
         run: |
           echo "== release artifacts =="
