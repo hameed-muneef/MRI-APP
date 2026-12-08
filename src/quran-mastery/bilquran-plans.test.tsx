@@ -166,6 +166,8 @@ describe('bilquran Hifz plans catalog and scheduler', () => {
     expect(htmlEntry).toContain('خطتي المعتمدة');
     expect(htmlEntry).toContain('من الناس ← البقرة');
     expect(htmlEntry).toContain('ابدأ مقرر اليوم');
-    expect(htmlEntry).toContain('خطط الحفظ والمراجعة');
+    expect(htmlEntry).toContain('خططي');
+    // الشاشة بتجاوب سؤال واحد، فمفيش عنوان بيحط المستخدم في وضع الاختيار
+    expect(htmlEntry).not.toContain('ماذا تريد اليوم؟');
   });
 });

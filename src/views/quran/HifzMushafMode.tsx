@@ -670,7 +670,6 @@ export default function HifzMushafMode({asset, notify, onDetailed, onExit, tasks
         </div>
       </div>}
       {phase === 'entry' ? <div className="hf-entry-body">
-        <h2>{isEn ? 'What would you like to do today?' : 'ماذا تريد اليوم؟'}</h2>
         {summary && <div className="qm-notice" role="status">{summary}</div>}
 
         {activePlan && activePlanSpec && activePlanCopy && activeCurrentStep && (
@@ -703,23 +702,23 @@ export default function HifzMushafMode({asset, notify, onDetailed, onExit, tasks
               <button type="button" className="hf-ok" onClick={() => launchPlanStep(activeCurrentStep, 'new')}>
                 {isEn ? 'Start Today’s Portion' : 'ابدأ مقرر اليوم'}
               </button>
-              {activePlan.currentIndex > 0 && (
-                <button
-                  type="button"
-                  className="hf-chip"
-                  onClick={() => {
-                    const revSegs = buildWeeklyReviewSegments(activePlanSteps, activePlan.currentIndex, activePlanSpec.daysPerWeek);
-                    if (revSegs.length) {
-                      activePlanStepRef.current = null;
-                      const [first, ...rest] = revSegs;
-                      begin('review', false, {surah: first.surah, from: first.from, to: first.to, tail: rest});
-                    }
-                  }}
-                >
-                  {isEn ? 'Weekly Linking Review' : 'مراجعة ربط الأسبوع'}
-                </button>
-              )}
             </div>
+            {activePlan.currentIndex > 0 && (
+              <button
+                type="button"
+                className="hf-link hf-link-quiet"
+                onClick={() => {
+                  const revSegs = buildWeeklyReviewSegments(activePlanSteps, activePlan.currentIndex, activePlanSpec.daysPerWeek);
+                  if (revSegs.length) {
+                    activePlanStepRef.current = null;
+                    const [first, ...rest] = revSegs;
+                    begin('review', false, {surah: first.surah, from: first.from, to: first.to, tail: rest});
+                  }
+                }}
+              >
+                {isEn ? 'Weekly Linking Review' : 'مراجعة ربط الأسبوع'}
+              </button>
+            )}
           </section>
         )}
 
@@ -732,12 +731,9 @@ export default function HifzMushafMode({asset, notify, onDetailed, onExit, tasks
           {isEn ? 'Resume where you left off: ' : 'تابع من حيث توقفت: '}{[{surah: saved.surah, from: saved.from, to: saved.to}, ...(saved.tail ?? [])].map(g => localizedRefLabel(asset, g.surah, g.from, g.to, isEn)).join(' + ')}
         </button>}
 
-        <button type="button" className="hf-plan-launch" onClick={() => setPhase('plans')}>
-          <div>
-            <strong>{isEn ? 'My Plans' : 'خططي'}</strong>
-            <small>{isEn ? 'Plans, archive and the detailed session' : 'الخطط والأرشيف والجلسة المفصّلة'}</small>
-          </div>
-          <span>{isEn ? 'Open' : 'فتح'}</span>
+        <button type="button" className="hf-plans-row" onClick={() => setPhase('plans')}>
+          <span>{isEn ? 'My Plans' : 'خططي'}</span>
+          {isEn ? <ChevronRight size={18}/> : <ChevronLeft size={18}/>}
         </button>
       </div> : phase === 'plans' ? <div className="hf-entry-body">
         <BilQuranPlansBrowser asset={asset} activePlan={activePlan} onActivatePlan={handleActivatePlan}/>

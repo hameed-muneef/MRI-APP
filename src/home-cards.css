@@ -583,6 +583,9 @@ html #root .hf-list-sub{text-align:center;margin:0;font-size:13px;opacity:.7}
 html #root .hf-list-group{font-size:12.5px;padding:6px 8px;background:var(--hm-bg);border-radius:8px}
 html #root .hf-list-row{display:flex;justify-content:space-between;align-items:center;min-height:48px;background:#fff;border:0;border-bottom:1px solid #e5e5e5;border-radius:0;font-size:15.5px;color:#222;text-align:right;padding:8px 6px}
 html #root .hf-list-row[aria-current="true"]{background:var(--hm-bg)}
+html #root .hf-plans-row{display:flex;align-items:center;justify-content:space-between;width:100%;gap:8px;padding:11px 14px;margin-top:10px;background:#fff;border:1px solid #e5e5e5;border-radius:12px;font-size:15px;color:#222;cursor:pointer}
+html #root .hf-plans-row svg{opacity:.55}
+html[data-theme="dark"] #root .hf-plans-row{background:var(--hm-surface)!important;border-color:var(--hm-border)!important;color:#F3EFE4!important}
 html #root .hf-secondary{display:flex;gap:8px;margin-top:10px}
 html #root .hf-secondary .hf-chip{flex:1}
 html #root .hf-archive-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 12px;margin-top:8px;background:#fff;border:1px solid #e5e5e5;border-radius:12px}
