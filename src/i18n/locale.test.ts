@@ -5,7 +5,6 @@ import {
   LOCALE_STORAGE_KEY,
   applyLocale,
   currentLocale,
-  deviceLocale,
   installLocale,
   setLocale,
   t,
@@ -101,34 +100,21 @@ describe('i18n locale manager & dictionaries', () => {
     expect(en['home.zakat']).toBe('Zakat');
   });
 
-  it('maps the device language on first launch: Arabic stays Arabic', () => {
-    setDeviceLanguages(['ar-EG', 'en-US']);
-    expect(deviceLocale()).toBe('ar');
-    expect(installLocale()).toBe('ar');
-    expect(document.documentElement.lang).toBe('ar');
-    expect(document.documentElement.dir).toBe('rtl');
+  it('opens in Arabic on first launch whatever the device language is', () => {
+    for (const langs of [['en-US', 'ar-EG'], ['fr-FR'], ['ar-EG'], []]) {
+      setDeviceLanguages(langs);
+      expect(installLocale()).toBe('ar');
+      expect(document.documentElement.lang).toBe('ar');
+      expect(document.documentElement.dir).toBe('rtl');
+      expect(document.title).toContain('الربانيون');
+    }
   });
 
-  it('maps the device language on first launch: English becomes English', () => {
-    setDeviceLanguages(['en-US', 'ar-EG']);
-    expect(deviceLocale()).toBe('en');
-    expect(installLocale()).toBe('en');
-    expect(document.documentElement.lang).toBe('en');
-    expect(document.documentElement.dir).toBe('ltr');
-    expect(document.title).toContain('الربانيون');
-  });
-
-  it('falls back to English for any other device language', () => {
-    setDeviceLanguages(['fr-FR']);
-    expect(deviceLocale()).toBe('en');
-    expect(installLocale()).toBe('en');
-  });
-
-  it('does not persist the device-derived locale', () => {
+  it('does not persist the default on first launch', () => {
     setDeviceLanguages(['en-GB']);
     installLocale();
     expect(window.localStorage.getItem(LOCALE_STORAGE_KEY)).toBeNull();
-    expect(currentLocale()).toBe('en');
+    expect(currentLocale()).toBe('ar');
   });
 
   it('lets a stored choice win over the device language in both directions', () => {

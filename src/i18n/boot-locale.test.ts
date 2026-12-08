@@ -2,7 +2,7 @@
 // قبل أول رسم، وإلا رجع وميض RTL على جهاز لغته غير العربية.
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { LOCALE_STORAGE_KEY, deviceLocale, readStoredLocale } from './locale';
+import { LOCALE_STORAGE_KEY, readStoredLocale } from './locale';
 
 const html = readFileSync('index.html', 'utf8');
 const bootBody = /<script>(\s*\/\/ اللغة والاتجاه[\s\S]*?)<\/script>/.exec(html)?.[1];
@@ -65,7 +65,7 @@ function expectedLocale({ stored, languages }: Case) {
     localStorage: memoryStorage(stored === null ? {} : { [LOCALE_STORAGE_KEY]: stored }),
   };
   try {
-    return readStoredLocale() ?? deviceLocale();
+    return readStoredLocale() ?? 'ar';
   } finally {
     if (original) Object.defineProperty(globalThis, 'navigator', original);
   }
@@ -122,6 +122,6 @@ describe('سكربت إقلاع اللغة في index.html', () => {
         { documentElement },
       ),
     ).not.toThrow();
-    expect(documentElement.dir).toBe('ltr');
+    expect(documentElement.dir).toBe('rtl');
   });
 });
