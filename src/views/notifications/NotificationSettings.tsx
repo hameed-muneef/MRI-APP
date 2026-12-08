@@ -19,6 +19,9 @@ import TaskNotificationsPanel from './TaskNotificationsPanel';
 import type {PrayerLocation} from '../../prayer-location';
 import {latestNotifFailure, notifFailureText} from '../../notifications/diagnostics';
 import {useLocale} from '../../i18n/locale';
+// مفاتيح ودوال قسم التنبيهات انتقلت لملف مستقل (open-section.ts) عشان الـimport يبقى خفيف.
+export {OPEN_SECTION_KEY, OPEN_SECTION_EVENT, requestNotificationSection, peekOpenSection, consumeOpenSection, type OpenSection} from './open-section';
+import type {OpenSection} from './open-section';
 
 /** سطر واحد هادي: يظهر فقط إن سجّلنا فشلًا فعليًا، بلا تفاصيل تقنية. */
 function NotifFailureNote() {
@@ -149,38 +152,6 @@ export function PermissionStatus() {
       {enableNote&&<p className="small notif-enable-note" role="status">{enableNote}</p>}
     </div>
   );
-}
-
-export const OPEN_SECTION_KEY = 'rabbani-open-notif-section';
-export const OPEN_SECTION_EVENT = 'rabbani:open-notif-section';
-export type OpenSection = 'prayer' | 'reminders' | 'tasks';
-
-export function requestNotificationSection(section: OpenSection): void {
-  try {
-    sessionStorage.setItem(OPEN_SECTION_KEY, section);
-  } catch {/* تجاهل */}
-  if (typeof window !== 'undefined') {
-    window.dispatchEvent(new CustomEvent(OPEN_SECTION_EVENT, {detail: section}));
-  }
-}
-
-/** يقرأ القسم المطلوب بدون استهلاكه — آمن لو اتركّب المكوّن أكتر من مرة (StrictMode/إعادة تركيب). */
-export function peekOpenSection(): OpenSection | null {
-  try {
-    return sessionStorage.getItem(OPEN_SECTION_KEY) as OpenSection | null;
-  } catch {
-    return null;
-  }
-}
-
-export function consumeOpenSection(): OpenSection | null {
-  try {
-    const value = sessionStorage.getItem(OPEN_SECTION_KEY) as OpenSection | null;
-    if (value) sessionStorage.removeItem(OPEN_SECTION_KEY);
-    return value;
-  } catch {
-    return null;
-  }
 }
 
 type Props = {

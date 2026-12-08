@@ -6,7 +6,7 @@ import MasteryPlanning from './MasteryPlanning';
 import QuranJourney from './QuranJourney';
 import {dashboard} from '../../quran-mastery/planning';
 import {toArabicNumber} from '../../quran/content';
-import {PENDING_RANGE_KEY} from './HifzMushafMode';
+import {PENDING_RANGE_KEY} from './pending-range-key';
 import type {JourneySection} from '../../quran/journey';
 import {
   BILQURAN_PLAN_CHANGED_EVENT,

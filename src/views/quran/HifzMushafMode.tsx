@@ -38,6 +38,7 @@ import {
 } from '../../quran-mastery/bilquran-plans';
 import BilQuranPlansBrowser from './BilQuranPlansBrowser';
 import {buildDaySet, spaceDaySetBacklog, type DaySetItem} from '../../quran-mastery/day-set';
+import {PENDING_RANGE_KEY} from './pending-range-key';
 import type {QuranLearningState} from '../../quran/types';
 import type {JourneySection} from '../../quran/journey';
 
@@ -70,7 +71,8 @@ type Seg = {surah: number; from: number; to: number};
 type Saved = {tail?: Seg[]; tailIds?: Ids[]; mode: Mode; ids?: Ids | null; surah: number; from: number; to: number; page: number; started: boolean; settings: Settings; autoStart?: boolean; planStepIndex?: number};
 
 const KEY = 'rabbani-hifz-mushaf-v1';
-export const PENDING_RANGE_KEY = 'rabbani-hifz-pending-range-v1';
+// المفتاح انتقل لملف مستقل (pending-range-key.ts) عشان اللي بيحتاجه ما يسحبش الموديول كله.
+export {PENDING_RANGE_KEY} from './pending-range-key';
 const DEFAULT_SETTINGS: Settings = {passageRepeat: 1, ayahRepeat: 3, reciterId: SESSION_RECITERS[0].id, speed: 1, follow: true, playMode: 'standard'};
 
 // صيغة العدد والمعدود: واحد مفرد، اثنان مثنى، ٣–١٠ جمع، ١١ وأكثر مفرد منصوب.
