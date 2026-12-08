@@ -7,7 +7,7 @@ test.describe('Arabic <-> English Localization & RTL/LTR Switching', () => {
     await page.goto('/');
     await page.locator('[data-testid="language-toggle"]').waitFor();
 
-    // 1. First launch follows the device language (the suite runs with an Arabic device: see playwright.config.ts)
+    // 1. First launch opens in Arabic RTL
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
     await expect(page.locator('html')).toHaveAttribute('lang', 'ar');
     await expect(page.locator('[data-testid="language-toggle"]')).toHaveText('EN');
@@ -60,23 +60,35 @@ test.describe('Arabic <-> English Localization & RTL/LTR Switching', () => {
   });
 });
 
-test.describe('First launch follows the device language', () => {
+test.describe('First launch opens in Arabic regardless of the device language', () => {
   test.use({ viewport: { width: 390, height: 844 }, locale: 'en-US' });
 
-  test('an English device starts in English LTR and stores nothing', async ({ page }) => {
+  test('an English device starts in Arabic RTL and stores nothing', async ({ page }) => {
     await page.goto('/');
     await page.locator('[data-testid="language-toggle"]').waitFor();
 
-    await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
-    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-    await expect(page.locator('[data-testid="language-toggle"]')).toHaveText('ع');
+    await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'ar');
+    await expect(page.locator('[data-testid="language-toggle"]')).toHaveText('EN');
+    await expect(page.locator('.topbar-brand-name')).toContainText('الرَّبَّانِيُّون');
 
-    // The device answer is not a choice: nothing is written, so the app keeps following the device.
+    // The default is not a choice: nothing is written, so a later device change is not fought over.
     expect(await page.evaluate(() => localStorage.getItem('rb.locale.v1'))).toBeNull();
+  });
+
+  test.describe('Arabic device locale', () => {
+    test.use({ locale: 'ar-EG' });
+
+    test('an Arabic device also starts in Arabic RTL', async ({ page }) => {
+      await page.goto('/');
+      await page.locator('[data-testid="language-toggle"]').waitFor();
+      await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+      await expect(page.locator('html')).toHaveAttribute('lang', 'ar');
+    });
   });
 });
 
-test.describe('A stored choice beats the device language', () => {
+test.describe('A stored choice beats the default', () => {
   test.use({ viewport: { width: 390, height: 844 }, locale: 'en-US' });
 
   test('stored Arabic wins over an English device', async ({ page }) => {
@@ -87,5 +99,13 @@ test.describe('A stored choice beats the device language', () => {
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
     await expect(page.locator('html')).toHaveAttribute('lang', 'ar');
     await expect(page.locator('[data-testid="language-toggle"]')).toHaveText('EN');
+  });
+
+  test('stored English wins over an Arabic device', async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem('rb.locale.v1', 'en'));
+    await page.goto('/');
+    await page.locator('[data-testid="language-toggle"]').waitFor();
+    await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   });
 });

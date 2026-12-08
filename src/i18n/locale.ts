@@ -36,20 +36,6 @@ export function readStoredLocale(): Locale | null {
   }
 }
 
-/**
- * The device/browser language, used only when the user has not chosen one yet.
- * Arabic device languages get Arabic; every other device language gets English,
- * because the app ships exactly two UI languages and Android's default resources
- * (`values/`) are English.
- */
-export function deviceLocale(): Locale {
-  const nav = typeof navigator === 'undefined' ? undefined : navigator;
-  const primary = (nav?.languages && nav.languages[0]) || nav?.language || '';
-  const clean = String(primary).trim().toLowerCase();
-  if (clean === 'ar' || clean.startsWith('ar-') || clean.startsWith('ar_')) return 'ar';
-  return 'en';
-}
-
 export function currentLocale(): Locale {
   const stored = readStoredLocale();
   if (stored) {
@@ -114,32 +100,16 @@ export function toggleLocale(): Locale {
  */
 export function installLocale(): Locale {
   const stored = readStoredLocale();
-  // A stored choice always wins; only a first launch with no choice follows the device.
-  const initial: Locale = stored ?? deviceLocale();
+  // A stored choice always wins. A first launch with no choice opens in Arabic, whatever the
+  // device language is, so the app never starts in a language the user did not pick.
+  const initial: Locale = stored ?? 'ar';
   applyLocale(initial);
 
-  // Sync with native Android locale store when running inside Capacitor shell
+  // Keep the native Android locale store in agreement with the web layer, so the shell and the
+  // WebView cannot disagree about the language or the direction.
   try {
     if (Capacitor.isNativePlatform()) {
-      if (stored) {
-        syncNativeLocale(stored);
-      } else {
-        // No stored choice: the native shell resolves the same device language. Apply its
-        // answer so the WebView and Android cannot disagree, but never persist it, so the
-        // app keeps following the device until the user picks a language.
-        void NativeLocale.getLocale()
-          .then((res) => {
-            if (!res || !res.locale) return;
-            const nativeLoc = normalizeLocale(res.locale);
-            if (nativeLoc !== activeLocale) {
-              applyLocale(nativeLoc);
-              window.dispatchEvent(new CustomEvent<Locale>(LOCALE_EVENT, { detail: nativeLoc }));
-            }
-          })
-          .catch(() => {
-            // Keep the device language resolved in the web layer
-          });
-      }
+      syncNativeLocale(initial);
     }
   } catch {
     // Web / unit test environment
