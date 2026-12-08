@@ -45,6 +45,18 @@ describe('سطر الحث', () => {
   });
 });
 
+describe('سطر الحث بيتعرض من غير نسبة', () => {
+  it('مفيش اسم مؤلف ولا كتاب ولا صفحة في النص المعروض', () => {
+    for (const entry of ENCOURAGEMENT_ENTRIES) {
+      for (const line of [entry.lineAr, entry.lineEn]) {
+        expect(line).not.toMatch(/ابن (الجوزي|القيم|كثير|تيمية)/);
+        expect(line).not.toMatch(/صيد الخاطر|الفوائد|ص\s*\d+|صفحة/);
+        expect(line).not.toMatch(/رحمه الله|رحمهم الله/);
+      }
+    }
+  });
+});
+
 describe('اختيار البند', () => {
   it('حالة التأخير حسب المدة', () => {
     expect(latenessState({behindDays: 2, overloaded: false})).toBeNull();

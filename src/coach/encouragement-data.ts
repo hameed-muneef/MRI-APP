@@ -12,6 +12,11 @@ export type EncouragementEntry = {
   state: EncouragementState;
   lineAr: string;
   lineEn: string;
+  /**
+   * مصدر سطر الحث للسجل الداخلي فقط (مثل «ابن الجوزي، صيد الخاطر، ص٢١٠»).
+   * لا يُعرض على الشاشة إطلاقًا: الكارت بيظهر فيه الجملة وحدها بدون نسبة.
+   */
+  sourceNote?: string;
 };
 
 export const ENCOURAGEMENT_ENTRIES: readonly EncouragementEntry[] = [
