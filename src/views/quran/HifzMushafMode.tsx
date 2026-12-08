@@ -87,7 +87,6 @@ const readSaved = (): Saved | null => {
   try {
     const pending = localStorage.getItem(PENDING_RANGE_KEY);
     if (pending) {
-      localStorage.removeItem(PENDING_RANGE_KEY);
       const r = JSON.parse(pending) as {surah: number; ayahStart: number; ayahEnd: number; mode?: Mode; autoStart?: boolean; planStepIndex?: number; group?: {surah: number; ayahStart: number; ayahEnd: number}[]};
       if (r && typeof r.surah === 'number') {
         const g = Array.isArray(r.group) && r.group.length > 1 ? r.group : null;
@@ -308,6 +307,8 @@ export default function HifzMushafMode({asset, notify, onDetailed, onExit, tasks
 
   // يبدأ جلسة جديدة (أو يستأنف الحالية) على نطاق واحد من سورة واحدة.
   const begin = (nextMode: Mode, resume = false, override?: Seg & {tail?: Seg[]}) => {
+    // الطلب المعلّق بيتشال لما الجلسة تبدأ فعلاً، عشان إعادة التركيب ما تضيّعهوش قبل ما تُقرأ.
+    try { localStorage.removeItem(PENDING_RANGE_KEY); } catch { /* ignore */ }
     const first: Seg = {surah: override?.surah ?? surah, from: override?.from ?? from, to: override?.to ?? to};
     const all: Seg[] = resume ? segs : [first, ...(override ? (override.tail ?? []) : tail)];
     if (!resume) {
