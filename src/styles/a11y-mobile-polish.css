@@ -224,3 +224,10 @@ html[data-theme="dark"] .diag-note {
 .diag-foot {
   margin-top: 20px;
 }
+
+/* Sheet-context quran tab chips: the tokenised tab rules are scoped to main[data-section="quran"],
+   so inside a portal sheet the active chip lost its mint background and kept dark ink (1.88:1). */
+html[data-theme="dark"]:root:root:root #root .app .mf-sheet button.active .quran-section-icon {
+  background: #7FD2AE;
+  color: #0F2822;
+}

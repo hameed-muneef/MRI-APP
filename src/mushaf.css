@@ -124,7 +124,7 @@
 .mf-btn:hover{background:var(--primary-soft)}
 .mf-btn:active{transform:scale(.98)}
 .mf-btn:focus-visible{outline:3px solid var(--primary);outline-offset:2px}
-.mf-btn.primary{background:var(--primary);color:#fff;border-color:var(--primary)}
+.mf-btn.primary{background:var(--primary);color:var(--on-primary,#fff);border-color:var(--primary)}
 .mf-btn.primary:hover{background:var(--primary-dark)}
 .mf-btn.soft{background:var(--primary-soft);color:var(--primary);border-color:transparent}
 .mf-btn.sm{height:36px;padding:0 10px;font-size:13px}
@@ -161,7 +161,7 @@
 .mf-popover-anchor{position:fixed;inset:0;z-index:70;pointer-events:none}
 .mf-popover{position:fixed;z-index:71;max-height:70vh;overflow:auto;background:#fffdf8;color:#1a2a24;border-radius:18px;padding:18px;display:grid;gap:10px;box-shadow:0 8px 30px rgba(0,0,0,.15);pointer-events:auto;animation:mf-pop 150ms ease-out;box-sizing:border-box;width:min(560px,calc(100vw - 32px));max-width:100%;overflow-x:hidden}
 .mf-sheet-backdrop.mf-scrim-light{background:rgba(0,0,0,.15)}
-.mf-sheet-mobile{position:fixed;bottom:0;left:8px;right:8px;max-height:70dvh;overflow:auto;background:#fffdf8;color:#1a2a24;border-radius:18px 18px 0 0;padding:12px 16px 16px;display:grid;gap:10px;box-shadow:0 -8px 30px rgba(0,0,0,.18);padding-bottom:calc(16px + env(safe-area-inset-bottom,0px));animation:mf-slideup 150ms ease-out;box-sizing:border-box;overflow-x:hidden}
+.mf-sheet-mobile{position:fixed;bottom:0;left:8px;right:8px;max-height:80dvh;overflow:auto;background:#fffdf8;color:#1a2a24;border-radius:18px 18px 0 0;padding:12px 16px 16px;display:grid;gap:10px;box-shadow:0 -8px 30px rgba(0,0,0,.18);padding-bottom:calc(16px + env(safe-area-inset-bottom,0px));animation:mf-slideup 150ms ease-out;box-sizing:border-box;overflow-x:hidden}
 .mf-drag-handle{width:40px;height:4px;border-radius:999px;background:var(--border);margin:0 auto 8px}
 /* ورقة العلامات/الختمة: خلفية فاتحة دائمًا (كانت شفافة في الوضع الداكن عندما
    يكون نظام التشغيل فاتحًا، فتظهر الأسماء داكنة على الصفحة الداكنة). */
@@ -182,7 +182,9 @@
 .mf-sheet-content{display:grid;gap:6px;min-width:0;max-width:100%}
 .mf-content-select{display:flex;gap:6px;align-items:center;font-size:13px;min-width:0}
 .mf-content-select select{padding:5px 8px;border-radius:9px;border:1px solid var(--border);background:transparent;color:inherit;font:inherit;font-size:13px;max-width:100%;min-width:0;text-overflow:ellipsis}
-.mf-content-text{margin:0;line-height:2;font-size:15px;overflow-wrap:anywhere;word-break:break-word;white-space:pre-line}
+.mf-content-text{margin:0;line-height:2;font-size:16px;overflow-wrap:anywhere;word-break:break-word;white-space:pre-line}
+/* نص التفسير/الترجمة: حبر الصفحة نفسه، مش رمادي ثانوي — القراءة أهم من التراتب البصري هنا. */
+#root .app .mf-sheet .mf-content-text{color:var(--mf-ink,#17241F);font-size:16px;line-height:2.05}
 .mf-content-note{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--muted)}
 .mf-sheet-note{display:grid;gap:6px;min-width:0;max-width:100%}
 .mf-sheet-note textarea{min-height:96px;padding:8px;border-radius:10px;border:1px solid var(--border);background:transparent;color:inherit;font:inherit;font-size:16px;resize:vertical;width:100%;max-width:100%;box-sizing:border-box}
@@ -192,8 +194,18 @@
 @keyframes mf-pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
 @keyframes mf-slideup{from{opacity:0;transform:translateY(100%)}to{opacity:1;transform:translateY(0)}}
 @media (prefers-reduced-motion:reduce){.mf-popover,.mf-sheet-mobile{animation:none}}
-/* dark mode: keep popover/sheets light for readability */
-[data-theme="dark"] .mf-popover,[data-theme="dark"] .mf-sheet-mobile,[data-theme="dark"] .mf-sheet{background:#fffdf8 !important;color:#1a2a24 !important}
+/* dark mode: المصحف ليلي فعلاً — اللوحات سطح فحمي ونص فاتح. قبل كده كانت الورقة فاتحة
+   (#fffdf8) والنص فاتح عليها، فالتباين كان ١.١٣:١ وورقة الآية كانت شبه فاضية. */
+[data-theme="dark"] .mf-popover,[data-theme="dark"] .mf-sheet-mobile,[data-theme="dark"] .mf-sheet:not(.mf-search-sheet){
+  background:#2B251F !important;color:#f1efe5 !important;border-color:#3A332B;
+  --mf-ink:#E9F1EE;--mf-muted:#A8BDB6;--mf-card:#2B251F;--mf-line:rgba(255,255,255,.14);
+  --border:rgba(255,255,255,.16);--muted:#A8BDB6;--text:#f1efe5;--text-secondary:#d2ddd7;
+}
+[data-theme="dark"] .mf-sheet .mf-khatmah-done{color:#7fd2ae}
+/* عناصر الأوراق التفاعلية في الوضع الداكن: بعض القواعد العامة تفرض حبراً داكناً على كل زر،
+   فيختفي على السطح الفحمي — نعيده فاتحاً هنا. */
+[data-theme="dark"] #root .app .mf-sheet :is(.mf-link-row,.mf-link-row span,.mf-bm-name,.mf-khatmah-stat){color:#f1efe5}
+[data-theme="dark"] #root .app .mf-sheet :is(.mf-content-select,.mf-sheet-foot,.mf-content-note){color:#C7D6D0}
 
 /* ============ Bookmarks & Khatma ============ */
 .mf-bookmark-list{list-style:none;margin:0;padding:0;display:grid;gap:8px;max-height:52vh;overflow:auto}
