@@ -1,7 +1,7 @@
 import {emitAchievement, makeEntry} from '../../achievement/log';
 import type {Task, TaskSchedule} from '../../app-state';
 import {localDay} from '../../quran-mastery/planning';
-import {useEffect, useLayoutEffect, useMemo, useRef, useState} from 'react';
+import {lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState} from 'react';
 import {BookOpen, ChevronLeft, ChevronRight, Eye, EyeOff, Mic, Minus, Play, Plus, Settings2, Square, X} from 'lucide-react';
 import {TAFSIRS, TRANSLATIONS} from '../../quran/content-api';
 import type {QuranAsset} from '../../quran/types';
@@ -38,6 +38,15 @@ import {
 } from '../../quran-mastery/bilquran-plans';
 import BilQuranPlansBrowser from './BilQuranPlansBrowser';
 import {buildDaySet, spaceDaySetBacklog, type DaySetItem} from '../../quran-mastery/day-set';
+import type {QuranLearningState} from '../../quran/types';
+import type {JourneySection} from '../../quran/journey';
+
+// الخطط والسجلات القديمة اتنقلت من صفحة القرآن لجوّه «خططي»؛ التحميل مؤجّل عشان مايبقاش
+// فيه استيراد دائري مع QuranPlansCard اللي بياخد المفتاح من الملف ده.
+const QuranPlansCard = lazy(() => import('./QuranPlansCard'));
+const QuranJourney = lazy(() => import('./QuranJourney'));
+const QuranMemorization = lazy(() => import('./QuranMemorization'));
+const QuranRevision = lazy(() => import('./QuranRevision'));
 import {useScrollLock} from '../../navigation/useScrollLock';
 import {toLatinDigits} from '../../lib/ui-numbers';
 import {useLocale} from '../../i18n/locale';
@@ -182,10 +191,10 @@ const BUTTON_LEGEND_EN: {key: string; text: string; extra?: string}[] = [
 ];
 const SPEEDS = [0.75, 1, 1.25, 1.5, 1.75];
 
-type Props = {asset: QuranAsset; notify: (text: string) => void; onDetailed?: () => void; onExit?: () => void; tasks?: Task[]; onTasks?: (t: Task[]) => void; taskSchedules?: Record<string, TaskSchedule>; onTaskSchedules?: (n: Record<string, TaskSchedule>) => void};
+type Props = {asset: QuranAsset; notify: (text: string) => void; onDetailed?: () => void; onExit?: () => void; tasks?: Task[]; onTasks?: (t: Task[]) => void; taskSchedules?: Record<string, TaskSchedule>; onTaskSchedules?: (n: Record<string, TaskSchedule>) => void; state?: QuranLearningState; onState?: (next: QuranLearningState) => void; onOpenSection?: (section: JourneySection) => void};
 const upsert = <T extends {id: string}>(list: T[], item: T) => [...list.filter(v => v.id !== item.id), item];
 
-export default function HifzMushafMode({asset, notify, onDetailed, onExit, tasks, onTasks, taskSchedules, onTaskSchedules}: Props) {
+export default function HifzMushafMode({asset, notify, onDetailed, onExit, tasks, onTasks, taskSchedules, onTaskSchedules, state, onState, onOpenSection}: Props) {
   const isEn = useLocale() === 'en';
   const isEnRef = useRef(isEn);
   isEnRef.current = isEn;
@@ -246,6 +255,17 @@ export default function HifzMushafMode({asset, notify, onDetailed, onExit, tasks
     try { saveMasteryState(next, rootRef.current); rootRef.current = next; setRoot(next); return true; }
     catch { notify(isEnRef.current ? 'Could not save on device. Changes were not saved.' : 'تعذر الحفظ على الجهاز. لم يُسجّل التغيير.'); return false; }
   };
+  // أزرار «ابدأ مقرر اليوم» و«استئناف» جوه «خططي» بتحطّ نطاق معلّق؛ بنستهلكه هنا على طول.
+  const openPendingRange = () => {
+    const next = readSaved();
+    if (next?.autoStart) {
+      activePlanStepRef.current = typeof next.planStepIndex === 'number' ? next.planStepIndex : null;
+      begin(next.mode, false, {surah: next.surah, from: next.from, to: next.to, tail: next.tail ?? []});
+      return;
+    }
+    setPhase('entry');
+  };
+
   // المستحق اللي اليوم مايستوعبهوش مايفضلش متكدّس: بيتوزّع على الأيام الجاية أوتوماتيك،
   // وبيتقال للمستخدم بصراحة إن الخطة اتحركت.
   const [spread, setSpread] = useState(0);
@@ -860,6 +880,16 @@ export default function HifzMushafMode({asset, notify, onDetailed, onExit, tasks
           {isEn ? 'Pause Plan' : 'إيقاف الخطة'}
         </button>}
         {onDetailed && <button type="button" className="hf-link" data-hifz-detailed onClick={onDetailed}>{isEn ? 'Detailed Session: Listen, Repeat & Recite Step by Step' : 'الجلسة المفصّلة: استماع وتكرار وتسميع خطوة بخطوة'}</button>}
+
+        {state && onState && <Suspense fallback={null}>
+          <QuranPlansCard asset={asset} state={state} onState={onState} notify={notify} onOpen={onOpenSection ?? (() => {})} onOpenHifz={openPendingRange}/>
+          <details className="hf-old-logs">
+            <summary>{isEn ? 'Previous Plans & Logs (Preserved)' : 'الخطط والسجلات السابقة (محفوظة دون تغيير)'}</summary>
+            <QuranJourney asset={asset} state={state} onOpen={onOpenSection ?? (() => {})}/>
+            <QuranMemorization asset={asset} state={state} onState={onState} notify={notify}/>
+            <QuranRevision asset={asset} state={state} onState={onState} notify={notify}/>
+          </details>
+        </Suspense>}
       </div> : <div className="hf-entry-body">
         <div className="hf-range-card">
           <h2>{mode === 'review' ? (isEn ? 'Revision' : 'مراجعة') : (isEn ? 'Memorize' : 'حفظ')}: {isEn ? 'Select Passage' : 'حدّد المقطع'}</h2>

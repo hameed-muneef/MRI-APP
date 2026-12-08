@@ -21,7 +21,6 @@ const HadithLibrary = lazy(() => import('../../views/quran/HadithLibrary'));
 const QuranRoutine = lazy(() => import('../../views/quran/QuranRoutine'));
 const QuranJourney = lazy(() => import('../../views/quran/QuranJourney'));
 const HifzHome = lazy(() => import('../../views/quran/HifzHome'));
-const QuranPlansCard = lazy(() => import('../../views/quran/QuranPlansCard'));
 const AzkarLibrary = lazy(() => import('../../views/AzkarLibrary'));
 
 export type QuranSection = 'mushaf' | 'tafsir' | 'translations' | 'reciters' | 'hifz' | 'revision' | 'legacy' | 'bukhari' | 'muslim' | 'sunnah' | 'routine' | 'azkar';
@@ -192,7 +191,8 @@ export default function QuranSunnahView({state, onState, tasks, onTasks, taskSch
             }}
           />
         )}
-        {section === 'hifz' && <><HifzHome asset={asset} purpose={masteryPurpose} notify={notify} onExit={() => { if (!goBackSection()) onBackToPrevious?.(); }} tasks={tasks} onTasks={onTasks} taskSchedules={taskSchedules ?? {}} onTaskSchedules={onTaskSchedules}/><QuranPlansCard asset={asset} state={state} onState={onState} notify={notify} onOpen={handleSectionChange} onOpenHifz={() => handleSectionChange('hifz')}/><details><summary>{isEn ? 'Previous Plans & Logs (Preserved)' : 'الخطط والسجلات السابقة (محفوظة دون تغيير)'}</summary><QuranJourney asset={asset} state={state} onOpen={handleSectionChange}/><QuranMemorization asset={asset} state={state} onState={onState} notify={notify}/><QuranRevision asset={asset} state={state} onState={onState} notify={notify}/></details></>}
+        {/* صفحة القرآن في الحفظ: المصحف بس. الخطط والسجلات بقت جوّه «خططي» في شاشة المصحف. */}
+        {section === 'hifz' && <HifzHome asset={asset} purpose={masteryPurpose} notify={notify} onExit={() => { if (!goBackSection()) onBackToPrevious?.(); }} tasks={tasks} onTasks={onTasks} taskSchedules={taskSchedules ?? {}} onTaskSchedules={onTaskSchedules} state={state} onState={onState} onOpenSection={handleSectionChange}/>}
         {section === 'legacy' && <><QuranJourney asset={asset} state={state} onOpen={handleSectionChange}/><QuranMemorization asset={asset} state={state} onState={onState} notify={notify}/><QuranRevision asset={asset} state={state} onState={onState} notify={notify}/></>}
         {section === 'bukhari' && <HadithLibrary collectionKey="bukhari" mode="library" state={state} onState={onState} notify={notify}/>}
         {section === 'muslim' && <HadithLibrary collectionKey="muslim" mode="library" state={state} onState={onState} notify={notify}/>}
