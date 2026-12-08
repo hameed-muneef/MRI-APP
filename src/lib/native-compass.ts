@@ -9,6 +9,8 @@ export interface NativeCompassHeading {
   roll: number;
   /** SensorManager.SENSOR_STATUS_*: 0 unreliable, 1 low, 2 medium, 3 high */
   accuracy?: number;
+  /** تقدير المنصة لدقة الاتجاه بالراديان (values[4])، أو -1 إذا لم يوفّره المستشعر. */
+  accuracyRad?: number;
 }
 
 interface NativeCompassPlugin {
