@@ -669,6 +669,10 @@ html:root:root:root:root #root .app .mf-shell .mf-reading-dock .mf-stepper b{
 .mf-skip:disabled{opacity:.4;cursor:not-allowed}
 .mf-play-big{width:68px;height:68px;border:0;border-radius:50%;background:var(--mf-green);color:#fff;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;box-shadow:var(--mf-shadow-2)}
 [data-theme="dark"] .mf-play-big{color:#0f2822}
+.mf-play-big.is-unavailable{background:var(--mf-line,#d9d3c3);color:#6b6b6b;cursor:not-allowed;box-shadow:none}
+[data-theme="dark"] .mf-play-big.is-unavailable{background:#2a3630;color:#8aa39a}
+.mf-play-status{margin:10px 0 0;text-align:center;font-size:13px;color:var(--mf-muted,#6b6b6b);display:flex;flex-direction:column;gap:8px;align-items:center}
+.mf-play-retry{border:1px solid var(--mf-line,#d9d3c3);background:transparent;color:inherit;border-radius:999px;padding:6px 14px;font-size:13px;cursor:pointer}
 
 /* listening settings panel */
 .mf-panel{margin:0 12px;padding:16px;display:grid;gap:14px;background:var(--mf-card);border:1px solid var(--mf-line);border-radius:18px;box-shadow:var(--mf-shadow-1)}

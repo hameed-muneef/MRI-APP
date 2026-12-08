@@ -24,6 +24,7 @@ import {
 } from '../../quran/offline-audio';
 import RecitersAudioLibrary from './RecitersAudioLibrary';
 import {backgroundAudio, formatAudioClock} from '../../audio/background-player';
+import {playReadiness} from './play-readiness';
 import {useBackgroundAudio} from '../../audio/useBackgroundAudio';
 import type {AudioTrack} from '../../audio/types';
 import {InternetBadge, useOnline} from '../../online';
@@ -197,15 +198,12 @@ export default function MushafPages({asset, state, onState, notify, autoPlayToke
 
   const handledAutoPlayRef = useRef(0);
 
-  useEffect(() => {
-    let active = true;
+  const loadReciterList = useCallback(() => {
     loadReciters({
-      onNetworkUpdate: updated => {
-        if (active) setReciters(updated);
-      },
+      onNetworkUpdate: updated => setReciters(updated),
     })
       .then(list => {
-        if (!active || list.length === 0) return;
+        if (list.length === 0) return;
         setReciters(list);
         const pref = getSelectedReciterPref();
         const picked = (pref ? list.find(r => r.id === pref.reciterId) : undefined)
@@ -219,8 +217,9 @@ export default function MushafPages({asset, state, onState, notify, autoPlayToke
         }
       })
       .catch(() => {});
-    return () => { active = false; };
   }, []);
+
+  useEffect(() => { loadReciterList(); }, [loadReciterList]);
 
   const currentReciter = useMemo(
     () => reciters.find(r => r.id === reciterId) ?? reciters[0],
@@ -250,6 +249,12 @@ export default function MushafPages({asset, state, onState, notify, autoPlayToke
     audioState.category === 'quran' && (audioState.status === 'playing' || audioState.status === 'loading')
       && audioState.currentTrack?.meta?.mode==='ayah' ? String(audioState.currentTrack?.meta?.key ?? '')
       : '';
+  const playStartSurah = pages[page - 1]?.verses[0]?.s ?? 1;
+  const readiness = playReadiness({
+    hasReciter: !!currentReciter,
+    hasMoshaf: !!currentMoshaf,
+    surahInList: !!currentMoshaf?.surahList.includes(playStartSurah),
+  });
   const audioLoading = ayahLoading || (audioState.category === 'quran' && audioState.status === 'loading');
 
   const playStateRef = useRef<'idle' | 'playing' | 'paused'>('idle');
@@ -1249,9 +1254,37 @@ export default function MushafPages({asset, state, onState, notify, autoPlayToke
           </div>
           <div className="mf-controls">
             <button type="button" className="mf-skip" aria-label={isEn ? 'Back 15 seconds' : 'رجوع 15 ثانية'} onClick={() => seekBy(-15)} disabled={!clockDuration}><RotateCcw size={26}/><i>15</i></button>
-            <button type="button" className="mf-play-big" aria-label={clockPlaying ? (isEn ? 'Pause' : 'إيقاف مؤقت') : (isEn ? 'Play' : 'تشغيل')} onClick={togglePlay}>{clockPlaying ? <Pause size={30}/> : <Play size={30}/>}</button>
+            <button
+              type="button"
+              className={`mf-play-big${readiness.ready || playState !== 'idle' ? '' : ' is-unavailable'}`}
+              aria-label={clockPlaying
+                ? (isEn ? 'Pause' : 'إيقاف مؤقت')
+                : (isEn ? 'Play' : 'تشغيل')}
+              aria-disabled={playState === 'idle' && !readiness.ready}
+              disabled={playState === 'idle' && !readiness.ready}
+              onClick={togglePlay}
+            >{clockPlaying ? <Pause size={30}/> : <Play size={30}/>}</button>
             <button type="button" className="mf-skip" aria-label={isEn ? 'Forward 15 seconds' : 'تقديم 15 ثانية'} onClick={() => seekBy(15)} disabled={!clockDuration}><RotateCw size={26}/><i>15</i></button>
           </div>
+          {playState === 'idle' && !readiness.ready && (
+            <p className="mf-play-status" role="status">
+              {readiness.reason === 'reciters'
+                ? (isEn ? 'The reciter list is still loading.' : 'قائمة القراء لسه بتتحمّل.')
+                : (isEn ? 'This surah is not available for the chosen reciter.' : 'السورة دي مش متاحة للقارئ المختار.')}
+              <button
+                type="button"
+                className="mf-play-retry"
+                onClick={() => {
+                  if (readiness.reason === 'reciters') loadReciterList();
+                  else setRecitersModalOpen(true);
+                }}
+              >
+                {readiness.reason === 'reciters'
+                  ? (isEn ? 'Retry' : 'إعادة المحاولة')
+                  : (isEn ? 'Choose another reciter' : 'اختيار قارئ آخر')}
+              </button>
+            </p>
+          )}
         </section>
 
         <section className="mf-panel">
