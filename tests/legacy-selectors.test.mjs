@@ -20,6 +20,13 @@ test(':where() يُوسَّع بنفس الطريقة', () => {
   assert.deepEqual(expandSelectorList('.x:where(.p, .q)'), ['.x.p', '.x.q']);
 });
 
+test(':not(:where(a, b)) يُحوَّل إلى :not(a):not(b) ولا ينتج بدائل', () => {
+  assert.deepEqual(
+    expandSelectorList('.p :is(.x, button:not(:where(.primary, .active)))'),
+    ['.p .x', '.p button:not(.primary):not(.active)'],
+  );
+});
+
 test(':not(a, b) يُحوَّل إلى :not(a):not(b)', () => {
   assert.deepEqual(expandSelectorList('.x:not(.a, .b)'), ['.x:not(.a):not(.b)']);
 });
