@@ -170,9 +170,6 @@
 .mf-icon-btn:hover{background:var(--primary-soft)}
 .mf-icon-btn:focus-visible{outline:3px solid var(--primary);outline-offset:2px}
 .mf-btn.selected{background:var(--primary-soft);color:var(--primary);border-color:var(--primary)}
-/* الحالة المختارة في أي صف شرائح: تعبئة بلون الابتدائي + نص on-primary + حلقة داخلية،
-   فتتفرّق عن الجيران في الثيمين (في الغامق كان الكل أخضر متشابه ولا يُعرف المختار). */
-.mf-btn.selected{background:var(--primary) !important;color:var(--on-primary,#fff) !important;border-color:var(--primary) !important;box-shadow:inset 0 0 0 2px var(--on-primary,#fff)}
 .mf-btn.selected:hover{background:var(--primary-soft);filter:brightness(.95)}
 .mf-sheet-backdrop.mf-sheet-backdrop-reciters{z-index:1300 !important}
 .mf-sheet-reciter-bar{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;background:var(--mf-green-soft,rgba(30,107,82,.08));border:1px solid var(--mf-line,rgba(30,107,82,.18))}
@@ -200,15 +197,15 @@
 /* dark mode: المصحف ليلي فعلاً — اللوحات سطح فحمي ونص فاتح. قبل كده كانت الورقة فاتحة
    (#fffdf8) والنص فاتح عليها، فالتباين كان ١.١٣:١ وورقة الآية كانت شبه فاضية. */
 [data-theme="dark"] .mf-popover,[data-theme="dark"] .mf-sheet-mobile,[data-theme="dark"] .mf-sheet:not(.mf-search-sheet){
-  background:#2B251F !important;color:#f1efe5 !important;border-color:#3A332B !important;
+  background:#2B251F !important;color:#f1efe5 !important;border-color:#3A332B;
   --mf-ink:#E9F1EE;--mf-muted:#A8BDB6;--mf-card:#2B251F;--mf-line:rgba(255,255,255,.14);
   --border:rgba(255,255,255,.16);--muted:#A8BDB6;--text:#f1efe5;--text-secondary:#d2ddd7;
 }
 [data-theme="dark"] .mf-sheet .mf-khatmah-done{color:#7fd2ae}
 /* عناصر الأوراق التفاعلية في الوضع الداكن: بعض القواعد العامة تفرض حبراً داكناً على كل زر،
    فيختفي على السطح الفحمي — نعيده فاتحاً هنا. */
-[data-theme="dark"] :is(.mf-popover,.mf-sheet-mobile,.mf-sheet) :is(.mf-link-row,.mf-link-row span,.mf-bm-name,.mf-khatmah-stat){color:#f1efe5 !important}
-[data-theme="dark"] :is(.mf-popover,.mf-sheet-mobile,.mf-sheet) :is(.mf-content-select,.mf-sheet-foot,.mf-content-note){color:#C7D6D0 !important}
+[data-theme="dark"] #root .app .mf-sheet :is(.mf-link-row,.mf-link-row span,.mf-bm-name,.mf-khatmah-stat){color:#f1efe5}
+[data-theme="dark"] #root .app .mf-sheet :is(.mf-content-select,.mf-sheet-foot,.mf-content-note){color:#C7D6D0}
 
 /* ============ Bookmarks & Khatma ============ */
 .mf-bookmark-list{list-style:none;margin:0;padding:0;display:grid;gap:8px;max-height:52vh;overflow:auto}
