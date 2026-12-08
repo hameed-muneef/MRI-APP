@@ -145,9 +145,10 @@ adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true
 adb shell cat /sdcard/ui.xml 2>/dev/null | tr -d '\r' > /tmp/ui.xml || true
 echo "ui nodes: $(grep -o '<node ' /tmp/ui.xml | wc -l)"
 grep -o '\(text\|content-desc\)="[^"]\+"' /tmp/ui.xml | head -30 || true
-# The app follows the device language on a first launch and these emulators are en-US, so
-# accept the home screen in either UI language. The hero call to action is unique to it; the
-# bottom navigation labels are not always exposed in the WebView's accessibility tree.
+# A first launch opens in Arabic whatever the device language is, and these emulators are en-US,
+# so Arabic is the expected home screen here. English is still accepted because a device that
+# already stored an English choice keeps it. The hero call to action is unique to the home
+# screen; the bottom navigation labels are not always exposed in the WebView's tree.
 if grep -q "ابدأ يومك" /tmp/ui.xml || grep -q 'text="Start Your Day"' /tmp/ui.xml; then
   echo "ok: home screen rendered (hero call to action found in the accessibility tree)"
 else
