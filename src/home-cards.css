@@ -1236,3 +1236,10 @@ html[data-theme="dark"] #root .hf-day-set{background:var(--hm-surface)!important
 html[data-theme="dark"] #root .hf-day-set h3,html[data-theme="dark"] #root .hf-day-set li b{color:#9FD0BF!important}
 html[data-theme="dark"] #root .hf-day-set li{color:#F3EFE4!important}
 html[data-theme="dark"] #root .hf-day-set li small{color:#C9C3B4!important}
+
+/* سطر واحد هادي للمخارج الجانبية: حفظ حر · مراجعة */
+html #root .hf-mode-line{display:flex;flex-wrap:wrap;align-items:center;gap:2px;margin:10px 0 0;font-size:13.5px;color:#6b6b6b}
+html #root .hf-mode-line .hf-link{font-size:13.5px;padding:4px 2px;min-height:0;color:#1E6F5C}
+html #root .hf-mode-line .hf-mode-dot{opacity:.5}
+html[data-theme="dark"] #root .hf-mode-line{color:#C9C1B2!important}
+html[data-theme="dark"] #root .hf-mode-line .hf-link{color:#7AD6B8!important}

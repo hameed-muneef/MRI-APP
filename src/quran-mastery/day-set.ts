@@ -1,5 +1,5 @@
 import {addDays} from './engine';
-import {localDay, revisionQueue} from './planning';
+import {applyCatchUp, localDay, nextPlanDay, revisionQueue} from './planning';
 import type {MasteryStateRoot} from './types';
 
 /** بنود مجموعة اليوم: مقرر جديد، مراجعة قريبة، مراجعة بعيدة، وربط الجديد بما قبله. */
@@ -21,6 +21,8 @@ export interface DaySet {
   items: DaySetItem[];
   /** مستحق لم يتسع له اليوم؛ بيتباعد بأداة catchUp بدل ما يتكدّس. */
   deferred: number;
+  /** نفس المستحق بالمعرّف، عشان التوزيع يعرف يباعد اللي اتأجل بس. */
+  deferredIds: string[];
 }
 
 export interface DaySetLimits {
@@ -71,15 +73,15 @@ export function buildDaySet(args: {
   const far: DaySetRange[] = [];
   let takenNear = 0;
   let takenFar = 0;
-  let deferred = 0;
+  const deferredIds: string[] = [];
 
   for (const schedule of due) {
     const passage = root.passages.find(item => item.id === schedule.passageId);
     if (!passage) continue;
     const range = toRange(passage.range.surah, passage.range.ayahStart, passage.range.ayahEnd);
     if (isNear(root, schedule.passageId, today)) {
-      if (takenNear < limits.near) { near.push(range); takenNear += 1; } else deferred += 1;
-    } else if (takenFar < limits.far) { far.push(range); takenFar += 1; } else deferred += 1;
+      if (takenNear < limits.near) { near.push(range); takenNear += 1; } else deferredIds.push(schedule.passageId);
+    } else if (takenFar < limits.far) { far.push(range); takenFar += 1; } else deferredIds.push(schedule.passageId);
   }
 
   // الربط مايتكررش لو نفس المقطع داخل أصلاً في بند تاني من مجموعة اليوم.
@@ -91,5 +93,45 @@ export function buildDaySet(args: {
   if (near.length) items.push({kind: 'near', ranges: near, verseCount: verseCount(near)});
   if (far.length) items.push({kind: 'far', ranges: far, verseCount: verseCount(far)});
   if (link.length) items.push({kind: 'link', ranges: link, verseCount: verseCount(link)});
-  return {items, deferred};
+  return {items, deferred: deferredIds.length, deferredIds};
+}
+
+/**
+ * اليوم مايستوعبش كل المستحق؟ بيتوزّع على الأيام الجاية بدل ما يتكدّس،
+ * من بكرة (مش من النهاردة) وبنفس سعة اليوم، وبمواعيد الخطة وأيامها.
+ * الأيام اللي اتوزّعت بتتسجل في deferrals، والتقييمات والأدلة ما بتتغيرش.
+ */
+export function spaceDaySetBacklog(args: {
+  root: MasteryStateRoot;
+  now?: Date;
+  zone?: string;
+  limits?: DaySetLimits;
+}): {root: MasteryStateRoot; moved: number; firstDate: string} {
+  const {root} = args;
+  const now = args.now ?? new Date();
+  const limits = args.limits ?? DEFAULT_DAY_SET_LIMITS;
+  const capacity = limits.near + limits.far;
+  const set = buildDaySet({root, now, zone: args.zone, newRanges: [], limits});
+  if (!set.deferredIds.length) return {root, moved: 0, firstDate: ''};
+
+  // المواعيد المستقبلية بتحجز سعتها، فالتوزيع مايزحمش يوم ورا يوم.
+  const slots = new Map<string, number>();
+  for (const schedule of root.schedules) {
+    const today = localDay(now, schedule.timezone);
+    if (schedule.dueDate > today) slots.set(schedule.dueDate, (slots.get(schedule.dueDate) ?? 0) + 1);
+  }
+
+  const deferred = new Set(set.deferredIds);
+  const proposal = revisionQueue(root, now)
+    .filter(schedule => deferred.has(schedule.passageId))
+    .map(schedule => {
+      const plan = root.plans.find(p => p.id === root.passages.find(x => x.id === schedule.passageId)?.planId);
+      let date = nextPlanDay(addDays(localDay(now, schedule.timezone), 1), plan?.weekdays);
+      while ((slots.get(date) ?? 0) >= capacity) date = nextPlanDay(addDays(date, 1), plan?.weekdays);
+      slots.set(date, (slots.get(date) ?? 0) + 1);
+      return {passageId: schedule.passageId, from: schedule.dueDate, to: date};
+    });
+
+  if (!proposal.length) return {root, moved: 0, firstDate: ''};
+  return {root: applyCatchUp(root, proposal, now), moved: proposal.length, firstDate: proposal[0].to};
 }

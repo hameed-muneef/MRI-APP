@@ -37,7 +37,7 @@ import {
   type BilQuranPlanSpec,
 } from '../../quran-mastery/bilquran-plans';
 import BilQuranPlansBrowser from './BilQuranPlansBrowser';
-import {buildDaySet, type DaySetItem} from '../../quran-mastery/day-set';
+import {buildDaySet, spaceDaySetBacklog, type DaySetItem} from '../../quran-mastery/day-set';
 import {useScrollLock} from '../../navigation/useScrollLock';
 import {toLatinDigits} from '../../lib/ui-numbers';
 import {useLocale} from '../../i18n/locale';
@@ -229,6 +229,15 @@ export default function HifzMushafMode({asset, notify, onDetailed, onExit, tasks
     try { saveMasteryState(next, rootRef.current); rootRef.current = next; setRoot(next); return true; }
     catch { notify(isEnRef.current ? 'Could not save on device. Changes were not saved.' : 'تعذر الحفظ على الجهاز. لم يُسجّل التغيير.'); return false; }
   };
+  // المستحق اللي اليوم مايستوعبهوش مايفضلش متكدّس: بيتوزّع على الأيام الجاية أوتوماتيك،
+  // وبيتقال للمستخدم بصراحة إن الخطة اتحركت.
+  const [spread, setSpread] = useState(0);
+  useEffect(() => {
+    if (!activePlan || !activeCurrentStep) return;
+    const spaced = spaceDaySetBacklog({root: rootRef.current});
+    if (!spaced.moved) return;
+    if (commit(() => spaced.root)) setSpread(spaced.moved);
+  }, [root, activePlan, activeCurrentStep]);
   const [phase, setPhase] = useState<'entry' | 'range' | 'plans'>('entry');
   const [rangeKind, setRangeKind] = useState<'ayah' | 'page'>('ayah');
   const [pageFrom, setPageFrom] = useState(1);
@@ -761,9 +770,12 @@ export default function HifzMushafMode({asset, notify, onDetailed, onExit, tasks
                   <b>{versesLabel(item.verseCount, isEn)}</b>
                 </li>)}
               </ul>
+              {spread > 0 && <p className="hf-list-sub">{isEn
+                ? `${toLatinDigits(spread)} due passages were spread over the coming days so today stays doable.`
+                : <>اتوزّع {toLatinDigits(spread)} مستحق على الأيام الجاية عشان يوم النهاردة يفضل مقدور عليه.</>}</p>}
               {daySet && daySet.deferred > 0 && <p className="hf-list-sub">{isEn
-                ? `${toLatinDigits(daySet.deferred)} due passages are carried to the next day so today stays doable.`
-                : <>اتأجل {toLatinDigits(daySet.deferred)} مستحق لبكرة عشان يوم النهاردة يفضل مقدور عليه.</>}</p>}
+                ? `${toLatinDigits(daySet.deferred)} due passages are still waiting: the schedule could not move them.`
+                : <>فضل {toLatinDigits(daySet.deferred)} مستحق مستني: ماقدرناش نحرّك مواعيدهم.</>}</p>}
             </div>
             <div className="hf-active-plan-actions">
               <button type="button" className="hf-ok" onClick={startDaySet}>
@@ -774,10 +786,12 @@ export default function HifzMushafMode({asset, notify, onDetailed, onExit, tasks
           </section>
         )}
 
-        <div className="hf-secondary">
-          <button type="button" className="hf-chip hf-choice" onClick={() => { activePlanStepRef.current = null; setMode('review'); setPhase('range'); setValidation(''); }}><span>{isEn ? 'Revise' : 'مراجعة'}</span></button>
-          <button type="button" className="hf-chip hf-choice" onClick={() => { activePlanStepRef.current = null; setMode('new'); setPhase('range'); setValidation(''); }}><span>{isEn ? 'Free Memorize' : 'حفظ حر'}</span></button>
-        </div>
+        <p className="hf-mode-line">
+          <span>{activePlan ? (isEn ? 'Or start a mode on its own:' : 'أو ابدأ وضعًا لوحده:') : (isEn ? 'Start:' : 'ابدأ:')}</span>
+          <button type="button" className="hf-link" onClick={() => { activePlanStepRef.current = null; setMode('new'); setPhase('range'); setValidation(''); }}>{isEn ? 'Free Memorize' : 'حفظ حر'}</button>
+          <span className="hf-mode-dot" aria-hidden="true">·</span>
+          <button type="button" className="hf-link" onClick={() => { activePlanStepRef.current = null; setMode('review'); setPhase('range'); setValidation(''); }}>{isEn ? 'Revise' : 'مراجعة'}</button>
+        </p>
 
         {saved?.started && <button type="button" className="hf-link" onClick={() => { setSurah(saved.surah); setFrom(saved.from); setTo(saved.to); setTail(saved.tail ?? []); setTailIds(saved.tailIds ?? []); setPageIdx(saved.page); begin(saved.mode, true, undefined); }}>
           {isEn ? 'Resume where you left off: ' : 'تابع من حيث توقفت: '}{[{surah: saved.surah, from: saved.from, to: saved.to}, ...(saved.tail ?? [])].map(g => localizedRefLabel(asset, g.surah, g.from, g.to, isEn)).join(' + ')}

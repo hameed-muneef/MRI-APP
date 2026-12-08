@@ -34,7 +34,7 @@ test.describe('Hifz & Mastery mobile viewport fit (360x780)', () => {
     await checkNoOverflow(page, 'hifz-entry');
 
     // 1. Range picker (بالآيات + بالصفحات)
-    await page.locator('.hf-choice', {has: page.locator('span', {hasText: /^حفظ حر$/})}).click();
+    await page.getByRole('button', {name: 'حفظ حر', exact: true}).click();
     await expect(page.locator('.hf-range-card')).toBeVisible();
     await checkNoOverflow(page, 'hifz-range-ayah');
 

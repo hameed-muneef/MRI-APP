@@ -1,6 +1,6 @@
 import {describe, expect, it} from 'vitest';
 import {createEmptyMasteryState} from './storage';
-import {buildDaySet, DEFAULT_DAY_SET_LIMITS, NEAR_WINDOW_DAYS} from './day-set';
+import {buildDaySet, DEFAULT_DAY_SET_LIMITS, NEAR_WINDOW_DAYS, spaceDaySetBacklog} from './day-set';
 import type {MasteryStateRoot} from './types';
 
 const now = new Date('2026-12-08T09:00:00Z');
@@ -76,5 +76,44 @@ describe('the day set', () => {
     const r = root([{id: 'near1', surah: 9, from: 1, to: 4, intervalIndex: 0}]);
     const set = buildDaySet({root: r, now, zone, newRanges: [{surah: 9, from: 5, to: 8}], linkRanges: [{surah: 9, from: 1, to: 4}]});
     expect(set.items.map(item => item.kind)).toEqual(['new', 'near']);
+  });
+
+  it('spreads what today cannot hold onto the coming days instead of leaving it piled up', () => {
+    const seeds: Seed[] = Array.from({length: 6}, (_, i) => ({id: `n${i}`, surah: 4, from: i + 1, to: i + 1, intervalIndex: 0}));
+    const r = root(seeds);
+    const set = buildDaySet({root: r, now, zone, newRanges: []});
+    expect(set.deferred).toBe(6 - DEFAULT_DAY_SET_LIMITS.near);
+    expect(set.deferredIds).toHaveLength(6 - DEFAULT_DAY_SET_LIMITS.near);
+
+    const spaced = spaceDaySetBacklog({root: r, now, zone});
+    expect(spaced.moved).toBe(set.deferred);
+    const moved = spaced.root.schedules.filter(s => s.dueDate !== '2026-12-08');
+    expect(moved).toHaveLength(set.deferred);
+    // اللي اتأجل بيروح لبكرة على الأقل، ومش بيرجع لليوم تاني
+    expect(moved.every(s => s.dueDate > '2026-12-08')).toBe(true);
+    expect(moved.every(s => s.deferrals.length === 1)).toBe(true);
+    // اللي اليوم استوعبه مااتغيّرش، والدليل مااتغيّرش
+    expect(spaced.root.schedules.filter(s => s.dueDate === '2026-12-08')).toHaveLength(DEFAULT_DAY_SET_LIMITS.near);
+    expect(spaced.root.assessments).toEqual(r.assessments);
+    expect(spaced.root.projections).toEqual(r.projections);
+  });
+
+  it('respects the day capacity when it spreads a large backlog', () => {
+    const seeds: Seed[] = Array.from({length: 12}, (_, i) => ({id: `f${i}`, surah: 5, from: i + 1, to: i + 1, intervalIndex: 4, lastEvidenceDate: '2026-09-01'}));
+    const spaced = spaceDaySetBacklog({root: root(seeds), now, zone});
+    const capacity = DEFAULT_DAY_SET_LIMITS.near + DEFAULT_DAY_SET_LIMITS.far;
+    expect(spaced.moved).toBe(12 - DEFAULT_DAY_SET_LIMITS.far);
+    const perDay = new Map<string, number>();
+    for (const s of spaced.root.schedules) perDay.set(s.dueDate, (perDay.get(s.dueDate) ?? 0) + 1);
+    expect(Math.max(...perDay.values())).toBe(capacity);
+    expect([...perDay.keys()].filter(d => d > '2026-12-08').length).toBeGreaterThan(1);
+  });
+
+  it('leaves a day that already fits completely alone', () => {
+    const r = root([{id: 'one', surah: 6, from: 1, to: 3, intervalIndex: 0}]);
+    const before = JSON.stringify(r);
+    const spaced = spaceDaySetBacklog({root: r, now, zone});
+    expect(spaced.moved).toBe(0);
+    expect(JSON.stringify(spaced.root)).toBe(before);
   });
 });
