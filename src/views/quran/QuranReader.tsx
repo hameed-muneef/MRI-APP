@@ -598,7 +598,7 @@ useEffect(() => { writeAutoScrollSpeed(autoScrollSpeed); }, [autoScrollSpeed]);
     </div>
 
     {scrollMenu && <div className="quran-scroll-menu-backdrop" onClick={()=>setScrollMenu(null)}>
-      <div className="quran-scroll-menu" role="menu" aria-label="خيارات التمرير التلقائي" style={{left:scrollMenu.x,top:scrollMenu.y}} onClick={event=>event.stopPropagation()}>
+      <div className="quran-scroll-menu" role="menu" aria-label={isEn ? 'Auto-scroll options' : 'خيارات التمرير التلقائي'} style={{left:scrollMenu.x,top:scrollMenu.y}} onClick={event=>event.stopPropagation()}>
         <div className="quran-scroll-menu-title">تمرير تلقائي</div>
         {AUTO_SCROLL_SPEEDS.map(speed=><button key={speed.value} type="button" role="menuitem" className={autoScroll&&autoScrollSpeed===speed.value?'active':''} onClick={()=>{setAutoScrollSpeed(speed.value);setAutoScroll(true);setScrollMenu(null)}}>
           {autoScroll&&autoScrollSpeed===speed.value?<Pause size={15}/>:<Play size={15}/>} {speed.label}
