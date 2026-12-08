@@ -1,6 +1,6 @@
 // موزّع الشاشات (PR-21): كل شاشة في مكان واحد، ويستقبل من App.tsx كائن سياق واحد
 // بدل عشرات الـprops المارّة. لا منطق هنا، فقط اختيار الشاشة وتمرير السياق.
-import {lazy} from 'react';
+import {lazy, useEffect, useState} from 'react';
 import type {Dispatch, SetStateAction} from 'react';
 import type {User} from '@supabase/supabase-js';
 import HomeView from '../home/HomeView.tsx';
@@ -10,6 +10,7 @@ import {appendEntry, entryId, makeEntry, removeEntry, type AchievementEntry} fro
 import {isTaskDone} from '../../task-periods';
 import {replacePeriodTasks, updateDayRecords} from '../../weekly-planning';
 import {slotClockTime} from '../../day-timing';
+import {coachScreenRequest, subscribeCoachScreen} from '../../coach/open-coach';
 import {setTrackedStatus} from '../../day-tracking';
 import {today, type State, type Task, type View} from '../../app-state';
 import type {Profile} from '../../user-profile';
@@ -28,6 +29,8 @@ const WeeklyPlanner=lazy(()=>import('../planners/WeeklyPlanner.tsx'));
 const MonthlyPlanner=lazy(()=>import('../planners/MonthlyPlanner.tsx'));
 const ReflectionView=lazy(()=>import('../reflection/ReflectionView.tsx'));
 const WirdsView=lazy(()=>import('../wirds/WirdsView.tsx'));
+const CoachScreen=lazy(()=>import('../../coach/CoachScreen'));
+
 const SettingsView=lazy(()=>import('../settings/SettingsView.tsx'));
 const LicensesView=lazy(()=>import('../settings/LicensesView.tsx'));
 const TodayTasksView=lazy(()=>import('../tasks/TodayTasksView.tsx'));
@@ -88,6 +91,10 @@ export type ScreenContext={
 export function ViewRouter({ctx}:{ctx:ScreenContext}){
   const {view,state,setState,update,navigate,navigateBack,notify,admin,user,profile,mergedTaskPrayers,goals,currentDate,entitlement,quranSection,setQuranSection,quranHubToken,completePlanDayTask,openPlanTask,completeQuranTask,paymentFeature}=ctx;
   const visible={goals,hidden:ctx.hiddenGoals};
+  // شاشة المدرّب: أي طلب من داخل التطبيق يفتحها
+  const [coachRequest,setCoachRequest]=useState(()=>coachScreenRequest());
+  useEffect(()=>subscribeCoachScreen(()=>setCoachRequest(coachScreenRequest())),[]);
+  useEffect(()=>{ if(coachRequest>0) navigate('coach'); },[coachRequest]);
   const applyTasks=(tasks:Task[])=>update(s=>({...s,tasks,achievementLog:syncTaskAchievementLog(s.tasks,tasks,s.achievementLog)}));
   const completeHomeDayPlanStep=(slot:string,itemId:string,title:string,dateKey:string)=>{
     update(s=>{
@@ -113,6 +120,7 @@ export function ViewRouter({ctx}:{ctx:ScreenContext}){
       {view==='mosques'&&<MosquesScreen notify={notify} onOpenLicenses={()=>navigate('licenses')}/>}
       {view==='reflect'&&<ReflectionView reflections={state.reflections} onAdd={text=>{const refl=newReflection(text);update(s=>({...s,reflections:[refl,...s.reflections],achievementLog:appendEntry(s.achievementLog,makeEntry('reflection_entry',refl.id,refl.date,text.trim().slice(0,60)))}));notify('حُفظت المراجعة')}} onEdit={(id,text)=>{const clean=text.trim();if(!clean)return;update(s=>({...s,reflections:s.reflections.map(x=>x.id===id?{...x,text:clean}:x)}));notify('حُدِّثت المراجعة')}} onDelete={id=>update(s=>{const removed=s.reflections.find(x=>x.id===id);return {...s,reflections:s.reflections.filter(x=>x.id!==id),achievementLog:removed?removeEntry(s.achievementLog,entryId('reflection_entry',removed.id,removed.date)):s.achievementLog}})} navigate={navigate}/>}
 
+      {view==='coach'&&<CoachScreen goals={goals} tasks={state.tasks} wirds={state.wirds} coach={state.courseCoach} coachSettings={state.coachSettings} prayers={mergedTaskPrayers} dayPlan={state.dayPlan} dayRecords={state.dayRecords} taskSchedules={state.taskSchedules??{}} achievementLog={state.achievementLog} quranPassages={state.quran?.passages??[]} onScheduleSmartItem={item=>update(s=>{const prev=(s.taskSchedules??{})[item.taskId];const date=new Date().toLocaleDateString('en-CA');const time=item.suggestedSlot?.startTime;return {...s,taskSchedules:{...(s.taskSchedules??{}),[item.taskId]:{...(prev??{title:item.title,sourceLabel:'المدرّب'}),...(date?{confirmedDate:date}:{}),...(time?{confirmedTime:time}:{})}}};})} onBack={()=>navigate('quran')}/>}
       {view==='wird'&&<WirdsView wirds={state.wirds} coachSettings={state.coachSettings} onCountChange={(id,delta)=>update(s=>{const before=normalizeWirds(s.wirds).find(w=>w.id===id);const wirds=changeWirdCount(s.wirds,id,delta);const after=wirds.find(w=>w.id===id);const completed=!!before&&!!after&&after.target>0&&before.count<before.target&&after.count>=after.target;const uncompleted=!!before&&!!after&&after.target>0&&before.count>=before.target&&after.count<after.target;return {...s,wirds,achievementLog:completed?appendEntry(s.achievementLog,makeEntry('wird_complete',id,today(),after.title)):uncompleted?removeEntry(s.achievementLog,entryId('wird_complete',id,today())):s.achievementLog}})} onWirds={wirds=>update(s=>({...s,wirds:normalizeWirds(wirds)}))} notify={notify} navigate={navigate} onAddTask={(task,schedule)=>update(s=>({...s,tasks:[...s.tasks,task],taskSchedules:schedule?{...(s.taskSchedules??{}),[task.id]:schedule}:s.taskSchedules}))}/>}
       {!LOCAL_ONLY&&view==='profile'&&<ProfileView user={user!} notify={notify} onProfileSaved={()=>{}}/>}
       {view==='settings'&&<SettingsView state={state} onReplace={setState} notify={notify} onOpenProfile={()=>navigate('profile')} onOpenLicenses={()=>navigate('licenses')}/>}

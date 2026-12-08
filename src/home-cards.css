@@ -1264,3 +1264,28 @@ html #root .hf-two .hf-big small{font-size:12.5px;color:#6b6b6b;max-width:100%;o
 html[data-theme="dark"] #root .hf-two .hf-big{background:var(--hm-surface);border-color:var(--hm-border);color:#9FD0BF}
 html[data-theme="dark"] #root .hf-two .hf-big strong{color:#9FD0BF}
 html[data-theme="dark"] #root .hf-two .hf-big small{color:#C9C3B4}
+
+/* شاشة المدرّب: اقتراح اليوم، التزام أسبوعين، تقرير الأسبوع */
+html #root .app main.main .coach-screen{display:flex;flex-direction:column;gap:12px;padding-bottom:24px}
+html #root .app main.main .coach-screen-head{display:flex;align-items:center;gap:10px}
+html #root .app main.main .coach-screen-head h2{margin:0;font-size:19px}
+html #root .app main.main .coach-screen-head .eyebrow{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--hm-muted,#6b6b6b)}
+html #root .app main.main .coach-screen-card{background:var(--hm-surface,#fff);border:1px solid var(--hm-border,#e3ded0);border-radius:16px;padding:14px}
+html #root .app main.main .coach-screen-card h3{display:flex;align-items:center;gap:6px;margin:0 0 8px;font-size:14px;color:#1E6F5C}
+html #root .app main.main .coach-screen-title{display:block;font-size:15.5px;margin-bottom:4px}
+html #root .app main.main .coach-screen-actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+html #root .app main.main .coach-screen-actions .primary{display:inline-flex;align-items:center;gap:6px}
+html #root .app main.main .coach-screen-meter{height:10px;border-radius:999px;background:var(--hm-surface-2,#efeadd);overflow:hidden}
+html #root .app main.main .coach-screen-meter span{display:block;height:100%;border-radius:999px;background:#1E6F5C}
+html #root .app main.main .coach-screen-meter-text{margin:8px 0 0;font-size:13px}
+html #root .app main.main .coach-screen-lines{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+html #root .app main.main .coach-screen-lines li{display:flex;flex-direction:column;gap:2px;font-size:13px}
+html #root .app main.main .coach-screen-lines span{color:var(--hm-muted,#6b6b6b)}
+html #root .app main.main .coach-screen-intro{position:relative;background:var(--hm-surface-2,#f7f2e6);border:1px solid var(--hm-border,#e3ded0);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:8px}
+html #root .app main.main .coach-screen-intro .icon-btn{position:absolute;inset-inline-end:8px;inset-block-start:8px}
+html #root .app main.main .coach-screen-intro p{margin:0;font-size:13px;color:var(--hm-muted,#5b5b5b)}
+html #root .app main.main .coach-screen-intro .primary{align-self:flex-start}
+html[data-theme="dark"] #root .app main.main .coach-screen-card{background:var(--hm-surface);border-color:var(--hm-border)}
+html[data-theme="dark"] #root .app main.main .coach-screen-card h3{color:#9FD0BF}
+html[data-theme="dark"] #root .app main.main .coach-screen-meter span{background:#7AD6B8}
+html[data-theme="dark"] #root .app main.main .coach-screen-intro{background:#1d2a26;border-color:var(--hm-border);color:#E8E3D6}
