@@ -1,5 +1,7 @@
 package com.alrabbaniyoon.app;
 
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
 import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.Intent;
@@ -246,6 +248,71 @@ public class SettingsOpenerPlugin extends Plugin {
         ret.put("hasAllAdhanRawSounds", allAdhanPresent);
         ret.put("isAdhanPlaying", AdhanPlaybackService.isPlaying());
         ret.put("scheduledAdhanCount", NativeAdhanStore.loadStored(context).size());
+        call.resolve(ret);
+    }
+
+    /** حالة قناة إشعارات: موجودة؟ بصوت؟ بأي أهمية؟ عشان الشاشة تقدر تقول للمستخدم ليه الإشعار صامت. */
+    @PluginMethod
+    public void getNotificationChannelState(PluginCall call) {
+        Context context = getContext();
+        String channelId = NativeReminderQueue.normalizeChannelId(call.getString("channelId", NativeReminderQueue.GENERAL_CHANNEL_ID));
+        JSObject ret = new JSObject();
+        ret.put("channelId", channelId);
+        ret.put("notificationsEnabled", NotificationManagerCompat.from(context).areNotificationsEnabled());
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
+            ret.put("supported", false);
+            call.resolve(ret);
+            return;
+        }
+        NotificationManager nm = context.getSystemService(NotificationManager.class);
+        NotificationChannel ch = nm == null ? null : nm.getNotificationChannel(channelId);
+        ret.put("supported", true);
+        ret.put("exists", ch != null);
+        if (ch != null) {
+            ret.put("importance", ch.getImportance());
+            ret.put("hasSound", ch.getSound() != null);
+            ret.put("sound", ch.getSound() == null ? null : ch.getSound().toString());
+            ret.put("vibration", ch.shouldVibrate());
+        }
+        call.resolve(ret);
+    }
+
+    /** إشعار تجريبي على نفس قناة التذكيرات الحقيقية، فاللي يسمعه المستخدم هو اللي هيسمعه في الموعد. */
+    @PluginMethod
+    public void postTestNotification(PluginCall call) {
+        Context context = getContext();
+        String channelId = NativeReminderQueue.normalizeChannelId(call.getString("channelId", NativeReminderQueue.GENERAL_CHANNEL_ID));
+        String title = call.getString("title", "الربانيون");
+        String body = call.getString("body", "");
+        JSObject ret = new JSObject();
+        try {
+            NativeReminderQueue.ensureChannel(context, channelId);
+            NativeReminderQueue.post(context, 900001, channelId, title, body == null ? "" : body);
+            ret.put("posted", true);
+        } catch (Throwable t) {
+            ret.put("posted", false);
+            ret.put("error", t.getMessage() == null ? "unknown" : t.getMessage());
+        }
+        call.resolve(ret);
+    }
+
+    /** فتح إعدادات القناة نفسها في النظام، لما يكون المستخدم كتمها بنفسه. */
+    @PluginMethod
+    public void openNotificationChannelSettings(PluginCall call) {
+        Context context = getContext();
+        String channelId = NativeReminderQueue.normalizeChannelId(call.getString("channelId", NativeReminderQueue.GENERAL_CHANNEL_ID));
+        JSObject ret = new JSObject();
+        try {
+            Intent intent = new Intent(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS)
+                .putExtra(Settings.EXTRA_APP_PACKAGE, context.getPackageName())
+                .putExtra(Settings.EXTRA_CHANNEL_ID, channelId)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            context.startActivity(intent);
+            ret.put("opened", true);
+        } catch (Throwable t) {
+            ret.put("opened", false);
+            ret.put("error", t.getMessage() == null ? "unknown" : t.getMessage());
+        }
         call.resolve(ret);
     }
 

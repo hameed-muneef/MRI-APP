@@ -37,7 +37,18 @@ public final class NativeReminderQueue {
 
     public static final String ACTION = "com.alrabbaniyoon.app.ACTION_QUEUED_REMINDER";
     public static final String SILENT_REMINDER_CHANNEL_ID = "al-rabbani-reminder-silent-v1";
-    public static final String GENERAL_CHANNEL_ID = "al-rabbani-general-v2";
+    public static final String GENERAL_CHANNEL_ID = "al-rabbani-general-v3";
+    /** قنوات عامة قديمة كانت تُنشأ بلا صوت صريح فتبقى صامتة على الأجهزة القديمة. */
+    private static final String[] LEGACY_GENERAL_CHANNEL_IDS = {"al-rabbani-general", "al-rabbani-general-v2"};
+
+    /** أي صف قديم محفوظ على قناة عامة قديمة يتبعت على القناة الحالية بدل ما يضيع صوته. */
+    static String normalizeChannelId(String channelId) {
+        if (channelId == null || channelId.isEmpty()) return GENERAL_CHANNEL_ID;
+        for (String legacy : LEGACY_GENERAL_CHANNEL_IDS) {
+            if (legacy.equals(channelId)) return GENERAL_CHANNEL_ID;
+        }
+        return channelId;
+    }
     static final long WINDOW_MS = 7L * 24 * 60 * 60 * 1000;
     // سقف منبهات واحد لكل التطبيق. أندرويد يسمح بـ500 لكل تطبيق (DEFAULT_MAX_ALARMS_PER_UID)،
     // ونترك هامش 50. التوزيع نفسه في JS: src/notifications/alarm-budget.ts.
@@ -469,13 +480,17 @@ public final class NativeReminderQueue {
             NotificationChannel ch = new NotificationChannel(channelId, LocaleHelper.getString(c, R.string.channel_general_name), NotificationManager.IMPORTANCE_HIGH);
             ch.setDescription(LocaleHelper.getString(c, R.string.channel_general_desc));
             ch.enableVibration(true);
+            android.media.AudioAttributes attrs = new android.media.AudioAttributes.Builder()
+                .setUsage(android.media.AudioAttributes.USAGE_NOTIFICATION)
+                .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                .build();
             int toneRes = c.getResources().getIdentifier("reminder_tone", "raw", c.getPackageName());
-            if (toneRes != 0) {
-                ch.setSound(android.net.Uri.parse("android.resource://" + c.getPackageName() + "/raw/reminder_tone"),
-                    new android.media.AudioAttributes.Builder()
-                        .setUsage(android.media.AudioAttributes.USAGE_NOTIFICATION)
-                        .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SONIFICATION).build());
-            }
+            // القناة بتتثبّت على صوتها لحظة الإنشاء: لو الملف النغمة مش موجود نضع صوت النظام
+            // الافتراضي بدل ما ننشئ قناة صامتة إلى الأبد.
+            android.net.Uri toneUri = toneRes != 0
+                ? android.net.Uri.parse("android.resource://" + c.getPackageName() + "/raw/reminder_tone")
+                : android.provider.Settings.System.DEFAULT_NOTIFICATION_URI;
+            ch.setSound(toneUri, attrs);
             ch.setLockscreenVisibility(android.app.Notification.VISIBILITY_PUBLIC);
             nm.createNotificationChannel(ch);
         }
@@ -496,7 +511,7 @@ public final class NativeReminderQueue {
                               String soundKey, String rawSound) {
         try {
             if (title == null || title.isEmpty()) return;
-            String ch = channelId == null || channelId.isEmpty() || "al-rabbani-general".equals(channelId) ? GENERAL_CHANNEL_ID : channelId; // old queued items used the retired silent-prone channel
+            String ch = normalizeChannelId(channelId); // old queued items used the retired silent-prone channels
             boolean hasSound = (soundKey != null && !soundKey.isEmpty()) || (rawSound != null && !rawSound.isEmpty());
             if (ReminderAlarmPolicy.isAlarmMode(alarmMode) || hasSound) {
                 // منبه، أو تذكير بصوت اختاره المستخدم: الصوت يشغّله التطبيق (حلقة للمنبه، مرة واحدة لغيره).
