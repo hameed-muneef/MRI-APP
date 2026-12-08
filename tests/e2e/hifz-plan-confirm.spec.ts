@@ -39,9 +39,28 @@ async function startPlanWithOneDay(page: Page) {
   await page.locator('.hf-plan-preview-actions .hf-ok').click();
   await expect(page.locator('.hf-reading')).toBeVisible({timeout: 15_000});
   await finishDay(page);
-  await expect(page.locator('.hf-active-plan')).toBeVisible({timeout: 15_000});
+  await expect(page.locator('.hf-entry-body .hf-big').first()).toBeVisible();
   expect((await planState(page)).completedIndices).toEqual([0]);
 }
+
+test.describe('hifz entry starts a session', () => {
+  test.use({viewport: {width: 360, height: 780}});
+
+  // شاشة الدخول زرّان فقط: «حفظ» بيفتح مقرر اليوم، و«مراجعة» بيفتح المستحق أو اختيار المقطع.
+  test('«حفظ» opens today\'s new portion', async ({page}) => {
+    await startPlanWithOneDay(page);
+    await dismissTip(page);
+    await page.locator('.hf-two .hf-big').first().click();
+    await expect(page.locator('.hf-reading')).toBeVisible({timeout: 15_000});
+  });
+
+  test('«مراجعة» opens what is due, or the range picker when nothing is due', async ({page}) => {
+    await startPlanWithOneDay(page);
+    await dismissTip(page);
+    await page.locator('.hf-two .hf-big').nth(1).click();
+    await expect(page.locator('.hf-reading, .hf-range-card').first()).toBeVisible({timeout: 15_000});
+  });
+});
 
 test.describe('hifz plan confirmations', () => {
   test.use({viewport: {width: 360, height: 780}});
@@ -69,7 +88,7 @@ test.describe('hifz plan confirmations', () => {
     expect(await planState(page)).toEqual(before);
     expect(await archiveState(page)).toEqual([]);
     await page.locator('.hf-icon-btn').first().click();
-    await expect(page.locator('.hf-active-plan')).toBeVisible({timeout: 10_000});
+    await expect(page.locator('.hf-entry-body .hf-big').first()).toBeVisible();
 
     await page.locator('.hf-plans-row').click();
     await page.locator('.hf-plan-card button', {hasText: 'معاينة الجدول'}).nth(1).click();
@@ -114,13 +133,13 @@ test.describe('hifz plan confirmations', () => {
     await expect(sheet).toBeHidden();
     expect(await planState(page)).toEqual(before);
     await page.locator('.hf-icon-btn').first().click();
-    await expect(page.locator('.hf-active-plan')).toBeVisible({timeout: 10_000});
+    await expect(page.locator('.hf-entry-body .hf-big').first()).toBeVisible();
 
     await page.locator('.hf-plans-row').click();
     await page.locator('.hf-link-quiet', {hasText: 'إيقاف الخطة'}).click();
     await page.locator('.hf-sheet', {hasText: 'إيقاف الخطة؟'}).locator('.hf-ok').click();
     await page.locator('.hf-icon-btn').first().click();
-    await expect(page.locator('.hf-active-plan')).toBeHidden();
+    await expect(page.locator('.hf-entry-body .hf-big').first()).toBeVisible();
     expect(await planState(page)).toBeNull();
     const archived = await archiveState(page);
     expect(archived).toHaveLength(1);
@@ -169,6 +188,6 @@ test.describe('hifz plan archive failures', () => {
     expect(await planState(page)).toEqual(before);
     expect(await archiveState(page)).toEqual([]);
     await page.locator('.hf-icon-btn').first().click();
-    await expect(page.locator('.hf-active-plan')).toBeVisible({timeout: 10_000});
+    await expect(page.locator('.hf-entry-body .hf-big').first()).toBeVisible();
   });
 });

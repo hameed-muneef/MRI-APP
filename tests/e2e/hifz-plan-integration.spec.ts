@@ -45,7 +45,7 @@ test.describe('hifz plan integration', () => {
     expect(before.completedIndices).toEqual([]);
 
     await finishDay(page);
-    await expect(page.locator('.hf-active-plan')).toBeVisible();
+    await expect(page.locator('.hf-entry-body .hf-big').first()).toBeVisible();
     const after = await planState(page);
     expect(after.planId).toBe(before.planId);
     expect(after.completedIndices).toEqual([0]);

@@ -34,7 +34,8 @@ test.describe('Hifz & Mastery mobile viewport fit (360x780)', () => {
     await checkNoOverflow(page, 'hifz-entry');
 
     // 1. Range picker (بالآيات + بالصفحات)
-    await page.getByRole('button', {name: 'حفظ حر', exact: true}).click();
+    // بدون خطة نشطة «حفظ» بيفتح اختيار المقطع
+    await page.locator('.hf-two .hf-big').first().click();
     await expect(page.locator('.hf-range-card')).toBeVisible();
     await checkNoOverflow(page, 'hifz-range-ayah');
 
@@ -109,7 +110,7 @@ test.describe('Hifz & Mastery mobile viewport fit (360x780)', () => {
 
     // Complete self-assessment and verify entry screen displays Active Plan progress
     await page.locator('.hf-assess button').first().click();
-    await expect(page.locator('.hf-active-plan')).toBeVisible();
+    await expect(page.locator('.hf-entry-body .hf-big').first()).toBeVisible();
     await checkNoOverflow(page, 'hifz-entry-active-plan');
   });
 });
