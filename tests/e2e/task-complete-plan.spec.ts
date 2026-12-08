@@ -9,7 +9,7 @@ async function activatePlan(page: Page) {
   await page.locator('.mobile-nav button', {hasText: 'القرآن'}).click();
   await page.locator('.quran-section-grid button[data-quran-tab="hifz"]').click();
   await expect(page.locator('.hf-entry')).toBeVisible({timeout: 15_000});
-  await page.locator('.hf-plan-launch').click();
+  await page.locator('.hf-plans-row').click();
   await page.locator('.hf-plan-card button', {hasText: 'معاينة الجدول'}).first().click();
   await page.locator('.hf-plan-preview-actions .hf-ok').click();
   await expect(page.locator('.hf-reading')).toBeVisible({timeout: 15_000});

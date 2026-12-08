@@ -34,7 +34,7 @@ async function finishDay(page: Page) {
 // يفعّل خطة ويتمّم يومًا واحدًا، ويرجع لشاشة الدخول بخطوة منجزة واحدة.
 async function startPlanWithOneDay(page: Page) {
   await openHifz(page);
-  await page.locator('.hf-plan-launch').click();
+  await page.locator('.hf-plans-row').click();
   await page.locator('.hf-plan-card button', {hasText: 'معاينة الجدول'}).first().click();
   await page.locator('.hf-plan-preview-actions .hf-ok').click();
   await expect(page.locator('.hf-reading')).toBeVisible({timeout: 15_000});
@@ -50,7 +50,7 @@ test.describe('hifz plan confirmations', () => {
     await startPlanWithOneDay(page);
     const before = await planState(page);
 
-    await page.locator('.hf-plan-launch').click();
+    await page.locator('.hf-plans-row').click();
     await page.locator('.hf-plan-card button', {hasText: 'معاينة الجدول'}).nth(1).click();
     await page.locator('.hf-plan-preview-actions .hf-ok').click();
     const sheet = page.locator('.hf-sheet', {hasText: 'تبديل الخطة؟'});
@@ -71,7 +71,7 @@ test.describe('hifz plan confirmations', () => {
     await page.locator('.hf-icon-btn').first().click();
     await expect(page.locator('.hf-active-plan')).toBeVisible({timeout: 10_000});
 
-    await page.locator('.hf-plan-launch').click();
+    await page.locator('.hf-plans-row').click();
     await page.locator('.hf-plan-card button', {hasText: 'معاينة الجدول'}).nth(1).click();
     await page.locator('.hf-plan-preview-actions .hf-ok').click();
     await page.locator('.hf-sheet', {hasText: 'تبديل الخطة؟'}).locator('.hf-ok').click();
@@ -86,7 +86,7 @@ test.describe('hifz plan confirmations', () => {
 
     // الأرشيف ظاهر في «خططي» بعدّاده، والاستئناف بيرجّع الخطة القديمة بتقدمها
     await page.locator('.hf-icon-btn').first().click();
-    await page.locator('.hf-plan-launch').click();
+    await page.locator('.hf-plans-row').click();
     const row = page.locator('.hf-archive-row', {hasText: 'أُنجز مقرر واحد'});
     await expect(row).toBeVisible({timeout: 10_000});
     await row.locator('button', {hasText: 'استئناف'}).click();
@@ -103,7 +103,7 @@ test.describe('hifz plan confirmations', () => {
     await startPlanWithOneDay(page);
     const before = await planState(page);
 
-    await page.locator('.hf-plan-launch').click();
+    await page.locator('.hf-plans-row').click();
     await page.locator('.hf-link-quiet', {hasText: 'إيقاف الخطة'}).click();
     const sheet = page.locator('.hf-sheet', {hasText: 'إيقاف الخطة؟'});
     await expect(sheet).toBeVisible({timeout: 10_000});
@@ -116,7 +116,7 @@ test.describe('hifz plan confirmations', () => {
     await page.locator('.hf-icon-btn').first().click();
     await expect(page.locator('.hf-active-plan')).toBeVisible({timeout: 10_000});
 
-    await page.locator('.hf-plan-launch').click();
+    await page.locator('.hf-plans-row').click();
     await page.locator('.hf-link-quiet', {hasText: 'إيقاف الخطة'}).click();
     await page.locator('.hf-sheet', {hasText: 'إيقاف الخطة؟'}).locator('.hf-ok').click();
     await page.locator('.hf-icon-btn').first().click();
@@ -126,7 +126,7 @@ test.describe('hifz plan confirmations', () => {
     expect(archived).toHaveLength(1);
     expect(archived[0].planId).toBe(before.planId);
     expect(archived[0].completedIndices).toEqual([0]);
-    await page.locator('.hf-plan-launch').click();
+    await page.locator('.hf-plans-row').click();
     await expect(page.locator('.hf-archive-row', {hasText: 'أُنجز مقرر واحد'})).toBeVisible({timeout: 10_000});
   });
 });

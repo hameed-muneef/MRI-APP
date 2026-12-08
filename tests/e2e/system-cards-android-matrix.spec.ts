@@ -218,7 +218,7 @@ for (const profile of ANDROID_PROFILES) {
       await page.locator('.quran-section-grid button[data-quran-tab="hifz"]').click();
       await expect(page.locator('.hf-entry')).toBeVisible({timeout: 15_000});
       await assertNoOverflow(page, `${profile.id}:hifz-entry`);
-      await page.locator('.hf-plan-launch').click();
+      await page.locator('.hf-plans-row').click();
       await expect(page.locator('.hf-plans-wrap')).toBeVisible();
       await assertNoOverflow(page, `${profile.id}:hifz-plans`);
       const hifzBack = page.locator('.hf-entry-head button[aria-label="رجوع"]');

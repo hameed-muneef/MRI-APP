@@ -34,7 +34,7 @@ test.describe('Hifz & Mastery mobile viewport fit (360x780)', () => {
     await checkNoOverflow(page, 'hifz-entry');
 
     // 1. Range picker (بالآيات + بالصفحات)
-    await page.locator('.hf-choice', {has: page.locator('span', {hasText: /^حفظ$/})}).click();
+    await page.locator('.hf-choice', {has: page.locator('span', {hasText: /^حفظ حر$/})}).click();
     await expect(page.locator('.hf-range-card')).toBeVisible();
     await checkNoOverflow(page, 'hifz-range-ayah');
 
@@ -44,7 +44,7 @@ test.describe('Hifz & Mastery mobile viewport fit (360x780)', () => {
 
     // Go back to entry and browse Bil-Quran plans
     await page.locator('.hf-entry-head button[aria-label="رجوع"]').click();
-    await page.locator('.hf-plan-launch').click();
+    await page.locator('.hf-plans-row').click();
     await expect(page.locator('.hf-plans-wrap')).toBeVisible();
     await checkNoOverflow(page, 'hifz-plans-browser');
 

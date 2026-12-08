@@ -1219,3 +1219,7 @@ html[data-theme="dark"] #root .hf-legend b{color:#7AD6B8}
   html #root .hf-legend-extra{display:none}
   html #root .hf-tip-ok{margin-top:6px;padding:6px 16px}
 }
+
+/* الإجراءات الثانوية في شاشة الدخول: أزرار صغيرة جنب بعضها، مش كروت كبيرة */
+html #root .hf-secondary .hf-choice{min-height:0;padding:10px 12px;border-radius:12px;font-size:14.5px}
+html #root .hf-secondary .hf-choice span{font-size:14.5px}

@@ -36,7 +36,7 @@ test.describe('hifz plan integration', () => {
 
   test('daily completion advances once, persists on reload, and the plans card matches', async ({page}) => {
     await openHifz(page);
-    await page.locator('.hf-plan-launch').click();
+    await page.locator('.hf-plans-row').click();
     await page.locator('.hf-plan-card button', {hasText: 'معاينة الجدول'}).first().click();
     await page.locator('.hf-plan-preview-actions .hf-ok').click();
     await expect(page.locator('.hf-reading')).toBeVisible({timeout: 15_000});
@@ -80,7 +80,7 @@ test.describe('hifz plan integration', () => {
       await page.setViewportSize({width: 320, height: 568});
       await openHifz(page);
       await page.evaluate(t => document.documentElement.setAttribute('data-theme', t), theme);
-      await page.locator('.hf-plan-launch').click();
+      await page.locator('.hf-plans-row').click();
       await page.locator('.hf-plan-card button', {hasText: 'معاينة الجدول'}).first().click();
       await page.locator('.hf-plan-preview-actions .hf-ok').click();
       await expect(page.locator('.hf-tip')).toBeVisible({timeout: 15_000});
@@ -108,7 +108,7 @@ test.describe('hifz plan integration', () => {
       await page.setViewportSize({width: 320, height: 568});
       await openHifz(page);
       await page.evaluate(t => document.documentElement.setAttribute('data-theme', t), theme);
-      await page.locator('.hf-plan-launch').click();
+      await page.locator('.hf-plans-row').click();
       await page.locator('.hf-plan-card button', {hasText: 'معاينة الجدول'}).first().click();
       await page.locator('.hf-plan-preview-actions .hf-ok').click();
       await expect(page.locator('.hf-reading')).toBeVisible({timeout: 15_000});

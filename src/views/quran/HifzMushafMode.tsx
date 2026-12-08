@@ -723,8 +723,8 @@ export default function HifzMushafMode({asset, notify, onDetailed, onExit, tasks
         )}
 
         <div className="hf-secondary">
-          <button type="button" className="hf-chip" onClick={() => { activePlanStepRef.current = null; setMode('review'); setPhase('range'); setValidation(''); }}>{isEn ? 'Revise' : 'مراجعة'}</button>
-          <button type="button" className="hf-chip" onClick={() => { activePlanStepRef.current = null; setMode('new'); setPhase('range'); setValidation(''); }}>{isEn ? 'Free Memorize' : 'حفظ حر'}</button>
+          <button type="button" className="hf-chip hf-choice" onClick={() => { activePlanStepRef.current = null; setMode('review'); setPhase('range'); setValidation(''); }}><span>{isEn ? 'Revise' : 'مراجعة'}</span></button>
+          <button type="button" className="hf-chip hf-choice" onClick={() => { activePlanStepRef.current = null; setMode('new'); setPhase('range'); setValidation(''); }}><span>{isEn ? 'Free Memorize' : 'حفظ حر'}</span></button>
         </div>
 
         {saved?.started && <button type="button" className="hf-link" onClick={() => { setSurah(saved.surah); setFrom(saved.from); setTo(saved.to); setTail(saved.tail ?? []); setTailIds(saved.tailIds ?? []); setPageIdx(saved.page); begin(saved.mode, true, undefined); }}>
