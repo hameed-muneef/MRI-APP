@@ -65,18 +65,20 @@ const periodEn={daily:'Daily',weekly:'Weekly',monthly:'Monthly'} as const;
 const HOWTO_KEY='rabbani-coach-howto-v2';
 
 /** Static note about the suggestions. Shown once, then reachable from a small link. No questions, no steps to activate. */
-function CoachAboutNote(){
+export function CoachAboutNote({variant='inline'}:{variant?:'inline'|'pill'}={}){
   const isEn=useLocale()==='en';
-  const [open,setOpen]=useState(()=>{try{return localStorage.getItem(HOWTO_KEY)!=='1'}catch{return false}});
+  const [open,setOpen]=useState(()=>{if(variant==='pill')return false;try{return localStorage.getItem(HOWTO_KEY)!=='1'}catch{return false}});
   const aboutNote=[
     {title:M.howtoAboutTitle.text({}),text:M.howtoAboutBody.text({})},
     {title:M.howtoPlanTitle.text({}),text:M.howtoPlanBody.text({})},
     {title:M.howtoRecoveryTitle.text({}),text:M.howtoRecoveryBody.text({})},
     {title:M.howtoAboutTitle.text({}),text:M.howtoTurnOff.text({})},
   ];
-  if(!open)return <button type="button" className="soft-btn coach-howto-trigger" onClick={()=>setOpen(true)}>{aboutNote[0].title}</button>;
   const close=()=>{try{localStorage.setItem(HOWTO_KEY,'1')}catch{/* ignore */}setOpen(false)};
-  return <div className="goal-coach-card" role="note" aria-label={aboutNote[0].title}>
+  if(!open)return variant==='pill'
+    ? <button type="button" className="home-coach-entry" onClick={()=>setOpen(true)} aria-label={aboutNote[0].title}><Sparkles size={18} aria-hidden="true"/><strong>{isEn?'Coach':'المدرّب'}</strong></button>
+    : <button type="button" className="soft-btn coach-howto-trigger" onClick={()=>setOpen(true)}>{aboutNote[0].title}</button>;
+  const card = <div className="goal-coach-card" role="note" aria-label={aboutNote[0].title}>
     <button type="button" className="icon-btn" aria-label={isEn?'Close':'إغلاق'} onClick={close} style={{float:isEn?'right':'left'}}>✕</button>
     <strong>{aboutNote[0].title}</strong>
     <p>{aboutNote[0].text}</p>
@@ -85,6 +87,9 @@ function CoachAboutNote(){
     <p className="muted small">{aboutNote[3].text}</p>
     <div className="counter-actions"><button type="button" className="primary" onClick={close}>{isEn?'Done':'تم'}</button></div>
   </div>;
+  return variant==='pill'
+    ? <div className="coach-howto-modal" role="dialog" aria-modal="true" aria-label={aboutNote[0].title}>{card}</div>
+    : card;
 }
 
 export default function CoachToday({
