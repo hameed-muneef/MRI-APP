@@ -1,5 +1,5 @@
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
-import {OPEN_SECTION_KEY, consumeOpenSection, peekOpenSection} from './NotificationSettings';
+import {OPEN_SECTION_KEY, consumeOpenSection, peekOpenSection} from './open-section';
 
 // بديل بسيط لـsessionStorage كي يعمل الاختبار في بيئة node بدون jsdom.
 function makeStorage() {

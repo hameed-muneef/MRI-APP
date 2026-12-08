@@ -17,9 +17,9 @@ import {uid} from '../../id';
 import type {Goal} from '../../goal-plan';
 import type {QuranSection} from '../quran/QuranSunnahView.tsx';
 import {LOCAL_ONLY} from '../../config';
-import {requestNotificationSection} from '../../views/notifications/NotificationSettings';
+import {requestNotificationSection} from '../../views/notifications/open-section';
 import {changeWirdCount, normalizeWirds} from '../../wird-periods';
-import {PENDING_RANGE_KEY} from '../../views/quran/HifzMushafMode';
+import {PENDING_RANGE_KEY} from '../../views/quran/pending-range-key';
 
 const AchievementView=lazy(()=>import('../achievement/AchievementView.tsx'));
 const DayPlanner=lazy(()=>import('../../DayPlanner'));

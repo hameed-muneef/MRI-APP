@@ -1,12 +1,13 @@
 #!/usr/bin/env node
 // البند 15: ميزانية حجم الحزمة.
-// يفشل البناء إذا تجاوز أي ملف JS في dist الحد (افتراضيًا 700 kB قبل الضغط)،
+// يفشل البناء إذا تجاوز أي ملف JS في dist الحد (افتراضيًا 420 kB قبل الضغط)،
 // حتى لا يتسلل تضخّم جديد بصمت. شغّله بعد البناء: npm run check:bundle
 import {readdirSync, readFileSync, statSync} from 'node:fs';
 import {join} from 'node:path';
 import {gzipSync} from 'node:zlib';
 
-const BUDGET_KB = Number(process.env.BUNDLE_BUDGET_KB ?? 700);
+// الحد نزل من 700 لـ420 kB بعد ما الـentry نزل من 678 لـ377 kB (فصل constants عن شاشات كاملة).
+const BUDGET_KB = Number(process.env.BUNDLE_BUDGET_KB ?? 420);
 const dir = join(process.cwd(), 'dist', 'assets');
 
 let files;

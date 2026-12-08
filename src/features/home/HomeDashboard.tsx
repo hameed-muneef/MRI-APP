@@ -9,7 +9,7 @@ import {
   NOTIFICATIONS_CHANGED_EVENT,
 } from '../../notifications/native-prayer-scheduler';
 import {formatRemaining, nextPrayer, upcomingReminders} from '../../notifications/upcoming';
-import {requestNotificationSection} from '../../views/notifications/NotificationSettings';
+import {requestNotificationSection} from '../../views/notifications/open-section';
 import type {Reminder} from '../../notifications/types';
 import type {View} from '../../app-state';
 import {toLatinDigits} from '../../lib/ui-numbers';
