@@ -163,12 +163,14 @@ describe('bilquran Hifz plans catalog and scheduler', () => {
       updatedAt: '2026-11-24T12:00:00Z',
     });
     const htmlEntry = renderToStaticMarkup(<HifzMushafMode asset={quranAsset} notify={() => {}} />);
-    expect(htmlEntry).toContain('خطتي المعتمدة');
-    expect(htmlEntry).toContain('من الناس ← البقرة');
-    expect(htmlEntry).toContain('مجموعة اليوم');
-    expect(htmlEntry).toContain('ابدأ');
+    // شاشة الدخول زرّان وصف «خططي»: مفيش كارت خطة، ولا مجموعة اليوم، ولا عدّادات
+    expect(htmlEntry).toContain('حفظ');
+    expect(htmlEntry).toContain('مقرر اليوم');
+    expect(htmlEntry).toContain('مراجعة');
+    expect(htmlEntry).toContain('المستحق');
     expect(htmlEntry).toContain('خططي');
-    // الشاشة بتجاوب سؤال واحد، فمفيش عنوان بيحط المستخدم في وضع الاختيار
+    expect(htmlEntry).not.toContain('خطتي المعتمدة');
+    expect(htmlEntry).not.toContain('مجموعة اليوم');
     expect(htmlEntry).not.toContain('ماذا تريد اليوم؟');
   });
 });
