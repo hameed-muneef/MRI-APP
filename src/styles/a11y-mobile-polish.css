@@ -224,3 +224,9 @@ html[data-theme="dark"] .diag-note {
 .diag-foot {
   margin-top: 20px;
 }
+
+/* أيقونة التبويب المختار في شبكة أقسام القرآن كانت لا تُرى: بيضاء على نعناعي فاتح
+   في الوضع الفاتح (1.12:1)، وسوداء على أخضر غامق في الوضع الغامق (1.88:1)، لأن قاعدة
+   زر مختار بتفرض اللون على الزر كله. الأيقونة بتاخد لون نص التبويب نفسه في الثيمين. */
+html[data-theme="light"]:root:root:root #root .app.app main.main[data-section="quran"] .quran-section-grid button.active :is(.quran-section-icon, .quran-section-icon svg) { color: #1E6F5C !important; }
+html[data-theme="dark"]:root:root:root #root .app.app main.main[data-section="quran"] .quran-section-grid button.active :is(.quran-section-icon, .quran-section-icon svg) { color: #FFFFFF !important; }
