@@ -12,7 +12,7 @@ import type {MasteryStateRoot} from '../quran-mastery/types';
 import {buildSmartTodayPlan, buildWeeklyReport, type SmartCoachInput, type SmartTodayItem} from './smart';
 import {localDateKey} from '../day-tracking';
 import {useLocale} from '../i18n/locale';
-import {ENCOURAGEMENT_WEEK_KEY, isoWeekKey, pickEncouragementLine, shouldShowEncouragement} from './encouragement';
+import {ENCOURAGEMENT_WEEK_KEY, ayahLabel, isoWeekKey, pickEncouragement, shouldShowEncouragement} from './encouragement';
 
 type Props = {
   goals: Goal[];
@@ -84,10 +84,11 @@ export default function CoachScreen({
   const lines = week.recommendations.slice(0, 3);
 
   const behindDays = plan.recovery.active ? Math.max(3, plan.recovery.gapDays) : 0;
+  const overloaded = plan.workload.exceedsCapacity;
   const encouragement = useMemo(() => {
     if (!shouldShowEncouragement({behindDays, now, lastShownWeek: readEncouragementWeek()})) return null;
-    return pickEncouragementLine(now);
-  }, [behindDays, now]);
+    return pickEncouragement({behindDays, overloaded});
+  }, [behindDays, overloaded, now]);
   useEffect(() => {
     if (encouragement) writeEncouragementWeek(isoWeekKey(now));
   }, [encouragement, now]);
@@ -121,7 +122,13 @@ export default function CoachScreen({
 
       {encouragement && (
         <section className="coach-screen-card coach-screen-encouragement" aria-label={isEn ? 'Encouragement' : 'تشجيع'}>
-          <p className="coach-screen-encouragement-line">{encouragement}</p>
+          <blockquote className="coach-screen-encouragement-verse">{encouragement.text}</blockquote>
+          <p className="coach-screen-encouragement-ref">
+            {isEn
+              ? `${encouragement.surahNameEn} · ${ayahLabel(encouragement.ayahs, true)}`
+              : `سورة ${encouragement.surahNameAr} · ${ayahLabel(encouragement.ayahs, false)}`}
+          </p>
+          <p className="coach-screen-encouragement-line">{isEn ? encouragement.lineEn : encouragement.lineAr}</p>
         </section>
       )}
 

@@ -1,20 +1,72 @@
 // src/coach/encouragement.ts
-// سطور تشجيع بكلامنا، من غير اقتباس ولا نسبة لقول ولا نص قرآني أو حديثي.
-// التعديل هنا سطر واحد بس، والاختبار بيتأكد إن مفيش علامات اقتباس ولا نسبة.
-export const ENCOURAGEMENT_LINES: readonly string[] = [
-  "ما فاتك مش آخر الطريق، والرجوع خطوة واحدة.",
-  "اللي بنيته قبل كده لسه موجود، مش بيروح لأنك اتأخرت كام يوم.",
-  "مش مطلوب منك تعوّض كل حاجة مرة واحدة، خطوة واحدة بصدق كفاية النهارده.",
-  "ابدأ باللي تقدر عليه النهارده، والباقي يتبني عليه.",
-  "الرجوع بعد الغياب بداية جديدة، مش نهاية.",
-  "خفف الحمل النهارده، وخلي البداية سهلة، والاستمرار هو اللي بيفرق.",
-  "كلنا بنمر بفترة ضعف، واللي بيفرق إننا بنرجع.",
-  "يوم واحد كفاية تبدأ فيه من جديد، وربنا يبارك في اللي جاي.",
-  "مفيش وقت متأخر للرجوع، الطريق لسه مفتوح.",
-  "ابدأ بأصغر حاجة عندك، والبدايات الصغيرة بتكبر.",
+// الآيات هنا منقولة حرفيًا من public/quran/quran-hafs-uthmani.json (الحقل t) عن طريق سكربت،
+// مش مكتوبة من الذاكرة. encouragement.test.ts بيقارن كل آية بالملف الأصلي حرف بحرف.
+// سطر الحث بكلامنا، من غير نسبة لأي شيخ أو كتاب ومن غير علامات اقتباس. مفيش أي حديث.
+export type EncouragementState = 'behind3' | 'longAbsence' | 'afraidRestart' | 'overloaded';
+
+export type Encouragement = {
+  state: EncouragementState;
+  surah: number;
+  surahNameAr: string;
+  surahNameEn: string;
+  ayahs: number[];
+  /** نص الآية كما هو في ملف القرآن جوه التطبيق */
+  text: string;
+  lineAr: string;
+  lineEn: string;
+};
+
+export const ENCOURAGEMENTS: readonly Encouragement[] = [
+  {
+    state: 'behind3',
+    surah: 94,
+    surahNameAr: "الشرح",
+    surahNameEn: "The Consolation",
+    ayahs: [5, 6],
+    text: "فَإِنَّ مَعَ ٱلۡعُسۡرِ يُسۡرًا ۝٥ إِنَّ مَعَ ٱلۡعُسۡرِ يُسۡرࣰا ۝٦",
+    lineAr: "يومين غياب مش هدّوا اللي بنيته، ابدأ النهارده بخطوة صغيرة.",
+    lineEn: "A couple of missed days did not undo what you built. Start with one small step today.",
+  },
+  {
+    state: 'longAbsence',
+    surah: 29,
+    surahNameAr: "العنكبوت",
+    surahNameEn: "The Spider",
+    ayahs: [69],
+    text: "وَٱلَّذِينَ جَٰهَدُواْ فِينَا لَنَهۡدِيَنَّهُمۡ سُبُلَنَاۚ وَإِنَّ ٱللَّهَ لَمَعَ ٱلۡمُحۡسِنِينَ ۝٦٩",
+    lineAr: "الرجوع بعد فترة غياب بداية جديدة مش نهاية، وخد أول خطوة على راحتك.",
+    lineEn: "Coming back after a long gap is a new beginning, not an ending. Take the first step at your own pace.",
+  },
+  {
+    state: 'afraidRestart',
+    surah: 39,
+    surahNameAr: "الزمر",
+    surahNameEn: "The Groups",
+    ayahs: [53],
+    text: "۞ قُلۡ يَٰعِبَادِيَ ٱلَّذِينَ أَسۡرَفُواْ عَلَىٰٓ أَنفُسِهِمۡ لَا تَقۡنَطُواْ مِن رَّحۡمَةِ ٱللَّهِۚ إِنَّ ٱللَّهَ يَغۡفِرُ ٱلذُّنُوبَ جَمِيعًاۚ إِنَّهُۥ هُوَ ٱلۡغَفُورُ ٱلرَّحِيمُ ۝٥٣",
+    lineAr: "اللي فات مش مطلوب منك تعوّضه كله مرة واحدة، ابدأ باللي تقدر عليه النهارده.",
+    lineEn: "You are not asked to make up for everything at once. Start with what you can do today.",
+  },
+  {
+    state: 'overloaded',
+    surah: 23,
+    surahNameAr: "المؤمنون",
+    surahNameEn: "The Believers",
+    ayahs: [62],
+    text: "وَلَا نُكَلِّفُ نَفۡسًا إِلَّا وُسۡعَهَاۚ وَلَدَيۡنَا كِتَٰبࣱ يَنطِقُ بِٱلۡحَقِّ وَهُمۡ لَا يُظۡلَمُونَ ۝٦٢",
+    lineAr: "خفف الحمل النهارده، وخلي المطلوب أقل من الوقت المتاح.",
+    lineEn: "Lighten today. Keep what is asked smaller than the time you actually have.",
+  },
 ];
 
 export const ENCOURAGEMENT_WEEK_KEY = 'rabbani-coach-encouragement-week-v1';
+
+const ARABIC_DIGITS = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+
+export function ayahLabel(ayahs: number[], isEn: boolean): string {
+  const nums = isEn ? ayahs.map(String) : ayahs.map(n => [...String(n)].map(d => ARABIC_DIGITS[Number(d)]).join(''));
+  return nums.join('–');
+}
 
 /** مفتاح الأسبوع (ISO week) عشان التشجيع يظهر مرة واحدة في الأسبوع بالكتير. */
 export function isoWeekKey(date: Date): string {
@@ -40,12 +92,22 @@ export function shouldShowEncouragement({
   return lastShownWeek !== isoWeekKey(now);
 }
 
-/** سطر مختلف كل أسبوع، بنفس الترتيب، من غير عشوائية. */
-export function pickEncouragementLine(now: Date): string {
-  const dayMs = 86400000;
-  const monday = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()));
-  const day = monday.getUTCDay() || 7;
-  monday.setUTCDate(monday.getUTCDate() - (day - 1));
-  const weekIndex = Math.floor(monday.getTime() / (7 * dayMs));
-  return ENCOURAGEMENT_LINES[((weekIndex % ENCOURAGEMENT_LINES.length) + ENCOURAGEMENT_LINES.length) % ENCOURAGEMENT_LINES.length];
+/** الحالة اللي بتختار الآية: الحمل الزايد أولًا، بعدها طول الغياب. */
+export function pickEncouragementState({
+  behindDays,
+  overloaded,
+}: {
+  behindDays: number;
+  overloaded: boolean;
+}): EncouragementState {
+  if (overloaded) return 'overloaded';
+  if (behindDays >= 30) return 'afraidRestart';
+  if (behindDays >= 7) return 'longAbsence';
+  return 'behind3';
+}
+
+export function pickEncouragement(input: {behindDays: number; overloaded: boolean}): Encouragement {
+  const state = pickEncouragementState(input);
+  const found = ENCOURAGEMENTS.find(item => item.state === state);
+  return found ?? ENCOURAGEMENTS[0];
 }
