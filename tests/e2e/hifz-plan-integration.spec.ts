@@ -63,12 +63,14 @@ test.describe('hifz plan integration', () => {
     expect(reloaded.currentIndex).toBe(1);
     await page.locator('.mobile-nav button', {hasText: 'القرآن'}).click();
     await page.locator('.quran-section-grid button[data-quran-tab="hifz"]').click();
+    // بطاقة الخطة بقت جوّه «خططي» في شاشة المصحف، مش على صفحة القرآن
+    await page.locator('.hf-plans-row').click();
     const card = page.locator('.quran-plans-card');
     await expect(card).toContainText('اليوم 2');
     await expect(card).toContainText('1 مكتمل');
 
     // فتح مقرر اليوم من البطاقة يبدأ المقرر رقم 2 في المصحف ولا يغيّر التقدم قبل الإتمام
-    await page.locator('.hf-active-plan button', {hasText: 'ابدأ مقرر اليوم'}).click();
+    await card.locator('button', {hasText: 'ابدأ مقرر اليوم'}).click();
     await expect(page.locator('.hf-reading')).toBeVisible({timeout: 15_000});
     const reopened = await planState(page);
     expect(reopened.currentIndex).toBe(1);

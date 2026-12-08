@@ -851,6 +851,8 @@ export default function HifzMushafMode({asset, notify, onDetailed, onExit, tasks
           <span>{isEn ? 'My Plans' : 'خططي'}</span>
           {isEn ? <ChevronRight size={18}/> : <ChevronLeft size={18}/>}
         </button>
+
+        {onDetailed && <button type="button" className="hf-link" data-hifz-detailed onClick={onDetailed}>{isEn ? 'Detailed Session: Listen, Repeat & Recite Step by Step' : 'الجلسة المفصّلة: استماع وتكرار وتسميع خطوة بخطوة'}</button>}
       </div> : phase === 'plans' ? <div className="hf-entry-body">
         <BilQuranPlansBrowser asset={asset} activePlan={activePlan} onActivatePlan={handleActivatePlan}/>
 
@@ -879,7 +881,6 @@ export default function HifzMushafMode({asset, notify, onDetailed, onExit, tasks
         {activePlan && <button type="button" className="hf-link hf-link-quiet" onClick={() => { if (completedSteps > 0) { setPlanConfirm({kind: 'stop'}); return; } clearActiveBilQuranPlan(); setActivePlan(null); }}>
           {isEn ? 'Pause Plan' : 'إيقاف الخطة'}
         </button>}
-        {onDetailed && <button type="button" className="hf-link" data-hifz-detailed onClick={onDetailed}>{isEn ? 'Detailed Session: Listen, Repeat & Recite Step by Step' : 'الجلسة المفصّلة: استماع وتكرار وتسميع خطوة بخطوة'}</button>}
 
         {state && onState && <Suspense fallback={null}>
           <QuranPlansCard asset={asset} state={state} onState={onState} notify={notify} onOpen={onOpenSection ?? (() => {})} onOpenHifz={openPendingRange}/>
