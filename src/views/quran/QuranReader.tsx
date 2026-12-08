@@ -109,11 +109,11 @@ export default function QuranReader({asset, state, onState, notify}: Props) {
   const [moshafId, setMoshafId] = useState<number | null>(null);
   const [memoPreparing, setMemoPreparing] = useState(false);
 
+  // التشغيل المتصل: قائمة من السورة الحالية لآخر المصحف، فالمؤشر يفضل شغّال بعد انتقال السورة
   const isReaderSurahActive =
     audioState.category === 'quran' &&
     audioState.status !== 'idle' &&
-    audioState.currentTrack?.meta?.mode === 'reader-surah' &&
-    Number(audioState.currentTrack?.meta?.surah) === surahNumber;
+    audioState.currentTrack?.meta?.mode === 'reader-surah';
   const isPlaying = isReaderSurahActive && audioState.status === 'playing';
   const audioLoading = memoPreparing || (isReaderSurahActive && audioState.status === 'loading');
   const audioError = isReaderSurahActive && audioState.status === 'error' ? (audioState.error ?? 'تعذر تشغيل التلاوة.') : '';
@@ -139,16 +139,22 @@ export default function QuranReader({asset, state, onState, notify}: Props) {
   const playSurah = () => {
     if (!currentMoshaf) return;
     if(moshafCategory(currentMoshaf.name)!=='hafs'){notify('الرواية غير حفص متاحة للاستماع فقط من مكتبة القراء، ولا تُربط بنص حفص المعروض.');return;}
-    const url = audioUrl(currentMoshaf, surahNumber);
-    const info = surahInfo(asset, surahNumber);
-    void backgroundAudio.playSingle({
-      id: `quran:reader-surah:${reciterId ?? 0}:${surahNumber}`,
-      title: info?.name ?? `سورة ${surahNumber}`,
-      subtitle: currentReciter?.name ?? 'تلاوة القرآن الكريم',
-      url,
-      category: 'quran',
-      meta: {mode: 'reader-surah', surah: surahNumber},
+    // من موضعك لآخر المصحف: طابور متصل ينتقل للسورة التالية تلقائيًا
+    const from = Math.min(114, Math.max(1, surahNumber));
+    const available = (currentMoshaf.surahList ?? []).filter(n => n >= from).sort((a, b) => a - b);
+    const surahs = available.length ? available : [from];
+    const tracks = surahs.map(n => {
+      const info = surahInfo(asset, n);
+      return {
+        id: `quran:reader-surah:${reciterId ?? 0}:${n}`,
+        title: info?.name ?? `سورة ${n}`,
+        subtitle: currentReciter?.name ?? 'تلاوة القرآن الكريم',
+        url: audioUrl(currentMoshaf, n),
+        category: 'quran' as const,
+        meta: {mode: 'reader-surah', surah: n},
+      };
     });
+    void backgroundAudio.playQueue(tracks, 0, 'quran');
   };
 
   const togglePlay = () => {
