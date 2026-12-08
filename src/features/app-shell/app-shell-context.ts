@@ -13,8 +13,6 @@ export type AppShellContext = {
   profile: Profile | null;
   state: State;
   notify: (message: string) => void;
-  syncStatus: 'saved' | 'saving' | 'offline';
-  retrySync: () => void;
   isOnline: boolean;
   toast: string;
   openAudioCategory: (category: AudioCategory) => void;
