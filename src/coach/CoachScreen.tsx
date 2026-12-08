@@ -129,12 +129,16 @@ export default function CoachScreen({
 
       {encouragement && (
         <section className="coach-screen-card coach-screen-encouragement" aria-label={isEn ? 'Encouragement' : 'تشجيع'}>
-          <blockquote className="coach-screen-encouragement-verse">{encouragement.text}</blockquote>
-          <p className="coach-screen-encouragement-ref">
-            {isEn
-              ? `${encouragement.surahNameEn} · ${ayahLabel(encouragement.ayahs, true)}`
-              : `سورة ${encouragement.surahNameAr} · ${ayahLabel(encouragement.ayahs, false)}`}
-          </p>
+          {encouragement.text && (
+            <>
+              <blockquote className="coach-screen-encouragement-verse">{encouragement.text}</blockquote>
+              <p className="coach-screen-encouragement-ref">
+                {isEn
+                  ? `${encouragement.surahNameEn} · ${ayahLabel(encouragement.ayahs ?? [], true)}`
+                  : `سورة ${encouragement.surahNameAr} · ${ayahLabel(encouragement.ayahs ?? [], false)}`}
+              </p>
+            </>
+          )}
           <p className="coach-screen-encouragement-line">{isEn ? encouragement.lineEn : encouragement.lineAr}</p>
         </section>
       )}

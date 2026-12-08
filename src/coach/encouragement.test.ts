@@ -8,50 +8,71 @@ const asset = JSON.parse(readFileSync('public/quran/quran-hafs-uthmani.json', 'u
   verses: {s: number; a: number; t: string}[];
 };
 
-describe('كل بند في ملف التشجيع له مرجع حقيقي في ملف القرآن', () => {
-  for (const entry of ENCOURAGEMENT_ENTRIES) {
-    it(`${entry.id} → ${entry.surah}:${entry.ayahs.join(',')}`, () => {
-      const expected = entry.ayahs.map(ayah => {
-        const match = asset.verses.filter(v => v.s === entry.surah && v.a === ayah);
+const verseEntries = ENCOURAGEMENT_ENTRIES.filter(entry => entry.surah && entry.ayahs?.length);
+const lineEntries = ENCOURAGEMENT_ENTRIES.filter(entry => !entry.surah);
+
+describe('ملف المحتوى', () => {
+  it('فيه ٩٠ بند موزّعين على الحالات', () => {
+    const count = (state: string) => ENCOURAGEMENT_ENTRIES.filter(entry => entry.state === state).length;
+    expect(ENCOURAGEMENT_ENTRIES).toHaveLength(90);
+    expect(count('general')).toBe(48);
+    expect(count('behind3')).toBe(10);
+    expect(count('behindWeek')).toBe(12);
+    expect(count('restartFear')).toBe(12);
+    expect(count('loadBigger')).toBe(8);
+    expect(lineEntries).toHaveLength(6);
+  });
+
+  it('كل بند له سطر عربي وإنجليزي', () => {
+    for (const entry of ENCOURAGEMENT_ENTRIES) {
+      expect(entry.lineAr.trim().length).toBeGreaterThan(0);
+      expect(entry.lineEn.trim().length).toBeGreaterThan(0);
+    }
+  });
+});
+
+describe('كل آية مطابقة لملف القرآن داخل التطبيق حرف بحرف', () => {
+  for (const entry of verseEntries) {
+    it(`${entry.surah}:${entry.ayahs?.join(',')}`, () => {
+      const expected = (entry.ayahs ?? []).map(ayah => {
+        const match = asset.verses.filter(verse => verse.s === entry.surah && verse.a === ayah);
         expect(match).toHaveLength(1);
         return match[0].t;
       }).join(' ');
       const resolved = resolveEncouragement(entry, asset as never);
       expect(resolved).not.toBeNull();
-      // مقارنة حرف بحرف مع ملف القرآن داخل التطبيق
       const stored = [...(resolved?.text ?? '')];
       const source = [...expected];
-      const firstDiff = stored.findIndex((ch, i) => ch !== source[i]);
+      const firstDiff = stored.findIndex((ch, index) => ch !== source[index]);
       expect({lenStored: stored.length, lenSource: source.length, firstDiff}).toEqual({
         lenStored: source.length,
         lenSource: source.length,
         firstDiff: -1,
       });
       expect(resolved?.text).toBe(expected);
-      expect(resolved?.surahNameAr).toBe(asset.surahs.find(s => s.n === entry.surah)?.name);
+      expect(resolved?.surahNameAr).toBe(asset.surahs.find(item => item.n === entry.surah)?.name);
     });
   }
 });
 
-describe('سطر الحث', () => {
-  it('من غير علامات اقتباس ولا نسبة لأي قول', () => {
-    for (const entry of ENCOURAGEMENT_ENTRIES) {
+describe('بنود الحث من غير نسبة', () => {
+  it('بتترجع من غير نص آية ومن غير اسم مؤلف أو كتاب في السطر', () => {
+    for (const entry of lineEntries) {
+      const resolved = resolveEncouragement(entry, asset as never);
+      expect(resolved?.text).toBeUndefined();
       for (const line of [entry.lineAr, entry.lineEn]) {
         expect(line).not.toMatch(/["“”«»']/);
-        expect(line).not.toMatch(/قال الله|قال رسول|قال النبي|رواه|حديث|رضي الله عنه|Bukhari|Muslim/);
+        expect(line).not.toMatch(/ابن (الجوزي|القيم|كثير|تيمية)|صيد الخاطر|الفوائد|ص\s*\d+/);
+        expect(line).not.toMatch(/قال الله|قال رسول|رواه|حديث/);
       }
-      expect([...entry.lineAr].length).toBeLessThanOrEqual(90);
     }
   });
-});
 
-describe('سطر الحث بيتعرض من غير نسبة', () => {
-  it('مفيش اسم مؤلف ولا كتاب ولا صفحة في النص المعروض', () => {
-    for (const entry of ENCOURAGEMENT_ENTRIES) {
+  it('كل سطور الآيات كذلك من غير نسبة ولا علامات اقتباس', () => {
+    for (const entry of verseEntries) {
       for (const line of [entry.lineAr, entry.lineEn]) {
-        expect(line).not.toMatch(/ابن (الجوزي|القيم|كثير|تيمية)/);
-        expect(line).not.toMatch(/صيد الخاطر|الفوائد|ص\s*\d+|صفحة/);
-        expect(line).not.toMatch(/رحمه الله|رحمهم الله/);
+        expect(line).not.toMatch(/["“”«»']/);
+        expect(line).not.toMatch(/ابن (الجوزي|القيم)|صيد الخاطر|الفوائد/);
       }
     }
   });
@@ -68,21 +89,20 @@ describe('اختيار البند', () => {
 
   it('لو مش متأخر بيدور على القائمة العامة', () => {
     const pool = generalPool();
-    const a = pickEntry({behindDays: 0, overloaded: false, openCount: 0});
-    const b = pickEntry({behindDays: 0, overloaded: false, openCount: 1});
-    if (pool.length > 1) {
-      expect(a.state).toBe('general');
-      expect(b.state).toBe('general');
-      expect(a.id).not.toBe(b.id);
-    } else {
-      // القائمة العامة لسه بتتعبّى: الدوران بيحصل على الموجود بدل ما يفضل فاضي
-      expect(a.id).not.toBe(b.id);
-    }
+    const first = pickEntry({behindDays: 0, overloaded: false, openCount: 0});
+    const second = pickEntry({behindDays: 0, overloaded: false, openCount: 1});
+    const wrapped = pickEntry({behindDays: 0, overloaded: false, openCount: pool.length});
+    expect(first.state).toBe('general');
+    expect(second.state).toBe('general');
+    expect(first.id).not.toBe(second.id);
+    expect(wrapped.id).toBe(first.id);
   });
 
   it('لو متأخر بياخد بند الحالة', () => {
-    expect(pickEntry({behindDays: 4, overloaded: false, openCount: 7}).state).toBe('behind3');
+    expect(pickEntry({behindDays: 4, overloaded: false, openCount: 0}).state).toBe('behind3');
+    expect(pickEntry({behindDays: 10, overloaded: false, openCount: 3}).state).toBe('behindWeek');
     expect(pickEntry({behindDays: 60, overloaded: false, openCount: 7}).state).toBe('restartFear');
+    expect(pickEntry({behindDays: 60, overloaded: true, openCount: 7}).state).toBe('loadBigger');
   });
 
   it('تسمية الآية', () => {

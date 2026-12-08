@@ -1,0 +1,794 @@
+[
+ {
+  "surahNumber": 46,
+  "ayahFrom": 13,
+  "ayahTo": 13,
+  "surah": "الأحقاف",
+  "state": "general",
+  "ar": "اثبت على طريقك، واللي ماشي صح مش هيتوه.",
+  "en": "Stay on your path. Whoever walks it right does not get lost."
+ },
+ {
+  "surahNumber": 41,
+  "ayahFrom": 30,
+  "ayahTo": 30,
+  "surah": "فصلت",
+  "state": "general",
+  "ar": "قول ربي الله وامشي، والطريق بيفتح خطوة بخطوة.",
+  "en": "Say my Lord is Allah and keep walking. The road opens one step at a time."
+ },
+ {
+  "surahNumber": 18,
+  "ayahFrom": 30,
+  "ayahTo": 30,
+  "surah": "الكهف",
+  "state": "general",
+  "ar": "شغلك مش بيروح هدر، اللي بتحسنه بيتحسب لك.",
+  "en": "Your work is not wasted. What you do well counts for you."
+ },
+ {
+  "surahNumber": 16,
+  "ayahFrom": 96,
+  "ayahTo": 96,
+  "surah": "النحل",
+  "state": "general",
+  "ar": "اللي عندك بيخلص، واللي بتبنيه بيفضل. كمّل.",
+  "en": "What you have runs out. What you build stays. Keep going."
+ },
+ {
+  "surahNumber": 11,
+  "ayahFrom": 115,
+  "ayahTo": 115,
+  "surah": "هود",
+  "state": "general",
+  "ar": "كمّل خيرك، مفيش حاجة بتضيع.",
+  "en": "Keep doing good. Nothing is lost."
+ },
+ {
+  "surahNumber": 3,
+  "ayahFrom": 139,
+  "ayahTo": 139,
+  "surah": "آل عمران",
+  "state": "general",
+  "ar": "متضعفش ومتكسفش، لسه قدامك كتير.",
+  "en": "Do not weaken and do not shrink. There is still plenty ahead of you."
+ },
+ {
+  "surahNumber": 3,
+  "ayahFrom": 200,
+  "ayahTo": 200,
+  "surah": "آل عمران",
+  "state": "general",
+  "ar": "اصبر واثبت وكمّل لآخر الطريق.",
+  "en": "Be patient, hold steady, and keep going to the end."
+ },
+ {
+  "surahNumber": 2,
+  "ayahFrom": 153,
+  "ayahTo": 153,
+  "surah": "البقرة",
+  "state": "general",
+  "ar": "الصبر والصلاة هما الزاد، خد منهم واطلع.",
+  "en": "Patience and prayer are your supplies. Take from them and set off."
+ },
+ {
+  "surahNumber": 39,
+  "ayahFrom": 10,
+  "ayahTo": 10,
+  "surah": "الزمر",
+  "state": "general",
+  "ar": "الصابر بياخد أجره كامل، استحمل وكمّل.",
+  "en": "The patient get their reward in full. Endure and keep going."
+ },
+ {
+  "surahNumber": 73,
+  "ayahFrom": 4,
+  "ayahTo": 4,
+  "surah": "المزمل",
+  "state": "general",
+  "ar": "قراية على مهل أحسن من كتير مستعجل.",
+  "en": "Slow recitation beats a lot done in a hurry."
+ },
+ {
+  "surahNumber": 31,
+  "ayahFrom": 17,
+  "ayahTo": 17,
+  "surah": "لقمان",
+  "state": "general",
+  "ar": "الثبات على الطاعة عزم، خلي عندك عزم.",
+  "en": "Holding to obedience is resolve. Keep your resolve."
+ },
+ {
+  "surahNumber": 16,
+  "ayahFrom": 127,
+  "ayahTo": 127,
+  "surah": "النحل",
+  "state": "general",
+  "ar": "صبرك مش منك لوحدك، كمّل واتكل.",
+  "en": "Your patience is not yours alone. Keep going and trust."
+ },
+ {
+  "surahNumber": 30,
+  "ayahFrom": 60,
+  "ayahTo": 60,
+  "surah": "الروم",
+  "state": "general",
+  "ar": "اصبر، ووعد ربك حق، ومتخليش حد يهزّك.",
+  "en": "Be patient, your Lord promise is true, and do not let anyone shake you."
+ },
+ {
+  "surahNumber": 52,
+  "ayahFrom": 48,
+  "ayahTo": 48,
+  "surah": "الطور",
+  "state": "general",
+  "ar": "اصبر، وانت في نظر ربنا. كمّل.",
+  "en": "Be patient. You are in your Lord sight. Keep going."
+ },
+ {
+  "surahNumber": 2,
+  "ayahFrom": 45,
+  "ayahTo": 45,
+  "surah": "البقرة",
+  "state": "general",
+  "ar": "الصبر والصلاة باب، خش منه وابدأ.",
+  "en": "Patience and prayer are a door. Walk through it and start."
+ },
+ {
+  "surahNumber": 29,
+  "ayahFrom": 49,
+  "ayahTo": 49,
+  "surah": "العنكبوت",
+  "state": "general",
+  "ar": "القرآن محفوظ في الصدور، خلي صدرك واحد منها.",
+  "en": "The Quran is kept in hearts. Make yours one of them."
+ },
+ {
+  "surahNumber": 20,
+  "ayahFrom": 114,
+  "ayahTo": 114,
+  "surah": "طه",
+  "state": "general",
+  "ar": "قول يا رب زدني علمًا، وابدأ الدرس.",
+  "en": "Say my Lord, increase me in knowledge, and start the lesson."
+ },
+ {
+  "surahNumber": 35,
+  "ayahFrom": 32,
+  "ayahTo": 32,
+  "surah": "فاطر",
+  "state": "general",
+  "ar": "الكتاب اتسلّم لناس اختارهم الله، وانت تقدر تكون منهم.",
+  "en": "The Book was given to people Allah chose. You can be one of them."
+ },
+ {
+  "surahNumber": 47,
+  "ayahFrom": 24,
+  "ayahTo": 24,
+  "surah": "محمد",
+  "state": "general",
+  "ar": "اقرا واتدبر، القلب بيتفتح بالقرآن.",
+  "en": "Read and reflect. The heart opens with the Quran."
+ },
+ {
+  "surahNumber": 38,
+  "ayahFrom": 29,
+  "ayahTo": 29,
+  "surah": "ص",
+  "state": "general",
+  "ar": "الكتاب ده مبارك، اقرا فيه واتدبر.",
+  "en": "This Book is blessed. Read it and reflect."
+ },
+ {
+  "surahNumber": 2,
+  "ayahFrom": 121,
+  "ayahTo": 121,
+  "surah": "البقرة",
+  "state": "general",
+  "ar": "اقرا بجد، التلاوة الحق هي اللي بتوصّل.",
+  "en": "Read properly. True recitation is what gets you there."
+ },
+ {
+  "surahNumber": 103,
+  "ayahFrom": 3,
+  "ayahTo": 3,
+  "surah": "العصر",
+  "state": "general",
+  "ar": "الوقت بيمشي، املأه بعمل صالح وامشي مع اللي زيك.",
+  "en": "Time moves. Fill it with good work and walk with those like you."
+ },
+ {
+  "surahNumber": 74,
+  "ayahFrom": 7,
+  "ayahTo": 7,
+  "surah": "المدثر",
+  "state": "general",
+  "ar": "اصبر لربك وكمّل شغلك.",
+  "en": "Be patient for your Lord and keep at your work."
+ },
+ {
+  "surahNumber": 2,
+  "ayahFrom": 152,
+  "ayahTo": 152,
+  "surah": "البقرة",
+  "state": "general",
+  "ar": "اذكر ربك، وهو بيذكرك، كمّل على الطريق ده.",
+  "en": "Remember your Lord and He remembers you. Keep on this road."
+ },
+ {
+  "surahNumber": 73,
+  "ayahFrom": 8,
+  "ayahTo": 8,
+  "surah": "المزمل",
+  "state": "general",
+  "ar": "خد وقتك لربك، والباقي بيترتب.",
+  "en": "Give your time to your Lord. The rest falls into place."
+ },
+ {
+  "surahNumber": 87,
+  "ayahFrom": 14,
+  "ayahTo": 14,
+  "surah": "الأعلى",
+  "state": "general",
+  "ar": "اللي بيطهّر نفسه بيفلح، ابدأ بالخطوة الجاية.",
+  "en": "Whoever purifies himself succeeds. Take the next step."
+ },
+ {
+  "surahNumber": 39,
+  "ayahFrom": 9,
+  "ayahTo": 9,
+  "surah": "الزمر",
+  "state": "general",
+  "ar": "اللي بيعرف مش زي اللي ما بيعرفش، اطلب العلم وكمّل.",
+  "en": "The one who knows is not like the one who does not. Seek knowledge and keep going."
+ },
+ {
+  "surahNumber": 2,
+  "ayahFrom": 261,
+  "ayahTo": 261,
+  "surah": "البقرة",
+  "state": "general",
+  "ar": "حبة واحدة بتطلع سبع سنابل، عملك بيكبر.",
+  "en": "One seed grows seven ears. Your work grows."
+ },
+ {
+  "surahNumber": 41,
+  "ayahFrom": 35,
+  "ayahTo": 35,
+  "surah": "فصلت",
+  "state": "general",
+  "ar": "الصبر مش لأي حد، هو للناس الكبار، خليك منهم.",
+  "en": "Patience is not for everyone. It is for the big ones. Be one."
+ },
+ {
+  "surahNumber": 18,
+  "ayahFrom": 23,
+  "ayahTo": 23,
+  "surah": "الكهف",
+  "state": "general",
+  "ar": "متأجلش للغد، ابدأ النهارده.",
+  "en": "Do not put it off to tomorrow. Start today."
+ },
+ {
+  "surahNumber": 29,
+  "ayahFrom": 6,
+  "ayahTo": 6,
+  "surah": "العنكبوت",
+  "state": "general",
+  "ar": "سعيك لنفسك، محدش بياخده منك.",
+  "en": "Your effort is for yourself. No one takes it from you."
+ },
+ {
+  "surahNumber": 41,
+  "ayahFrom": 46,
+  "ayahTo": 46,
+  "surah": "فصلت",
+  "state": "general",
+  "ar": "الخير اللي بتعمله بيرجع لك.",
+  "en": "The good you do comes back to you."
+ },
+ {
+  "surahNumber": 67,
+  "ayahFrom": 2,
+  "ayahTo": 2,
+  "surah": "الملك",
+  "state": "general",
+  "ar": "المطلوب أحسن عمل مش أكتر عمل، اتقن اللي في إيدك.",
+  "en": "What counts is the best work, not the most. Do what is in your hands well."
+ },
+ {
+  "surahNumber": 21,
+  "ayahFrom": 90,
+  "ayahTo": 90,
+  "surah": "الأنبياء",
+  "state": "general",
+  "ar": "ناس كانت بتسبق في الخير، كن منهم.",
+  "en": "People used to race to good. Be one of them."
+ },
+ {
+  "surahNumber": 3,
+  "ayahFrom": 114,
+  "ayahTo": 114,
+  "surah": "آل عمران",
+  "state": "general",
+  "ar": "اسرع للخير، السرعة نفسها خير.",
+  "en": "Hurry to good. The hurry itself is good."
+ },
+ {
+  "surahNumber": 23,
+  "ayahFrom": 61,
+  "ayahTo": 61,
+  "surah": "المؤمنون",
+  "state": "general",
+  "ar": "اللي بيسابق في الخير هو اللي بيوصل.",
+  "en": "Those who race to good are the ones who arrive."
+ },
+ {
+  "surahNumber": 4,
+  "ayahFrom": 124,
+  "ayahTo": 124,
+  "surah": "النساء",
+  "state": "general",
+  "ar": "عمل صالح مع إيمان، مفيش حاجة منه بتضيع.",
+  "en": "Good work with faith. None of it is lost."
+ },
+ {
+  "surahNumber": 45,
+  "ayahFrom": 15,
+  "ayahTo": 15,
+  "surah": "الجاثية",
+  "state": "general",
+  "ar": "الخير اللي بتقدمه لنفسك، متستناش مقابل من حد.",
+  "en": "The good you put forward is for yourself. Expect nothing from anyone."
+ },
+ {
+  "surahNumber": 30,
+  "ayahFrom": 44,
+  "ayahTo": 44,
+  "surah": "الروم",
+  "state": "general",
+  "ar": "كل خير بتعمله، انت بتجهّز بيه لنفسك.",
+  "en": "Every good you do, you are preparing it for yourself."
+ },
+ {
+  "surahNumber": 29,
+  "ayahFrom": 5,
+  "ayahTo": 5,
+  "surah": "العنكبوت",
+  "state": "general",
+  "ar": "الموعد جاي، خليك جاهز وكمّل.",
+  "en": "The appointment is coming. Stay ready and keep going."
+ },
+ {
+  "surahNumber": 28,
+  "ayahFrom": 80,
+  "ayahTo": 80,
+  "surah": "القصص",
+  "state": "general",
+  "ar": "أجر ربنا أحسن، خليه هدفك وكمّل.",
+  "en": "Your Lord reward is better. Make it your aim and keep going."
+ },
+ {
+  "surahNumber": 84,
+  "ayahFrom": 25,
+  "ayahTo": 25,
+  "surah": "الانشقاق",
+  "state": "general",
+  "ar": "أجر متواصل لكل اللي آمن وعمل، كمّل.",
+  "en": "An unbroken reward for whoever believes and does good. Keep going."
+ },
+ {
+  "surahNumber": 53,
+  "ayahFrom": 39,
+  "ayahTo": 39,
+  "surah": "النجم",
+  "state": "behind3",
+  "ar": "اللي بتعمله بإيدك هو رصيدك، ابدأ النهارده وكل خطوة محسوبة.",
+  "en": "What you do with your own hands is your capital. Start today; every step counts."
+ },
+ {
+  "surahNumber": 3,
+  "ayahFrom": 115,
+  "ayahTo": 115,
+  "surah": "آل عمران",
+  "state": "behind3",
+  "ar": "اللي فات مش ضايع، ارجع من نفس النقطة وكمّل.",
+  "en": "What is past is not lost. Come back to the same point and continue."
+ },
+ {
+  "surahNumber": 18,
+  "ayahFrom": 24,
+  "ayahTo": 24,
+  "surah": "الكهف",
+  "state": "behind3",
+  "ar": "نسيت؟ اذكر ربك وارجع كمّل من مكانك.",
+  "en": "Forgot? Remember your Lord, come back and continue from where you are."
+ },
+ {
+  "surahNumber": 3,
+  "ayahFrom": 135,
+  "ayahTo": 135,
+  "surah": "آل عمران",
+  "state": "behind3",
+  "ar": "مش مهم تقع، المهم ترجع بسرعة وكمّل.",
+  "en": "Falling is not the point. Coming back fast is. Continue."
+ },
+ {
+  "surahNumber": 42,
+  "ayahFrom": 25,
+  "ayahTo": 25,
+  "surah": "الشورى",
+  "state": "behind3",
+  "ar": "باب الرجوع مفتوح، ادخل وكمّل.",
+  "en": "The door of return is open. Walk in and continue."
+ },
+ {
+  "surahNumber": 65,
+  "ayahFrom": 3,
+  "ayahTo": 3,
+  "surah": "الطلاق",
+  "state": "behind3",
+  "ar": "اتوكل وكمّل، واللي يعتمد عليه كفاه.",
+  "en": "Trust and keep going. Whoever relies on Him, He is enough for him."
+ },
+ {
+  "surahNumber": 2,
+  "ayahFrom": 110,
+  "ayahTo": 110,
+  "surah": "البقرة",
+  "state": "behind3",
+  "ar": "اللي قدمته لنفسك هتلاقيه، زوّد عليه النهارده.",
+  "en": "What you sent ahead you will find. Add to it today."
+ },
+ {
+  "surahNumber": 21,
+  "ayahFrom": 94,
+  "ayahTo": 94,
+  "surah": "الأنبياء",
+  "state": "behind3",
+  "ar": "سعيك مش منسي، كمّل.",
+  "en": "Your effort is not forgotten. Keep going."
+ },
+ {
+  "surahNumber": 4,
+  "ayahFrom": 40,
+  "ayahTo": 40,
+  "surah": "النساء",
+  "state": "behind3",
+  "ar": "حسنة صغيرة بتتضاعف، اعملها النهارده.",
+  "en": "A small good deed is multiplied. Do one today."
+ },
+ {
+  "surahNumber": 6,
+  "ayahFrom": 160,
+  "ayahTo": 160,
+  "surah": "الأنعام",
+  "state": "behind3",
+  "ar": "عمل واحد بحساب عشرة، ابدأ بواحد.",
+  "en": "One deed counted ten times. Start with one."
+ },
+ {
+  "surahNumber": 15,
+  "ayahFrom": 99,
+  "ayahTo": 99,
+  "surah": "الحجر",
+  "state": "behindWeek",
+  "ar": "الطريق للآخر، اطلع النهارده وكمّل زي ما بدأت.",
+  "en": "The road runs to the end. Set out today and continue as you began."
+ },
+ {
+  "surahNumber": 35,
+  "ayahFrom": 29,
+  "ayahTo": 29,
+  "surah": "فاطر",
+  "state": "behindWeek",
+  "ar": "اللي بتحفظه تجارة مش بتخسر، افتح المصحف وابدأ صفحة.",
+  "en": "What you memorise is a trade that does not lose. Open the Quran and start a page."
+ },
+ {
+  "surahNumber": 11,
+  "ayahFrom": 112,
+  "ayahTo": 112,
+  "surah": "هود",
+  "state": "behindWeek",
+  "ar": "اثبت، المهم تفضل ماشي مش تفضل واقف.",
+  "en": "Hold firm. What matters is staying on the move, not standing still."
+ },
+ {
+  "surahNumber": 54,
+  "ayahFrom": 22,
+  "ayahTo": 22,
+  "surah": "القمر",
+  "state": "behindWeek",
+  "ar": "القرآن ميسّر للحفظ، ارجع وابدأ.",
+  "en": "The Quran is made easy to remember. Come back and start."
+ },
+ {
+  "surahNumber": 3,
+  "ayahFrom": 146,
+  "ayahTo": 146,
+  "surah": "آل عمران",
+  "state": "behindWeek",
+  "ar": "متضعفش ومتسلمش، ربنا بيحب الثابتين.",
+  "en": "Do not weaken or give in. Your Lord loves the steadfast."
+ },
+ {
+  "surahNumber": 13,
+  "ayahFrom": 11,
+  "ayahTo": 11,
+  "surah": "الرعد",
+  "state": "behindWeek",
+  "ar": "غيّر النهارده، واللي بعده بيتبدّل.",
+  "en": "Change today, and what follows changes."
+ },
+ {
+  "surahNumber": 42,
+  "ayahFrom": 43,
+  "ayahTo": 43,
+  "surah": "الشورى",
+  "state": "behindWeek",
+  "ar": "الصبر والعزم مش ضعف، دول قوة، كمّل بيهم.",
+  "en": "Patience and resolve are not weakness. They are strength. Go on with them."
+ },
+ {
+  "surahNumber": 41,
+  "ayahFrom": 8,
+  "ayahTo": 8,
+  "surah": "فصلت",
+  "state": "behindWeek",
+  "ar": "أجرك مش مقطوع، كمّل ومفيش حاجة بتقف.",
+  "en": "Your reward is not cut off. Keep going; nothing stops."
+ },
+ {
+  "surahNumber": 11,
+  "ayahFrom": 11,
+  "ayahTo": 11,
+  "surah": "هود",
+  "state": "behindWeek",
+  "ar": "صبر وعمل، والنتيجة مغفرة وأجر كبير، كمّل.",
+  "en": "Patience and work: forgiveness and a great reward. Keep going."
+ },
+ {
+  "surahNumber": 13,
+  "ayahFrom": 24,
+  "ayahTo": 24,
+  "surah": "الرعد",
+  "state": "behindWeek",
+  "ar": "سلام عليك على اللي استحملته، كمّل للآخر.",
+  "en": "Peace be on you for what you endured. Keep going to the end."
+ },
+ {
+  "surahNumber": 25,
+  "ayahFrom": 75,
+  "ayahTo": 75,
+  "surah": "الفرقان",
+  "state": "behindWeek",
+  "ar": "اللي صبروا وصلوا، والصبر هو الطريق.",
+  "en": "Those who were patient arrived. Patience is the road."
+ },
+ {
+  "surahNumber": 34,
+  "ayahFrom": 4,
+  "ayahTo": 4,
+  "surah": "سبأ",
+  "state": "behindWeek",
+  "ar": "عمل وإيمان، مغفرة ورزق كريم، كمّل.",
+  "en": "Work and faith: forgiveness and generous provision. Keep going."
+ },
+ {
+  "surahNumber": 75,
+  "ayahFrom": 17,
+  "ayahTo": 17,
+  "surah": "القيامة",
+  "state": "restartFear",
+  "ar": "ابدأ واتوكل، اللي جمع القرآن في قلبك مش هيسيبه.",
+  "en": "Start and trust. The One who gathered the Quran in your heart will not let it go."
+ },
+ {
+  "surahNumber": 19,
+  "ayahFrom": 12,
+  "ayahTo": 12,
+  "surah": "مريم",
+  "state": "restartFear",
+  "ar": "خد المصحف بقوة، الرجوع قرار بتاخده دلوقتي.",
+  "en": "Take the Book with strength. Returning is a decision you make now."
+ },
+ {
+  "surahNumber": 54,
+  "ayahFrom": 17,
+  "ayahTo": 17,
+  "surah": "القمر",
+  "state": "restartFear",
+  "ar": "القرآن ميسّر، السؤال مين هيبدأ؟ ابدأ انت.",
+  "en": "The Quran is made easy. The question is who starts. You start."
+ },
+ {
+  "surahNumber": 12,
+  "ayahFrom": 87,
+  "ayahTo": 87,
+  "surah": "يوسف",
+  "state": "restartFear",
+  "ar": "متقطعش الأمل، لسه في خير جاي.",
+  "en": "Do not cut off hope. Good is still coming."
+ },
+ {
+  "surahNumber": 28,
+  "ayahFrom": 67,
+  "ayahTo": 67,
+  "surah": "القصص",
+  "state": "restartFear",
+  "ar": "الرجوع مع العمل طريق الفلاح، ابدأ.",
+  "en": "Returning with work is the road to success. Start."
+ },
+ {
+  "surahNumber": 25,
+  "ayahFrom": 70,
+  "ayahTo": 70,
+  "surah": "الفرقان",
+  "state": "restartFear",
+  "ar": "بدل اللي فات، ابدأ صفحة جديدة بعمل.",
+  "en": "Trade what passed for a new page of work."
+ },
+ {
+  "surahNumber": 20,
+  "ayahFrom": 82,
+  "ayahTo": 82,
+  "surah": "طه",
+  "state": "restartFear",
+  "ar": "باب الغفران مفتوح لكل اللي يرجع ويكمّل.",
+  "en": "The door of forgiveness is open to whoever returns and continues."
+ },
+ {
+  "surahNumber": 4,
+  "ayahFrom": 110,
+  "ayahTo": 110,
+  "surah": "النساء",
+  "state": "restartFear",
+  "ar": "استغفر وارجع، والله غفور رحيم.",
+  "en": "Ask forgiveness and return. Allah is Forgiving and Merciful."
+ },
+ {
+  "surahNumber": 6,
+  "ayahFrom": 54,
+  "ayahTo": 54,
+  "surah": "الأنعام",
+  "state": "restartFear",
+  "ar": "الرحمة مكتوبة على اللي يرجع ويصلح.",
+  "en": "Mercy is written for whoever returns and puts things right."
+ },
+ {
+  "surahNumber": 2,
+  "ayahFrom": 186,
+  "ayahTo": 186,
+  "surah": "البقرة",
+  "state": "restartFear",
+  "ar": "قريب منك، ادعي وابدأ.",
+  "en": "He is near you. Ask, and begin."
+ },
+ {
+  "surahNumber": 66,
+  "ayahFrom": 8,
+  "ayahTo": 8,
+  "surah": "التحريم",
+  "state": "restartFear",
+  "ar": "توبة صادقة وابدأ، والباب مفتوح.",
+  "en": "A sincere return, and begin. The door is open."
+ },
+ {
+  "surahNumber": 3,
+  "ayahFrom": 89,
+  "ayahTo": 89,
+  "surah": "آل عمران",
+  "state": "restartFear",
+  "ar": "رجع وصلّح، والباقي بيتبني.",
+  "en": "Return and set things right. The rest gets built."
+ },
+ {
+  "surahNumber": 94,
+  "ayahFrom": 7,
+  "ayahTo": 7,
+  "surah": "الشرح",
+  "state": "loadBigger",
+  "ar": "فاضلك دقايق؟ استغلها، مش تأجلها.",
+  "en": "Got a few minutes left? Use them, do not postpone them."
+ },
+ {
+  "surahNumber": 3,
+  "ayahFrom": 133,
+  "ayahTo": 133,
+  "surah": "آل عمران",
+  "state": "loadBigger",
+  "ar": "مش محتاج وقت كبير، محتاج سبق، اسبق ولو بآية.",
+  "en": "You do not need a lot of time, you need a head start. Race, even with one verse."
+ },
+ {
+  "surahNumber": 73,
+  "ayahFrom": 20,
+  "ayahTo": 20,
+  "surah": "المزمل",
+  "state": "loadBigger",
+  "ar": "ما تقدر عليه من القرآن ابدأ بيه، مش لازم كله مرة واحدة.",
+  "en": "Start with what you can of the Quran. You do not have to do it all at once."
+ },
+ {
+  "surahNumber": 64,
+  "ayahFrom": 16,
+  "ayahTo": 16,
+  "surah": "التغابن",
+  "state": "loadBigger",
+  "ar": "اعمل اللي تقدر عليه، مش اللي مش قادر عليه.",
+  "en": "Do what you can, not what you cannot."
+ },
+ {
+  "surahNumber": 22,
+  "ayahFrom": 78,
+  "ayahTo": 78,
+  "surah": "الحج",
+  "state": "loadBigger",
+  "ar": "دينك مفيش فيه تعقيد، خد الخطوة اللي تقدر عليها.",
+  "en": "Your religion is not complicated. Take the step you can."
+ },
+ {
+  "surahNumber": 87,
+  "ayahFrom": 8,
+  "ayahTo": 8,
+  "surah": "الأعلى",
+  "state": "loadBigger",
+  "ar": "ربنا بيمهّد لك الطريق، امشي.",
+  "en": "Your Lord is smoothing the road. Walk."
+ },
+ {
+  "surahNumber": 2,
+  "ayahFrom": 148,
+  "ayahTo": 148,
+  "surah": "البقرة",
+  "state": "loadBigger",
+  "ar": "الخير واسع، اسبق فيه على قد وقتك.",
+  "en": "Good is wide. Race in it as far as your time allows."
+ },
+ {
+  "surahNumber": 57,
+  "ayahFrom": 21,
+  "ayahTo": 21,
+  "surah": "الحديد",
+  "state": "loadBigger",
+  "ar": "مش لازم تخلص، لازم تجري.",
+  "en": "You do not have to finish. You have to run."
+ },
+ {
+  "state": "general",
+  "ar": "من علامة كمال العقل علو الهمة",
+  "en": "A sign of a complete mind is a high aspiration.",
+  "source": "صيد الخاطر - ابن الجوزي - فصل علو الهمة - ص28"
+ },
+ {
+  "state": "general",
+  "ar": "واجتهد في لحاق الكاملين ما دام في الوقت سعة",
+  "en": "Strive to catch up with the accomplished while there is still room in your time.",
+  "source": "صيد الخاطر - ابن الجوزي - فصل اجتهد ما دام في الوقت سعة - ص504"
+ },
+ {
+  "state": "general",
+  "ar": "ولا يؤيسك يا بني من الخير ما مضى من التفريط؛ فإنه قد انتبه خلق كثير بعد الرقاد الطويل",
+  "en": "Let what passed of neglect not make you despair of good; many people woke after a long sleep.",
+  "source": "صيد الخاطر - ابن الجوزي - فصل لا تيأس من الخير - ص506"
+ },
+ {
+  "state": "general",
+  "ar": "فعليك بالحفظ! وإنما الحفظ رأس المال والتصرف ربح",
+  "en": "Take to memorisation; memorisation is the capital and putting it to use is the profit.",
+  "source": "صيد الخاطر - ابن الجوزي - فصل الحفظ رأس المال والتصرف ربح - ص511"
+ },
+ {
+  "state": "general",
+  "ar": "وينبغي أن تسمو همتك إلى الكمال",
+  "en": "Your aspiration should rise towards completeness.",
+  "source": "صيد الخاطر - ابن الجوزي - فصل سمو الهمة إلى الكمال - ص511"
+ },
+ {
+  "state": "general",
+  "ar": "المطلب الأعلى موقوف حصوله على همة عالية ونية صحيحة؛ فمن فقدهما تعذر عليه الوصول إليه",
+  "en": "The highest aim is reached only with a high aspiration and a sound intention; whoever lacks both cannot reach it.",
+  "source": "الفوائد - ابن القيم - فصل المطلب الأعلى موقوف حصوله على همة عالية ونية صحيحة - ص210"
+ }
+]

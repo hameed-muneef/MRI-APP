@@ -7,12 +7,12 @@ export type {EncouragementEntry, EncouragementState};
 
 export type ResolvedEncouragement = {
   state: EncouragementState;
-  surah: number;
-  surahNameAr: string;
-  surahNameEn: string;
-  ayahs: number[];
-  /** نص الآية كما هو في ملف القرآن داخل التطبيق */
-  text: string;
+  surah?: number;
+  surahNameAr?: string;
+  surahNameEn?: string;
+  ayahs?: number[];
+  /** نص الآية كما هو في ملف القرآن داخل التطبيق، وبيغيب في بنود الحث */
+  text?: string;
   lineAr: string;
   lineEn: string;
 };
@@ -39,6 +39,11 @@ export function generalPool(): EncouragementEntry[] {
   return ENCOURAGEMENT_ENTRIES.filter(entry => entry.state === 'general');
 }
 
+function rotate<T>(items: readonly T[], openCount: number): T {
+  const index = ((Math.trunc(openCount) % items.length) + items.length) % items.length;
+  return items[index];
+}
+
 /** بند التشجيع: حالة مطابقة لو متأخر، وإلا دوران على القائمة العامة بعدد الفتحات. */
 export function pickEntry({
   behindDays,
@@ -50,28 +55,26 @@ export function pickEntry({
   openCount: number;
 }): EncouragementEntry {
   const state = latenessState({behindDays, overloaded});
-  if (state) {
-    const matched = ENCOURAGEMENT_ENTRIES.find(entry => entry.state === state);
-    if (matched) return matched;
-  }
-  const pool = generalPool();
-  const source = pool.length ? pool : ENCOURAGEMENT_ENTRIES;
-  const index = ((Math.trunc(openCount) % source.length) + source.length) % source.length;
-  return source[index];
+  const matched = state ? ENCOURAGEMENT_ENTRIES.filter(entry => entry.state === state) : [];
+  const pool = matched.length ? matched : (generalPool().length ? generalPool() : ENCOURAGEMENT_ENTRIES);
+  return rotate(pool, openCount);
 }
 
 /** نص الآية من ملف القرآن نفسه؛ بيرجع null لو المرجع مش موجود. */
 export function resolveEncouragement(entry: EncouragementEntry, asset: QuranAsset): ResolvedEncouragement | null {
+  if (!entry.surah || !entry.ayahs) {
+    return {state: entry.state, lineAr: entry.lineAr, lineEn: entry.lineEn};
+  }
   const verses = entry.ayahs.map(ayah => asset.verses.find(v => v.s === entry.surah && v.a === ayah));
-  if (verses.some(v => !v)) return null;
-  const surah = asset.surahs.find(s => s.n === entry.surah);
+  if (verses.some(verse => !verse)) return null;
+  const surah = asset.surahs.find(item => item.n === entry.surah);
   return {
     state: entry.state,
     surah: entry.surah,
     surahNameAr: surah?.name ?? `سورة ${entry.surah}`,
     surahNameEn: surah?.ename ?? `Surah ${entry.surah}`,
     ayahs: entry.ayahs,
-    text: verses.map(v => v!.t).join(' '),
+    text: verses.map(verse => verse!.t).join(' '),
     lineAr: entry.lineAr,
     lineEn: entry.lineEn,
   };
