@@ -274,13 +274,13 @@ test.describe('full-system audit',()=>{
     expect(problems,problems.join('\n')).toEqual([]);
   });
 
-  test('topbar shows full view titles on narrow phones',async({page})=>{
+  test('page titles show in full on narrow phones',async({page})=>{
     await page.goto('/');
     for (const width of [320, 393]) {
       await page.setViewportSize({width,height:740});
       for(const nav of ['المساجد','الحرمين'] as const){
         await sideNav(page,nav);
-        const title=page.locator('.topbar .crumb-current');
+        const title=page.locator('main h1').first();
         await expect(title).toBeVisible();
         await expect.poll(async()=>title.evaluate(s=>s.scrollWidth<=s.clientWidth+1)).toBe(true);
       }
@@ -291,7 +291,7 @@ test.describe('full-system audit',()=>{
       await page.setViewportSize({width,height:740});
       for (const nav of ['Nearby Mosques','Haramain Live']) {
         await page.locator('.mobile-nav').getByRole('button',{name:nav}).click();
-        const title=page.locator('.topbar .crumb-current');
+        const title=page.locator('main h1').first();
         await expect(title).toBeVisible();
         await expect.poll(async()=>title.evaluate(s=>s.scrollWidth<=s.clientWidth+1)).toBe(true);
       }
