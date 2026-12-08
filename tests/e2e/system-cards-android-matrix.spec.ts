@@ -160,7 +160,7 @@ for (const profile of ANDROID_PROFILES) {
 
       await page.locator('.settings-tabs button[role="tab"]', {hasText: 'عام'}).click();
       await expect(page.locator('.notif-sound-filters')).toBeVisible();
-      await expect(page.locator('.settings-version-bar')).toContainText('1.0.2');
+      await expect(page.locator('.settings-version-bar')).toContainText('1.0.3');
       await assertNoOverflow(page, `${profile.id}:settings-general`);
 
       // Test SoundPanel category filters & custom audio import
