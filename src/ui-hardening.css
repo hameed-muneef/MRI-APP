@@ -2226,7 +2226,7 @@ body:has(.ios-install-backdrop) #root .app .scroll-top-fab {
 
 #root .app .feature-arrow {
   bottom: 12px;
-  left: 12px;
+  inset-inline-end: 12px;
 }
 
 #root .app .wide-card {
