@@ -1281,6 +1281,8 @@ html #root .app main.main .coach-screen-meter-text{margin:8px 0 0;font-size:13px
 html #root .app main.main .coach-screen-lines{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
 html #root .app main.main .coach-screen-lines li{display:flex;flex-direction:column;gap:2px;font-size:13px}
 html #root .app main.main .coach-screen-lines span{color:var(--hm-muted,#6b6b6b)}
+html #root .app main.main .coach-screen-encouragement{background:var(--hm-surface-2,#f7f2e6);border-color:var(--hm-border,#e3ded0)}
+html #root .app main.main .coach-screen-encouragement-line{margin:0;text-align:center;font-size:14.5px;line-height:1.9;color:#2a2a2a}
 html #root .app main.main .coach-screen-intro{position:relative;background:var(--hm-surface-2,#f7f2e6);border:1px solid var(--hm-border,#e3ded0);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:8px}
 html #root .app main.main .coach-screen-intro .icon-btn{position:absolute;inset-inline-end:8px;inset-block-start:8px}
 html #root .app main.main .coach-screen-intro p{margin:0;font-size:13px;color:var(--hm-muted,#5b5b5b)}
@@ -1289,3 +1291,5 @@ html[data-theme="dark"] #root .app main.main .coach-screen-card{background:var(-
 html[data-theme="dark"] #root .app main.main .coach-screen-card h3{color:#9FD0BF}
 html[data-theme="dark"] #root .app main.main .coach-screen-meter span{background:#7AD6B8}
 html[data-theme="dark"] #root .app main.main .coach-screen-intro{background:#1d2a26;border-color:var(--hm-border);color:#E8E3D6}
+html[data-theme="dark"] #root .app main.main .coach-screen-encouragement{background:#1d2a26;border-color:var(--hm-border)}
+html[data-theme="dark"] #root .app main.main .coach-screen-encouragement-line{color:#E8E3D6}

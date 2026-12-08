@@ -1,4 +1,4 @@
-import {useMemo, useState} from 'react';
+import {useEffect, useMemo, useState} from 'react';
 import {ArrowRight, CalendarCheck, Check, Sparkles, TrendingUp, X} from 'lucide-react';
 import type {Task, TaskSchedule, Wird} from '../app-state';
 import type {Goal} from '../goal-plan';
@@ -12,6 +12,7 @@ import type {MasteryStateRoot} from '../quran-mastery/types';
 import {buildSmartTodayPlan, buildWeeklyReport, type SmartCoachInput, type SmartTodayItem} from './smart';
 import {localDateKey} from '../day-tracking';
 import {useLocale} from '../i18n/locale';
+import {ENCOURAGEMENT_WEEK_KEY, isoWeekKey, pickEncouragementLine, shouldShowEncouragement} from './encouragement';
 
 type Props = {
   goals: Goal[];
@@ -46,6 +47,12 @@ function readSeen(): boolean {
 function writeSeen() {
   try { localStorage.setItem(SEEN_KEY, '1'); } catch {/* تخزين محلي غير متاح */}
 }
+function readEncouragementWeek(): string | null {
+  try { return localStorage.getItem(ENCOURAGEMENT_WEEK_KEY); } catch { return null; }
+}
+function writeEncouragementWeek(week: string) {
+  try { localStorage.setItem(ENCOURAGEMENT_WEEK_KEY, week); } catch {/* تخزين محلي غير متاح */}
+}
 
 const reasonAr: Record<string, string> = {behind: 'متأخر عنها', deadline: 'موعدها قريب', due: 'مستحقة'};
 const reasonEn: Record<string, string> = {behind: 'Behind schedule', deadline: 'Deadline soon', due: 'Due'};
@@ -76,6 +83,15 @@ export default function CoachScreen({
   const suggestion = plan.recommended[0] ?? null;
   const lines = week.recommendations.slice(0, 3);
 
+  const behindDays = plan.recovery.active ? Math.max(3, plan.recovery.gapDays) : 0;
+  const encouragement = useMemo(() => {
+    if (!shouldShowEncouragement({behindDays, now, lastShownWeek: readEncouragementWeek()})) return null;
+    return pickEncouragementLine(now);
+  }, [behindDays, now]);
+  useEffect(() => {
+    if (encouragement) writeEncouragementWeek(isoWeekKey(now));
+  }, [encouragement, now]);
+
   const keepAsIs = () => { writeKept(todayKey); setKept(true); };
   const accept = () => { if (suggestion && onScheduleSmartItem) onScheduleSmartItem(suggestion); };
   const dismissIntro = () => { writeSeen(); setSeen(true); };
@@ -101,6 +117,12 @@ export default function CoachScreen({
             : 'بيقرأ أهدافك وأورادك ومهام خطتك، ويقترح خطوة واحدة واقعية في وقت فراغك بين الصلوات. مفيش حاجة بتتغير غير لما توافق.'}</p>
           <button type="button" className="primary" onClick={dismissIntro}>{isEn ? 'Got it' : 'تمام'}</button>
         </div>
+      )}
+
+      {encouragement && (
+        <section className="coach-screen-card coach-screen-encouragement" aria-label={isEn ? 'Encouragement' : 'تشجيع'}>
+          <p className="coach-screen-encouragement-line">{encouragement}</p>
+        </section>
       )}
 
       <section className="coach-screen-card" aria-label={isEn ? 'Today’s suggestion' : 'اقتراح اليوم'}>
