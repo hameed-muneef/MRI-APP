@@ -170,7 +170,14 @@ echo "SHOT_END"
 
 
 echo "== mushaf play: زر التشغيل لازم يبان غير متاح لو القارئ مش عنده السورة =="
-ui_dump() { adb shell uiautomator dump /sdcard/play.xml >/dev/null 2>&1 || true; adb shell cat /sdcard/play.xml 2>/dev/null | tr -d '\r'; }
+# WebView exposes its accessibility tree only after a first dump, and it lags behind the UI,
+# so every read here dumps twice with a pause and uses the second tree.
+ui_dump() {
+  adb shell uiautomator dump /sdcard/play1.xml >/dev/null 2>&1 || true
+  sleep 3
+  adb shell uiautomator dump /sdcard/play.xml >/dev/null 2>&1 || true
+  adb shell cat /sdcard/play.xml 2>/dev/null | tr -d '\r'
+}
 labels() {
   ui_dump | python3 -c 'import re,sys
 data=sys.stdin.read(); out=[]
@@ -179,10 +186,10 @@ for m in re.finditer(r"<node[^>]*>", data):
     for attr in ("text","content-desc"):
         t=re.search(attr+r"=\"([^\"]+)\"", tag)
         if t: out.append(t.group(1))
-print(" | ".join(out[:30]))'
+print(" | ".join(out[:40]))'
 }
 tap_label() {
-  label="$1"; tries="${2:-6}"; i=0; xy=""
+  label="$1"; tries="${2:-4}"; i=0; xy=""
   while [ "$i" -lt "$tries" ]; do
     xy=$(ui_dump | python3 -c 'import re,sys
 label=sys.argv[1]; data=sys.stdin.read(); out=""
@@ -199,38 +206,42 @@ for m in re.finditer(r"<node[^>]*>", data):
         out="%d %d" % ((x1+x2)//2, (y1+y2)//2)
         break
 print(out)' "$label")
-    if [ -n "$xy" ]; then adb shell input tap $xy >/dev/null 2>&1; echo "tapped '$label' at $xy"; sleep 4; return 0; fi
-    i=$((i+1)); sleep 2
+    if [ -n "$xy" ]; then adb shell input tap $xy >/dev/null 2>&1; echo "tapped '$label' at $xy"; sleep 6; return 0; fi
+    i=$((i+1)); sleep 3
   done
   echo "NOTE: '$label' not found; labels now: $(labels)"; return 1
 }
 MUSHAF_OK=0
-tap_label "القرآن" 8 || true
-sleep 3
+tap_label "القرآن" 5 || true
+sleep 4
 echo "labels after Quran tab: $(labels)"
-if tap_label "المصحف" 8; then
-  sleep 6
-  echo "labels in mushaf: $(labels)"
-  tap_label "الاستماع" 6 || true
-  sleep 3
-  tap_label "التالي" 4 || true
-  sleep 4
-  if tap_label "محمد البراك" 6; then
-    sleep 4
-    PLAY_XML=$(ui_dump)
-    printf '%s' "$PLAY_XML" > "/tmp/play-ui-$API.xml"
-    if printf '%s' "$PLAY_XML" | grep -q "غير متاحة للقارئ"; then
-      echo "ok: زر التشغيل بيبان غير متاح مع قارئ مش عنده السورة"; MUSHAF_OK=1
-    else
-      echo "NOTE: اخترنا القارئ لكن حالة «غير متاح» مش ظاهرة (تحقق لاحقًا)"
-    fi
+tap_label "المصحف الشريف" 5 || true
+sleep 5
+echo "labels in mushaf: $(labels)"
+tap_label "الاستماع" 4 || true
+sleep 4
+echo "labels in listen: $(labels)"
+tap_label "التالي" 4 || true
+sleep 5
+echo "labels after next surah: $(labels)"
+tap_label "القارئ" 4 || true
+sleep 4
+echo "labels in reciter list: $(labels)"
+if tap_label "محمد البراك" 4; then
+  sleep 5
+  PLAY_XML=$(ui_dump)
+  printf '%s' "$PLAY_XML" > "/tmp/play-ui-$API.xml"
+  if printf '%s' "$PLAY_XML" | grep -q "غير متاحة للقارئ"; then
+    echo "ok: زر التشغيل بيبان غير متاح مع قارئ مش عنده السورة"; MUSHAF_OK=1
   else
-    echo "NOTE: قائمة القراء مش ظاهرة في شجرة إمكانية الوصول"
+    echo "NOTE: اخترنا القارئ لكن حالة «غير متاح» مش ظاهرة (تحقق لاحقًا)"
   fi
-  adb exec-out screencap -p > "/tmp/play-$API.png" 2>/dev/null || true
-  cp "/tmp/play-$API.png" "smoke-out/play-api$API.png" 2>/dev/null || true
-  cp "/tmp/play-ui-$API.xml" "smoke-out/play-ui-api$API.xml" 2>/dev/null || true
+else
+  echo "NOTE: قائمة القراء مش ظاهرة في شجرة إمكانية الوصول"
 fi
+adb exec-out screencap -p > "/tmp/play-$API.png" 2>/dev/null || true
+cp "/tmp/play-$API.png" "smoke-out/play-api$API.png" 2>/dev/null || true
+cp "/tmp/play-ui-$API.xml" "smoke-out/play-ui-api$API.xml" 2>/dev/null || true
 echo "mushaf play check result: $MUSHAF_OK (0 = لم يتحقق بعد، لا يفشل الـjob في هذه المرحلة)"
 
 exit $fail
