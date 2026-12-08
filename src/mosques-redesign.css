@@ -266,6 +266,9 @@ html:root:root:root:root:root[data-theme="dark"] #root .app.app main.main .mosqu
 /* Band 2: Search radius section */
 html:root:root:root:root:root[data-theme] #root .app.app main.main .mosques-control-section {
   display: grid;
+  /* عمود واحد مقيّد بعرض البطاقة: العمود التلقائي كان يتوسّع لعرض min-content أوسع من الشاشة
+     فيخرج صف شرائح النطاق عن حدّها الأيسر */
+  grid-template-columns: minmax(0, 1fr);
   gap: 10px;
 }
 
@@ -291,7 +294,9 @@ html:root:root:root:root:root[data-theme] #root .app.app main.main .mosques-radi
 
 html:root:root:root:root:root[data-theme] #root .app.app main.main .mosques-radius-group {
   display: grid !important;
-  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  /* ثلاثة أعمدة بعدد الشرائح السريعة (1/5/10 كم): أربعة أعمدة كانت تفرض عرض min-content
+     أوسع من الشاشة فيُقص آخر شريحة من اليسار */
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
   gap: 8px;
 }
 

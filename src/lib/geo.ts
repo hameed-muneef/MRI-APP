@@ -35,6 +35,21 @@ export function formatArabicDistance(meters: number, locale: 'ar' | 'en' = 'ar')
   return `${formatted} ${isEn ? 'km' : 'كم'}`;
 }
 
+/**
+ * عدد المساجد بصيغة عربية صحيحة: 1 «مسجد واحد»، 2 «مسجدان»، 3-10 جمع قلة «3 مساجد»، 11+ مفرد منصوب
+ * «11 مسجدًا». الأرقام لاتينية كما في بقية الواجهة.
+ */
+export function formatMosqueCount(count: number, locale: 'ar' | 'en' = 'ar'): string {
+  const n = Number.isFinite(count) ? Math.max(0, Math.floor(count)) : 0;
+  if (locale === 'en') return `${n.toLocaleString('en-US')} ${n === 1 ? 'mosque' : 'mosques'}`;
+  const num = n.toLocaleString('ar-EG-u-nu-latn');
+  if (n === 1) return 'مسجد واحد';
+  if (n === 2) return 'مسجدان';
+  if (n === 0) return `${num} مسجد`;
+  const rem = n % 100;
+  return rem >= 3 && rem <= 10 ? `${num} مساجد` : `${num} مسجدًا`;
+}
+
 /** Straight-line distance for a card: no false precision (nearest 10 m under 1 km, "< 50 m" / "أقل من 50 م" very close). */
 export function formatCardDistance(meters: number, locale: 'ar' | 'en' = 'ar'): string {
   const isEn = locale === 'en';

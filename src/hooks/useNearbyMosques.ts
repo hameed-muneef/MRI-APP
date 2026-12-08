@@ -45,11 +45,16 @@ export interface ActiveCoords {
   label?: string;
 }
 
-export const RADIUS_OPTIONS = [500, 1000, 3000, 5000] as const;
+export const RADIUS_OPTIONS = [1000, 5000, 10000] as const; // ثلاثة أزرار سريعة فقط حتى لا يتجاوز الصف عرض الشاشة؛ أي نطاق آخر (20، 40، 12.5) يُكتب في حقل «نطاق مخصص»
 export const MAX_RADIUS_METERS = 40000;
 export const MIN_RADIUS_METERS = 100;
 export const DEFAULT_RADIUS_METERS = 1000;
-export const DEFAULT_RESULTS_LIMIT = 1500;
+/**
+ * سقف أمان لعدد المساجد المعادة، لا سقف للعرض: النطاق المطلوب يُغطَّى كاملًا ما لم يتجاوز العدد
+ * هذا السقف. في القاهرة عند 20 كم يوجد 8,533 مسجدًا وعند 40 كم 12,647، فالسقف السابق (1500)
+ * كان يقطع القائمة عند 4.8 كم مهما اختار المستخدم.
+ */
+export const DEFAULT_RESULTS_LIMIT = 20000;
 
 /** شريط المسافة: تدرّج لوغاريتمي (دقيق في الأمتار القليلة وسريع في العشرات من الكيلومترات). */
 export function radiusFromSlider(position: number): number {
@@ -93,6 +98,11 @@ export function useNearbyMosques(options: UseNearbyMosquesOptions = {}) {
 
   const [meta, setMeta] = useState<MosqueMeta | null>(null);
   const [mosques, setMosques] = useState<NearbyMosque[]>([]);
+  // إجماليات البحث داخل النطاق المطلوب قبل أي قطع، لعرض رقم وأبعد مسافة صادقين.
+  const [totals, setTotals] = useState<{ totalWithinRadius: number; farthestMeters: number }>({
+    totalWithinRadius: 0,
+    farthestMeters: 0,
+  });
   const [countryNameAr, setCountryNameAr] = useState<string>('');
   const [countryCode, setCountryCode] = useState<string>('');
   const [outsideRegion, setOutsideRegion] = useState(false);
@@ -247,6 +257,7 @@ export function useNearbyMosques(options: UseNearbyMosquesOptions = {}) {
           haversineMeters(shown.lat, shown.lng, target.latitude, target.longitude) >= RECOMPUTE_THRESHOLD_METERS)
       ) {
         setMosques([]);
+        setTotals({ totalWithinRadius: 0, farthestMeters: 0 });
         setTimingMs(null);
         shownForRef.current = null;
       }
@@ -269,6 +280,7 @@ export function useNearbyMosques(options: UseNearbyMosquesOptions = {}) {
           countryOverride: override,
         };
         setMosques(result.mosques);
+        setTotals({ totalWithinRadius: result.totalWithinRadius, farthestMeters: result.farthestMeters });
         setCountryCode(result.countryCode);
         setCountryNameAr(result.countryNameAr);
         setOutsideRegion(result.outsideCoveredRegion);
@@ -343,6 +355,8 @@ export function useNearbyMosques(options: UseNearbyMosquesOptions = {}) {
     travelMode,
     setTravelMode,
     mosques,
+    totalWithinRadius: totals.totalWithinRadius,
+    farthestMeters: totals.farthestMeters,
     meta,
     countriesList,
     countryCode,

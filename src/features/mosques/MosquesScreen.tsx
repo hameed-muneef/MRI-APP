@@ -1,7 +1,7 @@
 import { useEffect, useState, type CSSProperties } from 'react';
 import { Capacitor } from '@capacitor/core';
 import { Car, Footprints, LocateFixed, MapPin, RefreshCw, ShieldCheck, SlidersHorizontal, WifiOff } from 'lucide-react';
-import { formatArabicDistance } from '../../lib/geo';
+import { formatArabicDistance, formatMosqueCount } from '../../lib/geo';
 import { describeLocationSource } from '../../lib/location-source';
 import { openAppSettings } from '../../lib/settings-opener';
 import { MAX_RADIUS_METERS, MIN_RADIUS_METERS, RADIUS_OPTIONS, radiusFromSlider, sliderFromRadius, useNearbyMosques } from '../../hooks/useNearbyMosques';
@@ -49,6 +49,8 @@ export default function MosquesScreen({ notify, onOpenLicenses }: MosquesScreenP
     travelMode,
     setTravelMode,
     mosques,
+    totalWithinRadius,
+    farthestMeters,
     meta,
     countriesList,
     outsideRegion,
@@ -119,7 +121,23 @@ export default function MosquesScreen({ notify, onOpenLicenses }: MosquesScreenP
   };
 
   const shownMosques = visibleMosques(mosques, entitlement.premium, entitlement.enforced);
-  const farthestMeters = mosques.length > 0 ? mosques[mosques.length - 1].distanceMeters : 0;
+  // أبعد مسافة داخل النطاق المطلوب نفسه، لا أبعد عنصر معروض، حتى يصدق سطر الملخص مع النطاق المختار.
+  const farthestShown = farthestMeters || (mosques.length > 0 ? mosques[mosques.length - 1].distanceMeters : 0);
+  // القائمة تُقطع عند سقف الأمان فقط (مناطق كثيفة جدًا)، فنقول ذلك صراحة بدل رقم مضلِّل.
+  const resultsTruncated = totalWithinRadius > mosques.length;
+  const radiusKm = Number((radiusMeters / 1000).toFixed(1));
+
+  // حقل المسافة: نص مسودّة يُثبَّت عند الخروج من الحقل أو Enter، فلا يُعاد تنسيقه مع كل ضغطة
+  // (كان value رقمًا محسوبًا يمحو العلامة العشرية ويحوّل 12.5 إلى 125 أثناء الكتابة).
+  const [radiusDraft, setRadiusDraft] = useState(() => String(radiusKm));
+  useEffect(() => {
+    setRadiusDraft(String(radiusKm));
+  }, [radiusKm]);
+  const commitRadiusDraft = () => {
+    const km = Number(radiusDraft.replace(',', '.'));
+    if (Number.isFinite(km) && km > 0) setRadiusMeters(Math.round(km * 1000));
+    else setRadiusDraft(String(radiusKm));
+  };
 
   return (
     <div className="mosques-page">
@@ -287,15 +305,20 @@ export default function MosquesScreen({ notify, onOpenLicenses }: MosquesScreenP
                 />
                 <div className="mosques-radius-num-wrap">
                   <input
-                    type="number"
+                    type="text"
                     inputMode="decimal"
                     dir="ltr"
-                    min={MIN_RADIUS_METERS / 1000}
-                    max={MAX_RADIUS_METERS / 1000}
-                    step={0.1}
-                    value={Number((radiusMeters / 1000).toFixed(1))}
-                    aria-label={isEn ? 'Distance in kilometers, up to 40 km' : 'المسافة بالكيلومتر، حتى 40 كم'}
-                    onChange={(e) => setRadiusMeters(Number(e.target.value) * 1000)}
+                    value={radiusDraft}
+                    aria-label={
+                      isEn
+                        ? `Distance in kilometers, from ${MIN_RADIUS_METERS / 1000} to ${MAX_RADIUS_METERS / 1000} km`
+                        : `المسافة بالكيلومتر من ${MIN_RADIUS_METERS / 1000} إلى ${MAX_RADIUS_METERS / 1000} كم`
+                    }
+                    onChange={(e) => setRadiusDraft(e.target.value)}
+                    onBlur={commitRadiusDraft}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') e.currentTarget.blur();
+                    }}
                   />
                   <span>{isEn ? 'km' : 'كم'}</span>
                 </div>
@@ -326,10 +349,10 @@ export default function MosquesScreen({ notify, onOpenLicenses }: MosquesScreenP
 
               {!loadingData && !outsideRegion && !dataError && canChangeLocation && (
                 <p className="mosques-results-summary">
-                  {mosques.length > 0
+                  {totalWithinRadius > 0
                     ? (isEn
-                      ? `Found ${mosques.length.toLocaleString('en-US')} mosques · Sorted closest up to ${formatDist(farthestMeters)}`
-                      : `عُثر على ${mosques.length.toLocaleString('ar-EG-u-nu-latn')} مسجدًا · مرتّبة من الأقرب حتى ${formatDist(farthestMeters)}`)
+                      ? `${formatMosqueCount(totalWithinRadius, 'en')} within ${formatDist(radiusMeters)} · closest first${resultsTruncated ? ` · showing the nearest ${formatMosqueCount(mosques.length, 'en')}` : `, up to ${formatDist(farthestShown)}`}`
+                      : `${formatMosqueCount(totalWithinRadius)} ضمن ${formatDist(radiusMeters)} · مرتبة من الأقرب${resultsTruncated ? ` · نعرض أقرب ${formatMosqueCount(mosques.length)} فقط` : ` حتى ${formatDist(farthestShown)}`}`)
                     : (isEn ? `No results within ${formatDist(radiusMeters)}` : `لا توجد نتائج ضمن ${formatDist(radiusMeters)}`)}
                 </p>
               )}
@@ -342,11 +365,11 @@ export default function MosquesScreen({ notify, onOpenLicenses }: MosquesScreenP
                   : 'دقة تحديد الموقع حاليًا منخفضة، لذا قد تكون المسافات وترتيب الأقرب تقريبية؛ اضغط «تحديث موقعي» في مكان مفتوح لتحسين الدقة.'}
               </p>
             )}
-            {!loadingData && mosques.length >= 1500 && (
+            {!loadingData && resultsTruncated && (
               <p className="mosques-notice" role="status">
                 {isEn
-                  ? `Showing the closest ${mosques.length.toLocaleString('en-US')} mosques, up to ${formatDist(farthestMeters)} away.`
-                  : `منطقتك غنية بالمساجد: نعرض أقرب ${mosques.length.toLocaleString('ar-EG-u-nu-latn')} مسجدًا، وأبعدها على بُعد ${formatDist(farthestMeters)}.`}
+                  ? `This area is very dense: showing the nearest ${formatMosqueCount(mosques.length, 'en')}, up to ${formatDist(farthestShown)} away.`
+                  : `منطقتك غنية بالمساجد: نعرض أقرب ${formatMosqueCount(mosques.length)}، وأبعدها على بُعد ${formatDist(farthestShown)}.`}
               </p>
             )}
           </section>
@@ -405,8 +428,8 @@ export default function MosquesScreen({ notify, onOpenLicenses }: MosquesScreenP
               {canChangeLocation && shownMosques.length > visibleCount && (
                 <button type="button" className="soft-btn mosques-load-more" onClick={() => setVisibleCount((n) => n + 20)}>
                   {isEn
-                    ? `Show More (${(shownMosques.length - visibleCount).toLocaleString('en-US')} remaining)`
-                    : `عرض المزيد (${(shownMosques.length - visibleCount).toLocaleString('ar-EG-u-nu-latn')} مسجدًا متبقيًا)`}
+                    ? `Show more · ${formatMosqueCount(shownMosques.length - visibleCount, 'en')} left`
+                    : `عرض المزيد · باقي ${formatMosqueCount(shownMosques.length - visibleCount)}`}
                 </button>
               )}
             </section>

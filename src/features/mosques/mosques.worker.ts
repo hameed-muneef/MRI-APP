@@ -23,6 +23,8 @@ export type WorkerResponse =
       ok: true;
       mosques: NearbyMosque[];
       widenedBeyondRadius: boolean;
+      totalWithinRadius: number;
+      farthestMeters: number;
       parseMs: number;
       searchMs: number;
     }
@@ -70,6 +72,8 @@ self.addEventListener('message', async (event: MessageEvent<WorkerRequest>) => {
       ok: true,
       mosques: [],
       widenedBeyondRadius: false,
+      totalWithinRadius: 0,
+      farthestMeters: 0,
       parseMs: 0,
       searchMs: 0,
     };
@@ -80,7 +84,7 @@ self.addEventListener('message', async (event: MessageEvent<WorkerRequest>) => {
   try {
     const { index, parseMs } = await ensureCountryIndex(msg.countryCode, msg.fileUrl);
     const tSearch = performance.now();
-    const { items, widenedBeyondRadius } = searchGridIndex(
+    const { items, widenedBeyondRadius, totalWithinRadius, farthestMeters } = searchGridIndex(
       index,
       msg.lat,
       msg.lng,
@@ -94,6 +98,8 @@ self.addEventListener('message', async (event: MessageEvent<WorkerRequest>) => {
       ok: true,
       mosques: items,
       widenedBeyondRadius,
+      totalWithinRadius,
+      farthestMeters,
       parseMs,
       searchMs,
     };

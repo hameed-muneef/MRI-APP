@@ -138,7 +138,14 @@ export class LocalFileProvider implements MosqueProvider {
     lng: number,
     radiusMeters: number,
     limit: number,
-  ): Promise<{ mosques: FindNearbyResult['mosques']; widenedBeyondRadius: boolean; parseMs: number; searchMs: number }> {
+  ): Promise<{
+    mosques: FindNearbyResult['mosques'];
+    widenedBeyondRadius: boolean;
+    totalWithinRadius: number;
+    farthestMeters: number;
+    parseMs: number;
+    searchMs: number;
+  }> {
     let parseMs = 0;
     let index = this.fallbackCache.get(countryCode);
     if (index) {
@@ -161,9 +168,15 @@ export class LocalFileProvider implements MosqueProvider {
     }
 
     const t1 = performance.now();
-    const { items, widenedBeyondRadius } = searchGridIndex(index, lat, lng, radiusMeters, limit);
+    const { items, widenedBeyondRadius, totalWithinRadius, farthestMeters } = searchGridIndex(
+      index,
+      lat,
+      lng,
+      radiusMeters,
+      limit,
+    );
     const searchMs = Math.round((performance.now() - t1) * 10) / 10;
-    return { mosques: items, widenedBeyondRadius, parseMs, searchMs };
+    return { mosques: items, widenedBeyondRadius, totalWithinRadius, farthestMeters, parseMs, searchMs };
   }
 
   private async queryCountry(
@@ -194,6 +207,8 @@ export class LocalFileProvider implements MosqueProvider {
         countryNameAr,
         outsideCoveredRegion: false,
         widenedBeyondRadius: reply.widenedBeyondRadius,
+        totalWithinRadius: reply.totalWithinRadius,
+        farthestMeters: reply.farthestMeters,
         parseMs: reply.parseMs,
         searchMs: reply.searchMs,
       };
@@ -234,6 +249,8 @@ export class LocalFileProvider implements MosqueProvider {
         countryNameAr: '',
         outsideCoveredRegion: true,
         widenedBeyondRadius: false,
+        totalWithinRadius: 0,
+        farthestMeters: 0,
         parseMs: 0,
         searchMs: 0,
       };
@@ -271,6 +288,8 @@ export class LocalFileProvider implements MosqueProvider {
     let bestCountryCode = primaryResult.countryCode;
     let bestCountryNameAr = primaryResult.countryNameAr;
     let bestClosestDist = primaryResult.mosques[0]?.distanceMeters ?? Infinity;
+    let totalWithinRadius = primaryResult.totalWithinRadius;
+    let farthestMeters = primaryResult.farthestMeters;
 
     for (const candidate of secondaryCandidates.slice(0, 2)) {
       const alt = candidate.country;
@@ -288,6 +307,8 @@ export class LocalFileProvider implements MosqueProvider {
         totalSearchMs += altResult.searchMs;
         if (altResult.mosques.length > 0) {
           allLists.push(altResult.mosques);
+          totalWithinRadius += altResult.totalWithinRadius;
+          farthestMeters = Math.max(farthestMeters, altResult.farthestMeters);
           if (altResult.mosques[0].distanceMeters < bestClosestDist) {
             bestClosestDist = altResult.mosques[0].distanceMeters;
             bestCountryCode = altResult.countryCode;
@@ -305,6 +326,8 @@ export class LocalFileProvider implements MosqueProvider {
       countryNameAr: bestCountryNameAr,
       outsideCoveredRegion: false,
       widenedBeyondRadius: primaryResult.widenedBeyondRadius,
+      totalWithinRadius,
+      farthestMeters,
       parseMs: Math.round(totalParseMs * 10) / 10,
       searchMs: Math.round(totalSearchMs * 10) / 10,
     };
