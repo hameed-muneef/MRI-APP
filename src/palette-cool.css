@@ -119,7 +119,7 @@ html:root:root:root:root[data-theme="light"] #root .app.app main.main :is(.secti
 }
 
 /* text inside the cards (preserve semantic status chips and badges) */
-html:root:root:root:root[data-theme="light"] #root .app.app main.main :is(.wide-card, .home-next-card, .home-today-entry, .feature-card, .panel, .today-task-card, .wird-card, .goal-card, .task-notif-link) :is(p, span, small, em, time, li):not(:where(.home-task-overdue, .home-task-chip, .home-task-live, .hdl-mem-badge, .notif-error, .qm-error, .status-danger, .status-warn, .status-ok, .today-task-nextup, .today-task-overdue)) {
+html:root:root:root:root[data-theme="light"] #root .app.app main.main :is(.wide-card, .home-next-card, .home-today-entry, .feature-card, .panel, .today-task-card, .wird-card, .goal-card, .task-notif-link) :is(p, span, small, em, time, li):not(:where(.home-task-overdue, .home-task-chip, .home-task-live, .hdl-mem-badge, .notif-error, .qm-error, .status-danger, .status-warn, .status-ok, .today-task-nextup, .today-task-overdue, .is-active *, .active *, button.primary *, button.selected *, .primary *)) {
   color: #4F5B54 !important;
 }
 html:root:root:root:root[data-theme="light"] #root .app.app main.main :is(.wide-card, .home-next-card, .home-today-entry, .feature-card, .panel, .today-task-card, .wird-card, .goal-card) :is(h1, h2, h3, h4, h5, strong, b, button:not(:where(.primary, .selected, .active, .on, [aria-pressed="true"], [aria-selected="true"]))) {

@@ -53,10 +53,45 @@ function findNotWithList(selector) {
   }
 }
 
+
+/** `:not(:where(a, b))` أو `:not(:is(a, b))` → `:not(a):not(b)` (قانون دي مورغان).
+ *  من غير دي الخطوة، `:not(:where(a, b))` كان بيتفكّ إلى بدائل منفصلة
+ *  (`:not(a)` و`:not(b)`) وده معناه «أ أو ب» بدل «أ و ب» — فالقاعدة كانت
+ *  تنطبق على العنصر المستثنى نفسه (مثال: أزرار .selected و.primary في الإعدادات). */
+function findNotWrappingIs(selector) {
+  let from = 0;
+  while (true) {
+    const at = selector.indexOf(':not(', from);
+    if (at === -1) return null;
+    const open = at + 4;
+    const m = /^:(is|where)\(/.exec(selector.slice(open + 1));
+    if (!m) { from = at + 1; continue; }
+    const innerOpen = open + m[0].length;
+    let depth = 1;
+    let i = innerOpen + 1;
+    while (i < selector.length && depth > 0) {
+      if (selector[i] === '(') depth += 1;
+      else if (selector[i] === ')') depth -= 1;
+      i += 1;
+    }
+    const innerClose = i - 1;
+    if (selector[innerClose + 1] !== ')') { from = at + 1; continue; }
+    return { at, inner: selector.slice(innerOpen + 1, innerClose), closeNot: innerClose + 1 };
+  }
+}
+
 /** يعيد قائمة المحددات المكافئة. */
 export function expandSelector(selector, budget = { left: MAX_VARIANTS }) {
   const sel = selector.trim();
   if (!sel || budget.left <= 0) return [sel];
+
+  const notIs = findNotWrappingIs(sel);
+  if (notIs) {
+    const args = splitTopLevel(notIs.inner);
+    const negated = args.map((a) => `:not(${a})`).join('');
+    const next = sel.slice(0, notIs.at) + negated + sel.slice(notIs.closeNot + 1);
+    return expandSelector(next, budget);
+  }
 
   const is = findIs(sel);
   if (is) {
