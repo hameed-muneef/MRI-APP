@@ -116,10 +116,10 @@ test.describe('Nearby Mosques (mobile viewport)', () => {
     await page.locator('.mosque-city-list button', { hasText: 'الرياض' }).click();
     await expect(page.locator('.mosque-card').first()).toBeVisible({ timeout: 10_000 });
 
-    // Switch radius to 3 كم and verify active state
-    const radius3km = page.locator('.mosques-radius-group button', { hasText: '3 كم' });
-    await radius3km.click();
-    await expect(radius3km).toHaveClass(/active/);
+    // Switch radius to 5 كم (the app offers 1/5/10 كم quick chips) and verify active state
+    const radius5km = page.locator('.mosques-radius-group button', { hasText: '5 كم' });
+    await radius5km.click();
+    await expect(radius5km).toHaveClass(/active/);
 
     // Verify no horizontal overflow at 320px viewport (excluding intentional scrollable nav)
     const docOverflow = await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);

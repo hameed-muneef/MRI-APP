@@ -175,7 +175,7 @@ test.describe('Full Mobile App Walkthrough (All Views & Scenarios)', () => {
     await expect(page.locator('.mosque-card').first()).toBeVisible();
 
     // Radius change & travel mode toggle work strictly from local memory offline
-    await page.locator('.mosques-radius-group button', { hasText: '3 كم' }).click();
+    await page.locator('.mosques-radius-group button', { hasText: '5 كم' }).click();
     await expect(page.locator('.mosque-card').first()).toBeVisible();
     await page.locator('.mosques-mode-group button', { hasText: 'سيارة' }).click();
     await expect(page.locator('.mosques-mode-group button', { hasText: 'سيارة' })).toHaveAttribute('aria-pressed', 'true');
