@@ -110,6 +110,11 @@ test.describe('Quran Reciters Library (244+) & Mobile Offline Download', () => {
 
     // Verify 44px touch targets and dark-mode contrast inside the light-paper sheet
     if ((await firstCard.locator('.reciter-toggle').getAttribute('aria-expanded')) !== 'true') await firstCard.locator('.reciter-toggle').click();
+    // The sheet's tabs and buttons paint through a 150ms colour transition (src/mushaf.css), so a
+    // getComputedStyle read taken mid-fade returns an interpolated colour pair and the contrast
+    // check below measures a colour no user ever settles on. Wait for the animations to finish so
+    // the assertion sees the colours that actually render.
+    await sheet.evaluate(el => Promise.all(el.getAnimations({subtree: true}).map(a => a.finished)));
     const uiMetrics = await sheet.evaluate(el => {
       const listenBtn = el.querySelector('.reciter-btn-listen.selected') as HTMLElement | null;
       const dlBtn = el.querySelector('.reciter-btn-dl') as HTMLElement | null;
