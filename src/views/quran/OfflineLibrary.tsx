@@ -16,6 +16,7 @@ import {useEntitlement} from '../../subscription/useEntitlement';
 import {canDownloadOfflineAudio} from '../../subscription/gates';
 import SubscriptionPrompt from '../../subscription/SubscriptionPrompt';
 import {useLocale} from '../../i18n/locale';
+import {translateUiPhrase} from '../../i18n/phrase-map';
 import {surahDisplayName} from './i18n-helpers';
 
 type Props = {
@@ -173,9 +174,10 @@ export default function OfflineLibrary({kind, asset, notify}: Props) {
           : source.language === 'en'
             ? (isEn ? 'English' : 'إنجليزي')
             : source.language;
+        const displayName = isEn ? (translateUiPhrase(source.name) ?? source.name) : source.name;
         return <li key={source.id} className="ol-row">
           <div className="ol-info">
-            <strong>{source.name}</strong>
+            <strong>{displayName}</strong>
             <small className="muted">
               {langLabel}
               {pack && pack.entries > 0
@@ -202,7 +204,7 @@ export default function OfflineLibrary({kind, asset, notify}: Props) {
                   <button type="button" className="soft-btn" onClick={() => setConfirmRemoveId(null)}>{isEn ? 'Cancel' : 'إلغاء'}</button>
                 </>
               ) : (
-                <button type="button" className="icon-btn" aria-label={isEn ? `Delete ${source.name}` : `حذف ${source.name}`} onClick={() => setConfirmRemoveId(source.id)}><Trash2 size={15}/></button>
+                <button type="button" className="icon-btn" aria-label={isEn ? `Delete ${displayName}` : `حذف ${source.name}`} onClick={() => setConfirmRemoveId(source.id)}><Trash2 size={15}/></button>
               )
             )}
           </div>
@@ -219,7 +221,7 @@ export default function OfflineLibrary({kind, asset, notify}: Props) {
       {kind === 'tafsir' && (
         <p>
           {isEn ? (
-            <>Source: {WORD_MEANINGS_ATTRIBUTION}, {WORD_MEANINGS_PROVIDER}. Arabic lexical notes and explanations rather than literal machine word-by-word translations. <a href="https://tafsir.net" target="_blank" rel="noopener noreferrer">tafsir.net</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0 License</a></>
+            <>Source: Word Meanings — Tafsir Center for Quranic Studies (tafsir.net), bundled on device under CC BY 4.0 with formatting adaptations. Arabic lexical notes and explanations rather than literal machine word-by-word translations. <a href="https://tafsir.net" target="_blank" rel="noopener noreferrer">tafsir.net</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0 License</a></>
           ) : (
             <>المصدر: {WORD_MEANINGS_ATTRIBUTION}، {WORD_MEANINGS_PROVIDER}. شروح عربية للكلمات قد تتضمن ملاحظات نحوية، وليست ترجمة آلية كلمة بكلمة. <a href="https://tafsir.net" target="_blank" rel="noopener noreferrer">tafsir.net</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">رخصة CC BY 4.0</a></>
           )}

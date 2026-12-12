@@ -10,6 +10,7 @@ import {useEntitlement} from '../../subscription/useEntitlement';
 import {canUseLongTermPlanners} from '../../subscription/gates';
 import SubscriptionPrompt from '../../subscription/SubscriptionPrompt';
 import {useLocale, type Locale} from '../../i18n/locale';
+import {translateUiPhrase} from '../../i18n/phrase-map';
 import '../../weekly-planning.css';
 
 type Props={tasks:Task[];onTasks:(tasks:Task[])=>void};
@@ -131,13 +132,13 @@ export default function WeeklyPlanner({tasks,onTasks}:Props){
     {unscheduled.length>0&&<section className="panel">
       <h2>{isEn?'Unassigned Earlier Tasks':'مهام سابقة دون أسبوع محدد'}</h2>
       <p className="muted">{isEn?'Your earlier tasks are preserved.':'مهامك القديمة محفوظة.'}</p>
-      {unscheduled.map(task=><div className="weekly-unscheduled-card" key={task.id}>
-        <span className={`weekly-unscheduled-title${isTaskDone(task)?' completed':''}`}>{task.title}</span>
+      {unscheduled.map(task=>{const label=isEn?(translateUiPhrase(task.title)??task.title):task.title;return <div className="weekly-unscheduled-card" key={task.id}>
+        <span className={`weekly-unscheduled-title${isTaskDone(task)?' completed':''}`}>{label}</span>
         <div className="weekly-unscheduled-actions">
           <button type="button" className="soft-btn" onClick={()=>changeTask(scheduleTask(task,weekStart))}>{isEn?'Move to Selected Week':'إلى الأسبوع المختار'}</button>
-          <button className="icon-btn danger" aria-label={isEn?`Delete ${task.title}`:`حذف ${task.title}`} onClick={()=>onTasks(tasks.filter(item=>item.id!==task.id))}><Trash2 size={17}/></button>
+          <button className="icon-btn danger" aria-label={isEn?`Delete ${label}`:`حذف ${task.title}`} onClick={()=>onTasks(tasks.filter(item=>item.id!==task.id))}><Trash2 size={17}/></button>
         </div>
-      </div>)}
+      </div>;})}
     </section>}
   </div>;
 }

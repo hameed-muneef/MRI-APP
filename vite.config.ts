@@ -99,8 +99,13 @@ export default defineConfig({
         manualChunks(id: string) {
           if (id.includes('asbab-nuzul-1.json')) return 'quran-asbab-1';
           if (id.includes('asbab-nuzul-2.json')) return 'quran-asbab-2';
+          if (id.includes('/src/coach/wisdom-extra')) return 'smart-coach-wisdom';
+          if (id.includes('/src/coach/wisdom-pack-1')) return 'smart-coach-wisdom-1';
+          if (id.includes('/src/coach/wisdom-pack-2')) return 'smart-coach-wisdom-2';
+          if (id.includes('/src/coach/wisdom-pack-3')) return 'smart-coach-wisdom-3';
+          if (id.includes('/src/coach/')) return 'smart-coach';
           if (!id.includes('node_modules')) return;
-          if (id.includes('react-dom') || id.includes('/react/') || id.includes('scheduler')) return 'vendor-react';
+          if (id.includes('react-dom') || id.includes('/react/')) return 'vendor-react';
           if (id.includes('lucide-react')) return 'vendor-icons';
           if (id.includes('hls.js')) return 'vendor-hls';
           if (id.includes('framer-motion')) return 'vendor-motion';

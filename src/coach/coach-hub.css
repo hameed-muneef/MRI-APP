@@ -1,0 +1,974 @@
+/* ==========================================================================
+   Smart Motivational Coach Hub (المدرّب الذكي التحفيزي)
+   Aligned with the unified warm-cream & emerald (--rb-*) light theme and
+   soft dusk-slate & serene-teal dark theme.
+   Scoped under #root .app so buttons/text beat theme-engine.css cleanly
+   with ZERO !important declarations. Pure logical RTL/LTR properties.
+   ========================================================================== */
+
+#root .app .sc-hub {
+  margin: 0 0 18px;
+  padding: 18px 18px 16px;
+  border-radius: var(--rb-radius-card, 20px);
+  background: var(--rb-surface-card, rgba(255, 255, 255, 0.97));
+  border: 1px solid var(--rb-border-card, #C9DDD0);
+  color: var(--rb-text-primary, #12372A);
+  box-shadow: var(--rb-shadow-card, 0 4px 14px rgba(18, 55, 42, 0.07));
+  display: grid;
+  gap: 14px;
+}
+
+#root .app .sc-hub.is-agenda {
+  margin: 0 0 16px;
+}
+
+#root .app .sc-hub.is-home-compact {
+  padding: 15px 16px;
+  gap: 11px;
+}
+
+#root .app .sc-hub.is-home-urgent {
+  background: var(--rb-warn-bg, #FBF4E2);
+  border-color: var(--rb-warn-border, #DFC37C);
+  color: var(--rb-warn-text, #6F4E07);
+}
+
+#root .app .sc-hub.is-home-urgent .sc-icon-tile {
+  background: var(--rb-chip-amber-bg, rgba(196, 126, 10, 0.15));
+  border-color: var(--rb-warn-border, #DFC37C);
+  color: var(--rb-chip-amber-fg, #8C5600);
+}
+
+#root .app .sc-hub.is-home-urgent .sc-title,
+#root .app .sc-hub.is-home-urgent .sc-home-headline {
+  color: #3A2704;
+}
+
+#root .app .sc-hub.is-home-urgent .sc-meta-line,
+#root .app .sc-hub.is-home-urgent .sc-home-cue-tag {
+  color: var(--rb-warn-text, #6F4E07);
+}
+
+#root .app .sc-hub.is-home-urgent .sc-wisdom {
+  background: rgba(255, 253, 245, 0.88);
+  border-color: rgba(209, 173, 94, 0.48);
+}
+
+#root .app .sc-hub.is-home-urgent .sc-wisdom-text {
+  color: #362507;
+}
+
+#root .app .sc-hub.is-home-urgent .sc-wisdom-cite {
+  color: #795922;
+}
+
+#root .app .sc-hub .sc-home-cue-tag {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--rb-text-accent, #0F5C45);
+}
+
+#root .app .sc-hub .sc-home-headline {
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 800;
+  color: var(--rb-text-primary, #12372A);
+  line-height: 1.48;
+}
+
+#root .app .sc-hub .sc-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+#root .app .sc-hub .sc-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+#root .app .sc-hub .sc-icon-tile {
+  width: 42px;
+  height: 42px;
+  border-radius: var(--rb-radius-chip, 12px);
+  background: var(--rb-chip-emerald-bg, rgba(15, 92, 69, 0.14));
+  border: 1px solid var(--rb-border-card, #C9DDD0);
+  color: var(--rb-chip-emerald-fg, #0F5C45);
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+
+#root .app .sc-hub .sc-title-wrap {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+#root .app .sc-hub .sc-title-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+#root .app .sc-hub h2.sc-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--rb-text-primary, #12372A);
+  line-height: 1.3;
+}
+
+#root .app .sc-hub p.sc-meta-line {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--rb-text-secondary, #3E564B);
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Segmented Tabs (matches Agenda period tabs: emerald active pill + white text) */
+#root .app .sc-hub .sc-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  padding: 4px;
+  border-radius: 13px;
+  background: var(--rb-surface-subtle, #F2F6F1);
+  border: 1px solid var(--rb-border-card, #C9DDD0);
+}
+
+#root .app .sc-hub .sc-tabs button.sc-tab {
+  min-height: 40px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--rb-text-secondary, #3E564B);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: background-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+}
+
+#root .app .sc-hub .sc-tabs button.sc-tab:not(.is-active):hover:not(:disabled) {
+  background: var(--rb-surface-card-solid, #FFFFFF);
+  color: var(--rb-text-primary, #12372A);
+}
+
+#root .app .sc-hub .sc-tabs button.sc-tab:not(.is-active):active:not(:disabled) {
+  background: var(--rb-chip-emerald-bg, rgba(15, 92, 69, 0.14));
+  color: var(--rb-text-primary, #12372A);
+}
+
+#root .app .sc-hub .sc-tabs button.sc-tab.is-active,
+#root .app .sc-hub .sc-tabs button.sc-tab.is-active:hover:not(:disabled),
+#root .app .sc-hub .sc-tabs button.sc-tab.is-active:active:not(:disabled) {
+  background: var(--rb-nav-active-bg, linear-gradient(135deg, #0F5C45 0%, #1B7F5E 100%));
+  color: var(--rb-nav-active-fg, #FFFFFF);
+  box-shadow: var(--rb-nav-active-shadow, 0 4px 12px rgba(15, 92, 69, 0.24));
+}
+
+#root .app .sc-hub .sc-tabs button.sc-tab.is-active span {
+  color: var(--rb-nav-active-fg, #FFFFFF);
+}
+
+#root .app .sc-hub .sc-tabs button.sc-tab .sc-tab-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--rb-chip-emerald-bg, rgba(15, 92, 69, 0.14));
+  color: var(--rb-text-accent, #0F5C45);
+  font-size: 11.5px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+#root .app .sc-hub .sc-tabs button.sc-tab.is-active .sc-tab-count {
+  background: rgba(0, 0, 0, 0.22);
+  color: #FFFFFF;
+}
+
+/* Inner Section Surfaces */
+#root .app .sc-hub .sc-body {
+  display: grid;
+  gap: 12px;
+}
+
+#root .app .sc-hub .sc-block {
+  padding: 14px 15px;
+  border-radius: 14px;
+  background: var(--rb-surface-subtle, #F2F6F1);
+  border: 1px solid var(--rb-border-card, #C9DDD0);
+  display: grid;
+  gap: 10px;
+}
+
+#root .app .sc-hub .sc-block-warm {
+  background: var(--rb-warn-bg, #FBF4E2);
+  border-color: var(--rb-warn-border, #DFC37C);
+  color: var(--rb-warn-text, #6F4E07);
+}
+
+#root .app .sc-hub .sc-block-urgent {
+  background: #FCF4E7;
+  border-color: #DDA86B;
+}
+
+#root .app .sc-hub .sc-block-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+#root .app .sc-hub .sc-block-title-wrap {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  min-width: 0;
+}
+
+#root .app .sc-hub .sc-block-icon {
+  color: var(--rb-text-accent, #0F5C45);
+  flex: none;
+  margin-top: 2px;
+}
+
+#root .app .sc-hub .sc-block-warm .sc-block-icon {
+  color: var(--rb-chip-amber-fg, #8C5600);
+}
+
+#root .app .sc-hub .sc-block-urgent .sc-block-icon {
+  color: #9A4E10;
+}
+
+#root .app .sc-hub .sc-block-eyebrow {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: var(--rb-text-accent, #0F5C45);
+  margin-bottom: 2px;
+}
+
+#root .app .sc-hub .sc-block-warm .sc-block-eyebrow {
+  color: var(--rb-warn-text, #6F4E07);
+}
+
+#root .app .sc-hub .sc-block-urgent .sc-block-eyebrow {
+  color: #8D450C;
+}
+
+#root .app .sc-hub h3.sc-block-title {
+  margin: 0;
+  font-size: 14.5px;
+  font-weight: 800;
+  color: var(--rb-text-primary, #12372A);
+  line-height: 1.4;
+}
+
+#root .app .sc-hub .sc-block-warm h3.sc-block-title {
+  color: #3A2704;
+}
+
+#root .app .sc-hub p.sc-block-desc {
+  margin: 0;
+  font-size: 13px;
+  color: var(--rb-text-secondary, #3E564B);
+  line-height: 1.65;
+}
+
+#root .app .sc-hub .sc-block-warm p.sc-block-desc {
+  color: #543D15;
+}
+
+/* Classical Wisdom Quote */
+#root .app .sc-hub .sc-wisdom {
+  margin: 0;
+  padding: 11px 13px;
+  border-radius: 12px;
+  background: var(--rb-surface-card-solid, #FFFFFF);
+  border: 1px solid var(--rb-border-card, #C9DDD0);
+  display: grid;
+  gap: 6px;
+}
+
+#root .app .sc-hub .sc-block-warm .sc-wisdom {
+  background: rgba(255, 253, 245, 0.88);
+  border-color: rgba(209, 173, 94, 0.48);
+}
+
+#root .app .sc-hub .sc-wisdom-text {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.75;
+  color: var(--rb-text-primary, #12372A);
+}
+
+#root .app .sc-hub .sc-block-warm .sc-wisdom-text {
+  color: #362507;
+}
+
+#root .app .sc-hub .sc-wisdom-cite {
+  font-size: 11.5px;
+  font-style: normal;
+  color: var(--rb-text-secondary, #3E564B);
+}
+
+#root .app .sc-hub .sc-block-warm .sc-wisdom-cite {
+  color: #795922;
+}
+
+/* Action Row & High-Contrast Emerald Buttons (beats theme-engine.css #root .app button) */
+#root .app .sc-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+#root .app button.sc-btn-primary,
+#root .app button.primary.sc-btn-primary {
+  min-height: 40px;
+  padding: 0 15px;
+  border: 1px solid transparent;
+  border-radius: 11px;
+  background: var(--rb-nav-active-bg, linear-gradient(135deg, #0F5C45 0%, #1B7F5E 100%));
+  color: var(--rb-nav-active-fg, #FFFFFF);
+  box-shadow: var(--rb-nav-active-shadow, 0 4px 12px rgba(15, 92, 69, 0.24));
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  transition: background 0.16s ease, box-shadow 0.16s ease, transform 0.16s ease;
+}
+
+#root .app button.sc-btn-primary :is(span, svg),
+#root .app button.primary.sc-btn-primary :is(span, svg) {
+  color: #FFFFFF;
+}
+
+#root .app button.sc-btn-primary:hover:not(:disabled),
+#root .app button.primary.sc-btn-primary:hover:not(:disabled) {
+  background: linear-gradient(135deg, #0C4B38 0%, #156A4E 100%);
+  border-color: transparent;
+  color: #FFFFFF;
+  box-shadow: 0 6px 16px rgba(15, 92, 69, 0.30);
+}
+
+#root .app button.sc-btn-primary:active:not(:disabled),
+#root .app button.primary.sc-btn-primary:active:not(:disabled) {
+  background: linear-gradient(135deg, #0A3F2F 0%, #115941 100%);
+  border-color: transparent;
+  color: #FFFFFF;
+  transform: scale(0.985);
+}
+
+#root .app button.sc-btn-secondary {
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--rb-border-card, #C9DDD0);
+  border-radius: 11px;
+  background: var(--rb-surface-card-solid, #FFFFFF);
+  color: var(--rb-text-accent, #0F5C45);
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+#root .app button.sc-btn-secondary :is(span, svg) {
+  color: var(--rb-text-accent, #0F5C45);
+}
+
+#root .app button.sc-btn-secondary:hover:not(:disabled) {
+  background: var(--rb-chip-emerald-bg, rgba(15, 92, 69, 0.12));
+  border-color: var(--rb-border-card-hover, #9EC4AC);
+  color: var(--rb-text-accent-hover, #0A4433);
+}
+
+#root .app button.sc-btn-secondary:active:not(:disabled) {
+  background: rgba(15, 92, 69, 0.18);
+  color: var(--rb-text-accent-hover, #0A4433);
+}
+
+#root .app button.sc-btn-secondary:disabled {
+  background: var(--rb-ok-bg, #E8F5EE);
+  border-color: var(--rb-ok-border, #9CCCB3);
+  color: var(--rb-ok-text, #0F5C45);
+  opacity: 0.92;
+  cursor: default;
+}
+
+#root .app button.sc-btn-secondary:disabled :is(span, svg) {
+  color: var(--rb-ok-text, #0F5C45);
+}
+
+/* Compact 2-column metrics for Weekly & Peak */
+#root .app .sc-hub .sc-metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+#root .app .sc-hub .sc-metric-tile {
+  padding: 12px 13px;
+  border-radius: 12px;
+  background: var(--rb-surface-card-solid, #FFFFFF);
+  border: 1px solid var(--rb-border-card, #C9DDD0);
+  display: grid;
+  gap: 3px;
+}
+
+#root .app .sc-hub .sc-metric-label {
+  font-size: 11.5px;
+  color: var(--rb-text-secondary, #3E564B);
+  font-weight: 700;
+}
+
+#root .app .sc-hub strong.sc-metric-value {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--rb-text-primary, #12372A);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25;
+}
+
+#root .app .sc-hub .sc-metric-sub {
+  font-size: 11.5px;
+  color: var(--rb-text-secondary, #3E564B);
+  font-variant-numeric: tabular-nums;
+}
+
+#root .app .sc-hub .sc-list {
+  display: grid;
+  gap: 9px;
+}
+
+#root .app .sc-hub .sc-row-item {
+  padding: 11px 12px;
+  border-radius: 12px;
+  background: var(--rb-surface-card-solid, #FFFFFF);
+  border: 1px solid var(--rb-border-card, #C9DDD0);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+#root .app .sc-hub .sc-row-copy {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+#root .app .sc-hub .sc-row-title {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--rb-text-primary, #12372A);
+  line-height: 1.35;
+}
+
+#root .app .sc-hub .sc-row-sub {
+  font-size: 12px;
+  color: var(--rb-text-secondary, #3E564B);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Weekly Life Balance 4-pillar meter */
+#root .app .sc-hub .sc-balance-list {
+  display: grid;
+  gap: 10px;
+}
+
+#root .app .sc-hub .sc-balance-row {
+  display: grid;
+  gap: 5px;
+}
+
+#root .app .sc-hub .sc-balance-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+#root .app .sc-hub .sc-balance-label {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--rb-text-primary, #12372A);
+}
+
+#root .app .sc-hub .sc-balance-val {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--rb-text-secondary, #3E564B);
+  font-variant-numeric: tabular-nums;
+}
+
+#root .app .sc-hub .sc-balance-track {
+  height: 7px;
+  border-radius: 999px;
+  background: var(--rb-border-card, #C9DDD0);
+  overflow: hidden;
+}
+
+#root .app .sc-hub .sc-balance-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--rb-nav-active-bg, linear-gradient(135deg, #0F5C45 0%, #1B7F5E 100%));
+  transition: width 0.25s ease;
+}
+
+/* Compact inline motivation quote inside Goal / Wird cards */
+#root .app .sc-inline-motivation {
+  margin-top: 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--rb-warn-bg, #FBF4E2);
+  border: 1px solid var(--rb-warn-border, #DFC37C);
+  color: #362507;
+  display: grid;
+  gap: 5px;
+}
+
+#root .app .sc-inline-motivation p.sc-inline-motivation-text {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.65;
+  color: #362507;
+}
+
+#root .app .sc-inline-motivation .sc-inline-motivation-cite {
+  font-size: 11px;
+  color: var(--rb-warn-text, #6F4E07);
+}
+
+#root .app .sc-inline-upgrade {
+  margin-top: 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--rb-surface-subtle, #F2F6F1);
+  border: 1px solid var(--rb-border-card, #C9DDD0);
+  color: var(--rb-text-primary, #12372A);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+#root .app .sc-inline-upgrade .sc-inline-upgrade-copy {
+  display: grid;
+  gap: 2px;
+  flex: 1;
+  min-width: 180px;
+}
+
+#root .app .sc-inline-upgrade .sc-inline-upgrade-copy strong {
+  font-size: 12.5px;
+  color: var(--rb-text-primary, #12372A);
+}
+
+#root .app .sc-inline-upgrade .sc-inline-upgrade-copy span {
+  font-size: 12px;
+  color: var(--rb-text-secondary, #3E564B);
+}
+
+#root .app .sc-inline-upgrade .sc-inline-upgrade-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* ==========================================================================
+   Dark Mode Counterpart (Soft Dusk Slate & Serene Teal — --rb-* tokens)
+   ========================================================================== */
+
+html[data-theme="dark"] #root .app .sc-hub.is-home-urgent .sc-icon-tile {
+  color: #C7B48A;
+}
+
+html[data-theme="dark"] #root .app .sc-hub.is-home-urgent .sc-title,
+html[data-theme="dark"] #root .app .sc-hub.is-home-urgent .sc-home-headline,
+html[data-theme="dark"] #root .app .sc-hub .sc-block-warm h3.sc-block-title {
+  color: #E0D6C3;
+}
+
+html[data-theme="dark"] #root .app .sc-hub.is-home-urgent .sc-home-cue-tag,
+html[data-theme="dark"] #root .app .sc-hub .sc-block-warm .sc-block-eyebrow,
+html[data-theme="dark"] #root .app .sc-hub .sc-block-warm .sc-block-icon {
+  color: #C7B48A;
+}
+
+html[data-theme="dark"] #root .app .sc-hub.is-home-urgent .sc-meta-line,
+html[data-theme="dark"] #root .app .sc-hub .sc-block-warm p.sc-block-desc {
+  color: #B8AE98;
+}
+
+html[data-theme="dark"] #root .app .sc-hub.is-home-urgent .sc-wisdom,
+html[data-theme="dark"] #root .app .sc-hub .sc-block-warm .sc-wisdom {
+  background: rgba(24, 21, 14, 0.56);
+  border-color: rgba(168, 142, 82, 0.45);
+}
+
+html[data-theme="dark"] #root .app .sc-hub.is-home-urgent .sc-wisdom-text,
+html[data-theme="dark"] #root .app .sc-hub .sc-block-warm .sc-wisdom-text {
+  color: #D8CEBA;
+  font-weight: 500;
+}
+
+html[data-theme="dark"] #root .app .sc-hub.is-home-urgent .sc-wisdom-cite,
+html[data-theme="dark"] #root .app .sc-hub .sc-block-warm .sc-wisdom-cite {
+  color: #B3A27E;
+}
+
+html[data-theme="dark"] #root .app .sc-hub .sc-block-urgent {
+  background: #3B2E22;
+  border-color: #8E6337;
+}
+
+html[data-theme="dark"] #root .app .sc-hub .sc-block-urgent .sc-block-icon,
+html[data-theme="dark"] #root .app .sc-hub .sc-block-urgent .sc-block-eyebrow {
+  color: #D4AE82;
+}
+
+html[data-theme="dark"] #root .app button.sc-btn-primary:hover:not(:disabled),
+html[data-theme="dark"] #root .app button.primary.sc-btn-primary:hover:not(:disabled) {
+  background: linear-gradient(135deg, #1A594A 0%, #257360 100%);
+  border-color: transparent;
+  color: #FFFFFF;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.36);
+}
+
+html[data-theme="dark"] #root .app button.sc-btn-primary:active:not(:disabled),
+html[data-theme="dark"] #root .app button.primary.sc-btn-primary:active:not(:disabled) {
+  background: linear-gradient(135deg, #164C3F 0%, #1F6252 100%);
+  border-color: transparent;
+  color: #FFFFFF;
+}
+
+html[data-theme="dark"] #root .app button.sc-btn-secondary {
+  background: var(--rb-surface-subtle, #303A48);
+  border-color: var(--rb-border-card, rgba(238, 243, 248, 0.16));
+  color: var(--rb-text-accent, #7ED0B8);
+}
+
+html[data-theme="dark"] #root .app button.sc-btn-secondary:hover:not(:disabled) {
+  background: var(--rb-chip-emerald-bg, rgba(126, 208, 184, 0.16));
+  border-color: var(--rb-border-card-hover, rgba(229, 204, 142, 0.36));
+  color: var(--rb-text-accent-hover, #96DEC8);
+}
+
+html[data-theme="dark"] #root .app button.sc-btn-secondary:active:not(:disabled) {
+  background: rgba(126, 208, 184, 0.22);
+  color: var(--rb-text-accent-hover, #96DEC8);
+}
+
+html[data-theme="dark"] #root .app .sc-inline-motivation {
+  color: #D8CEBA;
+}
+
+html[data-theme="dark"] #root .app .sc-inline-motivation p.sc-inline-motivation-text {
+  color: #D8CEBA;
+  font-weight: 500;
+}
+
+html[data-theme="dark"] #root .app .sc-inline-motivation .sc-inline-motivation-cite {
+  color: #B3A27E;
+}
+
+/* Wisdom footer with bookmark favorite button */
+#root .app .sc-hub .sc-wisdom-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+#root .app .sc-hub .sc-wisdom-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+#root .app .sc-hub button.sc-wisdom-save {
+  min-height: 28px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--rb-border-card, #C9DDD0);
+  background: var(--rb-surface-subtle, #F2F6F1);
+  color: var(--rb-text-secondary, #3E564B);
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+#root .app .sc-hub button.sc-wisdom-save.is-saved {
+  background: var(--rb-chip-emerald-bg, rgba(15, 92, 69, 0.14));
+  border-color: var(--rb-border-card-hover, #9EC4AC);
+  color: var(--rb-text-accent, #0F5C45);
+}
+
+#root .app .sc-hub button.sc-wisdom-save :is(span, svg) {
+  color: inherit;
+}
+
+#root .app .sc-hub button.sc-dismiss-icon {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border-radius: 9px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--rb-text-secondary, #3E564B);
+  cursor: pointer;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  transition: background-color 0.16s ease, color 0.16s ease;
+}
+
+#root .app .sc-hub button.sc-dismiss-icon:hover {
+  background: var(--rb-surface-subtle, #F2F6F1);
+  color: var(--rb-text-primary, #12372A);
+}
+
+#root .app button.sc-btn-ghost {
+  min-height: 36px;
+  padding: 0 11px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--rb-text-secondary, #3E564B);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  transition: background-color 0.16s ease, color 0.16s ease;
+}
+
+#root .app button.sc-btn-ghost:hover {
+  background: var(--rb-surface-card-solid, #FFFFFF);
+  border-color: var(--rb-border-card, #C9DDD0);
+  color: var(--rb-text-primary, #12372A);
+}
+
+#root .app .sc-hub .sc-evidence-line {
+  margin: 0;
+  font-size: 12px;
+  color: var(--rb-text-accent, #0F5C45);
+  line-height: 1.55;
+}
+
+#root .app .sc-hub .sc-season-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  background: var(--rb-ok-bg, #E8F5EE);
+  border: 1px solid var(--rb-ok-border, #9CCCB3);
+  color: var(--rb-ok-text, #0F5C45);
+  flex: none;
+}
+
+#root .app .sc-hub .sc-season-response-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-top: 4px;
+  border-top: 1px dashed var(--rb-border-card, #C9DDD0);
+}
+
+#root .app .sc-hub button.sc-season-chip {
+  min-height: 32px;
+  padding: 0 11px;
+  border-radius: 999px;
+  border: 1px solid var(--rb-border-card, #C9DDD0);
+  background: var(--rb-surface-card-solid, #FFFFFF);
+  color: var(--rb-text-secondary, #3E564B);
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+#root .app .sc-hub button.sc-season-chip.is-selected {
+  background: var(--rb-chip-emerald-bg, rgba(15, 92, 69, 0.14));
+  border-color: var(--rb-text-accent, #0F5C45);
+  color: var(--rb-text-accent, #0F5C45);
+}
+
+#root .app .sc-hub .sc-hijri-note {
+  margin: 2px 0 0;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: var(--rb-surface-subtle, #F2F6F1);
+  border: 1px solid var(--rb-border-card, #C9DDD0);
+  font-size: 11.5px;
+  color: var(--rb-text-secondary, #3E564B);
+  line-height: 1.6;
+}
+
+#root .app .sc-hub .sc-favorites-wrap {
+  display: grid;
+  gap: 9px;
+}
+
+#root .app .sc-hub button.sc-favorites-toggle {
+  justify-self: start;
+}
+
+/* Smart Coach Settings Panel */
+#root .app .sc-settings-group {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--rb-border-card, #C9DDD0);
+  display: grid;
+  gap: 10px;
+}
+
+#root .app .sc-settings-heading {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--rb-text-primary, #12372A);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+#root .app .sc-settings-grid {
+  display: grid;
+  gap: 8px;
+}
+
+#root .app .sc-settings-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+#root .app .sc-settings-select {
+  min-height: 36px;
+  padding: 4px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--rb-border-card, #C9DDD0);
+  background: var(--rb-surface-card-solid, #FFFFFF);
+  color: var(--rb-text-primary, #12372A);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+#root .app .sc-offset-strip {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+
+#root .app button.sc-offset-btn {
+  min-height: 36px;
+  border-radius: 10px;
+  border: 1px solid var(--rb-border-card, #C9DDD0);
+  background: var(--rb-surface-card-solid, #FFFFFF);
+  color: var(--rb-text-primary, #12372A);
+  font-size: 12.5px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+#root .app button.sc-offset-btn.is-active {
+  background: var(--rb-nav-active-bg, linear-gradient(135deg, #0F5C45 0%, #1B7F5E 100%));
+  border-color: transparent;
+  color: #FFFFFF;
+}
+
+#root .app .sc-offset-preview {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--rb-text-accent, #0F5C45);
+}
+
+html[data-theme="dark"] #root .app .sc-settings-select,
+html[data-theme="dark"] #root .app button.sc-offset-btn:not(.is-active) {
+  background: var(--rb-surface-subtle, #303A48);
+  border-color: var(--rb-border-card, rgba(238, 243, 248, 0.16));
+  color: var(--rb-text-primary, #EEF3F8);
+}
+
+html[data-theme="dark"] #root .app .sc-hub button.sc-season-chip:not(.is-selected) {
+  background: var(--rb-surface-subtle, #303A48);
+  border-color: var(--rb-border-card, rgba(238, 243, 248, 0.16));
+  color: var(--rb-text-secondary, #C5D0DC);
+}
+
+html[data-theme="dark"] #root .app .sc-hub .sc-block-warm button.sc-btn-ghost {
+  color: #B8AE98;
+}
+
+html[data-theme="dark"] #root .app .sc-hub .sc-block-warm button.sc-btn-ghost:hover {
+  background: rgba(224, 214, 195, 0.10);
+  border-color: rgba(199, 180, 138, 0.28);
+  color: #E0D6C3;
+}
+
+/* Mobile Responsive Refinements */
+@media (max-width: 600px) {
+  #root .app .sc-hub {
+    padding: 15px 14px 14px;
+    border-radius: 16px;
+  }
+
+  #root .app .sc-hub .sc-metrics-grid {
+    grid-template-columns: 1fr;
+  }
+
+  #root .app .sc-hub .sc-row-item {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  #root .app .sc-hub .sc-tabs button.sc-tab {
+    font-size: 12px;
+    padding: 6px;
+  }
+}

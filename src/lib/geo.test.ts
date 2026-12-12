@@ -61,4 +61,15 @@ describe('geo utilities', () => {
     expect(formatTravelEstimate(10000, 'walking')).toBe('2 س 35 د');
     expect(formatTravelEstimate(5000, 'driving')).toBe('10 د');
   });
+
+  it('guards against non-finite and out-of-range coordinates safely', () => {
+    expect(Number.isNaN(haversineMeters(NaN, 46.67, 24.71, 46.67))).toBe(true);
+    expect(Number.isNaN(haversineMeters(24.71, Infinity, 24.71, 46.67))).toBe(true);
+    expect(buildGoogleMapsDirectionsUrl(NaN, Infinity, 'walking')).toBe(
+      'https://www.google.com/maps/dir/?api=1&destination=0,0&travelmode=walking',
+    );
+    expect(buildGoogleMapsDirectionsUrl(120, -250, 'driving')).toBe(
+      'https://www.google.com/maps/dir/?api=1&destination=90,-180&travelmode=driving',
+    );
+  });
 });

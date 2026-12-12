@@ -4,8 +4,10 @@ import {daysToGoal,goalPeriodKey,goalStepCompleted,goalStepCompletionKey,goalSte
 import GoalPeriodCards from './GoalPeriodCards';
 import GoalHistory from './GoalHistory';
 import {goalPaceText} from './coach/CoachPanel';
-import {coachOn,goalPace} from './coach/engine';
+import {applyStepPeriod,coachOn,dismissSuggestion,goalPace,suggestionsFor} from './coach/engine';
+import {selectWisdom} from './coach/wisdom';
 import SuggestionLine from './coach/SuggestionLine';
+import './coach/coach-hub.css';
 import {useBackHandler} from './navigation/useBackHandler';
 import SubscriptionPrompt from './subscription/SubscriptionPrompt';
 import {useLocale} from './i18n/locale';
@@ -69,7 +71,12 @@ export default function StrongGoals({goals,coachSettings,onGoals,canCreate=true,
       const completed=steps.filter(step=>goalStepCompleted(step)||step.done[goalPeriodKey(step.period,new Date(),step.customDate)]).length;
       const remaining=goal.targetDate?daysToGoal(goal.targetDate):null;
       const expanded=expandedGoalId===goal.id;
-      const pace=coachOn(goal,coachSettings)?goalPace(goal,new Date(),coachSettings):null;
+      const nowDate=new Date();
+      const coachActive=coachOn(goal,coachSettings);
+      const pace=coachActive?goalPace(goal,nowDate,coachSettings):null;
+      const upgrade=coachActive?suggestionsFor(goal,nowDate,coachSettings).find(s=>s.kind==='increase'&&s.stepId&&s.to):undefined;
+      const upgradeStep=upgrade?steps.find(s=>s.id===upgrade.stepId):undefined;
+      const behindWisdom=pace?.behind?selectWisdom('slacking',today,goal.id):null;
       return <section className={`goal-plan-card${expanded?' is-expanded':''}`} key={goal.id}>
         <div className="goal-plan-head">
           <div className="goal-plan-identity">
@@ -83,6 +90,28 @@ export default function StrongGoals({goals,coachSettings,onGoals,canCreate=true,
           </div>
         </div>
         {pace&&<SuggestionLine text={goalPaceText(pace)}/>}
+        {behindWisdom&&(
+          <div className="sc-inline-motivation" role="note">
+            <p className="sc-inline-motivation-text" lang={isEn?'en':'ar'}>
+              {isEn?`“${behindWisdom.textEn}”`:`«${behindWisdom.textAr}»`}
+            </p>
+            <span className="sc-inline-motivation-cite">
+              — {isEn?`${behindWisdom.authorEn} · ${behindWisdom.bookEn}`:`${behindWisdom.authorAr} · ${behindWisdom.bookAr}`}
+            </span>
+          </div>
+        )}
+        {upgrade&&upgradeStep&&upgrade.to&&(
+          <div className="sc-inline-upgrade" role="group" aria-label={isEn?'Optional level up':'ترقية اختيارية للهمّة'}>
+            <div className="sc-inline-upgrade-copy">
+              <strong>{isEn?`Level up "${upgradeStep.title}"`:`ترقية خطوة «${upgradeStep.title}»`}</strong>
+              <span>{isEn?`Strong consistency — optionally raise pace to ${periodLabel[upgrade.to]}.`:`ثباتك ممتاز — يمكنك رفع وتيرتها اختياريًا إلى ${periodLabel[upgrade.to]}.`}</span>
+            </div>
+            <div className="sc-inline-upgrade-actions">
+              <button type="button" className="primary sc-btn-primary" onClick={()=>update(goal.id,item=>dismissSuggestion(applyStepPeriod(item,upgrade.stepId as string,upgrade.to as 'daily'|'weekly'|'monthly'),upgrade.id))}>{isEn?'Level Up':'رفع الهمّة'}</button>
+              <button type="button" className="sc-btn-secondary" onClick={()=>update(goal.id,item=>dismissSuggestion(item,upgrade.id))}>{isEn?'Keep':'إبقاء'}</button>
+            </div>
+          </div>
+        )}
         {expanded&&<div id={`goal-details-${goal.id}`} className="goal-details">
           <div className="goal-detail-actions">
             <button type="button" className="soft-btn" onClick={()=>{setEditing(goal.id);setEditTitle(goal.title);setEditIntention(goal.benefit);setEditTarget(goal.targetDate??'');setGoalError('')}}>{isEn?'Edit Goal':'تعديل الهدف'}</button>

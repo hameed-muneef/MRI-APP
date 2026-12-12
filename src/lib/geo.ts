@@ -13,6 +13,7 @@ export function haversineMeters(
   lat2: number,
   lon2: number,
 ): number {
+  if (![lat1, lon1, lat2, lon2].every(Number.isFinite)) return NaN;
   const dLat = toRadians(lat2 - lat1);
   const dLon = toRadians(lon2 - lon1);
   const a =
@@ -20,7 +21,8 @@ export function haversineMeters(
     Math.cos(toRadians(lat1)) *
       Math.cos(toRadians(lat2)) *
       Math.sin(dLon / 2) ** 2;
-  return 2 * EARTH_RADIUS_METERS * Math.asin(Math.min(1, Math.sqrt(a)));
+  const clamped = Math.min(1, Math.max(0, a));
+  return 2 * EARTH_RADIUS_METERS * Math.asin(Math.sqrt(clamped));
 }
 
 /** Format straight-line distance in Arabic (م/كم) or English (m/km). */
@@ -94,7 +96,9 @@ export function buildGoogleMapsDirectionsUrl(
   travelMode: TravelMode = 'walking',
 ): string {
   const mode = travelMode === 'driving' ? 'driving' : 'walking';
-  const safeLat = Number(lat.toFixed(5));
-  const safeLon = Number(lon.toFixed(5));
+  const clampedLat = Number.isFinite(lat) ? Math.min(90, Math.max(-90, lat)) : 0;
+  const clampedLon = Number.isFinite(lon) ? Math.min(180, Math.max(-180, lon)) : 0;
+  const safeLat = Number(clampedLat.toFixed(5));
+  const safeLon = Number(clampedLon.toFixed(5));
   return `https://www.google.com/maps/dir/?api=1&destination=${safeLat},${safeLon}&travelmode=${mode}`;
 }

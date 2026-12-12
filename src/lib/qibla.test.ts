@@ -60,6 +60,12 @@ describe('distanceToKaabaKm', () => {
     const b = haversineKm(10, 10, 0, 0);
     expect(a).toBeCloseTo(b, 6);
   });
+  it('handles exact antipodal points without NaN', () => {
+    const d = haversineKm(KAABA.latitude, KAABA.longitude, -KAABA.latitude, KAABA.longitude - 180);
+    expect(Number.isFinite(d)).toBe(true);
+    expect(d).toBeGreaterThan(19900);
+    expect(d).toBeLessThan(20100);
+  });
 });
 
 describe('normalizeAngle', () => {

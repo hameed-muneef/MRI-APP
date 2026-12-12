@@ -1,7 +1,9 @@
 import {useState} from 'react';
 import {wirdPaceText} from '../../coach/CoachWird';
-import {habitOn,wirdPace} from '../../coach/habit';
+import {applyHabitTarget,dismissHabit,habitOn,habitSuggestions,wirdPace,type WirdWithCoach} from '../../coach/habit';
+import {selectWisdom} from '../../coach/wisdom';
 import SuggestionLine from '../../coach/SuggestionLine';
+import '../../coach/coach-hub.css';
 import {PenLine,Flower2,Trash2,Plus,Info} from 'lucide-react';
 import {type View,type Period,type Wird,type Task,type TaskSchedule,periodKey,today} from '../../app-state';
 import {uid} from '../../id';
@@ -65,7 +67,39 @@ export default function WirdsView({wirds,coachSettings,onWirds,onCountChange,not
         </div>
         <h3 data-no-translate="true">{w.title}</h3>
         <p>{periodText} · {w.target.toLocaleString(numLoc)}</p>
-        {habitOn(w,coachSettings)&&<SuggestionLine text={wirdPaceText(w,wirdPace(w))}/>}
+        {(()=>{
+          const coachActive=habitOn(w as WirdWithCoach,coachSettings);
+          if(!coachActive)return null;
+          const nowDate=new Date();
+          const pace=wirdPace(w as WirdWithCoach,nowDate);
+          const upgrade=habitSuggestions(w as WirdWithCoach,nowDate,coachSettings).find(s=>s.kind==='raise-target'&&s.target!==undefined);
+          const behindWisdom=pace.behind?selectWisdom('slacking',today(),w.id):null;
+          return <>
+            <SuggestionLine text={wirdPaceText(w as WirdWithCoach,pace)}/>
+            {behindWisdom&&(
+              <div className="sc-inline-motivation" role="note">
+                <p className="sc-inline-motivation-text" lang={isEn?'en':'ar'}>
+                  {isEn?`“${behindWisdom.textEn}”`:`«${behindWisdom.textAr}»`}
+                </p>
+                <span className="sc-inline-motivation-cite">
+                  — {isEn?`${behindWisdom.authorEn} · ${behindWisdom.bookEn}`:`${behindWisdom.authorAr} · ${behindWisdom.bookAr}`}
+                </span>
+              </div>
+            )}
+            {upgrade&&upgrade.target!==undefined&&(
+              <div className="sc-inline-upgrade" role="group" aria-label={isEn?'Optional target upgrade':'ترقية اختيارية للورد'}>
+                <div className="sc-inline-upgrade-copy">
+                  <strong>{isEn?`Raise target to ${upgrade.target.toLocaleString(numLoc)}`:`ترقية الهدف إلى ${upgrade.target.toLocaleString(numLoc)}`}</strong>
+                  <span>{isEn?'Strong consistency — optionally raise your target.':'ثباتك ممتاز — يمكنك رفع الهدف اختياريًا.'}</span>
+                </div>
+                <div className="sc-inline-upgrade-actions">
+                  <button type="button" className="primary sc-btn-primary" onClick={()=>onWirds(wirds.map(item=>item.id===w.id?dismissHabit(applyHabitTarget(item as WirdWithCoach,upgrade.target as number),upgrade.id):item))}>{isEn?'Level Up':'رفع الهمّة'}</button>
+                  <button type="button" className="sc-btn-secondary" onClick={()=>onWirds(wirds.map(item=>item.id===w.id?dismissHabit(item as WirdWithCoach,upgrade.id):item))}>{isEn?'Keep':'إبقاء'}</button>
+                </div>
+              </div>
+            )}
+          </>;
+        })()}
         <div className="progress-track"><div style={{width:`${Math.min(100,w.count/w.target*100)}%`}}/></div>
         {confirmDeleteId===w.id&&<div className="notif-confirm" role="alertdialog" aria-label={isEn?`Confirm deleting ${w.title}`:`تأكيد حذف ${w.title}`}>
           <p className="small">{isEn?`Permanently delete “${w.title}”?`:`حذف «${w.title}» نهائيًا؟`}</p>

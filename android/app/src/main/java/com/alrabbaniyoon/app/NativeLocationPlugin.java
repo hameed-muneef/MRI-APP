@@ -36,12 +36,14 @@ public class NativeLocationPlugin extends Plugin {
 
     private static final int DEFAULT_TIMEOUT_MS = 15000;
 
+    private final Object lock = new Object();
     private LocationManager locationManager;
     private Handler handler;
     private LocationListener listener;
     private PluginCall pendingCall;
     private Runnable timeoutRunnable;
-    private boolean settled;
+    private boolean settled = true;
+    private int requestSeq = 0;
 
     private LocationManager manager() {
         if (locationManager == null) {
@@ -93,82 +95,117 @@ public class NativeLocationPlugin extends Plugin {
             return;
         }
 
-        settled = false;
-        pendingCall = call;
-        if (handler == null) handler = new Handler(Looper.getMainLooper());
+        PluginCall superseded;
+        final int seq;
+        final LocationListener activeListener;
+        final Runnable activeTimeout;
+        synchronized (lock) {
+            // إلغاء أي طلب سابق ما زال ينتظر حتى لا يتسرب المستمع أو يعلق الوعد السابق.
+            clearUpdatesLocked();
+            superseded = pendingCall;
+            pendingCall = call;
+            settled = false;
+            seq = ++requestSeq;
+            if (handler == null) handler = new Handler(Looper.getMainLooper());
 
-        listener = new LocationListener() {
-            @Override
-            public void onLocationChanged(Location location) {
-                // حارس التسليم الواحد: أول تحديث فقط يُحلّ الوعد، وأي تحديث تالٍ يُتجاهل
-                // بهدوء بدل استدعاء resume مرة ثانية (هذا هو سبب الانهيار في المكتبة).
-                deliver(location, "sensor");
-            }
+            activeListener = new LocationListener() {
+                @Override
+                public void onLocationChanged(Location location) {
+                    // حارس التسليم الواحد: أول تحديث فقط يُحلّ الوعد، وأي تحديث تالٍ يُتجاهل
+                    // بهدوء بدل استدعاء resume مرة ثانية (هذا هو سبب الانهيار في المكتبة).
+                    deliver(seq, location, "sensor");
+                }
 
-            @Override
-            public void onStatusChanged(String provider, int status, Bundle extras) {
-                // لا شيء: ننتظر onLocationChanged أو المهلة.
-            }
+                @Override
+                public void onStatusChanged(String provider, int status, Bundle extras) {
+                    // لا شيء: ننتظر onLocationChanged أو المهلة.
+                }
 
-            @Override
-            public void onProviderEnabled(String provider) {
-                // لا شيء.
-            }
+                @Override
+                public void onProviderEnabled(String provider) {
+                    // لا شيء.
+                }
 
-            @Override
-            public void onProviderDisabled(String provider) {
-                // لا شيء: إن تعطّل كل مزوّد تنتهي المهلة ويرفض الوعد.
-            }
-        };
+                @Override
+                public void onProviderDisabled(String provider) {
+                    // لا شيء: إن تعطّل كل مزوّد تنتهي المهلة ويرفض الوعد.
+                }
+            };
+            listener = activeListener;
+
+            activeTimeout = new Runnable() {
+                @Override
+                public void run() {
+                    PluginCall waiting = null;
+                    synchronized (lock) {
+                        if (settled || seq != requestSeq) return;
+                        settled = true;
+                        clearUpdatesLocked();
+                        waiting = pendingCall;
+                        pendingCall = null;
+                    }
+                    if (waiting != null) {
+                        waiting.reject("Location request timed out", "timeout");
+                    }
+                }
+            };
+            timeoutRunnable = activeTimeout;
+        }
+
+        if (superseded != null) {
+            superseded.reject("Superseded by a newer location request", "superseded");
+        }
 
         try {
             for (String provider : providers) {
-                lm.requestLocationUpdates(provider, 0L, 0f, listener, Looper.getMainLooper());
+                lm.requestLocationUpdates(provider, 0L, 0f, activeListener, Looper.getMainLooper());
             }
         } catch (SecurityException e) {
-            clearUpdates();
-            settled = true;
-            pendingCall = null;
+            synchronized (lock) {
+                if (seq == requestSeq) {
+                    clearUpdatesLocked();
+                    settled = true;
+                    pendingCall = null;
+                }
+            }
             call.reject("Location permission denied", "denied");
             return;
         } catch (IllegalArgumentException e) {
-            clearUpdates();
-            settled = true;
-            pendingCall = null;
+            synchronized (lock) {
+                if (seq == requestSeq) {
+                    clearUpdatesLocked();
+                    settled = true;
+                    pendingCall = null;
+                }
+            }
             call.reject("Location services unavailable", "unavailable");
             return;
         }
 
-        timeoutRunnable = new Runnable() {
-            @Override
-            public void run() {
-                if (settled) return;
-                settled = true;
-                clearUpdates();
-                PluginCall waiting = pendingCall;
-                pendingCall = null;
-                if (waiting != null) {
-                    waiting.reject("Location request timed out", "timeout");
-                }
+        synchronized (lock) {
+            if (!settled && seq == requestSeq && handler != null) {
+                handler.postDelayed(activeTimeout, timeout);
             }
-        };
-        handler.postDelayed(timeoutRunnable, timeout);
+        }
     }
 
     /** يُحلّ الوعد مرة واحدة فقط؛ أي نداء بعد ذلك لا يفعل شيئًا. */
-    private void deliver(Location location, String source) {
-        if (settled) return;
-        settled = true;
-        clearUpdates();
-        PluginCall waiting = pendingCall;
-        pendingCall = null;
+    private void deliver(int seq, Location location, String source) {
+        PluginCall waiting;
+        synchronized (lock) {
+            if (settled || seq != requestSeq) return;
+            settled = true;
+            clearUpdatesLocked();
+            waiting = pendingCall;
+            pendingCall = null;
+        }
         if (waiting == null) return;
         JSObject ret = locationToJs(location);
         ret.put("source", source);
         waiting.resolve(ret);
     }
 
-    private void clearUpdates() {
+    private void clearUpdatesLocked() {
         if (handler != null && timeoutRunnable != null) {
             handler.removeCallbacks(timeoutRunnable);
             timeoutRunnable = null;
@@ -232,9 +269,12 @@ public class NativeLocationPlugin extends Plugin {
 
     @Override
     protected void handleOnDestroy() {
-        settled = true;
-        clearUpdates();
-        pendingCall = null;
+        synchronized (lock) {
+            settled = true;
+            requestSeq++;
+            clearUpdatesLocked();
+            pendingCall = null;
+        }
         super.handleOnDestroy();
     }
 }

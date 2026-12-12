@@ -32,5 +32,7 @@ export function localizedPlaceName(value: string, isEn: boolean): string {
   const country = parts[1] ? COUNTRY_BY_AR.get(parts[1]) : undefined;
   if (city) return country ? `${city.nameEn}, ${country}` : city.nameEn;
   if (country) return `${parts[0]}, ${country}`;
+  const singleCountry = COUNTRY_BY_AR.get(parts[0]);
+  if (singleCountry) return singleCountry;
   return value;
 }

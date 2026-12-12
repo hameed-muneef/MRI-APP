@@ -626,13 +626,13 @@ export default function MushafPages({asset, state, onState, notify, autoPlayToke
         onProgress: () => { /* لا شريط تقدم هنا */ },
       });
       setOfflineAudioNote(null);
-      notify('نُزِّلت السورة ويمكن تشغيلها الآن دون إنترنت.');
+      notify(isEn ? 'Surah downloaded and ready for offline playback.' : 'نُزِّلت السورة ويمكن تشغيلها الآن دون إنترنت.');
     } catch {
-      notify('تعذّر تنزيل السورة؛ أعد المحاولة عند استقرار الاتصال.');
+      notify(isEn ? 'Could not download the Surah. Please try again with a stable connection.' : 'تعذّر تنزيل السورة؛ أعد المحاولة عند استقرار الاتصال.');
     } finally {
       setSurahDownloading(false);
     }
-  }, [offlineAudioNote, currentReciter, currentMoshaf, surahDownloading, notify]);
+  }, [offlineAudioNote, currentReciter, currentMoshaf, surahDownloading, notify, isEn]);
 
   const playContinuousFrom = useCallback(async (
     startIndex: number,
@@ -660,11 +660,11 @@ export default function MushafPages({asset, state, onState, notify, autoPlayToke
     const activeReciter = override?.reciter ?? currentReciter;
     const activeMoshaf = override?.moshaf ?? currentMoshaf;
     if (!activeReciter || !activeMoshaf) {
-      notify('جارٍ تجهيز قائمة القراء… أعد المحاولة بعد لحظة.');
+      notify(isEn ? 'Preparing the reciters list… please try again in a moment.' : 'جارٍ تجهيز قائمة القراء… أعد المحاولة بعد لحظة.');
       return;
     }
 
-    if(moshafCategory(activeMoshaf.name)!=='hafs'){notify('هذه الرواية للاستماع فقط من مكتبة القراء، ولا تُربط بنص حفص المعروض.');return;}
+    if(moshafCategory(activeMoshaf.name)!=='hafs'){notify(isEn ? 'This narration is for listening only in the Reciters Library and is not synced with the Hafs text.' : 'هذه الرواية للاستماع فقط من مكتبة القراء، ولا تُربط بنص حفص المعروض.');return;}
     const firstOfflineReady = isSurahOfflineDownloaded(activeMoshaf.id, startSurah);
     if (!online && !firstOfflineReady) {
       showOfflineAudioNote(startSurah);
@@ -673,7 +673,7 @@ export default function MushafPages({asset, state, onState, notify, autoPlayToke
 
     const tracks: AudioTrack[] = [];
     for (let s = startSurah; s <= lastSurah; s += 1) {
-      if (!activeMoshaf.surahList.includes(s)||(!online&&!isSurahOfflineDownloaded(activeMoshaf.id,s))){notify(`الصوت غير متاح للسورة ${s}؛ لن تُتجاوز في التلاوة المتتابعة.`);break;}
+      if (!activeMoshaf.surahList.includes(s)||(!online&&!isSurahOfflineDownloaded(activeMoshaf.id,s))){notify(isEn ? `Audio is unavailable for Surah ${s}; continuous playback will stop before it.` : `الصوت غير متاح للسورة ${s}؛ لن تُتجاوز في التلاوة المتتابعة.`);break;}
       const url = audioUrl(activeMoshaf, s);
       tracks.push({
         id: offlineTrackId(activeMoshaf.id, s),
@@ -686,12 +686,12 @@ export default function MushafPages({asset, state, onState, notify, autoPlayToke
     }
 
     if (!tracks.length) {
-      notify('هذه السورة غير متوفرة لدى هذا القارئ أو الرواية.');
+      notify(isEn ? 'This Surah is not available for the selected reciter or narration.' : 'هذه السورة غير متوفرة لدى هذا القارئ أو الرواية.');
       return;
     }
 
     await backgroundAudio.playQueue(tracks, 0, 'quran');
-  }, [asset, currentMoshaf, currentReciter, notify, online, playScope, showOfflineAudioNote]);
+  }, [asset, currentMoshaf, currentReciter, isEn, notify, online, playScope, showOfflineAudioNote]);
 
   // reciterIdRef sync
   const reciterIdRef = useRef<number>(reciterId);
@@ -712,7 +712,7 @@ export default function MushafPages({asset, state, onState, notify, autoPlayToke
     if (playingKey === targetKey) { stopAudio(); return; }
     // تشغيل الآية الواحدة يجلب مقطعًا خاصًا بالآية (خارج التخزين المحلي للسور)، فيحتاج اتصالًا دائمًا.
     if (!online) { showOfflineAudioNote(verse.s); return; }
-    if(!currentMoshaf||moshafCategory(currentMoshaf.name)!=='hafs'){notify('هذه الرواية للاستماع فقط في المكتبة، وليست متوافقة مع النص المعروض.');return;}
+    if(!currentMoshaf||moshafCategory(currentMoshaf.name)!=='hafs'){notify(isEn ? 'This narration is for listening only in the library and does not match the displayed Hafs text.' : 'هذه الرواية للاستماع فقط في المكتبة، وليست متوافقة مع النص المعروض.');return;}
     setAyahLoading(true);
     const requestedReciter=reciterId;
     const url = await resolveSingleAyahUrl(reciterId, currentMoshaf?.name, verse.s, verse.a);

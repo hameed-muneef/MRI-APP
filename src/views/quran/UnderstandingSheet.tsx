@@ -7,6 +7,7 @@ import { toArabicNumber, verseBody, verseMarker } from '../../quran/content';
 import { useScrollLock } from '../../navigation/useScrollLock';
 import {toLatinDigits} from '../../lib/ui-numbers';
 import {useLocale} from '../../i18n/locale';
+import {surahNameEn} from '../../i18n/surah-names-en';
 
 /** صيغة نسبة المصدر (تُعرض في مواضع المصادر العامة). */
 export function attributionLabel(sourceName: string, provider?: string, isEn = false): string {
@@ -58,8 +59,24 @@ export default function UnderstandingSheet({ surah, surahName, ayahStart, ayahEn
   const dialog = useRef<HTMLDivElement>(null);
   const [saveError,setSaveError] = useState('');
   const [retry,setRetry] = useState(0);
+  const [pendingDiscard, setPendingDiscard] = useState<null | {type: 'close'} | {type: 'ayah'; ayah: number}>(null);
   const noteDirty = () => note !== (getVerseNote(surah,ayah)?.text ?? '');
-  const close = () => {if(!noteDirty() || window.confirm(isEn ? 'Discard unsaved note?' : 'تجاهل الملاحظة غير المحفوظة؟'))onClose();};
+  const close = () => {
+    if (!noteDirty()) { onClose(); return; }
+    setPendingDiscard({type: 'close'});
+  };
+  const selectAyah = (nextAyah: number) => {
+    if (nextAyah === ayah) return;
+    if (!noteDirty()) { setAyah(nextAyah); return; }
+    setPendingDiscard({type: 'ayah', ayah: nextAyah});
+  };
+  const confirmDiscard = () => {
+    const pending = pendingDiscard;
+    setPendingDiscard(null);
+    if (!pending) return;
+    if (pending.type === 'close') onClose();
+    else setAyah(pending.ayah);
+  };
   useEffect(()=>{
     const previous=document.activeElement as HTMLElement|null;
     dialog.current?.focus();
@@ -98,17 +115,27 @@ export default function UnderstandingSheet({ surah, surahName, ayahStart, ayahEn
   }, [surah, ayah, tafsirId, translationId,retry,topic]);
 
   const text = verseText(surah, ayah);
+  const displaySurahEn = surahName && !/[\u0600-\u06FF]/.test(surahName)
+    ? surahName
+    : (surahNameEn(surah) ?? String(surah));
 
   return createPortal(
     <div className="qm-sheet-backdrop"><div ref={dialog} tabIndex={-1} className="qm-sheet" dir={isEn ? 'ltr' : 'rtl'} role="dialog" aria-modal="true" aria-label={isEn ? 'Ayah Understanding' : 'لوحة فهم الآية'}>
       <div className="qm-sheet-head">
-        <h3>{isEn ? `Understanding Ayah ${ayah} — Surah ${surahName ?? surah}` : `فهم الآية ${toArabicNumber(ayah)} من سورة ${surahName ?? toLatinDigits(surah)}`}</h3>
-        <button className="icon-btn" data-close-understanding="1" aria-label={isEn ? 'Close understanding sheet' : 'إغلاق لوحة الفهم'} onClick={close}><X size={16} /></button>
+        <h3>{isEn ? `Understanding Ayah ${ayah} — Surah ${displaySurahEn}` : `فهم الآية ${toArabicNumber(ayah)} من سورة ${surahName ?? toLatinDigits(surah)}`}</h3>
+        <button type="button" className="icon-btn" data-close-understanding="1" aria-label={isEn ? 'Close understanding sheet' : 'إغلاق لوحة الفهم'} onClick={close}><X size={16} /></button>
       </div>
+      {pendingDiscard && (
+        <div role="alert" className="qm-chips">
+          <span className="qm-muted">{isEn ? 'Discard unsaved note?' : 'تجاهل الملاحظة غير المحفوظة؟'}</span>
+          <button type="button" className="qm-primary" onClick={confirmDiscard}>{isEn ? 'Discard' : 'تجاهل'}</button>
+          <button type="button" onClick={() => setPendingDiscard(null)}>{isEn ? 'Keep editing' : 'متابعة الكتابة'}</button>
+        </div>
+      )}
       {ayahEnd > ayahStart && (
         <div className="qm-chips" role="group" aria-label={isEn ? 'Select Ayah from session range' : 'اختيار آية من نطاق الجلسة'}>
           {Array.from({ length: ayahEnd - ayahStart + 1 }, (_, i) => ayahStart + i).map((a) => (
-            <button key={a} aria-pressed={a === ayah} onClick={() => {if(!noteDirty()||window.confirm(isEn ? 'Discard unsaved note?' : 'تجاهل الملاحظة غير المحفوظة؟'))setAyah(a);}}>{isEn ? a : toArabicNumber(a)}</button>
+            <button type="button" key={a} aria-pressed={a === ayah} onClick={() => selectAyah(a)}>{isEn ? a : toArabicNumber(a)}</button>
           ))}
         </div>
       )}

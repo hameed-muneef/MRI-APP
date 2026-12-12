@@ -23,4 +23,16 @@ describe('city search and labels', () => {
     expect(localizedPlaceName('القاهرة، مصر', true)).toBe('Cairo, Egypt');
     expect(localizedPlaceName('القاهرة، مصر', false)).toBe('القاهرة، مصر');
   });
+
+  it('gives every bundled city a valid IANA timezone for offline prayer times', () => {
+    for (const c of QIBLA_CITIES) {
+      expect(() => new Intl.DateTimeFormat('en', { timeZone: c.tz })).not.toThrow();
+    }
+  });
+
+  it('matches Arabic queries regardless of diacritics, hamza, or ta marbuta', () => {
+    expect(searchCities('مكه').some((c) => c.name === 'مكة المكرمة')).toBe(true);
+    expect(searchCities('عمان').some((c) => c.name === 'عمّان')).toBe(true);
+    expect(searchCities('اسطنبول').some((c) => c.name === 'إسطنبول')).toBe(true);
+  });
 });

@@ -23,6 +23,7 @@ import {backgroundAudio} from '../../audio/background-player';
 import {useBackgroundAudio} from '../../audio/useBackgroundAudio';
 
 import {InternetBadge, useOnline} from '../../online';
+import {translateUiPhrase} from '../../i18n/phrase-map';
 import {passageAyahs, progressLabel, clampRepeat, type MemorizationProgress} from '../../quran/memorization-audio';
 import {useLocale} from '../../i18n/locale';
 
@@ -656,7 +657,7 @@ useEffect(() => { writeAutoScrollSpeed(autoScrollSpeed); }, [autoScrollSpeed]);
         </div>}
 
         {showsBasmala(surahNumber) && basmala && <p className="quran-basmala" dir="rtl" lang="ar">{basmala}</p>}
-        <p className="quran-source-note">{isEn ? `Uthmani script from ${asset.source} · Hafs narration. Verse-by-verse view.` : `النص العثماني من ${asset.source} · رواية ${asset.narration}. العرض آية بآية، وليس صورة صفحة مطابقة للمصحف المطبوع.`}</p>
+        <p className="quran-source-note">{isEn ? `Uthmani script from ${translateUiPhrase(asset.source) ?? asset.source} · Hafs narration. Verse-by-verse view.` : `النص العثماني من ${asset.source} · رواية ${asset.narration}. العرض آية بآية، وليس صورة صفحة مطابقة للمصحف المطبوع.`}</p>
 
         {readingMode === 'verse' ? <div className="quran-verses">
           {verses.map(verse => {

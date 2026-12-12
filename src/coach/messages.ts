@@ -202,33 +202,35 @@ export const COACH_MESSAGES = {
   wirdPaceUnknown: define({}, () =>
     isEn() ? 'Set a numeric target for this Wird to view its pace.' : 'حدّد هدفًا عدديًا لهذا الورد ليظهر إيقاعه.'),
   // settings.* (Part A)
-  settingsSuggestionsTitle: define({}, () => (isEn() ? 'Smart System' : 'النظام الذكي')),
+  settingsSuggestionsTitle: define({}, () => (isEn() ? 'Smart Coach' : 'المدرّب الذكي')),
   settingsSuggestionsAbout: define({}, () =>
-    isEn() ? 'Suggestions only — nothing changes without your approval.' : 'اقتراحات فقط، لا يتغير شيء إلا بموافقتك.'),
-  settingsSuggestionsOn: define({}, () => (isEn() ? 'Suggestions enabled' : 'الاقتراحات مفعّلة')),
-  settingsSuggestionsOff: define({}, () => (isEn() ? 'Suggestions paused' : 'الاقتراحات متوقفة')),
+    isEn()
+      ? 'Motivates you with classical Islamic wisdom upon slacking, protects streaks, tracks peak hours, weekly review, and blessed seasons. Never lowers your pace.'
+      : 'يحفّزك بحِكم الصالحين عند الفتور، ويحفظ السلسلة، ويكتشف وقت ذروتك، ويقدّم خلاصة أسبوعية وتذكيرًا بالمواسم الفاضلة دون تخفيف الرتم.'),
+  settingsSuggestionsOn: define({}, () => (isEn() ? 'Smart Coach enabled' : 'المدرّب الذكي مفعّل')),
+  settingsSuggestionsOff: define({}, () => (isEn() ? 'Smart Coach paused' : 'المدرّب الذكي متوقف')),
   // how-to note (static, shown once on first visit)
-  howtoAboutTitle: define({}, () => (isEn() ? 'About suggestions' : 'عن الاقتراحات')),
+  howtoAboutTitle: define({}, () => (isEn() ? 'About Smart Coach' : 'عن المدرّب الذكي')),
   howtoAboutBody: define({}, () =>
     isEn()
-      ? 'Suggestions appear across Today, Tasks, Goals, and Wirds. Nothing changes without your approval.'
-      : 'تظهر الاقتراحات في اليوم والمهام والأهداف والأوراد، ولا يتغير شيء إلا بموافقتك.'),
+      ? 'Smart Coach insights appear across Home, Agenda, Goals, and Wirds. Nothing changes without your approval.'
+      : 'تظهر توجيهات المدرّب الذكي في الرئيسية والأجندة والأهداف والأوراد، ولا يتغير شيء إلا بموافقتك.'),
   howtoPlanTitle: define({}, () => (isEn() ? 'Organizing your day between prayers' : 'ترتيب اليوم بين الصلوات')),
   howtoPlanBody: define({}, () =>
     isEn()
-      ? 'Your steps are prioritized based on urgency and your free slots between prayers.'
-      : 'تُرتّب خطواتك حسب أولويتها وأوقات فراغك بين الصلوات.'),
-  howtoRecoveryTitle: define({}, () => (isEn() ? 'Gentle restart & weekly report' : 'عودة هادئة وتقرير أسبوعي')),
+      ? 'Your steps are prioritized based on urgency, peak hours, and free slots between prayers.'
+      : 'تُرتّب خطواتك حسب أولويتها ووقت ذروتك وأوقات فراغك بين الصلوات.'),
+  howtoRecoveryTitle: define({}, () => (isEn() ? 'Motivation on slacking & weekly review' : 'تحفيز عند الفتور وخلاصة أسبوعية')),
   howtoRecoveryBody: define({}, () =>
     isEn()
-      ? 'After a 3-day break, half the usual workload is suggested alongside a weekly summary.'
-      : 'بعد انقطاع ثلاثة أيام يُقترح نصف الحمل، ويظهر تقرير أسبوعي.'),
+      ? 'When slacking appears, the coach motivates you with authentic wisdom from the righteous without lowering your targets, alongside an honest weekly review.'
+      : 'عند ملاحظة الفتور يحفّزك المدرّب بحِكم الصالحين للعودة فورًا دون تخفيف هدفك، مع خلاصة أسبوعية صادقة.'),
   howtoTurnOff: define({}, () =>
     isEn()
-      ? 'You can turn off all suggestions in Settings, or per goal or Wird from its card.'
-      : 'يمكن إيقاف الاقتراحات كلها من الإعدادات، أو لهدف أو ورد بعينه من بطاقته.'),
+      ? 'You can turn off the Smart Coach in Settings, or per goal or Wird from its card.'
+      : 'يمكن إيقاف المدرّب الذكي من الإعدادات، أو لهدف أو ورد بعينه من بطاقته.'),
   homeMuted: define({}, () =>
-    isEn() ? 'Suggestions paused · Enable them in Settings' : 'الاقتراحات متوقفة · يمكن تفعيلها من الإعدادات'),
+    isEn() ? 'Smart Coach paused · Enable it in Settings' : 'المدرّب الذكي متوقف · يمكن تفعيله من الإعدادات'),
 };
 
 export type CoachMessageId = keyof typeof COACH_MESSAGES;

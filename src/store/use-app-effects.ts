@@ -17,6 +17,7 @@ import {loadQuran} from '../quran/content';
 import {localDay} from '../quran-mastery/planning';
 import {logRoutineCompletion, syncRoutineTasks} from '../quran/learning';
 import type {QuranSection} from '../features/quran/QuranSunnahView.tsx';
+import {currentLocale} from '../i18n/locale';
 
 export function useAppEffects({state, setState, update, goals, currentDate, navigate, setQuranSection, notify}: {
   state: State;
@@ -94,7 +95,7 @@ export function useAppEffects({state, setState, update, goals, currentDate, navi
       if(!launch)return;
       localStorage.setItem('rabbani-hifz-pending-range-v1',JSON.stringify(launch));
       setQuranSection('hifz');navigate('quran');setQuranSection('hifz');
-    }catch{notify('تعذر فتح مهمة الخطة. افتح مصحف الحفظ من القرآن.')}
+    }catch{notify(currentLocale()==='en'?'Could not open the plan task. Open the Hifz Mushaf from Quran.':'تعذر فتح مهمة الخطة. افتح مصحف الحفظ من القرآن.')}
   };
   // سجل الإنجاز المؤرّخ: الأحداث تأتي من الشاشات العميقة (مصحف الحفظ، الأذكار) وتُدمج هنا بالمعرّف دون تكرار.
   useEffect(()=>{

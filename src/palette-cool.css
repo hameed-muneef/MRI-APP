@@ -119,10 +119,10 @@ html:root:root:root:root[data-theme="light"] #root .app.app main.main :is(.secti
 }
 
 /* text inside the cards (preserve semantic status chips and badges) */
-html:root:root:root:root[data-theme="light"] #root .app.app main.main :is(.wide-card, .home-next-card, .home-today-entry, .feature-card, .panel, .today-task-card, .wird-card, .goal-card, .task-notif-link) :is(p, span, small, em, time, li):not(:where(.home-task-overdue, .home-task-chip, .home-task-live, .hdl-mem-badge, .notif-error, .qm-error, .status-danger, .status-warn, .status-ok, .today-task-nextup, .today-task-overdue, .is-active *, .active *, button.primary *, button.selected *, .primary *)) {
+html:root:root:root:root[data-theme="light"] #root .app.app main.main :is(.wide-card, .home-next-card, .home-today-entry, .feature-card, .panel, .today-task-card, .wird-card, .goal-card, .task-notif-link) :is(p, span, small, em, time, li):not(:where(.home-task-overdue, .home-task-chip, .home-task-live, .hdl-mem-badge, .notif-error, .qm-error, .status-danger, .status-warn, .status-ok, .today-task-nextup, .today-task-overdue, .is-active *, .is-open *, .active *, .agenda-nextup-done *, button.primary *, button.selected *, .primary *, .sc-hub *, .sc-inline-motivation *, .sc-inline-upgrade *)) {
   color: #4F5B54 !important;
 }
-html:root:root:root:root[data-theme="light"] #root .app.app main.main :is(.wide-card, .home-next-card, .home-today-entry, .feature-card, .panel, .today-task-card, .wird-card, .goal-card) :is(h1, h2, h3, h4, h5, strong, b, button:not(:where(.primary, .selected, .active, .on, [aria-pressed="true"], [aria-selected="true"]))) {
+html:root:root:root:root[data-theme="light"] #root .app.app main.main :is(.wide-card, .home-next-card, .home-today-entry, .feature-card, .panel, .today-task-card, .wird-card, .goal-card) :is(h1, h2, h3, h4, h5, strong, b, button:not(:where(.primary, .selected, .active, .is-active, .is-open, .agenda-nextup-done, .on, [aria-pressed="true"], [aria-selected="true"]))):not(:where(.sc-hub *, .sc-inline-motivation *, .sc-inline-upgrade *)) {
   color: #1F2A2A !important;
 }
 html:root:root:root:root[data-theme="light"] #root .app.app main.main :is(.wide-card, .home-next-card, .home-today-entry, .feature-card, .panel, .today-task-card, .wird-card, .goal-card) :is(.inline-link, a) {
@@ -290,10 +290,10 @@ html:root:root:root:root[data-theme="dark"] #root .app.app main.main :is(.wide-c
 html:root:root:root:root[data-theme="dark"] #root .app.app main.main :is(.section-subnav, .soft-btn, .task-notif-link) {
   background: #303A48 !important;
 }
-html:root:root:root:root[data-theme="dark"] #root .app.app main.main :is(.wide-card, .home-next-card, .home-today-entry, .feature-card, .panel, .today-task-card, .wird-card, .goal-card, .task-notif-link) :is(p, span, small, em, time, li):not(:where(.home-task-overdue, .home-task-chip, .home-task-live, .hdl-mem-badge, .notif-error, .qm-error, .status-danger, .status-warn, .status-ok, .today-task-nextup, .today-task-overdue, .is-active *, .active *, button.primary *)) {
+html:root:root:root:root[data-theme="dark"] #root .app.app main.main :is(.wide-card, .home-next-card, .home-today-entry, .feature-card, .panel, .today-task-card, .wird-card, .goal-card, .task-notif-link) :is(p, span, small, em, time, li):not(:where(.home-task-overdue, .home-task-chip, .home-task-live, .hdl-mem-badge, .notif-error, .qm-error, .status-danger, .status-warn, .status-ok, .today-task-nextup, .today-task-overdue, .is-active *, .active *, button.primary *, .sc-hub *, .sc-inline-motivation *, .sc-inline-upgrade *)) {
   color: #CAD5E2 !important;
 }
-html:root:root:root:root[data-theme="dark"] #root .app.app main.main :is(.wide-card, .home-next-card, .home-today-entry, .feature-card, .panel, .today-task-card, .wird-card, .goal-card) :is(h1, h2, h3, h4, h5, strong, b, button:not(:where(.primary, .selected, .active, .is-active, .on, [aria-pressed="true"], [aria-selected="true"]))) {
+html:root:root:root:root[data-theme="dark"] #root .app.app main.main :is(.wide-card, .home-next-card, .home-today-entry, .feature-card, .panel, .today-task-card, .wird-card, .goal-card) :is(h1, h2, h3, h4, h5, strong, b, button:not(:where(.primary, .selected, .active, .is-active, .on, [aria-pressed="true"], [aria-selected="true"]))):not(:where(.sc-hub *, .sc-inline-motivation *, .sc-inline-upgrade *)) {
   color: #EEF3F8 !important;
 }
 html:root:root:root:root[data-theme="dark"] #root .app.app main.main button.primary {

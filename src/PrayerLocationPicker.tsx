@@ -4,8 +4,10 @@ import {MapPin,Search,Settings2} from 'lucide-react';
 import {parseGeocodingResults,prayerMethods,sanitizePrayerLocation,type HighLatitudeChoice,type PrayerLocation} from './prayer-location';
 import {openAppSettings} from './lib/settings-opener';
 import {setManualLocation,clearManualLocation} from './lib/location-store';
+import {searchCities} from './lib/qibla-cities';
 import {useLocale} from './i18n/locale';
 import {localizedPlaceName} from './i18n/display-names';
+import {localizeLocationMessage} from './i18n/location-messages';
 
 const PRAYER_METHOD_EN: Record<number, string> = {
   4: 'Umm al-Qura University, Makkah',
@@ -20,6 +22,16 @@ const PRAYER_METHOD_EN: Record<number, string> = {
 
 type Props={location?:PrayerLocation;onChange:(location?:PrayerLocation)=>void};
 
+function offlineCityMatches(query:string,isEn:boolean):PrayerLocation[]{
+  return searchCities(query).slice(0,8).map(c=>({
+    name:isEn?c.nameEn:c.name,
+    country:isEn?c.countryEn:c.country,
+    latitude:c.lat,
+    longitude:c.lon,
+    timezone:c.tz,
+  }));
+}
+
 export default function PrayerLocationPicker({location,onChange}:Props){
   const isEn=useLocale()==='en';
   const [query,setQuery]=useState('');
@@ -32,16 +44,36 @@ export default function PrayerLocationPicker({location,onChange}:Props){
     event.preventDefault();
     const name=query.trim();
     if(name.length<2){setMessage(isEn?'Enter at least 2 characters of the city name.':'اكتب حرفين على الأقل من اسم المدينة.');return}
-    setBusy(true);setMessage('');setResults([]);
+    setBusy(true);setMessage('');
+    const offlineFound=offlineCityMatches(name,isEn);
+    if(offlineFound.length>0)setResults(offlineFound);
+    else setResults([]);
+    if(typeof navigator!=='undefined'&&navigator.onLine===false){
+      setBusy(false);
+      if(!offlineFound.length)setMessage(isEn?'No matching offline city found. Connect to search smaller towns.':'لم نجد المدينة في القائمة المحلية. اتصل بالإنترنت للبحث عن المدن الأصغر.');
+      return;
+    }
+    const ctrl=typeof AbortController!=='undefined'?new AbortController():undefined;
+    const timer=ctrl?window.setTimeout(()=>ctrl.abort(),4500):undefined;
     try{
       const params=new URLSearchParams({name,count:'8',language:isEn?'en':'ar',format:'json'});
-      const response=await fetch(`https://geocoding-api.open-meteo.com/v1/search?${params}`);
+      const response=await fetch(`https://geocoding-api.open-meteo.com/v1/search?${params}`,ctrl?{signal:ctrl.signal}:undefined);
       if(!response.ok)throw new Error('Request failed');
       const found=parseGeocodingResults(await response.json());
-      setResults(found);
-      if(!found.length)setMessage(isEn?'City not found. Try a different spelling.':'لم نجد هذه المدينة. جرّب كتابتها بطريقة أخرى أو بالإنجليزية.');
-    }catch{setMessage(isEn?'Search unavailable right now. Check your connection or enter times manually.':'تعذر البحث الآن. تحقق من الاتصال أو أدخل المواقيت يدويًا.')}
-    finally{setBusy(false)}
+      const merged=found.length>0?found:offlineFound;
+      setResults(merged);
+      if(!merged.length)setMessage(isEn?'City not found. Try a different spelling.':'لم نجد هذه المدينة. جرّب كتابتها بطريقة أخرى أو بالإنجليزية.');
+    }catch{
+      if(offlineFound.length>0){
+        setResults(offlineFound);
+        setMessage('');
+      }else{
+        setMessage(isEn?'Search unavailable right now. Check your connection or enter times manually.':'تعذر البحث الآن. تحقق من الاتصال أو أدخل المواقيت يدويًا.');
+      }
+    }finally{
+      if(timer!==undefined)window.clearTimeout(timer);
+      setBusy(false);
+    }
   };
   const choose=(item:PrayerLocation)=>{
     const next=sanitizePrayerLocation({...item,method:location?.method,school:location?.school});
@@ -63,7 +95,7 @@ export default function PrayerLocationPicker({location,onChange}:Props){
   };
   const handleOpenSettings=async()=>{
     const r=await openAppSettings();
-    if(!r.opened) setMessage(isEn?'Open Phone Settings → Apps → الربانيون → Permissions → Location.':'افتح إعدادات الهاتف ← التطبيقات ← الربانيون ← الأذونات ← الموقع.');
+    if(!r.opened) setMessage(isEn?'Open Phone Settings → Apps → Al-Rabbaniyyun → Permissions → Location.':'افتح إعدادات الهاتف ← التطبيقات ← الربانيون ← الأذونات ← الموقع.');
   };
   return <div className="prayer-city-picker">
     <button type="button" className="soft-btn" onClick={detect} disabled={busy}><MapPin size={16}/> {isEn?'Auto-detect prayer times from my location':'ضبط المواقيت تلقائيًا من موقعي'}</button>
@@ -72,7 +104,7 @@ export default function PrayerLocationPicker({location,onChange}:Props){
       <label>{isEn?'Your City':'مدينتك'}<input type="search" value={query} maxLength={80} onChange={event=>setQuery(event.target.value)} placeholder={isEn?'e.g., Makkah, London, Cairo, New York':'مثل: صنعاء، القاهرة، الرياض'}/></label>
       <button type="submit" className="soft-btn" disabled={busy}><Search size={16}/> {isEn?'Search':'بحث'}</button>
     </form>
-    {message&&<p role="status" className="muted small">{message}</p>}
+    {message&&<p role="status" className="muted small">{localizeLocationMessage(message,isEn)}</p>}
     {results.length>0&&<ul className="prayer-city-results" aria-label={isEn?'Search results':'نتائج البحث'}>{results.map(item=><li key={`${item.latitude},${item.longitude}`}>
       <button type="button" onClick={()=>choose(item)}><MapPin size={15}/> {item.name}{item.country?`${isEn?', ':'، '}${item.country}`:''} <small>{item.timezone}</small></button>
     </li>)}</ul>}

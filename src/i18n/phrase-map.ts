@@ -512,6 +512,19 @@ export const UI_PHRASE_MAP: Readonly<Record<string, string>> = {
   'تأكيد إعادة الضبط': 'Confirm Reset',
   'حسنًا': 'OK',
   'الموضع الأخير': 'Last Position',
+  // Seeded default items, Smart Coach sources & Quranic references
+  'قراءة ما تيسر من القرآن': 'Recite what is easy from the Quran',
+  'صلة رحم أو زيارة قريب': 'Connect with family or visit a relative',
+  'مراجعة أهداف الشهر': 'Review monthly goals',
+  'الاستغفار': 'Istighfar (Seeking Forgiveness)',
+  'ورد': 'Wird',
+  'مقرر الخطة': 'Daily Plan',
+  'مجمع الملك فهد لطباعة المصحف الشريف': 'King Fahd Glorious Quran Printing Complex',
+  'تفسير السعدي': 'Tafsir al-Sa‘di',
+  'تفسير ابن كثير': 'Tafsir Ibn Kathir',
+  'تفسير القرطبي': 'Tafsir al-Qurtubi',
+  'تفسير الطبري': 'Tafsir al-Tabari',
+  'تفسير البغوي': 'Tafsir al-Baghawi',
 };
 
 const ARABIC_DIGITS_MAP: Record<string, string> = {

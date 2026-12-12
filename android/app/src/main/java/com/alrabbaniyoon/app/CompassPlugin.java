@@ -111,11 +111,21 @@ public class CompassPlugin extends Plugin implements SensorEventListener {
 
         // دوران الشاشة الحالي: 0 / 90 / 180 / 270.
         int screenRotationDeg = 0;
-        if (getActivity() != null && getActivity().getWindowManager() != null) {
-            int rot = getActivity().getWindowManager().getDefaultDisplay().getRotation();
-            screenRotationDeg = rot == android.view.Surface.ROTATION_90 ? 90
-                    : rot == android.view.Surface.ROTATION_180 ? 180
-                    : rot == android.view.Surface.ROTATION_270 ? 270 : 0;
+        if (getActivity() != null) {
+            android.view.Display display = null;
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R) {
+                display = getActivity().getDisplay();
+            } else if (getActivity().getWindowManager() != null) {
+                @SuppressWarnings("deprecation")
+                android.view.Display legacyDisplay = getActivity().getWindowManager().getDefaultDisplay();
+                display = legacyDisplay;
+            }
+            if (display != null) {
+                int rot = display.getRotation();
+                screenRotationDeg = rot == android.view.Surface.ROTATION_90 ? 90
+                        : rot == android.view.Surface.ROTATION_180 ? 180
+                        : rot == android.view.Surface.ROTATION_270 ? 270 : 0;
+            }
         }
 
         // الاتجاه من مصفوفة الدوران: الخوارزمية في CompassMath (مختبرة في CompassMathTest)،

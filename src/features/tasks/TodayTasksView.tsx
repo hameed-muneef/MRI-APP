@@ -1,4 +1,4 @@
-import {Fragment, useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent} from 'react';
+import {Fragment, lazy, Suspense, useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent} from 'react';
 import {Bell, BellOff, CalendarClock, CheckCircle2, Clock3, MoreHorizontal, RotateCcw} from 'lucide-react';
 import type {Period, Task, TaskSchedule, Wird} from '../../app-state';
 import type {Goal} from '../../goal-plan';
@@ -6,6 +6,7 @@ import {goalStepCompletionKey, goalSteps} from '../../goal-plan';
 import {TaskTimeSelect} from '../../TaskTimeSelect';
 import {dateLabel, timeLabel} from '../../day-timing';
 import {localDateKey} from '../../day-tracking';
+import {translateUiPhrase} from '../../i18n/phrase-map';
 import '../../weekly-planning.css';
 import {isTaskDone, markTaskDone} from '../../task-periods';
 import {NOTIFICATIONS_CHANGED_EVENT, notifyNativePrefsChanged} from '../../notifications/native-prayer-scheduler';
@@ -37,7 +38,9 @@ import type {AchievementEntry} from '../../achievement/log';
 import type {DayPlan} from '../../DayPlanner';
 import type {DayRecords} from '../../day-tracking';
 import type {MemorizationPassage} from '../../quran/types';
+import type {NeglectedGoalAlert, OverdueTaskAlert, ReflectionNote, SeasonalPrompt, TopFocusAction} from '../../coach/motivator';
 import {toLatinDigits} from '../../lib/ui-numbers';
+const SmartCoachCard = lazy(() => import('../../coach/SmartCoachCard'));
 import {useLocale} from '../../i18n/locale';
 import {builtinTitle} from '../../i18n/builtin-labels';
 
@@ -99,6 +102,7 @@ type Props = {
   courseCoach?: CourseCoach;
   coachSettings?: CoachSettings;
   wirds?: Wird[];
+  reflections?: ReflectionNote[];
   prayers?: Record<string, string>;
   dayPlan?: DayPlan;
   dayRecords?: DayRecords;
@@ -109,13 +113,17 @@ type Props = {
   onCompleteWird?: (wirdId: string) => void;
   onCompletePlanDay?: (task: Task) => Promise<'advanced' | 'stale' | 'failed'>;
   onUpdateWird?: (wird: WirdWithCoach) => void;
-  onOpenQuran?: () => void;
+  onOpenQuran?: (surah?: number) => void;
   onOpenWirds?: () => void;
+  onOpenDayPlanner?: () => void;
+  onOpenReflection?: () => void;
+  onOpenGoals?: () => void;
 };
 
 export default function TodayTasksView({
   tasks,
   wirds,
+  reflections,
   onCompleteWird,
   goals,
   taskSchedules,
@@ -126,8 +134,22 @@ export default function TodayTasksView({
   onOpenHifzTask,
   onOpenPlanTask,
   onBack,
+  notify,
+  courseCoach,
+  coachSettings,
+  onCoachSettings,
+  prayers,
+  dayPlan,
+  dayRecords,
+  achievementLog,
+  quranPassages,
   onCompletePlanDay,
+  onUpdateWird,
+  onOpenQuran,
   onOpenWirds,
+  onOpenDayPlanner,
+  onOpenReflection,
+  onOpenGoals,
 }: Props) {
   const locale = useLocale();
   const isEn = locale === 'en';
@@ -647,22 +669,157 @@ export default function TodayTasksView({
         )}
       </div>
 
+      {isTodayView && (
+        <Suspense fallback={null}>
+          <SmartCoachCard
+            mode="agenda"
+            goals={goals}
+            tasks={tasks}
+            wirds={safeWirds}
+            reflections={reflections}
+            courseCoach={courseCoach}
+            coachSettings={coachSettings}
+            onCoachSettings={onCoachSettings}
+            prayers={prayers}
+            dayPlan={dayPlan}
+            dayRecords={dayRecords}
+            taskSchedules={taskSchedules}
+            achievementLog={achievementLog}
+            quranPassages={quranPassages}
+            now={nowDate}
+            onStartFocus={(focus: TopFocusAction) => {
+              if (focus.kind === 'quran') {
+                const qTask = focus.taskId ? tasks.find((t) => t.id === focus.taskId) : undefined;
+                if (qTask?.hifz && onOpenHifzTask) {
+                  onOpenHifzTask(qTask.hifz);
+                  return;
+                }
+                onOpenQuran?.();
+                return;
+              }
+              if (focus.kind === 'wird') {
+                if (focus.wirdId && onCompleteWird) {
+                  onCompleteWird(focus.wirdId);
+                  notify?.(isEn ? `Completed "${focus.title}"` : `تم إتمام «${focus.title}»`);
+                  return;
+                }
+                onOpenWirds?.();
+                return;
+              }
+              if (focus.kind === 'goal' && focus.goalId && focus.stepId) {
+                completeGoal(focus.goalId, focus.stepId, focus.title);
+                return;
+              }
+              const courseTask = focus.taskId ? tasks.find((t) => t.id === focus.taskId) : undefined;
+              if (courseTask) requestComplete(courseTask);
+            }}
+            onOpenQuran={(surah) => onOpenQuran?.(surah)}
+            onOpenWirds={() => onOpenWirds?.()}
+            onOpenDayPlanner={onOpenDayPlanner}
+            onOpenReflection={onOpenReflection}
+            onOpenGoals={onOpenGoals}
+            onScheduleOverdueToday={(alert: OverdueTaskAlert) => {
+              const existing = taskSchedules[alert.taskId];
+              onTaskSchedules({
+                ...taskSchedules,
+                [alert.taskId]: {
+                  ...existing,
+                  title: alert.title,
+                  sourceLabel: alert.sourceLabel ?? existing?.sourceLabel ?? (isEn ? 'Daily Task' : 'مهمة يومية'),
+                  initialDate: now,
+                  initialTime: alert.suggestedTime,
+                  confirmedDate: now,
+                  confirmedTime: alert.suggestedTime,
+                  notifyEnabled: true,
+                },
+              });
+              onTasks(tasks.map((t) => (t.id === alert.taskId ? {...t, scheduledDate: now} : t)));
+              notifyNativePrefsChanged();
+              notify?.(
+                isEn
+                  ? `Scheduled "${alert.title}" for today at ${alert.suggestedTime}`
+                  : `تم تثبيت «${alert.title}» اليوم الساعة ${alert.suggestedTime}`,
+              );
+            }}
+            onPullGoalStepToToday={(alert: NeglectedGoalAlert) => {
+              if (tasks.some((t) => t.title.trim() === alert.nextStepTitle.trim() && (!t.scheduledDate || t.scheduledDate === now))) return;
+              const newTask: Task = {
+                id: `goal-pull:${alert.goalId}:${alert.nextStepId ?? 'step'}:${now}`,
+                title: alert.nextStepTitle,
+                period: 'daily',
+                done: false,
+                optional: false,
+                scheduledDate: now,
+                sourceLabel: alert.goalTitle,
+              };
+              onTasks([...tasks, newTask]);
+              notify?.(
+                isEn
+                  ? `Added "${alert.nextStepTitle}" from "${alert.goalTitle}" to today`
+                  : `أُضيفت «${alert.nextStepTitle}» من هدف «${alert.goalTitle}» إلى مهام اليوم`,
+              );
+            }}
+            onCarryRemainingToTomorrow={(taskIds: string[], nextDateKey: string) => {
+              if (taskIds.length === 0) return;
+              const idSet = new Set(taskIds);
+              onTasks(tasks.map((t) => (idSet.has(t.id) ? {...t, scheduledDate: nextDateKey} : t)));
+              const nextSchedules = {...taskSchedules};
+              let touched = false;
+              for (const id of taskIds) {
+                const existing = nextSchedules[id];
+                if (existing) {
+                  nextSchedules[id] = {...existing, initialDate: nextDateKey, confirmedDate: nextDateKey};
+                  touched = true;
+                }
+              }
+              if (touched) {
+                onTaskSchedules(nextSchedules);
+                notifyNativePrefsChanged();
+              }
+              notify?.(
+                isEn
+                  ? `Carried ${taskIds.length} remaining tasks to tomorrow`
+                  : `تم ترحيل ${taskIds.length} مهام متبقية إلى الغد`,
+              );
+            }}
+            onAddSeasonalTask={(prompt: SeasonalPrompt) => {
+              const title = isEn ? prompt.actionTaskTitleEn : prompt.actionTaskTitleAr;
+              if (tasks.some((t) => t.title.trim() === prompt.actionTaskTitleAr || t.title.trim() === prompt.actionTaskTitleEn)) return;
+              const newTask: Task = {
+                id: `season:${prompt.id}:${now}`,
+                title,
+                period: 'daily',
+                done: false,
+                optional: false,
+                scheduledDate: now,
+                sourceLabel: isEn ? 'Blessed Season' : 'موسم طاعة',
+              };
+              onTasks([...tasks, newTask]);
+              notify?.(isEn ? `Added "${title}" to today’s tasks` : `أُضيفت «${title}» إلى مهام اليوم`);
+            }}
+            onUpdateGoal={(nextGoal) => onGoals(goals.map((g) => (g.id === nextGoal.id ? nextGoal : g)))}
+            onUpdateWird={onUpdateWird}
+          />
+        </Suspense>
+      )}
+
           {isTodayView && allItems.length > 0 && (() => {
         const next = (nextUpItems[0] ?? untimedItems[0] ?? laterTodayItems[0] ?? missedItems[0]) as Task & {goalId?: string; stepId?: string};
         if (!next) return null;
         const nextSchedule = taskSchedules[next.id];
         const nextTime = nextSchedule?.confirmedTime ?? nextSchedule?.initialTime ?? '';
+        const nextDisplayTitle = isEn ? (translateUiPhrase(next.title) ?? next.title) : next.title;
         return (
           <div className="agenda-nextup-strip">
             <div className="agenda-nextup-copy">
               <span className="agenda-nextup-eyebrow">{isEn ? 'Next Up' : 'التالي'}</span>
-              <strong className="agenda-nextup-title">{next.title}</strong>
+              <strong className="agenda-nextup-title">{nextDisplayTitle}</strong>
               <span className="agenda-nextup-meta agenda-nums">{nextTime ? timeLabel(nextTime, locale) : (isEn ? 'Unscheduled' : 'بلا وقت محدد')}</span>
             </div>
             <button
               type="button"
               className="agenda-nextup-done"
-              aria-label={isEn ? `Complete ${next.title}` : `إنجاز ${next.title}`}
+              aria-label={isEn ? `Complete ${nextDisplayTitle}` : `إنجاز ${next.title}`}
               onClick={() => (next.goalId && next.stepId
                 ? completeGoal(next.goalId, next.stepId, next.title, next.scheduledDate)
                 : requestComplete(next as Task))}

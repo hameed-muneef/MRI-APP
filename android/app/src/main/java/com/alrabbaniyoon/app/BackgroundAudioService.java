@@ -584,6 +584,19 @@ public class BackgroundAudioService extends Service {
         }
     }
 
+    /** Confines local audio paths to this app's own filesDir or cacheDir (no arbitrary filesystem reads). */
+    private boolean isAllowedLocalAudioFile(File file) {
+        if (file == null || !file.isFile() || !file.canRead()) return false;
+        try {
+            String canonical = file.getCanonicalPath();
+            String filesRoot = getFilesDir().getCanonicalPath() + File.separator;
+            String cacheRoot = getCacheDir().getCanonicalPath() + File.separator;
+            return canonical.startsWith(filesRoot) || canonical.startsWith(cacheRoot);
+        } catch (IOException ignored) {
+            return false;
+        }
+    }
+
     private File getAudioCacheDir() {
         File dir = new File(getCacheDir(), "audio_cache");
         if (!dir.exists()) {
@@ -713,7 +726,7 @@ public class BackgroundAudioService extends Service {
             String filePath = Uri.parse(rawUrl).getPath();
             if (filePath != null && !filePath.isEmpty()) {
                 File direct = new File(filePath);
-                if (direct.isFile() && direct.canRead()) {
+                if (isAllowedLocalAudioFile(direct)) {
                     return ResolvedSource.file(direct);
                 }
             }
@@ -737,10 +750,10 @@ public class BackgroundAudioService extends Service {
         boolean isHttp = lower.startsWith("http://") || lower.startsWith("https://");
         if (!isHttp) {
             String cleanPath = stripQueryAndFragment(rawUrl).replaceFirst("^(?:\\./)+", "");
-            // Check real device file path first (e.g. /data/user/0/... or /storage/...)
+            // Check app-owned device file path first (confined to filesDir/cacheDir)
             if (cleanPath.startsWith("/")) {
                 File directFile = new File(cleanPath);
-                if (directFile.isFile() && directFile.canRead()) {
+                if (isAllowedLocalAudioFile(directFile)) {
                     return ResolvedSource.file(directFile);
                 }
             }
@@ -838,7 +851,14 @@ public class BackgroundAudioService extends Service {
                     if (location == null || location.trim().isEmpty()) {
                         throw new IOException("Redirect without Location (HTTP " + code + ")");
                     }
-                    currentUrl = new URL(currentUrl, location.trim());
+                    URL nextUrl = new URL(currentUrl, location.trim());
+                    String proto = nextUrl.getProtocol() != null ? nextUrl.getProtocol().toLowerCase(Locale.US) : "";
+                    if ("http".equals(proto)) {
+                        nextUrl = new URL("https", nextUrl.getHost(), nextUrl.getPort(), nextUrl.getFile());
+                    } else if (!"https".equals(proto)) {
+                        throw new IOException("Unsupported redirect scheme: " + proto);
+                    }
+                    currentUrl = nextUrl;
                     continue;
                 }
 

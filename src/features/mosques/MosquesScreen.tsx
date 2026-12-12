@@ -12,6 +12,8 @@ import { canChangeMosqueLocation, visibleMosques } from '../../subscription/gate
 import SubscriptionPrompt from '../../subscription/SubscriptionPrompt';
 import type { QiblaCity } from '../../lib/qibla-cities';
 import { useLocale } from '../../i18n/locale';
+import { cityLabel, countryLabel, localizedPlaceName } from '../../i18n/display-names';
+import { localizeLocationMessage } from '../../i18n/location-messages';
 import MosqueCard from './MosqueCard';
 import { openMosqueDirections } from './maps-launcher';
 import {
@@ -103,7 +105,7 @@ export default function MosquesScreen({ notify, onOpenLicenses }: MosquesScreenP
     selectManualLocation(city.lat, city.lon, `${city.name}، ${city.country}`);
     setShowManualPicker(false);
     setCityQuery('');
-    notify?.(isEn ? `Selected ${city.name}` : `تم اختيار ${city.name}`);
+    notify?.(isEn ? `Selected ${cityLabel(city.name, true)}` : `تم اختيار ${city.name}`);
   };
 
   const handleOpenMaps = async (mosque: NearbyMosque) => {
@@ -175,7 +177,7 @@ export default function MosquesScreen({ notify, onOpenLicenses }: MosquesScreenP
 
       {stage === 'denied' && !coords && (
         <PermissionDeniedCard
-          message={geoError ?? (isEn ? 'Location access was not granted.' : 'لم يُسمح بالوصول إلى الموقع.')}
+          message={geoError ? localizeLocationMessage(geoError, isEn) : (isEn ? 'Location access was not granted.' : 'لم يُسمح بالوصول إلى الموقع.')}
           canOpenSettings={isNative}
           onOpenSettings={handleOpenSettings}
           onRetry={requestGps}
@@ -185,7 +187,7 @@ export default function MosquesScreen({ notify, onOpenLicenses }: MosquesScreenP
 
       {(stage === 'unsupported' || stage === 'geo-error') && !coords && (
         <PermissionDeniedCard
-          message={geoError ?? (isEn ? 'Unable to detect location.' : 'تعذر تحديد الموقع.')}
+          message={geoError ? localizeLocationMessage(geoError, isEn) : (isEn ? 'Unable to detect location.' : 'تعذر تحديد الموقع.')}
           canOpenSettings={false}
           onOpenSettings={handleOpenSettings}
           onRetry={requestGps}
@@ -212,7 +214,7 @@ export default function MosquesScreen({ notify, onOpenLicenses }: MosquesScreenP
           onSelectCountry={(country) => {
             selectCountryFallback(country);
             setShowManualPicker(false);
-            notify?.(isEn ? `Selected ${country.code.toUpperCase()}` : `تم اختيار ${country.nameAr}`);
+            notify?.(isEn ? `Selected ${countryLabel(country.nameAr, true)}` : `تم اختيار ${country.nameAr}`);
           }}
         />
       )}
@@ -228,7 +230,7 @@ export default function MosquesScreen({ notify, onOpenLicenses }: MosquesScreenP
                     {isEn
                       ? (coords.source === 'gps'
                         ? `Current GPS Location${typeof coords.accuracy === 'number' && coords.accuracy > 0 ? ` · accuracy ±${formatDist(coords.accuracy)}` : ''}`
-                        : (coords.label || 'Selected Location'))
+                        : (coords.label ? localizedPlaceName(coords.label, true) : 'Selected Location'))
                       : describeLocationSource({
                           source: coords.source === 'gps' ? 'device' : 'manual',
                           accuracy: coords.accuracy,
@@ -379,7 +381,7 @@ export default function MosquesScreen({ notify, onOpenLicenses }: MosquesScreenP
           {!loadingData && dataError && (
             <section className="panel mosque-state-card warn" role="alert">
               <h2>{isEn ? 'Unable to load mosque data' : 'تعذر تحميل بيانات المساجد'}</h2>
-              <p>{dataError}</p>
+              <p>{localizeLocationMessage(dataError, isEn)}</p>
               <div className="mosque-state-actions">
                 <button type="button" className="primary" onClick={retrySearch}>
                   <RefreshCw size={16} aria-hidden="true" />

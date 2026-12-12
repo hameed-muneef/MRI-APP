@@ -6,6 +6,7 @@ import type {QuranAsset, QuranVerse} from '../../quran/types';
 import {showsBasmala, surahInfo, toArabicNumber, verseBody, verseMarker} from '../../quran/content';
 import {toLatinDigits} from '../../lib/ui-numbers';
 import {useLocale} from '../../i18n/locale';
+import {translateUiPhrase} from '../../i18n/phrase-map';
 
 export type PageBlock = {page: number; verses: QuranVerse[]};
 
@@ -71,7 +72,7 @@ export const MushafPageList = function MushafPageList({asset, pages, surahStarts
       </div>;
     })}
   </div>
-  <p className="mf-source">{isEn ? `Uthmani script from ${asset.source} · Hafs 'an 'Asim narration.` : `النص العثماني من ${asset.source} · رواية ${asset.narration}. `}</p>
+  <p className="mf-source">{isEn ? `Uthmani script from ${translateUiPhrase(asset.source) ?? asset.source} · Hafs 'an 'Asim narration.` : `النص العثماني من ${asset.source} · رواية ${asset.narration}. `}</p>
   </>;
 };
 

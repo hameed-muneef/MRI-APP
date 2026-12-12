@@ -1703,11 +1703,11 @@ html[data-theme="dark"] .refl-confirm-delete {
   border-color: rgba(246, 200, 205, 0.32);
 }
 
-/* تباين تاب «وقفة اليوم» النشط في الثيم الفاتح: كان النص #1F2A2A على أخضر #1E6F5C = 2.43:1 */
-html:root:root:root:root[data-theme="light"] #root .app.app main.main .refl-inner-tabs button.is-active,
-html:root:root:root:root[data-theme="light"] #root .app.app main.main .refl-inner-tabs button.is-active :is(span, svg, path, strong) {
+/* تباين التبويبات والأزرار النشطة في المحاسبة في الثيم الفاتح: كان النص #1F2A2A على أخضر #1E6F5C = 2.43:1 */
+html:root:root:root:root[data-theme="light"] #root .app.app main.main :is(.refl-inner-tabs button.is-active, .refl-mode-switch button.is-active, .refl-period-pills button.is-active, .refl-duration-btn.is-active, .refl-mark-btn.is-done.is-active, .refl-mood-chip.is-active, .refl-prompt-chip.is-active),
+html:root:root:root:root[data-theme="light"] #root .app.app main.main :is(.refl-inner-tabs button.is-active, .refl-mode-switch button.is-active, .refl-period-pills button.is-active, .refl-duration-btn.is-active, .refl-mark-btn.is-done.is-active, .refl-mood-chip.is-active, .refl-prompt-chip.is-active) :is(span, svg, path, strong) {
   color: #FFFFFF !important;
 }
-html:root:root:root:root[data-theme="light"] #root .app.app main.main .refl-inner-tabs button.is-active :is(svg, path) {
+html:root:root:root:root[data-theme="light"] #root .app.app main.main :is(.refl-inner-tabs button.is-active, .refl-mode-switch button.is-active, .refl-period-pills button.is-active, .refl-duration-btn.is-active, .refl-mark-btn.is-done.is-active, .refl-mood-chip.is-active, .refl-prompt-chip.is-active) :is(svg, path) {
   stroke: #FFFFFF !important;
 }

@@ -16,6 +16,24 @@ const formatters=((): Formatters|undefined=>{
   }catch{return undefined}
 })();
 
+export type HijriOffsetDays = -2 | -1 | 0 | 1 | 2;
+
+export function clampHijriOffset(offset?: number): HijriOffsetDays {
+  if (typeof offset !== 'number' || !Number.isFinite(offset)) return 0;
+  const rounded = Math.round(offset);
+  if (rounded <= -2) return -2;
+  if (rounded === -1) return -1;
+  if (rounded === 1) return 1;
+  if (rounded >= 2) return 2;
+  return 0;
+}
+
+function applyDayOffset(date: Date, offsetDays = 0): Date {
+  const shift = clampHijriOffset(offsetDays);
+  if (shift === 0) return date;
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate() + shift, 12);
+}
+
 // يقبل كائن Date أو نصًا ميلاديًا بصيغة YYYY-MM-DD أو رقمًا زمنيًا، ويعيد نصًا عربيًا أو إنجليزيًا أو undefined عند التعذر.
 function resolveDefaultLocale():'ar'|'en'{
   if(typeof document!=='undefined'&&document.documentElement?.lang==='en')return 'en';
@@ -25,10 +43,15 @@ function resolveDefaultLocale():'ar'|'en'{
   return 'ar';
 }
 
-export function hijriDate(date:Date|string|number=new Date(),locale:'ar'|'en'=resolveDefaultLocale()):string|undefined{
+export function hijriDate(
+  date:Date|string|number=new Date(),
+  locale:'ar'|'en'=resolveDefaultLocale(),
+  offsetDays=0,
+):string|undefined{
   try{
-    const parsed=date instanceof Date?date:typeof date==='number'?new Date(date):new Date(`${date}T12:00:00`);
-    if(!formatters||!Number.isFinite(parsed.getTime()))return undefined;
+    const base=date instanceof Date?date:typeof date==='number'?new Date(date):new Date(`${date}T12:00:00`);
+    if(!formatters||!Number.isFinite(base.getTime()))return undefined;
+    const parsed=applyDayOffset(base,offsetDays);
     const parts=formatters.text.formatToParts(parsed);
     const day=parts.find(part=>part.type==='day')?.value;
     const month=parts.find(part=>part.type==='month')?.value;
@@ -48,3 +71,34 @@ export function hijriDate(date:Date|string|number=new Date(),locale:'ar'|'en'=re
     return Number.isInteger(number)&&name?`${day} ${name}`:undefined;
   }catch{return undefined}
 }
+
+/** Numeric Umm al-Qura day (1..30) and month (1..12) for seasonal Sunnah reminders, with optional moon-sighting offset (-2..+2). */
+export function hijriParts(date:Date=new Date(),offsetDays=0):{day:number;month:number}|undefined{
+  try{
+    if(!formatters||!Number.isFinite(date.getTime()))return undefined;
+    const shifted=applyDayOffset(date,offsetDays);
+    const parts=formatters.text.formatToParts(shifted);
+    const day=Number(parts.find(part=>part.type==='day')?.value);
+    const month=Number(formatters.numeric.format(shifted));
+    if(!Number.isInteger(day)||day<1||day>30||!Number.isInteger(month)||month<1||month>12)return undefined;
+    return {day,month};
+  }catch{return undefined}
+}
+
+/**
+ * Days on which voluntary fasting is prohibited in Islamic jurisprudence (أيام يحرم صيامها):
+ * - Eid al-Fitr (1 Shawwal)
+ * - Eid al-Adha (10 Dhul-Hijjah)
+ * - Days of Tashriq (11, 12, 13 Dhul-Hijjah)
+ */
+export function isProhibitedFastingHijri(hijri:{day:number;month:number}|undefined):boolean{
+  if(!hijri)return false;
+  if(hijri.month===10&&hijri.day===1)return true;
+  if(hijri.month===12&&hijri.day>=10&&hijri.day<=13)return true;
+  return false;
+}
+
+export function isProhibitedFastingDate(date:Date=new Date(),offsetDays=0):boolean{
+  return isProhibitedFastingHijri(hijriParts(date,offsetDays));
+}
+

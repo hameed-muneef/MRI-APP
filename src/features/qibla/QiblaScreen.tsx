@@ -12,6 +12,7 @@ import { describeLocationSource } from '../../lib/location-source';
 import { useLocale } from '../../i18n/locale';
 import CompassDial from './CompassDial';
 import {cityLabel, countryLabel, localizedPlaceName} from '../../i18n/display-names';
+import {localizeLocationMessage} from '../../i18n/location-messages';
 
 interface Props { notify?: (t: string) => void; }
 
@@ -117,7 +118,7 @@ export default function QiblaScreen({ notify }: Props) {
       case 'loading': return isEn ? 'Detecting your location…' : 'جارٍ تحديد موقعك…';
       case 'denied': return isEn ? 'Location access was not granted.' : 'لم يُسمح بالوصول للموقع.';
       case 'unsupported': return isEn ? 'Geolocation is not supported.' : 'تحديد الموقع غير مدعوم.';
-      case 'error': return geo.error ?? (isEn ? 'Unable to determine location.' : 'تعذر تحديد الموقع.');
+      case 'error': return geo.error ? localizeLocationMessage(geo.error, isEn) : (isEn ? 'Unable to determine location.' : 'تعذر تحديد الموقع.');
       default: return '';
     }
   };
@@ -126,7 +127,11 @@ export default function QiblaScreen({ notify }: Props) {
     central.setManual(c.lat, c.lon, `${c.name}، ${c.country}`);
     setShowPicker(false);
     setQuery('');
-    notify?.(isEn ? `Selected ${c.name}, ${c.country} — applied across the app` : `تم اختيار ${c.name}، ${c.country} — ستُستخدم في كل أجزاء التطبيق`);
+    notify?.(
+      isEn
+        ? `Selected ${cityLabel(c.name, true)}, ${countryLabel(c.country, true)} — applied across the app`
+        : `تم اختيار ${c.name}، ${c.country} — ستُستخدم في كل أجزاء التطبيق`,
+    );
   };
 
   const handleUseGps = () => {
@@ -145,8 +150,30 @@ export default function QiblaScreen({ notify }: Props) {
   };
 
   const filtered = searchCities(query);
+  const cityPicker = (
+    <div className="qibla-picker">
+      <input
+        type="search"
+        className="qibla-picker-input"
+        placeholder={isEn ? 'Search for a city…' : 'ابحث عن مدينة…'}
+        value={query}
+        onChange={(e) => setQuery(e.target.value)}
+        autoFocus
+      />
+      <ul className="qibla-picker-list">
+        {filtered.map((c) => (
+          <li key={`${c.name}-${c.country}`}>
+            <button type="button" onClick={() => handleSelectCity(c)}>
+              {cityLabel(c.name, isEn)} <small>{countryLabel(c.country, isEn)}</small>
+            </button>
+          </li>
+        ))}
+        {filtered.length === 0 && <li className="muted">{isEn ? 'No results.' : 'لا نتائج.'}</li>}
+      </ul>
+    </div>
+  );
 
-  // إحداثيات موجودة بس غير صالحة: بنقول صريح إن مفيش اتجاه، بدل ما نعرض «شمال» كأنه قبلة.
+  // إحداثيات موجودة لكنها غير صالحة: نوضح غياب الاتجاه بدل عرض «شمال» كأنه قبلة.
   if (coords !== null && qibla === null) {
     return (
       <div className="qibla-page">
@@ -156,21 +183,22 @@ export default function QiblaScreen({ notify }: Props) {
         <div className="qibla-card">
           <div className="qibla-nolocation" role="status">
             <MapPin size={24} aria-hidden="true" />
-            <strong>{isEn ? 'No usable location fix' : 'مفيش إحداثيات موقع صالحة'}</strong>
+            <strong>{isEn ? 'No usable location fix' : 'لا توجد إحداثيات موقع صالحة'}</strong>
             <span>
               {isEn
                 ? 'The location reading is not valid, so we cannot calculate the Qibla direction. Pick your city or get a new location fix.'
-                : 'قراءة الموقع غير صالحة، فمش قادرين نحسب اتجاه القبلة. اختر مدينتك أو حدّد موقعك من جديد.'}
+                : 'قراءة الموقع غير صالحة، فلا يمكن حساب اتجاه القبلة حاليًا. اختر مدينتك أو حدّد موقعك من جديد.'}
             </span>
           </div>
           <div className="qibla-actions">
-            <button className="soft-btn" onClick={() => setShowPicker(true)}>
+            <button type="button" className="soft-btn" onClick={() => setShowPicker((v) => !v)}>
               <MapPin size={16} /> {isEn ? 'Choose your city' : 'اختر مدينتك'}
             </button>
-            <button className="soft-btn" onClick={handleUseGps}>
+            <button type="button" className="soft-btn" onClick={handleUseGps}>
               <Compass size={16} /> {isEn ? 'Use my location' : 'استخدم موقعي'}
             </button>
           </div>
+          {showPicker && cityPicker}
         </div>
       </div>
     );
@@ -324,14 +352,20 @@ export default function QiblaScreen({ notify }: Props) {
         </div>
       )}
 
-      {(geo.status !== 'ready' || geo.error) && !manualCity && (
-        <div className="qibla-banner info">
-          {statusText(geo.status)}
-          {geo.error && geo.status !== 'loading' && geo.status !== 'error' && geo.error !== statusText(geo.status)
-            ? ` ${geo.error}`
-            : ''}
-        </div>
-      )}
+      {(geo.status !== 'ready' || geo.error) && !manualCity && (() => {
+        const baseStatus = statusText(geo.status);
+        const localizedErr = geo.error ? localizeLocationMessage(geo.error, isEn) : '';
+        const showExtraErr = Boolean(
+          localizedErr
+          && geo.status !== 'loading'
+          && geo.status !== 'error'
+          && localizedErr !== baseStatus,
+        );
+        const bannerText = showExtraErr && baseStatus && localizedErr.startsWith(baseStatus)
+          ? localizedErr
+          : `${baseStatus}${showExtraErr ? ` ${localizedErr}` : ''}`;
+        return <div className="qibla-banner info">{bannerText}</div>;
+      })()}
 
       <div className="qibla-actions">
         {geo.status === 'denied' && Capacitor.isNativePlatform() && (
@@ -358,28 +392,7 @@ export default function QiblaScreen({ notify }: Props) {
         </p>
       ) : null}
 
-      {showPicker && (
-        <div className="qibla-picker">
-          <input
-            type="search"
-            className="qibla-picker-input"
-            placeholder={isEn ? 'Search for a city…' : 'ابحث عن مدينة…'}
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            autoFocus
-          />
-          <ul className="qibla-picker-list">
-            {filtered.map((c) => (
-              <li key={`${c.name}-${c.country}`}>
-                <button onClick={() => handleSelectCity(c)}>
-                  {cityLabel(c.name, isEn)} <small>{countryLabel(c.country, isEn)}</small>
-                </button>
-              </li>
-            ))}
-            {filtered.length === 0 && <li className="muted">{isEn ? 'No results.' : 'لا نتائج.'}</li>}
-          </ul>
-        </div>
-      )}
+      {showPicker && cityPicker}
 
       {manualCity && (
         <button className="soft-btn qibla-reset" onClick={handleUseGps}>

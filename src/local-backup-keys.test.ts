@@ -43,6 +43,8 @@ const KEPT_ON_CLEAR = new Set([
 const IGNORED_KEYS = new Set([
   'workbox-precache-v2', // كاش الـservice worker
   'rabbani-open-notif-section', // sessionStorage فقط
+  'rb.coach.launchCount.v1', // عدّاد فتحات التطبيق لتنويع الحكم تلقائيًا
+  'rb.coach.sessionSeed.v1', // بذرة الجلسة في sessionStorage فقط
 ]);
 
 describe('قائمة مفاتيح بيانات المستخدم', () => {

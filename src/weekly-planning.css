@@ -176,7 +176,7 @@
   text-overflow: ellipsis;
 }
 .agenda-nextup-meta { font-size: 0.78rem; color: var(--ink-soft, #6b6153); }
-.agenda-nextup-done {
+#root .app button.agenda-nextup-done {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -185,10 +185,13 @@
   border: 0;
   border-radius: 12px;
   background: var(--brand, #2f6b4f);
-  color: #fff;
+  color: #ffffff;
   font-size: 0.88rem;
   font-weight: 700;
   flex: 0 0 auto;
+}
+#root .app button.agenda-nextup-done :is(span, svg) {
+  color: #ffffff;
 }
 
 .today-task-card.today-task-card { padding: 10px 12px; margin-bottom: 8px; }

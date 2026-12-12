@@ -76,7 +76,7 @@ export function AppShell({shell, canRenderView, children}: {shell: AppShellConte
           </span>
           <span>
             <strong>{isEn ? 'Al-Rabbaniyyun' : 'الرَّبَّانِيُّون'}</strong>
-            <small>{isEn ? 'Guided by Quran & Sunnah' : 'على هدي الكتاب والسنة'}</small>
+            {!isEn && <small>على هدي الكتاب والسنة</small>}
           </span>
         </button>
         <div className="side-label">{isEn ? 'Your Journey' : 'مسيرتك'}</div>
@@ -156,8 +156,15 @@ export function AppShell({shell, canRenderView, children}: {shell: AppShellConte
                 <img src="/brand/book-mark.svg" alt="" />
               </span>
               <span className="topbar-brand-text">
-                <span className="topbar-brand-name" dir="rtl" lang="ar" data-no-translate="true">الرَّبَّانِيُّون</span>
-                {isHome && <span className="topbar-brand-sub">{isEn ? 'Guided by Quran & Sunnah' : 'على هدي الكتاب والسنة'}</span>}
+                <span
+                  className="topbar-brand-name"
+                  dir={isEn ? 'ltr' : 'rtl'}
+                  lang={isEn ? 'en' : 'ar'}
+                  data-no-translate="true"
+                >
+                  {isEn ? 'Al-Rabbaniyyun' : 'الرَّبَّانِيُّون'}
+                </span>
+                {isHome && !isEn && <span className="topbar-brand-sub">على هدي الكتاب والسنة</span>}
               </span>
             </button>
             {!isHome && <strong className="crumb-current">{crumbs[view]}</strong>}

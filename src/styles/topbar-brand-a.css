@@ -54,9 +54,9 @@ html:root:root:root:root:root[data-theme] #root .app.app main.main header.topbar
   border: 0 !important;
   box-shadow: none !important;
   border-radius: 999px !important;
-  width: 38px !important;
+  width: var(--topbar-pill-btn-w, 38px) !important;
   height: 44px !important;
-  min-width: 38px !important;
+  min-width: var(--topbar-pill-btn-w, 38px) !important;
   min-height: 44px !important;
   padding: 0 !important;
   display: inline-flex !important;

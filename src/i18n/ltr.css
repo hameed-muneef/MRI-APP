@@ -161,19 +161,31 @@ html[dir='ltr'] .section-head {
   text-align: start;
 }
 
-/* The brand name is Arabic in both languages, so it keeps the Arabic serif face and
-   the same size it has in Arabic mode; only the crumb title needs LTR-specific fitting. */
+/* English topbar brand wordmark & responsive header balance (zero !important) */
+html[dir='ltr'] {
+  --topbar-brand-font: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --topbar-brand-size: clamp(0.94rem, 3.6vw, 1.14rem);
+}
+
+html[dir='ltr'] .topbar-brand-name {
+  direction: ltr;
+  unicode-bidi: isolate;
+  letter-spacing: -0.015em;
+  white-space: nowrap;
+}
+
 @media (max-width: 480px) {
-  html[dir='ltr'] .topbar-brand-name {
-    white-space: nowrap;
+  html[dir='ltr'] {
+    --topbar-pill-btn-w: 34px;
+    --topbar-brand-size: clamp(0.9rem, 3.8vw, 1.02rem);
   }
 
-  html[dir='ltr'] .topbar-title {
-    font-size: 0.94rem;
-    max-width: 145px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+  html[dir='ltr'] .topbar .crumb-current {
+    font-size: 0.88rem;
+    line-height: 1.25;
+    overflow-wrap: break-word;
+    word-break: normal;
+    hyphens: none;
   }
 }
 
