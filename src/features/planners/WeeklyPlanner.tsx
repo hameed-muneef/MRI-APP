@@ -1,8 +1,9 @@
 import {useState} from 'react';
-import {CalendarDays,Crown,Plus,Trash2} from 'lucide-react';
+import {CalendarDays,CalendarRange,Check,Crown,Plus,Trash2} from 'lucide-react';
 import type {Task} from '../../app-state';
 import {isTaskDone,markTaskDone} from '../../task-periods';
 import {goalIsoWeek,goalPeriodKey,goalWeekKey,goalWeeksInYear} from '../../goal-plan';
+import {localDateKey} from '../../day-tracking';
 import {parseWeek,scheduleTask,weekDays} from '../../weekly-planning';
 import {hijriDate} from '../../hijri';
 import {uid} from '../../id';
@@ -12,6 +13,8 @@ import SubscriptionPrompt from '../../subscription/SubscriptionPrompt';
 import {useLocale, type Locale} from '../../i18n/locale';
 import {translateUiPhrase} from '../../i18n/phrase-map';
 import '../../weekly-planning.css';
+import '../tasks/task-source-accents.css';
+import '../tasks/task-composer-cards.css';
 
 type Props={tasks:Task[];onTasks:(tasks:Task[])=>void};
 
@@ -35,8 +38,17 @@ export default function WeeklyPlanner({tasks,onTasks}:Props){
   const [weekStart,setWeekStart]=useState(()=>goalPeriodKey('weekly'));
   const [title,setTitle]=useState('');
   const [day,setDay]=useState('');
+  const [addedNotice,setAddedNotice]=useState('');
   const selected=goalIsoWeek(weekStart);
   const days=weekDays(weekStart);
+  const todayKey=localDateKey();
+  const fridayDate=days.find(d=>new Date(`${d}T12:00:00`).getDay()===5);
+  const quickDayOptions:Array<{value:string;label:string}>=[
+    {value:'',label:isEn?'Any day':'خلال الأسبوع'},
+    ...(days.includes(todayKey)?[{value:todayKey,label:isEn?'Today':'اليوم'}]:[]),
+    ...(fridayDate&&fridayDate!==todayKey?[{value:fridayDate,label:isEn?'Friday':'الجمعة'}]:[]),
+    ...(days[6]&&days[6]!==todayKey&&days[6]!==fridayDate?[{value:days[6],label:isEn?'End of week':'نهاية الأسبوع'}]:[]),
+  ];
   const visible=tasks.filter(task=>task.weekStart===weekStart);
   const unscheduled=tasks.filter(task=>!task.weekStart);
   const changeWeek=(start:string)=>{setWeekStart(start);setDay('')};
@@ -90,23 +102,41 @@ export default function WeeklyPlanner({tasks,onTasks}:Props){
     </section>
     <section className="panel" aria-label={isEn?'Tasks for Selected Week':'مهام الأسبوع المختار'}>
       <div className="panel-head"><h2>{isEn?`Week ${selected.week} Tasks`:`مهام الأسبوع ${selected.week.toLocaleString(numLocale)}`}</h2></div>
-      <form className="weekly-add" onSubmit={event=>{event.preventDefault();if(!allowed){setShowPlans(true);return;}if(!title.trim())return;onTasks([...tasks,scheduleTask({id:uid(),title:title.trim(),period:'weekly',done:false,optional:true},weekStart,day)]);setTitle('')}}>
-        <label>
-          {isEn?'Task':'المهمة'}
-          <input required={allowed} aria-label={isEn?'Weekly task':'المهمة الأسبوعية'} placeholder={isEn?'What would you like to accomplish?':'ما الذي تريد إنجازه؟'} value={title} onChange={event=>setTitle(event.target.value)}/>
+      <form className="weekly-add task-composer-card" data-source-kind="weekly" onSubmit={event=>{event.preventDefault();if(!allowed){setShowPlans(true);return;}if(!title.trim())return;onTasks([...tasks,scheduleTask({id:uid(),title:title.trim(),period:'weekly',done:false,optional:true},weekStart,day)]);setAddedNotice(title.trim());setTitle('')}}>
+        <div className="task-composer-head">
+          <div className="task-composer-identity">
+            <span className="task-composer-icon" aria-hidden="true"><CalendarRange size={16}/></span>
+            <strong className="task-composer-title">{isEn?'Add Weekly Task':'إضافة مهمة أسبوعية'}</strong>
+          </div>
+          <span className="task-composer-badge">{isEn?'Weekly':'أسبوعي مع الله'}</span>
+        </div>
+        <label className="task-composer-field">
+          <span>{isEn?'Task':'المهمة'}</span>
+          <input className="task-composer-title-input" required={allowed} aria-label={isEn?'Weekly task':'المهمة الأسبوعية'} placeholder={isEn?'What would you like to accomplish this week?':'مثلًا: صلة الرحم أو قراءة سورة الكهف…'} value={title} onChange={event=>setTitle(event.target.value)}/>
         </label>
-        <label>
-          {isEn?'Day (Optional)':'اليوم (اختياري)'}
-          <select aria-label={isEn?'Task day':'يوم المهمة'} value={day} onChange={event=>setDay(event.target.value)}>
-            <option value="">{isEn?'Any day this week':'خلال الأسبوع دون يوم محدد'}</option>
-            {days.map(date=><option key={date} value={date}>{formatDate(date,locale)}</option>)}
-          </select>
-        </label>
-        <button className="primary"><Plus size={18}/> {isEn?'Add Task':'إضافة المهمة'}</button>
+        <div className="task-composer-chips" role="group" aria-label={isEn?'Quick day pick':'اختيار يوم سريع'}>
+          <span className="task-composer-chips-label">{isEn?'Quick pick:':'اختيار سريع:'}</span>
+          {quickDayOptions.map(opt=>(
+            <button key={opt.value||'any'} type="button" className={`task-composer-chip${day===opt.value?' is-selected':''}`} onClick={()=>setDay(opt.value)}>{opt.label}</button>
+          ))}
+        </div>
+        <div className="task-composer-row">
+          <label className="task-composer-field">
+            <span>{isEn?'Specific Day (Optional)':'يوم محدد (اختياري)'}</span>
+            <select aria-label={isEn?'Task day':'يوم المهمة'} value={day} onChange={event=>setDay(event.target.value)}>
+              <option value="">{isEn?'Any day this week':'خلال الأسبوع دون يوم محدد'}</option>
+              {days.map(date=><option key={date} value={date}>{formatDate(date,locale)}</option>)}
+            </select>
+          </label>
+        </div>
+        <div className="task-composer-actions">
+          <button type="submit" className="task-composer-submit"><Plus size={17} aria-hidden="true"/> {isEn?'Add Task':'إضافة المهمة'}</button>
+        </div>
+        {addedNotice&&<p className="task-composer-added" role="status"><span><Check size={14} aria-hidden="true"/> {isEn?`Added “${addedNotice}” to your week & Agenda`:`أُضيفت «${addedNotice}» إلى خطتك والأجندة`}</span><button type="button" className="icon-btn" aria-label={isEn?'Close':'إغلاق'} onClick={()=>setAddedNotice('')}>✕</button></p>}
       </form>
 
       {!visible.length&&<p className="muted">{isEn?'No tasks for this week yet.':'لا توجد مهام لهذا الأسبوع بعد.'}</p>}
-      <div className="task-list">{visible.map(task=><div className="weekly-task" key={task.id}>
+      <div className="task-list">{visible.map(task=><div className="weekly-task" data-source-kind="weekly" key={task.id}>
         <div className="task">
           <label className="task-main">
             <input type="checkbox" checked={isTaskDone(task)} onChange={()=>changeTask(markTaskDone(task,!isTaskDone(task)))}/>

@@ -718,14 +718,14 @@ html[data-theme="light"]:root:root:root #root .app.app main.main .day-plan-conte
 }
 
 /* صفوف الأعمال داخل الفترة: فواصل خطية نظيفة بدل تداخل الكروت */
-html[data-theme="light"]:root:root:root #root .app.app main.main .day-plan-content .half-hour-list {
+html[data-theme="light"]:root:root:root #root .app.app main.main .day-plan-content .half-hour-list:not([data-framed-cards]) {
   padding: 0 !important;
   gap: 0 !important;
 }
-html[data-theme="light"]:root:root:root #root .app.app main.main .day-plan-content .half-hour-content {
+html[data-theme="light"]:root:root:root #root .app.app main.main .day-plan-content .half-hour-content:not([data-framed-cards]) {
   gap: 0 !important;
 }
-html[data-theme="light"]:root:root:root #root .app.app main.main .day-plan-content .planned-activity-card {
+html[data-theme="light"]:root:root:root #root .app.app main.main .day-plan-content .planned-activity-card:not([data-card-state]) {
   background: #FFFDF7 !important;
   border: 0 !important;
   border-bottom: 1px solid #E7DFCC !important;
@@ -733,10 +733,10 @@ html[data-theme="light"]:root:root:root #root .app.app main.main .day-plan-conte
   box-shadow: none !important;
   padding: 11px 16px !important;
 }
-html[data-theme="light"]:root:root:root #root .app.app main.main .day-plan-content .planned-activity-card:hover {
+html[data-theme="light"]:root:root:root #root .app.app main.main .day-plan-content .planned-activity-card:not([data-card-state]):hover {
   background: #F7FAFE !important;
 }
-html[data-theme="light"]:root:root:root #root .app.app main.main .day-plan-content .planned-activity-card.is-expanded {
+html[data-theme="light"]:root:root:root #root .app.app main.main .day-plan-content .planned-activity-card.is-expanded:not([data-card-state]) {
   background: #F4F8FE !important;
   border-top: 1px solid #D5CBB6 !important;
   border-bottom: 1.5px solid #C9BEA4 !important;

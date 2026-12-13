@@ -154,7 +154,6 @@ html:root:root:root:root:root[data-theme] #root .app.app main.main:has(.day-plan
 
 /* Nested / secondary cards inside panels: soft sage surface, no double shadow */
 html:root:root:root:root:root[data-theme] #root .app.app main.main:has(.day-planner, .today-tasks-view, .weekly-planner, .strong-goals) :is(
-  .planned-activity-card,
   .weekly-task,
   .weekly-unscheduled-card,
   .tracking-item,

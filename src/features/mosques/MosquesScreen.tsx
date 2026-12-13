@@ -1,6 +1,7 @@
 import { useEffect, useState, type CSSProperties } from 'react';
 import { Capacitor } from '@capacitor/core';
-import { Car, Footprints, LocateFixed, MapPin, RefreshCw, ShieldCheck, SlidersHorizontal, WifiOff } from 'lucide-react';
+import { Car, ChevronDown, ChevronUp, Footprints, LocateFixed, MapPin, RefreshCw, Search, ShieldCheck, SlidersHorizontal, WifiOff } from 'lucide-react';
+import './mosques-refined-cards.css';
 import { formatArabicDistance, formatMosqueCount } from '../../lib/geo';
 import { describeLocationSource } from '../../lib/location-source';
 import { openAppSettings } from '../../lib/settings-opener';
@@ -69,9 +70,12 @@ export default function MosquesScreen({ notify, onOpenLicenses }: MosquesScreenP
   const canChangeLocation = canChangeMosqueLocation(entitlement.premium, entitlement.enforced);
   const [showPlans, setShowPlans] = useState(false);
   const [showManualPicker, setShowManualPicker] = useState(false);
+  const [showCustomRadius, setShowCustomRadius] = useState(false);
+  const [mosqueQuery, setMosqueQuery] = useState('');
 
   useEffect(() => {
     setVisibleCount(20);
+    setMosqueQuery('');
   }, [coords?.latitude, coords?.longitude, radiusMeters]);
 
   const openManualPicker = () => {
@@ -123,6 +127,12 @@ export default function MosquesScreen({ notify, onOpenLicenses }: MosquesScreenP
   };
 
   const shownMosques = visibleMosques(mosques, entitlement.premium, entitlement.enforced);
+  const normalizedQuery = mosqueQuery.trim().toLowerCase();
+  const filteredMosques = normalizedQuery
+    ? shownMosques.filter((m) =>
+        `${m.name} ${m.locationText ?? ''}`.toLowerCase().includes(normalizedQuery)
+      )
+    : shownMosques;
   // أبعد مسافة داخل النطاق المطلوب نفسه، لا أبعد عنصر معروض، حتى يصدق سطر الملخص مع النطاق المختار.
   const farthestShown = farthestMeters || (mosques.length > 0 ? mosques[mosques.length - 1].distanceMeters : 0);
   // القائمة تُقطع عند سقف الأمان فقط (مناطق كثيفة جدًا)، فنقول ذلك صراحة بدل رقم مضلِّل.
@@ -292,43 +302,10 @@ export default function MosquesScreen({ notify, onOpenLicenses }: MosquesScreenP
                   </button>
                 ))}
               </div>
-
-              <div className="mosques-radius-custom">
-                <input
-                  id="mosque-radius-km"
-                  type="range"
-                  min={0}
-                  max={100}
-                  step={1}
-                  value={sliderFromRadius(radiusMeters)}
-                  style={{ '--mq-fill': `${sliderFromRadius(radiusMeters)}%` } as CSSProperties}
-                  aria-valuetext={formatDist(radiusMeters)}
-                  onChange={(e) => setRadiusMeters(radiusFromSlider(Number(e.target.value)))}
-                />
-                <div className="mosques-radius-num-wrap">
-                  <input
-                    type="text"
-                    inputMode="decimal"
-                    dir="ltr"
-                    value={radiusDraft}
-                    aria-label={
-                      isEn
-                        ? `Distance in kilometers, from ${MIN_RADIUS_METERS / 1000} to ${MAX_RADIUS_METERS / 1000} km`
-                        : `المسافة بالكيلومتر من ${MIN_RADIUS_METERS / 1000} إلى ${MAX_RADIUS_METERS / 1000} كم`
-                    }
-                    onChange={(e) => setRadiusDraft(e.target.value)}
-                    onBlur={commitRadiusDraft}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter') e.currentTarget.blur();
-                    }}
-                  />
-                  <span>{isEn ? 'km' : 'كم'}</span>
-                </div>
-              </div>
             </div>
 
-            <div className="mosques-footer-bar">
-              <div className="mosques-mode-group" role="group" aria-label={isEn ? 'Google Maps Travel Mode' : 'وسيلة التنقل في خرائط Google'}>
+            <div className="mosques-compact-row">
+              <div className="mosques-mode-group" data-compact-mode="true" role="group" aria-label={isEn ? 'Google Maps Travel Mode' : 'وسيلة التنقل في خرائط Google'}>
                 <button
                   type="button"
                   className={`mosques-chip-btn ${travelMode === 'walking' ? 'active' : ''}`}
@@ -349,16 +326,53 @@ export default function MosquesScreen({ notify, onOpenLicenses }: MosquesScreenP
                 </button>
               </div>
 
-              {!loadingData && !outsideRegion && !dataError && canChangeLocation && (
-                <p className="mosques-results-summary">
-                  {totalWithinRadius > 0
-                    ? (isEn
-                      ? `${formatMosqueCount(totalWithinRadius, 'en')} within ${formatDist(radiusMeters)} · closest first${resultsTruncated ? ` · showing the nearest ${formatMosqueCount(mosques.length, 'en')}` : `, up to ${formatDist(farthestShown)}`}`
-                      : `${formatMosqueCount(totalWithinRadius)} ضمن ${formatDist(radiusMeters)} · مرتبة من الأقرب${resultsTruncated ? ` · نعرض أقرب ${formatMosqueCount(mosques.length)} فقط` : ` حتى ${formatDist(farthestShown)}`}`)
-                    : (isEn ? `No results within ${formatDist(radiusMeters)}` : `لا توجد نتائج ضمن ${formatDist(radiusMeters)}`)}
-                </p>
-              )}
+              <button
+                type="button"
+                className="mosques-custom-toggle"
+                aria-expanded={showCustomRadius}
+                onClick={() => setShowCustomRadius((v) => !v)}
+              >
+                <span>{isEn ? 'Custom radius' : 'تخصيص المسافة'}</span>
+                {showCustomRadius ? <ChevronUp size={15} aria-hidden="true" /> : <ChevronDown size={15} aria-hidden="true" />}
+              </button>
             </div>
+
+            {showCustomRadius && (
+              <div className="mosques-custom-drawer">
+                <div className="mosques-radius-custom">
+                  <input
+                    id="mosque-radius-km"
+                    type="range"
+                    min={0}
+                    max={100}
+                    step={1}
+                    value={sliderFromRadius(radiusMeters)}
+                    style={{ '--mq-fill': `${sliderFromRadius(radiusMeters)}%` } as CSSProperties}
+                    aria-valuetext={formatDist(radiusMeters)}
+                    onChange={(e) => setRadiusMeters(radiusFromSlider(Number(e.target.value)))}
+                  />
+                  <div className="mosques-radius-num-wrap">
+                    <input
+                      type="text"
+                      inputMode="decimal"
+                      dir="ltr"
+                      value={radiusDraft}
+                      aria-label={
+                        isEn
+                          ? `Distance in kilometers, from ${MIN_RADIUS_METERS / 1000} to ${MAX_RADIUS_METERS / 1000} km`
+                          : `المسافة بالكيلومتر من ${MIN_RADIUS_METERS / 1000} إلى ${MAX_RADIUS_METERS / 1000} كم`
+                      }
+                      onChange={(e) => setRadiusDraft(e.target.value)}
+                      onBlur={commitRadiusDraft}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') e.currentTarget.blur();
+                      }}
+                    />
+                    <span>{isEn ? 'km' : 'كم'}</span>
+                  </div>
+                </div>
+              </div>
+            )}
 
             {coarseAccuracy && (
               <p className="mosques-notice warn" role="status">
@@ -417,21 +431,71 @@ export default function MosquesScreen({ notify, onOpenLicenses }: MosquesScreenP
 
           {!loadingData && !dataError && !outsideRegion && mosques.length > 0 && (
             <section className="mosques-list" aria-label={isEn ? 'Nearest Mosques List' : 'قائمة المساجد الأقرب'}>
-              {shownMosques.slice(0, visibleCount).map((mosque, idx) => (
-                <MosqueCard
-                  key={mosque.id}
-                  mosque={mosque}
-                  rank={idx + 1}
-                  travelMode={travelMode}
-                  online={online}
-                  onOpenMaps={handleOpenMaps}
-                />
-              ))}
-              {canChangeLocation && shownMosques.length > visibleCount && (
+              <div className="mosques-list-toolbar">
+                {canChangeLocation && (
+                  <div className="mosques-list-meta">
+                    <strong>
+                      {isEn
+                        ? `${formatMosqueCount(totalWithinRadius, 'en')} within ${formatDist(radiusMeters)}`
+                        : `${formatMosqueCount(totalWithinRadius)} ضمن ${formatDist(radiusMeters)}`}
+                    </strong>
+                    <span>
+                      {isEn
+                        ? 'Closest first · approximate distances & times'
+                        : 'مرتبة من الأقرب · المسافات والوقت تقريبية'}
+                    </span>
+                  </div>
+                )}
+
+                {canChangeLocation && shownMosques.length > 5 && (
+                  <div className="mosques-filter-wrap">
+                    <Search className="mosques-filter-icon" size={16} aria-hidden="true" />
+                    <input
+                      type="search"
+                      className="mosques-filter-input"
+                      value={mosqueQuery}
+                      onChange={(e) => setMosqueQuery(e.target.value)}
+                      placeholder={isEn ? 'Filter by mosque name or area…' : 'ابحث باسم المسجد أو الحي…'}
+                      aria-label={isEn ? 'Filter mosques by name' : 'تصفية المساجد بالاسم'}
+                    />
+                    {mosqueQuery && (
+                      <button
+                        type="button"
+                        className="mosques-filter-clear"
+                        onClick={() => setMosqueQuery('')}
+                      >
+                        {isEn ? 'Clear' : 'مسح'}
+                      </button>
+                    )}
+                  </div>
+                )}
+              </div>
+
+              {filteredMosques.length === 0 ? (
+                <section className="panel mosque-state-card" role="status">
+                  <h2>{isEn ? 'No matching mosques' : 'لا توجد مساجد مطابقة'}</h2>
+                  <p>{isEn ? 'Try a different keyword or clear the filter.' : 'جرّب كلمة أخرى أو امسح البحث لعرض كل المساجد القريبة.'}</p>
+                </section>
+              ) : (
+                filteredMosques.slice(0, visibleCount).map((mosque) => {
+                  const rank = shownMosques.findIndex((m) => m.id === mosque.id) + 1;
+                  return (
+                    <MosqueCard
+                      key={mosque.id}
+                      mosque={mosque}
+                      rank={rank}
+                      travelMode={travelMode}
+                      online={online}
+                      onOpenMaps={handleOpenMaps}
+                    />
+                  );
+                })
+              )}
+              {canChangeLocation && filteredMosques.length > visibleCount && (
                 <button type="button" className="soft-btn mosques-load-more" onClick={() => setVisibleCount((n) => n + 20)}>
                   {isEn
-                    ? `Show more · ${formatMosqueCount(shownMosques.length - visibleCount, 'en')} left`
-                    : `عرض المزيد · باقي ${formatMosqueCount(shownMosques.length - visibleCount)}`}
+                    ? `Show more · ${formatMosqueCount(filteredMosques.length - visibleCount, 'en')} left`
+                    : `عرض المزيد · باقي ${formatMosqueCount(filteredMosques.length - visibleCount)}`}
                 </button>
               )}
             </section>

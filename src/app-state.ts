@@ -10,7 +10,7 @@ import {periodKey, normalizeWirds} from './wird-periods';
 export {periodKey} from './wird-periods';
 
 // أنواع الحالة المشتركة ومساعداتها، لاستخدامها في App والواجهات المستخرجة
-export type View='home'|'day'|'tasks'|'week'|'month'|'goals'|'quran'|'haramain'|'reflect'|'wird'|'profile'|'settings'|'licenses'|'payment'|'paymentHistory'|'qibla'|'mosques'|'achievement';
+export type View='home'|'day'|'tasks'|'week'|'month'|'goals'|'coach'|'quran'|'haramain'|'reflect'|'wird'|'profile'|'settings'|'licenses'|'payment'|'paymentHistory'|'qibla'|'mosques'|'achievement';
 export type Period='daily'|'weekly'|'monthly';
 // doneKey: مفتاح الفترة التي تأشر فيها المهمة («يومي مع الله» جديد يوميًا، والأسبوعي والشهري مرتبطان بفترتهما)؛ راجع task-periods.ts
 export type Task={id:string;title:string;period:Period;done:boolean;optional:boolean;weekStart?:string;monthKey?:string;scheduledDate?:string;doneKey?:string;sourceLabel?:string;source?:{groupId:string;revision:number;position:number};hifz?:{passageId:string;sessionId:string;surah:number;from:number;to:number;tail?:{surah:number;from:number;to:number}[]};plan?:{planId:string;kind:'day'|'week'|'month';step?:number}};

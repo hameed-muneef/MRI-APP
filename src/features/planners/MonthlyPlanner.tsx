@@ -1,8 +1,9 @@
 import {useState} from 'react';
-import {CalendarDays,Crown,Plus,Trash2} from 'lucide-react';
+import {Calendar,CalendarDays,Check,Crown,Plus,Trash2} from 'lucide-react';
 import type {Task} from '../../app-state';
 import {isTaskDone,markTaskDone} from '../../task-periods';
 import {goalPeriodKey} from '../../goal-plan';
+import {localDateKey} from '../../day-tracking';
 import {monthDays,scheduleMonthlyTask,moveMonthlyTask} from '../../weekly-planning';
 import {hijriDate} from '../../hijri';
 import {uid} from '../../id';
@@ -12,6 +13,8 @@ import SubscriptionPrompt from '../../subscription/SubscriptionPrompt';
 import {useLocale, type Locale} from '../../i18n/locale';
 import {translateUiPhrase} from '../../i18n/phrase-map';
 import '../../weekly-planning.css';
+import '../tasks/task-source-accents.css';
+import '../tasks/task-composer-cards.css';
 
 type Props={tasks:Task[];onTasks:(tasks:Task[])=>void};
 
@@ -33,11 +36,21 @@ export default function MonthlyPlanner({tasks,onTasks}:Props){
   const [monthKey,setMonthKey]=useState(()=>goalPeriodKey('monthly'));
   const [title,setTitle]=useState('');
   const [day,setDay]=useState('');
+  const [addedNotice,setAddedNotice]=useState('');
   const [year,month]=monthKey.split('-').map(Number);
   const monthNames=Array.from({length:12},(_,i)=>
     new Intl.DateTimeFormat(numLocale,{month:'long',calendar:'gregory'}).format(new Date(2026,i,1))
   );
   const days=monthDays(monthKey);
+  const todayKey=localDateKey();
+  const midDay=days[Math.min(14,days.length-1)];
+  const lastDay=days[days.length-1];
+  const quickDayOptions:Array<{value:string;label:string}>=[
+    {value:'',label:isEn?'Any day':'خلال الشهر'},
+    ...(days.includes(todayKey)?[{value:todayKey,label:isEn?'Today':'اليوم'}]:[]),
+    ...(midDay&&midDay!==todayKey?[{value:midDay,label:isEn?'Mid-month':'منتصف الشهر'}]:[]),
+    ...(lastDay&&lastDay!==todayKey?[{value:lastDay,label:isEn?'Month end':'نهاية الشهر'}]:[]),
+  ];
   const visible=tasks.filter(task=>task.monthKey===monthKey);
   const unscheduled=tasks.filter(task=>!task.monthKey);
   const changeMonth=(start:string)=>{setMonthKey(start);setDay('')};
@@ -91,23 +104,41 @@ export default function MonthlyPlanner({tasks,onTasks}:Props){
     </section>
     <section className="panel" aria-label={isEn?'Tasks for Selected Month':'مهام الشهر المختار'}>
       <div className="panel-head"><h2>{isEn?`Tasks for ${monthNames[month-1]}`:`مهام الشهر ${monthNames[month-1]}`}</h2></div>
-      <form className="weekly-add" onSubmit={event=>{event.preventDefault();if(!allowed){setShowPlans(true);return;}if(!title.trim())return;onTasks([...tasks,scheduleMonthlyTask({id:uid(),title:title.trim(),period:'monthly',done:false,optional:true},monthKey,day)]);setTitle('')}}>
-        <label>
-          {isEn?'Task':'المهمة'}
-          <input required={allowed} aria-label={isEn?'Monthly task':'المهمة الشهرية'} placeholder={isEn?'What would you like to accomplish?':'ما الذي تريد إنجازه؟'} value={title} onChange={event=>setTitle(event.target.value)}/>
+      <form className="weekly-add task-composer-card" data-source-kind="monthly" onSubmit={event=>{event.preventDefault();if(!allowed){setShowPlans(true);return;}if(!title.trim())return;onTasks([...tasks,scheduleMonthlyTask({id:uid(),title:title.trim(),period:'monthly',done:false,optional:true},monthKey,day)]);setAddedNotice(title.trim());setTitle('')}}>
+        <div className="task-composer-head">
+          <div className="task-composer-identity">
+            <span className="task-composer-icon" aria-hidden="true"><Calendar size={16}/></span>
+            <strong className="task-composer-title">{isEn?'Add Monthly Task':'إضافة مهمة شهرية'}</strong>
+          </div>
+          <span className="task-composer-badge">{isEn?'Monthly':'شهري مع الله'}</span>
+        </div>
+        <label className="task-composer-field">
+          <span>{isEn?'Task':'المهمة'}</span>
+          <input className="task-composer-title-input" required={allowed} aria-label={isEn?'Monthly task':'المهمة الشهرية'} placeholder={isEn?'What milestone would you like to complete this month?':'مثلًا: ختم كتاب نافع أو صدقة شهرية…'} value={title} onChange={event=>setTitle(event.target.value)}/>
         </label>
-        <label>
-          {isEn?'Day (Optional)':'اليوم (اختياري)'}
-          <select aria-label={isEn?'Task day':'يوم المهمة'} value={day} onChange={event=>setDay(event.target.value)}>
-            <option value="">{isEn?'Any day this month':'خلال الشهر دون يوم محدد'}</option>
-            {days.map(date=><option key={date} value={date}>{formatDate(date,locale)}</option>)}
-          </select>
-        </label>
-        <button className="primary"><Plus size={18}/> {isEn?'Add Task':'إضافة المهمة'}</button>
+        <div className="task-composer-chips" role="group" aria-label={isEn?'Quick date pick':'اختيار تاريخ سريع'}>
+          <span className="task-composer-chips-label">{isEn?'Quick pick:':'اختيار سريع:'}</span>
+          {quickDayOptions.map(opt=>(
+            <button key={opt.value||'any'} type="button" className={`task-composer-chip${day===opt.value?' is-selected':''}`} onClick={()=>setDay(opt.value)}>{opt.label}</button>
+          ))}
+        </div>
+        <div className="task-composer-row">
+          <label className="task-composer-field">
+            <span>{isEn?'Specific Day (Optional)':'يوم محدد (اختياري)'}</span>
+            <select aria-label={isEn?'Task day':'يوم المهمة'} value={day} onChange={event=>setDay(event.target.value)}>
+              <option value="">{isEn?'Any day this month':'خلال الشهر دون يوم محدد'}</option>
+              {days.map(date=><option key={date} value={date}>{formatDate(date,locale)}</option>)}
+            </select>
+          </label>
+        </div>
+        <div className="task-composer-actions">
+          <button type="submit" className="task-composer-submit"><Plus size={17} aria-hidden="true"/> {isEn?'Add Task':'إضافة المهمة'}</button>
+        </div>
+        {addedNotice&&<p className="task-composer-added" role="status"><span><Check size={14} aria-hidden="true"/> {isEn?`Added “${addedNotice}” to your month & Agenda`:`أُضيفت «${addedNotice}» إلى خطتك والأجندة`}</span><button type="button" className="icon-btn" aria-label={isEn?'Close':'إغلاق'} onClick={()=>setAddedNotice('')}>✕</button></p>}
       </form>
 
       {!visible.length&&<p className="muted">{isEn?'No tasks for this month yet.':'لا توجد مهام لهذا الشهر بعد.'}</p>}
-      <div className="task-list">{visible.map(task=><div className="weekly-task" key={task.id}>
+      <div className="task-list">{visible.map(task=><div className="weekly-task" data-source-kind="monthly" key={task.id}>
         <div className="task">
           <label className="task-main">
             <input type="checkbox" checked={isTaskDone(task)} onChange={()=>changeTask(markTaskDone(task,!isTaskDone(task)))}/>

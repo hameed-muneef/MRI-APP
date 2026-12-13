@@ -74,7 +74,12 @@ export interface SmartCoachCardProps {
   achievementLog?: AchievementEntry[];
   quranPassages?: MemorizationPassage[];
   now?: Date;
+  /** Show all coach insights expanded by default (used on the dedicated Smart Coach page). */
+  expandedByDefault?: boolean;
+  /** Hide the inner Smart Coach title bar when rendered inside the dedicated Smart Coach page. */
+  hideHeader?: boolean;
   onStartFocus?: (focus: TopFocusAction) => void;
+  onOpenCoach?: () => void;
   onOpenAgenda?: () => void;
   onOpenDayPlanner?: () => void;
   onOpenReflection?: () => void;
@@ -164,7 +169,10 @@ export default function SmartCoachCard({
   achievementLog,
   quranPassages,
   now,
+  expandedByDefault = false,
+  hideHeader = false,
   onStartFocus,
+  onOpenCoach,
   onOpenAgenda,
   onOpenDayPlanner,
   onOpenReflection,
@@ -233,7 +241,7 @@ export default function SmartCoachCard({
   const [dismissedOffers, setDismissedOffers] = useState<Record<string, boolean>>({});
   const [carriedToday, setCarriedToday] = useState(false);
   const [showFavorites, setShowFavorites] = useState(false);
-  const [showMoreInsights, setShowMoreInsights] = useState(false);
+  const [showMoreInsights, setShowMoreInsights] = useState(expandedByDefault);
 
   const topOverdue = snapshot.overdueTasks[0];
   const topNeglectedGoal = snapshot.neglectedGoals[0];
@@ -754,9 +762,13 @@ export default function SmartCoachCard({
             </button>
           )}
 
-          {onOpenAgenda && cueKind !== 'overdue' && (
-            <button type="button" className="sc-btn-secondary" onClick={onOpenAgenda}>
-              <span>{isEn ? 'Full Coach in Agenda' : 'لوحة المدرّب في الأجندة'}</span>
+          {(onOpenCoach || onOpenAgenda) && cueKind !== 'overdue' && (
+            <button type="button" className="sc-btn-secondary" onClick={onOpenCoach ?? onOpenAgenda}>
+              <span>
+                {onOpenCoach
+                  ? (isEn ? 'Smart Coach Page' : 'صفحة المدرّب الذكي')
+                  : (isEn ? 'Full Coach in Agenda' : 'لوحة المدرّب في الأجندة')}
+              </span>
             </button>
           )}
         </div>
@@ -815,22 +827,26 @@ export default function SmartCoachCard({
 
   return (
     <section
-      className="sc-hub is-agenda"
+      className={`sc-hub is-agenda${hideHeader ? ' is-embedded' : ''}`}
       aria-label={isEn ? 'Smart Motivational Coach' : 'المدرّب الذكي'}
     >
-      <header className="sc-head">
-        <div className="sc-brand">
-          <span className="sc-icon-tile" aria-hidden="true">
-            <Sparkles size={20} />
-          </span>
-          <div className="sc-title-wrap">
-            <div className="sc-title-row">
-              <h2 className="sc-title">{isEn ? 'Smart Coach' : 'المدرّب الذكي'}</h2>
+      {hideHeader ? (
+        metaParts.length > 0 && <p className="sc-meta-line sc-meta-standalone">{metaParts.join(' · ')}</p>
+      ) : (
+        <header className="sc-head">
+          <div className="sc-brand">
+            <span className="sc-icon-tile" aria-hidden="true">
+              <Sparkles size={20} />
+            </span>
+            <div className="sc-title-wrap">
+              <div className="sc-title-row">
+                <h2 className="sc-title">{isEn ? 'Smart Coach' : 'المدرّب الذكي'}</h2>
+              </div>
+              <p className="sc-meta-line">{metaParts.join(' · ')}</p>
             </div>
-            <p className="sc-meta-line">{metaParts.join(' · ')}</p>
           </div>
-        </div>
-      </header>
+        </header>
+      )}
 
       <div className="sc-tabs" role="tablist" aria-label={isEn ? 'Smart Coach Sections' : 'أقسام المدرّب الذكي'}>
         <button

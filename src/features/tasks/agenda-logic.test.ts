@@ -4,14 +4,18 @@ import type {Goal} from '../../goal-plan';
 import {goalStepCompletionKey} from '../../goal-plan';
 import {periodKey} from '../../wird-periods';
 import {
+  doneDayPlanForAgenda,
   effectiveTaskScheduleDate,
   effectiveWirdScheduleDate,
+  filterDayPlanForAgenda,
   filterGoalTasksForAgenda,
   filterTasksForAgenda,
   filterWirdsForAgenda,
   goalCompletionDateFor,
   sortNonTodayAgendaItems,
 } from './agenda-logic';
+import type {DayPlan} from '../../DayPlanner';
+import type {DayRecords} from '../../day-tracking';
 
 const TODAY = '2026-12-03'; // الخميس
 const TOMORROW = '2026-12-04';
@@ -112,5 +116,79 @@ describe('agenda-logic', () => {
     const keyForOverdue = goalStepCompletionKey(goal.steps![0], goalCompletionDateFor(overdueDate, NOW));
     const keyForToday = goalStepCompletionKey(goal.steps![0], NOW);
     expect(keyForOverdue).not.toBe(keyForToday);
+  });
+
+  it('surfaces user-added DayPlanner activities (both initial and confirmed) in Agenda while hiding untouched defaults', () => {
+    const dayPlan: DayPlan = {
+      workStart: '08:00',
+      sleep: '23:00',
+      activities: {
+        'after-fajr': [
+          {id: 'after-fajr-default', title: 'أذكار الصباح', scheduleStatus: 'initial'},
+          {id: 'user-draft-1', title: 'مراجعة درس التفسير', timing: {anchor: 'منتصف الليل', offset: 6 * 60 + 45}, scheduleStatus: 'initial'},
+          {id: 'user-confirmed-2', title: 'قراءة كتاب الفقه', timing: {anchor: 'منتصف الليل', offset: 14 * 60 + 20}, scheduleStatus: 'confirmed'},
+          {id: 'confirmed:legacy-task', title: 'مهمة محقونة', timing: {anchor: 'منتصف الليل', offset: 15 * 60}},
+        ],
+        'before-fajr-30': [
+          {id: 'before-fajr-30-witr', title: 'صلاة الوتر (إن لم تُصلّها)', scheduleStatus: 'confirmed'},
+          {id: 'before-fajr-30-istighfar', title: 'استغفار ودعاء قبل الفجر', scheduleStatus: 'initial'},
+        ],
+      },
+      completed: {},
+    };
+
+    const prayers = {الفجر: '05:00', الشروق: '06:30', الظهر: '12:00', العصر: '15:15', المغرب: '17:45', العشاء: '19:15'};
+    const items = filterDayPlanForAgenda(dayPlan, {}, prayers, {}, 'daily', 'today', TODAY, TOMORROW);
+
+    expect(items.map(i => i.title)).toEqual(['مراجعة درس التفسير', 'قراءة كتاب الفقه', 'صلاة الوتر (إن لم تُصلّها)']);
+    expect(items[0].id).toBe('dayplan:user-draft-1');
+    expect(items[0].scheduledTime).toBe('06:45');
+    expect(items[0].sourceLabel).toBe('يومي مع الله');
+    expect(items[1].scheduledTime).toBe('14:20');
+  });
+
+  it('tracks completed DayPlanner items in doneDayPlanForAgenda and routes rescheduled items by date', () => {
+    const dayPlan: DayPlan = {
+      workStart: '08:00',
+      sleep: '23:00',
+      activities: {
+        'after-dhuhr': [
+          {id: 'dp-done', title: 'اتصال بالوالدين', timing: {anchor: 'منتصف الليل', offset: 13 * 60}, scheduleStatus: 'confirmed'},
+          {id: 'dp-tomorrow', title: 'تحضير درس الغد', timing: {anchor: 'منتصف الليل', offset: 16 * 60}, scheduleStatus: 'confirmed'},
+          {id: 'dp-past-rolled', title: 'قراءة صفحة يومية', timing: {anchor: 'منتصف الليل', offset: 18 * 60}, scheduleStatus: 'initial'},
+        ],
+      },
+      completed: {},
+    };
+    const records: DayRecords = {
+      [TODAY]: {
+        date: TODAY,
+        savedAt: '2026-12-03T10:00:00.000Z',
+        items: [{
+          id: 'after-dhuhr:dp-done',
+          title: 'اتصال بالوالدين',
+          period: 'بعد الظهر',
+          start: '13:00',
+          end: '13:30',
+          startDay: '',
+          endDay: '',
+          duration: 30,
+          status: 'done',
+        }],
+      },
+    };
+    const schedules: Record<string, TaskSchedule> = {
+      'dayplan:dp-tomorrow': {title: 'تحضير درس الغد', sourceLabel: 'يومي مع الله', confirmedDate: TOMORROW, confirmedTime: '09:30'},
+      'dayplan:dp-past-rolled': {title: 'قراءة صفحة يومية', sourceLabel: 'يومي مع الله', confirmedDate: '2026-12-01', confirmedTime: '18:00'},
+    };
+    const prayers = {الفجر: '05:00', الشروق: '06:30', الظهر: '12:00', العصر: '15:15', المغرب: '17:45', العشاء: '19:15'};
+
+    const todayItems = filterDayPlanForAgenda(dayPlan, records, prayers, schedules, 'daily', 'today', TODAY, TOMORROW);
+    const tomorrowItems = filterDayPlanForAgenda(dayPlan, records, prayers, schedules, 'daily', 'tomorrow', TODAY, TOMORROW);
+    const doneItems = doneDayPlanForAgenda(dayPlan, records, TODAY);
+
+    expect(todayItems.map(i => i.dayPlanItemId)).toEqual(['dp-past-rolled']);
+    expect(tomorrowItems.map(i => ({id: i.dayPlanItemId, time: i.scheduledTime}))).toEqual([{id: 'dp-tomorrow', time: '09:30'}]);
+    expect(doneItems.map(i => i.dayPlanItemId)).toEqual(['dp-done']);
   });
 });

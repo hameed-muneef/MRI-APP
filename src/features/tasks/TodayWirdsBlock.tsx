@@ -1,5 +1,5 @@
 import {useState} from 'react';
-import {Bell, BellOff, CalendarClock, CheckCircle2, Clock3} from 'lucide-react';
+import {Bell, BellOff, CalendarClock, CheckCircle2, Clock3, Wind} from 'lucide-react';
 import type {Period, Task, TaskSchedule, Wird} from '../../app-state';
 import {periodKey} from '../../wird-periods';
 import {TaskTimeSelect} from '../../TaskTimeSelect';
@@ -126,12 +126,15 @@ export default function TodayWirdsBlock({
               : (isEn ? 'Schedule' : 'جدولة');
 
           return (
-            <li key={wird.id} className={`today-task-card today-wird-row${isMissed ? ' is-missed' : ''}${isOpen ? ' is-schedule-open' : ''}`}>
+            <li key={wird.id} data-source-kind="wird" className={`today-task-card today-wird-row${isMissed ? ' is-missed' : ''}${isOpen ? ' is-schedule-open' : ''}`}>
               <div className="today-task-head">
                 <div className="today-task-info">
                   <strong className="today-task-title" data-no-translate="true">{displayTitle}</strong>
                   <span className="today-task-source">
-                    <span>{isEn ? `${PERIOD_LABEL_EN[wird.period]} Wird` : `ورد ${PERIOD_LABEL[wird.period]}`}</span>
+                    <span className="task-source-tag">
+                      <Wind size={12} aria-hidden="true"/>
+                      <span className="task-source-tag-text">{isEn ? `${PERIOD_LABEL_EN[wird.period]} Wird` : `ورد ${PERIOD_LABEL[wird.period]}`}</span>
+                    </span>
                     <span aria-hidden="true">·</span>
                     <span className="agenda-nums">
                       {count.toLocaleString(numLocale)} {isEn ? 'of' : 'من'} {wird.target.toLocaleString(numLocale)}

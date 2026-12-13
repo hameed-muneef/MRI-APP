@@ -2,6 +2,10 @@ import type {Period, Task, TaskSchedule, Wird} from '../../app-state';
 import {isTaskDone} from '../../task-periods';
 import type {Goal} from '../../goal-plan';
 import {goalStepCompletionKey, goalStepDueDate, goalStepOccurrence, goalSteps, isGoalDateInRange} from '../../goal-plan';
+import type {DayPlan} from '../../DayPlanner';
+import type {DayRecords} from '../../day-tracking';
+import {activitySchedule, slotClockTime} from '../../day-timing';
+import {isUntouchedDefaultDayActivity} from '../../home-tasks';
 import {wirdsForAgendaPeriod} from './TodayWirdsBlock';
 
 export type AgendaTab = Period; // 'daily' | 'weekly' | 'monthly'
@@ -15,6 +19,17 @@ export type AgendaGoalItem = {
   sourceLabel: string;
   goalId: string;
   stepId: string;
+};
+
+export type AgendaDayPlanItem = {
+  id: string;
+  title: string;
+  period: 'dayplan';
+  scheduledDate: string;
+  scheduledTime: string;
+  sourceLabel: string;
+  dayPlanSlot: string;
+  dayPlanItemId: string;
 };
 
 export function dateAfterKey(date: string, days: number): string {
@@ -192,6 +207,107 @@ export function filterWirdsForAgenda(
     if (effDate) return matchesDailySubFilter(effDate, sub, todayKey, tomorrowKey);
     return sub === 'today';
   });
+}
+
+function dayPlanDoneStepIds(dayRecords: DayRecords | undefined, todayKey: string): Set<string> {
+  return new Set(
+    (dayRecords?.[todayKey]?.items ?? [])
+      .filter(item => item.status === 'done')
+      .map(item => item.id),
+  );
+}
+
+/**
+ * يستخرج الأعمال المضافة أو المؤكّدة في «يومي مع الله» لعرضها داخل الأجندة اليومية
+ * بوقتها المحدد (سواء أضيفت مبدئيًا أو مؤكدة، أو كانت من القالب الافتراضي بعد تأكيدها).
+ */
+export function filterDayPlanForAgenda(
+  dayPlan: DayPlan | undefined,
+  dayRecords: DayRecords | undefined,
+  prayers: Record<string, string>,
+  taskSchedules: Record<string, TaskSchedule>,
+  tab: AgendaTab,
+  sub: DailySubFilter,
+  todayKey: string,
+  tomorrowKey: string,
+): AgendaDayPlanItem[] {
+  if (!dayPlan?.activities || tab !== 'daily') return [];
+  const doneStepIds = dayPlanDoneStepIds(dayRecords, todayKey);
+  const out: AgendaDayPlanItem[] = [];
+  const seenIds = new Set<string>();
+
+  for (const [slotId, items] of Object.entries(dayPlan.activities)) {
+    if (!Array.isArray(items) || !items.length) continue;
+    const slotTime = slotClockTime(slotId, prayers);
+    const anchors: Record<string, string> = {
+      ...prayers,
+      'بداية العمل': dayPlan.workStart ?? '',
+      'موعد النوم': dayPlan.sleep ?? '',
+      'منتصف الليل': '00:00',
+      ...(slotTime ? {[slotId]: slotTime} : {}),
+    };
+    const computed = activitySchedule(slotId, items, anchors);
+
+    items.forEach((activity, index) => {
+      if (!activity || !activity.title?.trim()) return;
+      if (activity.id.startsWith('confirmed:')) return;
+      if (isUntouchedDefaultDayActivity(activity)) return;
+      if (dayPlan.completed?.[activity.id] === todayKey || doneStepIds.has(`${slotId}:${activity.id}`)) return;
+
+      const agendaId = `dayplan:${activity.id}`;
+      if (seenIds.has(agendaId)) return;
+      seenIds.add(agendaId);
+
+      const schedule = taskSchedules[agendaId];
+      const savedDate = schedule?.confirmedDate ?? schedule?.initialDate;
+      const effDate = savedDate ? (savedDate < todayKey ? todayKey : savedDate) : todayKey;
+      if (!matchesDailySubFilter(effDate, sub, todayKey, tomorrowKey)) return;
+
+      const scheduledTime = schedule?.confirmedTime ?? schedule?.initialTime ?? computed[index]?.start.time ?? '';
+      out.push({
+        id: agendaId,
+        title: activity.title,
+        period: 'dayplan',
+        scheduledDate: effDate,
+        scheduledTime,
+        sourceLabel: 'يومي مع الله',
+        dayPlanSlot: slotId,
+        dayPlanItemId: activity.id,
+      });
+    });
+  }
+
+  return out;
+}
+
+export function doneDayPlanForAgenda(
+  dayPlan: DayPlan | undefined,
+  dayRecords: DayRecords | undefined,
+  todayKey: string,
+): Array<{id: string; title: string; dayPlanSlot: string; dayPlanItemId: string}> {
+  if (!dayPlan?.activities) return [];
+  const doneStepIds = dayPlanDoneStepIds(dayRecords, todayKey);
+  const out: Array<{id: string; title: string; dayPlanSlot: string; dayPlanItemId: string}> = [];
+  const seenIds = new Set<string>();
+
+  for (const [slotId, items] of Object.entries(dayPlan.activities)) {
+    if (!Array.isArray(items) || !items.length) continue;
+    for (const activity of items) {
+      if (!activity || activity.id.startsWith('confirmed:')) continue;
+      if (dayPlan.completed?.[activity.id] !== todayKey && !doneStepIds.has(`${slotId}:${activity.id}`)) continue;
+      const agendaId = `dayplan:${activity.id}`;
+      if (seenIds.has(agendaId)) continue;
+      seenIds.add(agendaId);
+      out.push({
+        id: agendaId,
+        title: activity.title,
+        dayPlanSlot: slotId,
+        dayPlanItemId: activity.id,
+      });
+    }
+  }
+
+  return out;
 }
 
 /**

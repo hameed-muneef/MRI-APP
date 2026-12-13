@@ -21,13 +21,22 @@ export default function MosqueCard({ mosque, rank, travelMode, online, onOpenMap
   const isLessThan = timeLabel.startsWith('أقل') || timeLabel.startsWith('<');
 
   return (
-    <article className={`mosque-card ${isClosest ? 'is-closest' : ''}`} aria-label={`${rank}. ${displayName}`}>
+    <article
+      className={`mosque-card ${isClosest ? 'is-closest' : ''}`}
+      data-gold-framed="true"
+      aria-label={`${rank}. ${displayName}`}
+    >
       <div className="mosque-card-top">
         <div className="mosque-card-title-wrap">
           <span className={`mosque-rank-badge ${isClosest ? 'is-closest' : ''}`} aria-hidden="true">
             {rank}
           </span>
           <div className="mosque-card-text">
+            {isClosest && (
+              <span className="mosque-closest-kicker">
+                {isEn ? 'Closest to you' : 'الأقرب إليك'}
+              </span>
+            )}
             <h3>{displayName}</h3>
             {mosque.locationText && <p className="mosque-card-loc">{mosque.locationText}</p>}
           </div>
@@ -38,7 +47,6 @@ export default function MosqueCard({ mosque, rank, travelMode, online, onOpenMap
           title={isEn ? 'Approximate straight-line distance from your location' : 'مسافة تقريبية في خط مستقيم من موقعك'}
         >
           <strong>{distanceLabel}</strong>
-          <small>{isClosest ? (isEn ? 'Closest to you' : 'الأقرب إليك') : (isEn ? 'Straight line' : 'خط مستقيم')}</small>
         </div>
       </div>
 
@@ -53,8 +61,6 @@ export default function MosqueCard({ mosque, rank, travelMode, online, onOpenMap
             {timeLabel}{' '}
             {travelMode === 'walking' ? (isEn ? 'walking' : 'مشيًا') : (isEn ? 'driving' : 'بالسيارة')}
           </span>
-          <span className="mosque-eta-sep" aria-hidden="true">·</span>
-          <small>{isEn ? 'Est.' : 'تقدير'}</small>
         </div>
         <button
           type="button"

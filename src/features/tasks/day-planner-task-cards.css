@@ -1,0 +1,375 @@
+/* ===== بطاقات مهام «يومي مع الله» — تمييز واضح بين المهام (معزول لسهولة التراجع) ===== */
+
+/* 1. مساحة المهام داخل الفترة أهدأ قليلًا + مسافة تنفّس واضحة بين كل مهمة وأخرى */
+html[data-theme] #root .app.app main.main .day-plan-content .half-hour-list {
+  gap: 14px;
+  padding: 14px 12px 14px;
+  background: #edf2ee;
+}
+
+html[data-theme='dark'] #root .app.app main.main .day-plan-content .half-hour-list {
+  background: #0f1a17;
+}
+
+html[data-theme] #root .app.app main.main .day-plan-content .half-hour-list:empty {
+  padding: 0;
+  background: transparent;
+}
+
+html[data-theme] #root .app.app main.main .day-plan-content .half-hour-content {
+  gap: 14px;
+}
+
+/* 2. بطاقة المهمة المستقلة — تباين واضح + إطار يميز الحالة + شريط جانبي */
+html[data-theme] #root .app.app main.main .day-plan-content .planned-activity-card {
+  position: relative;
+  display: grid;
+  gap: 0;
+  padding: 0;
+  border-radius: 15px;
+  background: #ffffff;
+  border: 1.5px solid #c3d5cb;
+  box-shadow: 0 3px 10px rgba(17, 46, 37, 0.065), 0 1px 2px rgba(17, 46, 37, 0.04);
+  overflow: hidden;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease, transform 0.16s ease;
+}
+
+html[data-theme='dark'] #root .app.app main.main .day-plan-content .planned-activity-card {
+  background: #192924;
+  border-color: #2f4f44;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+}
+
+/* الشريط الجانبي الدلالي على حافة البداية (RTL/LTR) */
+html[data-theme] #root .app.app main.main .day-plan-content .planned-activity-card::after {
+  content: '';
+  position: absolute;
+  inset-block: 10px;
+  inset-inline-start: 0;
+  width: 4px;
+  border-start-end-radius: 4px;
+  border-end-end-radius: 4px;
+  pointer-events: none;
+  background: #0f6b54;
+}
+
+/* حالة: مهمة مؤكّدة — إطار متصل واضح وشريط أخضر زمردي */
+html[data-theme] #root .app.app main.main .day-plan-content .planned-activity-card[data-card-state='confirmed'] {
+  border-style: solid;
+  border-color: #a9cbbd;
+}
+
+html[data-theme='dark'] #root .app.app main.main .day-plan-content .planned-activity-card[data-card-state='confirmed'] {
+  border-color: #2e6351;
+}
+
+html[data-theme] #root .app.app main.main .day-plan-content .planned-activity-card[data-card-state='confirmed']::after {
+  background: #0f6b54;
+}
+
+html[data-theme='dark'] #root .app.app main.main .day-plan-content .planned-activity-card[data-card-state='confirmed']::after {
+  background: #42c19a;
+}
+
+/* حالة: مهمة مبدئية (مسودة) — إطار متقطّع ناعم وشريط ذهبي دافئ */
+html[data-theme] #root .app.app main.main .day-plan-content .planned-activity-card[data-card-state='draft'] {
+  border-style: dashed;
+  border-color: #cca252;
+  background: #fffefb;
+}
+
+html[data-theme='dark'] #root .app.app main.main .day-plan-content .planned-activity-card[data-card-state='draft'] {
+  border-color: #a37f38;
+  background: #1c2823;
+}
+
+html[data-theme] #root .app.app main.main .day-plan-content .planned-activity-card[data-card-state='draft']::after {
+  background: #c48b28;
+}
+
+html[data-theme='dark'] #root .app.app main.main .day-plan-content .planned-activity-card[data-card-state='draft']::after {
+  background: #e2b156;
+}
+
+/* حالة: مهمة واردة من الأجندة — إطار برونزي هادئ منسجم مع هوية التطبيق */
+html[data-theme] #root .app.app main.main .day-plan-content .planned-activity-card[data-card-state='agenda'] {
+  border-style: solid;
+  border-color: #d2bfa7;
+}
+
+html[data-theme='dark'] #root .app.app main.main .day-plan-content .planned-activity-card[data-card-state='agenda'] {
+  border-color: #6b543a;
+}
+
+html[data-theme] #root .app.app main.main .day-plan-content .planned-activity-card[data-card-state='agenda']::after {
+  background: #7c5a33;
+}
+
+html[data-theme='dark'] #root .app.app main.main .day-plan-content .planned-activity-card[data-card-state='agenda']::after {
+  background: #cfa777;
+}
+
+/* 3. رأس البطاقة المميّز — يفصل بداية كل مهمة فورًا */
+html[data-theme] #root .app.app main.main .day-plan-content .planned-activity-card .planned-activity-main {
+  padding: 13px 14px 12px 14px;
+  padding-inline-start: 17px;
+  align-items: flex-start;
+  gap: 10px;
+  background: rgba(15, 107, 84, 0.035);
+}
+
+html[data-theme='dark'] #root .app.app main.main .day-plan-content .planned-activity-card .planned-activity-main {
+  background: rgba(66, 193, 154, 0.06);
+}
+
+html[data-theme] #root .app.app main.main .day-plan-content .planned-activity-card[data-card-state='draft'] .planned-activity-main {
+  background: rgba(196, 139, 40, 0.055);
+}
+
+html[data-theme='dark'] #root .app.app main.main .day-plan-content .planned-activity-card[data-card-state='draft'] .planned-activity-main {
+  background: rgba(226, 177, 86, 0.075);
+}
+
+html[data-theme] #root .app.app main.main .day-plan-content .planned-activity-card[data-card-state='agenda'] .planned-activity-main {
+  background: rgba(124, 90, 51, 0.055);
+}
+
+html[data-theme='dark'] #root .app.app main.main .day-plan-content .planned-activity-card[data-card-state='agenda'] .planned-activity-main {
+  background: rgba(207, 167, 119, 0.08);
+}
+
+html[data-theme] #root .app.app main.main .day-plan-content .planned-activity-card .planned-activity-title-wrap {
+  gap: 5px;
+}
+
+html[data-theme] #root .app.app main.main .day-plan-content .planned-activity-card .planned-activity-title-wrap > strong {
+  font-size: 15.5px;
+  line-height: 1.48;
+  font-weight: 800;
+}
+
+/* سطر الوقت والحالة المختصر تحت العنوان (نص نظيف بلا كبسولات مزدحمة) */
+html[data-theme] #root .app.app main.main .day-plan-content .day-task-meta-line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+html[data-theme] #root .app.app main.main .day-plan-content .day-task-time-readout {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: #0f6b54;
+}
+
+html[data-theme='dark'] #root .app.app main.main .day-plan-content .day-task-time-readout {
+  color: #5cd3ad;
+}
+
+html[data-theme] #root .app.app main.main .day-plan-content .planned-activity-card[data-card-state='draft'] .day-task-time-readout {
+  color: #8c5c0c;
+}
+
+html[data-theme='dark'] #root .app.app main.main .day-plan-content .planned-activity-card[data-card-state='draft'] .day-task-time-readout {
+  color: #e8be6b;
+}
+
+html[data-theme] #root .app.app main.main .day-plan-content .planned-activity-card[data-card-state='agenda'] .day-task-time-readout {
+  color: #5e4121;
+}
+
+html[data-theme='dark'] #root .app.app main.main .day-plan-content .planned-activity-card[data-card-state='agenda'] .day-task-time-readout {
+  color: #e8c9a1;
+}
+
+html[data-theme] #root .app.app main.main .day-plan-content .day-task-meta-sep {
+  color: #8ea098;
+  font-weight: 700;
+}
+
+html[data-theme='dark'] #root .app.app main.main .day-plan-content .day-task-meta-sep {
+  color: #6d857d;
+}
+
+html[data-theme] #root .app.app main.main .day-plan-content .planned-activity-card .schedule-badge,
+html[data-theme='dark'] #root .app.app main.main .day-plan-content .planned-activity-card .schedule-badge.confirmed,
+html[data-theme='dark'] #root .app.app main.main .day-plan-content .planned-activity-card .schedule-badge.initial {
+  background: transparent;
+  padding: 0;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+html[data-theme='dark'] #root .app.app main.main .day-plan-content .planned-activity-card .schedule-badge.confirmed {
+  color: #5cd3ad;
+}
+
+html[data-theme='dark'] #root .app.app main.main .day-plan-content .planned-activity-card .schedule-badge.confirmed::before {
+  background: #42c19a;
+}
+
+html[data-theme='dark'] #root .app.app main.main .day-plan-content .planned-activity-card .schedule-badge.initial {
+  color: #e8be6b;
+}
+
+html[data-theme='dark'] #root .app.app main.main .day-plan-content .planned-activity-card .schedule-badge.initial::before {
+  background: #e2b156;
+}
+
+/* أزرار الرأس (تعديل الاسم / حذف) واضحة التباين */
+html[data-theme] #root .app.app main.main .day-plan-content .planned-activity-card .planned-activity-head-actions .icon-btn {
+  min-width: 38px;
+  min-height: 38px;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid #d5e0d9;
+  color: #365047;
+}
+
+html[data-theme='dark'] #root .app.app main.main .day-plan-content .planned-activity-card .planned-activity-head-actions .icon-btn {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: #2f4b42;
+  color: #b7cfc5;
+}
+
+html[data-theme] #root .app.app main.main .day-plan-content .planned-activity-card .planned-activity-head-actions .icon-btn:hover {
+  background: #e6f0ea;
+  border-color: #a9c6b7;
+  color: #0f4d3d;
+}
+
+html[data-theme='dark'] #root .app.app main.main .day-plan-content .planned-activity-card .planned-activity-head-actions .icon-btn:hover {
+  background: #223b33;
+  border-color: #467867;
+  color: #e9f6f0;
+}
+
+/* 4. الشريط المختصر للمهمة المؤكّدة (خيار 4: اختصار أدوات التعديل) */
+html[data-theme] #root .app.app main.main .day-plan-content .day-task-compact-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 14px 10px 14px;
+  padding-inline-start: 17px;
+  border-top: 1px solid #e6eee9;
+  background: #ffffff;
+}
+
+html[data-theme='dark'] #root .app.app main.main .day-plan-content .day-task-compact-bar {
+  border-top-color: #253d36;
+  background: #192924;
+}
+
+html[data-theme] #root .app.app main.main .day-plan-content .day-task-compact-hint {
+  font-size: 12px;
+  color: #546960;
+}
+
+html[data-theme='dark'] #root .app.app main.main .day-plan-content .day-task-compact-hint {
+  color: #9cb4ab;
+}
+
+html[data-theme] #root .app.app main.main .day-plan-content .day-task-edit-time-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 5px 12px;
+  border-radius: 9px;
+  border: 1px solid #c3d6cb;
+  background: #f2f7f4;
+  color: #164f3f;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+html[data-theme] #root .app.app main.main .day-plan-content .day-task-edit-time-btn:hover {
+  background: #e4efe9;
+  border-color: #98beac;
+}
+
+html[data-theme='dark'] #root .app.app main.main .day-plan-content .day-task-edit-time-btn {
+  border-color: #345c4f;
+  background: #203730;
+  color: #8ee0c5;
+}
+
+html[data-theme='dark'] #root .app.app main.main .day-plan-content .day-task-edit-time-btn:hover {
+  background: #28463d;
+  border-color: #49816f;
+}
+
+/* منطقة أدوات الوقت المفتوحة (للمسودة دائمًا، وللمؤكّدة عند الضغط على تعديل الوقت) */
+html[data-theme] #root .app.app main.main .day-plan-content .planned-activity-card .planned-activity-controls {
+  padding: 12px 14px 13px 14px;
+  padding-inline-start: 17px;
+  border-top: 1px solid #e6eee9;
+  background: #ffffff;
+}
+
+html[data-theme='dark'] #root .app.app main.main .day-plan-content .planned-activity-card .planned-activity-controls {
+  border-top-color: #253d36;
+  background: #192924;
+}
+
+html[data-theme] #root .app.app main.main .day-plan-content .planned-activity-card[data-card-state='draft'] .planned-activity-controls {
+  border-top-color: #efe1c2;
+  background: #fffefb;
+}
+
+html[data-theme='dark'] #root .app.app main.main .day-plan-content .planned-activity-card[data-card-state='draft'] .planned-activity-controls {
+  border-top-color: #3e3523;
+  background: #1c2823;
+}
+
+html[data-theme] #root .app.app main.main .day-plan-content .day-task-controls-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+html[data-theme] #root .app.app main.main .day-plan-content .day-task-collapse-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 32px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  border: 1px solid #d2ded7;
+  background: transparent;
+  color: #4f645b;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+html[data-theme='dark'] #root .app.app main.main .day-plan-content .day-task-collapse-btn {
+  border-color: #304c43;
+  color: #a7c0b7;
+}
+
+/* سطر الأجندة السفلي داخل بطاقات الأجندة */
+html[data-theme] #root .app.app main.main .day-plan-content .day-task-agenda-foot {
+  padding: 8px 14px 10px 14px;
+  padding-inline-start: 17px;
+  border-top: 1px solid #ece2d6;
+  font-size: 12px;
+  color: #6b5237;
+}
+
+html[data-theme='dark'] #root .app.app main.main .day-plan-content .day-task-agenda-foot {
+  border-top-color: #3d3124;
+  color: #d6ba98;
+}
