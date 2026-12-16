@@ -1,5 +1,5 @@
 import { getNativeBackgroundAudioPlugin, type NativeAudioStateSnapshot } from './native-bridge';
-import type { AudioCategory, AudioPlayerState, AudioTrack } from './types';
+import type { AudioCategory, AudioPlayerState, AudioTrack, SleepTimerState } from './types';
 import {
   expandAudioFallbackUrls,
   isBundledWebAssetUrl,
@@ -19,6 +19,24 @@ type HlsInstance = {
 
 type StateListener = (state: AudioPlayerState) => void;
 
+export const SLEEP_TIMER_FADE_WINDOW_MS = 8000;
+
+export const INITIAL_SLEEP_TIMER: SleepTimerState = {
+  mode: 'off',
+  endsAt: null,
+  remainingSec: 0,
+  presetMinutes: null,
+  fadeOut: true,
+};
+
+export function computeFadeVolume(remainingMs: number, fadeWindowMs = SLEEP_TIMER_FADE_WINDOW_MS): number {
+  if (!Number.isFinite(remainingMs) || fadeWindowMs <= 0) return 1;
+  if (remainingMs >= fadeWindowMs) return 1;
+  if (remainingMs <= 0) return 0.04;
+  const ratio = remainingMs / fadeWindowMs;
+  return Math.max(0.04, Math.min(1, Number((ratio * ratio * 0.65 + ratio * 0.35).toFixed(3))));
+}
+
 const INITIAL_STATE: AudioPlayerState = {
   status: 'idle',
   category: null,
@@ -28,6 +46,7 @@ const INITIAL_STATE: AudioPlayerState = {
   currentTime: 0,
   duration: 0,
   error: null,
+  sleepTimer: { ...INITIAL_SLEEP_TIMER },
 };
 
 function isHlsUrl(url: string): boolean {
@@ -54,6 +73,9 @@ class BackgroundAudioEngine {
   private webLoadToken = 0;
   private webPaused=false;
   private sleepTimerHandle: ReturnType<typeof globalThis.setTimeout> | null = null;
+  private sleepTickHandle: ReturnType<typeof globalThis.setInterval> | null = null;
+  private sleepFadeHandle: ReturnType<typeof globalThis.setInterval> | null = null;
+  private sleepTimer: SleepTimerState = { ...INITIAL_SLEEP_TIMER };
   private nativeInitDone = false;
   private usingWebFallback = false;
   private nativeFallbackAttemptKey: string | null = null;
@@ -96,8 +118,16 @@ class BackgroundAudioEngine {
     }
 
     if (snap.status === 'idle') {
-      if(!snap.completedTrackId){this.lazy=null;this.lazyGeneration++;}
-      this.setState({ ...INITIAL_STATE, completedTrackId: snap.completedTrackId });
+      if (!snap.completedTrackId) {
+        this.lazy = null;
+        this.lazyGeneration++;
+        this.clearSleepTimerTimers();
+        this.sleepTimer = { ...INITIAL_SLEEP_TIMER, fadeOut: this.sleepTimer.fadeOut };
+      } else if (this.sleepTimer.mode === 'end-of-track') {
+        this.clearSleepTimerTimers();
+        this.sleepTimer = { ...INITIAL_SLEEP_TIMER, fadeOut: this.sleepTimer.fadeOut };
+      }
+      this.setState({ ...INITIAL_STATE, completedTrackId: snap.completedTrackId, sleepTimer: { ...this.sleepTimer } });
       return;
     }
 
@@ -154,11 +184,19 @@ class BackgroundAudioEngine {
   }
 
   private setState(next: AudioPlayerState) {
-    this.state = next;
+    this.state = {
+      ...next,
+      sleepTimer: next.sleepTimer ? { ...next.sleepTimer } : { ...this.sleepTimer },
+    };
     const lazy=this.lazy;
     if(lazy&&next.completedTrackId&&next.completedTrackId===lazyTrackId(lazy.generation,lazy.index)&&lazy.index+1<lazy.size){
-      const index=lazy.index+1;
-      queueMicrotask(()=>{if(this.lazy===lazy)void this.loadLazy(index,lazy);});
+      if (this.sleepTimer.mode === 'end-of-track') {
+        this.clearSleepTimerState(false);
+        this.lazy = null;
+      } else {
+        const index=lazy.index+1;
+        queueMicrotask(()=>{if(this.lazy===lazy)void this.loadLazy(index,lazy);});
+      }
     }
     for (const listener of this.listeners) {
       listener(this.state);
@@ -364,33 +402,213 @@ class BackgroundAudioEngine {
     if (native) {
       await native.stop().catch(() => {});
     }
-    this.clearSleepTimer();
+    if (!completedTrackId || this.sleepTimer.mode === 'end-of-track') {
+      this.clearSleepTimerTimers();
+      this.sleepTimer = { ...INITIAL_SLEEP_TIMER, fadeOut: this.sleepTimer.fadeOut };
+    }
     this.webLoadToken += 1;
     this.destroyWebAudio();
     this.clearWebMediaSession();
-    this.setState({ ...INITIAL_STATE, completedTrackId });
+    this.setState({ ...INITIAL_STATE, completedTrackId, sleepTimer: { ...this.sleepTimer } });
   }
 
-  /** Sleep timer: stop playback after `minutes`. 0 = cancel. */
-  async setSleepTimer(minutes: number): Promise<{ minutes: number }> {
+  /** Sleep timer: pause playback gently after `minutes`. 0 = cancel. */
+  async setSleepTimer(minutes: number, options?: { fadeOut?: boolean }): Promise<{ minutes: number }> {
+    const cleanMinutes = Number.isFinite(minutes) ? Math.max(0, Math.round(minutes)) : 0;
+    const fadeOut = options?.fadeOut ?? this.sleepTimer.fadeOut;
+    this.clearSleepTimerTimers();
+    this.restoreAudioVolume();
+
+    const native = getNativeBackgroundAudioPlugin();
+    const useNative = Boolean(native && !this.usingWebFallback && !this.audioEl);
+
+    if (cleanMinutes <= 0) {
+      this.sleepTimer = { ...INITIAL_SLEEP_TIMER, fadeOut };
+      this.setState({ ...this.state, sleepTimer: { ...this.sleepTimer } });
+      if (useNative && native) {
+        return native.setSleepTimer({ minutes: 0 });
+      }
+      return { minutes: 0 };
+    }
+
+    const durationMs = cleanMinutes * 60 * 1000;
+    const endsAt = Date.now() + durationMs;
+    this.sleepTimer = {
+      mode: 'timed',
+      endsAt,
+      remainingSec: cleanMinutes * 60,
+      presetMinutes: cleanMinutes,
+      fadeOut,
+    };
+    this.setState({ ...this.state, sleepTimer: { ...this.sleepTimer } });
+
+    if (useNative && native) {
+      this.startSleepCountdownTicker(false);
+      return native.setSleepTimer({ minutes: cleanMinutes });
+    }
+
+    this.scheduleWebSleepExpiry(durationMs);
+    this.startSleepCountdownTicker(true);
+    return { minutes: cleanMinutes };
+  }
+
+  /** Sleep timer: stop cleanly when the current Surah / track finishes. */
+  async setSleepTimerEndOfTrack(): Promise<{ mode: 'end-of-track' }> {
+    this.clearSleepTimerTimers();
+    this.restoreAudioVolume();
     const native = getNativeBackgroundAudioPlugin();
     if (native && !this.usingWebFallback && !this.audioEl) {
-      return native.setSleepTimer({ minutes });
+      await native.setSleepTimer({ minutes: 0 }).catch(() => {});
     }
-    this.clearSleepTimer();
-    if (minutes > 0) {
-      this.sleepTimerHandle = globalThis.setTimeout(() => {
-        this.sleepTimerHandle = null;
-        void this.stop();
-      }, minutes * 60 * 1000);
-    }
-    return { minutes };
+    this.sleepTimer = {
+      mode: 'end-of-track',
+      endsAt: null,
+      remainingSec: 0,
+      presetMinutes: null,
+      fadeOut: this.sleepTimer.fadeOut,
+    };
+    this.setState({ ...this.state, sleepTimer: { ...this.sleepTimer } });
+    return { mode: 'end-of-track' };
   }
 
-  private clearSleepTimer() {
+  /** Extend active timed sleep timer by `extraMinutes`, or start a new timer if inactive. */
+  async extendSleepTimer(extraMinutes: number): Promise<{ minutes: number }> {
+    const extra = Number.isFinite(extraMinutes) ? Math.max(1, Math.round(extraMinutes)) : 5;
+    if (this.sleepTimer.mode !== 'timed' || !this.sleepTimer.endsAt) {
+      return this.setSleepTimer(extra, { fadeOut: this.sleepTimer.fadeOut });
+    }
+    const remainingMs = Math.max(0, this.sleepTimer.endsAt - Date.now()) + extra * 60 * 1000;
+    const totalMinutes = Math.max(1, Math.ceil(remainingMs / 60000));
+    this.clearSleepTimerTimers();
+    this.restoreAudioVolume();
+
+    const endsAt = Date.now() + remainingMs;
+    this.sleepTimer = {
+      ...this.sleepTimer,
+      mode: 'timed',
+      endsAt,
+      remainingSec: Math.max(1, Math.ceil(remainingMs / 1000)),
+      presetMinutes: null,
+    };
+    this.setState({ ...this.state, sleepTimer: { ...this.sleepTimer } });
+
+    const native = getNativeBackgroundAudioPlugin();
+    if (native && !this.usingWebFallback && !this.audioEl) {
+      this.startSleepCountdownTicker(false);
+      await native.setSleepTimer({ minutes: totalMinutes }).catch(() => {});
+      return { minutes: totalMinutes };
+    }
+
+    this.scheduleWebSleepExpiry(remainingMs);
+    this.startSleepCountdownTicker(true);
+    return { minutes: totalMinutes };
+  }
+
+  setSleepTimerFadeOut(fadeOut: boolean): void {
+    this.sleepTimer = { ...this.sleepTimer, fadeOut };
+    if (!fadeOut) {
+      this.restoreAudioVolume();
+    }
+    this.setState({ ...this.state, sleepTimer: { ...this.sleepTimer } });
+  }
+
+  private restoreAudioVolume() {
+    if (this.audioEl) {
+      try { this.audioEl.volume = 1; } catch { /* ignore */ }
+    }
+  }
+
+  private scheduleWebSleepExpiry(delayMs: number) {
+    this.sleepTimerHandle = globalThis.setTimeout(() => {
+      void this.handleSleepTimerExpired();
+    }, Math.max(0, delayMs));
+  }
+
+  private startSleepCountdownTicker(controlWebFade: boolean) {
+    this.sleepTickHandle = globalThis.setInterval(() => {
+      if (this.sleepTimer.mode !== 'timed' || !this.sleepTimer.endsAt) {
+        this.clearSleepTimerTimers();
+        return;
+      }
+      const remainingMs = Math.max(0, this.sleepTimer.endsAt - Date.now());
+      const remainingSec = Math.ceil(remainingMs / 1000);
+      if (remainingMs <= 0) {
+        if (controlWebFade) {
+          void this.handleSleepTimerExpired();
+        } else {
+          this.clearSleepTimerState(true);
+        }
+        return;
+      }
+      if (controlWebFade && this.sleepTimer.fadeOut && remainingMs <= SLEEP_TIMER_FADE_WINDOW_MS && this.sleepFadeHandle == null) {
+        this.startSleepFadeLoop();
+      }
+      if (remainingSec !== this.sleepTimer.remainingSec) {
+        this.sleepTimer = { ...this.sleepTimer, remainingSec };
+        this.setState({ ...this.state, sleepTimer: { ...this.sleepTimer } });
+      }
+    }, 1000);
+
+    if (controlWebFade && this.sleepTimer.fadeOut && this.sleepTimer.endsAt) {
+      const remainingMs = this.sleepTimer.endsAt - Date.now();
+      if (remainingMs <= SLEEP_TIMER_FADE_WINDOW_MS) {
+        this.startSleepFadeLoop();
+      }
+    }
+  }
+
+  private startSleepFadeLoop() {
+    if (this.sleepFadeHandle != null) return;
+    const applyFade = () => {
+      if (this.sleepTimer.mode !== 'timed' || !this.sleepTimer.endsAt || !this.sleepTimer.fadeOut) {
+        if (this.sleepFadeHandle != null) {
+          globalThis.clearInterval(this.sleepFadeHandle);
+          this.sleepFadeHandle = null;
+        }
+        return;
+      }
+      const remainingMs = Math.max(0, this.sleepTimer.endsAt - Date.now());
+      if (this.audioEl && this.state.status === 'playing') {
+        try {
+          this.audioEl.volume = computeFadeVolume(remainingMs);
+        } catch { /* ignore */ }
+      }
+    };
+    applyFade();
+    this.sleepFadeHandle = globalThis.setInterval(applyFade, 250);
+  }
+
+  private async handleSleepTimerExpired(): Promise<void> {
+    this.clearSleepTimerTimers();
+    this.sleepTimer = { ...INITIAL_SLEEP_TIMER, fadeOut: this.sleepTimer.fadeOut };
+    if (this.state.status === 'playing' || this.state.status === 'loading') {
+      await this.pause();
+    }
+    this.restoreAudioVolume();
+    this.setState({ ...this.state, sleepTimer: { ...this.sleepTimer } });
+  }
+
+  private clearSleepTimerState(emit: boolean) {
+    this.clearSleepTimerTimers();
+    this.restoreAudioVolume();
+    this.sleepTimer = { ...INITIAL_SLEEP_TIMER, fadeOut: this.sleepTimer.fadeOut };
+    if (emit) {
+      this.setState({ ...this.state, sleepTimer: { ...this.sleepTimer } });
+    }
+  }
+
+  private clearSleepTimerTimers() {
     if (this.sleepTimerHandle != null) {
       globalThis.clearTimeout(this.sleepTimerHandle);
       this.sleepTimerHandle = null;
+    }
+    if (this.sleepTickHandle != null) {
+      globalThis.clearInterval(this.sleepTickHandle);
+      this.sleepTickHandle = null;
+    }
+    if (this.sleepFadeHandle != null) {
+      globalThis.clearInterval(this.sleepFadeHandle);
+      this.sleepFadeHandle = null;
     }
   }
 
@@ -533,6 +751,11 @@ class BackgroundAudioEngine {
 
     audio.addEventListener('ended', () => {
       if (token !== this.webLoadToken) return;
+      if (this.sleepTimer.mode === 'end-of-track') {
+        this.clearSleepTimerState(false);
+        void this.stop();
+        return;
+      }
       if (track.isLive) {
         void this.startWebTrack(index);
       } else if (index + 1 < this.state.queue.length) {

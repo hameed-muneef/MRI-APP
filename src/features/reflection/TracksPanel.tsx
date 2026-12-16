@@ -399,11 +399,6 @@ export default function TracksPanel({
         <div className="refl-list-head">
           <div>
             <h3>{isEn ? 'Qurbah & Takhliyah Tracks' : 'مسارات التخلية والتحلية'}</h3>
-            <p className="small muted">
-              {isEn
-                ? 'Choose a good deed (Qurbah) to build or a habit (Takhliyah) to leave for 7, 21, or 40 days, and track your commitment daily.'
-                : 'اختر قُربة تبنيها أو عادة تتركها لمدة ٧ أو ٢١ أو ٤٠ يومًا وتابع التزامك يومًا بيوم.'}
-            </p>
           </div>
           <div className="refl-tracks-toolbar">
             {hasTakhliyah && (

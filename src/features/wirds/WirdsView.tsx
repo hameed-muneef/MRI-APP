@@ -4,7 +4,7 @@ import {applyHabitTarget,dismissHabit,habitOn,habitSuggestions,wirdPace,type Wir
 import {selectWisdom} from '../../coach/wisdom';
 import SuggestionLine from '../../coach/SuggestionLine';
 import '../../coach/coach-hub.css';
-import {PenLine,Flower2,Trash2,Plus,Info} from 'lucide-react';
+import {PenLine,Flower2,Trash2,Plus} from 'lucide-react';
 import {type View,type Period,type Wird,type Task,type TaskSchedule,periodKey,today} from '../../app-state';
 import {uid} from '../../id';
 import {useLocale} from '../../i18n/locale';
@@ -123,6 +123,5 @@ export default function WirdsView({wirds,coachSettings,onWirds,onCountChange,not
         <button className="primary"><Plus size={17}/> {isEn?'Add Wird':'إضافة الورد'}</button>
       </form>
     </section>
-    <div className="hint"><Info size={17}/> {isEn?'These are personal organizational targets for general remembrance (Dhikr), not prescribed numbers with specific virtue. Fixed-count Sunnah Adhkar are shown in the authenticated Adhkar library.':'هذه أعداد تنظيمية يختارها المستخدم للذكر المطلق، ولا تعني أن لها فضيلة مخصوصة. الأذكار المقيدة بعدد أو وقت تحتاج عرضًا موثقًا منفصلًا.'}</div>
   </>;
 }

@@ -237,3 +237,20 @@ html[data-theme="dark"] .mini-audio-badge.haramain {
   color: var(--color-body, #4A5D57);
   white-space: nowrap;
 }
+
+.mini-audio-sleep {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+  font-size: 11.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: #8A6A38;
+  white-space: nowrap;
+}
+
+html[data-theme="dark"] .mini-audio-sleep {
+  color: #DFC48A;
+}
+

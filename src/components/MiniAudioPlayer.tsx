@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { BookOpen, Flower2, Loader2, Pause, Play, Radio, SkipBack, SkipForward, X } from 'lucide-react';
+import { BookOpen, Flower2, Loader2, Moon, Pause, Play, Radio, SkipBack, SkipForward, X } from 'lucide-react';
 import { backgroundAudio, formatAudioClock } from '../audio/background-player';
 import { useBackgroundAudio } from '../audio/useBackgroundAudio';
 import type { AudioCategory } from '../audio/types';
@@ -18,8 +18,9 @@ function CategoryIcon({ category }: { category: AudioCategory }) {
 export default function MiniAudioPlayer({ onOpenCategory }: MiniAudioPlayerProps) {
   const locale = useLocale();
   const isEn = locale === 'en';
-  const { status, category, queue, currentIndex, currentTrack, currentTime, duration, error } = useBackgroundAudio();
+  const { status, category, queue, currentIndex, currentTrack, currentTime, duration, error, sleepTimer } = useBackgroundAudio();
   const visible = status !== 'idle' && Boolean(currentTrack);
+  const sleepActive = Boolean(sleepTimer && sleepTimer.mode !== 'off');
 
   useEffect(() => {
     document.body.classList.toggle('has-mini-player', visible);
@@ -67,6 +68,22 @@ export default function MiniAudioPlayer({ onOpenCategory }: MiniAudioPlayerProps
                     : currentTrack.subtitle ?? ''}
             </small>
           </span>
+          {sleepActive && sleepTimer && (
+            <span
+              className="mini-audio-sleep"
+              title={isEn ? 'Sleep timer active' : 'مؤقّت النوم مفعّل'}
+              aria-label={sleepTimer.mode === 'timed'
+                ? (isEn ? `Sleep timer: ${formatAudioClock(sleepTimer.remainingSec)} remaining` : `مؤقّت النوم: متبقي ${formatAudioClock(sleepTimer.remainingSec)}`)
+                : (isEn ? 'Stops after current Surah' : 'يتوقف عند نهاية السورة')}
+            >
+              <Moon size={12} aria-hidden="true" />
+              <span dir="ltr">
+                {sleepTimer.mode === 'timed'
+                  ? formatAudioClock(sleepTimer.remainingSec)
+                  : (isEn ? 'End' : 'نهاية السورة')}
+              </span>
+            </span>
+          )}
           {!isLive && status !== 'error' && status !== 'loading' && duration > 0 && (
             // الساعة عنصر مستقل مش جوه السطر المقطوع: السطر بيلف/بيتقص، والوقت بيفضل ظاهر كامل.
             <span className="mini-audio-clock" dir="ltr">{formatAudioClock(Math.min(currentTime, duration))} / {formatAudioClock(duration)}</span>

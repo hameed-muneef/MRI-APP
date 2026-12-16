@@ -108,11 +108,6 @@ export default function MirrorPanel({
         <div className="refl-list-head">
           <div>
             <h3>{isEn ? 'Your Track Commitment Report' : 'تقرير التزامك في كل مسار'}</h3>
-            <p className="small muted">
-              {isEn
-                ? 'Clear tracking of your consistency, completed days, and remaining days across every Qurbah or Takhliyah track.'
-                : 'متابعة واضحة لنسبة ثباتك وأيام الالتزام والمتبقي في كل قُربة أو تخلّي.'}
-            </p>
           </div>
           <button type="button" className="soft-btn refl-reminder-btn" onClick={onOpenTracks}>
             {isEn ? <ArrowUpRight size={14} aria-hidden="true"/> : <ArrowUpLeft size={14} aria-hidden="true"/>}{' '}
@@ -180,11 +175,6 @@ export default function MirrorPanel({
         <div className="refl-list-head">
           <div>
             <h3>{isEn ? 'How Were Your Past Days?' : 'كيف كانت أيامك السابقة؟'}</h3>
-            <p className="small muted">
-              {isEn
-                ? 'Tap any day on the map to jump directly to its details.'
-                : 'اضغط على أي يوم في الخريطة للانتقال فورًا إلى تفاصيله.'}
-            </p>
           </div>
           <div className="refl-period-pills" role="tablist" aria-label={isEn ? 'Choose period' : 'اختيار المدة'}>
             <button

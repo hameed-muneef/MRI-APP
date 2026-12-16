@@ -1,4 +1,4 @@
-import {Trophy,BookOpen,BookMarked,CalendarClock,CalendarDays,Heart,Target,ChevronLeft,ChevronRight,ArrowLeft,ArrowRight,Flower2,ShieldCheck,MonitorPlay,Compass,MapPin,Check,Clock,Sparkles} from 'lucide-react';
+import {Trophy,BookOpen,BookMarked,CalendarClock,CalendarDays,Heart,Target,ChevronLeft,ChevronRight,ArrowLeft,ArrowRight,Flower2,ShieldCheck,MonitorPlay,Check,Clock,Sparkles} from 'lucide-react';
 import {type Task, type TaskSchedule, type View, type Wird} from '../../app-state';
 import type {AchievementEntry} from '../../achievement/log';
 import {goalStepCompletionKey, goalSteps, type Goal} from '../../goal-plan';
@@ -25,6 +25,8 @@ import {dailyAyah} from './daily-ayah';
 import {useLocale,type Locale} from '../../i18n/locale';
 import {surahNameEn} from '../../i18n/surah-names-en';
 import {builtinTitle} from '../../i18n/builtin-labels';
+import ActiveTracksBridgeCard from '../reflection/ActiveTracksBridgeCard';
+import './home-calm.css';
 
 const agendaTimeFmtAr = new Intl.DateTimeFormat('ar-EG-u-nu-latn', {hour: 'numeric', minute: '2-digit'});
 const agendaTimeFmtEn = new Intl.DateTimeFormat('en-US', {hour: 'numeric', minute: '2-digit'});
@@ -41,13 +43,11 @@ function homeTaskWhen(date: string, overdue: boolean, todayKey: string, tomorrow
   return `${overdue ? (isEn ? 'Overdue · ' : 'متأخرة · ') : ''}${day}`;
 }
 
-const menu:Array<{id:'day'|'week'|'month'|'goals'|'qibla'|'mosques';title:string;titleEn:string;icon:typeof CalendarDays;desc?:string;descEn?:string;section:SectionId}>= [
+const menu:Array<{id:'day'|'week'|'month'|'goals';title:string;titleEn:string;icon:typeof CalendarDays;desc?:string;descEn?:string;section:SectionId}>= [
   {id:'day',title:'يومي مع الله',titleEn:'Daily Routine',icon:CalendarDays,desc:'خطوات اليوم ومواعيده',descEn:'Today’s steps & schedule',section:'daily'},
   {id:'week',title:'أسبوعي مع الله',titleEn:'Weekly Planner',icon:CalendarDays,desc:'خطة الأسبوع',descEn:'Weekly worship & goals',section:'planning'},
   {id:'month',title:'شهري مع الله',titleEn:'Monthly Planner',icon:CalendarDays,desc:'أهداف الشهر',descEn:'Monthly milestones',section:'planning'},
   {id:'goals',title:'المؤمن القوي',titleEn:'Strong Believer',icon:Target,desc:'أهداف نافعة وخطوات عملية',descEn:'Meaningful goals & habits',section:'strong'},
-  {id:'qibla',title:'اتجاه القبلة',titleEn:'Qibla Direction',icon:Compass,section:'daily'},
-  {id:'mosques',title:'المساجد القريبة',titleEn:'Nearby Mosques',icon:MapPin,section:'daily'},
 ];
 
 export default function HomeView({navigate,admin=false,prayers={},prayerLocation,currentDate,tasks=[],taskSchedules={},onTaskSchedules,onTasks,onCompleteDayPlanStep,onCompleteWird,dayPlan,dayRecords,goals=[],wirds=[],reflections=[],courseCoach,coachSettings,onCoachSettings,achievementLog=[],quranPassages=[],notify,onOpenQuran,onUpdateGoal,onUpdateWird}:{goals?:Goal[];wirds?:Wird[];reflections?:ReflectionNote[];courseCoach?:CourseCoach;coachSettings?:CoachSettings;onCoachSettings?:(settings:CoachSettings)=>void;achievementLog?:AchievementEntry[];quranPassages?:MemorizationPassage[];dayPlan?:DayPlan;dayRecords?:DayRecords;navigate:(view:View)=>void;admin?:boolean;prayers?:Record<string,string>;prayerLocation?:PrayerLocation;currentDate?:string;tasks?:Task[];taskSchedules?:Record<string,TaskSchedule>;onTaskSchedules?:(schedules:Record<string,TaskSchedule>)=>void;onTasks?:(tasks:Task[])=>void;onCompleteDayPlanStep?:(slot:string,itemId:string,title:string,dateKey:string)=>void;onCompleteWird?:(wirdId:string)=>void;notify?:(message:string)=>void;onOpenQuran?:(surah?:number)=>void;onUpdateGoal?:(goal:Goal)=>void;onUpdateWird?:(wird:WirdWithCoach)=>void}) {
@@ -85,7 +85,7 @@ export default function HomeView({navigate,admin=false,prayers={},prayerLocation
     ...futureCands,
     ...ordered.missed.map(r => ({...todayById.get(r.id)!, live: isEn ? `Missed · ${r.label}` : `فات وقتها · ${r.label}`, liveState: 'missed', missedToday: true})),
     ...pastDayCands,
-  ].slice(0, 4);
+  ].slice(0, 3);
 
   const handleAddSeasonalTask = (prompt: SeasonalPrompt) => {
     if (!onTasks) return;
@@ -226,6 +226,12 @@ export default function HomeView({navigate,admin=false,prayers={},prayerLocation
       {upcomingTasks.length===0?<small className="home-tasks-empty">{isEn ? 'Your daily, weekly, and monthly agenda' : 'أجندتك اليومية والأسبوعية والشهرية'}</small>:<ul className="home-tasks-rows">{upcomingTasks.map(task=>{const late=task.overdue;const missed=Boolean(task.missedToday);const sourceKind=task.sourceKind??resolveTaskSourceKind({id:task.id});const SourceIcon=TASK_SOURCE_ICON[sourceKind];const sourceTag=isEn?TASK_SOURCE_SHORT_LABEL[sourceKind].en:TASK_SOURCE_SHORT_LABEL[sourceKind].ar;const isPlanStep=task.id.startsWith('plan:');const isGoalStep=task.id.startsWith('goal:');const isWirdStep=task.id.startsWith('wird:');const canComplete=isPlanStep?Boolean(onCompleteDayPlanStep):isGoalStep?Boolean(onUpdateGoal):isWirdStep?Boolean(onCompleteWird):Boolean(onTasks);const handleComplete=()=>{if(isPlanStep){const rest=task.id.slice('plan:'.length);const sep=rest.indexOf(':');if(sep>0)onCompleteDayPlanStep?.(rest.slice(0,sep),rest.slice(sep+1),task.title,todayKey);}else if(isGoalStep){const [,goalId,stepId]=task.id.split(':');const goal=goals.find(g=>g.id===goalId);if(goal&&onUpdateGoal){const compDate=/^\d{4}-\d{2}-\d{2}$/.test(task.date)?new Date(`${task.date}T12:00:00`):now;onUpdateGoal({...goal,steps:goalSteps(goal).map(s=>s.id===stepId?{...s,done:{...s.done,[goalStepCompletionKey(s,compDate)]:true}}:s)});notify?.(isEn?`Completed "${task.title}"`:`تم إنجاز «${task.title}»`);}}else if(isWirdStep){const wirdId=task.id.slice('wird:'.length);onCompleteWird?.(wirdId);notify?.(isEn?`Completed "${task.title}"`:`تم إتمام «${task.title}»`);}else{onTasks?.(tasks.map(item=>item.id===task.id?markTaskDone(item,true):item));}};return <li key={task.id} data-source-kind={sourceKind} className={late?'home-tasks-row home-tasks-row-overdue':missed?'home-tasks-row home-tasks-row-missed':'home-tasks-row'}><span className="home-task-state" data-state={late||missed?'late':'next'} aria-hidden="true"><Clock size={12}/></span><span className="home-task-copy"><span className="home-task-name" data-no-translate="true">{builtinTitle(task.id, task.title, isEn)}</span><span className={late?'home-task-meta home-task-overdue':'home-task-meta'}><span className="home-task-src-tag"><SourceIcon size={11} aria-hidden="true"/><span>{sourceTag}</span></span>{homeTaskWhen(task.date, false, todayKey, tomorrowKey, locale)}{task.time?<> <span>{agendaTimeFmt.format(new Date(`${task.date}T${task.time}:00`))}</span></>:''}{task.live&&<b className={`home-task-live is-${task.liveState}`} data-nextup={task.liveState}> · {task.live}</b>}</span></span>{(late||missed)&&<span className="home-task-chip" data-state={missed?'missed':'late'}>{missed?(isEn?'Missed':'فات وقتها'):(isEn?'Overdue':'متأخرة')}</span>}{canComplete&&<button type="button" className="home-task-check" aria-label={isEn ? `Complete ${task.title}` : `إتمام ${task.title}`} onClick={e=>{e.stopPropagation();handleComplete()}}><Check size={14} aria-hidden="true"/></button>}</li>})}</ul>}
       <button type="button" className="home-tasks-all" onClick={e=>{e.stopPropagation();navigate('tasks')}}>{isEn ? 'View full agenda' : 'عرض الأجندة كاملة'} <DirArrow size={15} aria-hidden="true"/></button>
     </section>
+    <ActiveTracksBridgeCard
+      todayKey={todayKey}
+      variant="home"
+      onOpenReflection={() => navigate('reflect')}
+      notify={notify}
+    />
     <Suspense fallback={null}>
       <SmartCoachCard
         mode="home"
@@ -261,9 +267,14 @@ export default function HomeView({navigate,admin=false,prayers={},prayerLocation
     </Suspense>
     {admin&&<a className="home-admin-entry" href="/admin"><span className="home-admin-icon"><ShieldCheck size={22}/></span><span><strong>{isEn ? 'Admin Panel' : 'لوحة الإدارة'}</strong><small>{isEn ? 'Manage curriculum & resources' : 'إدارة المنهج والموارد'}</small></span><DirChevron size={18}/></a>}
     <div className="section-title"><div><span className="eyebrow">{isEn ? 'Daily Planning' : 'تنظيم الحياة'}</span><h2>{isEn ? 'My Life with Allah' : 'حياتي مع الله'}</h2></div></div>
-    <div className="feature-grid">{menu.map(m=><button key={m.id} data-section={m.section} data-view={m.id} className="feature-card" onClick={()=>navigate(m.id)}><span className="feature-icon"><m.icon size={22} aria-hidden="true"/></span><span className="feature-copy"><strong>{isEn ? m.titleEn : m.title}</strong>{(isEn ? m.descEn : m.desc)&&<span>{isEn ? m.descEn : m.desc}</span>}</span><DirChevron className="feature-arrow" size={18} aria-hidden="true"/></button>)}</div>
+    <div className="feature-grid">{menu.map(m=><button key={m.id} data-section={m.section} data-view={m.id} className="feature-card" onClick={()=>navigate(m.id)}><span className="feature-icon"><m.icon size={20} aria-hidden="true"/></span><span className="feature-copy"><strong>{isEn ? m.titleEn : m.title}</strong>{(isEn ? m.descEn : m.desc)&&<span>{isEn ? m.descEn : m.desc}</span>}</span><DirChevron className="feature-arrow" size={16} aria-hidden="true"/></button>)}</div>
     <div className="section-title below"><div><span className="eyebrow">{isEn ? 'Knowledge & Purification' : 'العلم والتزكية'}</span><h2>{isEn ? 'Faith in Knowledge & Action' : 'نمضي بعلم وعمل'}</h2></div></div>
-    <div className="large-grid"><button data-section="daily" className="wide-card" onClick={()=>navigate('coach')}><div className="wide-icon"><Sparkles size={24} aria-hidden="true"/></div><div className="wide-body"><h3>{isEn ? 'Smart Coach' : 'المدرّب الذكي'}</h3></div><DirChevron className="card-arrow" size={16} aria-hidden="true"/></button><button data-section="quran" className="wide-card" onClick={()=>navigate('quran')}><div className="wide-icon"><BookMarked size={24} aria-hidden="true"/></div><div className="wide-body"><h3>{isEn ? 'Quran & Sunnah' : 'القرآن والسنة'}</h3></div><DirChevron className="card-arrow" size={16} aria-hidden="true"/></button><button data-section="haramain" className="wide-card" onClick={()=>navigate('haramain')}><div className="wide-icon"><MonitorPlay size={24} aria-hidden="true"/></div><div className="wide-body"><h3>{isEn ? 'Haramain Live' : 'من الحرمين الشريفين'}</h3></div><DirChevron className="card-arrow" size={16} aria-hidden="true"/></button><button data-section="accountability" className="wide-card" onClick={()=>navigate('reflect')}><div className="wide-icon"><Heart size={24} aria-hidden="true"/></div><div className="wide-body"><h3>{isEn ? 'Self-Reflection' : 'حاسب نفسك'}</h3></div><DirChevron className="card-arrow" size={16} aria-hidden="true"/></button></div>
+    <div className="large-grid home-compact-grid">
+      <button data-section="accountability" className="wide-card" onClick={()=>navigate('reflect')}><div className="wide-icon"><Heart size={20} aria-hidden="true"/></div><div className="wide-body"><h3>{isEn ? 'Self-Reflection' : 'حاسب نفسك'}</h3></div><DirChevron className="card-arrow" size={16} aria-hidden="true"/></button>
+      <button data-section="daily" className="wide-card" onClick={()=>navigate('coach')}><div className="wide-icon"><Sparkles size={20} aria-hidden="true"/></div><div className="wide-body"><h3>{isEn ? 'Smart Coach' : 'المدرّب الذكي'}</h3></div><DirChevron className="card-arrow" size={16} aria-hidden="true"/></button>
+      <button data-section="quran" className="wide-card" onClick={()=>navigate('quran')}><div className="wide-icon"><BookMarked size={20} aria-hidden="true"/></div><div className="wide-body"><h3>{isEn ? 'Quran & Sunnah' : 'القرآن والسنة'}</h3></div><DirChevron className="card-arrow" size={16} aria-hidden="true"/></button>
+      <button data-section="haramain" className="wide-card" onClick={()=>navigate('haramain')}><div className="wide-icon"><MonitorPlay size={20} aria-hidden="true"/></div><div className="wide-body"><h3>{isEn ? 'Haramain Live' : 'الحرمين'}</h3></div><DirChevron className="card-arrow" size={16} aria-hidden="true"/></button>
+    </div>
     <div className="quote">{isEn ? '"Strive for that which benefits you, seek help from Allah, and do not feel helpless."' : '«احرص على ما ينفعك، واستعن بالله ولا تعجز»'} <span>— {isEn ? 'Sahih Muslim' : 'صحيح مسلم'}</span></div>
   </>;
 }

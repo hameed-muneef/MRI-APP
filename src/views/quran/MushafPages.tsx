@@ -3,10 +3,17 @@
 // النص من أصل معتمد محلي، ولا يُعدّل حرف منه.
 import {useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState} from 'react';
 import {
-  Bookmark, BookmarkCheck, ChevronLeft, Copy, Loader2, Pause, Play, Search,
+  Bookmark, BookmarkCheck, ChevronDown, ChevronLeft, Copy, Loader2, Moon, Pause, Play, Search,
   Share2, Square, StickyNote, Trash2, X, WifiOff, CheckCircle2, Users, ChevronRight, MoreHorizontal,
   RotateCcw, RotateCw, ChevronsLeft, SlidersHorizontal, Minus, Plus, ChevronUp
 } from 'lucide-react';
+import './mushaf-surah-picker.css';
+import './mushaf-sleep-timer.css';
+import {SurahPickerSheet, resolveCurrentSurah} from './SurahPickerSheet';
+import SleepTimerSheet, {
+  formatMinutesLabel, formatSleepTriggerLabel, readSleepFadePreference, writeSleepFadePreference
+} from './SleepTimerSheet';
+import ListenSettingsSheet from './ListenSettingsSheet';
 import type {QuranAsset, QuranLearningState, QuranVerse} from '../../quran/types';
 import {
   arabicSurahType, surahInfo, toArabicNumber, verseBody,
@@ -23,7 +30,7 @@ import {
   downloadReciterAudioPack, getSelectedReciterPref, isSurahOfflineDownloaded, offlineTrackId, saveSelectedReciterPref
 } from '../../quran/offline-audio';
 import RecitersAudioLibrary from './RecitersAudioLibrary';
-import {backgroundAudio, formatAudioClock} from '../../audio/background-player';
+import {backgroundAudio, formatAudioClock, INITIAL_SLEEP_TIMER} from '../../audio/background-player';
 import {playReadiness} from './play-readiness';
 import {PlayStatusNotice} from './PlayStatusNotice';
 import {useBackgroundAudio} from '../../audio/useBackgroundAudio';
@@ -89,6 +96,10 @@ export default function MushafPages({asset, state, onState, notify, autoPlayToke
   modeRef.current = mode;
   const [moreOpen, setMoreOpen] = useState(false);
   const [searchTab, setSearchTab] = useState<'search' | 'jump'>('search');
+  const [surahPickerOpen, setSurahPickerOpen] = useState(false);
+  const [sleepTimerOpen, setSleepTimerOpen] = useState(false);
+  const [listenSettingsOpen, setListenSettingsOpen] = useState(false);
+  const [preferredSurah, setPreferredSurah] = useState<number | null>(() => state.readingPosition?.surah ?? null);
 
   // تجميع الآيات في صفحات المصحف المعتمدة (٦٠٤ صفحة) مرة واحدة.
   const pages = useMemo<PageBlock[]>(() => {
@@ -250,7 +261,8 @@ export default function MushafPages({asset, state, onState, notify, autoPlayToke
     audioState.category === 'quran' && (audioState.status === 'playing' || audioState.status === 'loading')
       && audioState.currentTrack?.meta?.mode==='ayah' ? String(audioState.currentTrack?.meta?.key ?? '')
       : '';
-  const playStartSurah = pages[page - 1]?.verses[0]?.s ?? 1;
+  const pageSurah = resolveCurrentSurah(pages[page - 1]?.verses, preferredSurah);
+  const playStartSurah = pageSurah;
   const readiness = playReadiness({
     hasReciter: !!currentReciter,
     hasMoshaf: !!currentMoshaf,
@@ -582,17 +594,20 @@ export default function MushafPages({asset, state, onState, notify, autoPlayToke
     setActive(null);
   }, []);
 
-  // الرجوع يغلق الطبقة الأعلى المفتوحة في المصحف: قائمة القراء أولًا ثم بطاقة الآية، ثم الختمة، ثم العلامات، ثم البحث، ثم المزيد، ثم أدوات التمرير.
+  // الرجوع يغلق الطبقة الأعلى المفتوحة في المصحف: قائمة القراء أولًا ثم منتقي السور، ثم مؤقّت النوم وإعدادات التلاوة، ثم بطاقة الآية، ثم الختمة، ثم العلامات، ثم البحث، ثم المزيد، ثم أدوات التمرير.
   useBackHandler(() => {
     if (sheetMoreOpen) { setSheetMoreOpen(false); return; }
     if (recitersModalOpen) { setRecitersModalOpen(false); return; }
+    if (surahPickerOpen) { setSurahPickerOpen(false); return; }
+    if (sleepTimerOpen) { setSleepTimerOpen(false); return; }
+    if (listenSettingsOpen) { setListenSettingsOpen(false); return; }
     if (active) { closePopover(); return; }
     if (khatmahOpen) { setKhatmahOpen(false); setConfirmKhatmahReset(false); return; }
     if (bookmarksOpen) { setBookmarksOpen(false); return; }
     if (searchOpen) { setSearchOpen(false); return; }
     if (moreOpen) { setMoreOpen(false); return; }
     if (toolsOpen) { setToolsOpen(false); }
-  }, Boolean(active || sheetMoreOpen || recitersModalOpen || khatmahOpen || bookmarksOpen || searchOpen || moreOpen || toolsOpen));
+  }, Boolean(active || sheetMoreOpen || recitersModalOpen || surahPickerOpen || sleepTimerOpen || listenSettingsOpen || khatmahOpen || bookmarksOpen || searchOpen || moreOpen || toolsOpen));
 
   const pauseContinuous = useCallback(() => {
     void backgroundAudio.pause();
@@ -701,11 +716,11 @@ export default function MushafPages({asset, state, onState, notify, autoPlayToke
     if (!autoPlayToken || handledAutoPlayRef.current === autoPlayToken) return;
     if (!currentReciter || !currentMoshaf) return;
     handledAutoPlayRef.current = autoPlayToken;
-    const curSurah = pages[page - 1]?.verses[0]?.s ?? 1;
+    const curSurah = pageSurah;
     const startIdx = Math.max(0, asset.verses.findIndex(v => v.s === curSurah && v.a === 1));
     const stopS = playScope === 'surah' ? curSurah : undefined;
     void playContinuousFrom(startIdx, stopS, {reciter: currentReciter, moshaf: currentMoshaf});
-  }, [autoPlayToken, asset.verses, currentMoshaf, currentReciter, page, pages, playContinuousFrom, playScope]);
+  }, [autoPlayToken, asset.verses, currentMoshaf, currentReciter, pageSurah, playContinuousFrom, playScope]);
 
   const playAyah = async (verse: QuranVerse) => {
     const targetKey = `${verse.s}:${verse.a}`;
@@ -858,20 +873,25 @@ export default function MushafPages({asset, state, onState, notify, autoPlayToke
     writePlayScope(playScope);
   }, [playScope]);
 
+  useEffect(() => {
+    backgroundAudio.setSleepTimerFadeOut(readSleepFadePreference());
+  }, []);
+
   // أثناء فتح لوحة: منع تمرير الصفحة (لتوسيط صحيح وتجنب شريط التمرير).
   useEffect(() => {
-    const open = Boolean(active) || bookmarksOpen || khatmahOpen || recitersModalOpen || searchOpen || moreOpen || sheetMoreOpen;
+    const open = Boolean(active) || bookmarksOpen || khatmahOpen || recitersModalOpen || surahPickerOpen || sleepTimerOpen || listenSettingsOpen || searchOpen || moreOpen || sheetMoreOpen;
     const prevBody = document.body.style.overflow;
     const prevHtml = document.documentElement.style.overflow;
     if (open) { document.body.style.overflow = 'hidden'; document.documentElement.style.overflow = 'hidden'; }
     return () => { document.body.style.overflow = prevBody; document.documentElement.style.overflow = prevHtml; };
-  }, [active, bookmarksOpen, khatmahOpen, recitersModalOpen, searchOpen, moreOpen, sheetMoreOpen]);
+  }, [active, bookmarksOpen, khatmahOpen, recitersModalOpen, surahPickerOpen, sleepTimerOpen, listenSettingsOpen, searchOpen, moreOpen, sheetMoreOpen]);
 
   // انتقال واحد لكل الحالات: صفحات المصحف بتتشال من DOM في الاستماع، فالانتقال
   // بيتسجّل في pendingPage وبيتنفّذ بعد ما الوضع يبقى قراءة.
   const [pendingPage, setPendingPage] = useState<number | null>(null);
   const pendingSurahRef = useRef<number | undefined>(undefined);
   const goToPage = useCallback((target: number, surah?: number) => {
+    setPreferredSurah(surah ?? null);
     if (modeRef.current === 'read') { scrollToPage(target, surah); return; }
     pendingSurahRef.current = surah;
     setPendingPage(target);
@@ -888,9 +908,9 @@ export default function MushafPages({asset, state, onState, notify, autoPlayToke
   const clockTime = isMushafAudio ? audioState.currentTime : 0;
   const clockDuration = isMushafAudio ? audioState.duration : 0;
   const khatmaPct = Math.min(100, Math.round((maxPage / pages.length) * 100));
-  const surahNow = isMushafAudio && audioState.currentTrack?.meta?.surah
+  const surahNow = activeQuranContinuous && audioState.currentTrack?.meta?.surah
     ? Number(audioState.currentTrack.meta.surah)
-    : (pages[page - 1]?.verses[0]?.s ?? 1);
+    : pageSurah;
   const surahNowInfo = surahInfo(asset, surahNow);
   const nextSurahInfo = surahNow < asset.surahs.length ? surahInfo(asset, surahNow + 1) : undefined;
   const seekPct = clockDuration > 0 ? Math.min(100, clockTime / clockDuration * 100) : 0;
@@ -898,6 +918,78 @@ export default function MushafPages({asset, state, onState, notify, autoPlayToke
     if (!isMushafAudio || !clockDuration) return;
     void backgroundAudio.seekTo(Math.min(clockDuration, Math.max(0, clockTime + delta)));
   };
+
+  const availableSurahSet = useMemo(
+    () => (currentMoshaf ? new Set(currentMoshaf.surahList) : null),
+    [currentMoshaf],
+  );
+  const offlineSurahSet = useMemo(() => {
+    if (!surahPickerOpen || mode !== 'listen' || !currentMoshaf) return null;
+    const set = new Set<number>();
+    for (const s of asset.surahs) {
+      if (isSurahOfflineDownloaded(currentMoshaf.id, s.n)) set.add(s.n);
+    }
+    return set;
+  }, [surahPickerOpen, mode, currentMoshaf, asset.surahs]);
+
+  const selectSurahForRead = useCallback((surahNum: number) => {
+    setSurahPickerOpen(false);
+    const target = surahFirstPage.get(surahNum);
+    if (target) goToPage(target, surahNum);
+  }, [goToPage, surahFirstPage]);
+
+  const selectSurahForListen = useCallback((surahNum: number) => {
+    setSurahPickerOpen(false);
+    setPreferredSurah(surahNum);
+    const targetPage = surahFirstPage.get(surahNum);
+    if (targetPage) setPage(targetPage);
+    if (currentMoshaf && !currentMoshaf.surahList.includes(surahNum)) {
+      if (activeQuranContinuous) stopAudio();
+      notify(isEn ? 'This Surah is not available for the selected reciter or narration.' : 'هذه السورة غير متوفرة لدى هذا القارئ أو الرواية.');
+      return;
+    }
+    const startIdx = Math.max(0, asset.verses.findIndex(v => v.s === surahNum && v.a === 1));
+    const stopS = playScope === 'surah' ? surahNum : undefined;
+    setActive(null);
+    void playContinuousFrom(startIdx, stopS);
+  }, [activeQuranContinuous, asset.verses, currentMoshaf, isEn, notify, playContinuousFrom, playScope, stopAudio, surahFirstPage]);
+
+  const sleepTimer = audioState.sleepTimer ?? INITIAL_SLEEP_TIMER;
+  const surahNowLabel = surahNowInfo ? (isEn ? (surahNowInfo.ename || surahNowInfo.name) : surahNowInfo.name) : '';
+
+  const handleSelectSleepMinutes = useCallback((minutes: number) => {
+    void backgroundAudio.setSleepTimer(minutes, {fadeOut: sleepTimer.fadeOut});
+    setSleepTimerOpen(false);
+    notify(isEn
+      ? `Sleep timer set for ${formatMinutesLabel(minutes, true)}`
+      : `تم ضبط مؤقّت النوم على ${formatMinutesLabel(minutes, false)}`);
+  }, [isEn, notify, sleepTimer.fadeOut]);
+
+  const handleSelectSleepEndOfSurah = useCallback(() => {
+    void backgroundAudio.setSleepTimerEndOfTrack();
+    setSleepTimerOpen(false);
+    notify(isEn
+      ? `Playback will stop after ${surahNowLabel || 'this Surah'}`
+      : `سيتوقف الصوت تلقائيًا عند نهاية سورة ${surahNowLabel}`);
+  }, [isEn, notify, surahNowLabel]);
+
+  const handleExtendSleepTimer = useCallback((extraMinutes: number) => {
+    void backgroundAudio.extendSleepTimer(extraMinutes);
+    notify(isEn
+      ? `Added ${extraMinutes} min to sleep timer`
+      : `تمت إضافة ${formatMinutesLabel(extraMinutes, false)} لمؤقّت النوم`);
+  }, [isEn, notify]);
+
+  const handleToggleSleepFade = useCallback((enabled: boolean) => {
+    writeSleepFadePreference(enabled);
+    backgroundAudio.setSleepTimerFadeOut(enabled);
+  }, []);
+
+  const handleCancelSleepTimer = useCallback(() => {
+    void backgroundAudio.setSleepTimer(0);
+    setSleepTimerOpen(false);
+    notify(isEn ? 'Sleep timer turned off' : 'تم إيقاف مؤقّت النوم');
+  }, [isEn, notify]);
 
   const jump = () => {
     if (jumpKind === 'surah') {
@@ -950,13 +1042,12 @@ export default function MushafPages({asset, state, onState, notify, autoPlayToke
     prevScopeRef.current = playScope;
     if (playStateRef.current === 'idle') return;
     let startIndex = 0;
-    const startSurah = pages[page - 1]?.verses[0]?.s ?? 1;
+    const startSurah = pageSurah;
     if (playScope === 'surah') {
       const idx = asset.verses.findIndex(v => v.s === startSurah && v.a === 1);
       if (idx >= 0) startIndex = idx;
     } else if (playScope === 'fromHere') {
-      const first = pages[page - 1]?.verses[0];
-      const idx = first ? asset.verses.findIndex(v => v.s === first.s && v.a === first.a) : 0;
+      const idx = asset.verses.findIndex(v => v.s === startSurah && v.a === 1);
       if (idx >= 0) startIndex = idx;
     } else {
       startIndex = 0;
@@ -972,13 +1063,12 @@ export default function MushafPages({asset, state, onState, notify, autoPlayToke
   const togglePlay = () => {
     if (playState === 'idle') {
       let startIndex = 0;
-      const startSurah = pages[page - 1]?.verses[0]?.s ?? 1;
+      const startSurah = pageSurah;
       if (playScope === 'surah') {
         const idx = asset.verses.findIndex(v => v.s === startSurah && v.a === 1);
         if (idx >= 0) startIndex = idx;
       } else if (playScope === 'fromHere') {
-        const first = pages[page - 1]?.verses[0];
-        const idx = first ? asset.verses.findIndex(v => v.s === first.s && v.a === first.a) : 0;
+        const idx = asset.verses.findIndex(v => v.s === startSurah && v.a === 1);
         if (idx >= 0) startIndex = idx;
       } else {
         startIndex = 0;
@@ -1064,7 +1154,7 @@ export default function MushafPages({asset, state, onState, notify, autoPlayToke
 
   const nextFirstPage = nextSurahInfo ? surahFirstPage.get(nextSurahInfo.n) : undefined;
   const nextJuz = nextSurahInfo ? asset.verses.find(v => v.s === nextSurahInfo.n)?.j : undefined;
-  const offlineHere = currentMoshaf && isSurahOfflineDownloaded(currentMoshaf.id, pages[page - 1]?.verses[0]?.s ?? 1);
+  const offlineHere = currentMoshaf && isSurahOfflineDownloaded(currentMoshaf.id, surahNow);
 
   const ForwardChev = isEn ? ChevronRight : ChevronLeft;
   const BackChev = isEn ? ChevronLeft : ChevronRight;
@@ -1086,17 +1176,37 @@ export default function MushafPages({asset, state, onState, notify, autoPlayToke
       <button type="button" className="mf-more" onClick={() => setMoreOpen(true)} aria-label={isEn ? 'More' : 'المزيد'}><MoreHorizontal size={22}/></button>
     </header>
 
-    <div className="mf-meta">
-      <span className="mf-meta-text">
-        {isEn
-          ? (meta ? `Page ${page} of ${pages.length} · Juz ${meta.juz} · Hizb ${meta.hizb}` : `Page ${page}`)
-          : (meta ? `صفحة ${toArabicNumber(page)} من ${toArabicNumber(pages.length)} · الجزء ${toLatinDigits(meta.juz)} · الحزب ${toLatinDigits(meta.hizb)}` : `صفحة ${toArabicNumber(page)}`)}
-      </span>
-      <button type="button" className="mf-khatma-chip" onClick={() => setKhatmahOpen(true)}>
-        <span className="mf-ring" aria-hidden="true" style={{['--mf-pct' as string]: `${khatmaPct}%`}}/>
-        {isEn ? `Khatmah ${khatmaPct}%` : `الختمة ${toLatinDigits(khatmaPct)}%`}
-      </button>
-    </div>
+    {mode === 'read' && (
+      <div className="mf-meta">
+        <div className="mf-meta-start">
+          <button
+            type="button"
+            className="mf-surah-chip"
+            onClick={() => setSurahPickerOpen(true)}
+            aria-label={isEn ? 'Choose Surah' : 'اختيار السورة'}
+          >
+            <span>{surahNowInfo ? (isEn ? (surahNowInfo.ename || surahNowInfo.name) : surahNowInfo.name) : ''}</span>
+            <ChevronDown size={14} aria-hidden="true"/>
+          </button>
+          <span className="mf-meta-text">
+            <span className="mf-meta-full">
+              {isEn
+                ? (meta ? `Page ${page} of ${pages.length} · Juz ${meta.juz} · Hizb ${meta.hizb}` : `Page ${page}`)
+                : (meta ? `صفحة ${toArabicNumber(page)} من ${toArabicNumber(pages.length)} · الجزء ${toLatinDigits(meta.juz)} · الحزب ${toLatinDigits(meta.hizb)}` : `صفحة ${toArabicNumber(page)}`)}
+            </span>
+            <span className="mf-meta-short">
+              {isEn
+                ? (meta ? `p. ${page} · J${meta.juz}` : `p. ${page}`)
+                : (meta ? `ص ${toArabicNumber(page)} · ج ${toLatinDigits(meta.juz)}` : `ص ${toArabicNumber(page)}`)}
+            </span>
+          </span>
+        </div>
+        <button type="button" className="mf-khatma-chip" onClick={() => setKhatmahOpen(true)}>
+          <span className="mf-ring" aria-hidden="true" style={{['--mf-pct' as string]: `${khatmaPct}%`}}/>
+          {isEn ? `Khatmah ${khatmaPct}%` : `الختمة ${toLatinDigits(khatmaPct)}%`}
+        </button>
+      </div>
+    )}
 
     {mode === 'read' ? (
       <>
@@ -1232,20 +1342,39 @@ export default function MushafPages({asset, state, onState, notify, autoPlayToke
       <>
         <section className="mf-player">
           <div className="mf-player-head">
-            <h2>{surahNowInfo ? (isEn ? (surahNowInfo.ename || surahNowInfo.name) : surahNowInfo.name) : ''}</h2>
+            <button
+              type="button"
+              className="mf-player-surah-btn"
+              onClick={() => setSurahPickerOpen(true)}
+              aria-label={isEn ? 'Choose Surah to listen' : 'اختيار السورة للاستماع'}
+            >
+              <h2>{surahNowInfo ? (isEn ? (surahNowInfo.ename || surahNowInfo.name) : surahNowInfo.name) : ''}</h2>
+              <ChevronDown size={20} aria-hidden="true"/>
+            </button>
             <span className="mf-player-sub">
               {surahNowInfo
                 ? (isEn
                     ? `${surahTypeLabel(surahNowInfo.type)} · ${surahNowInfo.ayahs} Ayahs · Juz ${asset.verses.find(v => v.s === surahNowInfo.n)?.j ?? 1}`
                     : `${arabicSurahType(surahNowInfo.type)} · ${toLatinDigits(surahNowInfo.ayahs)} آية · الجزء ${toLatinDigits(asset.verses.find(v => v.s === surahNowInfo.n)?.j ?? 1)}`)
                 : ''}
+              {offlineHere && (
+                <span className="mf-player-offline-inline">
+                  {isEn ? ' · Offline ready' : ' · متاحة دون إنترنت'}
+                </span>
+              )}
             </span>
           </div>
-          <div className="mf-who">
+          <button
+            type="button"
+            className="mf-who-btn"
+            onClick={() => setListenSettingsOpen(true)}
+            aria-label={isEn ? 'Change reciter or recitation settings' : 'تغيير القارئ أو إعدادات التلاوة'}
+          >
             <b>{currentReciter?.name}</b>
             <span className="mf-dot" aria-hidden="true"/>
             <span className="mf-chip">{currentMoshaf?.name}</span>
-          </div>
+            <ChevronDown size={15} className="mf-who-btn-chev" aria-hidden="true"/>
+          </button>
           <div className="mf-seek">
             <div className="mf-seek-bar"><i style={{width: `${seekPct}%`}}/></div>
             <div className="mf-seek-times" dir="ltr">
@@ -1267,6 +1396,48 @@ export default function MushafPages({asset, state, onState, notify, autoPlayToke
             >{clockPlaying ? <Pause size={30}/> : <Play size={30}/>}</button>
             <button type="button" className="mf-skip" aria-label={isEn ? 'Forward 15 seconds' : 'تقديم 15 ثانية'} onClick={() => seekBy(15)} disabled={!clockDuration}><RotateCw size={26}/><i>15</i></button>
           </div>
+          <div className={`mf-player-actions${sleepTimer.mode !== 'off' ? ' is-timer-active' : ''}`}>
+            <button
+              type="button"
+              className={`mf-sleep-trigger${sleepTimer.mode !== 'off' ? ' is-active' : ''}`}
+              onClick={() => setSleepTimerOpen(true)}
+              aria-label={isEn ? 'Sleep timer' : 'مؤقّت النوم'}
+            >
+              <Moon size={16} aria-hidden="true"/>
+              <span>{formatSleepTriggerLabel(sleepTimer, isEn)}</span>
+            </button>
+            {sleepTimer.mode === 'timed' && (
+              <button
+                type="button"
+                className="mf-sleep-quick-btn"
+                onClick={() => handleExtendSleepTimer(5)}
+                aria-label={isEn ? 'Add 5 minutes' : 'إضافة ٥ دقائق'}
+              >
+                <Plus size={14} aria-hidden="true"/>
+                <span>{isEn ? '5m' : '٥ د'}</span>
+              </button>
+            )}
+            {sleepTimer.mode !== 'off' && (
+              <button
+                type="button"
+                className="mf-sleep-quick-btn"
+                onClick={handleCancelSleepTimer}
+                aria-label={isEn ? 'Cancel sleep timer' : 'إلغاء مؤقّت النوم'}
+              >
+                <X size={14} aria-hidden="true"/>
+                <span>{isEn ? 'Off' : 'إلغاء'}</span>
+              </button>
+            )}
+            <button
+              type="button"
+              className="mf-settings-trigger"
+              onClick={() => setListenSettingsOpen(true)}
+              aria-label={isEn ? 'Recitation settings' : 'إعدادات التلاوة'}
+            >
+              <SlidersHorizontal size={15} aria-hidden="true"/>
+              <span>{isEn ? 'Recitation Settings' : 'إعدادات التلاوة'}</span>
+            </button>
+          </div>
           {playState === 'idle' && !readiness.ready && readiness.reason && (
             <PlayStatusNotice
               reason={readiness.reason}
@@ -1277,50 +1448,8 @@ export default function MushafPages({asset, state, onState, notify, autoPlayToke
           )}
         </section>
 
-        <section className="mf-panel">
-          <h3>{isEn ? 'Listening Settings' : 'إعدادات الاستماع'}</h3>
-          <div className="mf-field">
-            <label htmlFor="mf-reciter">{isEn ? 'Reciter' : 'القارئ'}</label>
-            <div className="mf-select">
-              <select id="mf-reciter" value={reciterId} aria-label={isEn ? 'Reciter' : 'القارئ'} onChange={event => {
-                const id = Number(event.target.value);
-                setReciterId(id);
-                const picked = reciters.find(r => r.id === id);
-                const m = picked ? defaultMoshaf(picked) : undefined;
-                if (m) setMoshafId(m.id);
-              }}>
-                {selectOptionsReciters.map(r => <option key={r.id} value={r.id}>{r.name}</option>)}
-              </select>
-            </div>
-          </div>
-          {currentReciter && currentReciter.moshaf.length > 1 && (
-            <div className="mf-field">
-              <label htmlFor="mf-moshaf">{isEn ? 'Narration' : 'الرواية'}</label>
-              <div className="mf-select">
-                <select id="mf-moshaf" value={currentMoshaf?.id ?? moshafId} aria-label={isEn ? 'Narration' : 'الرواية'} onChange={event => setMoshafId(Number(event.target.value))}>
-                  {currentReciter.moshaf.map(m => <option key={m.id} value={m.id}>{m.name}</option>)}
-                </select>
-              </div>
-            </div>
-          )}
-          <div className="mf-field">
-            <label>{isEn ? 'Scope' : 'النطاق'}</label>
-            <div className="mf-seg" role="group" aria-label={isEn ? 'Playback scope' : 'نطاق التشغيل'}>
-              <button type="button" aria-pressed={playScope === 'surah'} className={playScope === 'surah' ? 'on' : ''} onClick={() => setPlayScope('surah')}>{isEn ? 'This Surah' : 'هذه السورة'}</button>
-              <button type="button" aria-pressed={playScope === 'fromHere'} className={playScope === 'fromHere' ? 'on' : ''} onClick={() => setPlayScope('fromHere')}>{isEn ? 'From Here' : 'من هنا'}</button>
-              <button type="button" aria-pressed={playScope === 'all'} className={playScope === 'all' ? 'on' : ''} onClick={() => setPlayScope('all')}>{isEn ? 'Full Mushaf' : 'المصحف كاملًا'}</button>
-            </div>
-          </div>
-          {offlineHere && <span className="mf-offline-pill"><CheckCircle2 size={13}/> {isEn ? 'Surah available offline' : 'السورة متاحة دون إنترنت'}</span>}
-          <div className="mf-audio-extra">
-            <button type="button" className="mf-link-row" onClick={() => setRecitersModalOpen(true)}>
-              <span><Users size={16}/> {isEn ? `Reciters & Downloads (${reciters.length || 244}+)` : `القراء والتحميل (${toLatinDigits(reciters.length || 244)}+)`}</span><ForwardChev size={17} aria-hidden="true"/>
-            </button>
-          </div>
-        </section>
-
         {nextSurahInfo && nextFirstPage && (
-          <button type="button" className="mf-next" onClick={() => goToPage(nextFirstPage)}>
+          <button type="button" className="mf-next" onClick={() => selectSurahForListen(nextSurahInfo.n)}>
             <span className="mf-next-l">{isEn ? 'Next' : 'التالي'}</span>
             <span className="mf-next-t">
               <strong>{isEn ? (nextSurahInfo.ename || nextSurahInfo.name) : nextSurahInfo.name}</strong>
@@ -1333,8 +1462,8 @@ export default function MushafPages({asset, state, onState, notify, autoPlayToke
     )}
 
     <nav className="mf-tabbar" aria-label={isEn ? 'Mushaf navigation' : 'تنقل المصحف'}>
-      <button type="button" className={mode === 'read' ? 'on' : ''} aria-current={mode === 'read' ? 'page' : undefined} onClick={() => goToPage(page)}>{isEn ? 'Read' : 'القراءة'}</button>
-      <button type="button" className={mode === 'listen' ? 'on' : ''} aria-current={mode === 'listen' ? 'page' : undefined} onClick={() => setMode('listen')}>{isEn ? 'Listen' : 'الاستماع'}</button>
+      <button type="button" className={mode === 'read' ? 'on' : ''} aria-current={mode === 'read' ? 'page' : undefined} onClick={() => goToPage(page, surahNow)}>{isEn ? 'Read' : 'القراءة'}</button>
+      <button type="button" className={mode === 'listen' ? 'on' : ''} aria-current={mode === 'listen' ? 'page' : undefined} onClick={() => { setMode('listen'); window.scrollTo({top: 0, behavior: 'auto'}); }}>{isEn ? 'Listen' : 'الاستماع'}</button>
       <button type="button" onClick={() => setSearchOpen(true)}>{isEn ? 'Search' : 'بحث'}</button>
       <button type="button" onClick={() => setBookmarksOpen(true)}>{isEn ? 'Bookmarks' : 'علاماتي'}{bookmarks.length > 0 && <span className="mf-badge">{toLatinDigits(bookmarks.length)}</span>}</button>
     </nav>
@@ -1625,14 +1754,14 @@ export default function MushafPages({asset, state, onState, notify, autoPlayToke
             notify={notify}
             selectedReciterId={reciterId}
             selectedMoshafId={currentMoshaf?.id}
-            currentSurah={active?.s ?? pages[page - 1]?.verses[0]?.s ?? 1}
+            currentSurah={active?.s ?? surahNow}
             compact
             onSelectReciter={(picked, pickedMoshaf, autoPlay) => {
               setReciterId(picked.id);
               setMoshafId(pickedMoshaf.id);
               setRecitersModalOpen(false);
               if (autoPlay) {
-                const curSurah = active?.s ?? pages[page - 1]?.verses[0]?.s ?? 1;
+                const curSurah = active?.s ?? surahNow;
                 const startIdx = active
                   ? Math.max(0, asset.verses.findIndex(v => v.s === active.s && v.a === active.a))
                   : Math.max(0, asset.verses.findIndex(v => v.s === curSurah && v.a === 1));
@@ -1645,6 +1774,55 @@ export default function MushafPages({asset, state, onState, notify, autoPlayToke
         </div>
       </div>
     </div>}
+
+    <SurahPickerSheet
+      open={surahPickerOpen}
+      mode={mode}
+      isEn={isEn}
+      surahs={asset.surahs}
+      currentSurah={surahNow}
+      surahFirstPage={surahFirstPage}
+      availableSurahs={availableSurahSet}
+      offlineSurahs={offlineSurahSet}
+      onSelect={mode === 'listen' ? selectSurahForListen : selectSurahForRead}
+      onClose={() => setSurahPickerOpen(false)}
+    />
+
+    <SleepTimerSheet
+      open={sleepTimerOpen}
+      timer={sleepTimer}
+      surahLabel={surahNowLabel}
+      isEn={isEn}
+      onSelectMinutes={handleSelectSleepMinutes}
+      onSelectEndOfSurah={handleSelectSleepEndOfSurah}
+      onExtendMinutes={handleExtendSleepTimer}
+      onToggleFadeOut={handleToggleSleepFade}
+      onCancel={handleCancelSleepTimer}
+      onClose={() => setSleepTimerOpen(false)}
+    />
+
+    <ListenSettingsSheet
+      open={listenSettingsOpen}
+      isEn={isEn}
+      reciterId={reciterId}
+      moshafId={moshafId}
+      currentReciter={currentReciter}
+      currentMoshaf={currentMoshaf}
+      selectOptionsReciters={selectOptionsReciters}
+      totalRecitersCount={reciters.length}
+      playScope={playScope}
+      offlineHere={Boolean(offlineHere)}
+      onChangeReciter={id => {
+        setReciterId(id);
+        const picked = reciters.find(r => r.id === id);
+        const m = picked ? defaultMoshaf(picked) : undefined;
+        if (m) setMoshafId(m.id);
+      }}
+      onChangeMoshaf={setMoshafId}
+      onChangeScope={setPlayScope}
+      onOpenRecitersLibrary={() => setRecitersModalOpen(true)}
+      onClose={() => setListenSettingsOpen(false)}
+    />
 
     {offlineAudioNote && <div className="mf-audio-offline-note" role="status">
       <p><WifiOff size={14} aria-hidden="true"/> {isEn ? 'You are offline. Connect to play this recitation, or download the Surah to listen offline.' : 'أنت غير متصل بالإنترنت. اتصل بالإنترنت لتشغيل هذه التلاوة، أو حمّل السورة مسبقًا لتسمعها بدون إنترنت.'}</p>

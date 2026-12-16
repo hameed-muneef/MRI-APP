@@ -2445,8 +2445,8 @@ html[data-theme="light"]:root:root:root #root .app main[data-section="quran"] .q
 }
 
 html[data-theme="dark"]:root:root:root #root .app main[data-section="quran"] .quran-intro {
-  background: linear-gradient(135deg, #2B251F 0%, #2B251F 100%) !important;
-  border-color: rgba(216, 189, 121, 0.38) !important;
+  background: linear-gradient(135deg, #283B3B 0%, #2E3949 100%) !important;
+  border-color: rgba(122, 214, 184, 0.28) !important;
 }
 
 /* 11 Section Cards inside .quran-section-grid */

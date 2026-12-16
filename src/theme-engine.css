@@ -474,14 +474,14 @@ html[data-theme="dark"] #root .app .home-today-entry svg {
 }
 
 @media (hover: hover) and (pointer: fine) {
-  #root .app button:hover:not(:disabled),
-  #root .app [role="button"]:hover {
+  #root .app button:hover:not(:disabled):not(.is-active):not(.active):not(.selected):not(.primary):not(.ach-btn-primary):not(.ach-digest-export-btn):not(.hero-btn),
+  #root .app [role="button"]:hover:not(.is-active):not(.active):not(.selected) {
     background-color: var(--state-hover);
   }
 }
 
-#root .app button:active:not(:disabled),
-#root .app [role="button"][aria-pressed="true"] {
+#root .app button:active:not(:disabled):not(.is-active):not(.active):not(.selected):not(.primary):not(.ach-btn-primary):not(.ach-digest-export-btn):not(.hero-btn),
+#root .app [role="button"][aria-pressed="true"]:not(.is-active):not(.active):not(.selected) {
   background-color: var(--state-pressed);
 }
 

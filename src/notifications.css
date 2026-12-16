@@ -90,3 +90,15 @@
 .adhan-override-note{margin:0}
 [data-theme="dark"] .notif-extras{border-color:#4E5C70}
 [data-theme="dark"] .adhan-unified-box{background:#303A48;border-color:#4E5C70}
+
+/* شريط تعطيل/تفعيل كل المنبهات السريع في تبويب المنبهات */
+.notif-master-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:13px 15px;border-radius:14px;border:1px solid var(--color-border,#d8d2c4);background:var(--color-surface,#fffdf8)}
+.notif-master-bar.is-disabled{background:rgba(166,65,55,.07);border-color:rgba(166,65,55,.28)}
+.notif-master-copy{display:grid;gap:2px;min-width:0;flex:1 1 200px}
+.notif-master-copy strong{font-size:14.5px;line-height:1.4}
+.notif-master-copy span{font-size:12.5px;line-height:1.5;color:var(--color-muted,#656258)}
+.notif-master-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:8px 14px;white-space:nowrap;flex-shrink:0}
+[data-theme="dark"] .notif-master-bar{background:#232C38;border-color:#465468;color:#EEF3F8}
+[data-theme="dark"] .notif-master-bar.is-disabled{background:rgba(216,120,112,.12);border-color:rgba(240,158,165,.36)}
+[data-theme="dark"] .notif-master-copy span{color:#B8C5D4}
+

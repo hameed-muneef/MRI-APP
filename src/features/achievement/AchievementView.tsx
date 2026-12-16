@@ -73,6 +73,8 @@ import {
   type Stat,
   type Tone,
 } from '../../achievement/selectors';
+import type {DigestMode} from '../../achievement/monthly-digest';
+import {MonthlyDigestBanner, MonthlyDigestView} from './MonthlyDigestPanel';
 
 type Props = {
   state: State;
@@ -192,11 +194,13 @@ export default function AchievementView({state, onQuran, notify, onOpenQuranSect
   const ForwardChev = isEn ? ChevronRight : ChevronLeft;
   const [period, setPeriod] = useState<PeriodId>('today');
   const [cat, setCat] = useState<Category | null>(null);
+  const [digestMode, setDigestMode] = useState<DigestMode | null>(null);
   const [asset, setAsset] = useState<QuranAsset | null>(null);
   const [tick, setTick] = useState(0);
   const [showAllFeed, setShowAllFeed] = useState(false);
 
-  useBackHandler(() => setCat(null), cat !== null);
+  useBackHandler(() => setDigestMode(null), digestMode !== null);
+  useBackHandler(() => setCat(null), cat !== null && digestMode === null);
 
   useEffect(() => {
     let on = true;
@@ -820,6 +824,26 @@ export default function AchievementView({state, onQuran, notify, onOpenQuranSect
     </div>
   );
 
+  if (digestMode !== null) {
+    return (
+      <div className="ach-page" dir={dir} data-ach-view="digest">
+        <MonthlyDigestView
+          state={state}
+          root={root}
+          now={now}
+          initialMode={digestMode}
+          notify={notify}
+          onBack={() => setDigestMode(null)}
+          onNavigateTarget={target => {
+            setDigestMode(null);
+            if (target === 'mushaf') onOpenQuranSection('mushaf');
+            else onOpenView(target);
+          }}
+        />
+      </div>
+    );
+  }
+
   return (
     <div className="ach-page" dir={dir} data-ach-view={cat ?? 'hub'}>
       {!cat ? (
@@ -910,6 +934,13 @@ export default function AchievementView({state, onQuran, notify, onOpenQuranSect
             </button>
           </section>
 
+          <MonthlyDigestBanner
+            state={state}
+            root={root}
+            now={now}
+            onOpen={mode => setDigestMode(mode ?? 'monthly')}
+          />
+
           <div className="ach-grid">
             <Card id="quran" icon={BookOpen} title={CAT_META.quran.title} stat={quranStat} days7={days7} activeSet={activeByDomain.quran} todayStr={todayStr} onClick={() => setCat('quran')} />
             <Card id="prayer" icon={HandHeart} title={CAT_META.prayer.title} stat={prayerStat} days7={days7} activeSet={activeByDomain.prayer} todayStr={todayStr} onClick={() => setCat('prayer')} />
@@ -919,108 +950,100 @@ export default function AchievementView({state, onQuran, notify, onOpenQuranSect
             <Card id="sunnah" icon={ScrollText} title={CAT_META.sunnah.title} stat={sunnahStat} days7={days7} activeSet={activeByDomain.sunnah} todayStr={todayStr} onClick={() => setCat('sunnah')} />
           </div>
 
-          <section className="ach-reflect-bar" aria-label={isEn ? 'Daily Self-Reflection' : 'المراجعة اليومية'}>
+          <button
+            type="button"
+            className="ach-reflect-bar is-compact"
+            onClick={() => onOpenView('reflect')}
+            aria-label={isEn ? 'Open Self-Reflection & Daily Journal' : 'افتح حاسب نفسك والمراجعة اليومية'}
+          >
             <div className="ach-reflect-main">
               <span className="ach-ico" data-tone={refl.count > 0 ? 'good' : 'none'}>
                 <NotebookPen size={17} aria-hidden="true" />
               </span>
               <div className="ach-reflect-copy">
-                <strong>{isEn ? 'Self-Reflection & Daily Journal' : 'حاسب نفسك والمراجعة اليومية'}</strong>
+                <strong>{isEn ? 'Self-Reflection & Journal' : 'حاسب نفسك والمراجعة'}</strong>
                 <span>
                   {isEn
                     ? (refl.count > 0
-                        ? `Present on ${refl.days.size} ${refl.days.size === 1 ? 'day' : 'days'} ${scope} (${refl.count} ${refl.count === 1 ? 'entry' : 'entries'})`
-                        : `No reflection logged ${scope} yet — one honest minute makes a difference`)
+                        ? `${refl.days.size} ${refl.days.size === 1 ? 'day' : 'days'} · ${refl.count} ${refl.count === 1 ? 'entry' : 'entries'} ${scope}`
+                        : `No entry ${scope} yet — tap for a quiet minute`)
                     : (refl.count > 0
-                        ? `حضرت في ${ar(refl.days.size)} ${refl.days.size === 1 ? 'يوم' : 'أيام'} ${scope} (${ar(refl.count)} ${refl.count === 1 ? 'تدوينة' : 'تدوينات'})`
-                        : `لم تُدوَّن مراجعة ${scope} بعد — دقيقة صادقة مع نفسك تصنع فرقًا`)}
+                        ? `${ar(refl.days.size)} ${refl.days.size === 1 ? 'يوم' : 'أيام'} · ${ar(refl.count)} ${refl.count === 1 ? 'تدوينة' : 'تدوينات'} ${scope}`
+                        : `لم تُدوَّن مراجعة ${scope} بعد — دقيقة صادقة مع نفسك`)}
                 </span>
               </div>
             </div>
-            <button type="button" className="ach-btn-secondary ach-reflect-btn" onClick={() => onOpenView('reflect')}>
-              <span>{isEn ? 'Open Self-Reflection' : 'افتح حاسب نفسك'}</span>
-              <ForwardArrow size={15} aria-hidden="true" />
-            </button>
-          </section>
+            <ForwardChev size={17} className="ach-chev" aria-hidden="true" />
+          </button>
 
-          <section className="ach-feed-section" aria-label={isEn ? 'Recent Achievements Log' : 'سجل إنجازاتك الأخير'}>
-            <header className="ach-feed-head">
-              <h2>{isEn ? `Activity Log (${scope})` : `سجل إنجازاتك (${scope})`}</h2>
+          <details className="ach-more ach-feed-disclosure">
+            <summary>
+              <span>{isEn ? `Activity Log (${scope})` : `سجل إنجازاتك (${scope})`}</span>
               <span className="ach-feed-count">
                 {feed.length > 0
-                  ? (isEn ? `${feed.length} logged ${feed.length === 1 ? 'entry' : 'entries'}` : `${ar(feed.length)} ${feed.length === 1 ? 'إنجاز مسجل' : 'إنجازًا مسجلًا'}`)
-                  : (isEn ? 'No entries yet' : 'لا سجلات بعد')}
+                  ? (isEn ? `${feed.length}` : ar(feed.length))
+                  : (isEn ? 'Empty' : 'لا سجلات')}
               </span>
-            </header>
+              <ChevronDown size={15} className="ach-details-chev" aria-hidden="true" />
+            </summary>
 
-            {feed.length > 0 ? (
-              <>
-                <ul className="ach-feed-list">
-                  {visibleFeed.map(item => {
-                    const Icon = DOMAIN_ICON[item.domain];
-                    return (
-                      <li key={item.id}>
-                        <button
-                          type="button"
-                          className="ach-feed-item"
-                          onClick={() => {
-                            if (item.domain === 'reflect') onOpenView('reflect');
-                            else setCat(item.domain);
-                          }}
-                        >
-                          <span className="ach-feed-ico" data-tone="good">
-                            <Icon size={16} aria-hidden="true" />
-                          </span>
-                          <span className="ach-feed-body">
-                            <span className="ach-feed-title">{item.title}</span>
-                            <span className="ach-feed-meta">
-                              <span>{formatRelativeDate(item.date, todayStr, isEn)}</span>
-                              <span aria-hidden="true">·</span>
-                              <span>{item.meta}</span>
+            <div className="ach-more-body">
+              {feed.length > 0 ? (
+                <>
+                  <ul className="ach-feed-list">
+                    {visibleFeed.map(item => {
+                      const Icon = DOMAIN_ICON[item.domain];
+                      return (
+                        <li key={item.id}>
+                          <button
+                            type="button"
+                            className="ach-feed-item"
+                            onClick={() => {
+                              if (item.domain === 'reflect') onOpenView('reflect');
+                              else setCat(item.domain);
+                            }}
+                          >
+                            <span className="ach-feed-ico" data-tone="good">
+                              <Icon size={16} aria-hidden="true" />
                             </span>
-                          </span>
-                          <ForwardChev size={15} className="ach-feed-chev" aria-hidden="true" />
-                        </button>
-                      </li>
-                    );
-                  })}
-                </ul>
-                {feed.length > 6 && (
-                  <button
-                    type="button"
-                    className="ach-feed-toggle"
-                    onClick={() => setShowAllFeed(v => !v)}
-                  >
-                    <span>
-                      {showAllFeed
-                        ? (isEn ? 'Show less' : 'عرض أقل')
-                        : (isEn ? `Show full log (${feed.length})` : `عرض كل السجل (${ar(feed.length)})`)}
-                    </span>
-                    <ChevronDown size={15} className={showAllFeed ? 'ach-rot' : ''} aria-hidden="true" />
-                  </button>
-                )}
-              </>
-            ) : (
-              <div className="ach-feed-empty">
-                <p>
+                            <span className="ach-feed-body">
+                              <span className="ach-feed-title">{item.title}</span>
+                              <span className="ach-feed-meta">
+                                <span>{formatRelativeDate(item.date, todayStr, isEn)}</span>
+                                <span aria-hidden="true">·</span>
+                                <span>{item.meta}</span>
+                              </span>
+                            </span>
+                            <ForwardChev size={15} className="ach-feed-chev" aria-hidden="true" />
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                  {feed.length > 6 && (
+                    <button
+                      type="button"
+                      className="ach-feed-toggle"
+                      onClick={() => setShowAllFeed(v => !v)}
+                    >
+                      <span>
+                        {showAllFeed
+                          ? (isEn ? 'Show less' : 'عرض أقل')
+                          : (isEn ? `Show full log (${feed.length})` : `عرض كل السجل (${ar(feed.length)})`)}
+                      </span>
+                      <ChevronDown size={15} className={showAllFeed ? 'ach-rot' : ''} aria-hidden="true" />
+                    </button>
+                  )}
+                </>
+              ) : (
+                <p className="ach-feed-empty-note">
                   {isEn
-                    ? `No activity logged ${scope} yet. Start with any simple step and it will show up right here:`
-                    : `لم يُسجَّل نشاط ${scope} حتى الآن. ابدأ بأي خطوة يسيرة وستظهر هنا مباشرة:`}
+                    ? `No activity logged ${scope} yet. Any prayer, Quran page, or completed task will appear here automatically.`
+                    : `لم يُسجَّل نشاط ${scope} بعد. أي صلاة أو صفحة قرآن أو مهمة منجزة ستظهر هنا تلقائيًا.`}
                 </p>
-                <div className="ach-actions">
-                  <button type="button" className="ach-btn-secondary" onClick={() => onOpenQuranSection('mushaf')}>
-                    <span>{isEn ? 'Open Mushaf' : 'افتح المصحف'}</span>
-                  </button>
-                  <button type="button" className="ach-btn-secondary" onClick={() => onOpenView('day')}>
-                    <span>{isEn ? 'Log Prayers' : 'سجّل صلواتك'}</span>
-                  </button>
-                  <button type="button" className="ach-btn-secondary" onClick={() => onOpenView('tasks')}>
-                    <span>{isEn ? 'Open Agenda' : 'افتح الأجندة'}</span>
-                  </button>
-                </div>
-              </div>
-            )}
-          </section>
+              )}
+            </div>
+          </details>
         </>
       )}
 

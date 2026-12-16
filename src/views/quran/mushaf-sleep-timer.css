@@ -1,0 +1,803 @@
+/* Mushaf Listen Sleep Timer — player row + bottom sheet (clean specificity, full Light & Dark parity) */
+
+/* ── Player card sleep timer row (Listen mode) ─────────────────────────────────────────── */
+.mf-sleep-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--mf-line-soft, rgba(22, 61, 52, 0.09));
+}
+
+.mf-sleep-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 12px;
+  border: 1px solid var(--mf-line, #DDD5C4);
+  background: var(--mf-bg, #F8F5EE);
+  color: var(--mf-ink, #173F35);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.mf-sleep-trigger:hover {
+  border-color: var(--mf-green, #163D34);
+  background: var(--mf-green-soft, rgba(22, 61, 52, 0.08));
+}
+
+.mf-sleep-trigger:focus-visible {
+  outline: 2px solid var(--mf-green, #163D34);
+  outline-offset: 2px;
+}
+
+.mf-sleep-trigger svg {
+  flex: none;
+  color: var(--mf-gold-ink, #8A6A38);
+}
+
+.mf-sleep-trigger.is-active {
+  background: var(--mf-green-soft, rgba(22, 61, 52, 0.1));
+  border-color: rgba(22, 61, 52, 0.34);
+  color: var(--mf-green, #163D34);
+}
+
+.mf-sleep-trigger.is-active svg {
+  color: var(--mf-green, #163D34);
+}
+
+.mf-sleep-quick-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 12px;
+  border: 1px solid var(--mf-line, #DDD5C4);
+  background: transparent;
+  color: var(--mf-muted, #5C6B66);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.mf-sleep-quick-btn:hover {
+  border-color: var(--mf-green, #163D34);
+  color: var(--mf-ink, #173F35);
+}
+
+.mf-sleep-quick-btn:focus-visible {
+  outline: 2px solid var(--mf-green, #163D34);
+  outline-offset: 2px;
+}
+
+/* ── Sleep Timer Bottom Sheet ──────────────────────────────────────────────────────────── */
+.mf-sleep-sheet {
+  width: min(520px, 100%);
+  max-height: min(86vh, 660px);
+  overflow-y: auto;
+  display: grid;
+  gap: 14px;
+  background: #FFFDF8;
+  color: #163D34;
+  border-radius: 22px 22px 0 0;
+  border-top: 1px solid #E5DEC9;
+  padding: 10px 16px calc(20px + env(safe-area-inset-bottom, 0px));
+  box-shadow: 0 -10px 32px rgba(0, 0, 0, 0.22);
+}
+
+.mf-sleep-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.mf-sleep-title-group {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  min-width: 0;
+}
+
+.mf-sleep-head-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  background: rgba(138, 106, 56, 0.12);
+  color: #8A6A38;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+
+.mf-sleep-title-group h3 {
+  margin: 0;
+  font-size: 16.5px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: inherit;
+}
+
+.mf-sleep-subtitle {
+  margin: 3px 0 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: #5C6B66;
+}
+
+.mf-sleep-close {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: #5C6B66;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex: none;
+}
+
+.mf-sleep-close:hover {
+  background: rgba(22, 61, 52, 0.08);
+  color: #163D34;
+}
+
+/* Active timer status strip */
+.mf-sleep-active-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: rgba(22, 61, 52, 0.07);
+  border: 1px solid rgba(22, 61, 52, 0.18);
+}
+
+.mf-sleep-active-info {
+  display: grid;
+  gap: 2px;
+}
+
+.mf-sleep-active-kicker {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #5C6B66;
+}
+
+.mf-sleep-sheet .mf-sleep-active-card .mf-sleep-active-clock {
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+  color: #163D34;
+}
+
+.mf-sleep-sheet .mf-sleep-active-card .mf-sleep-active-text {
+  font-size: 15px;
+  font-weight: 700;
+  color: #163D34;
+}
+
+.mf-sleep-active-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.mf-sleep-action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(22, 61, 52, 0.22);
+  background: #FFFDF8;
+  color: #163D34;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.mf-sleep-action-btn.is-cancel {
+  border-color: rgba(154, 62, 50, 0.25);
+  color: #8E362A;
+}
+
+/* Duration presets grid */
+.mf-sleep-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.mf-sleep-preset {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 52px;
+  padding: 8px 10px;
+  border-radius: 14px;
+  border: 1px solid #DDD5C4;
+  background: #F8F5EE;
+  color: #163D34;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.mf-sleep-preset:hover {
+  border-color: #163D34;
+  background: rgba(22, 61, 52, 0.06);
+}
+
+.mf-sleep-preset.is-selected {
+  background: #163D34;
+  border-color: #163D34;
+  color: #FFFFFF;
+}
+
+.mf-sleep-preset-check {
+  flex: none;
+}
+
+/* End of current Surah button */
+.mf-sleep-end-surah {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  min-height: 58px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  border: 1px solid #DDD5C4;
+  background: #F8F5EE;
+  color: #163D34;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease;
+}
+
+.mf-sleep-end-surah:hover {
+  border-color: #163D34;
+}
+
+.mf-sleep-end-surah-text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.mf-sleep-end-surah-text strong {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: inherit;
+}
+
+.mf-sleep-end-surah-text span {
+  font-size: 12px;
+  color: #5C6B66;
+}
+
+.mf-sleep-end-surah.is-selected {
+  background: rgba(22, 61, 52, 0.1);
+  border-color: #163D34;
+}
+
+.mf-sleep-end-check {
+  flex: none;
+  color: #163D34;
+}
+
+/* Gentle fade-out toggle row */
+.mf-sleep-fade-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(22, 61, 52, 0.1);
+}
+
+.mf-sleep-fade-text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.mf-sleep-fade-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: inherit;
+}
+
+.mf-sleep-fade-text small {
+  font-size: 12px;
+  color: #5C6B66;
+}
+
+/* ── Dark Mode ─────────────────────────────────────────────────────────────────────────── */
+html[data-theme="dark"] .mf-sleep-row {
+  border-top-color: rgba(124, 201, 176, 0.14);
+}
+
+html[data-theme="dark"] .mf-sleep-trigger {
+  background: #13221D;
+  border-color: #2F4D42;
+  color: #EAF3EF;
+}
+
+html[data-theme="dark"] .mf-sleep-trigger:hover {
+  border-color: #7CC9B0;
+  background: rgba(124, 201, 176, 0.12);
+}
+
+html[data-theme="dark"] .mf-sleep-trigger svg {
+  color: #DFC48A;
+}
+
+html[data-theme="dark"] .mf-sleep-trigger.is-active {
+  background: rgba(124, 201, 176, 0.14);
+  border-color: rgba(124, 201, 176, 0.45);
+  color: #9EE2CA;
+}
+
+html[data-theme="dark"] .mf-sleep-trigger.is-active svg {
+  color: #9EE2CA;
+}
+
+html[data-theme="dark"] .mf-sleep-quick-btn {
+  border-color: #2F4D42;
+  color: #B4C8C1;
+}
+
+html[data-theme="dark"] .mf-sleep-quick-btn:hover {
+  border-color: #7CC9B0;
+  color: #EAF3EF;
+}
+
+html[data-theme="dark"] .mf-sleep-sheet {
+  background: #182823;
+  color: #EAF3EF;
+  border-top-color: #2F4D42;
+  box-shadow: 0 -14px 36px rgba(0, 0, 0, 0.55);
+}
+
+html[data-theme="dark"] .mf-sleep-head-icon {
+  background: rgba(214, 184, 120, 0.16);
+  color: #DFC48A;
+}
+
+html[data-theme="dark"] .mf-sleep-subtitle,
+html[data-theme="dark"] .mf-sleep-close,
+html[data-theme="dark"] .mf-sleep-active-kicker,
+html[data-theme="dark"] .mf-sleep-end-surah-text span,
+html[data-theme="dark"] .mf-sleep-fade-text small {
+  color: #9BB5AC;
+}
+
+html[data-theme="dark"] .mf-sleep-close:hover {
+  background: rgba(124, 201, 176, 0.12);
+  color: #EAF3EF;
+}
+
+html[data-theme="dark"] .mf-sleep-active-card {
+  background: rgba(124, 201, 176, 0.1);
+  border-color: rgba(124, 201, 176, 0.3);
+}
+
+html[data-theme="dark"] .mf-sleep-sheet .mf-sleep-active-card .mf-sleep-active-clock,
+html[data-theme="dark"] .mf-sleep-sheet .mf-sleep-active-card .mf-sleep-active-text {
+  color: #9EE2CA;
+}
+
+html[data-theme="dark"] .mf-sleep-action-btn {
+  background: #13221D;
+  border-color: #2F4D42;
+  color: #EAF3EF;
+}
+
+html[data-theme="dark"] .mf-sleep-action-btn.is-cancel {
+  border-color: rgba(240, 146, 134, 0.36);
+  color: #F2A89E;
+}
+
+html[data-theme="dark"] .mf-sleep-preset {
+  background: #13221D;
+  border-color: #2F4D42;
+  color: #EAF3EF;
+}
+
+html[data-theme="dark"] .mf-sleep-preset:hover {
+  border-color: #7CC9B0;
+}
+
+html[data-theme="dark"] .mf-sleep-preset.is-selected {
+  background: #7CC9B0;
+  border-color: #7CC9B0;
+  color: #0F241E;
+}
+
+html[data-theme="dark"] .mf-sleep-end-surah {
+  background: #13221D;
+  border-color: #2F4D42;
+  color: #EAF3EF;
+}
+
+html[data-theme="dark"] .mf-sleep-end-surah:hover {
+  border-color: #7CC9B0;
+}
+
+html[data-theme="dark"] .mf-sleep-end-surah.is-selected {
+  background: rgba(124, 201, 176, 0.14);
+  border-color: #7CC9B0;
+}
+
+html[data-theme="dark"] .mf-sleep-end-check {
+  color: #7CC9B0;
+}
+
+html[data-theme="dark"] .mf-sleep-fade-row {
+  border-top-color: rgba(124, 201, 176, 0.14);
+}
+
+/* Compact 320px phone spacing */
+@media (max-width: 360px) {
+  .mf-sleep-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ── Option 2: Serene Listen Player — clickable reciter + 2-button footer + Settings Sheet ── */
+.mf-shell[data-mode="listen"] .mf-player {
+  margin-top: 12px;
+}
+
+.mf-who-btn {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 40px;
+  margin-inline: auto;
+  padding: 5px 12px;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease;
+}
+
+.mf-who-btn:hover {
+  background: var(--mf-green-soft, rgba(22, 61, 52, 0.06));
+  border-color: var(--mf-line-soft, rgba(22, 61, 52, 0.12));
+}
+
+.mf-who-btn:focus-visible {
+  outline: 2px solid var(--mf-green, #163D34);
+  outline-offset: 2px;
+}
+
+.mf-who-btn-chev {
+  flex: none;
+  color: var(--mf-muted, #5C6B66);
+  opacity: 0.85;
+}
+
+.mf-player-offline-inline {
+  color: var(--mf-green, #163D34);
+  font-weight: 600;
+}
+
+.mf-player-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--mf-line-soft, rgba(22, 61, 52, 0.09));
+}
+
+.mf-player-actions.is-timer-active {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+}
+
+.mf-player-actions .mf-sleep-trigger,
+.mf-player-actions .mf-settings-trigger {
+  width: 100%;
+  white-space: nowrap;
+}
+
+.mf-player-actions.is-timer-active .mf-sleep-trigger,
+.mf-player-actions.is-timer-active .mf-settings-trigger {
+  width: auto;
+  flex: 0 1 auto;
+}
+
+.mf-settings-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 12px;
+  border: 1px solid var(--mf-line, #DDD5C4);
+  background: var(--mf-bg, #F8F5EE);
+  color: var(--mf-ink, #173F35);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.mf-settings-trigger:hover {
+  border-color: var(--mf-green, #163D34);
+  background: var(--mf-green-soft, rgba(22, 61, 52, 0.08));
+}
+
+.mf-settings-trigger:focus-visible {
+  outline: 2px solid var(--mf-green, #163D34);
+  outline-offset: 2px;
+}
+
+.mf-settings-trigger svg {
+  flex: none;
+  color: var(--mf-green, #163D34);
+}
+
+/* Recitation Settings Bottom Sheet */
+.mf-listen-sheet {
+  width: min(520px, 100%);
+  max-height: min(86vh, 660px);
+  overflow-y: auto;
+  display: grid;
+  gap: 16px;
+  background: #FFFDF8;
+  color: #163D34;
+  border-radius: 22px 22px 0 0;
+  border-top: 1px solid #E5DEC9;
+  padding: 10px 16px calc(20px + env(safe-area-inset-bottom, 0px));
+  box-shadow: 0 -10px 32px rgba(0, 0, 0, 0.22);
+}
+
+.mf-listen-head-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  background: rgba(22, 61, 52, 0.1);
+  color: #163D34;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+
+.mf-listen-fields {
+  display: grid;
+  gap: 14px;
+}
+
+.mf-listen-field {
+  display: grid;
+  gap: 6px;
+}
+
+.mf-listen-field label {
+  font-size: 13px;
+  font-weight: 700;
+  color: #5C6B66;
+}
+
+.mf-listen-select select {
+  width: 100%;
+  min-height: 46px;
+  padding: 0 12px;
+  border-radius: 12px;
+  border: 1px solid #DDD5C4;
+  background: #F8F5EE;
+  color: #163D34;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.mf-listen-seg {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  border-radius: 14px;
+  background: rgba(22, 61, 52, 0.08);
+}
+
+.mf-listen-seg button {
+  min-height: 44px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: #5C6B66;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0 4px;
+}
+
+.mf-listen-seg button.on {
+  background: #FFFDF8;
+  color: #163D34;
+  font-weight: 700;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.09);
+}
+
+.mf-listen-offline-note {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #1E6B52;
+}
+
+.mf-listen-footer {
+  border-top: 1px solid rgba(22, 61, 52, 0.1);
+  padding-top: 10px;
+}
+
+.mf-listen-library-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  min-height: 48px;
+  padding: 0 12px;
+  border-radius: 13px;
+  border: 1px solid #DDD5C4;
+  background: #F8F5EE;
+  color: #163D34;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: start;
+}
+
+.mf-listen-library-btn:hover {
+  border-color: #163D34;
+}
+
+.mf-listen-library-main {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Dark mode for Option 2 Listen controls & Settings Sheet */
+html[data-theme="dark"] .mf-player-actions {
+  border-top-color: rgba(124, 201, 176, 0.14);
+}
+
+html[data-theme="dark"] .mf-player-offline-inline {
+  color: #7CC9B0;
+}
+
+html[data-theme="dark"] .mf-who-btn:hover {
+  background: rgba(124, 201, 176, 0.1);
+  border-color: rgba(124, 201, 176, 0.22);
+}
+
+html[data-theme="dark"] .mf-settings-trigger {
+  background: #13221D;
+  border-color: #2F4D42;
+  color: #EAF3EF;
+}
+
+html[data-theme="dark"] .mf-settings-trigger:hover {
+  border-color: #7CC9B0;
+  background: rgba(124, 201, 176, 0.12);
+}
+
+html[data-theme="dark"] .mf-settings-trigger svg {
+  color: #7CC9B0;
+}
+
+html[data-theme="dark"] .mf-listen-sheet {
+  background: #182823;
+  color: #EAF3EF;
+  border-top-color: #2F4D42;
+  box-shadow: 0 -14px 36px rgba(0, 0, 0, 0.55);
+}
+
+html[data-theme="dark"] .mf-listen-head-icon {
+  background: rgba(124, 201, 176, 0.15);
+  color: #7CC9B0;
+}
+
+html[data-theme="dark"] .mf-listen-field label {
+  color: #9BB5AC;
+}
+
+html[data-theme="dark"] .mf-listen-select select {
+  background: #13221D;
+  border-color: #2F4D42;
+  color: #EAF3EF;
+}
+
+html[data-theme="dark"] .mf-listen-seg {
+  background: #13221D;
+}
+
+html[data-theme="dark"] .mf-listen-seg button {
+  color: #9BB5AC;
+}
+
+html[data-theme="dark"] .mf-listen-seg button.on {
+  background: #233B33;
+  color: #9EE2CA;
+}
+
+html[data-theme="dark"] .mf-listen-offline-note {
+  color: #7CC9B0;
+}
+
+html[data-theme="dark"] .mf-listen-footer {
+  border-top-color: rgba(124, 201, 176, 0.14);
+}
+
+html[data-theme="dark"] .mf-listen-library-btn {
+  background: #13221D;
+  border-color: #2F4D42;
+  color: #EAF3EF;
+}
+
+html[data-theme="dark"] .mf-listen-library-btn:hover {
+  border-color: #7CC9B0;
+}
+
+@media (max-width: 360px) {
+  .mf-player-actions {
+    grid-template-columns: 1fr;
+  }
+}
+

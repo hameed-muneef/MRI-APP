@@ -57,9 +57,9 @@ const REASON_COPY_AR: Record<SubscriptionReason, { title: string; subtitle: stri
     title: 'كل أصوات المؤذنين والنغمات المخصصة',
     subtitle: 'الأذان الأساسي مجاني دائمًا. اشترك لفتح جميع أصوات المؤذنين واستيراد نغماتك الخاصة.',
   },
-  backup: {
-    title: 'النسخ الاحتياطي ونقل بياناتك',
-    subtitle: 'بياناتك محفوظة محليًا دائمًا. اشترك لتصدير واستيراد نسخة احتياطية كاملة في أي وقت.',
+  digest: {
+    title: 'ملخص الإنجاز الشهري وحصاد رمضان',
+    subtitle: 'تقرير هادئ يجمع قراءتك وأورادك ومساراتك شهريًا وفي رمضان مع بطاقة إنجاز أنيقة قابلة للحفظ.',
   },
 };
 
@@ -96,28 +96,30 @@ const REASON_COPY_EN: Record<SubscriptionReason, { title: string; subtitle: stri
     title: 'All Muezzin Voices & Custom Tones',
     subtitle: 'Default Adhan is always free. Upgrade to unlock every Muezzin voice and import custom alert tones.',
   },
-  backup: {
-    title: 'Local Backup & Transfer',
-    subtitle: 'Your data stays saved locally. Upgrade to export and import a full backup anytime.',
+  digest: {
+    title: 'Monthly Digest & Ramadan Harvest',
+    subtitle: 'A calm monthly and Ramadan report covering your Quran, wirds, and growth tracks with a shareable summary card.',
   },
 };
 
 const PLUS_BENEFITS_AR: readonly string[] = [
+  'ملخص الإنجاز الشهري وحصاد رمضان وبطاقة الإنجاز',
   'التخطيط الأسبوعي والشهري والأجندة المستقبلية',
   'أهداف وخطط غير محدودة ومتابعة التقدم',
   'تسميع الحفظ الصوتي وتنزيل التلاوات بدون إنترنت',
   'دليل المساجد القريبة بالكامل وتغيير المدينة والدولة',
   'مسارات التغيير ومرآة النفس في «حاسب نفسك»',
-  'جميع أصوات المؤذنين والنسخ الاحتياطي المحلي (JSON)',
+  'جميع أصوات المؤذنين واستيراد النغمات الخاصة',
 ];
 
 const PLUS_BENEFITS_EN: readonly string[] = [
+  'Monthly Digest, Ramadan Harvest & shareable card',
   'Weekly & Monthly Planners and future agenda scheduling',
   'Unlimited goals and detailed progress tracking',
   'Local Hifz voice practice & offline Quran audio downloads',
   'Full Nearby Mosques directory with city & country search',
   'Growth paths & weekly reflection mirror in Muhasabah',
-  'All Muezzin voices and full local JSON backup',
+  'All Muezzin voices and custom alert tones',
 ];
 
 const MESSAGE_AR: Partial<Record<PurchaseOutcome, string>> = {

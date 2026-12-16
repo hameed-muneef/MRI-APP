@@ -1,15 +1,21 @@
 // بوابة أقسام التنبيهات: تصدير موجّهات التنقل الداخلي وعرض حالة الإذن وأقسام التنبيهات.
 
 import {useEffect, useState, useRef} from 'react';
-import {AlarmClock, Bell, BellRing, CheckCircle2, Clock3, MoonStar} from 'lucide-react';
+import {AlarmClock, Bell, BellOff, BellRing, CheckCircle2, Clock3, MoonStar} from 'lucide-react';
 import {
   ensureSystemNotificationPermission,
   getBrowserPermission,
   isBrowserNotificationSupported,
   requestBrowserPermission,
 } from '../../notifications/delivery';
-import {unlockAudioPlayback} from '../../notifications/audio';
-import {checkPermissions as checkNativePermissions, isNativePlatform} from '../../notifications/native-prayer-scheduler';
+import {stopAudio, unlockAudioPlayback} from '../../notifications/audio';
+import {
+  NOTIFICATIONS_CHANGED_EVENT,
+  checkPermissions as checkNativePermissions,
+  isNativePlatform,
+  notifyNativePrefsChanged,
+} from '../../notifications/native-prayer-scheduler';
+import {loadPrefs, savePrefs} from '../../notifications/prefs-store';
 import {openAppSettings} from '../../lib/settings-opener';
 import type {TaskScheduleContext} from '../../notifications/task-planner';
 import GeneralNotifications from './GeneralNotifications';
@@ -154,6 +160,90 @@ export function PermissionStatus() {
   );
 }
 
+export function MasterAlarmsBar({notify}: {notify: (message: string) => void}) {
+  const isEn = useLocale() === 'en';
+  const [globalEnabled, setGlobalEnabled] = useState(true);
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    const sync = () => {
+      void loadPrefs().then(({prefs}) => {
+        if (active) setGlobalEnabled(prefs.global_enabled !== false);
+      }).catch(() => {/* ignore */});
+    };
+    sync();
+    window.addEventListener(NOTIFICATIONS_CHANGED_EVENT, sync);
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === null || event.key === 'rabbani-notif-prefs-v1') sync();
+    };
+    window.addEventListener('storage', onStorage);
+    return () => {
+      active = false;
+      window.removeEventListener(NOTIFICATIONS_CHANGED_EVENT, sync);
+      window.removeEventListener('storage', onStorage);
+    };
+  }, []);
+
+  const toggleAll = async () => {
+    if (busy) return;
+    setBusy(true);
+    try {
+      const {prefs: fresh} = await loadPrefs();
+      const nextEnabled = fresh.global_enabled === false;
+      await savePrefs({...fresh, global_enabled: nextEnabled});
+      if (!nextEnabled) {
+        stopAudio();
+      } else {
+        void ensureSystemNotificationPermission();
+      }
+      setGlobalEnabled(nextEnabled);
+      notifyNativePrefsChanged();
+      notify(
+        nextEnabled
+          ? (isEn ? 'All alarms and notifications enabled' : 'تم تفعيل كل المنبهات والتنبيهات')
+          : (isEn ? 'All alarms and notifications disabled' : 'تم تعطيل كل المنبهات والتنبيهات'),
+      );
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div
+      className={`notif-master-bar${globalEnabled ? '' : ' is-disabled'}`}
+      data-master-alarms={globalEnabled ? 'enabled' : 'disabled'}
+    >
+      <div className="notif-master-copy">
+        <strong>
+          {globalEnabled
+            ? (isEn ? 'Alarms & alerts are active' : 'المنبهات والتنبيهات مفعّلة')
+            : (isEn ? 'All alarms are currently disabled' : 'كل المنبهات معطّلة حاليًا')}
+        </strong>
+        <span>
+          {globalEnabled
+            ? (isEn ? 'Includes personal alarms, task reminders, and Adhan.' : 'يشمل المنبهات الشخصية وتذكيرات المهام والأذان.')
+            : (isEn ? 'No alarms, reminders, or Adhan will fire until re-enabled.' : 'لن تصلك منبهات أو تذكيرات أو أذان حتى إعادة التفعيل.')}
+        </span>
+      </div>
+      <button
+        type="button"
+        className={globalEnabled ? 'outline-danger notif-master-btn' : 'primary notif-master-btn'}
+        disabled={busy}
+        aria-pressed={!globalEnabled}
+        onClick={() => void toggleAll()}
+      >
+        {globalEnabled ? <BellOff size={16} aria-hidden="true"/> : <BellRing size={16} aria-hidden="true"/>}
+        <span>
+          {globalEnabled
+            ? (isEn ? 'Disable all alarms' : 'تعطيل كل المنبهات')
+            : (isEn ? 'Enable all alarms' : 'تفعيل كل المنبهات')}
+        </span>
+      </button>
+    </div>
+  );
+}
+
 type Props = {
   notify: (message: string) => void;
   goals?: {id: string; title: string}[];
@@ -197,6 +287,7 @@ export default function NotificationSettings({
   if (mode === 'alarms') {
     return (
       <div className="settings-section-stack">
+        <MasterAlarmsBar notify={notify}/>
         <div className="notif-subtabs" role="tablist" aria-label={isEn ? 'Alarms and reminders sections' : 'أقسام المنبهات والتذكيرات'}>
           <button
             type="button"

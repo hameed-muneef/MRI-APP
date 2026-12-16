@@ -1,12 +1,10 @@
 import {useEffect, useRef, useState} from 'react';
 import {useEntitlement, useVisibleGoals} from '../../subscription/useEntitlement';
-import {canExportImportBackup} from '../../subscription/gates';
 import SubscriptionPrompt from '../../subscription/SubscriptionPrompt';
 import {
   AlarmClock,
   Clock3,
   Crown,
-  Download,
   Globe,
   HardDrive,
   Lock,
@@ -14,7 +12,6 @@ import {
   MoonStar,
   Palette,
   RotateCcw,
-  Upload,
   UserRound,
   Volume2,
 } from 'lucide-react';
@@ -22,10 +19,8 @@ import {type State, createSeed} from '../../app-state';
 import CoachSettingsSection from '../../coach/CoachSettingsSection';
 import {
   deleteAllLocalData,
-  exportLocalBackup,
   formatStorageBytes,
   getLocalStorageSummary,
-  importLocalBackup,
   requestPersistentStorage,
   type LocalStorageSummary,
 } from '../../local-backup';
@@ -84,7 +79,6 @@ export default function SettingsView({state, onReplace, notify, onOpenProfile, o
   const locale = useLocale();
   const isEn = locale === 'en';
   const entitlement = useEntitlement();
-  const canBackup = canExportImportBackup(entitlement.premium, entitlement.enforced);
   // الأهداف المخفية بعد انتهاء الاشتراك لا تظهر في قوائم التذكيرات ولا في سياق المخطط.
   const {goals: visibleGoals} = useVisibleGoals(state.goals);
   // نقرأ القسم المطلوب بدون استهلاكه: لو React أعاد تركيب الشاشة (StrictMode/Suspense) القيمة تفضل موجودة
@@ -102,7 +96,6 @@ export default function SettingsView({state, onReplace, notify, onOpenProfile, o
   const [confirmReset, setConfirmReset] = useState(false);
   const [showDiagnostics, setShowDiagnostics] = useState(false);
   const [showPlusModal, setShowPlusModal] = useState(false);
-  const [showBackupPlans, setShowBackupPlans] = useState(false);
 
   const sharedLocation = useCentralLocation();
   const locatedPrayers = usePrayerTimes(
@@ -112,7 +105,6 @@ export default function SettingsView({state, onReplace, notify, onOpenProfile, o
   const mergedPrayers = {...locatedPrayers.prayers, ...state.prayers};
 
   const versionRef = useRef<HTMLSpanElement>(null);
-  const backupFileRef = useRef<HTMLInputElement | null>(null);
 
   useBackHandler(() => setConfirmReset(false), confirmReset);
   useBackHandler(() => setShowDiagnostics(false), showDiagnostics);
@@ -157,37 +149,6 @@ export default function SettingsView({state, onReplace, notify, onOpenProfile, o
       el.removeEventListener('mousedown', onHold);
     };
   }, []);
-
-  const exportBackup = () => {
-    try {
-      const payload = exportLocalBackup();
-      const blob = new Blob([JSON.stringify(payload, null, 2)], {type: 'application/json'});
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `rabbaniyun-backup-${new Date().toISOString().slice(0, 10)}.json`;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      URL.revokeObjectURL(url);
-      notify(isEn ? 'Local backup exported' : 'تم تصدير النسخة الاحتياطية المحلية');
-    } catch {
-      notify(isEn ? 'Unable to export local backup' : 'تعذر تصدير النسخة الاحتياطية');
-    }
-  };
-
-  const importBackup = async (file: File | null) => {
-    if (!file) return;
-    try {
-      const text = await file.text();
-      const restored = importLocalBackup(text);
-      if (restored) onReplace(restored);
-      void getLocalStorageSummary().then(setStorageSummary);
-      notify(isEn ? 'Backup imported successfully' : 'تم استيراد النسخة الاحتياطية بنجاح');
-    } catch (err) {
-      notify(err instanceof Error ? err.message : (isEn ? 'Unable to read backup file' : 'تعذر قراءة ملف النسخة الاحتياطية'));
-    }
-  };
 
   const enablePersistentStorage = async () => {
     const granted = await requestPersistentStorage();
@@ -360,7 +321,7 @@ export default function SettingsView({state, onReplace, notify, onOpenProfile, o
           </section>
 
           <section className="panel">
-            <h3><HardDrive size={18}/> {isEn ? 'Local Storage & Backup' : 'التخزين المحلي والنسخ الاحتياطي'}</h3>
+            <h3><HardDrive size={18}/> {isEn ? 'Local Storage & Data' : 'التخزين المحلي والبيانات'}</h3>
             <p className="muted">{isEn ? 'Your data is stored privately on this device.' : 'بياناتك محفوظة محليًا على هذا الجهاز.'}</p>
             {storageSummary && (
               <div className="hint settings-storage-hint">
@@ -368,45 +329,10 @@ export default function SettingsView({state, onReplace, notify, onOpenProfile, o
                 <div><strong>{isEn ? 'Saved records:' : 'السجلات المحفوظة:'}</strong> {isEn ? `${storageSummary.localKeysCount} records` : `${storageSummary.localKeysCount} سجلًا`}{storageSummary.usageBytes !== null ? (isEn ? ` · Space: ${formatStorageBytes(storageSummary.usageBytes, true)}` : ` · المساحة: ${formatStorageBytes(storageSummary.usageBytes)}`) : ''}</div>
               </div>
             )}
-            <p className="muted">{isEn ? 'Excludes voice recordings and downloaded offline audio packs.' : 'لا تشمل التسجيلات الصوتية ولا الحزم المنزّلة.'}</p>
-            <div className="settings-backup-actions">
-              <button
-                type="button"
-                className="primary"
-                onClick={() => {
-                  if (!canBackup) { setShowBackupPlans(true); return; }
-                  exportBackup();
-                }}
-              >
-                <Download size={16}/> {isEn ? 'Export Backup' : 'تصدير نسخة احتياطية'}
-              </button>
-              <button
-                type="button"
-                className="soft-btn"
-                onClick={() => {
-                  if (!canBackup) { setShowBackupPlans(true); return; }
-                  backupFileRef.current?.click();
-                }}
-              >
-                <Upload size={16}/> {isEn ? 'Import Backup' : 'استيراد نسخة احتياطية'}
-              </button>
-              {storageSummary?.persisted !== true && (
+            {storageSummary?.persisted !== true && (
+              <div className="settings-backup-actions">
                 <button type="button" className="soft-btn" onClick={() => void enablePersistentStorage()}>{isEn ? 'Enable Persistent Storage' : 'تثبيت التخزين الدائم'}</button>
-              )}
-              <input
-                ref={backupFileRef}
-                className="hidden-file-input"
-                type="file"
-                accept="application/json,.json"
-                onChange={event => {
-                  const file = event.target.files?.[0] ?? null;
-                  event.target.value = '';
-                  void importBackup(file);
-                }}
-              />
-            </div>
-            {showBackupPlans && !canBackup && (
-              <SubscriptionPrompt reason="backup" onClose={() => setShowBackupPlans(false)} />
+              </div>
             )}
             {!confirmReset ? (
               <button type="button" className="outline-danger" onClick={() => setConfirmReset(true)}>

@@ -161,34 +161,25 @@ export default function HomeDashboard({
         <DirChevron size={18} className="home-next-chevron" aria-hidden="true"/>
       </button>
 
-      <button
-        type="button"
-        className="home-next-card home-next-card-reminders"
-        onClick={() => {
-          requestNotificationSection('reminders');
-          navigate('settings');
-        }}
-      >
-        <span className="home-next-icon" aria-hidden="true">
-          <BellRing size={21}/>
-        </span>
-        <span className="home-next-body">
-          <span className="home-next-kicker">
-            <small>{isEn ? 'Upcoming Reminders' : 'التذكيرات القادمة'}</small>
-            {upcoming.length > 0 && (
+      {upcoming.length > 0 && (
+        <button
+          type="button"
+          className="home-next-card home-next-card-reminders"
+          onClick={() => {
+            requestNotificationSection('reminders');
+            navigate('settings');
+          }}
+        >
+          <span className="home-next-icon" aria-hidden="true">
+            <BellRing size={21}/>
+          </span>
+          <span className="home-next-body">
+            <span className="home-next-kicker">
+              <small>{isEn ? 'Upcoming Reminders' : 'التذكيرات القادمة'}</small>
               <span className="home-next-countdown">
                 {isEn ? `${upcoming.length} upcoming` : `${toArabicDigits(String(upcoming.length))} قادمة`}
               </span>
-            )}
-          </span>
-          {reminders === null ? (
-            <strong>{isEn ? 'Loading…' : 'جارٍ التحميل…'}</strong>
-          ) : upcoming.length === 0 ? (
-            <>
-              <strong>{isEn ? 'No upcoming reminders' : 'لا توجد تذكيرات قادمة'}</strong>
-              <small>{isEn ? 'Tap to add an alarm or daily preset' : 'اضغط لإضافة منبه أو اختيار قالب يومي'}</small>
-            </>
-          ) : (
+            </span>
             <ul className="home-upcoming-list">
               {upcoming.map(({reminder, at, isSnoozed}) => (
                 <li key={reminder.id} className="home-upcoming-row">
@@ -200,10 +191,10 @@ export default function HomeDashboard({
                 </li>
               ))}
             </ul>
-          )}
-        </span>
-        <DirChevron size={18} className="home-next-chevron" aria-hidden="true"/>
-      </button>
+          </span>
+          <DirChevron size={18} className="home-next-chevron" aria-hidden="true"/>
+        </button>
+      )}
     </section>
   );
 }

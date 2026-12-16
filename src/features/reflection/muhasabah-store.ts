@@ -131,7 +131,9 @@ export interface MuhasabahLocalData {
   hidePrivateTracks: boolean;
 }
 
-const STORAGE_KEY = 'rabbaniyyun_muhasabah_v1';
+export const MUHASABAH_STORAGE_KEY = 'rabbaniyyun_muhasabah_v1';
+export const MUHASABAH_CHANGED_EVENT = 'rabbani:muhasabah-changed';
+const STORAGE_KEY = MUHASABAH_STORAGE_KEY;
 
 const EMPTY_DATA: MuhasabahLocalData = {
   checklists: {},
@@ -202,6 +204,83 @@ export function saveMuhasabahData(data: MuhasabahLocalData): void {
   } catch {
     // Ignore storage quota or private-mode errors gracefully.
   }
+  if (typeof window !== 'undefined') {
+    try {
+      window.dispatchEvent(new CustomEvent<MuhasabahLocalData>(MUHASABAH_CHANGED_EVENT, {detail: data}));
+    } catch {
+      // Ignore environments without CustomEvent support.
+    }
+  }
+}
+
+export function subscribeMuhasabahData(listener: (data: MuhasabahLocalData) => void): () => void {
+  if (typeof window === 'undefined') return () => {};
+  const onChanged = (event: Event) => {
+    const detail = (event as CustomEvent<MuhasabahLocalData | undefined>).detail;
+    listener(detail ?? loadMuhasabahData());
+  };
+  const onStorage = (event: StorageEvent) => {
+    if (event.key === null || event.key === STORAGE_KEY) {
+      listener(loadMuhasabahData());
+    }
+  };
+  window.addEventListener(MUHASABAH_CHANGED_EVENT, onChanged);
+  window.addEventListener('storage', onStorage);
+  return () => {
+    window.removeEventListener(MUHASABAH_CHANGED_EVENT, onChanged);
+    window.removeEventListener('storage', onStorage);
+  };
+}
+
+export function getActiveTracksForDate(data: MuhasabahLocalData, dateKey: string): MuhasabahTrack[] {
+  return data.tracks.filter(t => !t.archived && t.startDate <= dateKey);
+}
+
+export function getTrackDisplayTitle(
+  track: Pick<MuhasabahTrack, 'kind' | 'title'>,
+  hidePrivateTracks: boolean,
+  locale?: 'ar' | 'en',
+): string {
+  if (hidePrivateTracks && track.kind === 'takhliyah') {
+    const isEn = (locale ?? activeMuhasabahLocale()) === 'en';
+    return isEn ? 'Private Takhliyah Track •••' : 'مسار تخلّي خاص •••';
+  }
+  return track.title;
+}
+
+export function markMuhasabahTrackDay(
+  trackId: string,
+  dateKey: string,
+  mark: TrackDayMark | null,
+): MuhasabahLocalData {
+  const current = loadMuhasabahData();
+  let found = false;
+  const tracks = current.tracks.map(t => {
+    if (t.id !== trackId) return t;
+    found = true;
+    const marks = {...t.marks};
+    if (mark) marks[dateKey] = mark;
+    else delete marks[dateKey];
+    return {...t, marks};
+  });
+  if (!found) return current;
+  const next: MuhasabahLocalData = {...current, tracks};
+  saveMuhasabahData(next);
+  return next;
+}
+
+export function toggleMuhasabahTrackDay(
+  trackId: string,
+  dateKey: string,
+  mark: TrackDayMark,
+): {data: MuhasabahLocalData; nextMark: TrackDayMark | null; track?: MuhasabahTrack} {
+  const current = loadMuhasabahData();
+  const existing = current.tracks.find(t => t.id === trackId);
+  if (!existing) return {data: current, nextMark: null};
+  const nextMark: TrackDayMark | null = existing.marks[dateKey] === mark ? null : mark;
+  const data = markMuhasabahTrackDay(trackId, dateKey, nextMark);
+  const updatedTrack = data.tracks.find(t => t.id === trackId);
+  return {data, nextMark, track: updatedTrack};
 }
 
 export function shiftDateKey(dateStr: string, deltaDays: number): string {

@@ -7,6 +7,7 @@ import {
   canUseAdvancedMuhasabah,
   canUseCustomAudioLibrary,
   canUseLongTermPlanners,
+  canUseMonthlyDigest,
   canUseVoiceRecitation,
   isAdhanVoiceUnlocked,
   mergeGoalEdits,
@@ -125,8 +126,8 @@ describe('الربانيون بلس feature gates', () => {
     canUseVoiceRecitation,
     canDownloadOfflineAudio,
     canUseAdvancedMuhasabah,
-    canExportImportBackup,
     canUseCustomAudioLibrary,
+    canUseMonthlyDigest,
   ];
 
   it('require premium when enforced and stay open otherwise', () => {
@@ -135,6 +136,12 @@ describe('الربانيون بلس feature gates', () => {
       expect(gate(true, true)).toBe(true);
       expect(gate(false, false)).toBe(true);
     }
+  });
+
+  it('keeps local backup export/import free always', () => {
+    expect(canExportImportBackup(false, true)).toBe(true);
+    expect(canExportImportBackup(true, true)).toBe(true);
+    expect(canExportImportBackup(false, false)).toBe(true);
   });
 
   it('keeps the primary Adhan voice free and locks extra Muezzin voices when enforced', () => {

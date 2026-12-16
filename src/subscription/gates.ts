@@ -13,7 +13,7 @@ export type SubscriptionReason =
   | 'offline_audio'
   | 'muhasabah'
   | 'adhan_voices'
-  | 'backup';
+  | 'digest';
 
 /** هل يستطيع المستخدم إنشاء هدف جديد؟ العدّ على كل الأهداف المحفوظة بما فيها المخفية. */
 export function canCreateGoal(totalGoals: number, premium: boolean, enforced: boolean): boolean {
@@ -69,9 +69,9 @@ export function canUseAdvancedMuhasabah(premium: boolean, enforced: boolean): bo
   return !enforced || premium;
 }
 
-/** استيراد وتصدير النسخ الاحتياطية (JSON) ميزة مدفوعة (حذف البيانات المحلية مجاني دائمًا). */
-export function canExportImportBackup(premium: boolean, enforced: boolean): boolean {
-  return !enforced || premium;
+/** استيراد وتصدير النسخ الاحتياطية المحلية (JSON) متاح مجانًا دائمًا لجميع المستخدمين. */
+export function canExportImportBackup(_premium?: boolean, _enforced?: boolean): boolean {
+  return true;
 }
 
 /** استيراد أصوات مخصصة أو استخدام أصوات المؤذنين الإضافية ميزة مدفوعة (الأذان الأساسي مجاني دائمًا). */
@@ -83,4 +83,9 @@ export function canUseCustomAudioLibrary(premium: boolean, enforced: boolean): b
 export function isAdhanVoiceUnlocked(index: number, premium: boolean, enforced: boolean): boolean {
   if (!enforced || premium) return true;
   return index <= 0;
+}
+
+/** ملخص الإنجاز الشهري وحصاد رمضان وبطاقة الإنجاز القابلة للحفظ ميزة مدفوعة (الإنجاز اليومي والأسبوعي مجاني دائمًا). */
+export function canUseMonthlyDigest(premium: boolean, enforced: boolean): boolean {
+  return !enforced || premium;
 }

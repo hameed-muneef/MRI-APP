@@ -13,6 +13,16 @@ export interface AudioTrack {
   meta?: Record<string, string | number>;
 }
 
+export type SleepTimerMode = 'off' | 'timed' | 'end-of-track';
+
+export interface SleepTimerState {
+  mode: SleepTimerMode;
+  endsAt: number | null;
+  remainingSec: number;
+  presetMinutes: number | null;
+  fadeOut: boolean;
+}
+
 export interface AudioPlayerState {
   completedTrackId?: string;
   status: AudioStatus;
@@ -23,4 +33,5 @@ export interface AudioPlayerState {
   currentTime: number;
   duration: number;
   error: string | null;
+  sleepTimer?: SleepTimerState;
 }

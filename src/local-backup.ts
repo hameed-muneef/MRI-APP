@@ -47,6 +47,7 @@ export const USER_DATA_KEYS: readonly string[] = [
   'rabbani-quran-reciters-v1',
   'rabbani-quran-selected-reciter-v1',
   'quran-reciter-id',
+  'rabbani.mushaf.sleepTimerFadeOut',
   // الصلاة والقبلة والموقع
   'rabbani-central-location-v1',
   'rabbani-central-location-manual-v1',

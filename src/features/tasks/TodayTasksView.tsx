@@ -37,6 +37,7 @@ import {
 } from './agenda-logic';
 import TodayRemindersBlock from './TodayRemindersBlock';
 import TodayWirdsBlock from './TodayWirdsBlock';
+import ActiveTracksBridgeCard from '../reflection/ActiveTracksBridgeCard';
 import type {CoachSettings} from '../../coach/types';
 import type {WirdWithCoach} from '../../coach/habit';
 import type {AchievementEntry} from '../../achievement/log';
@@ -140,6 +141,7 @@ export default function TodayTasksView({
   onOpenHifzTask,
   onOpenPlanTask,
   onBack,
+  notify,
   prayers,
   dayPlan,
   dayRecords,
@@ -148,6 +150,7 @@ export default function TodayTasksView({
   onUncompleteDayPlanStep,
   onUpdateDayPlanActivityTime,
   onOpenWirds,
+  onOpenReflection,
 }: Props) {
   const locale = useLocale();
   const isEn = locale === 'en';
@@ -1140,6 +1143,15 @@ export default function TodayTasksView({
             onScheduleWird={handleScheduleWird}
             onComplete={handleCompleteWird}
             onOpenWirds={onOpenWirds}
+          />
+        )}
+
+        {agendaTab === 'daily' && dailyFilter === 'today' && (
+          <ActiveTracksBridgeCard
+            todayKey={now}
+            variant="agenda"
+            onOpenReflection={onOpenReflection}
+            notify={notify}
           />
         )}
 

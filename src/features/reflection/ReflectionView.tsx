@@ -1,4 +1,4 @@
-import {useEffect, useMemo, useState} from 'react';
+import {useEffect, useMemo, useRef, useState} from 'react';
 import {
   BarChart3,
   Bell,
@@ -34,6 +34,7 @@ import {
   loadMuhasabahData,
   saveMuhasabahData,
   shiftDateKey,
+  subscribeMuhasabahData,
 } from './muhasabah-store';
 import TracksPanel, {type TrackDraft} from './TracksPanel';
 import MirrorPanel from './MirrorPanel';
@@ -169,6 +170,15 @@ export default function ReflectionView({reflections, onAdd, onEdit, onDelete, na
     return () => window.clearTimeout(timer);
   }, [savedNotice]);
 
+  const lastSavedRef = useRef<MuhasabahLocalData | null>(null);
+
+  useEffect(() => {
+    return subscribeMuhasabahData(incoming => {
+      if (incoming === lastSavedRef.current) return;
+      setLocalData(incoming);
+    });
+  }, []);
+
   const isToday = selectedDate === todayKey;
   const selectedChecked = localData.checklists[selectedDate] ?? [];
   const selectedMood: HeartMoodId | null = localData.moodByDate[selectedDate] ?? null;
@@ -176,6 +186,7 @@ export default function ReflectionView({reflections, onAdd, onEdit, onDelete, na
   const updateLocal = (updater: (prev: MuhasabahLocalData) => MuhasabahLocalData) => {
     setLocalData(prev => {
       const next = updater(prev);
+      lastSavedRef.current = next;
       saveMuhasabahData(next);
       return next;
     });
@@ -541,15 +552,6 @@ export default function ReflectionView({reflections, onAdd, onEdit, onDelete, na
           <div className="refl-section-head">
             <div>
               <h3>{isEn ? (isToday ? '1. Quick Daily Checklist' : 'This Day’s Checklist') : (isToday ? '١. ميزان اليوم السريع' : 'ميزان هذا اليوم')}</h3>
-              <p className="small muted">
-                {isEn
-                  ? (isToday
-                      ? 'Tap what Allah guided you to complete — saved automatically.'
-                      : 'You can review or update this day’s checklist anytime.')
-                  : (isToday
-                      ? 'علّم على ما وفّقك الله إليه بلمسة واحدة — يُحفظ تلقائيًا.'
-                      : 'يمكنك مراجعة وتحديث محاور هذا اليوم في أي وقت.')}
-              </p>
             </div>
             <div className="refl-score-text" aria-live="polite">
               {fmtNum(selectedChecked.length)} / {fmtNum(DAILY_PILLARS.length)} · {isEn ? `${pillarProgress}%` : `${pillarProgress.toLocaleString('ar')}٪`}
@@ -580,7 +582,6 @@ export default function ReflectionView({reflections, onAdd, onEdit, onDelete, na
             <div className="refl-section-head">
               <div>
                 <h3>{isEn ? (isToday ? '2. Your Active Tracks Today' : 'Growth Tracks on This Day') : (isToday ? '٢. مساراتك النشطة اليوم' : 'مسارات التغيير في هذا اليوم')}</h3>
-                <p className="small muted">{isEn ? 'Log your commitment or repentance and renewal with one tap.' : 'سجّل التزامك أو توبتك وتجديدك بضغطة واحدة.'}</p>
               </div>
               <button type="button" className="soft-btn refl-reminder-btn" onClick={() => setActiveTab('tracks')}>
                 {isEn ? 'Track Details' : 'تفاصيل المسارات'}
@@ -648,7 +649,6 @@ export default function ReflectionView({reflections, onAdd, onEdit, onDelete, na
                     ? (isToday ? `${tracksForSelectedDay.length > 0 ? '3.' : '2.'} How was your heart today?` : 'State of your heart on this day')
                     : (isToday ? `${tracksForSelectedDay.length > 0 ? '٣.' : '٢.'} كيف كان قلبك اليوم؟` : 'حالة قلبك في هذا اليوم')}
                 </h3>
-                <p className="small muted">{isEn ? 'A gentle note capturing the impact of worship on your heart.' : 'لمسة لطيفة توثّق أثر الطاعات على قلبك.'}</p>
               </div>
             </div>
             <div className="refl-moods" role="group" aria-label={isEn ? 'Choose heart state' : 'اختيار حالة القلب'}>
@@ -840,7 +840,6 @@ export default function ReflectionView({reflections, onAdd, onEdit, onDelete, na
           )}
 
           <div className="refl-reminder-row">
-            <span className="small muted">{isEn ? 'Best time for reflection: two quiet minutes before sleep' : 'أفضل وقت للمحاسبة: دقيقتان هادئتان قبل النوم'}</span>
             <button type="button" className="soft-btn refl-reminder-btn" onClick={() => navigate('settings')}>
               <Bell size={14} aria-hidden="true"/> {isEn ? 'Set Nightly Reminder' : 'ضبط تذكير ليلي'}
             </button>
@@ -891,8 +890,6 @@ export default function ReflectionView({reflections, onAdd, onEdit, onDelete, na
         <SubscriptionPrompt reason="muhasabah" onClose={() => setActiveTab('today')} />
       )
     )}
-
-    <div className="hint"><ShieldCheck size={17} aria-hidden="true"/> {isEn ? 'Your reflections and tracks are stored privately on your device only and are never uploaded.' : 'تُحفظ مراجعاتك ومساراتك محليًا على جهازك فقط، ولا تُرفع إلى أي خادم خارجي.'}</div>
   </>;
 }
 
