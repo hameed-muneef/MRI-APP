@@ -86,7 +86,7 @@ describe('loadPlans', () => {
 describe('startPurchase', () => {
   it('writes the entitlement when the purchase completes', async () => {
     const storage = memoryStorage();
-    expect(await startPurchase('yearly', { plugin: fakePlugin(), now: () => NOW, storage })).toBe('purchased');
+    expect(await startPurchase('yearlypro', { plugin: fakePlugin(), now: () => NOW, storage })).toBe('purchased');
     expect(readEntitlement(storage)).toMatchObject({ tier: 'premium', state: 'active' });
   });
 
@@ -109,24 +109,16 @@ describe('startPurchase', () => {
     expect(storage.dump()).toEqual({});
   });
 
-  it('activates permanent premium for a one-time lifetime purchase', async () => {
+  it('requests monthly and yearlypro subscriptions on rabbani_premium only', async () => {
     const storage = memoryStorage();
-    const lifetimePurchase = {
-      productId: 'rabbani_lifetime',
-      productType: 'inapp' as const,
-      purchaseState: 'purchased' as const,
-      autoRenewing: false,
-      acknowledged: true,
-      purchaseTimeMs: NOW,
-    };
-    const plugin = fakePlugin({
-      purchase: vi.fn(async () => ({ outcome: 'purchased' as const, purchases: [lifetimePurchase] })),
-    });
-    expect(await startPurchase('lifetime', { plugin, now: () => NOW, storage })).toBe('purchased');
-    expect(readEntitlement(storage)).toMatchObject({
-      tier: 'premium',
-      state: 'active',
-      productId: 'rabbani_lifetime',
+    const plugin = fakePlugin();
+    await loadPlans({ plugin, now: () => NOW });
+    expect(plugin.getPlans).toHaveBeenCalledWith({ productId: PLAY_PRODUCT_ID });
+    expect(await startPurchase('yearlypro', { plugin, now: () => NOW, storage })).toBe('purchased');
+    expect(plugin.purchase).toHaveBeenCalledWith({
+      productId: PLAY_PRODUCT_ID,
+      basePlanId: 'yearlypro',
+      productType: 'subs',
     });
   });
 });

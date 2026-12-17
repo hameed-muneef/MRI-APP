@@ -3,13 +3,13 @@ import { SUBSCRIPTIONS_ENABLED } from '../config';
 import { entitlementFromPurchases, readEntitlement, writeEntitlement, type Entitlement, type NativePurchase } from './entitlement';
 import { isAndroidNative, loadSecureDecision, type NativeDecision } from './secure-entitlement';
 
-// غلاف Google Play Billing: اشتراك (rabbani_premium: شهري وسنوي مع تجربة 7 أيام)
-// بالإضافة إلى خيار شراء مرة واحدة مدى الحياة (rabbani_lifetime).
+// غلاف Google Play Billing: اشتراك (rabbani_premium: شهري monthly وسنوي yearlypro مع تجربة 7 أيام).
 // أسماء المنتجات والخطط هنا يجب أن تطابق ما يُنشأ في Play Console.
 export const PLAY_PRODUCT_ID = 'rabbani_premium';
-export const PLAY_LIFETIME_PRODUCT_ID = 'rabbani_lifetime';
-export const PLAY_ALL_PRODUCT_IDS = [PLAY_PRODUCT_ID, PLAY_LIFETIME_PRODUCT_ID] as const;
-export type BasePlanId = 'monthly' | 'yearly' | 'lifetime';
+export const PLAY_MONTHLY_BASE_PLAN_ID = 'monthly';
+export const PLAY_YEARLY_BASE_PLAN_ID = 'yearlypro';
+export const PLAY_ALL_PRODUCT_IDS = [PLAY_PRODUCT_ID] as const;
+export type BasePlanId = typeof PLAY_MONTHLY_BASE_PLAN_ID | typeof PLAY_YEARLY_BASE_PLAN_ID;
 
 export interface BillingPlan {
   basePlanId: BasePlanId;
@@ -21,13 +21,13 @@ export interface BillingPlan {
 export type PurchaseOutcome = 'purchased' | 'pending' | 'canceled' | 'unavailable' | 'error';
 
 export interface PlayBillingPlugin {
-  getPlans(opts: { productId: string; lifetimeProductId?: string }): Promise<{ plans: BillingPlan[] }>;
+  getPlans(opts: { productId: string }): Promise<{ plans: BillingPlan[] }>;
   purchase(opts: {
     productId: string;
     basePlanId: BasePlanId;
     productType?: 'subs' | 'inapp';
   }): Promise<{ outcome: PurchaseOutcome; purchases?: NativePurchase[] }>;
-  /** يسأل Play عن مشتريات الحساب (الاشتراكات + الشراء مدى الحياة) ويؤكد (acknowledge) أي شراء لم يُؤكَّد. */
+  /** يسأل Play عن اشتراكات الحساب ويؤكد (acknowledge) أي شراء لم يُؤكَّد. */
   queryPurchases(): Promise<{ purchases: NativePurchase[] }>;
 }
 
@@ -94,7 +94,6 @@ export async function loadPlans(deps: BillingDeps = defaults()): Promise<Billing
     return (
       await deps.plugin.getPlans({
         productId: PLAY_PRODUCT_ID,
-        lifetimeProductId: PLAY_LIFETIME_PRODUCT_ID,
       })
     ).plans;
   } catch {
@@ -104,11 +103,10 @@ export async function loadPlans(deps: BillingDeps = defaults()): Promise<Billing
 
 export async function startPurchase(basePlanId: BasePlanId, deps: BillingDeps = defaults()): Promise<PurchaseOutcome> {
   try {
-    const isLifetime = basePlanId === 'lifetime';
     const res = await deps.plugin.purchase({
-      productId: isLifetime ? PLAY_LIFETIME_PRODUCT_ID : PLAY_PRODUCT_ID,
+      productId: PLAY_PRODUCT_ID,
       basePlanId,
-      productType: isLifetime ? 'inapp' : 'subs',
+      productType: 'subs',
     });
     if (res.outcome === 'purchased' && isAndroidNative()) {
       // القرار يأتي من الطبقة الأصلية بعد التحقق، لا من نتيجة العملية في الواجهة.

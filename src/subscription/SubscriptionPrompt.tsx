@@ -15,13 +15,11 @@ import './subscription.css';
 // أسعار العرض الاحتياطية؛ المرجع الحقيقي هو Google Play Console ويظهر سعر Play بعملة المستخدم تلقائيًا.
 const FALLBACK_AR: Record<BasePlanId, string> = {
   monthly: '100 ج.م / شهر',
-  yearly: '500 ج.م / سنة',
-  lifetime: '1,250 ج.م مرة واحدة',
+  yearlypro: '600 ج.م / سنة',
 };
 const FALLBACK_EN: Record<BasePlanId, string> = {
-  monthly: 'EGP 100 / month',
-  yearly: 'EGP 500 / year',
-  lifetime: 'EGP 1,250 one-time',
+  monthly: '$2.99 / month',
+  yearlypro: '$17.99 / year',
 };
 
 const REASON_COPY_AR: Record<SubscriptionReason, { title: string; subtitle: string }> = {
@@ -65,7 +63,7 @@ const REASON_COPY_AR: Record<SubscriptionReason, { title: string; subtitle: stri
 
 const REASON_COPY_EN: Record<SubscriptionReason, { title: string; subtitle: string }> = {
   general: {
-    title: 'الربانيون بلس',
+    title: 'Al-Rabbaniyyun Plus',
     subtitle: 'Support ongoing development and unlock long-term planners, Hifz audio tools, and offline recitations.',
   },
   goals: {
@@ -131,7 +129,7 @@ const MESSAGE_AR: Partial<Record<PurchaseOutcome, string>> = {
 };
 
 const MESSAGE_EN: Partial<Record<PurchaseOutcome, string>> = {
-  purchased: 'الربانيون بلس is now active on your Google Play account.',
+  purchased: 'Al-Rabbaniyyun Plus is now active on your Google Play account.',
   pending: 'Your Google Play payment is pending confirmation. Plus features will unlock automatically once complete.',
   canceled: 'Purchase canceled.',
   unavailable: 'Subscriptions are available through the Android app on Google Play.',
@@ -148,7 +146,7 @@ export default function SubscriptionPrompt({
   const locale = useLocale();
   const isEn = locale === 'en';
   const [plans, setPlans] = useState<BillingPlan[]>([]);
-  const [selectedPlan, setSelectedPlan] = useState<BasePlanId>('yearly');
+  const [selectedPlan, setSelectedPlan] = useState<BasePlanId>('yearlypro');
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState('');
 
@@ -164,7 +162,7 @@ export default function SubscriptionPrompt({
 
   const fallbackPrices = isEn ? FALLBACK_EN : FALLBACK_AR;
   const price = (id: BasePlanId) => plans.find((p) => p.basePlanId === id)?.price ?? fallbackPrices[id];
-  const hasTrial = plans.some((p) => p.basePlanId === 'yearly' && p.hasTrial) || plans.some((p) => p.hasTrial);
+  const hasTrial = plans.some((p) => p.basePlanId === 'yearlypro' && p.hasTrial) || plans.some((p) => p.hasTrial);
   const copyMap = isEn ? REASON_COPY_EN : REASON_COPY_AR;
   const copy = copyMap[reason] ?? copyMap.general;
   const benefits = isEn ? PLUS_BENEFITS_EN : PLUS_BENEFITS_AR;
@@ -193,12 +191,12 @@ export default function SubscriptionPrompt({
   };
 
   return (
-    <section className="panel sub-prompt" role="region" aria-label={isEn ? 'الربانيون بلس' : 'باقة الربانيون بلس'}>
+    <section className="panel sub-prompt" role="region" aria-label={isEn ? 'Al-Rabbaniyyun Plus' : 'باقة الربانيون بلس'}>
       <header className="sub-head">
         <div className="sub-head-main">
           <span className="sub-badge">
             <Crown size={15} aria-hidden="true" />
-            {isEn ? 'الربانيون بلس' : 'الربانيون بلس'}
+            {isEn ? 'Al-Rabbaniyyun Plus' : 'الربانيون بلس'}
           </span>
           <h2>{copy.title}</h2>
           <p className="sub-subtitle">{copy.subtitle}</p>
@@ -215,7 +213,7 @@ export default function SubscriptionPrompt({
         )}
       </header>
 
-      <ul className="sub-benefits" aria-label={isEn ? 'الربانيون بلس benefits' : 'مزايا الربانيون بلس'}>
+      <ul className="sub-benefits" aria-label={isEn ? 'Al-Rabbaniyyun Plus benefits' : 'مزايا الربانيون بلس'}>
         {benefits.map((item) => (
           <li key={item}>
             <Check size={16} aria-hidden="true" />
@@ -228,16 +226,16 @@ export default function SubscriptionPrompt({
         <button
           type="button"
           role="radio"
-          aria-checked={selectedPlan === 'yearly'}
-          className={`sub-plan-card is-recommended${selectedPlan === 'yearly' ? ' is-selected' : ''}`}
+          aria-checked={selectedPlan === 'yearlypro'}
+          className={`sub-plan-card is-recommended${selectedPlan === 'yearlypro' ? ' is-selected' : ''}`}
           disabled={busy}
-          onClick={() => setSelectedPlan('yearly')}
+          onClick={() => setSelectedPlan('yearlypro')}
         >
           <span className="sub-plan-tag">
             <Sparkles size={13} aria-hidden="true" /> {isEn ? 'Best Value (Save 50%)' : 'الأكثر توفيرًا (وفّر 50٪)'}
           </span>
           <strong className="sub-plan-name">{isEn ? 'Yearly' : 'سنوي'}</strong>
-          <span className="sub-plan-price">{price('yearly')}</span>
+          <span className="sub-plan-price">{price('yearlypro')}</span>
           <span className="sub-plan-note">
             {hasTrial
               ? (isEn ? 'Includes 7-day free trial' : 'يشمل تجربة مجانية 7 أيام')
@@ -257,19 +255,6 @@ export default function SubscriptionPrompt({
           <span className="sub-plan-price">{price('monthly')}</span>
           <span className="sub-plan-note">{isEn ? 'Flexible monthly billing · Cancel anytime' : 'دفع شهري مرن · إلغاء في أي وقت'}</span>
         </button>
-
-        <button
-          type="button"
-          role="radio"
-          aria-checked={selectedPlan === 'lifetime'}
-          className={`sub-plan-card${selectedPlan === 'lifetime' ? ' is-selected' : ''}`}
-          disabled={busy}
-          onClick={() => setSelectedPlan('lifetime')}
-        >
-          <strong className="sub-plan-name">{isEn ? 'Lifetime' : 'مدى الحياة'}</strong>
-          <span className="sub-plan-price">{price('lifetime')}</span>
-          <span className="sub-plan-note">{isEn ? 'One-time payment · No recurring fees' : 'دفعة واحدة بدون تجديد تلقائي'}</span>
-        </button>
       </div>
 
       <div className="sub-cta-stack">
@@ -282,11 +267,9 @@ export default function SubscriptionPrompt({
           <Crown size={17} aria-hidden="true" />
           {busy
             ? (isEn ? 'Connecting to Google Play…' : 'جارٍ الاتصال بـ Google Play…')
-            : selectedPlan === 'lifetime'
-              ? (isEn ? `Buy Lifetime · ${price('lifetime')}` : `شراء مدى الحياة · ${price('lifetime')}`)
-              : selectedPlan === 'yearly' && hasTrial
-                ? (isEn ? `Start 7-Day Free Trial · then ${price('yearly')}` : `ابدأ التجربة المجانية 7 أيام · ثم ${price('yearly')}`)
-                : (isEn ? `Subscribe via Google Play · ${price(selectedPlan)}` : `اشترك الآن عبر Google Play · ${price(selectedPlan)}`)}
+            : selectedPlan === 'yearlypro' && hasTrial
+              ? (isEn ? `Start 7-Day Free Trial · then ${price('yearlypro')}` : `ابدأ التجربة المجانية 7 أيام · ثم ${price('yearlypro')}`)
+              : (isEn ? `Subscribe via Google Play · ${price(selectedPlan)}` : `اشترك الآن عبر Google Play · ${price(selectedPlan)}`)}
         </button>
 
         <div className="sub-actions">
