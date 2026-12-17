@@ -13,12 +13,13 @@ import {transformHas} from './scripts/legacy-has.mjs';
 import {addValueFallbacks} from './scripts/legacy-values.mjs';
 import {readFileSync} from 'node:fs';
 
-// public/assets/aistudio holds raw upload files nothing references. Keep them in the repo but out of dist (web build and APK).
+// public/assets/aistudio and public/play-store hold raw upload/store assets nothing references at runtime. Keep them in the repo but out of dist (web build and APK).
 const stripChatUploadsPlugin = {
   name: 'strip-aistudio-uploads',
   closeBundle() {
     try {
       rmSync(resolve(process.cwd(), 'dist', 'assets', 'aistudio'), { recursive: true, force: true });
+      rmSync(resolve(process.cwd(), 'dist', 'play-store'), { recursive: true, force: true });
     } catch { /* ignore */ }
   },
 };

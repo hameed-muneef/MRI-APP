@@ -51,6 +51,7 @@ public class PlayBillingPlugin extends Plugin {
         client = BillingClient.newBuilder(getContext())
             .setListener(purchasesUpdated)
             .enablePendingPurchases(PendingPurchasesParams.newBuilder().enableOneTimeProducts().build())
+            .enableAutoServiceReconnection()
             .build();
     }
 
@@ -155,10 +156,23 @@ public class PlayBillingPlugin extends Plugin {
         return plans;
     }
 
+    private static ProductDetails.OneTimePurchaseOfferDetails primaryOneTimeOffer(ProductDetails details) {
+        if (details == null) return null;
+        List<ProductDetails.OneTimePurchaseOfferDetails> list = details.getOneTimePurchaseOfferDetailsList();
+        if (list != null) {
+            for (ProductDetails.OneTimePurchaseOfferDetails offer : list) {
+                if (offer != null && offer.getFormattedPrice() != null && !offer.getFormattedPrice().isEmpty()) {
+                    return offer;
+                }
+            }
+        }
+        return details.getOneTimePurchaseOfferDetails();
+    }
+
     private static void appendLifetimePlans(JSArray plans, List<ProductDetails> inappProducts) {
         if (inappProducts == null) return;
         for (ProductDetails details : inappProducts) {
-            ProductDetails.OneTimePurchaseOfferDetails offer = details.getOneTimePurchaseOfferDetails();
+            ProductDetails.OneTimePurchaseOfferDetails offer = primaryOneTimeOffer(details);
             if (offer == null) continue;
             String formatted = offer.getFormattedPrice();
             if (formatted == null || formatted.isEmpty()) continue;
@@ -368,11 +382,12 @@ public class PlayBillingPlugin extends Plugin {
         }
         withClient(call, billing -> billing.queryProductDetailsAsync(
             productParams(productId, BillingClient.ProductType.SUBS),
-            (result, products) -> {
+            (result, queryResult) -> {
                 if (result.getResponseCode() != BillingClient.BillingResponseCode.OK) {
                     call.reject("product_unavailable");
                     return;
                 }
+                List<ProductDetails> products = queryResult == null ? null : queryResult.getProductDetailsList();
                 final JSArray plans = plansJson(products);
                 if (lifetimeProductId == null || lifetimeProductId.isEmpty()) {
                     JSObject out = new JSObject();
@@ -382,8 +397,9 @@ public class PlayBillingPlugin extends Plugin {
                 }
                 billing.queryProductDetailsAsync(
                     productParams(lifetimeProductId, BillingClient.ProductType.INAPP),
-                    (inappResult, inappProducts) -> {
+                    (inappResult, inappQueryResult) -> {
                         if (inappResult.getResponseCode() == BillingClient.BillingResponseCode.OK) {
+                            List<ProductDetails> inappProducts = inappQueryResult == null ? null : inappQueryResult.getProductDetailsList();
                             appendLifetimePlans(plans, inappProducts);
                         }
                         JSObject out = new JSObject();
@@ -413,7 +429,8 @@ public class PlayBillingPlugin extends Plugin {
         }
         final boolean isInapp = "inapp".equals(productTypeArg) || "lifetime".equals(basePlanId);
         final String playType = isInapp ? BillingClient.ProductType.INAPP : BillingClient.ProductType.SUBS;
-        withClient(call, billing -> billing.queryProductDetailsAsync(productParams(productId, playType), (result, products) -> {
+        withClient(call, billing -> billing.queryProductDetailsAsync(productParams(productId, playType), (result, queryResult) -> {
+            List<ProductDetails> products = queryResult == null ? null : queryResult.getProductDetailsList();
             ProductDetails details = products == null || products.isEmpty() ? null : products.get(0);
             if (details == null) {
                 resolveOutcome(call, "unavailable");
@@ -428,6 +445,12 @@ public class PlayBillingPlugin extends Plugin {
                     return;
                 }
                 itemBuilder.setOfferToken(token);
+            } else {
+                ProductDetails.OneTimePurchaseOfferDetails inappOffer = primaryOneTimeOffer(details);
+                String inappToken = inappOffer == null ? null : inappOffer.getOfferToken();
+                if (inappToken != null && !inappToken.isEmpty()) {
+                    itemBuilder.setOfferToken(inappToken);
+                }
             }
             BillingFlowParams flow = BillingFlowParams.newBuilder()
                 .setProductDetailsParamsList(Collections.singletonList(itemBuilder.build()))
