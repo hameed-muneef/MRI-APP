@@ -7,7 +7,7 @@ android {
         applicationId "com.alrabbaniyoon.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 9
+        versionCode 10
         versionName "1.0.8"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         // مفتاح Play العام (ليس سرًّا، لكنه يُحقن وقت البناء حتى لا يعيش في المستودع).
