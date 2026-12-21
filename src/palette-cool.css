@@ -95,17 +95,17 @@ html:root:root:root:root[data-theme="light"] #root,
 html:root:root:root:root[data-theme="light"] #root > div,
 html:root:root:root:root[data-theme="light"] #root .app,
 html:root:root:root:root[data-theme="light"] #root .app main.main {
-  background: linear-gradient(180deg, #EFEBE0 0%, #E7E0CE 100%) !important;
-  background-attachment: scroll !important;
-  background-size: 100% 100% !important;
-  background-repeat: no-repeat !important;
-  color: var(--text-secondary) !important;
+  background: var(--bg-app);
+  background-attachment: scroll;
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  color: var(--text-secondary);
 }
 
 /* card surfaces */
 html:root:root:root:root[data-theme="light"] #root .app.app main.main :is(.wide-card, .home-next-card, .home-today-entry, .feature-card, .panel, .today-task-card, .wird-card, .goal-card, .task-notif-link, .home-date-bar, .section-subnav, .today-wird-row, .quran-section-grid button) {
-  background: #FFFDF7 !important;
-  border: 1px solid #DFD5C0 !important;
+  background: var(--surface-card);
+  border: 1px solid var(--border-default);
   border-color: #DFD5C0 !important;
   border-radius: 22px !important;
   box-shadow: 0 1px 2px rgba(46, 40, 34, .05) !important;
@@ -274,15 +274,15 @@ html:root:root:root:root[data-theme="dark"] #root,
 html:root:root:root:root[data-theme="dark"] #root > div,
 html:root:root:root:root[data-theme="dark"] #root .app,
 html:root:root:root:root[data-theme="dark"] #root .app main.main {
-  background: #2C3542 !important;
-  background-image: none !important;
-  color: var(--text-secondary) !important;
+  background: var(--bg-app);
+  background-image: none;
+  color: var(--text-secondary);
 }
 
 html:root:root:root:root[data-theme="dark"] #root .app.app main.main :is(.wide-card, .home-next-card, .home-today-entry, .feature-card, .panel, .today-task-card, .wird-card, .goal-card, .task-notif-link, .home-date-bar, .section-subnav, .today-wird-row, .quran-section-grid button) {
-  background: #364150 !important;
-  border: 1px solid #4E5C70 !important;
-  border-color: #4E5C70 !important;
+  background: var(--surface-card);
+  border: 1px solid var(--border-default);
+  border-color: var(--border-default);
   border-radius: 22px !important;
   box-shadow: 0 2px 10px rgba(15, 22, 32, .18) !important;
   color: #EEF3F8 !important;

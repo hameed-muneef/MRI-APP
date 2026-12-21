@@ -55,6 +55,7 @@ import './touch-targets.css';
 import './styles/topbar-brand-a.css';
 import './styles/a11y-mobile-polish.css';
 import './styles/ux-refactor.css';
+import './styles/master-theme.css';
 import './i18n/ltr.css';
 import {installSectionTheme} from './section-theme';
 import {installAppearance} from './appearance';

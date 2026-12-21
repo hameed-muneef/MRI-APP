@@ -456,4 +456,43 @@
   - Playwright على `390×844` و`360×740`: `scrollTopFabCount: 0`، صفر أخطاء `pageerror` أو `console.error`، صفر تمرير أفقي في **جميع** الشاشات الست (`المحاسبة`، `زكّ نفسك`، `المدرّب الذكي`، `أسبوعي مع الله`، `شهري مع الله`، `المؤمن القوي`)، وتأكيد عمل `BottomSheet` لكل من «مسار جديد» و«علاجات القلب» و«هدف جديد».
   - أُصلح تباين النصوص البيضاء/الكريمية على الخلفيات الزمردية الداكنة (`tazkiyah-hero`، `ux-progress-summary`، `coach-quick-chip.is-active`) بتجاوز قاعدة `palette-cool.css` دون أي `!important`، وتأكد الفحص البصري بعد التعديل.
 
+### DUAL-THEME-MASTER — نظام الثيم المزدوج (Azure Blue & Warm Sand / Night Serenity) مع حماية المصحف (2026-12-21)
+- **التنفيذ**:
+  - إنشاء `src/styles/master-theme.css` (واستيراده في `src/main.tsx` قبل `ltr.css`) لتطبيق التوكنات الدلالية الكاملة ومواءمتها مع `--rb-*` و`--hm-*` و`--bg-*` و`--surface-*`:
+    - **الوضع النهاري (Azure Blue & Warm Sand)**: خلفية `#F6F8FA`، بطاقات `#FFFFFF`، الأساسي `#1B4965` (`#14384F` hover)، التمييز `#D4A373`، النص `#16232B` / `#5A6B75`، شريط سفلي شفاف `rgba(255,255,255,0.92)` مع تبويب نشط `#1B4965`.
+    - **الوضع الليلي (Night Serenity)**: خلفية `#0E1714`، بطاقات `#16231F`، الأساسي `#1F7A5E` (`#269271` hover)، التمييز `#DFB868`، النص `#F2F5F3` / `#9FB0A9`، شريط سفلي شفاف `rgba(14,23,20,0.92)` مع تبويب نشط `#1F7A5E`.
+    - تنسيق القوائم المنسدلة و`<select>`/`<option>` والنوافذ السفلية وحقول الإدخال في الوضعين مع إبقاء `resize: none`.
+    - **حماية صارمة لصفحات المصحف الشريف ومصحف الحفظ والإتقان**: استثناء `.mf-paper` و`.mf-page` و`.qm-mushaf-card` و`.hifz-page` و`.quran-verse-text` من أي تغيير ألوان أو فلاتر (`filter: none; color-scheme: light`).
+  - إزالة `!important` من خلفيات `src/palette-cool.css` (`#EFEBE0` / `#FFFDF7` / `#2C3542` / `#364150`) وربطها بالمتغيرات الدلالية.
+- **التحقق**:
+  - `npx tsc --noEmit`: ناجح (`exit code 0`).
+  - `npm run check:css`: ناجح (`3372 <= 3405` — انخفض بـ 33 قاعدة عن خط الأساس).
+  - Playwright Live Probe: تطابق كامل للألوان المحسوبة في النهاري (`rgb(246, 248, 250)` / `#1B4965`) والليلي (`rgb(14, 23, 20)` / `#1F7A5E`)، وصفر تمرير أفقي (`390/390`) في الرئيسية والقرآن.
+
+### NEARBY-MOSQUES-ACCURACY-AND-THEME — تحسين دقة البيانات وثيم المساجد القريبة (2026-12-21)
+- **نتائج الفحص (المخطط الفعلي)**: `public/data/meta.json` يضم `555,113` مسجدًا مفهرسًا داخل Web Worker (`0.05°` grid) بالحقول الفعلية فقط: `id, name, lat, lon, loc?` (بلا أعمدة جمعة/مصلى نساء/إقامة — لم تُختلق أي بيانات).
+- **التحسينات**:
+  - إنشاء `src/features/mosques/mosques-helpers.ts`: تنظيف العناوين المكررة (`cleanMosqueAddress`)، دمج المساجد المكررة ضمن `~25m` مع تفضيل الأسماء العربية والعنوان (`dedupeNearbyMosques`)، وإدارة المفضلة محليًا (`rabbani-fav-mosques-v1`).
+  - تحديث `src/features/mosques/MosquesScreen.tsx`: إزالة تكرار نص النطاق (`1 كم`)، إضافة شارة دقة GPS (`<= 100m` إيجابية / `> 100m` كهرمانية قابلة للضغط لتحسين الموقع أو تغيير المنطقة)، دمج التكرارات قبل العرض، وتوسيع النطاق مباشرة إلى `5 كم` عند غياب نتائج.
+  - تحديث `src/features/mosques/MosqueCard.tsx`: زر المفضلة (`★/☆`)، تنظيف العنوان، وسم الزمن التقديري (`تقديري`)، وزر «الاتجاهات» مصمت للأقرب وهادئ للبقية.
+  - إصلاح الألوان الخضراء الثابتة في `src/mosques-redesign.css` (`#16795A/#1E8D69`) وإزالة `!important` عن قواعد خلفية `.mosques-chip-btn` ليتبع التحديد لون الثيم النشط (`#1B4965` نهاري / `#1F7A5E` ليلي).
+- **التحقق**:
+  - `npx tsc --noEmit`: ناجح (`exit code 0`).
+  - `npm run check:css`: ناجح (`3359 <= 3405` — انخفض بـ 46 قاعدة عن خط الأساس).
+  - Playwright على `390×844` و`360×740`: `sw === iw` (صفر تمرير أفقي)، `activeChipBg: rgb(27, 73, 101)` مع نص أبيض، `hasDupReadout: false`، `hasFavBtn: true`، `FAV_PRESSED: true`، `pageErrors: []`.
+
+### FULL-QA-RELEASE-AUDIT — تدقيق الجودة والثيم والتكامل وجاهزية النشر (2026-12-21)
+- **نتائج الفحص وإصلاحات الاختبارات**:
+  - `src/deep-audit.test.ts`: تحديث 2 تأكيد قديمين كانا يتوقعان `tasks.length > 0` بعد تفريغ `createSeed().tasks` عمدًا؛ النتيجة الآن **26/26** (إجمالي حزمة `vitest` الآن **983/983**).
+  - `src/coach/SmartCoachCard.tsx`: إضافة الصنف `primary` لجميع أزرار `sc-embedded-cta` الثمانية لمنع طمس النص الأبيض عبر `palette-cool.css`.
+  - `src/features/home/home-calm.css`: استبدال الألوان الرملية في `.sc-embedded-strip` بألوان الثيم (`#EDF3F7` / `#1B4965` نهاري، `rgba(31,122,94,0.16)` / `#1F7A5E` ليلي).
+- **التحقق الشامل**:
+  - `npx tsc --noEmit`: ناجح (`exit code 0`).
+  - `npm run build` (`tsc -b && vite build`): ناجح (`exit code 0`).
+  - `npm run check:css`: ناجح (`3359 <= 3405`).
+  - `npm run quran:check`: ناجح (`114` سورة، `6236` آية، `604` صفحات).
+  - `npm run prayer:check`: ناجح (كل الفروق ضمن `±1` دقيقة).
+  - Playwright على 7 شاشات (`home`, `quran`, `qibla`, `mosques`, `reflect`, `settings`, `home_dark`) بعرضي `390×844` و`360×740`: صفر تمرير أفقي، صفر أزرار `scroll-top-fab`، صفر `pageerror`.
+- **ملاحظة نشر Google Play**: `android/app/build.gradle` جاهز بـ `com.alrabbaniyoon.app` و`versionCode 12` و`versionName "1.0.10"` وتصغير `minifyEnabled true` + `shrinkResources true` وتوقيع CI؛ **يُلاحَظ** وجود `ACCESS_FINE_LOCATION` في `AndroidManifest.xml` (يجب مراجعته إن كان المستهدف الموقع التقريبي فقط في سياسة خصوصية المتجر).
+
 

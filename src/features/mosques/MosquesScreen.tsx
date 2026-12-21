@@ -1,7 +1,8 @@
 import { useEffect, useState, type CSSProperties } from 'react';
 import { Capacitor } from '@capacitor/core';
-import { Car, ChevronDown, ChevronUp, Footprints, LocateFixed, MapPin, RefreshCw, Search, ShieldCheck, SlidersHorizontal, WifiOff } from 'lucide-react';
+import { Car, ChevronDown, ChevronUp, Footprints, LocateFixed, RefreshCw, Search, SlidersHorizontal, WifiOff } from 'lucide-react';
 import './mosques-refined-cards.css';
+import './mosques-compact.css';
 import { formatArabicDistance, formatMosqueCount } from '../../lib/geo';
 import { describeLocationSource } from '../../lib/location-source';
 import { openAppSettings, openLocationSourceSettings } from '../../lib/settings-opener';
@@ -18,6 +19,11 @@ import { cityLabel, countryLabel, localizedPlaceName } from '../../i18n/display-
 import { localizeLocationMessage } from '../../i18n/location-messages';
 import MosqueCard from './MosqueCard';
 import { openMosqueDirections } from './maps-launcher';
+import {
+  dedupeNearbyMosques,
+  loadFavoriteMosqueIds,
+  saveFavoriteMosqueIds,
+} from './mosques-helpers';
 import {
   ManualRegionPicker,
   MosquesSkeleton,
@@ -73,6 +79,17 @@ export default function MosquesScreen({ notify, onOpenLicenses }: MosquesScreenP
   const [showManualPicker, setShowManualPicker] = useState(false);
   const [showCustomRadius, setShowCustomRadius] = useState(false);
   const [mosqueQuery, setMosqueQuery] = useState('');
+  const [favIds, setFavIds] = useState<Set<string>>(() => loadFavoriteMosqueIds());
+
+  const toggleFavorite = (mosqueId: string) => {
+    setFavIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(mosqueId)) next.delete(mosqueId);
+      else next.add(mosqueId);
+      saveFavoriteMosqueIds(next);
+      return next;
+    });
+  };
 
   useEffect(() => {
     setVisibleCount(20);
@@ -137,7 +154,8 @@ export default function MosquesScreen({ notify, onOpenLicenses }: MosquesScreenP
     }
   };
 
-  const shownMosques = visibleMosques(mosques, entitlement.premium, entitlement.enforced);
+  const dedupedMosques = dedupeNearbyMosques(mosques);
+  const shownMosques = visibleMosques(dedupedMosques, entitlement.premium, entitlement.enforced);
   const normalizedQuery = mosqueQuery.trim().toLowerCase();
   const filteredMosques = normalizedQuery
     ? shownMosques.filter((m) =>
@@ -164,21 +182,7 @@ export default function MosquesScreen({ notify, onOpenLicenses }: MosquesScreenP
 
   return (
     <div className="mosques-page">
-      <header className="mosques-header">
-        <div className="mosques-header-lead">
-          <span className="mosques-header-icon" aria-hidden="true">
-            <MapPin size={19} />
-          </span>
-          <div className="mosques-header-main">
-            <h1>{isEn ? 'Nearby Mosques' : 'المساجد القريبة'}</h1>
-            <p>{isEn ? 'Closest mosques to your location with distance and directions' : 'أقرب المساجد حسب موقعك مع المسافة والاتجاهات'}</p>
-          </div>
-        </div>
-        <div className="mosques-privacy-note">
-          <ShieldCheck size={14} aria-hidden="true" />
-          <span>{isEn ? 'Location stays on your device' : 'موقعك على جهازك فقط'}</span>
-        </div>
-      </header>
+      <h1 className="sr-only">{isEn ? 'Nearby Mosques' : 'المساجد القريبة'}</h1>
 
       {!online && (
         <div className="mosques-offline-banner" role="status">
@@ -242,110 +246,95 @@ export default function MosquesScreen({ notify, onOpenLicenses }: MosquesScreenP
 
       {coords && (
         <>
-          <section className="mosques-controls" aria-label={isEn ? 'Mosque Search Settings' : 'إعدادات البحث عن المساجد'}>
-            <div className="mosques-location-bar">
-              <div className="mosques-location-info">
-                <span className="mosques-location-source">
-                  <LocateFixed size={15} aria-hidden="true" />
-                  <strong>
+          <section className="mq-controls" aria-label={isEn ? 'Mosque Search Settings' : 'إعدادات البحث عن المساجد'}>
+            <div className="mq-status-row">
+              <div className="mq-status-lead">
+                <LocateFixed size={14} aria-hidden="true" />
+                {coords.source === 'gps' && typeof coords.accuracy === 'number' && coords.accuracy > 100 ? (
+                  <button
+                    type="button"
+                    className="mosque-gps-pill is-warn"
+                    onClick={openManualPicker}
+                  >
+                    {isEn ? `Approx (±${Math.round(coords.accuracy)}m)` : `دقة تقريبية (±${Math.round(coords.accuracy)} م)`}
+                  </button>
+                ) : (
+                  <span className="mq-status-label">
                     {isEn
                       ? (coords.source === 'gps'
-                        ? `Current GPS Location${typeof coords.accuracy === 'number' && coords.accuracy > 0 ? ` · accuracy ±${formatDist(coords.accuracy)}` : ''}`
+                        ? (typeof coords.accuracy === 'number' && coords.accuracy > 0 ? `GPS ±${Math.round(coords.accuracy)}m` : 'GPS Location')
                         : (coords.label ? localizedPlaceName(coords.label, true) : 'Selected Location'))
                       : describeLocationSource({
                           source: coords.source === 'gps' ? 'device' : 'manual',
-                          accuracy: coords.accuracy,
                           label: coords.label,
                         })}
-                  </strong>
-                </span>
+                  </span>
+                )}
               </div>
 
-              <div className="mosques-action-row">
-                {coords.source === 'manual' ? (
-                  <button
-                    type="button"
-                    className="soft-btn is-primary-soft"
-                    onClick={() => requestGps()}
-                    disabled={stage === 'locating'}
-                  >
-                    <LocateFixed size={15} aria-hidden="true" />
-                    <span>{isEn ? 'Use My Location' : 'استخدم موقعي'}</span>
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    className="soft-btn is-primary-soft"
-                    onClick={refresh}
-                    disabled={loadingData || stage === 'locating'}
-                  >
-                    <RefreshCw size={15} aria-hidden="true" />
-                    <span>{isEn ? 'Refresh Location' : 'تحديث موقعي'}</span>
-                  </button>
-                )}
+              <div className="mq-status-actions">
                 <button
                   type="button"
-                  className="soft-btn"
+                  className="mq-action-btn"
+                  onClick={coords.source === 'manual' ? () => requestGps() : refresh}
+                  disabled={loadingData || stage === 'locating'}
+                >
+                  {coords.source === 'manual' ? <LocateFixed size={13} aria-hidden="true" /> : <RefreshCw size={13} aria-hidden="true" />}
+                  <span>{isEn ? 'Refresh' : 'تحديث'}</span>
+                </button>
+                <button
+                  type="button"
+                  className="mq-action-btn"
                   onClick={toggleManualPicker}
                 >
-                  <SlidersHorizontal size={15} aria-hidden="true" />
-                  <span>{showManualPicker ? (isEn ? 'Hide Cities' : 'إخفاء المدن') : (isEn ? 'Change Region' : 'تغيير المنطقة')}</span>
+                  <SlidersHorizontal size={13} aria-hidden="true" />
+                  <span>{isEn ? 'Region' : 'تغيير المنطقة'}</span>
                 </button>
               </div>
             </div>
 
-            <div className="mosques-control-section">
-              <div className="mosques-section-head">
-                <label htmlFor="mosque-radius-km">{isEn ? 'Search Radius' : 'نطاق البحث'}</label>
-                <span className="mosques-radius-readout">{formatDist(radiusMeters)}</span>
-              </div>
-
-              <div className="mosques-radius-group" role="group" aria-label={isEn ? 'Quick Search Radius' : 'نطاق البحث السريع'}>
-                {RADIUS_OPTIONS.map((r) => (
-                  <button
-                    key={r}
-                    type="button"
-                    className={`mosques-chip-btn ${radiusMeters === r ? 'active' : ''}`}
-                    aria-pressed={radiusMeters === r}
-                    onClick={() => setRadiusMeters(r)}
-                  >
-                    {formatDist(r)}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className="mosques-compact-row">
-              <div className="mosques-mode-group" data-compact-mode="true" role="group" aria-label={isEn ? 'Google Maps Travel Mode' : 'وسيلة التنقل في خرائط Google'}>
+            <div className="mq-filter-row" role="group" aria-label={isEn ? 'Search radius and travel mode' : 'نطاق البحث ووسيلة التنقل'}>
+              {RADIUS_OPTIONS.map((r) => (
                 <button
+                  key={r}
                   type="button"
-                  className={`mosques-chip-btn ${travelMode === 'walking' ? 'active' : ''}`}
-                  onClick={() => setTravelMode('walking')}
-                  aria-pressed={travelMode === 'walking'}
+                  className={`mq-chip${radiusMeters === r ? ' is-active' : ''}`}
+                  aria-pressed={radiusMeters === r}
+                  onClick={() => setRadiusMeters(r)}
                 >
-                  <Footprints size={15} aria-hidden="true" />
-                  <span>{isEn ? 'Walking' : 'مشي'}</span>
+                  {formatDist(r)}
                 </button>
-                <button
-                  type="button"
-                  className={`mosques-chip-btn ${travelMode === 'driving' ? 'active' : ''}`}
-                  onClick={() => setTravelMode('driving')}
-                  aria-pressed={travelMode === 'driving'}
-                >
-                  <Car size={15} aria-hidden="true" />
-                  <span>{isEn ? 'Driving' : 'سيارة'}</span>
-                </button>
-              </div>
-
+              ))}
               <button
                 type="button"
-                className="mosques-custom-toggle"
+                className={`mq-chip${showCustomRadius ? ' is-active' : ''}`}
                 aria-expanded={showCustomRadius}
                 onClick={() => setShowCustomRadius((v) => !v)}
               >
-                <span>{isEn ? 'Custom radius' : 'تخصيص المسافة'}</span>
-                {showCustomRadius ? <ChevronUp size={15} aria-hidden="true" /> : <ChevronDown size={15} aria-hidden="true" />}
+                <span>{isEn ? 'Custom' : 'تخصيص'}</span>
+                {showCustomRadius ? <ChevronUp size={13} aria-hidden="true" /> : <ChevronDown size={13} aria-hidden="true" />}
               </button>
+
+              <div className="mq-mode-seg" role="group" aria-label={isEn ? 'Travel mode' : 'وسيلة التنقل'}>
+                <button
+                  type="button"
+                  className={travelMode === 'walking' ? 'is-active' : ''}
+                  onClick={() => setTravelMode('walking')}
+                  aria-pressed={travelMode === 'walking'}
+                >
+                  <Footprints size={13} aria-hidden="true" />
+                  <span>{isEn ? 'Walk' : 'مشي'}</span>
+                </button>
+                <button
+                  type="button"
+                  className={travelMode === 'driving' ? 'is-active' : ''}
+                  onClick={() => setTravelMode('driving')}
+                  aria-pressed={travelMode === 'driving'}
+                >
+                  <Car size={13} aria-hidden="true" />
+                  <span>{isEn ? 'Drive' : 'سيارة'}</span>
+                </button>
+              </div>
             </div>
 
             {showCustomRadius && (
@@ -429,8 +418,14 @@ export default function MosquesScreen({ notify, onOpenLicenses }: MosquesScreenP
               <p>{isEn ? 'Try widening the search radius or choosing a nearby city.' : 'جرّب توسيع نطاق البحث إلى مسافة أكبر أو اختيار مدينة قريبة.'}</p>
               <div className="mosque-state-actions">
                 {radiusMeters < MAX_RADIUS_METERS && (
-                  <button type="button" className="primary" onClick={widenRadius}>
-                    {isEn ? 'Widen Radius' : 'توسيع النطاق'}
+                  <button
+                    type="button"
+                    className="primary"
+                    onClick={() => (radiusMeters < 5000 ? setRadiusMeters(5000) : widenRadius())}
+                  >
+                    {radiusMeters < 5000
+                      ? (isEn ? 'Expand to 5 km' : 'توسيع النطاق إلى 5 كم')
+                      : (isEn ? 'Widen Radius' : 'توسيع النطاق')}
                   </button>
                 )}
                 <button type="button" className="soft-btn" onClick={openManualPicker}>
@@ -441,46 +436,31 @@ export default function MosquesScreen({ notify, onOpenLicenses }: MosquesScreenP
           )}
 
           {!loadingData && !dataError && !outsideRegion && mosques.length > 0 && (
-            <section className="mosques-list" aria-label={isEn ? 'Nearest Mosques List' : 'قائمة المساجد الأقرب'}>
-              <div className="mosques-list-toolbar">
-                {canChangeLocation && (
-                  <div className="mosques-list-meta">
-                    <strong>
-                      {isEn
-                        ? `${formatMosqueCount(totalWithinRadius, 'en')} within ${formatDist(radiusMeters)}`
-                        : `${formatMosqueCount(totalWithinRadius)} ضمن ${formatDist(radiusMeters)}`}
-                    </strong>
-                    <span>
-                      {isEn
-                        ? 'Closest first · approximate distances & times'
-                        : 'مرتبة من الأقرب · المسافات والوقت تقريبية'}
-                    </span>
-                  </div>
-                )}
+            <section className="mq-list" aria-label={isEn ? 'Nearest Mosques List' : 'قائمة المساجد الأقرب'}>
+              {canChangeLocation && (
+                <div className="mq-meta-row">
+                  <strong>
+                    {isEn
+                      ? `${formatMosqueCount(totalWithinRadius, 'en')} • nearest first`
+                      : `${formatMosqueCount(totalWithinRadius)} • مرتبة بالأقرب`}
+                  </strong>
+                  <span>{isEn ? '✓ Works offline' : '✓ يعمل بدون إنترنت'}</span>
+                </div>
+              )}
 
-                {canChangeLocation && shownMosques.length > 5 && (
-                  <div className="mosques-filter-wrap">
-                    <Search className="mosques-filter-icon" size={16} aria-hidden="true" />
-                    <input
-                      type="search"
-                      className="mosques-filter-input"
-                      value={mosqueQuery}
-                      onChange={(e) => setMosqueQuery(e.target.value)}
-                      placeholder={isEn ? 'Filter by mosque name or area…' : 'ابحث باسم المسجد أو الحي…'}
-                      aria-label={isEn ? 'Filter mosques by name' : 'تصفية المساجد بالاسم'}
-                    />
-                    {mosqueQuery && (
-                      <button
-                        type="button"
-                        className="mosques-filter-clear"
-                        onClick={() => setMosqueQuery('')}
-                      >
-                        {isEn ? 'Clear' : 'مسح'}
-                      </button>
-                    )}
-                  </div>
-                )}
-              </div>
+              {canChangeLocation && shownMosques.length > 5 && (
+                <div className="mq-search-wrap">
+                  <Search className="mq-search-icon" size={15} aria-hidden="true" />
+                  <input
+                    type="search"
+                    className="mq-search-input"
+                    value={mosqueQuery}
+                    onChange={(e) => setMosqueQuery(e.target.value)}
+                    placeholder={isEn ? 'Search mosque name or area…' : 'ابحث باسم المسجد أو الحي…'}
+                    aria-label={isEn ? 'Filter mosques by name' : 'تصفية المساجد بالاسم'}
+                  />
+                </div>
+              )}
 
               {filteredMosques.length === 0 ? (
                 <section className="panel mosque-state-card" role="status">
@@ -497,6 +477,8 @@ export default function MosquesScreen({ notify, onOpenLicenses }: MosquesScreenP
                       rank={rank}
                       travelMode={travelMode}
                       online={online}
+                      isFavorite={favIds.has(mosque.id)}
+                      onToggleFavorite={toggleFavorite}
                       onOpenMaps={handleOpenMaps}
                     />
                   );

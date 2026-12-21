@@ -588,16 +588,16 @@ html #root .app main.main .home-unified-agenda .sc-embedded-strip {
   gap: 8px;
   padding: 8px 11px;
   border-radius: 13px;
-  background: #FBF4E5;
-  border: 1px solid #E8D5A8;
-  color: #5C4310;
+  background: #EDF3F7;
+  border: 1px solid rgba(27, 73, 101, 0.16);
+  color: #16232B;
   width: 100%;
   margin-top: 2px;
 }
 
 html #root .app main.main .home-unified-agenda .sc-embedded-strip.is-urgent {
-  background: #FBF1DA;
-  border-color: #DFBE74;
+  background: #E7F0F6;
+  border-color: rgba(27, 73, 101, 0.24);
 }
 
 html #root .app main.main .home-unified-agenda button.sc-embedded-lead {
@@ -618,7 +618,7 @@ html #root .app main.main .home-unified-agenda button.sc-embedded-lead {
 }
 
 html #root .app main.main .home-unified-agenda .sc-embedded-icon {
-  color: #B47A14;
+  color: #1B4965;
   flex: none;
 }
 
@@ -635,12 +635,12 @@ html #root .app main.main .home-unified-agenda .sc-embedded-text {
 
 html #root .app main.main .home-unified-agenda .sc-embedded-prefix {
   font-weight: 800;
-  color: #7A540C;
+  color: #1B4965;
 }
 
 html #root .app main.main .home-unified-agenda .sc-embedded-detail {
   font-weight: 600;
-  color: #4F3A12;
+  color: #5A6B75;
 }
 
 html #root .app main.main .home-unified-agenda .sc-embedded-actions {
@@ -654,9 +654,9 @@ html #root .app main.main .home-unified-agenda button.sc-embedded-cta {
   padding: 5px 10px;
   min-height: 30px;
   border-radius: 9px;
-  border: 1px solid rgba(15, 92, 69, 0.22);
-  background: rgba(15, 92, 69, 0.08);
-  color: #0F5C45;
+  border: 1px solid #1B4965;
+  background: #1B4965;
+  color: #FFFFFF;
   font-size: 12px;
   font-weight: 800;
   white-space: nowrap;
@@ -665,7 +665,8 @@ html #root .app main.main .home-unified-agenda button.sc-embedded-cta {
 }
 
 html #root .app main.main .home-unified-agenda button.sc-embedded-cta:hover:not(:disabled) {
-  background: #0F5C45;
+  background: #14384F;
+  border-color: #14384F;
   color: #FFFFFF;
 }
 
@@ -875,36 +876,36 @@ html[data-theme="dark"] #root .app.app main.main .home-today-list.home-unified-a
 }
 
 html[data-theme="dark"] #root .app.app main.main .home-today-list.home-unified-agenda .sc-embedded-strip {
-  background: rgba(196, 152, 64, 0.14);
-  border-color: rgba(214, 174, 92, 0.34);
-  color: #E8D9B5;
+  background: rgba(31, 122, 94, 0.16);
+  border-color: rgba(126, 212, 181, 0.28);
+  color: #F2F5F3;
 }
 
 html[data-theme="dark"] #root .app.app main.main .home-today-list.home-unified-agenda .sc-embedded-icon {
-  color: #E2BE6B;
-}
-
-html[data-theme="dark"] #root .app.app main.main .home-today-list.home-unified-agenda .sc-embedded-prefix {
-  color: #F0D99E;
-}
-
-html[data-theme="dark"] #root .app.app main.main .home-today-list.home-unified-agenda .sc-embedded-detail {
-  color: #D8CEB8;
-}
-
-html[data-theme="dark"] #root .app.app main.main .home-today-list.home-unified-agenda button.sc-embedded-cta {
-  background: rgba(126, 208, 184, 0.16);
-  border-color: rgba(126, 208, 184, 0.36);
   color: #8BE0C5;
 }
 
+html[data-theme="dark"] #root .app.app main.main .home-today-list.home-unified-agenda .sc-embedded-prefix {
+  color: #FFFFFF;
+}
+
+html[data-theme="dark"] #root .app.app main.main .home-today-list.home-unified-agenda .sc-embedded-detail {
+  color: #CBD7D2;
+}
+
+html[data-theme="dark"] #root .app.app main.main .home-today-list.home-unified-agenda button.sc-embedded-cta {
+  background: #1F7A5E;
+  border-color: #1F7A5E;
+  color: #FFFFFF;
+}
+
 html[data-theme="dark"] #root .app.app main.main .home-today-list.home-unified-agenda button.sc-embedded-cta:hover:not(:disabled) {
-  background: #247C65;
+  background: #269271;
   color: #FFFFFF;
 }
 
 html[data-theme="dark"] #root .app.app main.main .home-today-list.home-unified-agenda button.sc-embedded-dismiss {
-  color: #C7B48A;
+  color: #9FB0A9;
 }
 
 html[data-theme="dark"] #root .app.app main.main .feature-grid.home-pathways-grid .hp-ico-badge {

@@ -529,7 +529,7 @@ export default function SmartCoachCard({
         {cueKind === 'unplanned' && onOpenDayPlanner && (
           <button
             type="button"
-            className={isEmbedded ? 'sc-embedded-cta' : 'primary sc-btn-primary'}
+            className={isEmbedded ? 'primary sc-embedded-cta' : 'primary sc-btn-primary'}
             onClick={e => { e.stopPropagation(); onOpenDayPlanner(); }}
           >
             <span>{isEn ? 'Plan Today' : 'خطّط ليومك'}</span>
@@ -539,7 +539,7 @@ export default function SmartCoachCard({
         {cueKind === 'overdue' && topOverdue && onScheduleOverdueToday && (
           <button
             type="button"
-            className={isEmbedded ? 'sc-embedded-cta' : 'primary sc-btn-primary'}
+            className={isEmbedded ? 'primary sc-embedded-cta' : 'primary sc-btn-primary'}
             onClick={e => { e.stopPropagation(); onScheduleOverdueToday(topOverdue); }}
           >
             <span>{isEn ? 'Schedule today' : 'ثبّتها اليوم'}</span>
@@ -550,7 +550,7 @@ export default function SmartCoachCard({
           snapshot.planningGuard.remainingTodayTaskIds.length > 0 && onCarryRemainingToTomorrow && !carriedToday ? (
             <button
               type="button"
-              className={isEmbedded ? 'sc-embedded-cta' : 'primary sc-btn-primary'}
+              className={isEmbedded ? 'primary sc-embedded-cta' : 'primary sc-btn-primary'}
               onClick={e => {
                 e.stopPropagation();
                 onCarryRemainingToTomorrow(
@@ -565,7 +565,7 @@ export default function SmartCoachCard({
           ) : onOpenDayPlanner ? (
             <button
               type="button"
-              className={isEmbedded ? 'sc-embedded-cta' : 'primary sc-btn-primary'}
+              className={isEmbedded ? 'primary sc-embedded-cta' : 'primary sc-btn-primary'}
               onClick={e => { e.stopPropagation(); onOpenDayPlanner(); }}
             >
               <span>{isEn ? 'Plan' : 'رتّب الغد'}</span>
@@ -576,7 +576,7 @@ export default function SmartCoachCard({
         {cueKind === 'reflection' && onOpenReflection && (
           <button
             type="button"
-            className={isEmbedded ? 'sc-embedded-cta' : 'primary sc-btn-primary'}
+            className={isEmbedded ? 'primary sc-embedded-cta' : 'primary sc-btn-primary'}
             onClick={e => { e.stopPropagation(); onOpenReflection(); }}
           >
             <span>{isEn ? 'Reflect' : 'حاسب نفسك'}</span>
@@ -586,7 +586,7 @@ export default function SmartCoachCard({
         {cueKind === 'neglected-goal' && topNeglectedGoal && onPullGoalStepToToday && (
           <button
             type="button"
-            className={isEmbedded ? 'sc-embedded-cta' : (topNeglectedGoal.alreadyInTodayTasks ? 'sc-btn-secondary' : 'primary sc-btn-primary')}
+            className={isEmbedded ? 'primary sc-embedded-cta' : (topNeglectedGoal.alreadyInTodayTasks ? 'sc-btn-secondary' : 'primary sc-btn-primary')}
             disabled={topNeglectedGoal.alreadyInTodayTasks}
             onClick={e => { e.stopPropagation(); onPullGoalStepToToday(topNeglectedGoal); }}
           >
@@ -597,7 +597,7 @@ export default function SmartCoachCard({
         {cueKind === 'season' && primarySeason && onAddSeasonalTask && (
           <button
             type="button"
-            className={isEmbedded ? 'sc-embedded-cta' : (seasonAdded ? 'sc-btn-secondary' : 'primary sc-btn-primary')}
+            className={isEmbedded ? 'primary sc-embedded-cta' : (seasonAdded ? 'sc-btn-secondary' : 'primary sc-btn-primary')}
             disabled={seasonAdded}
             onClick={e => { e.stopPropagation(); onAddSeasonalTask(primarySeason); }}
           >
@@ -608,7 +608,7 @@ export default function SmartCoachCard({
         {(cueKind === 'midday-zero' || cueKind === 'slacking' || cueKind === 'streak' || cueKind === 'focus') && (
           <button
             type="button"
-            className={isEmbedded ? 'sc-embedded-cta' : 'primary sc-btn-primary'}
+            className={isEmbedded ? 'primary sc-embedded-cta' : 'primary sc-btn-primary'}
             onClick={e => { e.stopPropagation(); handlePrimaryAction(snapshot.topFocus); }}
           >
             <span>{isEn ? 'Start' : 'ابدأ'}</span>

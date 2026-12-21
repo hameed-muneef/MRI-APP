@@ -305,9 +305,9 @@ html:root:root:root:root:root[data-theme] #root .app.app main.main .mosques-chip
   padding: 5px 10px !important;
   border-radius: 11px !important;
   border: 1px solid var(--rb-border-card) !important;
-  background: var(--rb-surface-subtle) !important;
-  background-image: none !important;
-  color: var(--rb-text-primary) !important;
+  background: var(--rb-surface-subtle);
+  background-image: none;
+  color: var(--rb-text-primary);
   font-size: 0.86rem !important;
   font-weight: 700 !important;
   font-variant-numeric: tabular-nums;
@@ -331,10 +331,10 @@ html:root:root:root:root:root[data-theme] #root .app.app main.main .mosques-chip
 }
 
 html:root:root:root:root:root[data-theme] #root .app.app main.main .mosques-chip-btn.active {
-  background: linear-gradient(135deg, #16795A 0%, #1E8D69 100%) !important;
-  border-color: transparent !important;
-  color: #FFFFFF !important;
-  box-shadow: 0 3px 10px rgba(22, 121, 90, 0.22) !important;
+  background: var(--accent-primary, #1B4965);
+  border-color: transparent;
+  color: #FFFFFF;
+  box-shadow: 0 3px 10px rgba(27, 73, 101, 0.22);
 }
 
 html:root:root:root:root:root[data-theme] #root .app.app main.main .mosques-chip-btn.active,
@@ -467,15 +467,15 @@ html:root:root:root:root:root[data-theme] #root .app.app main.main .mosques-mode
   padding: 4px 12px !important;
   border: 0 !important;
   border-radius: 9px !important;
-  background: transparent !important;
-  box-shadow: none !important;
-  color: var(--rb-text-secondary) !important;
+  background: transparent;
+  box-shadow: none;
+  color: var(--rb-text-secondary);
 }
 
 html:root:root:root:root:root[data-theme] #root .app.app main.main .mosques-mode-group .mosques-chip-btn.active {
-  background: linear-gradient(135deg, #16795A 0%, #1E8D69 100%) !important;
-  color: #FFFFFF !important;
-  box-shadow: 0 3px 10px rgba(22, 121, 90, 0.22) !important;
+  background: var(--accent-primary, #1B4965);
+  color: #FFFFFF;
+  box-shadow: 0 3px 10px rgba(27, 73, 101, 0.22);
 }
 
 html:root:root:root:root:root[data-theme] #root .app.app main.main .mosques-results-summary {

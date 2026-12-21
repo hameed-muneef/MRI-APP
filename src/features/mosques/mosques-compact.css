@@ -1,0 +1,357 @@
+/* Compact, zero-green/zero-beige Nearby Mosques Redesign
+ * Light: Azure Blue (#1B4965) + Cool Slate (#EEF2F6) + Pure White (#FFFFFF) + #1E8E6D indicator only
+ * Dark:  Night Serenity (#0E1714 / #16231F / #1F7A5E / #DFB868)
+ */
+
+html:root:root:root:root:root[data-theme] #root .app main.main .mosques-page {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 4px;
+}
+
+/* Compact 2-row control bar */
+html:root:root:root:root:root[data-theme] #root .app main.main .mosques-page .mq-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 16px;
+  background: var(--mt-surface, #FFFFFF);
+  border: 1px solid var(--mt-card-border, rgba(27, 73, 101, 0.08));
+  box-shadow: var(--mt-card-shadow, 0 2px 10px rgba(15, 23, 42, 0.04));
+}
+
+.mq-status-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-width: 0;
+}
+
+.mq-status-lead {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.mq-status-label {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--mt-text, #16232B);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mq-status-actions {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+html:root:root:root:root:root[data-theme] #root .app main.main .mosques-page .mq-action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 34px;
+  padding: 0 9px;
+  border-radius: 10px;
+  border: 1px solid rgba(27, 73, 101, 0.2);
+  background: #FFFFFF;
+  color: #1B4965;
+  font-size: 0.76rem;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+html:root:root:root:root:root[data-theme='dark'] #root .app main.main .mosques-page .mq-action-btn {
+  background: #1C2B26;
+  border-color: rgba(255, 255, 255, 0.12);
+  color: #F2F5F3;
+}
+
+.mq-filter-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-bottom: 1px;
+}
+.mq-filter-row::-webkit-scrollbar {
+  display: none;
+}
+
+html:root:root:root:root:root[data-theme] #root .app main.main .mosques-page .mq-chip {
+  flex: 0 0 auto;
+  min-height: 34px;
+  padding: 0 10px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: #EEF2F6;
+  color: #16232B;
+  font-size: 0.78rem;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+html:root:root:root:root:root[data-theme='dark'] #root .app main.main .mosques-page .mq-chip {
+  background: #1C2B26;
+  color: #D7E2DC;
+}
+
+html:root:root:root:root:root[data-theme] #root .app main.main .mosques-page .mq-chip.is-active,
+html:root:root:root:root:root[data-theme] #root .app main.main .mosques-page .mq-chip.is-active span,
+html:root:root:root:root:root[data-theme] #root .app main.main .mosques-page .mq-chip.is-active svg {
+  background: var(--mt-primary, #1B4965);
+  color: #FFFFFF;
+}
+
+.mq-mode-seg {
+  margin-inline-start: auto;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  border-radius: 10px;
+  background: #EEF2F6;
+  gap: 2px;
+}
+
+html[data-theme='dark'] .mq-mode-seg {
+  background: #1C2B26;
+}
+
+html:root:root:root:root:root[data-theme] #root .app main.main .mosques-page .mq-mode-seg button {
+  min-height: 30px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #5A6B75;
+  font-size: 0.75rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+html:root:root:root:root:root[data-theme] #root .app main.main .mosques-page .mq-mode-seg button.is-active,
+html:root:root:root:root:root[data-theme] #root .app main.main .mosques-page .mq-mode-seg button.is-active svg,
+html:root:root:root:root:root[data-theme] #root .app main.main .mosques-page .mq-mode-seg button.is-active span {
+  background: var(--mt-primary, #1B4965);
+  color: #FFFFFF;
+}
+
+/* Compact meta + search row */
+.mq-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.78rem;
+  color: var(--mt-text-secondary, #5A6B75);
+  padding: 0 2px;
+}
+.mq-meta-row strong {
+  color: var(--mt-text, #16232B);
+  font-weight: 800;
+}
+
+.mq-search-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.mq-search-icon {
+  position: absolute;
+  inset-inline-start: 10px;
+  color: var(--mt-text-secondary, #5A6B75);
+  pointer-events: none;
+}
+html:root:root:root:root:root[data-theme] #root .app main.main .mosques-page .mq-search-input {
+  width: 100%;
+  min-height: 38px;
+  padding: 6px 10px;
+  padding-inline-start: 32px;
+  border-radius: 12px;
+  border: 1px solid var(--mt-dropdown-border, #E2E8F0);
+  background: var(--mt-surface, #FFFFFF);
+  color: var(--mt-text, #16232B);
+  font-size: 0.84rem;
+}
+
+/* ── Compact Single-Row Mosque Card (~80-95px, zero divider, zero gold/beige border) ── */
+html:root:root:root:root:root[data-theme] #root .app main.main .mosques-page .mq-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 12px;
+  border-radius: 16px;
+  background: var(--mt-surface, #FFFFFF);
+  border: 1px solid rgba(27, 73, 101, 0.08);
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+  margin: 0;
+}
+
+html:root:root:root:root:root[data-theme='dark'] #root .app main.main .mosques-page .mq-card {
+  background: #16231F;
+  border-color: rgba(255, 255, 255, 0.07);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.24);
+}
+
+html:root:root:root:root:root[data-theme] #root .app main.main .mosques-page .mq-card.is-closest {
+  border-color: rgba(30, 142, 109, 0.35);
+}
+
+.mq-card-main {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.mq-rank {
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  background: #EEF2F6;
+  color: #1B4965;
+  font-size: 0.78rem;
+  font-weight: 800;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+html[data-theme='dark'] .mq-rank {
+  background: #1C2B26;
+  color: #DFB868;
+}
+
+.mq-rank.is-closest {
+  background: #1E8E6D;
+  color: #FFFFFF;
+}
+
+.mq-card-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.mq-closest-badge {
+  align-self: flex-start;
+  font-size: 0.66rem;
+  font-weight: 800;
+  color: #1E8E6D;
+  line-height: 1.2;
+}
+
+html[data-theme='dark'] .mq-closest-badge {
+  color: #7ED4B5;
+}
+
+.mq-card-info h3 {
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 800;
+  line-height: 1.3;
+  color: var(--mt-text, #16232B);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mq-card-addr {
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--mt-text-secondary, #5A6B75);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mq-card-stats {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #1B4965;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+html[data-theme='dark'] .mq-card-stats {
+  color: #9DD6C2;
+}
+
+.mq-card-side {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+html:root:root:root:root:root[data-theme] #root .app main.main .mosques-page .mq-dir-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 36px;
+  padding: 0 10px;
+  border-radius: 10px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+  border: 1.5px solid #1B4965;
+  background: #FFFFFF;
+  color: #1B4965;
+}
+
+html:root:root:root:root:root[data-theme] #root .app main.main .mosques-page .mq-dir-btn.is-primary,
+html:root:root:root:root:root[data-theme] #root .app main.main .mosques-page .mq-dir-btn.is-primary svg,
+html:root:root:root:root:root[data-theme] #root .app main.main .mosques-page .mq-dir-btn.is-primary span {
+  background: #1B4965;
+  border-color: #1B4965;
+  color: #FFFFFF;
+}
+
+html:root:root:root:root:root[data-theme='dark'] #root .app main.main .mosques-page .mq-dir-btn {
+  background: transparent;
+  border-color: rgba(126, 212, 181, 0.45);
+  color: #9DD6C2;
+}
+
+html:root:root:root:root:root[data-theme='dark'] #root .app main.main .mosques-page .mq-dir-btn.is-primary,
+html:root:root:root:root:root[data-theme='dark'] #root .app main.main .mosques-page .mq-dir-btn.is-primary svg,
+html:root:root:root:root:root[data-theme='dark'] #root .app main.main .mosques-page .mq-dir-btn.is-primary span {
+  background: #1F7A5E;
+  border-color: #1F7A5E;
+  color: #FFFFFF;
+}
+
+.mq-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}

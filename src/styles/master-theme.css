@@ -1,0 +1,521 @@
+/* Master Dual-Theme System — "الرَّبَّانِيُّون" (Al-Rabbaniyyun)
+ * Light Mode: Azure Blue & Warm Sand (#1B4965 / #D4A373 / #F6F8FA)
+ * Dark Mode:  Night Serenity (#1F7A5E / #DFB868 / #0E1714)
+ *
+ * CRITICAL PROTECTION:
+ * Inner Mushaf & Hifz reading pages (.mf-paper, .mf-page, .qm-mushaf-card, .hifz-page,
+ * .quran-verse-text, .quran-verse-marker) are strictly excluded from theme color overrides.
+ */
+
+/* ══════════════════════════════════════════════════════════════════
+ * LIGHT MODE — Azure Blue & Warm Sand
+ * ══════════════════════════════════════════════════════════════════ */
+html:root:root:root:root:root[data-theme='light'] {
+  --mt-bg: #F6F8FA;
+  --mt-surface: #FFFFFF;
+  --mt-surface-nested: #F0F4F7;
+  --mt-primary: #1B4965;
+  --mt-primary-hover: #14384F;
+  --mt-accent: #D4A373;
+  --mt-text: #16232B;
+  --mt-text-secondary: #5A6B75;
+  --mt-on-primary: #FFFFFF;
+  --mt-dropdown-bg: #FFFFFF;
+  --mt-dropdown-border: #E2E8F0;
+  --mt-dropdown-shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+  --mt-dropdown-selected-bg: #EDF3F7;
+  --mt-dropdown-selected-text: #1B4965;
+  --mt-divider: #E6ECF0;
+  --mt-card-border: rgba(27, 73, 101, 0.07);
+  --mt-card-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+  --mt-nav-bg: rgba(255, 255, 255, 0.92);
+  --mt-nav-border: rgba(27, 73, 101, 0.08);
+
+  /* Map onto existing semantic tokens */
+  --bg-app: #F6F8FA;
+  --bg-page: #F6F8FA;
+  --bg-secondary: #F0F4F7;
+  --bg-elevated: #FFFFFF;
+  --bg-header: #FFFFFF;
+  --bg-image-overlay: #F6F8FA;
+  --surface-card: #FFFFFF;
+  --surface-card-elevated: #FFFFFF;
+  --surface-nested: #F0F4F7;
+  --surface-panel: #FFFFFF;
+  --surface-modal: #FFFFFF;
+  --surface-dropdown: #FFFFFF;
+  --surface-input: #FFFFFF;
+
+  --text-primary: #16232B;
+  --text-secondary: #5A6B75;
+  --text-muted: #5A6B75;
+
+  --accent-primary: #1B4965;
+  --accent-primary-hover: #14384F;
+  --color-gold: #D4A373;
+  --color-gold-ink: #8C5E2E;
+
+  --border-subtle: #E6ECF0;
+  --border-default: #DCE4EA;
+  --border-strong: #C2D0DB;
+  --shadow-card: 0 4px 16px rgba(15, 23, 42, 0.05);
+  --shadow-elevated: 0 10px 25px rgba(15, 23, 42, 0.08);
+  --state-hover: rgba(27, 73, 101, 0.06);
+  --state-selected: #EDF3F7;
+
+  --radius-card: 20px;
+
+  --hm-bg: #F6F8FA;
+  --hm-surface: #FFFFFF;
+  --hm-surface-2: #F0F4F7;
+  --hm-border: #E2E8F0;
+  --hm-text: #16232B;
+  --hm-text-muted: #5A6B75;
+  --hm-green: #1B4965;
+  --hm-nav-bg: rgba(255, 255, 255, 0.92);
+  --hm-nav-border: rgba(27, 73, 101, 0.08);
+
+  /* Map onto home-tokens (--rb-*) */
+  --rb-bg-start: #F6F8FA;
+  --rb-bg-end: #EEF2F5;
+  --rb-bg-gradient: linear-gradient(180deg, #F6F8FA 0%, #EEF2F5 100%);
+  --rb-surface-card: rgba(255, 255, 255, 0.98);
+  --rb-surface-card-solid: #FFFFFF;
+  --rb-surface-card-hover: #FFFFFF;
+  --rb-surface-subtle: #EDF3F7;
+  --rb-surface-date: rgba(255, 255, 255, 0.95);
+  --rb-text-primary: #16232B;
+  --rb-text-secondary: #5A6B75;
+  --rb-text-accent: #1B4965;
+  --rb-text-accent-hover: #14384F;
+  --rb-border-card: rgba(27, 73, 101, 0.08);
+  --rb-border-card-hover: rgba(27, 73, 101, 0.22);
+  --rb-border-divider: #E6ECF0;
+  --rb-border-nav: rgba(27, 73, 101, 0.08);
+  --rb-nav-bg: rgba(255, 255, 255, 0.92);
+  --rb-nav-active-bg: #1B4965;
+  --rb-nav-active-fg: #FFFFFF;
+  --rb-nav-inactive-icon: #5A6B75;
+  --rb-nav-inactive-label: #5A6B75;
+  --rb-nav-active-shadow: 0 4px 12px rgba(27, 73, 101, 0.24);
+}
+
+/* ══════════════════════════════════════════════════════════════════
+ * DARK MODE — Night Serenity
+ * ══════════════════════════════════════════════════════════════════ */
+html:root:root:root:root:root[data-theme='dark'] {
+  --mt-bg: #0E1714;
+  --mt-surface: #16231F;
+  --mt-surface-nested: #1C2B26;
+  --mt-primary: #1F7A5E;
+  --mt-primary-hover: #269271;
+  --mt-accent: #DFB868;
+  --mt-text: #F2F5F3;
+  --mt-text-secondary: #9FB0A9;
+  --mt-on-primary: #FFFFFF;
+  --mt-dropdown-bg: #1C2B26;
+  --mt-dropdown-border: rgba(255, 255, 255, 0.08);
+  --mt-dropdown-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
+  --mt-dropdown-selected-bg: rgba(31, 122, 94, 0.25);
+  --mt-dropdown-selected-text: #DFB868;
+  --mt-divider: rgba(255, 255, 255, 0.08);
+  --mt-card-border: rgba(223, 184, 104, 0.09);
+  --mt-card-shadow: 0 6px 20px rgba(0, 0, 0, 0.28);
+  --mt-nav-bg: rgba(14, 23, 20, 0.92);
+  --mt-nav-border: rgba(255, 255, 255, 0.08);
+
+  /* Map onto existing semantic tokens */
+  --bg-app: #0E1714;
+  --bg-page: #0E1714;
+  --bg-secondary: #16231F;
+  --bg-elevated: #1C2B26;
+  --bg-header: #0E1714;
+  --bg-image-overlay: #0E1714;
+  --surface-card: #16231F;
+  --surface-card-elevated: #1C2B26;
+  --surface-nested: #1C2B26;
+  --surface-panel: #16231F;
+  --surface-modal: #1C2B26;
+  --surface-dropdown: #1C2B26;
+  --surface-input: #14201C;
+
+  --text-primary: #F2F5F3;
+  --text-secondary: #9FB0A9;
+  --text-muted: #9FB0A9;
+
+  --accent-primary: #1F7A5E;
+  --accent-primary-hover: #269271;
+  --color-gold: #DFB868;
+  --color-gold-ink: #DFB868;
+
+  --border-subtle: rgba(255, 255, 255, 0.07);
+  --border-default: rgba(255, 255, 255, 0.1);
+  --border-strong: rgba(223, 184, 104, 0.28);
+  --shadow-card: 0 6px 20px rgba(0, 0, 0, 0.28);
+  --shadow-elevated: 0 14px 32px rgba(0, 0, 0, 0.45);
+  --state-hover: rgba(31, 122, 94, 0.18);
+  --state-selected: rgba(31, 122, 94, 0.25);
+
+  --radius-card: 20px;
+
+  --hm-bg: #0E1714;
+  --hm-surface: #16231F;
+  --hm-surface-2: #1C2B26;
+  --hm-border: rgba(223, 184, 104, 0.09);
+  --hm-text: #F2F5F3;
+  --hm-text-muted: #9FB0A9;
+  --hm-green: #1F7A5E;
+  --hm-nav-bg: rgba(14, 23, 20, 0.92);
+  --hm-nav-border: rgba(255, 255, 255, 0.08);
+
+  /* Map onto home-tokens (--rb-*) */
+  --rb-bg-start: #0E1714;
+  --rb-bg-end: #111C18;
+  --rb-bg-gradient: linear-gradient(180deg, #0E1714 0%, #111C18 100%);
+  --rb-surface-card: rgba(22, 35, 31, 0.98);
+  --rb-surface-card-solid: #16231F;
+  --rb-surface-card-hover: #1C2B26;
+  --rb-surface-subtle: #1C2B26;
+  --rb-surface-date: rgba(22, 35, 31, 0.95);
+  --rb-text-primary: #F2F5F3;
+  --rb-text-secondary: #9FB0A9;
+  --rb-text-accent: #DFB868;
+  --rb-text-accent-hover: #EAC980;
+  --rb-border-card: rgba(223, 184, 104, 0.1);
+  --rb-border-card-hover: rgba(223, 184, 104, 0.3);
+  --rb-border-divider: rgba(255, 255, 255, 0.08);
+  --rb-border-nav: rgba(255, 255, 255, 0.08);
+  --rb-nav-bg: rgba(14, 23, 20, 0.92);
+  --rb-nav-active-bg: #1F7A5E;
+  --rb-nav-active-fg: #FFFFFF;
+  --rb-nav-inactive-icon: #9FB0A9;
+  --rb-nav-inactive-label: #9FB0A9;
+  --rb-nav-active-shadow: 0 4px 12px rgba(31, 122, 94, 0.32);
+}
+
+/* ── App Shell Background (Outer Chrome Only) ── */
+html:root:root:root:root:root[data-theme],
+html:root:root:root:root:root[data-theme] body,
+html:root:root:root:root:root[data-theme] #root,
+html:root:root:root:root:root[data-theme] #root .app,
+html:root:root:root:root:root[data-theme] #root .app main.main {
+  background: var(--mt-bg);
+  color: var(--mt-text);
+}
+
+/* ── Top Header Chrome ── */
+html:root:root:root:root:root[data-theme] #root .app main.main header.topbar {
+  background: var(--mt-nav-bg);
+  border-bottom: 1px solid var(--mt-divider);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+html:root:root:root:root:root[data-theme] #root .app main.main header.topbar .topbar-brand-name {
+  color: var(--mt-primary);
+}
+html:root:root:root:root:root[data-theme='dark'] #root .app main.main header.topbar .topbar-brand-name {
+  color: var(--mt-accent);
+}
+
+/* ── Floating Translucent Bottom Navigation Bar ── */
+html:root:root:root:root:root[data-theme] #root .app nav.mobile-nav {
+  background: var(--mt-nav-bg);
+  border-top: 1px solid var(--mt-nav-border);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+html:root:root:root:root:root[data-theme] #root .app nav.mobile-nav button.active {
+  background: var(--mt-primary);
+  color: #FFFFFF;
+  border-radius: 999px;
+}
+
+html:root:root:root:root:root[data-theme] #root .app nav.mobile-nav button.active svg,
+html:root:root:root:root:root[data-theme] #root .app nav.mobile-nav button.active span {
+  color: #FFFFFF;
+}
+
+/* ── Cards & Panels (strictly excludes Mushaf & Hifz reading paper) ── */
+html:root:root:root:root:root[data-theme] #root .app main.main :is(.panel, .feature-card, .wide-card, .goal-plan-card, .wird-card, .home-next-card, .home-today-entry):not(.mf-page):not(.mf-paper):not(.qm-mushaf-card):not(.hifz-page) {
+  background: var(--mt-surface);
+  color: var(--mt-text);
+  border: 1px solid var(--mt-card-border);
+  border-radius: 20px;
+  box-shadow: var(--mt-card-shadow);
+}
+
+/* ── Primary & Secondary Buttons ── */
+html:root:root:root:root:root[data-theme] #root .app main.main button.primary {
+  background: var(--mt-primary);
+  color: var(--mt-on-primary);
+  border-color: var(--mt-primary);
+  border-radius: 14px;
+}
+
+html:root:root:root:root:root[data-theme] #root .app main.main button.primary:hover:not(:disabled) {
+  background: var(--mt-primary-hover);
+  border-color: var(--mt-primary-hover);
+}
+
+html:root:root:root:root:root[data-theme] #root .app main.main button.primary svg,
+html:root:root:root:root:root[data-theme] #root .app main.main button.primary span {
+  color: #FFFFFF;
+}
+
+html:root:root:root:root:root[data-theme] #root .app main.main button.soft-btn {
+  background: var(--mt-surface-nested);
+  color: var(--mt-primary);
+  border: 1px solid var(--mt-card-border);
+  border-radius: 14px;
+}
+
+html:root:root:root:root:root[data-theme='dark'] #root .app main.main button.soft-btn {
+  color: var(--mt-text);
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+/* ── Unified Progress Summary, Tazkiyah Hero & Active Chips ── */
+html:root:root:root:root:root[data-theme] #root .app main.main .ux-progress-summary,
+html:root:root:root:root:root[data-theme] #root .app main.main .tazkiyah-hero {
+  background: linear-gradient(135deg, var(--mt-primary) 0%, var(--mt-primary-hover) 100%);
+  color: #FFFFFF;
+  border-radius: 20px;
+}
+
+html:root:root:root:root:root[data-theme] #root .app main.main .ux-progress-summary .ux-progress-summary-title strong,
+html:root:root:root:root:root[data-theme] #root .app main.main .tazkiyah-hero h2,
+html:root:root:root:root:root[data-theme] #root .app main.main .coach-quick-chips .coach-quick-chip.is-active,
+html:root:root:root:root:root[data-theme] #root .app main.main .muhasaba-day-pill.is-selected,
+html:root:root:root:root:root[data-theme] #root .app main.main .muhasaba-day-pill.is-selected strong,
+html:root:root:root:root:root[data-theme] #root .app main.main .muhasaba-day-pill.is-selected span,
+html:root:root:root:root:root[data-theme] #root .app main.main .muhasaba-day-pill.is-selected small {
+  background-color: var(--mt-primary);
+  color: #FFFFFF;
+}
+
+html:root:root:root:root:root[data-theme] #root .app main.main .ux-progress-summary .ux-progress-summary-title strong,
+html:root:root:root:root:root[data-theme] #root .app main.main .tazkiyah-hero h2 {
+  background: transparent;
+}
+
+html:root:root:root:root:root[data-theme] #root .app main.main .ux-progress-summary .ux-progress-summary-title small,
+html:root:root:root:root:root[data-theme] #root .app main.main .tazkiyah-hero p {
+  color: rgba(255, 255, 255, 0.9);
+}
+
+/* ── Bottom Sheets & Modals ── */
+html:root:root:root:root:root[data-theme] .ux-sheet,
+html:root:root:root:root:root[data-theme] .loc-modal-card {
+  background: var(--mt-dropdown-bg);
+  color: var(--mt-text);
+  border: 1px solid var(--mt-dropdown-border);
+  box-shadow: var(--mt-dropdown-shadow);
+}
+
+html:root:root:root:root:root[data-theme] .ux-sheet-head {
+  border-bottom-color: var(--mt-divider);
+}
+
+/* ── Dropdowns, Popovers, Selects & Options (Both Modes) ── */
+html:root:root:root:root:root[data-theme] #root .app main.main :is(select, input:not([type='checkbox']):not([type='radio']), textarea):not(.mf-page *):not(.hifz-page *) {
+  background-color: var(--surface-input);
+  color: var(--mt-text);
+  border: 1px solid var(--mt-dropdown-border);
+  border-radius: 14px;
+  caret-color: var(--mt-primary);
+}
+
+html:root:root:root:root:root[data-theme] #root .app main.main :is(input, textarea)::placeholder {
+  color: var(--mt-text-secondary);
+  opacity: 0.85;
+}
+
+html:root:root:root:root:root[data-theme] #root .app main.main :is(select, input, textarea):focus-visible {
+  outline: 2px solid var(--mt-primary);
+  outline-offset: 1px;
+}
+
+html:root:root:root:root:root[data-theme] #root .app main.main textarea {
+  resize: none;
+}
+
+/* Native <option> readability in Dark & Light OS menus */
+html[data-theme='light'] select option {
+  background-color: #FFFFFF;
+  color: #16232B;
+}
+
+html[data-theme='light'] select option:checked {
+  background-color: #EDF3F7;
+  color: #1B4965;
+}
+
+html[data-theme='dark'] select option {
+  background-color: #1C2B26;
+  color: #F2F5F3;
+}
+
+html[data-theme='dark'] select option:checked {
+  background-color: #1F7A5E;
+  color: #FFFFFF;
+}
+
+/* Custom menus / popovers / notification dropdown */
+html:root:root:root:root:root[data-theme] :is(.notif-popover, .dropdown-menu, [role='listbox'], [role='menu'], .pgp-results-list, .prayer-city-results) {
+  background: var(--mt-dropdown-bg);
+  color: var(--mt-text);
+  border: 1px solid var(--mt-dropdown-border);
+  box-shadow: var(--mt-dropdown-shadow);
+}
+
+html:root:root:root:root:root[data-theme] :is([role='option'][aria-selected='true'], .dropdown-item.is-selected) {
+  background: var(--mt-dropdown-selected-bg);
+  color: var(--mt-dropdown-selected-text);
+}
+
+/* ── Strict Mushaf & Hifz Inner Reading Page Protection ── */
+html[data-theme] .mf-paper,
+html[data-theme] .mf-page,
+html[data-theme] .qm-mushaf-card,
+html[data-theme] .hifz-page {
+  filter: none;
+  color-scheme: light;
+}
+
+/* ── Nearby Mosques Theme Polish (GPS pill + favorite toggle + card contrast) ── */
+.mosque-gps-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.32rem 0.72rem;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  border: 1px solid var(--mt-divider);
+  background: var(--mt-surface-nested);
+  color: var(--mt-primary);
+  cursor: pointer;
+}
+
+.mosque-gps-pill.is-good {
+  background: rgba(27, 73, 101, 0.08);
+  border-color: rgba(27, 73, 101, 0.2);
+  color: var(--mt-primary);
+}
+
+html[data-theme='dark'] .mosque-gps-pill.is-good {
+  background: rgba(31, 122, 94, 0.2);
+  border-color: rgba(31, 122, 94, 0.4);
+  color: #8BE0C2;
+}
+
+.mosque-gps-pill.is-warn {
+  background: rgba(212, 163, 115, 0.16);
+  border-color: rgba(212, 163, 115, 0.45);
+  color: #7D511C;
+}
+
+html[data-theme='dark'] .mosque-gps-pill.is-warn {
+  background: rgba(223, 184, 104, 0.16);
+  border-color: rgba(223, 184, 104, 0.38);
+  color: #DFB868;
+}
+
+.mosque-fav-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  border: 1px solid var(--mt-divider);
+  background: var(--mt-surface-nested);
+  color: var(--mt-text-secondary);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: transform 120ms ease, color 140ms ease, border-color 140ms ease;
+}
+
+.mosque-fav-btn.is-fav {
+  color: var(--mt-accent);
+  border-color: var(--mt-accent);
+  background: rgba(212, 163, 115, 0.14);
+}
+
+.mosque-fav-btn:active {
+  transform: scale(0.92);
+}
+
+html:root:root:root:root:root[data-theme] #root .app main.main .mosques-page .mosque-card {
+  background: var(--mt-surface);
+  border: 1px solid var(--mt-card-border);
+  border-radius: 20px;
+  box-shadow: var(--mt-card-shadow);
+}
+
+html:root:root:root:root:root[data-theme] #root .app main.main .mosques-page .mosque-card.is-closest {
+  border-color: var(--mt-accent);
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main .mosques-page .mosques-chip-btn.active,
+html:root:root:root:root:root[data-theme] #root .app.app main.main .mosques-page .mosques-mode-group .mosques-chip-btn.active {
+  background: var(--mt-primary);
+  background-color: var(--mt-primary);
+  color: #FFFFFF;
+  border-color: var(--mt-primary);
+}
+
+html:root:root:root:root:root[data-theme] #root .app main.main .mosques-page .mosques-chip-btn.active svg,
+html:root:root:root:root:root[data-theme] #root .app main.main .mosques-page .mosques-chip-btn.active span {
+  color: #FFFFFF;
+}
+
+/* ── Replace sandy/beige Smart Coach strip inside Agenda card with cool Azure (Light) / Night Emerald (Dark) ── */
+html:root:root:root:root:root[data-theme='light'] #root .app.app main.main .sc-hub.is-home-compact,
+html:root:root:root:root:root[data-theme='light'] #root .app.app main.main .home-today-entry .sc-hub.is-home-compact {
+  background: #EDF3F7;
+  border: 1px solid rgba(27, 73, 101, 0.16);
+}
+
+html:root:root:root:root:root[data-theme='light'] #root .app.app main.main .sc-hub.is-home-compact .sc-icon-tile,
+html:root:root:root:root:root[data-theme='light'] #root .app.app main.main .sc-hub.is-home-compact .sc-icon-tile svg {
+  background: rgba(27, 73, 101, 0.1);
+  color: #1B4965;
+}
+
+html:root:root:root:root:root[data-theme='light'] #root .app.app main.main .sc-hub.is-home-compact .sc-btn-primary,
+html:root:root:root:root:root[data-theme='light'] #root .app.app main.main .sc-hub.is-home-compact .sc-btn-secondary {
+  background: #1B4965;
+  border: 1px solid #1B4965;
+  color: #FFFFFF;
+}
+
+html:root:root:root:root:root[data-theme='light'] #root .app.app main.main .sc-hub.is-home-compact .sc-btn-primary span,
+html:root:root:root:root:root[data-theme='light'] #root .app.app main.main .sc-hub.is-home-compact .sc-btn-secondary span {
+  color: #FFFFFF;
+}
+
+html:root:root:root:root:root[data-theme='dark'] #root .app.app main.main .sc-hub.is-home-compact {
+  background: rgba(31, 122, 94, 0.16);
+  border: 1px solid rgba(126, 212, 181, 0.24);
+}
+
+html:root:root:root:root:root[data-theme='dark'] #root .app.app main.main .sc-hub.is-home-compact .sc-icon-tile,
+html:root:root:root:root:root[data-theme='dark'] #root .app.app main.main .sc-hub.is-home-compact .sc-icon-tile svg {
+  background: rgba(31, 122, 94, 0.22);
+  color: #8BE0C2;
+}
+
+html:root:root:root:root:root[data-theme='dark'] #root .app.app main.main .sc-hub.is-home-compact .sc-btn-primary,
+html:root:root:root:root:root[data-theme='dark'] #root .app.app main.main .sc-hub.is-home-compact .sc-btn-secondary {
+  background: #1F7A5E;
+  border: 1px solid #1F7A5E;
+  color: #FFFFFF;
+}
+
+/* Keep "خطّط ليومك" CTA text pure white against palette-cool.css button ink override */
+html:root:root:root:root:root[data-theme] #root .app.app main.main .home-today-entry.home-unified-agenda button.sc-embedded-cta,
+html:root:root:root:root:root[data-theme] #root .app.app main.main .home-today-entry.home-unified-agenda button.sc-embedded-cta span {
+  color: #FFFFFF;
+}

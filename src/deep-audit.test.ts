@@ -42,13 +42,13 @@ describe('deep local audit regressions',()=>{
  });
  it.each([{tasks:{}},{tasks:[null]},{goals:[{id:'g',steps:null}]},{quran:{routine:[{config:null}]}},{quran:{settings:null}},{dayRecords:{bad:{items:null}}},{taskSchedules:[]},{wirds:'bad'}])('rejects malformed nested state without crashing load: %j',bad=>{
   expect(storedStateSchema.safeParse(bad).success).toBe(false);
-  expect(loadFromRaw(JSON.stringify(bad)).tasks.length).toBeGreaterThan(0);
+  expect(loadFromRaw(JSON.stringify(bad)).tasks).toEqual(createSeed().tasks);
  });
  it('loads complete current state and sparse legacy state',()=>{
   const seed=createSeed();expect(loadFromRaw(JSON.stringify(seed))).toEqual(seed);
   expect(loadFromRaw('{"tasks":[]}').tasks).toEqual([]);
  });
- it('handles storage access being denied at startup',()=>{vi.stubGlobal('localStorage',{getItem(){throw Error('denied')}});expect(load().tasks.length).toBeGreaterThan(0)});
+ it('handles storage access being denied at startup',()=>{vi.stubGlobal('localStorage',{getItem(){throw Error('denied')}});expect(load().tasks).toEqual(createSeed().tasks)});
  it('validates the entire backup before any writes',()=>{
   const setItem=vi.fn();vi.stubGlobal('window',{localStorage:{setItem}});
   const payload={app:'al-rabbaniyyun-local',version:1,storage:{'rabbani-theme-v1':'dark','rabbani-v1':JSON.stringify({quran:{passages:[null]}})}};

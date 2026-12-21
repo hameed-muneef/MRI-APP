@@ -1,6 +1,7 @@
-import { Car, ExternalLink, Footprints } from 'lucide-react';
+import { ExternalLink, Star } from 'lucide-react';
 import { formatCardDistance, formatTravelEstimate, type TravelMode } from '../../lib/geo';
 import { useLocale } from '../../i18n/locale';
+import { cleanMosqueAddress } from './mosques-helpers';
 import type { NearbyMosque } from './types';
 
 interface MosqueCardProps {
@@ -8,78 +9,76 @@ interface MosqueCardProps {
   rank: number;
   travelMode: TravelMode;
   online: boolean;
+  isFavorite?: boolean;
+  onToggleFavorite?: (mosqueId: string) => void;
   onOpenMaps: (mosque: NearbyMosque) => void;
 }
 
-export default function MosqueCard({ mosque, rank, travelMode, online, onOpenMaps }: MosqueCardProps) {
+export default function MosqueCard({
+  mosque,
+  rank,
+  travelMode,
+  isFavorite = false,
+  onToggleFavorite,
+  onOpenMaps,
+}: MosqueCardProps) {
   const locale = useLocale();
   const isEn = locale === 'en';
   const displayName = mosque.name.trim() || (isEn ? 'Mosque' : 'مسجد');
+  const cleanLoc = cleanMosqueAddress(mosque.locationText);
   const distanceLabel = formatCardDistance(mosque.distanceMeters, locale);
   const timeLabel = formatTravelEstimate(mosque.distanceMeters, travelMode, locale);
   const isClosest = rank === 1;
-  const isLessThan = timeLabel.startsWith('أقل') || timeLabel.startsWith('<');
+  const modeText = travelMode === 'walking' ? (isEn ? 'walk' : 'مشيًا') : (isEn ? 'drive' : 'سيارة');
 
   return (
     <article
-      className={`mosque-card ${isClosest ? 'is-closest' : ''}`}
-      data-gold-framed="true"
+      className={`mq-card${isClosest ? ' is-closest' : ''}`}
       aria-label={`${rank}. ${displayName}`}
     >
-      <div className="mosque-card-top">
-        <div className="mosque-card-title-wrap">
-          <span className={`mosque-rank-badge ${isClosest ? 'is-closest' : ''}`} aria-hidden="true">
-            {rank}
+      <div className="mq-card-main">
+        <span className={`mq-rank${isClosest ? ' is-closest' : ''}`} aria-hidden="true">
+          {rank}
+        </span>
+        <div className="mq-card-info">
+          {isClosest && (
+            <span className="mq-closest-badge">
+              {isEn ? 'Closest to you' : 'الأقرب إليك'}
+            </span>
+          )}
+          <h3>{displayName}</h3>
+          {cleanLoc && <p className="mq-card-addr">{cleanLoc}</p>}
+          <span className="mq-card-stats">
+            {distanceLabel} • {timeLabel} {modeText}
           </span>
-          <div className="mosque-card-text">
-            {isClosest && (
-              <span className="mosque-closest-kicker">
-                {isEn ? 'Closest to you' : 'الأقرب إليك'}
-              </span>
-            )}
-            <h3>{displayName}</h3>
-            {mosque.locationText && <p className="mosque-card-loc">{mosque.locationText}</p>}
-          </div>
-        </div>
-
-        <div
-          className={`mosque-distance-badge ${isClosest ? 'is-closest' : ''}`}
-          title={isEn ? 'Approximate straight-line distance from your location' : 'مسافة تقريبية في خط مستقيم من موقعك'}
-        >
-          <strong>{distanceLabel}</strong>
         </div>
       </div>
 
-      <div className="mosque-card-actions">
-        <div
-          className="mosque-eta"
-          aria-label={isEn ? 'Estimated travel time, not live road time' : 'تقدير الزمن، وليس زمن الطريق الفعلي'}
-        >
-          {travelMode === 'walking' ? <Footprints size={15} aria-hidden="true" /> : <Car size={15} aria-hidden="true" />}
-          <span>
-            {isLessThan ? '' : '≈ '}
-            {timeLabel}{' '}
-            {travelMode === 'walking' ? (isEn ? 'walking' : 'مشيًا') : (isEn ? 'driving' : 'بالسيارة')}
-          </span>
-        </div>
+      <div className="mq-card-side">
+        {onToggleFavorite && (
+          <button
+            type="button"
+            className={`mosque-fav-btn${isFavorite ? ' is-fav' : ''}`}
+            aria-pressed={isFavorite}
+            aria-label={
+              isFavorite
+                ? (isEn ? `Remove ${displayName} from favorites` : `إزالة ${displayName} من المفضلة`)
+                : (isEn ? `Save ${displayName} to favorites` : `إضافة ${displayName} إلى المفضلة`)
+            }
+            onClick={() => onToggleFavorite(mosque.id)}
+          >
+            <Star size={15} fill={isFavorite ? 'currentColor' : 'none'} aria-hidden="true" />
+          </button>
+        )}
         <button
           type="button"
-          className="primary mosque-maps-btn"
+          className={`mq-dir-btn${isClosest ? ' is-primary' : ''}`}
           onClick={() => onOpenMaps(mosque)}
-          aria-label={
-            isEn
-              ? `Open ${displayName} in Google Maps (${travelMode === 'walking' ? 'walking' : 'driving'})`
-              : `افتح ${displayName} في خرائط Google (${travelMode === 'walking' ? 'مشي' : 'سيارة'})`
-          }
+          aria-label={isEn ? `Directions to ${displayName}` : `الاتجاهات إلى ${displayName}`}
         >
-          <ExternalLink size={14} aria-hidden="true" />
-          <span>{isEn ? 'Open in Maps' : 'فتح في الخريطة'}</span>
+          <ExternalLink size={13} aria-hidden="true" />
+          <span>{isEn ? 'Directions' : 'الاتجاهات'}</span>
         </button>
-        {!online && (
-          <span className="mosque-offline-hint">
-            {isEn ? 'Google Maps requires an internet connection' : 'يتطلب خرائط Google اتصالًا بالإنترنت'}
-          </span>
-        )}
       </div>
     </article>
   );
