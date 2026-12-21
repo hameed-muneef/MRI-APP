@@ -47,6 +47,15 @@ test.describe('Upcoming Reminders, Alarms & Settings Mobile Redesign', () => {
     await expect(page.locator('.home-dashboard')).toBeVisible();
     await assertNoPageOverflow(page, 'home-initial');
 
+    // The upcoming-reminders card is only rendered when a reminder exists.
+    await page.locator('button.topbar-settings').click();
+    await page.getByRole('tab', {name: /المنبهات/}).click();
+    await page.locator('.notif-add-btn').click();
+    await page.locator('.notif-reminder-form input[placeholder*="ورد القرآن"]').fill('تذكير لفتح البطاقة');
+    await page.locator('.notif-reminder-form button[type="submit"]').click();
+    await expect(page.locator('.notif-reminder-card', {hasText: 'تذكير لفتح البطاقة'})).toBeVisible();
+    await page.locator('.mobile-nav button', {hasText: 'الرئيسية'}).click();
+
     // 1. Clicking Home "التذكيرات القادمة" opens Settings directly on "المنبهات والتذكيرات" tab
     await page.locator('.home-next-card-reminders').click();
     await expect(page.locator('.settings-tabs button[role="tab"][aria-selected="true"]')).toContainText('المنبهات');
@@ -124,6 +133,10 @@ test.describe('Upcoming Reminders, Alarms & Settings Mobile Redesign', () => {
 
     // 8. Tab 3: الأذان والصلوات — unified muezzin + collapsible per-prayer customization
     await page.locator('.settings-tabs button[role="tab"]', {hasText: 'الأذان'}).click();
+    const adhanSettings = page.locator('details.pgp-adhan-collapse');
+    if ((await adhanSettings.getAttribute('open')) === null) {
+      await adhanSettings.locator('> summary').click();
+    }
     await expect(page.locator('#unified-muezzin-select')).toBeVisible();
     await page.locator('.notif-prayer-panel details.notif-extras > summary').click();
     await expect(page.locator('.notif-prayer-card').first()).toBeVisible();

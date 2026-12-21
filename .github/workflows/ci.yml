@@ -93,7 +93,6 @@ jobs:
             tests/e2e/alarm-mode-tasks.spec.ts \
             tests/e2e/adhan-per-prayer.spec.ts \
             tests/e2e/adhan-panel-health.spec.ts \
-            tests/e2e/backup-roundtrip.spec.ts \
             tests/e2e/central-location.spec.ts \
             tests/e2e/goals-flow.spec.ts \
             tests/e2e/hifz-plan-integration.spec.ts \

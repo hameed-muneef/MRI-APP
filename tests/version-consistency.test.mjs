@@ -20,6 +20,14 @@ test('versionCode رقم صحيح ومتزايد', () => {
   assert.ok(Number(code) >= 3);
 });
 
+test('شاشات الإعدادات تعرض إصدار التطبيق من المصدر المشترك', () => {
+  for (const path of ['src/views/SettingsView.tsx', 'src/features/settings/SettingsView.tsx']) {
+    const source = readFileSync(join(root, path), 'utf8');
+    const label = source.match(/<span ref=\{versionRef\}[^>]*>([\s\S]*?)<\/span>/)?.[1];
+    assert.ok(label?.includes('__APP_VERSION__'), path);
+  }
+});
+
 test('لا يوجد رقم إصدار مكتوب يدويًا في الشيفرة', () => {
   const hits = [];
   const walk = dir => {
