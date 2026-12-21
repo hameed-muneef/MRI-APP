@@ -193,6 +193,11 @@ export default function SettingsView({state, onReplace, notify, onOpenProfile, o
     </div>
   );
 
+  const selectTab = (tab: SettingsTab) => {
+    setFocusTarget(null);
+    setActiveTab(tab);
+  };
+
   return (
     <div className="settings-hub">
       <div className="page-intro">
@@ -214,7 +219,7 @@ export default function SettingsView({state, onReplace, notify, onOpenProfile, o
           role="tab"
           aria-selected={activeTab === 'general'}
           className={activeTab === 'general' ? 'active' : ''}
-          onClick={() => setActiveTab('general')}
+          onClick={() => selectTab('general')}
         >
           <Palette size={16}/> <span aria-hidden="true">{isEn ? 'General' : 'عام'}</span><span className="sr-only">{isEn ? 'General: Language, appearance & data' : 'عام: المظهر والبيانات'}</span>
         </button>
@@ -223,7 +228,7 @@ export default function SettingsView({state, onReplace, notify, onOpenProfile, o
           role="tab"
           aria-selected={activeTab === 'alarms'}
           className={activeTab === 'alarms' ? 'active' : ''}
-          onClick={() => setActiveTab('alarms')}
+          onClick={() => selectTab('alarms')}
         >
           <AlarmClock size={16}/> <span aria-hidden="true">{isEn ? 'Reminders' : 'المنبهات'}</span><span className="sr-only">{isEn ? 'Alarms & Reminders' : 'المنبهات والتذكيرات'}</span>
         </button>
@@ -232,7 +237,7 @@ export default function SettingsView({state, onReplace, notify, onOpenProfile, o
           role="tab"
           aria-selected={activeTab === 'adhan'}
           className={activeTab === 'adhan' ? 'active' : ''}
-          onClick={() => setActiveTab('adhan')}
+          onClick={() => selectTab('adhan')}
         >
           <Clock3 size={16}/> <span aria-hidden="true">{isEn ? 'Adhan' : 'الأذان'}</span><span className="sr-only">{isEn ? 'Adhan & Prayer Times' : 'الأذان والصلوات'}</span>
         </button>
@@ -241,7 +246,7 @@ export default function SettingsView({state, onReplace, notify, onOpenProfile, o
           role="tab"
           aria-selected={activeTab === 'quiet'}
           className={activeTab === 'quiet' ? 'active' : ''}
-          onClick={() => setActiveTab('quiet')}
+          onClick={() => selectTab('quiet')}
         >
           <MoonStar size={16}/> <span aria-hidden="true">{isEn ? 'Quiet' : 'الهدوء'}</span><span className="sr-only">{isEn ? 'Quiet hours & notifications' : 'الهدوء والإشعارات'}</span>
         </button>
@@ -250,7 +255,7 @@ export default function SettingsView({state, onReplace, notify, onOpenProfile, o
           role="tab"
           aria-selected={activeTab === 'sound'}
           className={activeTab === 'sound' ? 'active' : ''}
-          onClick={() => setActiveTab('sound')}
+          onClick={() => selectTab('sound')}
         >
           <Volume2 size={16}/> <span aria-hidden="true">{isEn ? 'Sound' : 'الصوت'}</span><span className="sr-only">{isEn ? 'Sound: alert tones & Adhan' : 'الصوت: كيف يبدو التنبيه'}</span>
         </button>

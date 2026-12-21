@@ -30,6 +30,10 @@ const PAIRS: ReadonlyArray<readonly [string, string]> = [
     'تعذر تحميل بيانات المساجد. تأكد من سلامة ملفات البيانات ثم أعد المحاولة.',
     'Could not load mosque data. Please check your connection or data files and try again.',
   ],
+  [
+    'حجب المتصفح المضمّن الوصول المباشر إلى GPS.',
+    'The embedded browser blocked direct GPS access.',
+  ],
 ];
 
 const MAP = new Map(PAIRS);

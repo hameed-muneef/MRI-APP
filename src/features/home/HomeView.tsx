@@ -17,6 +17,7 @@ import {
   Volume2,
   VolumeX,
   Sun,
+  Plus,
 } from 'lucide-react';
 import {type Task, type TaskSchedule, type View, type Wird} from '../../app-state';
 import type {AchievementEntry} from '../../achievement/log';
@@ -40,7 +41,7 @@ const SmartCoachCard = lazy(() => import('../../coach/SmartCoachCard'));
 import type {DayPlan} from '../../DayPlanner';
 import {localDateKey, type DayRecords} from '../../day-tracking';
 import {type SectionId} from '../../section-theme';
-import {markTaskDone} from '../../task-periods';
+import {isTaskDone, markTaskDone} from '../../task-periods';
 import {dailyAyah} from './daily-ayah';
 import {useLocale, type Locale} from '../../i18n/locale';
 import {surahNameEn} from '../../i18n/surah-names-en';
@@ -207,11 +208,21 @@ export default function HomeView({
   );
   const todayTasks = tasks.filter(t => t.period === 'daily' && (!t.scheduledDate || t.scheduledDate === todayKey));
   const todayTasksCount = todayTasks.length;
-  const todayDoneTasksCount = todayTasks.filter(t => t.done).length;
-  const progressRatio = todayTasksCount > 0 ? Math.min(1, Math.max(0.08, todayDoneTasksCount / todayTasksCount)) : 0.12;
+  const todayDoneTasksCount = todayTasks.filter(t => isTaskDone(t, now)).length;
+  const dayPlanActs = Object.values(dayPlan?.activities ?? {})
+    .flat()
+    .filter(act => !act.id.startsWith('confirmed:'));
+  const dayPlanDoneCount = dayPlanActs.filter(
+    act => dayPlan?.completed?.[act.id] === todayKey || doneStepIds.has(act.id),
+  ).length;
+  const todayTotalCount = todayTasksCount + dayPlanActs.length;
+  const todayDoneTotalCount = todayDoneTasksCount + dayPlanDoneCount;
+  const hasTodayItems = todayTotalCount > 0;
+  const allTodayDone = hasTodayItems && todayDoneTotalCount >= todayTotalCount;
+  const progressRatio = hasTodayItems ? Math.min(1, Math.max(0, todayDoneTotalCount / todayTotalCount)) : 0;
   const progressRingOffset = MINI_RING_C * (1 - progressRatio);
-  const progressBadgeText = todayTasksCount > 0
-    ? (isEn ? `${todayDoneTasksCount}/${todayTasksCount} done` : `${todayDoneTasksCount}/${todayTasksCount} تم الإنجاز`)
+  const progressBadgeText = hasTodayItems
+    ? (isEn ? `${todayDoneTotalCount}/${todayTotalCount} done` : `${todayDoneTotalCount}/${todayTotalCount} تم الإنجاز`)
     : (isEn ? 'Overview' : 'الإنجاز');
 
   const candidates = nearestTasks(tasks, taskSchedules, prayers, now, 60, [
@@ -402,7 +413,7 @@ export default function HomeView({
 
         <button
           type="button"
-          className="home-achievement-entry hua-progress-btn"
+          className={`home-achievement-entry hua-progress-btn${hasTodayItems ? '' : ' is-quiet'}`}
           data-section="journey"
           data-view="achievement"
           onClick={e => {
@@ -410,39 +421,60 @@ export default function HomeView({
             navigate('achievement');
           }}
         >
-          <span className="hua-mini-ring" aria-hidden="true">
-            <svg viewBox="0 0 24 24">
-              <defs>
-                <linearGradient id="huaRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor="#1B7F5E" />
-                  <stop offset="100%" stopColor="#D6A63E" />
-                </linearGradient>
-              </defs>
-              <circle className="hua-mini-track" cx="12" cy="12" r={MINI_RING_R} />
-              <circle
-                className="hua-mini-arc"
-                cx="12"
-                cy="12"
-                r={MINI_RING_R}
-                stroke="url(#huaRingGrad)"
-                strokeDasharray={MINI_RING_C}
-                strokeDashoffset={progressRingOffset}
-              />
-            </svg>
-          </span>
+          {hasTodayItems && (
+            <span className="hua-mini-ring" aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                <defs>
+                  <linearGradient id="huaRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stopColor="var(--rb-ring-start, #1B4965)" />
+                    <stop offset="100%" stopColor="var(--rb-ring-end, #4B5EAA)" />
+                  </linearGradient>
+                </defs>
+                <circle className="hua-mini-track" cx="12" cy="12" r={MINI_RING_R} />
+                {progressRatio > 0 && (
+                  <circle
+                    className="hua-mini-arc"
+                    cx="12"
+                    cy="12"
+                    r={MINI_RING_R}
+                    stroke="url(#huaRingGrad)"
+                    strokeDasharray={MINI_RING_C}
+                    strokeDashoffset={progressRingOffset}
+                  />
+                )}
+              </svg>
+            </span>
+          )}
           <small className="hua-progress-label">{progressBadgeText}</small>
           <DirChevron size={14} className="hua-progress-chevron" aria-hidden="true"/>
         </button>
       </div>
 
       {upcomingTasks.length === 0 ? (
-        <div className="hua-empty-row">
-          <small className="home-tasks-empty">
-            {todayTasksCount > 0 && todayDoneTasksCount >= todayTasksCount
-              ? (isEn ? 'All today’s tasks completed' : 'أتممت مهام اليوم بحمد الله')
-              : (isEn ? 'No upcoming tasks' : 'لا توجد مهام قادمة')}
-          </small>
-        </div>
+        allTodayDone ? (
+          <div className="hua-empty-row">
+            <small className="home-tasks-empty">
+              {isEn ? 'All today’s tasks completed' : 'أتممت مهام اليوم بحمد الله'}
+            </small>
+          </div>
+        ) : (
+          <div className="hua-empty-state">
+            <p className="hua-empty-copy">
+              {isEn ? 'No tasks added for today yet' : 'لم تسجّل مهام اليوم بعد'}
+            </p>
+            <button
+              type="button"
+              className="hua-empty-cta"
+              onClick={e => {
+                e.stopPropagation();
+                navigate('day');
+              }}
+            >
+              <Plus size={15} aria-hidden="true"/>
+              <span>{isEn ? 'Add Task' : 'إضافة مهمة'}</span>
+            </button>
+          </div>
+        )
       ) : (
         <ul className="home-tasks-rows hua-pill-list">
           {upcomingTasks.map(task => {
@@ -546,40 +578,42 @@ export default function HomeView({
         </ul>
       )}
 
-      {/* Subtle embedded Smart Coach / Overdue Task strip inside Section 3 */}
-      <Suspense fallback={null}>
-        <SmartCoachCard
-          mode="home"
-          homeSlot="embedded"
-          goals={goals}
-          tasks={tasks}
-          wirds={wirds}
-          reflections={reflections}
-          courseCoach={courseCoach}
-          coachSettings={coachSettings}
-          onCoachSettings={onCoachSettings}
-          prayers={prayers}
-          dayPlan={dayPlan}
-          dayRecords={dayRecords}
-          taskSchedules={taskSchedules}
-          achievementLog={achievementLog}
-          quranPassages={quranPassages}
-          now={now}
-          onOpenCoach={() => navigate('coach')}
-          onOpenAgenda={() => navigate('tasks')}
-          onOpenDayPlanner={() => navigate('day')}
-          onOpenReflection={() => navigate('reflect')}
-          onOpenGoals={() => navigate('goals')}
-          onOpenWirds={() => navigate('wird')}
-          onOpenQuran={onOpenQuran ?? (() => navigate('quran'))}
-          onAddSeasonalTask={onTasks ? handleAddSeasonalTask : undefined}
-          onScheduleOverdueToday={onTaskSchedules ? handleScheduleOverdueToday : undefined}
-          onPullGoalStepToToday={onTasks ? handlePullGoalStepToToday : undefined}
-          onCarryRemainingToTomorrow={onTasks ? handleCarryRemainingToTomorrow : undefined}
-          onUpdateGoal={onUpdateGoal}
-          onUpdateWird={onUpdateWird}
-        />
-      </Suspense>
+      {/* Subtle embedded Smart Coach / Overdue Task strip inside Section 3 (hidden when already showing the clean empty-day CTA) */}
+      {(upcomingTasks.length > 0 || hasTodayItems) && (
+        <Suspense fallback={null}>
+          <SmartCoachCard
+            mode="home"
+            homeSlot="embedded"
+            goals={goals}
+            tasks={tasks}
+            wirds={wirds}
+            reflections={reflections}
+            courseCoach={courseCoach}
+            coachSettings={coachSettings}
+            onCoachSettings={onCoachSettings}
+            prayers={prayers}
+            dayPlan={dayPlan}
+            dayRecords={dayRecords}
+            taskSchedules={taskSchedules}
+            achievementLog={achievementLog}
+            quranPassages={quranPassages}
+            now={now}
+            onOpenCoach={() => navigate('coach')}
+            onOpenAgenda={() => navigate('tasks')}
+            onOpenDayPlanner={() => navigate('day')}
+            onOpenReflection={() => navigate('reflect')}
+            onOpenGoals={() => navigate('goals')}
+            onOpenWirds={() => navigate('wird')}
+            onOpenQuran={onOpenQuran ?? (() => navigate('quran'))}
+            onAddSeasonalTask={onTasks ? handleAddSeasonalTask : undefined}
+            onScheduleOverdueToday={onTaskSchedules ? handleScheduleOverdueToday : undefined}
+            onPullGoalStepToToday={onTasks ? handlePullGoalStepToToday : undefined}
+            onCarryRemainingToTomorrow={onTasks ? handleCarryRemainingToTomorrow : undefined}
+            onUpdateGoal={onUpdateGoal}
+            onUpdateWird={onUpdateWird}
+          />
+        </Suspense>
+      )}
     </section>
 
     {/* Conditional Muhasabah active tracks card (invisible when empty) */}

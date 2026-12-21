@@ -1017,7 +1017,7 @@ html:root:root:root:root:root[data-theme] #root .app.app main.main .agenda-view 
   border: 1px dashed var(--rb-border-card-hover) !important;
 }
 
-html:root:root:root:root:root[data-theme] #root .app.app main.main .agenda-view .agenda-empty svg {
+html:root:root:root:root:root[data-theme] #root .app.app main.main .agenda-view .agenda-empty > svg {
   color: var(--rb-ok-text) !important;
 }
 

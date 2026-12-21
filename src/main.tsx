@@ -62,12 +62,15 @@ import {installAppearance} from './appearance';
 import {installFontScale} from './font-scale';
 import {installLocale} from './i18n/locale';
 import {installGlobalErrorCapture} from './telemetry';
+import {runSeedCleanupMigration} from './lib/seed-cleanup-migration';
 // تسجيل service worker مع تحديث تلقائي (إعادة تحميل واحدة عند جاهزية نسخة جديدة).
 import './sw-register';
 installSectionTheme();
 installAppearance();
 installFontScale();
 installLocale();
+// ترحيل لمرة واحدة عند التحديث: يزيل العناصر التجريبية/الافتراضية القديمة قبل رسم الواجهة.
+runSeedCleanupMigration();
 // نحتفظ بدالة التنظيف: إعادة تقييم الوحدة في التطوير (HMR) بتفك المستمعين
 // قبل ما تسجّلهم من جديد، فما بتتراكمش مستمعات مكررة.
 const uninstallGlobalErrorCapture = installGlobalErrorCapture();

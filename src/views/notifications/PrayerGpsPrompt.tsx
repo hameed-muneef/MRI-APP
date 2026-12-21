@@ -2,6 +2,7 @@ import {useCallback, useEffect, useRef, useState, type FormEvent} from 'react';
 import {
   AlertTriangle,
   Clock3,
+  Globe,
   Loader2,
   MapPin,
   MapPinOff,
@@ -18,6 +19,10 @@ import {
   openDeviceLocationSourceSettings,
   openLocationSettings,
 } from '../../lib/device-location';
+import {
+  resolveApproximateWebLocation,
+  shouldAutoFallbackOnWeb,
+} from '../../lib/approx-location';
 import {
   clearManualLocation,
   refreshDeviceLocation,
@@ -53,35 +58,6 @@ const PRAYER_ICONS: Record<PrayerName, typeof Sun> = {
   'العشاء': MoonStar,
 };
 
-function CornerOrnament({className}: {className: string}) {
-  return (
-    <svg
-      className={`pgp-corner ${className}`}
-      viewBox="0 0 28 28"
-      fill="none"
-      aria-hidden="true"
-    >
-      <path
-        d="M2 26V10C2 5.58 5.58 2 10 2H26"
-        stroke="currentColor"
-        strokeWidth="1.25"
-        strokeLinecap="round"
-      />
-      <path
-        d="M6.5 22V12.5C6.5 9.19 9.19 6.5 12.5 6.5H22"
-        stroke="currentColor"
-        strokeWidth="1"
-        strokeLinecap="round"
-      />
-      <path
-        d="M2.5 2.5C6.5 2.5 9 5 9 9C5 9 2.5 6.5 2.5 2.5Z"
-        stroke="currentColor"
-        strokeWidth="1"
-      />
-    </svg>
-  );
-}
-
 type IssueKind = 'gps-off' | 'denied' | 'error' | null;
 
 export interface PrayerGpsPromptProps {
@@ -109,6 +85,7 @@ export default function PrayerGpsPrompt({
   const [issueKind, setIssueKind] = useState<IssueKind>(null);
   const [waitingReturn, setWaitingReturn] = useState(false);
   const waitingReturnRef = useRef(false);
+  const statusBoxRef = useRef<HTMLDivElement>(null);
 
   const quickCities = QUICK_CITY_NAMES_AR.map(name =>
     QIBLA_CITIES.find(city => city.name === name),
@@ -122,6 +99,40 @@ export default function PrayerGpsPrompt({
       timezone: city.tz,
     }));
 
+  const applyApproximateWebFallback = useCallback(async (): Promise<boolean> => {
+    const approx = await resolveApproximateWebLocation(isEn, currentLocation);
+    if (!approx) return false;
+    setManualLocation(approx.location.latitude, approx.location.longitude, approx.label);
+    setStatusMsg('');
+    setIssueKind(null);
+    onChange(approx.location);
+    notify?.(
+      isEn
+        ? `Approximate location set to ${approx.label} — you can change your city anytime.`
+        : `تم تحديد موقعك التقريبي (${approx.label}) تلقائيًا — يمكنك تعديل المدينة في أي وقت.`,
+    );
+    return true;
+  }, [currentLocation, isEn, notify, onChange]);
+
+  const handleApproximateFallback = useCallback(async () => {
+    setBusy(true);
+    setIssueKind(null);
+    setStatusMsg(isEn ? 'Detecting approximate location…' : 'جارٍ تحديد الموقع التقريبي…');
+    try {
+      const ok = await applyApproximateWebFallback();
+      if (!ok) {
+        setIssueKind('error');
+        setStatusMsg(
+          isEn
+            ? 'Unable to detect your location automatically. Please choose your city below.'
+            : 'تعذر تحديد موقعك تلقائيًا. اختر مدينتك يدويًا بالأسفل.',
+        );
+      }
+    } finally {
+      setBusy(false);
+    }
+  }, [applyApproximateWebFallback, isEn]);
+
   const handleDetect = useCallback(async () => {
     setBusy(true);
     setIssueKind(null);
@@ -132,8 +143,23 @@ export default function PrayerGpsPrompt({
       clearManualLocation();
       const res = await refreshDeviceLocation({timeout: 12000, maximumAge: 600000});
       if (!res.ok) {
+        if (!native && shouldAutoFallbackOnWeb(res)) {
+          const applied = await applyApproximateWebFallback();
+          if (applied) return;
+        }
         if (res.servicesDisabled) {
           setIssueKind('gps-off');
+          if (native) {
+            waitingReturnRef.current = true;
+            setWaitingReturn(true);
+            const opened = await openDeviceLocationSourceSettings();
+            if (opened) {
+              setStatusMsg('');
+              return;
+            }
+            waitingReturnRef.current = false;
+            setWaitingReturn(false);
+          }
           setStatusMsg(
             isEn
               ? 'Location Services (GPS) are turned off. Enable GPS in your phone settings, then return here.'
@@ -141,10 +167,21 @@ export default function PrayerGpsPrompt({
           );
         } else if (res.reason === 'denied' || res.reason === 'permanently-denied') {
           setIssueKind('denied');
+          if (native && res.reason === 'permanently-denied') {
+            waitingReturnRef.current = true;
+            setWaitingReturn(true);
+            const opened = await openLocationSettings();
+            if (opened) {
+              setStatusMsg('');
+              return;
+            }
+            waitingReturnRef.current = false;
+            setWaitingReturn(false);
+          }
           setStatusMsg(
             isEn
-              ? 'Location permission is required. Allow access in settings or pick your city below.'
-              : 'يلزم السماح بالوصول للموقع، أو يمكنك اختيار مدينتك يدويًا بالأسفل.',
+              ? 'Location permission is required. Allow access in settings, use automatic network/timezone detection, or pick your city below.'
+              : 'يلزم السماح بالوصول للموقع، أو يمكنك التحديد التلقائي حسب الشبكة أو اختيار مدينتك يدويًا بالأسفل.',
           );
         } else {
           setIssueKind('error');
@@ -181,7 +218,12 @@ export default function PrayerGpsPrompt({
     } finally {
       setBusy(false);
     }
-  }, [currentLocation, isEn, notify, onChange]);
+  }, [applyApproximateWebFallback, currentLocation, isEn, native, notify, onChange]);
+
+  useEffect(() => {
+    if (!statusMsg && !waitingReturn) return;
+    statusBoxRef.current?.scrollIntoView({behavior: 'smooth', block: 'nearest'});
+  }, [statusMsg, waitingReturn]);
 
   useEffect(() => {
     return addAppResumeListener(() => {
@@ -325,11 +367,6 @@ export default function PrayerGpsPrompt({
     <div className="pgp-root" data-testid="prayer-gps-prompt">
       {/* Section 1: Hero Location Enable Callout Card */}
       <section className="pgp-hero-card" aria-labelledby="pgp-hero-title">
-        <CornerOrnament className="pgp-corner-tl" />
-        <CornerOrnament className="pgp-corner-tr" />
-        <CornerOrnament className="pgp-corner-bl" />
-        <CornerOrnament className="pgp-corner-br" />
-
         <div className="pgp-hero-badge-wrap" aria-hidden="true">
           <span className="pgp-hero-ring pgp-hero-ring-outer" />
           <span className="pgp-hero-ring pgp-hero-ring-inner" />
@@ -349,7 +386,7 @@ export default function PrayerGpsPrompt({
 
         <button
           type="button"
-          className="primary pgp-primary-btn"
+          className="pgp-primary-btn"
           onClick={() => void handleDetect()}
           disabled={busy}
         >
@@ -373,7 +410,7 @@ export default function PrayerGpsPrompt({
         </p>
 
         {waitingReturn && (
-          <div className="pgp-status-box is-waiting" role="status">
+          <div ref={statusBoxRef} className="pgp-status-box is-waiting" role="status">
             {isEn
               ? 'Once you enable Location and return to the app, prayer times will update automatically.'
               : 'بمجرد تفعيل الموقع والعودة للتطبيق سيتم تحديث المواقيت تلقائيًا.'}
@@ -381,14 +418,14 @@ export default function PrayerGpsPrompt({
         )}
 
         {statusMsg && !waitingReturn && (
-          <div className="pgp-status-box" role="status">
+          <div ref={statusBoxRef} className="pgp-status-box" role="status">
             <div>{localizeLocationMessage(statusMsg, isEn)}</div>
             {(issueKind === 'gps-off' || issueKind === 'denied' || issueKind === 'error') && (
               <div className="pgp-status-actions">
                 {issueKind === 'gps-off' && native && (
                   <button
                     type="button"
-                    className="pgp-status-btn primary"
+                    className="pgp-status-btn is-primary"
                     onClick={() => void handleOpenGpsSettings()}
                   >
                     <Settings2 size={14} aria-hidden="true" />
@@ -398,11 +435,22 @@ export default function PrayerGpsPrompt({
                 {issueKind === 'denied' && native && (
                   <button
                     type="button"
-                    className="pgp-status-btn primary"
+                    className="pgp-status-btn is-primary"
                     onClick={() => void handleOpenAppSettings()}
                   >
                     <Settings2 size={14} aria-hidden="true" />
                     <span>{isEn ? 'Open App Permissions' : 'فتح أذونات التطبيق'}</span>
+                  </button>
+                )}
+                {!native && (issueKind === 'denied' || issueKind === 'error') && (
+                  <button
+                    type="button"
+                    className="pgp-status-btn is-primary"
+                    onClick={() => void handleApproximateFallback()}
+                    disabled={busy}
+                  >
+                    <Globe size={14} aria-hidden="true" />
+                    <span>{isEn ? 'Auto-detect by Network' : 'تحديد تلقائي حسب الشبكة'}</span>
                   </button>
                 )}
                 <button

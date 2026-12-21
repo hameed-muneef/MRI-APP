@@ -1,5 +1,5 @@
 import {Fragment, useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent} from 'react';
-import {Bell, BellOff, CalendarClock, CheckCircle2, Clock3, MoreHorizontal, RotateCcw} from 'lucide-react';
+import {Bell, BellOff, CalendarClock, CheckCircle2, Clock3, MoreHorizontal, Plus, RotateCcw} from 'lucide-react';
 import type {Period, Task, TaskSchedule, Wird} from '../../app-state';
 import type {Goal} from '../../goal-plan';
 import {goalStepCompletionKey, goalSteps} from '../../goal-plan';
@@ -151,6 +151,7 @@ export default function TodayTasksView({
   onUncompleteDayPlanStep,
   onUpdateDayPlanActivityTime,
   onOpenWirds,
+  onOpenDayPlanner,
   onOpenReflection,
 }: Props) {
   const locale = useLocale();
@@ -859,61 +860,72 @@ export default function TodayTasksView({
         {isTodayView && <TodayRemindersBlock/>}
 
         {allItems.length === 0 ? (
-          activeWirds.length === 0 && (
-            <div className="agenda-empty">
-              <CheckCircle2 size={26} aria-hidden="true"/>
-              <strong>
-                {isEn
-                  ? (agendaTab === 'daily'
-                      ? dailyFilter === 'today'
-                        ? 'Your day is all caught up'
-                        : dailyFilter === 'tomorrow'
-                          ? 'Tomorrow is clear'
-                          : dailyFilter === 'upcoming'
-                            ? 'No upcoming tasks after tomorrow'
-                            : 'No overdue tasks'
-                      : agendaTab === 'weekly'
-                        ? 'Your week is all caught up'
-                        : 'Your month is all caught up')
-                  : (agendaTab === 'daily'
-                      ? dailyFilter === 'today'
-                        ? 'يومك منجز ومرتب'
-                        : dailyFilter === 'tomorrow'
-                          ? 'غدًا خالٍ من المهام'
-                          : dailyFilter === 'upcoming'
-                            ? 'لا مواعيد قادمة بعد غدٍ'
-                            : 'لا توجد مهام متأخرة'
-                      : agendaTab === 'weekly'
-                        ? 'أسبوعك منجز ومرتب'
-                        : 'شهرك منجز ومرتب')}
-              </strong>
-              <p className="muted">
-                {isEn
-                  ? (agendaTab === 'daily'
-                      ? dailyFilter === 'today'
-                        ? 'Well done! No tasks remaining for today.'
-                        : dailyFilter === 'tomorrow'
-                          ? 'No tasks scheduled for tomorrow yet.'
-                          : dailyFilter === 'upcoming'
-                            ? 'No tasks scheduled after tomorrow.'
-                            : 'All your earlier tasks are right on track.'
-                      : agendaTab === 'weekly'
-                        ? 'Well done! No tasks remaining for this week.'
-                        : 'Well done! No tasks remaining for this month.')
-                  : (agendaTab === 'daily'
-                      ? dailyFilter === 'today'
-                        ? 'أحسنت! لا توجد مهام متبقية لليوم.'
-                        : dailyFilter === 'tomorrow'
-                          ? 'لا توجد مهام مجدولة لغدٍ بعد.'
-                          : dailyFilter === 'upcoming'
-                            ? 'لا توجد مهام مجدولة بعد غدٍ.'
-                            : 'كل مواعيدك السابقة في مسارها الصحيح.'
-                      : agendaTab === 'weekly'
-                        ? 'أحسنت! لا توجد مهام متبقية لهذا الأسبوع.'
-                        : 'أحسنت! لا توجد مهام متبقية لهذا الشهر.')}
-              </p>
-            </div>
-          )
+          activeWirds.length === 0 && (() => {
+            const hasCompleted = doneInActivePeriod.length > 0 || doneDayPlanInActivePeriod.length > 0;
+            const isFreshToday = agendaTab === 'daily' && dailyFilter === 'today' && !hasCompleted;
+            const isFreshWeekly = agendaTab === 'weekly' && !hasCompleted;
+            const isFreshMonthly = agendaTab === 'monthly' && !hasCompleted;
+            return (
+              <div className="agenda-empty">
+                {hasCompleted ? <CheckCircle2 size={26} aria-hidden="true"/> : <CalendarClock size={26} aria-hidden="true"/>}
+                <strong>
+                  {isEn
+                    ? (agendaTab === 'daily'
+                        ? dailyFilter === 'today'
+                          ? (hasCompleted ? 'Your day is all caught up' : 'No tasks added for today yet')
+                          : dailyFilter === 'tomorrow'
+                            ? 'Tomorrow is clear'
+                            : dailyFilter === 'upcoming'
+                              ? 'No upcoming tasks after tomorrow'
+                              : 'No overdue tasks'
+                        : agendaTab === 'weekly'
+                          ? (hasCompleted ? 'Your week is all caught up' : 'No weekly tasks yet')
+                          : (hasCompleted ? 'Your month is all caught up' : 'No monthly tasks yet'))
+                    : (agendaTab === 'daily'
+                        ? dailyFilter === 'today'
+                          ? (hasCompleted ? 'يومك منجز ومرتب' : 'لم تسجّل مهام اليوم بعد')
+                          : dailyFilter === 'tomorrow'
+                            ? 'غدًا خالٍ من المهام'
+                            : dailyFilter === 'upcoming'
+                              ? 'لا مواعيد قادمة بعد غدٍ'
+                              : 'لا توجد مهام متأخرة'
+                        : agendaTab === 'weekly'
+                          ? (hasCompleted ? 'أسبوعك منجز ومرتب' : 'لا توجد مهام أسبوعية بعد')
+                          : (hasCompleted ? 'شهرك منجز ومرتب' : 'لا توجد مهام شهرية بعد'))}
+                </strong>
+                <p className="muted">
+                  {isEn
+                    ? (agendaTab === 'daily'
+                        ? dailyFilter === 'today'
+                          ? (hasCompleted ? 'Well done! No tasks remaining for today.' : 'Start planning your day and add your first task.')
+                          : dailyFilter === 'tomorrow'
+                            ? 'No tasks scheduled for tomorrow yet.'
+                            : dailyFilter === 'upcoming'
+                              ? 'No tasks scheduled after tomorrow.'
+                              : 'All your earlier tasks are right on track.'
+                        : agendaTab === 'weekly'
+                          ? (hasCompleted ? 'Well done! No tasks remaining for this week.' : 'Add weekly milestones from My Week with Allah.')
+                          : (hasCompleted ? 'Well done! No tasks remaining for this month.' : 'Add monthly milestones from My Month with Allah.'))
+                    : (agendaTab === 'daily'
+                        ? dailyFilter === 'today'
+                          ? (hasCompleted ? 'أحسنت! لا توجد مهام متبقية لليوم.' : 'ابدأ بتخطيط يومك وإضافة أول مهمة.')
+                          : dailyFilter === 'tomorrow'
+                            ? 'لا توجد مهام مجدولة لغدٍ بعد.'
+                            : dailyFilter === 'upcoming'
+                              ? 'لا توجد مهام مجدولة بعد غدٍ.'
+                              : 'كل مواعيدك السابقة في مسارها الصحيح.'
+                        : agendaTab === 'weekly'
+                          ? (hasCompleted ? 'أحسنت! لا توجد مهام متبقية لهذا الأسبوع.' : 'أضف مهامك الأسبوعية من قسم «أسبوعي مع الله».')
+                          : (hasCompleted ? 'أحسنت! لا توجد مهام متبقية لهذا الشهر.' : 'أضف أهدافك الشهرية من قسم «شهري مع الله».'))}
+                </p>
+                {(isFreshToday || isFreshWeekly || isFreshMonthly) && onOpenDayPlanner && isFreshToday && (
+                  <button type="button" className="primary agenda-empty-cta" onClick={onOpenDayPlanner}>
+                    <Plus size={16} aria-hidden="true"/> {isEn ? 'Plan Your Day' : 'خطّط ليومك'}
+                  </button>
+                )}
+              </div>
+            );
+          })()
         ) : (
           <>
           <ul className="today-task-list">

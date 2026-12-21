@@ -577,12 +577,16 @@ export default function TracksPanel({
       </section>
 
       {activeTracks.length === 0 && !composerOpen && (
-        <section className="panel">
+        <section className="panel refl-tracks-empty">
+          <strong>{isEn ? 'No active tracks yet' : 'لا توجد مسارات نشطة بعد'}</strong>
           <p className="muted">
             {isEn
-              ? 'No active tracks yet. Tap “New Track” to begin your first 7-, 21-, or 40-day journey.'
-              : 'لا توجد مسارات نشطة الآن. اضغط «مسار جديد» لتبدأ أول رحلة لمدة ٧ أو ٢١ أو ٤٠ يومًا.'}
+              ? 'Start your first 7-, 21-, or 40-day accountability journey.'
+              : 'ابدأ أول رحلة محاسبة لمدة ٧ أو ٢١ أو ٤٠ يومًا.'}
           </p>
+          <button type="button" className="primary refl-empty-cta" onClick={() => setComposerOpen(true)}>
+            <Plus size={16} aria-hidden="true"/> {isEn ? 'New Track' : 'إضافة مسار جديد'}
+          </button>
         </section>
       )}
 

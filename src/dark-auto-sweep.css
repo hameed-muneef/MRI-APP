@@ -678,8 +678,7 @@
 [data-theme="dark"] #root .app .goal-plan-card,
 [data-theme="dark"] #root .app .goal-period-card,
 [data-theme="dark"] #root .app .goal-history,
-[data-theme="dark"] #root .app .goal-search,
-[data-theme="dark"] #root .app .goal-empty{background:#213640;border-color:#3A332B;color:#EDEDED}
+[data-theme="dark"] #root .app .goal-search{background:#213640;border-color:#3A332B;color:#EDEDED}
 [data-theme="dark"] #root .app .goal-plan-card.is-expanded{border-color:#7E7364}
 [data-theme="dark"] #root .app .goal-plan-head p strong,
 [data-theme="dark"] #root .app .goal-summary-count,

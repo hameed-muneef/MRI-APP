@@ -139,24 +139,24 @@
 }
 
 .tracks-bridge-kind.is-qurbah {
-  color: var(--accent-primary, #1e6f5c);
+  color: #0E6B50;
   font-weight: 700;
 }
 
 .tracks-bridge-kind.is-takhliyah {
-  color: #8c6514;
+  color: #1B5A8A;
   font-weight: 700;
 }
 
 .tracks-bridge-complete {
-  color: var(--accent-primary, #1e6f5c);
+  color: #8A5C05;
   font-weight: 700;
 }
 
 .tracks-bridge-bar {
-  height: 4px;
+  height: 5px;
   border-radius: 99px;
-  background: rgba(16, 48, 42, 0.09);
+  background: #E2EEF5;
   overflow: hidden;
 }
 
@@ -164,12 +164,12 @@
   display: block;
   height: 100%;
   border-radius: 99px;
-  background: var(--accent-primary, #1e6f5c);
+  background: linear-gradient(90deg, #0F7E5E 0%, #1E6FA8 55%, #DDA431 100%);
   transition: width 220ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .tracks-bridge-bar.is-takhliyah > span {
-  background: #c89b2b;
+  background: linear-gradient(90deg, #1B5A8A 0%, #2D7CB5 65%, #DDA431 100%);
 }
 
 .tracks-bridge-actions {
@@ -202,14 +202,14 @@
 }
 
 html[data-theme="light"] #root .app main.main .tracks-bridge-card .tracks-bridge-open-btn {
-  color: #1e6f5c;
+  color: #1B5A8A;
   background: transparent;
 }
 
 html[data-theme="light"] #root .app main.main .tracks-bridge-card .tracks-bridge-btn.is-done.is-active,
 .tracks-bridge-card .tracks-bridge-btn.is-done.is-active {
-  background: #1e6f5c;
-  border-color: #1e6f5c;
+  background: linear-gradient(135deg, #0E6B50 0%, #195E84 100%);
+  border-color: rgba(235, 194, 96, 0.5);
   color: #ffffff;
 }
 
@@ -221,16 +221,16 @@ html[data-theme="light"] #root .app main.main .tracks-bridge-card .tracks-bridge
 
 html[data-theme="light"] #root .app main.main .tracks-bridge-card .tracks-bridge-btn.is-repented.is-active,
 .tracks-bridge-card .tracks-bridge-btn.is-repented.is-active {
-  background: rgba(200, 155, 43, 0.16);
-  border-color: #c89b2b;
-  color: #7a560f;
+  background: #FFF7DF;
+  border-color: #DDA431;
+  color: #8A5C05;
 }
 
-/* Soft Dim Charcoal Dark theme parity */
+/* Night Emerald · Sapphire Blue · Moonlit Gold Dark parity */
 html[data-theme="dark"] .tracks-bridge-card {
-  background: #232c38;
-  border-color: rgba(238, 243, 248, 0.1);
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.22);
+  background: #142322;
+  border-color: rgba(223, 184, 104, 0.16);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.26);
 }
 
 html[data-theme="dark"] .tracks-bridge-icon {
@@ -265,7 +265,7 @@ html[data-theme="dark"] .tracks-bridge-open-btn:hover {
 }
 
 html[data-theme="dark"] .tracks-bridge-kind.is-takhliyah {
-  color: #e5cc8e;
+  color: #84C2F8;
 }
 
 html[data-theme="dark"] .tracks-bridge-row {
@@ -273,15 +273,15 @@ html[data-theme="dark"] .tracks-bridge-row {
 }
 
 html[data-theme="dark"] .tracks-bridge-bar {
-  background: #3a4658;
+  background: #213736;
 }
 
 html[data-theme="dark"] .tracks-bridge-bar > span {
-  background: #7ed0b8;
+  background: linear-gradient(90deg, #3CA37D 0%, #4E9CD6 58%, #E5B954 100%);
 }
 
 html[data-theme="dark"] .tracks-bridge-bar.is-takhliyah > span {
-  background: #e5cc8e;
+  background: linear-gradient(90deg, #4E9CD6 0%, #84C2F8 65%, #E5B954 100%);
 }
 
 html[data-theme="dark"] #root .app main.main .tracks-bridge-card .tracks-bridge-btn,
@@ -293,8 +293,8 @@ html[data-theme="dark"] .tracks-bridge-card .tracks-bridge-btn {
 
 html[data-theme="dark"] #root .app main.main .tracks-bridge-card .tracks-bridge-btn.is-done.is-active,
 html[data-theme="dark"] .tracks-bridge-card .tracks-bridge-btn.is-done.is-active {
-  background: #24725f;
-  border-color: #7ed0b8;
+  background: linear-gradient(135deg, #1B7A5E 0%, #1F688F 100%);
+  border-color: rgba(240, 201, 100, 0.45);
   color: #ffffff;
 }
 
@@ -306,9 +306,9 @@ html[data-theme="dark"] #root .app main.main .tracks-bridge-card .tracks-bridge-
 
 html[data-theme="dark"] #root .app main.main .tracks-bridge-card .tracks-bridge-btn.is-repented.is-active,
 html[data-theme="dark"] .tracks-bridge-card .tracks-bridge-btn.is-repented.is-active {
-  background: rgba(229, 204, 142, 0.18);
-  border-color: #e5cc8e;
-  color: #e5cc8e;
+  background: rgba(240, 201, 100, 0.16);
+  border-color: #F0C964;
+  color: #F0C964;
 }
 
 .tracks-bridge-more-btn {

@@ -93,14 +93,28 @@ export default function PrayerLocationPicker({location,onChange}:Props){
     const {refreshDeviceLocation}=await import('./lib/location-store');
     clearManualLocation();
     const res=await refreshDeviceLocation({timeout:12000,maximumAge:600000});
-    setBusy(false);
     if(!res.ok){
+      if(!Capacitor.isNativePlatform()){
+        const {resolveApproximateWebLocation,shouldAutoFallbackOnWeb}=await import('./lib/approx-location');
+        if(shouldAutoFallbackOnWeb(res)){
+          const approx=await resolveApproximateWebLocation(isEn,location);
+          if(approx){
+            setManualLocation(approx.location.latitude,approx.location.longitude,approx.label);
+            setBusy(false);
+            setMessage('');
+            onChange(approx.location);
+            return;
+          }
+        }
+      }
+      setBusy(false);
       setMessage(res.message);
       setDenied(res.reason==='denied'||res.reason==='permanently-denied');
       setModalIssue(locationResultToIssue(res));
       setModalOpen(true);
       return;
     }
+    setBusy(false);
     const next=sanitizePrayerLocation({name:isEn?'Current Location':'موقعي الحالي',country:'',latitude:res.coords.latitude,longitude:res.coords.longitude,
       timezone:Intl.DateTimeFormat().resolvedOptions().timeZone,method:location?.method,school:location?.school,highLatitude:location?.highLatitude});
     if(next){setMessage('');onChange(next)}else setMessage(isEn?'Unable to detect your location. Please search for your city.':'تعذر تحديد موقعك. ابحث عن مدينتك.');

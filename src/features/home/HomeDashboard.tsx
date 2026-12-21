@@ -209,9 +209,9 @@ export default function HomeDashboard({
             <svg className="hpv-ring-svg" viewBox="0 0 92 92">
               <defs>
                 <linearGradient id="hpvRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor="#1B7F5E" />
-                  <stop offset="65%" stopColor="#8AA14D" />
-                  <stop offset="100%" stopColor="#D6A63E" />
+                  <stop offset="0%" stopColor="var(--rb-ring-start, #1B4965)" />
+                  <stop offset="65%" stopColor="var(--rb-ring-mid, #3E7FA6)" />
+                  <stop offset="100%" stopColor="var(--rb-ring-end, #4B5EAA)" />
                 </linearGradient>
               </defs>
               <circle className="hpv-ring-track" cx="46" cy="46" r={RING_RADIUS} />

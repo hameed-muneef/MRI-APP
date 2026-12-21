@@ -45,6 +45,7 @@ const IGNORED_KEYS = new Set([
   'rabbani-open-notif-section', // sessionStorage فقط
   'rb.coach.launchCount.v1', // عدّاد فتحات التطبيق لتنويع الحكم تلقائيًا
   'rb.coach.sessionSeed.v1', // بذرة الجلسة في sessionStorage فقط
+  'seed_cleanup_v1_done', // علامة تشغيل ترحيل تنظيف البيانات التجريبية مرة واحدة فقط
 ]);
 
 describe('قائمة مفاتيح بيانات المستخدم', () => {

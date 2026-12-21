@@ -129,18 +129,18 @@ export default function StrongGoals({goals,coachSettings,onGoals,canCreate=true,
       <span className="eyebrow">{isEn?'My Life with Allah · The Strong Believer':'حياتي مع الله · المؤمن القوي'}</span>
       <h1>{isEn?'Your Goals':'أهدافك'}</h1>
     </div>
-    <ProgressSummaryCard
+    {goals.length>0&&<ProgressSummaryCard
       title={isEn?'Strong Believer Progress':'تقدّمك في المؤمن القوي'}
       subtitle={isEn?`${goals.length} active goals`:`${goals.length.toLocaleString(numLoc)} أهداف نشطة`}
       done={doneStepsCount}
       total={allStepsCount}
       metaLeft={allStepsCount===0?(isEn?'Add steps inside any goal':'أضف خطوات عملية داخل كل هدف'):(isEn?`${doneStepsCount} steps done this period`:`أنجزت ${doneStepsCount.toLocaleString(numLoc)} خطوة هذه الفترة`)}
-    />
+    />}
     <div className="strong-goals-layout">
     <div className="strong-goals-main">
     <div className="goal-section-heading goal-list-heading" style={{justifyContent:'space-between',alignItems:'center'}}>
       <div><h2>{isEn?'Your Goals & Action Plans':'أهدافك وخططها'}</h2></div>
-      <button type="button" className="primary" onClick={()=>setCreateOpen(true)}><Plus size={16}/> {isEn?'New Goal':'هدف جديد'}</button>
+      {goals.length>0&&<button type="button" className="primary" onClick={()=>setCreateOpen(true)}><Plus size={16}/> {isEn?'New Goal':'هدف جديد'}</button>}
     </div>
     <BottomSheet
       open={createOpen}
@@ -158,7 +158,7 @@ export default function StrongGoals({goals,coachSettings,onGoals,canCreate=true,
     {hiddenCount>0&&<p className="muted small" role="status">{isEn?`${hiddenCount} of your goals are hidden until your subscription is renewed. Nothing has been deleted.`:`${hiddenCount.toLocaleString(numLoc)} من أهدافك مخفية حتى يتجدد الاشتراك. لم يُحذف شيء.`}</p>}
     {goalError&&<p className="notif-error" role="alert">{goalError}</p>}
     {goals.length>0&&<label className="goal-search"><Search size={17}/><input type="search" value={goalQuery} onChange={event=>setGoalQuery(event.target.value)} placeholder={isEn?'Search goals':'ابحث عن هدف'} aria-label={isEn?'Search goals':'ابحث عن هدف'}/><span>{isEn?`${visibleGoals.length} of ${goals.length}`:`${visibleGoals.length.toLocaleString(numLoc)} من ${goals.length.toLocaleString(numLoc)}`}</span></label>}
-    {goals.length===0&&<div className="goal-empty"><Target size={28}/><strong>{isEn?'No goals yet':'لا توجد أهداف بعد'}</strong><p>{isEn?'Add your first goal above.':'أضف هدفك الأول.'}</p></div>}
+    {goals.length===0&&<div className="goal-empty"><Target size={28}/><strong>{isEn?'No goals yet':'لا توجد أهداف بعد'}</strong><p>{isEn?'Start by defining your first goal and intention.':'ابدأ بتحديد أول هدف ونيّة صالحة.'}</p><button type="button" className="primary goal-empty-cta" onClick={()=>setCreateOpen(true)}><Plus size={16} aria-hidden="true"/> {isEn?'Add Goal':'إضافة هدف'}</button></div>}
     {goals.length>0&&visibleGoals.length===0&&<div className="goal-empty"><Search size={26}/><strong>{isEn?'No matching goals':'لا توجد أهداف مطابقة'}</strong><p>{isEn?'Try a different word from the goal title or intention.':'جرّب كلمة أخرى من اسم الهدف أو النية.'}</p></div>}
     <div className="goal-cards">{visibleGoals.map(goal=>{
       const steps=goalSteps(goal);
@@ -324,8 +324,8 @@ export default function StrongGoals({goals,coachSettings,onGoals,canCreate=true,
       </section>;
     })}</div>
     </div>
-    <aside className="strong-goals-aside" aria-label={isEn?'Goal steps by period':'خطوات الأهداف حسب الفترة'}><GoalPeriodCards goals={goals} onGoals={onGoals}/></aside>
+    {goals.length>0&&<aside className="strong-goals-aside" aria-label={isEn?'Goal steps by period':'خطوات الأهداف حسب الفترة'}><GoalPeriodCards goals={goals} onGoals={onGoals}/></aside>}
     </div>
-    <GoalHistory goals={goals}/>
+    {goals.length>0&&<GoalHistory goals={goals}/>}
   </div>;
 }

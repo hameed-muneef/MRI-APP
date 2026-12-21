@@ -40,7 +40,7 @@ html #root .app main.main .hero.home-hero-compact .hero-ayah-label {
   display: inline-block;
   font-size: 12px;
   font-weight: 700;
-  color: #E8C56A;
+  color: var(--rb-gold-on-hero, #CBE6F8);
   letter-spacing: 0.01em;
   line-height: 1.3;
   align-self: flex-start;
@@ -98,8 +98,8 @@ html #root .app main.main .hero.home-hero-compact button.hero-audio-btn {
   min-height: 36px;
   padding: 0;
   border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.24);
-  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(247, 217, 126, 0.36);
+  background: rgba(255, 255, 255, 0.14);
   color: #FFFFFF;
   display: inline-grid;
   place-items: center;
@@ -212,7 +212,7 @@ html #root .app main.main .home-prayer-visual .hpv-bar {
   width: 100%;
   height: 7px;
   border-radius: 999px;
-  background: rgba(15, 92, 69, 0.12);
+  background: rgba(27, 73, 101, 0.12);
   overflow: hidden;
 }
 
@@ -220,7 +220,7 @@ html #root .app main.main .home-prayer-visual .hpv-bar-fill {
   display: block;
   height: 100%;
   border-radius: 999px;
-  background: linear-gradient(90deg, #1B7F5E 0%, #9CA74C 55%, #D9A73E 100%);
+  background: linear-gradient(90deg, var(--rb-ring-start, #1B4965) 0%, var(--rb-ring-mid, #3E7FA6) 55%, var(--rb-ring-end, #4B5EAA) 100%);
   transition: width 0.35s ease;
 }
 
@@ -244,7 +244,7 @@ html #root .app main.main .home-prayer-visual .hpv-ring-svg {
 
 html #root .app main.main .home-prayer-visual .hpv-ring-track {
   fill: none;
-  stroke: rgba(15, 92, 69, 0.13);
+  stroke: rgba(27, 73, 101, 0.14);
   stroke-width: 7;
 }
 
@@ -285,8 +285,8 @@ html #root .app main.main .home-prayer-visual .hpv-ring-time {
 }
 
 html #root .app main.main .home-prayer-visual .hpv-ring-placeholder-icon {
-  color: var(--rb-text-accent, #0F5C45);
-  opacity: 0.65;
+  color: #1B5A8A;
+  opacity: 0.78;
 }
 
 /* 5-Prayer Bottom Timeline */
@@ -324,7 +324,7 @@ html #root .app main.main .home-prayer-visual .hpv-tl-icon {
 }
 
 html #root .app main.main .home-prayer-visual .hpv-tl-item.is-next .hpv-tl-icon {
-  color: #D19A2E;
+  color: #C9911E;
 }
 
 html #root .app main.main .home-prayer-visual .hpv-tl-label {
@@ -341,18 +341,18 @@ html #root .app main.main .home-prayer-visual .hpv-tl-dot {
   width: 5px;
   height: 5px;
   border-radius: 50%;
-  background: rgba(18, 55, 42, 0.2);
+  background: rgba(27, 90, 138, 0.24);
 }
 
 html #root .app main.main .home-prayer-visual .hpv-tl-item.is-passed .hpv-tl-dot {
-  background: #1B7F5E;
+  background: #0F7E5E;
 }
 
 html #root .app main.main .home-prayer-visual .hpv-tl-item.is-next .hpv-tl-dot {
   width: 7px;
   height: 7px;
-  background: #D6A63E;
-  box-shadow: 0 0 0 3px rgba(214, 166, 62, 0.22);
+  background: #DDA431;
+  box-shadow: 0 0 0 3px rgba(221, 164, 49, 0.24);
 }
 
 /* 3. SECTION 3 — Unified Today's Progress & Agenda Card */
@@ -397,13 +397,13 @@ html #root .app main.main .home-unified-agenda button.hua-progress-btn {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 4px 8px;
+  padding: 4px 10px;
   margin: 0;
   min-height: 32px;
-  border: 1px solid var(--rb-border-divider, rgba(18, 55, 42, 0.12));
+  border: 1px solid #D5E2EC;
   border-radius: 999px;
-  background: var(--rb-surface-subtle, rgba(15, 92, 69, 0.05));
-  color: var(--rb-text-secondary, #3B5247);
+  background: #F0F6FA;
+  color: #1B4965;
   font: inherit;
   cursor: pointer;
   flex: none;
@@ -412,8 +412,8 @@ html #root .app main.main .home-unified-agenda button.hua-progress-btn {
 }
 
 html #root .app main.main .home-unified-agenda button.hua-progress-btn:hover {
-  background: rgba(15, 92, 69, 0.1);
-  border-color: rgba(15, 92, 69, 0.24);
+  background: #E4EFF7;
+  border-color: #A8C6DC;
 }
 
 html #root .app main.main .home-unified-agenda .hua-mini-ring {
@@ -432,7 +432,7 @@ html #root .app main.main .home-unified-agenda .hua-mini-ring svg {
 
 html #root .app main.main .home-unified-agenda .hua-mini-track {
   fill: none;
-  stroke: rgba(15, 92, 69, 0.16);
+  stroke: rgba(27, 73, 101, 0.16);
   stroke-width: 2.6;
 }
 
@@ -479,9 +479,9 @@ html #root .app.app main.main .home-today-list.home-unified-agenda li.home-tasks
   width: auto;
   max-width: 100%;
   border-radius: 999px;
-  border: 1px solid rgba(15, 92, 69, 0.16);
-  background: #F0F6F2;
-  color: var(--rb-text-primary, #12372A);
+  border: 1px solid #C6E3D8;
+  background: #F1FAF6;
+  color: var(--rb-text-primary, #102A33);
   position: relative;
 }
 
@@ -508,9 +508,9 @@ html #root .app.app main.main .home-today-list.home-unified-agenda button.home-t
   min-height: 22px;
   padding: 0;
   border-radius: 999px;
-  border: 1.5px solid rgba(15, 92, 69, 0.34);
+  border: 1.5px solid rgba(14, 107, 80, 0.42);
   background: #FFFFFF;
-  color: #0F5C45;
+  color: #0E6B50;
   display: inline-grid;
   place-items: center;
   cursor: pointer;
@@ -525,15 +525,15 @@ html #root .app.app main.main .home-today-list.home-unified-agenda button.home-t
 }
 
 html #root .app.app main.main .home-today-list.home-unified-agenda button.home-task-check.hua-pill-check:hover {
-  background: #0F5C45;
-  border-color: #0F5C45;
+  background: #0E6B50;
+  border-color: #0E6B50;
   color: #FFFFFF;
 }
 
 html #root .app main.main .home-unified-agenda .hua-pill-check-static {
   display: inline-grid;
   place-items: center;
-  color: #0F5C45;
+  color: #0E6B50;
   flex: none;
 }
 
@@ -567,9 +567,9 @@ html #root .app main.main .home-unified-agenda button.hua-more-pill {
   min-height: 36px;
   padding: 5px 10px;
   border-radius: 12px;
-  border: 1px dashed rgba(15, 92, 69, 0.28);
+  border: 1px dashed rgba(27, 73, 101, 0.30);
   background: transparent;
-  color: var(--rb-text-accent, #0F5C45);
+  color: var(--rb-text-accent, #1B4965);
   font-size: 12px;
   font-weight: 700;
   cursor: pointer;
@@ -578,6 +578,50 @@ html #root .app main.main .home-unified-agenda button.hua-more-pill {
 
 html #root .app main.main .home-unified-agenda .hua-empty-row {
   padding: 2px 2px;
+}
+
+html #root .app main.main .home-unified-agenda .hua-empty-state {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: #F4F8FC;
+  border: 1px dashed rgba(27, 73, 101, 0.24);
+}
+
+html #root .app main.main .home-unified-agenda .hua-empty-copy {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #4D6472;
+  line-height: 1.4;
+}
+
+html #root .app main.main .home-unified-agenda button.hua-empty-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 34px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  border: 1px solid #1B4965;
+  background: #1B4965;
+  color: #FFFFFF;
+  font-size: 12.2px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  flex: none;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+html #root .app main.main .home-unified-agenda button.hua-empty-cta:hover {
+  background: #14384F;
+  border-color: #14384F;
+  color: #FFFFFF;
 }
 
 /* Embedded Smart Coach / Overdue Strip inside Section 3 */
@@ -679,14 +723,14 @@ html #root .app main.main .home-unified-agenda button.sc-embedded-dismiss {
   border: 0;
   border-radius: 8px;
   background: transparent;
-  color: #8A6D35;
+  color: #5A6B75;
   display: inline-grid;
   place-items: center;
   cursor: pointer;
 }
 
 html #root .app main.main .home-unified-agenda button.sc-embedded-dismiss:hover {
-  background: rgba(138, 109, 53, 0.14);
+  background: rgba(27, 73, 101, 0.10);
 }
 
 /* 4. SECTION 4 — Quick Access Horizontal Cards (Daily Pathways) */
@@ -730,13 +774,13 @@ html #root .app.app main.main .feature-grid.home-pathways-grid .home-pathway-ico
 }
 
 html #root .app.app main.main .feature-grid.home-pathways-grid .home-pathway-card[data-pathway="coach"] .home-pathway-icon {
-  background: var(--rb-chip-gold-bg, rgba(214, 155, 43, 0.15));
-  color: var(--rb-chip-gold-fg, #B27A14);
+  background: var(--rb-chip-coach-bg, var(--rb-chip-gold-bg, #E8F1FD));
+  color: var(--rb-chip-coach-fg, var(--rb-chip-gold-fg, #2B59A2));
 }
 
 html #root .app.app main.main .feature-grid.home-pathways-grid .home-pathway-card[data-pathway="coach"] .home-pathway-icon :is(svg, path) {
-  color: var(--rb-chip-gold-fg, #B27A14);
-  stroke: var(--rb-chip-gold-fg, #B27A14);
+  color: var(--rb-chip-coach-fg, var(--rb-chip-gold-fg, #2B59A2));
+  stroke: var(--rb-chip-coach-fg, var(--rb-chip-gold-fg, #2B59A2));
 }
 
 html #root .app.app main.main .feature-grid.home-pathways-grid .home-pathway-copy {
@@ -774,15 +818,15 @@ html #root .app.app main.main .home-more-strip button.home-more-chip {
   padding: 5px 10px;
   min-height: 30px;
   border-radius: 999px;
-  border: 1px solid var(--rb-border-card, rgba(18, 55, 42, 0.14));
-  background: var(--rb-surface-card, rgba(255, 255, 255, 0.85));
-  color: var(--rb-text-secondary, #3B5247);
+  border: 1px solid #D5E2EC;
+  background: #FFFFFF;
+  color: #2B4150;
   font-size: 11.5px;
   font-weight: 700;
   line-height: 1.2;
   white-space: nowrap;
   cursor: pointer;
-  box-shadow: none;
+  box-shadow: 0 2px 8px rgba(27, 73, 101, 0.04);
   flex: none;
   width: auto;
   min-width: 0;
@@ -790,12 +834,13 @@ html #root .app.app main.main .home-more-strip button.home-more-chip {
 }
 
 html #root .app main.main .home-more-strip button.home-more-chip:hover {
-  border-color: var(--rb-border-card-hover, #9EC4AC);
-  color: var(--rb-text-primary, #12372A);
+  background: #F0F6FA;
+  border-color: #A8C6DC;
+  color: #16232B;
 }
 
 html #root .app main.main .home-more-strip button.home-more-chip svg {
-  color: var(--rb-text-accent, #0F5C45);
+  color: var(--rb-text-accent, #1B4965);
   flex: none;
 }
 
@@ -810,12 +855,21 @@ html[data-theme="dark"] #root .app main.main .home-prayer-visual .hpv-ring-track
   stroke: rgba(238, 243, 248, 0.14);
 }
 
+html[data-theme="dark"] #root .app main.main .home-prayer-visual .hpv-ring-placeholder-icon {
+  color: #DFB868;
+  opacity: 0.85;
+}
+
 html[data-theme="dark"] #root .app main.main .home-prayer-visual .hpv-tl-item {
   color: #B4C2CF;
 }
 
 html[data-theme="dark"] #root .app main.main .home-prayer-visual .hpv-tl-item.is-next {
   color: #84D4BC;
+}
+
+html[data-theme="dark"] #root .app main.main .home-prayer-visual .hpv-tl-item.is-next .hpv-tl-icon {
+  color: #E5BE67;
 }
 
 html[data-theme="dark"] #root .app main.main .home-prayer-visual .hpv-tl-dot {
@@ -873,6 +927,26 @@ html[data-theme="dark"] #root .app.app main.main .home-today-list.home-unified-a
 html[data-theme="dark"] #root .app.app main.main .home-today-list.home-unified-agenda button.hua-more-pill {
   border-color: rgba(126, 208, 184, 0.34);
   color: #84D4BC;
+}
+
+html[data-theme="dark"] #root .app.app main.main .home-today-list.home-unified-agenda .hua-empty-state {
+  background: #16231F;
+  border-color: rgba(126, 212, 181, 0.24);
+}
+
+html[data-theme="dark"] #root .app.app main.main .home-today-list.home-unified-agenda .hua-empty-copy {
+  color: #A2B5B2;
+}
+
+html[data-theme="dark"] #root .app.app main.main .home-today-list.home-unified-agenda button.hua-empty-cta {
+  background: #1F7A5E;
+  border-color: #1F7A5E;
+  color: #FFFFFF;
+}
+
+html[data-theme="dark"] #root .app.app main.main .home-today-list.home-unified-agenda button.hua-empty-cta:hover {
+  background: #269271;
+  border-color: #269271;
 }
 
 html[data-theme="dark"] #root .app.app main.main .home-today-list.home-unified-agenda .sc-embedded-strip {

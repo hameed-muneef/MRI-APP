@@ -11,19 +11,19 @@ html:root:root:root[data-theme="light"] #root .app.app main.main .feature-card[d
 html:root:root:root[data-theme="light"] #root .app.app main.main .feature-card[data-view="qibla"],
 html:root:root:root[data-theme="light"] #root .app.app main.main .home-achievement-entry,
 html:root:root:root[data-theme="light"] #root .app.app main.main .wide-card[data-section="haramain"],
-html:root:root:root[data-theme="light"] #root .app.app main.main .wide-card[data-section="accountability"] { --ac:#C9BEA4; --ac-ink:#244638; --ac-bg:#FFFDF7; }
+html:root:root:root[data-theme="light"] #root .app.app main.main .wide-card[data-section="accountability"] { --ac:#CFE0EC; --ac-ink:#1B4965; --ac-bg:#F0F6FA; }
 
-html:root:root:root[data-theme="light"] #root .app.app main.main :is(.home-next-card, .feature-card, .wide-card, .home-achievement-entry, .home-today-list, .home-today-entry, .home-admin-entry, .home-date-bar, .panel, .coach-today, .goal-coach-card, .goal-card, .wird-card, .today-task-card, .weekly-task, .weekly-unscheduled-card, .qibla-card, .qibla-steps, .qm-card):not(.quran-mushaf):not(.quran-search):not(.quran-reader-toolbar):not(.qm-mushaf-card) {
+html:root:root:root[data-theme="light"] #root .app.app main.main:not([data-section="accountability"]):not([data-section="tazkiya"]):not(:has(.home-date-bar)):not(:has(.settings-hub)) :is(.home-next-card, .feature-card, .wide-card, .home-achievement-entry, .home-today-list, .home-today-entry, .home-admin-entry, .home-date-bar, .panel, .coach-today, .goal-coach-card, .goal-card, .wird-card, .today-task-card, .weekly-task, .weekly-unscheduled-card, .qibla-card, .qibla-steps, .qm-card):not(.quran-mushaf):not(.quran-search):not(.quran-reader-toolbar):not(.qm-mushaf-card) {
   border: 1.5px solid #C9BEA4 !important;
   border-inline-start: 1.5px solid #C9BEA4 !important;
   background: #FFFDF7 !important;
 }
 
-html:root:root:root[data-theme="light"] #root .app.app main.main :is(.coach-today, .goal-coach-card, .home-date-bar) {
+html:root:root:root[data-theme="light"] #root .app.app main.main:not(:has(.home-date-bar)) :is(.coach-today, .goal-coach-card, .home-date-bar) {
   background: linear-gradient(180deg, #FFFFFF 0%, #F4F8FE 100%) !important;
 }
 
-html:root:root:root[data-theme="light"] #root .app.app main.main :is(.home-next-card, .feature-card, .wide-card, .home-achievement-entry, .home-today-list, .home-today-entry, .home-admin-entry, .today-task-card):hover {
+html:root:root:root[data-theme="light"] #root .app.app main.main:not(:has(.home-date-bar)) :is(.home-next-card, .feature-card, .wide-card, .home-achievement-entry, .home-today-list, .home-today-entry, .home-admin-entry, .today-task-card):hover {
   background: #F4F8FE !important;
   border-color: #244638 !important;
 }
@@ -40,7 +40,7 @@ html:root:root:root[data-theme="dark"] #root .app.app main.main .feature-card[da
 html:root:root:root[data-theme="dark"] #root .app.app main.main .feature-card[data-view="qibla"] { --ac:#A9C7B4; --ac-ink:#A9C7B4; --ac-bg:#3A332B; }
 html:root:root:root[data-theme="dark"] #root .app.app main.main .home-achievement-entry:not(.hua-progress-btn),
 html:root:root:root[data-theme="dark"] #root .app.app main.main .wide-card[data-section="haramain"]:not(.home-more-chip) { --ac:#E2C06E; --ac-ink:#E2C06E; --ac-bg:#3A332B; }
-html:root:root:root[data-theme="dark"] #root .app.app main.main .wide-card[data-section="accountability"]:not(.home-more-chip) { --ac:#9BDCC4; --ac-ink:#9BDCC4; --ac-bg:#3A332B; }
+html:root:root:root[data-theme="dark"] #root .app.app main.main .wide-card[data-section="accountability"]:not(.home-more-chip) { --ac:#7ED0B8; --ac-ink:#7ED0B8; --ac-bg:#16231F; }
 html[data-theme="dark"]:root:root:root #root .app.app main.main .home-next-card-prayer,
 html[data-theme="dark"]:root:root:root #root .app.app main.main .feature-card[data-view="week"],
 html[data-theme="dark"]:root:root:root #root .app.app main.main .wide-card[data-section="quran"]:not(.home-more-chip),
@@ -84,31 +84,31 @@ html[data-theme="dark"]:root:root:root #root .app.app main.main .feature-card[da
 html[data-theme="dark"]:root:root:root #root .app.app main.main .feature-card[data-view="month"] :is(.home-next-icon,.feature-icon,.wide-icon,.home-today-icon),
 html[data-theme="dark"]:root:root:root #root .app.app main.main .feature-card[data-view="qibla"] :is(.home-next-icon,.feature-icon,.wide-icon,.home-today-icon),
 html[data-theme="dark"]:root:root:root #root .app.app main.main .wide-card[data-section="accountability"] :is(.home-next-icon,.feature-icon,.wide-icon,.home-today-icon) { color:var(--ac-ink) !important; border-color:color-mix(in srgb,var(--ac) 45%,transparent) !important; }
-html[data-theme="light"]:root:root:root #root .app.app main.main :is(.home-next-card, .feature-card, .wide-card, .home-achievement-entry, .home-today-list, .home-today-entry, .home-admin-entry) :is(.home-next-icon,.feature-icon,.wide-icon,.home-today-icon,.home-admin-icon) {
+html[data-theme="light"]:root:root:root #root .app.app main.main:not(:has(.home-date-bar)) :is(.home-next-card, .feature-card, .wide-card, .home-achievement-entry, .home-today-list, .home-today-entry, .home-admin-entry) :is(.home-next-icon,.feature-icon,.wide-icon,.home-today-icon,.home-admin-icon) {
   background:#EFE9DA !important;
   color:#244638 !important;
   border:1px solid #D5CBB6 !important;
 }
 /* الثلاثية المتناسقة للأيقونات في الوضع النهاري (أزرق ملكي + تيل بحري للقرآن والعبادة + ذهبي دافئ للإنجاز والحرمين والتنبيهات) */
-html[data-theme="light"]:root:root:root #root .app.app main.main :is(.home-next-card-prayer, .wide-card[data-section="quran"], .feature-card[data-view="mosques"]) :is(.home-next-icon,.feature-icon,.wide-icon),
+html[data-theme="light"]:root:root:root #root .app.app main.main:not(:has(.home-date-bar)) :is(.home-next-card-prayer, .wide-card[data-section="quran"], .feature-card[data-view="mosques"]) :is(.home-next-icon,.feature-icon,.wide-icon),
 html[data-theme="light"]:root:root:root #root .app.app main.main .wird-flower {
   background:#EAF6F6 !important;
   color:#136F75 !important;
   border:1px solid #B2DCDE !important;
 }
-html[data-theme="light"]:root:root:root #root .app.app main.main :is(.home-next-card-reminders, .home-achievement-entry, .wide-card[data-section="haramain"]) :is(.home-next-icon,.wide-icon,.home-today-icon),
+html[data-theme="light"]:root:root:root #root .app.app main.main:not(:has(.home-date-bar)) :is(.home-next-card-reminders, .home-achievement-entry, .wide-card[data-section="haramain"]) :is(.home-next-icon,.wide-icon,.home-today-icon),
 html[data-theme="light"]:root:root:root #root .app.app main.main .coach-today-icon {
   background:#FBF5E6 !important;
   color:#8F6210 !important;
   border:1px solid #E4CFA0 !important;
 }
-html[data-theme="light"]:root:root:root #root .app.app main.main .home-date-bar svg { color:#244638 !important; }
-html[data-theme="light"]:root:root:root #root .app.app main.main .home-greg-date::before { color:#C8A04A !important; }
-html[data-theme="light"]:root:root:root #root .app.app main.main .home-task-dot { background:#244638 !important; }
+html[data-theme="light"]:root:root:root #root .app.app main.main:not(:has(.home-date-bar)) .home-date-bar svg { color:#244638 !important; }
+html[data-theme="light"]:root:root:root #root .app.app main.main:not(:has(.home-date-bar)) .home-greg-date::before { color:#C8A04A !important; }
+html[data-theme="light"]:root:root:root #root .app.app main.main:not(:has(.home-date-bar)) .home-task-dot { background:#244638 !important; }
 html[data-theme="light"]:root:root:root #root .app.app main.main .home-tasks-row-overdue .home-task-dot { background:#B8423B !important; }
 html[data-theme="light"]:root:root:root #root .app.app main.main .home-task-overdue { color:#B8423B !important; }
-html[data-theme="light"]:root:root:root #root .app.app main.main .progress-track { background:#EFE9DA !important; }
-html[data-theme="light"]:root:root:root #root .app.app main.main .progress-track > div { background:#244638 !important; }
+html[data-theme="light"]:root:root:root #root .app.app main.main:not(:has(.home-date-bar)) .progress-track { background:#EFE9DA !important; }
+html[data-theme="light"]:root:root:root #root .app.app main.main:not(:has(.home-date-bar)) .progress-track > div { background:#244638 !important; }
 html[data-theme="light"]:root:root:root #root .app.app main.main :is(.wird-card.is-complete, .goal-card.is-complete) .progress-track > div { background:#1E6F5C !important; }
 html[data-theme="light"]:root:root:root #root .app.app main.main .wird-done-label { color:#1E6F5C !important; font-weight:700; background:transparent !important; border:0 !important; padding:0; }
 /* قوائم القرآن: في النهاري أبيض مع إطار أزرق 1.5px، وأيقونات من الثلاثية المتناسقة، وفي الليلي تيل كما هو */
@@ -362,7 +362,6 @@ html[data-theme="light"]:root:root:root #root .app.app main.main .today-tasks-vi
 html[data-theme="light"]:root:root:root #root .app.app main.main .strong-goals-overview,
 html[data-theme="light"]:root:root:root #root .app.app main.main .goal-create,
 html[data-theme="light"]:root:root:root #root .app.app main.main .goal-search,
-html[data-theme="light"]:root:root:root #root .app.app main.main .goal-empty,
 html[data-theme="light"]:root:root:root #root .app.app main.main .goal-plan-card,
 html[data-theme="light"]:root:root:root #root .app.app main.main .goal-period-card,
 html[data-theme="light"]:root:root:root #root .app.app main.main .goal-history {
@@ -409,14 +408,15 @@ html[data-theme="light"]:root:root:root #root .app.app main.main .strong-goals .
   border-color: #C9BEA4 !important;
 }
 html[data-theme="light"]:root:root:root #root .app.app main.main .strong-goals button.primary {
-  background: #244638 !important;
+  background: #1B4965 !important;
   background-image: none !important;
-  border: 1.5px solid #1D3B2F !important;
+  border: 1.5px solid #1B4965 !important;
   color: #FFFFFF !important;
   border-radius: 12px !important;
 }
 html[data-theme="light"]:root:root:root #root .app.app main.main .strong-goals button.primary:hover {
-  background: #1D3B2F !important;
+  background: #14384F !important;
+  border-color: #14384F !important;
 }
 html[data-theme="light"]:root:root:root #root .app.app main.main .goal-step-number {
   background: #EAF6F6 !important;

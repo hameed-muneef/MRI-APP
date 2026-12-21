@@ -111,17 +111,17 @@ html:root:root:root:root:root[data-theme] #root .app.app main.main:has(.home-dat
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.28) !important;
 }
 html:root:root:root:root:root[data-theme] #root .app.app main.main:has(.home-date-bar) .hero .hero-ayah-ref {
-  color: #E7F5EE !important;
+  color: var(--rb-hero-sub, #E7F5EE) !important;
 }
 html:root:root:root:root:root[data-theme] #root .app.app main.main:has(.home-date-bar) .hero .hero-btn {
-  background: #DFBA56 !important;
-  border: 1px solid #F0D27A !important;
-  color: #102B20 !important;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22) !important;
+  background: var(--rb-hero-btn-bg, #DFBA56) !important;
+  border: 1px solid var(--rb-hero-btn-border, #F0D27A) !important;
+  color: var(--rb-hero-btn-fg, #102B20) !important;
+  box-shadow: 0 4px 12px rgba(10, 32, 48, 0.22) !important;
 }
 html:root:root:root:root:root[data-theme] #root .app.app main.main:has(.home-date-bar) .hero .hero-btn :is(svg, path) {
-  color: #102B20 !important;
-  stroke: #102B20 !important;
+  color: var(--rb-hero-btn-fg, #102B20) !important;
+  stroke: var(--rb-hero-btn-fg, #102B20) !important;
 }
 
 /* ---------- 3. Spacing Rhythm Between Home Cards ---------- */

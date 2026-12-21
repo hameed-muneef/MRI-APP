@@ -3,6 +3,7 @@
 export const HAS_MARKERS: Record<string, string> = {
   'has-22917405': ".mf-reading-dock.has-mini-player",
   'has-30a5232b': ".mf-sheet-backdrop",
+  'has-34c7d7db': ".settings-hub",
   'has-34d8aa3f': ".hifz-actions-docked",
   'has-3909df78': ".mf-shell",
   'has-45824088': ".planned-activity-add",

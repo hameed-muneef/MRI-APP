@@ -134,7 +134,7 @@ test.describe('Upcoming Reminders, Alarms & Settings Mobile Redesign', () => {
     // 8. Tab 3: الأذان والصلوات — unified muezzin + collapsible per-prayer customization
     await page.locator('.settings-tabs button[role="tab"]', {hasText: 'الأذان'}).click();
     const adhanSettings = page.locator('details.pgp-adhan-collapse');
-    if ((await adhanSettings.getAttribute('open')) === null) {
+    if ((await adhanSettings.count()) > 0 && (await adhanSettings.getAttribute('open')) === null) {
       await adhanSettings.locator('> summary').click();
     }
     await expect(page.locator('#unified-muezzin-select')).toBeVisible();

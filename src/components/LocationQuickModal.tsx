@@ -128,6 +128,23 @@ export default function LocationQuickModal({
       clearManualLocation();
       const res = await refreshDeviceLocation({ timeout: 15000 });
       if (!res.ok) {
+        if (!native) {
+          const { resolveApproximateWebLocation, shouldAutoFallbackOnWeb } = await import('../lib/approx-location');
+          if (shouldAutoFallbackOnWeb(res)) {
+            const approx = await resolveApproximateWebLocation(isEn, currentPrayerLocation);
+            if (approx) {
+              setManualLocation(approx.location.latitude, approx.location.longitude, approx.label);
+              onPrayerLocation?.(approx.location);
+              notify?.(
+                isEn
+                  ? `Approximate location set to ${approx.label} — you can change your city anytime.`
+                  : `تم تحديد موقعك التقريبي (${approx.label}) تلقائيًا — يمكنك تعديل المدينة في أي وقت.`,
+              );
+              onClose();
+              return;
+            }
+          }
+        }
         setIssue(locationResultToIssue(res));
         return;
       }
@@ -153,7 +170,7 @@ export default function LocationQuickModal({
     } finally {
       setBusy(false);
     }
-  }, [currentPrayerLocation, isEn, notify, onClose, onPrayerLocation]);
+  }, [currentPrayerLocation, isEn, native, notify, onClose, onPrayerLocation]);
 
   useEffect(() => {
     if (!open) return;

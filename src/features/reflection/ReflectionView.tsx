@@ -477,14 +477,16 @@ export default function ReflectionView({reflections, onAdd, onEdit, onDelete, na
               );
             })}
           </div>
-          <div className="muhasaba-streak-pill" aria-live="polite">
-            <span aria-hidden="true">🔥</span>
-            <span>
-              {isEn
-                ? `${stats.streak}-day streak • ${dailyReadinessPct}% today`
-                : `سلسلة ${stats.streak.toLocaleString('ar')} أيام متتالية • ${dailyReadinessPct.toLocaleString('ar')}٪ إنجاز اليوم`}
-            </span>
-          </div>
+          {(stats.streak > 0 || dailyReadinessPct > 0 || activeDates.size > 0) && (
+            <div className="muhasaba-streak-pill" aria-live="polite">
+              <span aria-hidden="true">🔥</span>
+              <span>
+                {isEn
+                  ? `${stats.streak}-day streak • ${dailyReadinessPct}% today`
+                  : `سلسلة ${stats.streak.toLocaleString('ar')} أيام متتالية • ${dailyReadinessPct.toLocaleString('ar')}٪ إنجاز اليوم`}
+              </span>
+            </div>
+          )}
         </section>
 
         <section className="panel" aria-label={isEn ? 'Quick daily checklist' : 'ميزان اليوم السريع'}>

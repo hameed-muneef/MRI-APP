@@ -91,16 +91,15 @@ html[data-theme="light"] #root .app .panel {
   border-color: var(--hm-border) !important;
 }
 
-html[data-theme="light"] #root .app .settings-tabs button.active,
 html[data-theme="light"] #root .app .notif-subtabs button.active,
-html[data-theme="light"] #root .app .switch-row button.selected,
-html[data-theme="light"] #root .app .primary {
+html[data-theme="light"] #root .app main.main:not([data-section="accountability"]):not([data-section="tazkiya"]):not(:has(.home-date-bar)):not(:has(.settings-hub)) .switch-row button.selected,
+html[data-theme="light"] #root .app main.main:not([data-section="accountability"]):not([data-section="tazkiya"]):not(:has(.home-date-bar)):not(:has(.settings-hub)) .primary {
   background: #1E6F5C !important;
   border-color: #1E6F5C !important;
   color: #FFFFFF !important;
 }
 
-html[data-theme="light"] #root .app .primary:hover {
+html[data-theme="light"] #root .app main.main:not([data-section="accountability"]):not([data-section="tazkiya"]):not(:has(.home-date-bar)):not(:has(.settings-hub)) .primary:hover {
   background: #175A4A !important;
 }
 
@@ -142,7 +141,7 @@ html[data-theme="light"] #root .app .hint {
   color: #566360 !important;
 }
 
-html[data-theme="light"] #root .app .soft-btn {
+html[data-theme="light"] #root .app main.main:not([data-section="accountability"]):not([data-section="tazkiya"]):not(:has(.home-date-bar)):not(:has(.settings-hub)) .soft-btn {
   background: var(--hm-surface-2) !important;
   color: #1E6F5C !important;
 }
@@ -209,20 +208,20 @@ html[data-theme="light"] #root .app .quran-journey {
 
 /* ---------- Segmented controls: tan containers -> pale blue ---------- */
 html[data-theme="light"] #root .app .section-subnav,
-html[data-theme="light"] #root .app .switch-row,
+html[data-theme="light"] #root .app main.main:not([data-section="accountability"]):not([data-section="tazkiya"]) .switch-row,
 html[data-theme="light"] #root .app .settings-tabs {
   background: var(--hm-surface-2) !important;
   border-color: var(--hm-border) !important;
 }
 
 html[data-theme="light"] #root .app .section-subnav button,
-html[data-theme="light"] #root .app .switch-row button,
+html[data-theme="light"] #root .app main.main:not([data-section="accountability"]):not([data-section="tazkiya"]) .switch-row button,
 html[data-theme="light"] #root .app .settings-tabs button {
   color: #566360 !important;
 }
 
 html[data-theme="light"] #root .app .section-subnav button.active,
-html[data-theme="light"] #root .app .switch-row button.selected {
+html[data-theme="light"] #root .app main.main:not([data-section="accountability"]):not([data-section="tazkiya"]) .switch-row button.selected {
   background: #FFFFFF !important;
   color: #1E6F5C !important;
 }
@@ -289,9 +288,8 @@ html[data-theme="dark"] #root .app main.main[data-section] {
   --section-on-strong: #0D1722 !important;
 }
 
-html[data-theme="dark"] #root .app .settings-tabs button.active,
 html[data-theme="dark"] #root .app .notif-subtabs button.active,
-html[data-theme="dark"] #root .app .switch-row button.selected {
+html[data-theme="dark"] #root .app main.main:not([data-section="accountability"]):not([data-section="tazkiya"]) .switch-row button.selected {
   background: var(--hm-surface-2) !important;
   border-color: var(--hm-border) !important;
   color: #F3EFE4 !important;

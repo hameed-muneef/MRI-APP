@@ -22,19 +22,6 @@ export type State={coachSettings?:CoachSettings;courseCoach?:CourseCoach;dayPlan
 
 export const today=()=>new Date().toLocaleDateString('en-CA');
 
-const LEGACY_SEED_TASK_TITLES: Record<string, string> = {
-  d1: 'قراءة ما تيسر من القرآن',
-  d2: 'أذكار الصباح',
-  d3: 'وقت للأسرة',
-  w1: 'صلة رحم أو زيارة قريب',
-  m1: 'مراجعة أهداف الشهر',
-};
-
-const LEGACY_SEED_WIRD_TITLES: Record<string, string> = {
-  z1: 'الاستغفار',
-  z2: 'الصلاة على النبي ﷺ',
-};
-
 export function createSeed():State{
   return {tasks:[],goals:[],wirds:[],reflections:[],lessonStep:0,prayers:{},quran:createQuranState()};
 }
@@ -91,10 +78,10 @@ export function loadFromRaw(raw:string|null):State{
     }
     const seed=createSeed();
     const droppedKeys=new Set(report.dropped.map(entry=>entry.split(' ')[0]));
-    const tasks=(x.tasks??[]).filter(t=>!(LEGACY_SEED_TASK_TITLES[t.id]===t.title && !t.done));
+    const tasks=x.tasks??[];
     const wirds=droppedKeys.has('wirds')
       ? seed.wirds
-      : normalizeWirds((x.wirds||[]).filter(w=>!(LEGACY_SEED_WIRD_TITLES[w.id]===w.title && w.count===0)));
+      : normalizeWirds(x.wirds||[]);
     return {
       ...seed,
       ...x,

@@ -334,6 +334,7 @@ export default function NotificationSettings({
             onPrayerLocation={onPrayerLocation}
             onOpenLicenses={onOpenLicenses}
             prayerTimes={prayerTimes}
+            showGpsHero={focusTarget === 'prayer'}
           />
         </section>
         {extraAdhanContent}

@@ -190,22 +190,23 @@ textarea {
   border-radius: 999px;
   display: inline-block;
 }
-.refl-dot-swatch.is-done { background: #0C4A34; }
-.refl-dot-swatch.is-repented { background: #DDA13E; }
-.refl-dot-swatch.is-empty { background: transparent; border: 1.5px solid #B6C0BA; }
+.refl-dot-swatch.is-done { background: #0E6B50; }
+.refl-dot-swatch.is-repented { background: #DDA431; }
+.refl-dot-swatch.is-empty { background: transparent; border: 1.5px solid #B8D0E0; }
 
-/* ── Tazkiyah (زكّ نفسك) Redesign ── */
+/* ── Tazkiyah (زكّ نفسك): Emerald Green · Royal Blue · Radiant Gold · Pure White ── */
 .tazkiyah-hero {
   position: relative;
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
-  padding: 1.2rem 1.1rem;
+  padding: 1.25rem 1.15rem;
   margin-bottom: 1rem;
-  border-radius: 18px;
-  background: linear-gradient(145deg, #0C4A34 0%, #165B42 100%);
+  border-radius: 20px;
+  background: linear-gradient(135deg, #0A4A3A 0%, #0E5C4C 48%, #154A76 100%);
+  border: 1px solid rgba(235, 194, 96, 0.52);
   color: #FFFFFF;
-  box-shadow: 0 8px 24px rgba(12, 74, 52, 0.18);
+  box-shadow: 0 10px 26px rgba(10, 56, 68, 0.22);
 }
 
 .tazkiyah-hero-top {
@@ -219,10 +220,11 @@ textarea {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  padding: 0.25rem 0.65rem;
+  padding: 0.28rem 0.72rem;
   border-radius: 999px;
-  background: rgba(221, 161, 62, 0.22);
-  color: #F6DFA2;
+  background: rgba(244, 206, 106, 0.18);
+  border: 1px solid rgba(244, 206, 106, 0.45);
+  color: #F9DF8B;
   font-size: 0.76rem;
   font-weight: 700;
 }
@@ -230,33 +232,33 @@ textarea {
 .tazkiyah-hero-day {
   font-size: 0.82rem;
   font-weight: 700;
-  color: rgba(251, 248, 242, 0.9);
+  color: #F6E2A6;
   font-variant-numeric: tabular-nums;
 }
 
 .tazkiyah-hero h2 {
   margin: 0;
-  font-size: 1.15rem;
+  font-size: 1.16rem;
   font-weight: 800;
   color: #FFFFFF;
-  line-height: 1.4;
+  line-height: 1.42;
 }
 
 .tazkiyah-hero p {
   margin: 0;
   font-size: 0.88rem;
-  line-height: 1.55;
-  color: rgba(251, 248, 242, 0.9);
+  line-height: 1.58;
+  color: rgba(244, 250, 252, 0.92);
 }
 
 .tazkiyah-hero-btn {
   align-self: flex-start;
   min-height: 44px;
-  padding: 0.6rem 1.15rem;
-  border: 0;
-  border-radius: 12px;
-  background: #DDA13E;
-  color: #163026;
+  padding: 0.62rem 1.2rem;
+  border: 1px solid rgba(255, 245, 214, 0.55);
+  border-radius: 13px;
+  background: linear-gradient(135deg, #F4CE6A 0%, #DCA32E 100%);
+  color: #0E2D24;
   font-family: inherit;
   font-size: 0.9rem;
   font-weight: 800;
@@ -264,18 +266,19 @@ textarea {
   align-items: center;
   gap: 0.45rem;
   cursor: pointer;
+  box-shadow: 0 5px 14px rgba(10, 28, 40, 0.24);
 }
 
 .tazkiyah-hero-btn.is-done {
-  background: rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.16);
   color: #FFFFFF;
-  border: 1px solid rgba(255, 255, 255, 0.35);
+  border: 1px solid rgba(244, 206, 106, 0.55);
 }
 
 .tazkiyah-remedies-wrap {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: 0.55rem;
   margin-bottom: 1rem;
 }
 
@@ -283,7 +286,7 @@ textarea {
   margin: 0;
   font-size: 0.98rem;
   font-weight: 800;
-  color: #15251E;
+  color: #102A33;
 }
 
 .tazkiyah-chips {
@@ -301,21 +304,24 @@ textarea {
 .tazkiyah-chip {
   flex: 0 0 auto;
   min-height: 38px;
-  padding: 0.35rem 0.9rem;
+  padding: 0.35rem 0.95rem;
   border-radius: 999px;
-  border: 1px solid #DFD7C5;
-  background: #FBF8F2;
-  color: #163C2E;
+  border: 1px solid #C8DDF0;
+  background: #FFFFFF;
+  color: #1B5A8A;
   font-family: inherit;
   font-size: 0.85rem;
   font-weight: 700;
   cursor: pointer;
   white-space: nowrap;
+  box-shadow: 0 2px 8px rgba(16, 62, 86, 0.04);
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
 }
 
 .tazkiyah-chip:hover {
-  border-color: #0C4A34;
-  background: #ECF3EF;
+  border-color: #0E6B50;
+  background: #EAF7F2;
+  color: #0E6B50;
 }
 
 .tazkiyah-summary-grid {
@@ -329,33 +335,38 @@ textarea {
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
-  padding: 0.9rem 0.95rem;
-  border-radius: 15px;
-  background: #FBF8F2;
-  border: 1px solid #E5DCC8;
+  padding: 0.95rem 1rem;
+  border-radius: 16px;
+  background: #FFFFFF;
+  border: 1px solid #BEE4D6;
+  box-shadow: 0 4px 14px rgba(16, 62, 86, 0.05);
   text-align: start;
   cursor: pointer;
 }
 
+.tazkiyah-summary-card.is-takhliyah {
+  border-color: #C5DCEF;
+}
+
 .tazkiyah-summary-card strong {
   font-size: 0.95rem;
-  color: #15251E;
+  color: #102A33;
 }
 
 .tazkiyah-summary-card span {
-  font-size: 1.45rem;
+  font-size: 1.48rem;
   font-weight: 800;
-  color: #0C4A34;
+  color: #0E6B50;
   font-variant-numeric: tabular-nums;
 }
 
 .tazkiyah-summary-card.is-takhliyah span {
-  color: #A37219;
+  color: #1B5A8A;
 }
 
 .tazkiyah-summary-card small {
   font-size: 0.76rem;
-  color: #5C6962;
+  color: #4E6776;
 }
 
 .tazkiyah-ishraqah {
@@ -364,10 +375,10 @@ textarea {
   gap: 0.55rem;
   padding: 1rem 1.05rem;
   margin-bottom: 1rem;
-  border-radius: 16px;
-  background: #FBF8F2;
-  border: 1px solid #E5DCC8;
-  border-inline-start: 4px solid #DDA13E;
+  border-radius: 18px;
+  background: linear-gradient(180deg, #FFFDF6 0%, #FFFFFF 100%);
+  border: 1px solid #E8CA7A;
+  box-shadow: 0 4px 16px rgba(196, 138, 24, 0.08);
 }
 
 .tazkiyah-ishraqah-head {
@@ -379,19 +390,19 @@ textarea {
 
 .tazkiyah-ishraqah-head strong {
   font-size: 0.92rem;
-  color: #0C4A34;
+  color: #8A5C05;
 }
 
 .tazkiyah-ishraqah p {
   margin: 0;
-  font-size: 0.9rem;
-  line-height: 1.65;
-  color: #1F2D27;
+  font-size: 0.92rem;
+  line-height: 1.68;
+  color: #102A33;
 }
 
 .tazkiyah-ishraqah small {
   font-size: 0.78rem;
-  color: #5C6962;
+  color: #546B78;
 }
 
 .tazkiyah-wirds-head {
@@ -446,25 +457,25 @@ textarea {
   align-items: center;
   justify-content: space-between;
   gap: 0.65rem;
-  padding: 0.65rem 0.85rem;
+  padding: 0.68rem 0.9rem;
   margin-top: 0.5rem;
-  border-radius: 14px;
-  background: rgba(251, 248, 242, 0.96);
-  border: 1px solid #E2D9C6;
-  box-shadow: 0 -4px 16px rgba(12, 74, 52, 0.08);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid #D3E3EE;
+  box-shadow: 0 -4px 18px rgba(16, 62, 86, 0.08);
   backdrop-filter: blur(8px);
 }
 
 /* ── Dark Mode ── */
 :root[data-theme='dark'] .ux-sheet {
-  background: #172620;
+  background: #142322;
   color: #F2EFE7;
 }
 :root[data-theme='dark'] .ux-sheet-handle {
   background: rgba(242, 239, 231, 0.25);
 }
 :root[data-theme='dark'] .ux-sheet-head {
-  border-bottom-color: #2D453B;
+  border-bottom-color: #263E3A;
 }
 :root[data-theme='dark'] .ux-sheet-head h3,
 :root[data-theme='dark'] .tazkiyah-section-title,
@@ -473,33 +484,55 @@ textarea {
   color: #F2EFE7;
 }
 :root[data-theme='dark'] .ux-sheet-close {
-  background: #1E322A;
-  border-color: #365246;
+  background: #1B302C;
+  border-color: #315049;
   color: #F2EFE7;
 }
 :root[data-theme='dark'] .tazkiyah-chip,
 :root[data-theme='dark'] .tazkiyah-summary-card,
-:root[data-theme='dark'] .tazkiyah-ishraqah,
 :root[data-theme='dark'] .coach-quick-chip {
-  background: #1A2923;
-  border-color: #304A3F;
-  color: #E7EFEA;
+  background: #142322;
+  border-color: #27444A;
+  color: #D7ECFA;
 }
-:root[data-theme='dark'] .tazkiyah-summary-card span,
+:root[data-theme='dark'] .tazkiyah-summary-card {
+  border-color: rgba(126, 208, 184, 0.26);
+}
+:root[data-theme='dark'] .tazkiyah-summary-card.is-takhliyah {
+  border-color: rgba(132, 194, 248, 0.28);
+}
+:root[data-theme='dark'] .tazkiyah-ishraqah {
+  background: linear-gradient(180deg, rgba(223, 184, 104, 0.09) 0%, #142322 100%);
+  border-color: rgba(223, 184, 104, 0.34);
+  color: #F2EFE7;
+}
+:root[data-theme='dark'] .tazkiyah-hero-btn {
+  background: linear-gradient(135deg, #F4CE6A 0%, #DCA32E 100%);
+  color: #0E2D24;
+}
+:root[data-theme='dark'] .tazkiyah-summary-card span {
+  color: #7ED0B8;
+}
 :root[data-theme='dark'] .tazkiyah-ishraqah-head strong {
-  color: #6EC8A7;
+  color: #F0C964;
 }
 :root[data-theme='dark'] .tazkiyah-summary-card.is-takhliyah span {
-  color: #E6C16C;
+  color: #84C2F8;
 }
 :root[data-theme='dark'] .tazkiyah-summary-card small,
 :root[data-theme='dark'] .tazkiyah-ishraqah small,
 :root[data-theme='dark'] .refl-dot-legend {
-  color: #B4C3BB;
+  color: #B4C6C1;
+}
+:root[data-theme='dark'] .refl-dot-swatch.is-done {
+  background: #3CA37D;
+}
+:root[data-theme='dark'] .refl-dot-swatch.is-repented {
+  background: #F0C964;
 }
 :root[data-theme='dark'] .refl-sticky-footer {
-  background: rgba(23, 38, 32, 0.96);
-  border-color: #304A3F;
+  background: rgba(20, 35, 34, 0.96);
+  border-color: rgba(223, 184, 104, 0.2);
 }
 :root[data-theme='dark'] .coach-quick-chip.is-active {
   background: #1E7E5B;
@@ -523,16 +556,17 @@ html:root:root:root:root:root[data-theme] #root .app.app main.main .tazkiyah-her
   color: #FFFFFF;
 }
 
-/* ── Muhasaba (المحاسبة) Mockup Upgrade ── */
+/* ── Muhasaba (المحاسبة): Emerald Green · Royal Blue · Radiant Gold · Pure White ── */
 .muhasaba-top-card {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.7rem;
-  padding: 0.85rem 0.6rem;
-  border-radius: 16px;
-  background: #FBF8F2;
-  border: 1px solid #E4DCCB;
+  gap: 0.72rem;
+  padding: 0.95rem 0.7rem;
+  border-radius: 18px;
+  background: linear-gradient(135deg, #F2FBF7 0%, #FFFFFF 50%, #EFF6FC 100%);
+  border: 1px solid #C8DDF0;
+  box-shadow: 0 5px 18px rgba(16, 62, 86, 0.06);
   margin-bottom: 0.25rem;
 }
 
@@ -540,7 +574,7 @@ html:root:root:root:root:root[data-theme] #root .app.app main.main .tazkiyah-her
   width: 100%;
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 0.25rem;
+  gap: 0.28rem;
   align-items: center;
 }
 
@@ -549,16 +583,16 @@ html:root:root:root:root:root[data-theme] #root .app.app main.main .tazkiyah-her
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 0.12rem;
+  gap: 0.14rem;
   min-height: 58px;
   padding: 0.35rem 0.15rem;
-  border-radius: 12px;
+  border-radius: 13px;
   border: 1px solid transparent;
   background: transparent;
-  color: #2A3A33;
+  color: #1A3A4B;
   font-family: inherit;
   cursor: pointer;
-  transition: background 140ms ease, color 140ms ease;
+  transition: background 140ms ease, color 140ms ease, border-color 140ms ease;
 }
 
 .muhasaba-day-pill strong {
@@ -578,19 +612,35 @@ html:root:root:root:root:root[data-theme] #root .app.app main.main .tazkiyah-her
 .muhasaba-day-pill small {
   font-size: 0.58rem;
   line-height: 1;
-  opacity: 0.88;
+  opacity: 0.9;
 }
 
 .muhasaba-day-pill.is-done:not(.is-selected) {
-  background: rgba(12, 74, 52, 0.08);
-  color: #0C4A34;
+  background: #E8F7F1;
+  border-color: #B8E3D4;
+  color: #0E6B50;
 }
 
-html:root:root:root:root:root[data-theme] #root .app.app main.main .muhasaba-day-pill.is-selected,
-html:root:root:root:root:root[data-theme] #root .app.app main.main .muhasaba-day-pill.is-selected strong,
-html:root:root:root:root:root[data-theme] #root .app.app main.main .muhasaba-day-pill.is-selected span,
-html:root:root:root:root:root[data-theme] #root .app.app main.main .muhasaba-day-pill.is-selected small {
-  background: #0C4A34;
+.muhasaba-day-pill.is-today:not(.is-selected) {
+  border-color: #E2B84A;
+  background: #FFFDF4;
+}
+
+html:root:root:root:root:root[data-theme='light'] #root .app.app main.main .muhasaba-day-pill.is-selected {
+  background: linear-gradient(135deg, #0E6B50 0%, #195E84 100%);
+  border-color: rgba(235, 194, 96, 0.72);
+  color: #FFFFFF;
+  box-shadow: 0 4px 12px rgba(14, 107, 80, 0.22);
+}
+
+html:root:root:root:root:root[data-theme='dark'] #root .app.app main.main .muhasaba-day-pill.is-selected {
+  background: linear-gradient(135deg, #1B7A5E 0%, #1F688F 100%);
+  border-color: rgba(240, 201, 100, 0.62);
+  color: #FFFFFF;
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main .muhasaba-day-pill.is-selected :is(strong, span, small) {
+  background: transparent;
   color: #FFFFFF;
 }
 
@@ -599,13 +649,13 @@ html:root:root:root:root:root[data-theme] #root .app.app main.main .muhasaba-day
   align-items: center;
   justify-content: center;
   gap: 0.35rem;
-  padding: 0.32rem 0.95rem;
+  padding: 0.34rem 1rem;
   border-radius: 999px;
-  background: #F4EFE3;
-  border: 1px solid #E3D9C4;
-  color: #36443D;
+  background: linear-gradient(135deg, #FFF9E6 0%, #FFF2C9 100%);
+  border: 1px solid #E8C66D;
+  color: #8A5C05;
   font-size: 0.78rem;
-  font-weight: 700;
+  font-weight: 800;
   font-variant-numeric: tabular-nums;
 }
 
@@ -614,7 +664,7 @@ html:root:root:root:root:root[data-theme] #root .app.app main.main .muhasaba-day
   align-items: center;
   justify-content: space-between;
   gap: 0.65rem;
-  margin-bottom: 0.65rem;
+  margin-bottom: 0.7rem;
 }
 
 .muhasaba-pillar-head h3 {
@@ -622,6 +672,7 @@ html:root:root:root:root:root[data-theme] #root .app.app main.main .muhasaba-day
   font-size: 0.98rem;
   font-weight: 800;
   white-space: nowrap;
+  color: #102A33;
 }
 
 .muhasaba-pillar-progress-wrap {
@@ -634,10 +685,10 @@ html:root:root:root:root:root[data-theme] #root .app.app main.main .muhasaba-day
 }
 
 .muhasaba-pillar-bar {
-  width: min(110px, 100%);
+  width: min(116px, 100%);
   height: 7px;
   border-radius: 999px;
-  background: #E5E1D6;
+  background: #E2EEF5;
   overflow: hidden;
 }
 
@@ -645,60 +696,78 @@ html:root:root:root:root:root[data-theme] #root .app.app main.main .muhasaba-day
   display: block;
   height: 100%;
   border-radius: 999px;
-  background: #0C4A34;
+  background: linear-gradient(90deg, #0F7E5E 0%, #1E6FA8 55%, #DDA431 100%);
   transition: width 220ms ease;
 }
 
 .muhasaba-pillar-ratio {
   font-size: 0.84rem;
   font-weight: 800;
-  color: #15251E;
+  color: #0E6B50;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
 .muhasaba-mood-chip-active {
-  background: #EFE1BC;
-  border-color: #C9A85C;
-  color: #3A2A06;
+  background: linear-gradient(135deg, #0E6B50 0%, #195E84 100%);
+  border-color: rgba(235, 194, 96, 0.48);
+  color: #FFFFFF;
   font-weight: 800;
 }
 
 .muhasaba-reflect-3col {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.45rem;
+  gap: 0.5rem;
 }
 
 .muhasaba-reflect-box {
   display: flex;
   flex-direction: column;
-  gap: 0.35rem;
-  padding: 0.55rem 0.5rem;
-  border-radius: 12px;
-  background: #FBF8F2;
-  border: 1px solid #E4DCCB;
+  gap: 0.38rem;
+  padding: 0.58rem 0.52rem;
+  border-radius: 14px;
+  background: #F2FBF7;
+  border: 1px solid #C2E5D7;
   min-width: 0;
 }
 
+.muhasaba-reflect-box:nth-child(2) {
+  background: #F2F8FD;
+  border-color: #C5DCEF;
+}
+
+.muhasaba-reflect-box:nth-child(3) {
+  background: #FFFDF4;
+  border-color: #EBD494;
+}
+
 .muhasaba-reflect-box span {
-  font-size: 0.7rem;
-  font-weight: 700;
-  color: #3B4A43;
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #0E6B50;
   line-height: 1.3;
   text-align: center;
 }
 
+.muhasaba-reflect-box:nth-child(2) span {
+  color: #1B5A8A;
+}
+
+.muhasaba-reflect-box:nth-child(3) span {
+  color: #8A5C05;
+}
+
 .muhasaba-reflect-box textarea {
   width: 100%;
-  min-height: 52px;
-  padding: 0.4rem 0.45rem;
-  border-radius: 8px;
-  border: 1px solid #DFD7C5;
+  min-height: 54px;
+  padding: 0.42rem 0.48rem;
+  border-radius: 10px;
+  border: 1px solid #D3E3EE;
   background: #FFFFFF;
-  color: #15251E;
+  color: #102A33;
   font-size: 0.76rem;
-  line-height: 1.4;
+  line-height: 1.45;
   resize: none;
 }
 
@@ -707,11 +776,11 @@ html:root:root:root:root:root[data-theme] #root .app.app main.main .muhasaba-day
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
-  padding: 0.75rem 0.9rem;
-  margin-top: 0.75rem;
-  border-radius: 14px;
-  background: #FBF8F2;
-  border: 1px solid #E4DCCB;
+  padding: 0.78rem 0.95rem;
+  margin-top: 0.8rem;
+  border-radius: 16px;
+  background: linear-gradient(180deg, #FFFFFF 0%, #F4F9FD 100%);
+  border: 1px solid #D3E3EE;
 }
 
 .muhasaba-save-meta {
@@ -720,12 +789,12 @@ html:root:root:root:root:root[data-theme] #root .app.app main.main .muhasaba-day
   gap: 0.12rem;
   min-width: 0;
   font-size: 0.76rem;
-  color: #46534C;
+  color: #1A3A4B;
 }
 
 .muhasaba-save-meta small {
   font-size: 0.7rem;
-  color: #5C6962;
+  color: #4E6776;
 }
 
 .muhasaba-inline-dots {
@@ -744,57 +813,106 @@ html:root:root:root:root:root[data-theme] #root .app.app main.main .muhasaba-day
   place-items: center;
   font-size: 8px;
   font-weight: 700;
-  background: #ECEAE4;
-  color: #6B7871;
+  background: #E6F0F7;
+  color: #486477;
   font-variant-numeric: tabular-nums;
 }
 
 .muhasaba-dot.is-done {
-  background: #0C4A34;
-  color: #0C4A34;
+  background: #0E6B50;
+  color: #0E6B50;
 }
 
 .muhasaba-dot.is-repented {
-  background: #DDA13E;
-  color: #FFFFFF;
+  background: #DDA431;
+  color: #0E2D24;
 }
 
 .muhasaba-dot.is-today {
-  outline: 2px solid #0C4A34;
+  outline: 2px solid #DDA431;
   outline-offset: 1px;
 }
 
 :root[data-theme='dark'] .muhasaba-top-card,
-:root[data-theme='dark'] .muhasaba-reflect-box,
 :root[data-theme='dark'] .muhasaba-save-bar {
-  background: #1A2923;
-  border-color: #304A3F;
+  background: #142322;
+  border-color: rgba(223, 184, 104, 0.18);
+}
+:root[data-theme='dark'] .muhasaba-reflect-box {
+  background: #132822;
+  border-color: #285245;
+}
+:root[data-theme='dark'] .muhasaba-reflect-box:nth-child(2) {
+  background: #13222E;
+  border-color: #284C66;
+}
+:root[data-theme='dark'] .muhasaba-reflect-box:nth-child(3) {
+  background: #232117;
+  border-color: #4E4527;
+}
+:root[data-theme='dark'] .muhasaba-reflect-box span {
+  color: #7ED0B8;
+}
+:root[data-theme='dark'] .muhasaba-reflect-box:nth-child(2) span {
+  color: #84C2F8;
+}
+:root[data-theme='dark'] .muhasaba-reflect-box:nth-child(3) span {
+  color: #F0C964;
 }
 :root[data-theme='dark'] .muhasaba-day-pill {
-  color: #D7E2DC;
+  color: #D7E5E0;
+}
+:root[data-theme='dark'] .muhasaba-day-pill.is-done:not(.is-selected) {
+  background: rgba(60, 163, 125, 0.18);
+  border-color: rgba(126, 208, 184, 0.34);
+  color: #7ED0B8;
+}
+:root[data-theme='dark'] .muhasaba-day-pill.is-today:not(.is-selected) {
+  border-color: rgba(240, 201, 100, 0.52);
+  background: rgba(240, 201, 100, 0.08);
 }
 :root[data-theme='dark'] .muhasaba-streak-pill {
-  background: #20322B;
-  border-color: #355045;
-  color: #E5EFE9;
+  background: rgba(223, 184, 104, 0.14);
+  border-color: rgba(223, 184, 104, 0.42);
+  color: #F4CE6A;
 }
-:root[data-theme='dark'] .muhasaba-pillar-ratio,
-:root[data-theme='dark'] .muhasaba-reflect-box span,
+:root[data-theme='dark'] .muhasaba-pillar-head h3 {
+  color: #F2F5F3;
+}
+:root[data-theme='dark'] .muhasaba-pillar-bar {
+  background: #223735;
+}
+:root[data-theme='dark'] .muhasaba-pillar-bar > span {
+  background: linear-gradient(90deg, #3CA37D 0%, #4E9CD6 58%, #E5B954 100%);
+}
+:root[data-theme='dark'] .muhasaba-pillar-ratio {
+  color: #7ED0B8;
+}
 :root[data-theme='dark'] .muhasaba-save-meta {
   color: #E7EFEA;
 }
+:root[data-theme='dark'] .muhasaba-save-meta small {
+  color: #A9BEB7;
+}
 :root[data-theme='dark'] .muhasaba-reflect-box textarea {
-  background: #14221D;
-  border-color: #304A3F;
-  color: #F2EFE7;
+  background: #0F1B1A;
+  border-color: #2A4540;
+  color: #F2F5F3;
 }
 :root[data-theme='dark'] .muhasaba-dot {
-  background: #253830;
-  color: #A8B8B0;
+  background: #213433;
+  color: #A8B8B5;
 }
 :root[data-theme='dark'] .muhasaba-dot.is-done {
   background: #3CA37D;
   color: #3CA37D;
+}
+:root[data-theme='dark'] .muhasaba-dot.is-repented {
+  background: #F0C964;
+  color: #0E2B22;
+}
+:root[data-theme='dark'] .muhasaba-dot.is-today {
+  outline-color: #F0C964;
 }
 
 @media (max-width: 360px) {

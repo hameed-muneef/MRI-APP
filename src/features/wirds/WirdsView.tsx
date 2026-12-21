@@ -203,9 +203,11 @@ export default function WirdsView({wirds,coachSettings,onWirds,onCountChange,not
         <span className="tazkiyah-hero-badge">
           <Sparkles size={13} aria-hidden="true"/> {isEn?'This Week’s Focus':'تركيزك هذا الأسبوع'}
         </span>
-        <span className="tazkiyah-hero-day">
-          {isEn?`${focusWeekCount} of 7`:`${focusWeekCount.toLocaleString('ar')} من ٧`}
-        </span>
+        {focusWeekCount > 0 && (
+          <span className="tazkiyah-hero-day">
+            {isEn?`${focusWeekCount} of 7`:`${focusWeekCount.toLocaleString('ar')} من ٧`}
+          </span>
+        )}
       </div>
       <h2>{isEn?'Presence of Heart & Gentle Dhikr':'حضور القلب ولزوم الذكر الهادئ'}</h2>
       <p>
@@ -274,11 +276,23 @@ export default function WirdsView({wirds,coachSettings,onWirds,onCountChange,not
     {/* Personal Wirds Header + Bottom Sheet Trigger */}
     <div className="tazkiyah-wirds-head">
       <h3 className="tazkiyah-section-title">{isEn?'Personal Wirds':'أورادك الشخصية'}</h3>
-      <button type="button" className="primary" onClick={()=>setAddSheetOpen(true)}>
-        <Plus size={16} aria-hidden="true"/> {isEn?'New Wird':'ورد جديد'}
-      </button>
+      {wirds.length > 0 && (
+        <button type="button" className="primary" onClick={()=>setAddSheetOpen(true)}>
+          <Plus size={16} aria-hidden="true"/> {isEn?'New Wird':'ورد جديد'}
+        </button>
+      )}
     </div>
 
+    {wirds.length === 0 ? (
+      <div className="wird-empty">
+        <Flower2 size={26} aria-hidden="true"/>
+        <strong>{isEn?'No personal wirds yet':'لا توجد أوراد شخصية بعد'}</strong>
+        <p className="muted">{isEn?'Add your daily or weekly wird to track it calmly.':'أضف وردك اليومي أو الأسبوعي لتتابعه بهدوء.'}</p>
+        <button type="button" className="primary wird-empty-cta" onClick={()=>setAddSheetOpen(true)}>
+          <Plus size={16} aria-hidden="true"/> {isEn?'New Wird':'ورد جديد'}
+        </button>
+      </div>
+    ) : (
     <div className="wird-grid">{wirds.map(w=>{
       const done=w.count>=w.target;
       const periodText=w.period==='daily'?(isEn?'Daily goal':'هدف يومي'):w.period==='weekly'?(isEn?'Weekly goal':'هدف أسبوعي'):(isEn?'Monthly goal':'هدف شهري');
@@ -337,6 +351,7 @@ export default function WirdsView({wirds,coachSettings,onWirds,onCountChange,not
         <div className="counter-actions">{[1,10,100].map(n=><button key={n} onClick={()=>onCountChange(w.id,n)}>+{n}</button>)}<button aria-label={isEn?'Decrement count':'تصحيح العدد'} onClick={()=>onCountChange(w.id,-1)}>−1</button></div>
       </div>;
     })}</div>
+    )}
 
     <BottomSheet
       open={addSheetOpen}

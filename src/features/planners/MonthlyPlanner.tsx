@@ -135,13 +135,13 @@ export default function MonthlyPlanner({tasks,onTasks,taskSchedules,onTaskSchedu
       <span className="eyebrow">{isEn?'My Life with Allah':'حياتي مع الله'}</span>
       <h1>{isEn?'My Month with Allah':'شهري مع الله'}</h1>
     </div>
-    <ProgressSummaryCard
+    {visible.length>0&&<ProgressSummaryCard
       title={isEn?`${monthNames[month-1]} Progress`:`إنجاز شهر ${monthNames[month-1]}`}
       subtitle={hijriStart?`${hijriStart} — ${hijriEnd}`:`${year}`}
       done={visible.filter(task=>isTaskDone(task)).length}
       total={visible.length}
-      metaLeft={visible.length===0?(isEn?'Add your first monthly milestone':'أضف أول هدف شهري'):(isEn?`${visible.length-visible.filter(task=>isTaskDone(task)).length} remaining`:`متبقٍ ${(visible.length-visible.filter(task=>isTaskDone(task)).length).toLocaleString(numLocale)}`)}
-    />
+      metaLeft={isEn?`${visible.length-visible.filter(task=>isTaskDone(task)).length} remaining`:`متبقٍ ${(visible.length-visible.filter(task=>isTaskDone(task)).length).toLocaleString(numLocale)}`}
+    />}
     {!allowed&&(showPlans
       ? <SubscriptionPrompt reason="planners" onClose={()=>setShowPlans(false)}/>
       : <section className="panel sub-inline-lock" aria-label={isEn?'الربانيون بلس Feature':'ميزة الربانيون بلس'}>

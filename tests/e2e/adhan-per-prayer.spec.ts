@@ -6,7 +6,7 @@ async function openAdhan(page: Page) {
   await page.getByRole('tab', {name: /المنبهات/}).first().waitFor({timeout: 10000});
   await page.getByRole('tab', {name: /الأذان/}).first().click();
   const adhanSettings = page.locator('details.pgp-adhan-collapse');
-  if ((await adhanSettings.getAttribute('open')) === null) {
+  if ((await adhanSettings.count()) > 0 && (await adhanSettings.getAttribute('open')) === null) {
     await adhanSettings.locator('> summary').click();
   }
   await page.locator('#unified-muezzin-select').waitFor({timeout: 10000});

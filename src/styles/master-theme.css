@@ -75,29 +75,55 @@ html:root:root:root:root:root[data-theme='light'] {
   --hm-nav-bg: rgba(255, 255, 255, 0.92);
   --hm-nav-border: rgba(27, 73, 101, 0.08);
 
-  /* Map onto home-tokens (--rb-*) */
-  --rb-bg-start: #F6F8FA;
-  --rb-bg-end: #EEF2F5;
-  --rb-bg-gradient: linear-gradient(180deg, #F6F8FA 0%, #EEF2F5 100%);
-  --rb-surface-card: rgba(255, 255, 255, 0.98);
+  /* Map onto home-tokens (--rb-*) — Luminous Emerald Green · Royal Blue · Radiant Gold · Pure White */
+  --rb-bg-start: #F6FBF9;
+  --rb-bg-end: #EEF5FA;
+  --rb-bg-gradient: linear-gradient(180deg, #F6FBF9 0%, #EEF5FA 56%, #F4F8FC 100%);
+  --rb-bg-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%230E6B50' stroke-opacity='0.035' stroke-width='1'%3E%3Cpath d='M32 4 L40 24 L60 32 L40 40 L32 60 L24 40 L4 32 L24 24 Z'/%3E%3Crect x='14' y='14' width='36' height='36' transform='rotate(45 32 32)'/%3E%3Ccircle cx='32' cy='32' r='6'/%3E%3C/g%3E%3C/svg%3E");
+  --rb-surface-card: #FFFFFF;
   --rb-surface-card-solid: #FFFFFF;
-  --rb-surface-card-hover: #FFFFFF;
-  --rb-surface-subtle: #EDF3F7;
-  --rb-surface-date: rgba(255, 255, 255, 0.95);
-  --rb-text-primary: #16232B;
-  --rb-text-secondary: #5A6B75;
-  --rb-text-accent: #1B4965;
-  --rb-text-accent-hover: #14384F;
-  --rb-border-card: rgba(27, 73, 101, 0.08);
-  --rb-border-card-hover: rgba(27, 73, 101, 0.22);
-  --rb-border-divider: #E6ECF0;
-  --rb-border-nav: rgba(27, 73, 101, 0.08);
-  --rb-nav-bg: rgba(255, 255, 255, 0.92);
-  --rb-nav-active-bg: #1B4965;
+  --rb-surface-card-hover: #FAFDFF;
+  --rb-surface-subtle: #F2F8FC;
+  --rb-surface-date: #FFFFFF;
+  --rb-banner-scrim: linear-gradient(135deg, rgba(10, 74, 58, 0.94) 0%, rgba(14, 92, 76, 0.88) 48%, rgba(21, 74, 118, 0.92) 100%);
+  --rb-hero-border: rgba(235, 194, 96, 0.52);
+  --rb-hero-sub: #DFF4EE;
+  --rb-gold-on-hero: #F7D97E;
+  --rb-hero-btn-bg: linear-gradient(135deg, #F4CE6A 0%, #DCA32E 100%);
+  --rb-hero-btn-border: rgba(255, 232, 163, 0.85);
+  --rb-hero-btn-fg: #0E2D24;
+  --rb-shadow-hero: 0 12px 28px rgba(13, 68, 78, 0.24);
+  --rb-ring-start: #0F7E5E;
+  --rb-ring-mid: #1E6FA8;
+  --rb-ring-end: #DDA431;
+  --rb-chip-emerald-bg: linear-gradient(135deg, #E5F8F1 0%, #D2F0E4 100%);
+  --rb-chip-emerald-fg: #0D6B50;
+  --rb-chip-teal-bg: linear-gradient(135deg, #E5F1FB 0%, #D1E7F9 100%);
+  --rb-chip-teal-fg: #1B5A8A;
+  --rb-chip-gold-bg: linear-gradient(135deg, #FFF7DF 0%, #FAEAB6 100%);
+  --rb-chip-gold-fg: #A36F08;
+  --rb-chip-coach-bg: linear-gradient(135deg, #E2F6F6 0%, #CBECEF 100%);
+  --rb-chip-coach-fg: #0E6B76;
+  --rb-chip-amber-bg: linear-gradient(135deg, #FFF7DF 0%, #F9E9B4 100%);
+  --rb-chip-amber-fg: #9F6B07;
+  --rb-text-primary: #102A33;
+  --rb-text-secondary: #4D6472;
+  --rb-text-accent: #0E6B50;
+  --rb-text-accent-hover: #0A523D;
+  --rb-chevron: #587282;
+  --rb-border-card: #D3E3EE;
+  --rb-border-card-hover: #8DC0B2;
+  --rb-border-divider: #E3EEF5;
+  --rb-border-nav: rgba(27, 90, 138, 0.12);
+  --rb-shadow-card: 0 5px 18px rgba(16, 62, 86, 0.06);
+  --rb-shadow-card-hover: 0 10px 24px rgba(14, 78, 86, 0.11);
+  --rb-shadow-card-pressed: 0 6px 18px rgba(14, 78, 86, 0.14);
+  --rb-nav-bg: rgba(255, 255, 255, 0.95);
+  --rb-nav-active-bg: linear-gradient(135deg, #0E6B50 0%, #195E84 100%);
   --rb-nav-active-fg: #FFFFFF;
-  --rb-nav-inactive-icon: #5A6B75;
-  --rb-nav-inactive-label: #5A6B75;
-  --rb-nav-active-shadow: 0 4px 12px rgba(27, 73, 101, 0.24);
+  --rb-nav-inactive-icon: #4D6675;
+  --rb-nav-inactive-label: #4D6675;
+  --rb-nav-active-shadow: 0 5px 14px rgba(14, 107, 80, 0.28);
 }
 
 /* ══════════════════════════════════════════════════════════════════
@@ -168,29 +194,40 @@ html:root:root:root:root:root[data-theme='dark'] {
   --hm-nav-bg: rgba(14, 23, 20, 0.92);
   --hm-nav-border: rgba(255, 255, 255, 0.08);
 
-  /* Map onto home-tokens (--rb-*) */
-  --rb-bg-start: #0E1714;
-  --rb-bg-end: #111C18;
-  --rb-bg-gradient: linear-gradient(180deg, #0E1714 0%, #111C18 100%);
-  --rb-surface-card: rgba(22, 35, 31, 0.98);
-  --rb-surface-card-solid: #16231F;
-  --rb-surface-card-hover: #1C2B26;
-  --rb-surface-subtle: #1C2B26;
-  --rb-surface-date: rgba(22, 35, 31, 0.95);
-  --rb-text-primary: #F2F5F3;
-  --rb-text-secondary: #9FB0A9;
+  /* Map onto home-tokens (--rb-*) — Night Emerald · Sapphire Blue · Moonlit Gold */
+  --rb-bg-start: #0D1816;
+  --rb-bg-end: #101D21;
+  --rb-bg-gradient: linear-gradient(180deg, #0D1816 0%, #101D21 100%);
+  --rb-surface-card: rgba(20, 35, 34, 0.98);
+  --rb-surface-card-solid: #142322;
+  --rb-surface-card-hover: #1A2E2D;
+  --rb-surface-subtle: #1A2B2E;
+  --rb-surface-date: rgba(20, 35, 34, 0.95);
+  --rb-banner-scrim: linear-gradient(135deg, rgba(12, 68, 56, 0.92) 0%, rgba(16, 78, 74, 0.86) 50%, rgba(22, 62, 98, 0.90) 100%);
+  --rb-hero-btn-bg: linear-gradient(135deg, #F0C964 0%, #D9A130 100%);
+  --rb-hero-btn-border: #F5DA84;
+  --rb-hero-btn-fg: #0E2B22;
+  --rb-ring-start: #239674;
+  --rb-ring-mid: #4B9CE0;
+  --rb-ring-end: #E6BC5C;
+  --rb-chip-teal-bg: rgba(75, 156, 224, 0.16);
+  --rb-chip-teal-fg: #84C2F8;
+  --rb-chip-coach-bg: rgba(114, 212, 216, 0.16);
+  --rb-chip-coach-fg: #85DCE0;
+  --rb-text-primary: #F2F6F5;
+  --rb-text-secondary: #A2B5B2;
   --rb-text-accent: #DFB868;
   --rb-text-accent-hover: #EAC980;
-  --rb-border-card: rgba(223, 184, 104, 0.1);
-  --rb-border-card-hover: rgba(223, 184, 104, 0.3);
+  --rb-border-card: rgba(223, 184, 104, 0.14);
+  --rb-border-card-hover: rgba(223, 184, 104, 0.34);
   --rb-border-divider: rgba(255, 255, 255, 0.08);
-  --rb-border-nav: rgba(255, 255, 255, 0.08);
-  --rb-nav-bg: rgba(14, 23, 20, 0.92);
-  --rb-nav-active-bg: #1F7A5E;
+  --rb-border-nav: rgba(255, 255, 255, 0.09);
+  --rb-nav-bg: rgba(13, 24, 23, 0.94);
+  --rb-nav-active-bg: linear-gradient(135deg, #1B7A5E 0%, #1F688F 100%);
   --rb-nav-active-fg: #FFFFFF;
-  --rb-nav-inactive-icon: #9FB0A9;
-  --rb-nav-inactive-label: #9FB0A9;
-  --rb-nav-active-shadow: 0 4px 12px rgba(31, 122, 94, 0.32);
+  --rb-nav-inactive-icon: #9EB2AF;
+  --rb-nav-inactive-label: #9EB2AF;
+  --rb-nav-active-shadow: 0 5px 14px rgba(27, 122, 94, 0.34);
 }
 
 /* ── App Shell Background (Outer Chrome Only) ── */
@@ -514,8 +551,390 @@ html:root:root:root:root:root[data-theme='dark'] #root .app.app main.main .sc-hu
   color: #FFFFFF;
 }
 
-/* Keep "خطّط ليومك" CTA text pure white against palette-cool.css button ink override */
+/* Home Light Mode: Emerald-to-Blue jewel CTA, luminous sky strip, crisp pure white chips with jewel icons */
+html:root:root:root:root:root[data-theme='light'] #root .app.app main.main .home-today-entry.home-unified-agenda .sc-embedded-strip {
+  background: linear-gradient(135deg, #F0F7FC 0%, #E7F3FA 100%);
+  border: 1px solid #C6DFEE;
+}
+
+html:root:root:root:root:root[data-theme='light'] #root .app.app main.main .home-today-entry.home-unified-agenda .sc-embedded-icon {
+  color: #1B5A8A;
+}
+
+html:root:root:root:root:root[data-theme='light'] #root .app.app main.main .home-today-entry.home-unified-agenda button.sc-embedded-cta {
+  background: linear-gradient(135deg, #0E6B50 0%, #195E84 100%);
+  border-color: transparent;
+  color: #FFFFFF;
+  box-shadow: 0 4px 12px rgba(14, 107, 80, 0.24);
+}
+
+html:root:root:root:root:root[data-theme='light'] #root .app.app main.main .home-today-entry.home-unified-agenda button.sc-embedded-cta:hover:not(:disabled) {
+  background: linear-gradient(135deg, #0A5640 0%, #134B6B 100%);
+  border-color: transparent;
+}
+
 html:root:root:root:root:root[data-theme] #root .app.app main.main .home-today-entry.home-unified-agenda button.sc-embedded-cta,
 html:root:root:root:root:root[data-theme] #root .app.app main.main .home-today-entry.home-unified-agenda button.sc-embedded-cta span {
   color: #FFFFFF;
 }
+
+html:root:root:root:root:root[data-theme='light'] #root .app.app main.main:has(.home-date-bar) .home-more-strip button.home-more-chip {
+  background: #FFFFFF;
+  border: 1px solid #D3E3EE;
+  color: #1E3B4A;
+  border-radius: 999px;
+  box-shadow: 0 2px 8px rgba(16, 62, 86, 0.05);
+}
+
+html:root:root:root:root:root[data-theme='light'] #root .app.app main.main:has(.home-date-bar) .home-more-strip button.home-more-chip:hover {
+  background: #F3F9FC;
+  border-color: #93C4B7;
+  color: #102A33;
+}
+
+html:root:root:root:root:root[data-theme='light'] #root .app.app main.main:has(.home-date-bar) .home-more-strip button.home-more-chip[data-view='month'] svg {
+  color: #1B5A8A;
+}
+
+html:root:root:root:root:root[data-theme='light'] #root .app.app main.main:has(.home-date-bar) .home-more-strip button.home-more-chip[data-section='haramain'] svg {
+  color: #B27B0A;
+}
+
+html:root:root:root:root:root[data-theme='light'] #root .app.app main.main:has(.home-date-bar) .home-more-strip button.home-more-chip:is([data-section='quran'], [data-section='accountability']) svg {
+  color: #0E6B50;
+}
+
+html:root:root:root:root:root[data-theme='light'] #root .app.app main.main:has(.home-date-bar) .home-unified-agenda button.hua-progress-btn {
+  background: linear-gradient(135deg, #F5FAFD 0%, #EDF5FB 100%);
+  border: 1px solid #CBE0EE;
+  color: #1B5A8A;
+  border-radius: 999px;
+}
+
+html:root:root:root:root:root[data-theme='light'] #root .app.app main.main:has(.home-date-bar) .home-unified-agenda button.hua-progress-btn:hover {
+  background: #E6F2FA;
+  border-color: #9BC2DC;
+}
+
+html:root:root:root:root:root[data-theme='light'] #root .app.app main.main:has(.home-date-bar) .home-date-bar .home-greg-date::before {
+  color: #D29E2D;
+}
+
+html:root:root:root:root:root[data-theme='light'] #root .app.app main.main:has(.home-date-bar) .home-today-list .hua-trophy-chip {
+  box-shadow: inset 0 0 0 1px rgba(217, 164, 56, 0.34);
+}
+
+html:root:root:root:root:root[data-theme='light'] #root .app.app main.main:has(.home-date-bar) .feature-card[data-view='goals'] .feature-icon {
+  box-shadow: inset 0 0 0 1px rgba(217, 164, 56, 0.32);
+}
+
+html:root:root:root:root:root[data-theme='light'] #root .app.app main.main:has(.home-date-bar) .feature-card[data-view='day'] .feature-icon,
+html:root:root:root:root:root[data-theme='light'] #root .app.app main.main:has(.home-date-bar) .home-next-card-prayer .home-next-icon {
+  box-shadow: inset 0 0 0 1px rgba(14, 107, 80, 0.16);
+}
+
+html:root:root:root:root:root[data-theme='light'] #root .app.app main.main:has(.home-date-bar) .feature-card[data-view='week'] .feature-icon {
+  box-shadow: inset 0 0 0 1px rgba(27, 90, 138, 0.16);
+}
+
+html:root:root:root:root:root[data-theme='light'] #root .app.app main.main:has(.home-date-bar) .feature-card[data-pathway='coach'] .feature-icon {
+  box-shadow: inset 0 0 0 1px rgba(14, 107, 118, 0.16);
+}
+
+/* ── Muhasabah (المحاسبة) & Tazkiyah (زكّ نفسك): Emerald Green · Royal Blue · Radiant Gold · Pure White ── */
+html:root:root:root:root:root[data-theme='light'] #root .app.app main.main:is([data-section='accountability'], [data-section='tazkiya']) {
+  --accent-primary: #0E6B50;
+  --accent-primary-hover: #0A5640;
+  --state-selected: #E8F7F1;
+  --mt-primary: #0E6B50;
+  --mt-primary-hover: #0A5640;
+}
+
+html:root:root:root:root:root[data-theme='dark'] #root .app.app main.main:is([data-section='accountability'], [data-section='tazkiya']) {
+  --accent-primary: #1F7A5E;
+  --accent-primary-hover: #248B6B;
+  --state-selected: #18362D;
+}
+
+html:root:root:root:root:root[data-theme='light'] #root .app.app main.main:is([data-section='accountability'], [data-section='tazkiya']) .eyebrow {
+  color: #9A6B0A;
+}
+
+html:root:root:root:root:root[data-theme='dark'] #root .app.app main.main:is([data-section='accountability'], [data-section='tazkiya']) .eyebrow {
+  color: #F0C964;
+}
+
+html:root:root:root:root:root[data-theme='light'] #root .app.app main.main:is([data-section='accountability'], [data-section='tazkiya']) .panel {
+  background: #FFFFFF;
+  border: 1px solid #D3E3EE;
+  border-radius: 20px;
+  box-shadow: 0 5px 18px rgba(16, 62, 86, 0.06);
+  color: #102A33;
+}
+
+html:root:root:root:root:root[data-theme='dark'] #root .app.app main.main:is([data-section='accountability'], [data-section='tazkiya']) .panel {
+  background: #142322;
+  border: 1px solid rgba(223, 184, 104, 0.16);
+  border-radius: 20px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.30);
+  color: #F2F5F3;
+}
+
+/* Top Switcher (محاسبة النفس / زكّ نفسك): Crisp White Track + Royal Blue Active Pill + Radiant Gold Icon */
+html:root:root:root:root:root[data-theme='light'] #root .app.app main.main:is([data-section='accountability'], [data-section='tazkiya']) .switch-row {
+  background: #FFFFFF;
+  border: 1px solid #CBE0EE;
+  border-radius: 16px;
+  padding: 4px;
+  box-shadow: 0 4px 14px rgba(16, 62, 86, 0.06);
+}
+
+html:root:root:root:root:root[data-theme='light'] #root .app.app main.main:is([data-section='accountability'], [data-section='tazkiya']) .switch-row button {
+  background: transparent;
+  color: #1B5A8A;
+  border: 1px solid transparent;
+  border-radius: 12px;
+}
+
+html:root:root:root:root:root[data-theme='light'] #root .app.app main.main:is([data-section='accountability'], [data-section='tazkiya']) .switch-row button.selected {
+  background: linear-gradient(135deg, #164E78 0%, #1E6698 100%);
+  color: #FFFFFF;
+  border-color: rgba(235, 194, 96, 0.58);
+  box-shadow: 0 4px 14px rgba(22, 78, 120, 0.24);
+}
+
+html:root:root:root:root:root[data-theme='light'] #root .app.app main.main:is([data-section='accountability'], [data-section='tazkiya']) .switch-row button.selected svg {
+  color: #F7D97E;
+}
+
+html:root:root:root:root:root[data-theme='dark'] #root .app.app main.main:is([data-section='accountability'], [data-section='tazkiya']) .switch-row {
+  background: #142322;
+  border: 1px solid rgba(223, 184, 104, 0.18);
+  border-radius: 16px;
+  padding: 4px;
+}
+
+html:root:root:root:root:root[data-theme='dark'] #root .app.app main.main:is([data-section='accountability'], [data-section='tazkiya']) .switch-row button {
+  background: transparent;
+  color: #BBD3DE;
+  border: 1px solid transparent;
+  border-radius: 12px;
+}
+
+html:root:root:root:root:root[data-theme='dark'] #root .app.app main.main:is([data-section='accountability'], [data-section='tazkiya']) .switch-row button.selected {
+  background: linear-gradient(135deg, #18517A 0%, #1E6C86 100%);
+  color: #FFFFFF;
+  border-color: rgba(240, 201, 100, 0.48);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+}
+
+html:root:root:root:root:root[data-theme='dark'] #root .app.app main.main:is([data-section='accountability'], [data-section='tazkiya']) .switch-row button.selected svg {
+  color: #F4CE6A;
+}
+
+/* Primary & Secondary Action Buttons */
+html:root:root:root:root:root[data-theme='light'] #root .app.app main.main:is([data-section='accountability'], [data-section='tazkiya']) button.primary {
+  background: linear-gradient(135deg, #0E6B50 0%, #195E84 100%);
+  border: 1px solid rgba(235, 194, 96, 0.42);
+  color: #FFFFFF;
+  box-shadow: 0 5px 14px rgba(14, 107, 80, 0.22);
+}
+
+html:root:root:root:root:root[data-theme='light'] #root .app.app main.main:is([data-section='accountability'], [data-section='tazkiya']) button.primary:hover:not(:disabled) {
+  background: linear-gradient(135deg, #0A5640 0%, #134B6B 100%);
+  border-color: rgba(235, 194, 96, 0.6);
+}
+
+html:root:root:root:root:root[data-theme='dark'] #root .app.app main.main:is([data-section='accountability'], [data-section='tazkiya']) button.primary {
+  background: linear-gradient(135deg, #1B7A5E 0%, #1F688F 100%);
+  border: 1px solid rgba(240, 201, 100, 0.36);
+  color: #FFFFFF;
+}
+
+html:root:root:root:root:root[data-theme='light'] #root .app.app main.main:is([data-section='accountability'], [data-section='tazkiya']) button.soft-btn {
+  background: #F2F8FD;
+  border: 1px solid #C5DCEF;
+  color: #1B5A8A;
+}
+
+html:root:root:root:root:root[data-theme='light'] #root .app.app main.main:is([data-section='accountability'], [data-section='tazkiya']) button.soft-btn:hover {
+  background: #E4F1FB;
+  border-color: #9DC3E1;
+}
+
+html:root:root:root:root:root[data-theme='dark'] #root .app.app main.main:is([data-section='accountability'], [data-section='tazkiya']) button.soft-btn {
+  background: #172B33;
+  border: 1px solid #2A4C5D;
+  color: #D7ECFA;
+}
+
+/* Inner Tabs, Mode Switch, Period Pills, Active Chips — Jewel Emerald-to-Blue Gradient */
+html:root:root:root:root:root[data-theme='light'] #root .app.app main.main:is([data-section='accountability'], [data-section='tazkiya']) :is(.refl-inner-tabs, .refl-mode-switch, .refl-period-pills) {
+  background: #FFFFFF;
+  border: 1px solid #D3E3EE;
+  box-shadow: 0 2px 10px rgba(16, 62, 86, 0.04);
+}
+
+html:root:root:root:root:root[data-theme='light'] #root .app.app main.main:is([data-section='accountability'], [data-section='tazkiya']) :is(.refl-inner-tabs button, .refl-mode-switch button, .refl-period-pills button) {
+  color: #1B5A8A;
+}
+
+html:root:root:root:root:root[data-theme='dark'] #root .app.app main.main:is([data-section='accountability'], [data-section='tazkiya']) :is(.refl-inner-tabs, .refl-mode-switch, .refl-period-pills) {
+  background: #142322;
+  border: 1px solid rgba(223, 184, 104, 0.16);
+}
+
+html:root:root:root:root:root[data-theme='light'] #root .app.app main.main:is([data-section='accountability'], [data-section='tazkiya']) :is(.refl-inner-tabs button.is-active, .refl-mode-switch button.is-active, .refl-period-pills button.is-active, .refl-duration-btn.is-active, .refl-mood-chip.is-active, .refl-prompt-chip.is-active),
+html:root:root:root:root:root[data-theme='light'] #root .app.app main.main:is([data-section='accountability'], [data-section='tazkiya']) :is(.refl-inner-tabs button.is-active, .refl-mode-switch button.is-active, .refl-period-pills button.is-active, .refl-duration-btn.is-active, .refl-mood-chip.is-active, .refl-prompt-chip.is-active):is(:hover, :focus, :focus-visible) {
+  background: linear-gradient(135deg, #0E6B50 0%, #195E84 100%);
+  border-color: rgba(235, 194, 96, 0.45);
+  color: #FFFFFF;
+  box-shadow: 0 3px 10px rgba(14, 107, 80, 0.18);
+}
+
+html:root:root:root:root:root[data-theme='dark'] #root .app.app main.main:is([data-section='accountability'], [data-section='tazkiya']) :is(.refl-inner-tabs button.is-active, .refl-mode-switch button.is-active, .refl-period-pills button.is-active, .refl-duration-btn.is-active, .refl-mood-chip.is-active, .refl-prompt-chip.is-active),
+html:root:root:root:root:root[data-theme='dark'] #root .app.app main.main:is([data-section='accountability'], [data-section='tazkiya']) :is(.refl-inner-tabs button.is-active, .refl-mode-switch button.is-active, .refl-period-pills button.is-active, .refl-duration-btn.is-active, .refl-mood-chip.is-active, .refl-prompt-chip.is-active):is(:hover, :focus, :focus-visible) {
+  background: linear-gradient(135deg, #1B7A5E 0%, #1F688F 100%);
+  border-color: rgba(240, 201, 100, 0.42);
+  color: #FFFFFF;
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main:is([data-section='accountability'], [data-section='tazkiya']) :is(.refl-inner-tabs button.is-active, .refl-mode-switch button.is-active, .refl-period-pills button.is-active, .refl-duration-btn.is-active, .refl-mood-chip.is-active, .refl-prompt-chip.is-active) :is(span, svg, strong, small, em) {
+  color: #FFFFFF;
+}
+
+/* Tazkiyah Hero: Emerald Green → Royal Sapphire Blue + Radiant Gold Border & CTA (Light & Dark Parity) */
+html:root:root:root:root:root[data-theme='light'] #root .app.app main.main .tazkiyah-hero {
+  background: linear-gradient(135deg, #0A5240 0%, #0E625D 44%, #185386 100%);
+  border: 1px solid rgba(235, 194, 96, 0.62);
+  box-shadow: 0 10px 26px rgba(14, 70, 92, 0.22);
+}
+
+html:root:root:root:root:root[data-theme='dark'] #root .app.app main.main .tazkiyah-hero {
+  background: linear-gradient(135deg, #0E4538 0%, #11535A 46%, #184A78 100%);
+  border: 1px solid rgba(240, 201, 100, 0.48);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.36);
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main .tazkiyah-hero .tazkiyah-hero-btn:not(.is-done) {
+  background: linear-gradient(135deg, #F4CE6A 0%, #DCA32E 100%);
+  color: #0E2D24;
+  border: 1px solid rgba(255, 245, 214, 0.55);
+  box-shadow: 0 6px 16px rgba(10, 32, 30, 0.28);
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main .tazkiyah-hero .tazkiyah-hero-btn:not(.is-done) :is(span, svg) {
+  color: #0E2D24;
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main .tazkiyah-hero .tazkiyah-hero-btn.is-done {
+  background: rgba(255, 255, 255, 0.16);
+  color: #FFFFFF;
+  border: 1px solid rgba(244, 206, 106, 0.55);
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main .tazkiyah-hero .tazkiyah-hero-btn.is-done svg {
+  color: #F4CE6A;
+}
+
+/* Tazkiyah Ishraqah Radiant Gold Title (Light & Dark) */
+html:root:root:root:root:root[data-theme='light'] #root .app.app main.main .tazkiyah-ishraqah .tazkiyah-ishraqah-head strong {
+  color: #8A5C05;
+}
+
+html:root:root:root:root:root[data-theme='dark'] #root .app.app main.main .tazkiyah-ishraqah .tazkiyah-ishraqah-head strong {
+  color: #F0C964;
+}
+
+/* ── Settings Hub Theme Alignment (Azure Blue #1B4965 Light / Night Serenity Dark) ── */
+html:root:root:root:root:root[data-theme] #root .app.app main.main .settings-hub .settings-tabs {
+  background: var(--mt-surface-nested);
+  border-color: var(--border-default);
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main .settings-hub .settings-tabs button {
+  color: var(--mt-text-secondary);
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main .settings-hub .settings-tabs button.active {
+  background: var(--mt-primary);
+  color: #FFFFFF;
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main .settings-hub .settings-tabs button.active :is(span, svg) {
+  color: #FFFFFF;
+}
+
+/* ── Unified Dual-Theme Empty States (Azure Blue Light / Night Serenity Dark) ── */
+html:root:root:root:root:root[data-theme] #root .app.app main.main :is(.wird-empty, .goal-empty, .refl-tracks-empty) {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 26px 18px;
+  text-align: center;
+  border-radius: 18px;
+  background: var(--mt-surface);
+  border: 1px dashed var(--border-strong);
+  box-shadow: var(--mt-card-shadow);
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main :is(.wird-empty, .goal-empty, .refl-tracks-empty) > svg {
+  color: var(--mt-primary);
+}
+
+html:root:root:root:root:root[data-theme='dark'] #root .app.app main.main :is(.wird-empty, .goal-empty, .refl-tracks-empty) > svg {
+  color: #7ED0B8;
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main :is(.wird-empty, .goal-empty, .refl-tracks-empty) strong {
+  color: var(--mt-text);
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main :is(.wird-empty, .goal-empty, .refl-tracks-empty) p {
+  margin: 0;
+  color: var(--mt-text-secondary);
+  font-size: 0.88rem;
+  line-height: 1.5;
+  max-width: 320px;
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main :is(.agenda-empty-cta, .wird-empty-cta, .goal-empty-cta, .refl-empty-cta) {
+  margin-top: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 8px 18px;
+  border-radius: 12px;
+  background: var(--mt-primary);
+  border: 1px solid var(--mt-primary);
+  color: #FFFFFF;
+  font-weight: 700;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main :is(.agenda-empty-cta, .wird-empty-cta, .goal-empty-cta, .refl-empty-cta):hover {
+  background: var(--mt-primary-hover);
+  border-color: var(--mt-primary-hover);
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main :is(.agenda-empty-cta, .wird-empty-cta, .goal-empty-cta, .refl-empty-cta) svg {
+  color: #FFFFFF;
+}
+
+html:root:root:root:root:root[data-theme='light'] #root .app.app main.main .agenda-view .today-tasks-back button.soft-btn {
+  background: #EDF3F7;
+  border: 1px solid #C5D9E8;
+  color: #1B4965;
+}
+
+html:root:root:root:root:root[data-theme='dark'] #root .app.app main.main .agenda-view .today-tasks-back button.soft-btn {
+  background: #1C2E28;
+  border: 1px solid #2E4A41;
+  color: #E5EFEA;
+}
+

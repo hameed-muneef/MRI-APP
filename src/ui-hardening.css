@@ -2334,17 +2334,17 @@ html:not([data-theme="dark"]) #root .app .home-upcoming-row {
   box-shadow: 0 1px 4px rgba(24, 38, 34, .10);
 }
 
-[data-theme="dark"] #root .app .switch-row {
+[data-theme="dark"] #root .app main.main:not([data-section="accountability"]):not([data-section="tazkiya"]) .switch-row {
   background: #2B251F;
   border-color: #332C25;
 }
 
-[data-theme="dark"] #root .app .switch-row button {
+[data-theme="dark"] #root .app main.main:not([data-section="accountability"]):not([data-section="tazkiya"]) .switch-row button {
   background: transparent !important;
   color: #C9C1B2 !important;
 }
 
-[data-theme="dark"] #root .app .switch-row button.selected {
+[data-theme="dark"] #root .app main.main:not([data-section="accountability"]):not([data-section="tazkiya"]) .switch-row button.selected {
   background: #332C25 !important;
   color: #F1F5F8 !important;
 }
@@ -3626,18 +3626,18 @@ html[data-theme="dark"]:root:root:root #root .app main[data-section="quran"] .az
 
 /* Dark Theme Overrides for Settings, Reminders, Prayer Cards & Sound Library */
 [data-theme="dark"] #root .app .settings-tabs {
-  background: #2B251F !important;
-  border-color: #332C25 !important;
+  background: var(--mt-surface-nested, #1C2B26);
+  border-color: rgba(255, 255, 255, 0.08);
 }
 
 [data-theme="dark"] #root .app .settings-tabs button {
-  color: #C9C1B2 !important;
+  color: var(--mt-text-secondary, #9FB0A9);
 }
 
 [data-theme="dark"] #root .app .settings-tabs button.active {
-  background: #235D4B !important;
-  color: #FFFFFF !important;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, .3) !important;
+  background: var(--mt-primary, #1F7A5E);
+  color: #FFFFFF;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, .3);
 }
 
 [data-theme="dark"] #root .app .notif-subtabs button,

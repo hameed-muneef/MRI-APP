@@ -20,7 +20,13 @@ export type LocationFailureReason =
 
 export type LocationResult =
   | { ok: true; coords: DeviceCoords; source: 'native' | 'web' }
-  | { ok: false; reason: LocationFailureReason; message: string; servicesDisabled?: boolean };
+  | {
+      ok: false;
+      reason: LocationFailureReason;
+      message: string;
+      servicesDisabled?: boolean;
+      policyBlocked?: boolean;
+    };
 
 export type LocationPermissionState =
   | 'granted'
@@ -240,38 +246,110 @@ export async function requestDeviceLocation(options?: { timeout?: number; maximu
   if (typeof navigator === 'undefined' || !navigator.geolocation) {
     return { ok: false, reason: 'unsupported', message: 'تحديد الموقع غير مدعوم في هذا المتصفح.' };
   }
-  if (typeof window !== 'undefined' && !window.isSecureContext) {
+  if (typeof window !== 'undefined' && window.isSecureContext === false) {
     return { ok: false, reason: 'unsupported', message: 'تحديد الموقع يتطلب اتصالًا آمنًا (HTTPS).' };
   }
-  return new Promise<LocationResult>((resolve) => {
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        resolve({
-          ok: true,
-          coords: {
-            latitude: pos.coords.latitude,
-            longitude: pos.coords.longitude,
-            accuracy: pos.coords.accuracy ?? 0,
-          },
-          source: 'web',
-        });
-      },
-      (err) => {
-        if (err.code === err.PERMISSION_DENIED) {
-          resolve({
-            ok: false,
-            reason: hasAskedLocation() ? 'permanently-denied' : 'denied',
-            message: deniedMessage(),
-          });
-        } else if (err.code === err.POSITION_UNAVAILABLE) {
-          resolve({ ok: false, reason: 'unavailable', message: 'تعذر تحديد موقعك. تحقق من GPS ثم أعد المحاولة.' });
-        } else {
-          resolve({ ok: false, reason: 'timeout', message: 'انتهت مهلة تحديد الموقع. أعد المحاولة.' });
-        }
-      },
-      { enableHighAccuracy: true, timeout, maximumAge },
+
+  const isPermissionsPolicyError = (message: string): boolean => {
+    const lower = message.toLowerCase();
+    return (
+      lower.includes('permissions policy') ||
+      lower.includes('feature policy') ||
+      lower.includes('disabled in this document') ||
+      lower.includes('origin does not have permission')
     );
-  });
+  };
+
+  type WebAttemptResult =
+    | { ok: true; coords: DeviceCoords }
+    | { ok: false; code: number; message: string };
+
+  const readWebOnce = (opts: ReadOptions): Promise<WebAttemptResult> =>
+    new Promise<WebAttemptResult>((resolve) => {
+      let settled = false;
+      const done = (result: WebAttemptResult) => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(guardTimer);
+        resolve(result);
+      };
+      const guardTimer = setTimeout(() => {
+        done({ ok: false, code: 3, message: 'timeout' });
+      }, opts.timeout + 2500);
+
+      try {
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            done({
+              ok: true,
+              coords: {
+                latitude: pos.coords.latitude,
+                longitude: pos.coords.longitude,
+                accuracy: pos.coords.accuracy ?? 0,
+              },
+            });
+          },
+          (err) => {
+            done({
+              ok: false,
+              code: typeof err?.code === 'number' ? err.code : 2,
+              message: typeof err?.message === 'string' ? err.message : '',
+            });
+          },
+          opts,
+        );
+      } catch (err) {
+        done({
+          ok: false,
+          code: 2,
+          message: err instanceof Error ? err.message : String(err ?? ''),
+        });
+      }
+    });
+
+  // 1) Try accurate fix first with a bounded timeout so desktops/indoor browsers don't stall.
+  const highTimeout = Math.max(2500, Math.min(timeout, 6000));
+  let attempt = await readWebOnce({ enableHighAccuracy: true, timeout: highTimeout, maximumAge });
+
+  // 2) If unavailable or timed out (not denied), retry with low-accuracy network/Wi-Fi location.
+  if (!attempt.ok && attempt.code !== 1 && !isPermissionsPolicyError(attempt.message)) {
+    const lowTimeout = Math.max(3000, Math.min(timeout, 8000));
+    const retry = await readWebOnce({
+      enableHighAccuracy: false,
+      timeout: lowTimeout,
+      maximumAge: Math.max(maximumAge, 600000),
+    });
+    if (retry.ok) {
+      attempt = retry;
+    }
+  }
+
+  if (attempt.ok) {
+    return { ok: true, coords: attempt.coords, source: 'web' };
+  }
+
+  if (isPermissionsPolicyError(attempt.message)) {
+    return {
+      ok: false,
+      reason: 'denied',
+      message: 'حجب المتصفح المضمّن الوصول المباشر إلى GPS.',
+      policyBlocked: true,
+    };
+  }
+
+  if (attempt.code === 1) {
+    const previouslyAsked = hasAskedLocation();
+    markLocationAsked();
+    return {
+      ok: false,
+      reason: previouslyAsked ? 'permanently-denied' : 'denied',
+      message: deniedMessage(),
+    };
+  }
+  if (attempt.code === 2) {
+    return { ok: false, reason: 'unavailable', message: 'تعذر تحديد موقعك. تحقق من GPS ثم أعد المحاولة.' };
+  }
+  return { ok: false, reason: 'timeout', message: 'انتهت مهلة تحديد الموقع. أعد المحاولة.' };
 }
 
 export async function openLocationSettings(): Promise<boolean> {

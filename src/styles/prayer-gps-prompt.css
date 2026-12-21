@@ -1,5 +1,92 @@
-/* Redesign for Prayer Times & Adhan when device GPS / location is unavailable. */
+/* Prayer Times GPS prompt (direct Next Prayer entry) and compact warning banner
+ * (Settings -> Adhan tab), aligned with Light (Azure Blue #1B4965) and Dark
+ * (Night Serenity #0E1714 / #16231F) master theme tokens. */
 
+/* ── Compact 1-Line Warning Banner (Settings -> Adhan tab) ── */
+.pgp-compact-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem;
+  width: 100%;
+  min-width: 0;
+  padding: 0.5rem 0.65rem;
+  border-radius: 12px;
+  background: var(--mt-surface-nested, #F0F4F7);
+  border: 1px solid #C8D9E6;
+  color: var(--mt-text, #16232B);
+  box-sizing: border-box;
+}
+
+.pgp-compact-banner-text {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-width: 0;
+  flex: 1 1 auto;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--mt-text, #16232B);
+}
+
+.pgp-compact-banner-text span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pgp-compact-banner-icon {
+  flex: 0 0 auto;
+  color: #B47A2A;
+}
+
+.pgp-compact-enable-btn {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  min-height: 32px;
+  padding: 0.28rem 0.65rem;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: var(--mt-primary, #1B4965);
+  color: var(--mt-on-primary, #FFFFFF);
+  font-family: inherit;
+  font-size: 0.76rem;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.14s ease, transform 0.12s ease;
+}
+
+.pgp-compact-enable-btn:hover:not(:disabled) {
+  background: var(--mt-primary-hover, #14384F);
+}
+
+.pgp-compact-enable-btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.pgp-compact-enable-btn:disabled {
+  opacity: 0.72;
+  cursor: wait;
+}
+
+.pgp-compact-enable-btn:focus-visible {
+  outline: 2px solid var(--mt-primary, #1B4965);
+  outline-offset: 2px;
+}
+
+.pgp-compact-enable-btn svg,
+.pgp-compact-enable-btn span {
+  color: #FFFFFF;
+}
+
+/* ── Full Hero GPS Prompt (Direct Next Prayer entry only) ── */
 .pgp-root {
   display: flex;
   flex-direction: column;
@@ -17,83 +104,61 @@
   flex-direction: column;
   align-items: center;
   text-align: center;
-  padding: 1.75rem 1.25rem 1.4rem;
-  background: #FBF8F2;
-  border: 1.5px solid #E5D7B8;
-  border-radius: 18px;
-  box-shadow: 0 6px 22px rgba(12, 74, 52, 0.06);
+  padding: 1.65rem 1.25rem 1.35rem;
+  background: var(--mt-surface, #FFFFFF);
+  border: 1px solid var(--border-default, #DCE4EA);
+  border-radius: 20px;
+  box-shadow: var(--mt-card-shadow, 0 4px 16px rgba(15, 23, 42, 0.05));
   overflow: hidden;
   isolation: isolate;
 }
 
-.pgp-hero-card::before {
-  content: '';
-  position: absolute;
-  inset: 7px;
-  border: 1px solid rgba(201, 168, 92, 0.35);
-  border-radius: 12px;
-  pointer-events: none;
-  z-index: 0;
-}
-
-.pgp-corner {
-  position: absolute;
-  width: 26px;
-  height: 26px;
-  color: #C9A85C;
-  opacity: 0.72;
-  pointer-events: none;
-  z-index: 1;
-}
-.pgp-corner-tl { top: 9px; left: 9px; }
-.pgp-corner-tr { top: 9px; right: 9px; transform: scaleX(-1); }
-.pgp-corner-bl { bottom: 9px; left: 9px; transform: scaleY(-1); }
-.pgp-corner-br { bottom: 9px; right: 9px; transform: scale(-1, -1); }
-
 .pgp-hero-badge-wrap {
   position: relative;
   z-index: 2;
-  width: 96px;
-  height: 96px;
+  width: 92px;
+  height: 92px;
   display: grid;
   place-items: center;
-  margin-bottom: 0.85rem;
+  margin-bottom: 0.8rem;
 }
 
 .pgp-hero-ring {
   position: absolute;
   border-radius: 999px;
-  border: 1px solid rgba(201, 168, 92, 0.28);
-  background: rgba(217, 179, 89, 0.07);
+  border: 1px solid rgba(27, 73, 101, 0.12);
+  background: rgba(27, 73, 101, 0.04);
 }
+
 .pgp-hero-ring-outer {
   inset: 0;
 }
+
 .pgp-hero-ring-inner {
   inset: 10px;
-  border-color: rgba(201, 168, 92, 0.42);
-  background: rgba(217, 179, 89, 0.13);
+  border-color: rgba(27, 73, 101, 0.18);
+  background: rgba(27, 73, 101, 0.07);
 }
 
 .pgp-hero-badge {
   position: relative;
-  width: 58px;
-  height: 58px;
+  width: 56px;
+  height: 56px;
   border-radius: 999px;
   display: grid;
   place-items: center;
-  background: radial-gradient(circle at 32% 28%, #E6C875 0%, #CFA13F 62%, #B5882B 100%);
-  color: #163C2E;
-  box-shadow: 0 4px 12px rgba(181, 136, 43, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  background: linear-gradient(135deg, #1B4965 0%, #246186 100%);
+  color: #FFFFFF;
+  box-shadow: 0 6px 16px rgba(27, 73, 101, 0.24);
 }
 
 .pgp-hero-title {
   position: relative;
   z-index: 2;
   margin: 0 0 0.45rem;
-  font-size: clamp(1.1rem, 4.4vw, 1.32rem);
+  font-size: clamp(1.1rem, 4.4vw, 1.3rem);
   font-weight: 800;
-  color: #15251E;
+  color: var(--mt-text, #16232B);
   line-height: 1.35;
 }
 
@@ -104,7 +169,7 @@
   max-width: 28ch;
   font-size: 0.92rem;
   line-height: 1.6;
-  color: #46534C;
+  color: var(--mt-text-secondary, #5A6B75);
 }
 
 .pgp-primary-btn {
@@ -119,20 +184,25 @@
   justify-content: center;
   gap: 0.55rem;
   border: 0;
-  border-radius: 12px;
-  background: linear-gradient(180deg, #115E43 0%, #0C4A34 100%);
-  color: #FFFFFF;
+  border-radius: 14px;
+  background: var(--mt-primary, #1B4965);
+  color: var(--mt-on-primary, #FFFFFF);
   font-family: inherit;
   font-size: 1rem;
   font-weight: 700;
   cursor: pointer;
-  box-shadow: 0 6px 16px rgba(12, 74, 52, 0.24);
-  transition: transform 0.14s ease, filter 0.14s ease, box-shadow 0.14s ease;
+  box-shadow: 0 6px 16px rgba(27, 73, 101, 0.22);
+  transition: transform 0.14s ease, background-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.pgp-primary-btn svg,
+.pgp-primary-btn span {
+  color: #FFFFFF;
 }
 
 .pgp-primary-btn:hover:not(:disabled) {
-  filter: brightness(1.06);
-  box-shadow: 0 8px 20px rgba(12, 74, 52, 0.3);
+  background: var(--mt-primary-hover, #14384F);
+  box-shadow: 0 8px 20px rgba(27, 73, 101, 0.28);
 }
 
 .pgp-primary-btn:active:not(:disabled) {
@@ -145,7 +215,7 @@
 }
 
 .pgp-primary-btn:focus-visible {
-  outline: 2.5px solid #C9A85C;
+  outline: 2.5px solid var(--mt-primary, #1B4965);
   outline-offset: 2px;
 }
 
@@ -153,10 +223,10 @@
   position: relative;
   z-index: 2;
   margin: 0.65rem 0 0;
-  padding-inline: 1.15rem;
-  max-width: 26ch;
+  padding-inline: 1rem;
+  max-width: 28ch;
   font-size: 0.78rem;
-  color: #5C6962;
+  color: var(--mt-text-secondary, #5A6B75);
   line-height: 1.45;
 }
 
@@ -165,20 +235,20 @@
   z-index: 2;
   margin-top: 0.85rem;
   width: 100%;
-  padding: 0.65rem 0.8rem;
-  border-radius: 10px;
-  background: rgba(181, 136, 43, 0.1);
-  border: 1px solid rgba(181, 136, 43, 0.3);
-  color: #5F4308;
+  padding: 0.65rem 0.85rem;
+  border-radius: 12px;
+  background: var(--mt-surface-nested, #F0F4F7);
+  border: 1px solid #C8D9E6;
+  color: var(--mt-text, #16232B);
   font-size: 0.82rem;
   line-height: 1.5;
   text-align: start;
 }
 
 .pgp-status-box.is-waiting {
-  background: rgba(12, 74, 52, 0.08);
-  border-color: rgba(12, 74, 52, 0.24);
-  color: #0C4A34;
+  background: rgba(27, 73, 101, 0.08);
+  border-color: rgba(27, 73, 101, 0.24);
+  color: var(--mt-primary, #1B4965);
 }
 
 .pgp-status-actions {
@@ -192,20 +262,26 @@
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  padding: 0.42rem 0.75rem;
-  border-radius: 8px;
-  border: 1px solid rgba(12, 74, 52, 0.25);
-  background: #FFFFFF;
-  color: #0C4A34;
+  min-height: 36px;
+  padding: 0.42rem 0.78rem;
+  border-radius: 10px;
+  border: 1px solid var(--border-default, #DCE4EA);
+  background: var(--mt-surface, #FFFFFF);
+  color: var(--mt-primary, #1B4965);
   font-family: inherit;
   font-size: 0.8rem;
   font-weight: 600;
   cursor: pointer;
 }
 
-.pgp-status-btn.primary {
-  background: #0C4A34;
-  border-color: #0C4A34;
+.pgp-status-btn.is-primary {
+  background: var(--mt-primary, #1B4965);
+  border-color: var(--mt-primary, #1B4965);
+  color: #FFFFFF;
+}
+
+.pgp-status-btn.is-primary svg,
+.pgp-status-btn.is-primary span {
   color: #FFFFFF;
 }
 
@@ -236,14 +312,14 @@
   margin: 0;
   font-size: 1.02rem;
   font-weight: 800;
-  color: #15251E;
+  color: var(--mt-text, #16232B);
   line-height: 1.35;
 }
 
 .pgp-section-subtitle {
   margin: 0;
   font-size: 0.82rem;
-  color: #5C6962;
+  color: var(--mt-text-secondary, #5A6B75);
   line-height: 1.4;
 }
 
@@ -266,7 +342,7 @@
 .pgp-search-icon {
   position: absolute;
   inset-inline-start: 0.78rem;
-  color: #6B7871;
+  color: var(--mt-text-secondary, #5A6B75);
   pointer-events: none;
 }
 
@@ -277,10 +353,10 @@
   min-height: 44px;
   padding: 0.55rem 0.75rem;
   padding-inline-start: 2.4rem;
-  border: 1px solid #D3DBD6;
+  border: 1px solid var(--mt-dropdown-border, #E2E8F0);
   border-radius: 12px;
-  background: #FFFFFF;
-  color: #15251E;
+  background: var(--surface-input, #FFFFFF);
+  color: var(--mt-text, #16232B);
   font-family: inherit;
   font-size: 0.88rem;
   box-sizing: border-box;
@@ -288,23 +364,23 @@
 }
 
 .pgp-search-input::placeholder {
-  color: #7D8A83;
+  color: var(--mt-text-secondary, #5A6B75);
 }
 
 .pgp-search-input:focus {
   outline: none;
-  border-color: #0C4A34;
-  box-shadow: 0 0 0 3px rgba(12, 74, 52, 0.12);
+  border-color: var(--mt-primary, #1B4965);
+  box-shadow: 0 0 0 3px rgba(27, 73, 101, 0.12);
 }
 
 .pgp-search-btn {
   flex: 0 0 auto;
   min-height: 44px;
   padding: 0 1.05rem;
-  border: 1px solid #C8D4CE;
+  border: 1px solid var(--border-default, #DCE4EA);
   border-radius: 12px;
-  background: #F4F7F5;
-  color: #0C4A34;
+  background: var(--mt-surface-nested, #F0F4F7);
+  color: var(--mt-primary, #1B4965);
   font-family: inherit;
   font-size: 0.9rem;
   font-weight: 700;
@@ -314,12 +390,12 @@
   align-items: center;
   justify-content: center;
   gap: 0.35rem;
-  transition: background 0.14s ease, border-color 0.14s ease;
+  transition: background-color 0.14s ease, border-color 0.14s ease;
 }
 
 .pgp-search-btn:hover:not(:disabled) {
-  background: #E6EFEA;
-  border-color: #0C4A34;
+  background: var(--state-selected, #EDF3F7);
+  border-color: var(--mt-primary, #1B4965);
 }
 
 .pgp-search-btn:disabled {
@@ -330,7 +406,7 @@
 .pgp-search-msg {
   margin: 0;
   font-size: 0.8rem;
-  color: #5C6962;
+  color: var(--mt-text-secondary, #5A6B75);
 }
 
 .pgp-chips-row {
@@ -343,25 +419,25 @@
 .pgp-chip {
   min-height: 36px;
   padding: 0.35rem 0.9rem;
-  border: 1px solid #DCE3DE;
+  border: 1px solid var(--border-default, #DCE4EA);
   border-radius: 10px;
-  background: #F7F5F0;
-  color: #1F352B;
+  background: var(--mt-surface-nested, #F0F4F7);
+  color: var(--mt-text, #16232B);
   font-family: inherit;
   font-size: 0.85rem;
   font-weight: 600;
   cursor: pointer;
-  transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
 }
 
 .pgp-chip:hover {
-  background: #EBF2EE;
-  border-color: #0C4A34;
-  color: #0C4A34;
+  background: var(--state-selected, #EDF3F7);
+  border-color: var(--mt-primary, #1B4965);
+  color: var(--mt-primary, #1B4965);
 }
 
 .pgp-chip:focus-visible {
-  outline: 2px solid #0C4A34;
+  outline: 2px solid var(--mt-primary, #1B4965);
   outline-offset: 2px;
 }
 
@@ -369,14 +445,14 @@
   list-style: none;
   margin: 0.15rem 0 0;
   padding: 0;
-  border: 1px solid #DCE3DE;
+  border: 1px solid var(--mt-dropdown-border, #E2E8F0);
   border-radius: 12px;
-  background: #FFFFFF;
+  background: var(--mt-dropdown-bg, #FFFFFF);
   overflow: hidden;
 }
 
 .pgp-results-list li + li {
-  border-top: 1px solid #EEF1EF;
+  border-top: 1px solid var(--mt-divider, #E6ECF0);
 }
 
 .pgp-result-btn {
@@ -387,7 +463,7 @@
   padding: 0.7rem 0.85rem;
   border: 0;
   background: transparent;
-  color: #15251E;
+  color: var(--mt-text, #16232B);
   font-family: inherit;
   font-size: 0.88rem;
   text-align: start;
@@ -395,12 +471,12 @@
 }
 
 .pgp-result-btn:hover {
-  background: #F3F7F4;
+  background: var(--mt-surface-nested, #F0F4F7);
 }
 
 .pgp-result-btn small {
   margin-inline-start: auto;
-  color: #6B7871;
+  color: var(--mt-text-secondary, #5A6B75);
   font-size: 0.76rem;
 }
 
@@ -417,10 +493,10 @@
   flex-direction: column;
   gap: 0.85rem;
   padding: 1rem 0.65rem 0.85rem;
-  border: 1px solid #E3E0D7;
+  border: 1px solid var(--border-default, #DCE4EA);
   border-radius: 16px;
-  background: #FAF8F4;
-  box-shadow: 0 2px 10px rgba(21, 37, 30, 0.03);
+  background: var(--mt-surface, #FFFFFF);
+  box-shadow: var(--mt-card-shadow, 0 4px 16px rgba(15, 23, 42, 0.05));
 }
 
 .pgp-times-grid {
@@ -442,24 +518,24 @@
 }
 
 .pgp-time-icon {
-  color: #0C4A34;
+  color: var(--mt-primary, #1B4965);
 }
 
 .pgp-time-icon.is-gold {
-  color: #B88B2E;
+  color: #B47A2A;
 }
 
 .pgp-time-label {
   font-size: 0.76rem;
   font-weight: 600;
-  color: #46534C;
+  color: var(--mt-text-secondary, #5A6B75);
   white-space: nowrap;
 }
 
 .pgp-time-value {
   font-size: clamp(0.76rem, 3.1vw, 0.9rem);
   font-weight: 800;
-  color: #15251E;
+  color: var(--mt-text, #16232B);
   font-variant-numeric: tabular-nums;
   direction: ltr;
   unicode-bidi: isolate;
@@ -474,9 +550,9 @@
   max-width: 100%;
   padding: 0.42rem 0.85rem;
   border-radius: 10px;
-  background: #F6EFE1;
-  border: 1px solid #E6D6B5;
-  color: #6E5015;
+  background: var(--mt-surface-nested, #F0F4F7);
+  border: 1px solid #C8D9E6;
+  color: var(--mt-text-secondary, #5A6B75);
   font-size: 0.78rem;
   font-weight: 600;
   line-height: 1.4;
@@ -485,15 +561,16 @@
 
 .pgp-warning-pill svg {
   flex: 0 0 auto;
-  color: #B07E1E;
+  color: #B47A2A;
 }
 
 /* ── Section 4: Collapsible Adhan Settings ── */
 .pgp-adhan-collapse {
-  border: 1px solid #E1DFD7;
+  border: 1px solid var(--border-default, #DCE4EA);
   border-radius: 16px;
-  background: #FAF8F4;
+  background: var(--mt-surface, #FFFFFF);
   overflow: hidden;
+  box-shadow: var(--mt-card-shadow, 0 4px 16px rgba(15, 23, 42, 0.05));
 }
 
 .pgp-adhan-collapse > summary {
@@ -505,7 +582,7 @@
   min-height: 52px;
   padding: 0.75rem 1rem;
   cursor: pointer;
-  color: #15251E;
+  color: var(--mt-text, #16232B);
   font-size: 0.95rem;
   font-weight: 700;
   user-select: none;
@@ -524,12 +601,12 @@
 
 .pgp-adhan-collapse-title svg {
   flex: 0 0 auto;
-  color: #0C4A34;
+  color: var(--mt-primary, #1B4965);
 }
 
 .pgp-adhan-collapse-chevron {
   flex: 0 0 auto;
-  color: #46534C;
+  color: var(--mt-text-secondary, #5A6B75);
   transition: transform 0.2s ease;
 }
 
@@ -538,7 +615,7 @@
 }
 
 .pgp-adhan-collapse[open] > summary {
-  border-bottom: 1px solid #E6E3DA;
+  border-bottom: 1px solid var(--mt-divider, #E6ECF0);
 }
 
 .pgp-adhan-collapse-body {
@@ -546,30 +623,65 @@
   display: flex;
   flex-direction: column;
   gap: 0.9rem;
-  background: #FFFFFF;
+  background: var(--mt-bg, #F6F8FA);
 }
 
-/* ── Dark Theme ── */
+/* ── Bottom Clearance above Floating Mobile Navigation Bar ── */
+.settings-hub {
+  padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+}
+
+/* ── Dark Theme (Night Serenity #0E1714 / #16231F / #1C2B26) ── */
+:root[data-theme='dark'] .pgp-compact-banner {
+  background: #1C2B26;
+  border-color: rgba(223, 184, 104, 0.24);
+  color: #F2F5F3;
+}
+
+:root[data-theme='dark'] .pgp-compact-banner-text {
+  color: #F2F5F3;
+}
+
+:root[data-theme='dark'] .pgp-compact-banner-icon {
+  color: #DFB868;
+}
+
+:root[data-theme='dark'] .pgp-compact-enable-btn {
+  background: #1F7A5E;
+  color: #FFFFFF;
+}
+
+:root[data-theme='dark'] .pgp-compact-enable-btn:hover:not(:disabled) {
+  background: #269271;
+}
+
 :root[data-theme='dark'] .pgp-hero-card {
-  background: #1A2923;
-  border-color: #3A574B;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+  background: #16231F;
+  border-color: rgba(223, 184, 104, 0.14);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.32);
 }
 
-:root[data-theme='dark'] .pgp-hero-card::before {
-  border-color: rgba(214, 179, 98, 0.28);
+:root[data-theme='dark'] .pgp-hero-ring {
+  border-color: rgba(31, 122, 94, 0.26);
+  background: rgba(31, 122, 94, 0.08);
 }
 
-:root[data-theme='dark'] .pgp-corner {
-  color: #D6B362;
-  opacity: 0.55;
+:root[data-theme='dark'] .pgp-hero-ring-inner {
+  border-color: rgba(223, 184, 104, 0.26);
+  background: rgba(31, 122, 94, 0.14);
+}
+
+:root[data-theme='dark'] .pgp-hero-badge {
+  background: linear-gradient(135deg, #1F7A5E 0%, #175C47 100%);
+  color: #F2F5F3;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
 }
 
 :root[data-theme='dark'] .pgp-hero-title,
 :root[data-theme='dark'] .pgp-section-title,
 :root[data-theme='dark'] .pgp-time-value,
 :root[data-theme='dark'] .pgp-adhan-collapse > summary {
-  color: #F2EFE7;
+  color: #F2F5F3;
 }
 
 :root[data-theme='dark'] .pgp-hero-desc,
@@ -578,87 +690,101 @@
 :root[data-theme='dark'] .pgp-time-label,
 :root[data-theme='dark'] .pgp-search-msg,
 :root[data-theme='dark'] .pgp-adhan-collapse-chevron {
-  color: #B8C7BF;
+  color: #9FB0A9;
 }
 
 :root[data-theme='dark'] .pgp-primary-btn {
-  background: linear-gradient(180deg, #1E7E5B 0%, #146346 100%);
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.32);
+  background: #1F7A5E;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.34);
+}
+
+:root[data-theme='dark'] .pgp-primary-btn:hover:not(:disabled) {
+  background: #269271;
 }
 
 :root[data-theme='dark'] .pgp-status-box {
-  background: rgba(214, 179, 98, 0.14);
-  border-color: rgba(214, 179, 98, 0.32);
-  color: #F0D99C;
+  background: #1C2B26;
+  border-color: rgba(223, 184, 104, 0.24);
+  color: #F2F5F3;
 }
 
 :root[data-theme='dark'] .pgp-status-box.is-waiting {
-  background: rgba(46, 160, 118, 0.14);
-  border-color: rgba(87, 163, 136, 0.35);
+  background: rgba(31, 122, 94, 0.16);
+  border-color: rgba(31, 122, 94, 0.38);
   color: #B8E7D5;
 }
 
 :root[data-theme='dark'] .pgp-status-btn {
-  background: #13221C;
-  border-color: #3A574B;
-  color: #DDF0E7;
+  background: #0E1714;
+  border-color: rgba(255, 255, 255, 0.12);
+  color: #F2F5F3;
 }
 
-:root[data-theme='dark'] .pgp-status-btn.primary {
-  background: #1E7E5B;
-  border-color: #1E7E5B;
+:root[data-theme='dark'] .pgp-status-btn.is-primary {
+  background: #1F7A5E;
+  border-color: #1F7A5E;
   color: #FFFFFF;
 }
 
 :root[data-theme='dark'] .pgp-search-input {
-  background: #14221D;
-  border-color: #314B40;
-  color: #F2EFE7;
+  background: #0E1714;
+  border-color: rgba(255, 255, 255, 0.12);
+  color: #F2F5F3;
 }
 
 :root[data-theme='dark'] .pgp-search-input::placeholder {
   color: #8CA097;
 }
 
+:root[data-theme='dark'] .pgp-search-input:focus {
+  border-color: #1F7A5E;
+  box-shadow: 0 0 0 3px rgba(31, 122, 94, 0.22);
+}
+
 :root[data-theme='dark'] .pgp-search-btn {
-  background: #1E322A;
-  border-color: #365246;
-  color: #C9E9DC;
+  background: #1C2B26;
+  border-color: rgba(255, 255, 255, 0.1);
+  color: #F2F5F3;
+}
+
+:root[data-theme='dark'] .pgp-search-btn:hover:not(:disabled) {
+  background: #243831;
+  border-color: #1F7A5E;
 }
 
 :root[data-theme='dark'] .pgp-chip {
-  background: #1B2C25;
-  border-color: #314B40;
-  color: #E2EAE5;
+  background: #1C2B26;
+  border-color: rgba(255, 255, 255, 0.1);
+  color: #F2F5F3;
 }
 
 :root[data-theme='dark'] .pgp-chip:hover {
-  background: #233A31;
-  border-color: #57A388;
+  background: #243831;
+  border-color: #1F7A5E;
   color: #FFFFFF;
 }
 
 :root[data-theme='dark'] .pgp-results-list {
-  background: #14221D;
-  border-color: #314B40;
+  background: #1C2B26;
+  border-color: rgba(255, 255, 255, 0.1);
 }
 
 :root[data-theme='dark'] .pgp-results-list li + li {
-  border-top-color: #23372F;
+  border-top-color: rgba(255, 255, 255, 0.08);
 }
 
 :root[data-theme='dark'] .pgp-result-btn {
-  color: #F2EFE7;
+  color: #F2F5F3;
 }
 
 :root[data-theme='dark'] .pgp-result-btn:hover {
-  background: #1E322A;
+  background: #243831;
 }
 
 :root[data-theme='dark'] .pgp-times-card,
 :root[data-theme='dark'] .pgp-adhan-collapse {
-  background: #172620;
-  border-color: #2F493E;
+  background: #16231F;
+  border-color: rgba(255, 255, 255, 0.09);
 }
 
 :root[data-theme='dark'] .pgp-time-icon,
@@ -667,25 +793,42 @@
 }
 
 :root[data-theme='dark'] .pgp-time-icon.is-gold {
-  color: #DFBE6F;
+  color: #DFB868;
 }
 
 :root[data-theme='dark'] .pgp-warning-pill {
-  background: rgba(214, 179, 98, 0.14);
-  border-color: rgba(214, 179, 98, 0.3);
-  color: #F0D99C;
+  background: #1C2B26;
+  border-color: rgba(223, 184, 104, 0.24);
+  color: #DFB868;
 }
 
 :root[data-theme='dark'] .pgp-warning-pill svg {
-  color: #DFBE6F;
+  color: #DFB868;
 }
 
 :root[data-theme='dark'] .pgp-adhan-collapse[open] > summary {
-  border-bottom-color: #2F493E;
+  border-bottom-color: rgba(255, 255, 255, 0.08);
 }
 
 :root[data-theme='dark'] .pgp-adhan-collapse-body {
-  background: #13201B;
+  background: #0E1714;
+}
+
+@media (max-width: 360px) {
+  .pgp-compact-banner {
+    padding: 0.5rem 0.65rem;
+    gap: 0.45rem;
+  }
+  .pgp-compact-banner-text {
+    font-size: 0.75rem;
+  }
+  .pgp-compact-banner-text span {
+    white-space: normal;
+  }
+  .pgp-compact-enable-btn {
+    padding: 0.3rem 0.62rem;
+    font-size: 0.76rem;
+  }
 }
 
 @media (max-width: 340px) {
@@ -693,7 +836,7 @@
     padding: 1.35rem 1.05rem 1.25rem;
   }
   .pgp-hero-caption {
-    padding-inline: 1.35rem;
+    padding-inline: 1rem;
     font-size: 0.73rem;
   }
   .pgp-times-card {

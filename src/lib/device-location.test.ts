@@ -72,3 +72,59 @@ describe('Android precise location', () => {
     });
   });
 });
+
+describe('Web geolocation resilience', () => {
+  beforeEach(() => {
+    mocks.native = false;
+    vi.stubGlobal('window', { isSecureContext: true });
+  });
+
+  it('retries with low accuracy when high-accuracy web geolocation fails with POSITION_UNAVAILABLE', async () => {
+    const getCurrentPosition = vi
+      .fn()
+      .mockImplementationOnce((_ok, err) => err({ code: 2, message: 'Position unavailable' }))
+      .mockImplementationOnce((ok) => ok({ coords: { latitude: 15.37, longitude: 44.19, accuracy: 250 } }));
+    vi.stubGlobal('navigator', { geolocation: { getCurrentPosition } });
+
+    await expect(requestDeviceLocation({ timeout: 5000 })).resolves.toMatchObject({
+      ok: true,
+      source: 'web',
+      coords: { latitude: 15.37, longitude: 44.19, accuracy: 250 },
+    });
+
+    expect(getCurrentPosition).toHaveBeenCalledTimes(2);
+    expect(getCurrentPosition.mock.calls[0]?.[2]?.enableHighAccuracy).toBe(true);
+    expect(getCurrentPosition.mock.calls[1]?.[2]?.enableHighAccuracy).toBe(false);
+  });
+
+  it('detects iframe Permissions Policy blocks and flags policyBlocked', async () => {
+    const getCurrentPosition = vi
+      .fn()
+      .mockImplementation((_ok, err) =>
+        err({
+          code: 1,
+          message: 'Geolocation has been disabled in this document by permissions policy.',
+        }),
+      );
+    vi.stubGlobal('navigator', { geolocation: { getCurrentPosition } });
+
+    await expect(requestDeviceLocation()).resolves.toMatchObject({
+      ok: false,
+      reason: 'denied',
+      policyBlocked: true,
+    });
+    expect(getCurrentPosition).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not crash when navigator.geolocation.getCurrentPosition throws synchronously', async () => {
+    const getCurrentPosition = vi.fn(() => {
+      throw new Error('Blocked by WebView');
+    });
+    vi.stubGlobal('navigator', { geolocation: { getCurrentPosition } });
+
+    await expect(requestDeviceLocation()).resolves.toMatchObject({
+      ok: false,
+      reason: 'unavailable',
+    });
+  });
+});

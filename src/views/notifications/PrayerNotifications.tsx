@@ -2,12 +2,15 @@
 
 import {useEffect, useRef, useState} from 'react';
 import {
+  AlertTriangle,
   Bell,
   BellRing,
   Check,
   CheckCircle2,
   ChevronDown,
   ChevronUp,
+  Loader2,
+  MapPin,
   Play,
   RotateCcw,
   Send,
@@ -53,8 +56,13 @@ import {
 } from '../../sounds/adhan-catalog';
 import {getNativeBackgroundAudioPlugin} from '../../audio/native-bridge';
 import {stopNativeAdhan} from '../../lib/settings-opener';
+import {clearManualLocation, refreshDeviceLocation, setManualLocation} from '../../lib/location-store';
+import {openDeviceLocationSourceSettings, openLocationSettings} from '../../lib/device-location';
+import {resolveApproximateWebLocation, shouldAutoFallbackOnWeb} from '../../lib/approx-location';
 import {useLocale} from '../../i18n/locale';
 import {adhanLabel} from '../../i18n/display-names';
+import {localizeLocationMessage} from '../../i18n/location-messages';
+import '../../styles/prayer-gps-prompt.css';
 
 type PrayerSetting = NotificationPreference['prayer_settings'][PrayerName];
 
@@ -161,9 +169,18 @@ type Props = {
   onOpenLicenses?: () => void;
   /** مواقيت اليوم محسوبة في الأعلى (SettingsView) عشان تفضل متزامنة مع الرئيسية وأي تغيير مدينة/طريقة حساب. */
   prayerTimes?: Record<string, string>;
+  /** يُعرض كرت تفعيل الموقع الكامل فقط عند الدخول المباشر من بطاقة الصلاة القادمة. */
+  showGpsHero?: boolean;
 };
 
-export default function PrayerNotifications({notify, prayerLocation, onPrayerLocation, onOpenLicenses, prayerTimes}: Props) {
+export default function PrayerNotifications({
+  notify,
+  prayerLocation,
+  onPrayerLocation,
+  onOpenLicenses,
+  prayerTimes,
+  showGpsHero = false,
+}: Props) {
   const isEn = useLocale() === 'en';
   const [prefs, setPrefs] = useState<NotificationPreference>(DEFAULT_NOTIFICATION_PREFERENCE);
   const [loading, setLoading] = useState(true);
@@ -176,6 +193,7 @@ export default function PrayerNotifications({notify, prayerLocation, onPrayerLoc
   const [defaultAdhanId, setDefaultAdhanId] = useState<string>(() => getSelectedDefaultAdhanId());
   const [previewPlaying, setPreviewPlaying] = useState(false);
   const [testingAdhan, setTestingAdhan] = useState(false);
+  const [detectingLocation, setDetectingLocation] = useState(false);
   const previewActiveRef = useRef(false);
   const endedCleanupRef = useRef<(() => void) | null>(null);
 
@@ -378,20 +396,95 @@ export default function PrayerNotifications({notify, prayerLocation, onPrayerLoc
       : (isEn ? `Played test Adhan and notification (${adhan.name}).` : `تم تشغيل تجربة الأذان والإشعار (${adhan.name}).`));
   };
 
+  const handleCompactEnableLocation = async () => {
+    if (!onPrayerLocation || detectingLocation) return;
+    setDetectingLocation(true);
+    try {
+      clearManualLocation();
+      const res = await refreshDeviceLocation({timeout: 12000, maximumAge: 600000});
+      if (!res.ok) {
+        if (!isNativePlatform() && shouldAutoFallbackOnWeb(res)) {
+          const approx = await resolveApproximateWebLocation(isEn, prayerLocation);
+          if (approx) {
+            setManualLocation(approx.location.latitude, approx.location.longitude, approx.label);
+            onPrayerLocation(approx.location);
+            notify(
+              isEn
+                ? `Approximate location set to ${approx.label} — you can change your city anytime.`
+                : `تم تحديد موقعك التقريبي (${approx.label}) تلقائيًا — يمكنك تعديل المدينة في أي وقت.`,
+            );
+            return;
+          }
+        }
+        if (res.servicesDisabled && isNativePlatform()) {
+          await openDeviceLocationSourceSettings();
+        } else if (res.reason === 'permanently-denied' && isNativePlatform()) {
+          await openLocationSettings();
+        }
+        notify(
+          res.servicesDisabled
+            ? (isEn
+                ? 'Location Services (GPS) are off. Enable GPS or choose your city below.'
+                : 'خدمة الموقع (GPS) متوقفة. فعّلها من إعدادات الهاتف أو اختر مدينتك أدناه.')
+            : localizeLocationMessage(res.message, isEn),
+        );
+        return;
+      }
+      const next = sanitizePrayerLocation({
+        name: isEn ? 'Current Location' : 'موقعي الحالي',
+        country: '',
+        latitude: res.coords.latitude,
+        longitude: res.coords.longitude,
+        timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+        method: prayerLocation?.method,
+        school: prayerLocation?.school,
+        highLatitude: prayerLocation?.highLatitude,
+      });
+      if (next) {
+        onPrayerLocation(next);
+        notify(isEn ? 'Location enabled — prayer times updated.' : 'تم تفعيل الموقع — تم تحديث مواقيت الصلاة بدقة.');
+      } else {
+        notify(isEn ? 'Unable to detect your location. Choose your city below.' : 'تعذر تحديد موقعك. اختر مدينتك يدويًا أدناه.');
+      }
+    } finally {
+      setDetectingLocation(false);
+    }
+  };
+
   if (loading) return <p className="muted" role="status">{isEn ? 'Loading prayer settings…' : 'جارٍ تحميل إعدادات الصلاة…'}</p>;
 
   const nativeApp = isNativePlatform();
   const hasWebLocation = Boolean(resolveSchedulingLocation(prayerLocation));
-  const useGpsPromptLayout = !hasWebLocation && Boolean(onPrayerLocation);
+  const useGpsPromptLayout = Boolean(showGpsHero) && !hasWebLocation && Boolean(onPrayerLocation);
 
   const adhanSettingsContent = (
     <>
-      <NativeAdhanPanel prayerLocation={prayerLocation} onNotify={notify} embedded/>
-      {!nativeApp && !hasWebLocation && !useGpsPromptLayout && (
-        <div className="qibla-banner warn" role="alert">
-          {isEn ? 'Select your city below or allow location access so prayer times and Adhan alerts work automatically.' : 'اختر مدينتك أدناه أو اسمح بالموقع لتعمل مواقيت الصلاة وتنبيهات الأذان تلقائيًا.'}
+      {!hasWebLocation && !useGpsPromptLayout && (
+        <div className="pgp-compact-banner" role="status" data-testid="prayer-gps-compact-banner">
+          <div className="pgp-compact-banner-text">
+            <AlertTriangle size={15} className="pgp-compact-banner-icon" aria-hidden="true"/>
+            <span>
+              {isEn
+                ? 'Location off — prayer times may be approximate'
+                : 'الموقع غير مفعّل — قد تكون المواقيت تقريبية'}
+            </span>
+          </div>
+          {onPrayerLocation && (
+            <button
+              type="button"
+              className="pgp-compact-enable-btn"
+              disabled={detectingLocation}
+              onClick={() => void handleCompactEnableLocation()}
+            >
+              {detectingLocation
+                ? <Loader2 size={14} className="pgp-spin" aria-hidden="true"/>
+                : <MapPin size={14} aria-hidden="true"/>}
+              <span>{detectingLocation ? (isEn ? 'Enabling…' : 'جارٍ…') : (isEn ? 'Enable' : 'تفعيل')}</span>
+            </button>
+          )}
         </div>
       )}
+      <NativeAdhanPanel prayerLocation={prayerLocation} onNotify={notify} embedded/>
       {!nativeApp && isBrowserNotificationSupported() && browserPerm !== 'granted' && (
         <div className={`task-push-permission-bar perm-${browserPerm ?? 'default'}`}>
           <div>

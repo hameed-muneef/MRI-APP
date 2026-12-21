@@ -134,13 +134,13 @@ export default function WeeklyPlanner({tasks,onTasks,taskSchedules,onTaskSchedul
       <span className="eyebrow">{isEn?'My Life with Allah':'حياتي مع الله'}</span>
       <h1>{isEn?'My Week with Allah':'أسبوعي مع الله'}</h1>
     </div>
-    <ProgressSummaryCard
+    {visible.length>0&&<ProgressSummaryCard
       title={isEn?`Week ${selected.week} Progress`:`إنجاز الأسبوع ${selected.week.toLocaleString(numLocale)}`}
       subtitle={hijriStart?`${hijriStart} — ${hijriEnd}`:`${formatDate(days[0],locale)}`}
       done={weekDone}
       total={visible.length}
-      metaLeft={visible.length===0?(isEn?'Add your first weekly task':'أضف أول مهمة أسبوعية'):(isEn?`${visible.length-weekDone} remaining`:`متبقٍ ${(visible.length-weekDone).toLocaleString(numLocale)}`)}
-    />
+      metaLeft={isEn?`${visible.length-weekDone} remaining`:`متبقٍ ${(visible.length-weekDone).toLocaleString(numLocale)}`}
+    />}
     {!allowed&&(showPlans
       ? <SubscriptionPrompt reason="planners" onClose={()=>setShowPlans(false)}/>
       : <section className="panel sub-inline-lock" aria-label={isEn?'الربانيون بلس Feature':'ميزة الربانيون بلس'}>
