@@ -1,15 +1,9 @@
 import {expect, test, type Page} from '@playwright/test';
 
-// سيناريو هدف جديد: تعبئة الهدف والنية والتاريخ، ظهوره في قائمة الأهداف، بقاؤه بعد التحميل، ثم ظهوره في السجل.
+// سيناريو هدف جديد: تعبئة الهدف والنية والتاريخ، إنجاز خطوة، وبقاء الهدف وسجله بعد التحميل.
 async function openGoals(page: Page) {
-  // «حياتي» لم تبقَ في الشريط السفلي بعد تغيير التنقل؛ مدخل «المؤمن القوي» صار من بطاقة الرئيسية مباشرة.
-  const goals = page.getByRole('button', {name: /المؤمن القوي/}).first();
-  if (await goals.count() === 0) {
-    await page.locator('.mobile-nav button').filter({hasText: 'الرئيسية'}).first().click();
-    await page.waitForTimeout(900);
-  }
-  await goals.click({force: true});
-  await page.waitForTimeout(1400);
+  await page.locator('.home-pathways-grid button[data-pathway="goals"]').click();
+  await expect(page.locator('.strong-goals')).toBeVisible();
 }
 
 test.describe('الأهداف', () => {
@@ -23,24 +17,26 @@ test.describe('الأهداف', () => {
     await page.waitForTimeout(900);
     await openGoals(page);
 
-    await page.getByRole('button', {name: /إضافة الهدف/}).first().click({force: true});
-    await page.waitForTimeout(700);
-    await page.locator('input[placeholder*="قراءة كتاب"]').fill('هدف اختبار آلي');
-    await page.locator('textarea').first().fill('نية اختبار آلي');
-    await page.locator('input[type=date]').first().fill('2027-03-01');
-    await page.getByRole('button', {name: /إضافة الهدف/}).last().click({force: true});
-    await page.waitForTimeout(1500);
+    await page.getByRole('button', {name: 'هدف جديد'}).click();
+    await page.locator('input[placeholder*="قراءة كتاب نافع"]').fill('هدف اختبار آلي');
+    await page.locator('textarea[placeholder*="تعلّم ما ينفعني"]').fill('نية اختبار آلي');
+    const targetDate = await page.evaluate(() => {
+      const date = new Date();
+      date.setDate(date.getDate() + 30);
+      return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+    });
+    await page.locator('.goal-create-form input[type=date]').fill(targetDate);
+    await page.getByRole('button', {name: 'إضافة الهدف'}).click();
     await expect(page.getByText('هدف اختبار آلي').first()).toBeVisible();
+    await page.locator('.goal-add-step input[placeholder="خطوة عملية لهذا الهدف"]').fill('خطوة اختبار آلي');
+    await page.locator('.goal-add-step button[type="submit"]').click();
+    await page.getByRole('checkbox', {name: 'إنجاز خطوة اختبار آلي', exact: true}).check();
+    await expect(page.locator('.goal-history-list')).toContainText('هدف اختبار آلي');
 
     await page.reload();
-    await page.locator('.home-dashboard').waitFor();
-    await page.waitForTimeout(900);
     await openGoals(page);
     await expect(page.getByText('هدف اختبار آلي').first()).toBeVisible({timeout: 8000});
-
-    await page.getByRole('button', {name: /كل السجل/}).first().click({force: true});
-    await page.waitForTimeout(1400);
-    await expect(page.getByText('هدف اختبار آلي').first()).toBeVisible({timeout: 8000});
+    await expect(page.locator('.goal-history-list')).toContainText('هدف اختبار آلي');
     expect(errors).toEqual([]);
   });
 });
