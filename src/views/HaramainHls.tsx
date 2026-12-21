@@ -3,6 +3,7 @@
 
 import {useEffect, useRef, useState} from 'react';
 import {Loader2} from 'lucide-react';
+import {useLocale} from '../i18n/locale';
 
 type Props = {
   src: string;
@@ -15,6 +16,7 @@ type Props = {
 };
 
 export default function HaramainHls({src, forceMuted = false, onAudibleChange, onFatalError}: Props) {
+  const isEn = useLocale() === 'en';
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const [state, setState] = useState<'loading' | 'playing' | 'error'>('loading');
   const failedRef = useRef(false);
@@ -89,6 +91,6 @@ export default function HaramainHls({src, forceMuted = false, onAudibleChange, o
 
   return <div className="haramain-hls">
     <video ref={videoRef} className="haramain-video" autoPlay playsInline controls muted/>
-    {state === 'loading' && <div className="haramain-loading" role="status"><Loader2 size={22} className="spin"/>جارٍ تحميل البث…</div>}
+    {state === 'loading' && <div className="haramain-loading" role="status"><Loader2 size={22} className="spin"/>{isEn ? 'Loading live stream…' : 'جارٍ تحميل البث…'}</div>}
   </div>;
 }

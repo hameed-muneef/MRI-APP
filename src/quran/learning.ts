@@ -437,3 +437,4 @@ export function mergeQuranState(local: QuranLearningState, remote: QuranLearning
     updatedAt: now.toISOString()
   };
 }
+

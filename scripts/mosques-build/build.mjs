@@ -2,6 +2,7 @@
 // Usage:
 //   node scripts/mosques-build/build.mjs [--csv path/to/file.csv] [--inspect-only] [--allow-high-drop]
 
+import { denseCenter } from './dense-center.mjs';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -133,7 +134,8 @@ function main() {
         return cc;
       }
     })();
-    const info = COUNTRY_META[cc] ?? { nameAr: fallbackName, lat: (minLat + maxLat) / 2, lon: (minLon + maxLon) / 2 };
+    const dense = denseCenter(items.map((m) => [m.lat, m.lon]));
+    const info = COUNTRY_META[cc] ?? { nameAr: fallbackName, lat: dense[0], lon: dense[1] };
     countriesMeta[cc] = {
       code: cc,
       nameAr: info.nameAr,

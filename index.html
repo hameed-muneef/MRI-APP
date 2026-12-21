@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover" />
   <meta name="theme-color" content="#173F35" />
+  <!-- السياسة مكررة في netlify.toml؛ اختبار src/csp.test.ts يفشل إذا انحرفت النسختان أو تغيّر نص سكربت داخلي بلا تحديث بصمته. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-js7EUT5PMGh0GuXjyHZSfxpVZgGppP/Tk7Hf5x0D7u0=' 'sha256-aMLYmCpi+H58Joyyph8r1lqnLDityBnpRkOpYFz1PN4=' 'sha256-yPRaf65H2yJAOuU1hOc1zbqUkpZeADYqFOIykjjqTUw=' 'sha256-a3ug43DoXcQQxLGZAWGHAYiVGyoXoXg6IxAxXdzcctg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; media-src 'self' https: blob: data:; connect-src 'self' https:; worker-src 'self' blob:; manifest-src 'self'; frame-src 'self' https://aloula.sba.sa; object-src 'none'; base-uri 'self'; form-action 'self'" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -15,6 +17,25 @@
       document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
       document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
     } catch (e) {} })();
+  </script>
+  <script>
+    // اللغة والاتجاه قبل أول رسم: يمنع وميض RTL عند الإقلاع على جهاز لغته غير العربية.
+    // نفس منطق src/i18n/locale.ts: الاختيار المحفوظ أولًا، وإلا العربية دائمًا بغض النظر عن لغة الجهاز.
+    (function () {
+      try {
+        var stored = null;
+        try { stored = window.localStorage.getItem('rb.locale.v1'); } catch (e) {}
+        var locale = 'ar';
+        if (stored) {
+          var s = String(stored).trim().toLowerCase();
+          locale = (s === 'en' || s.indexOf('en-') === 0 || s.indexOf('en_') === 0) ? 'en' : 'ar';
+        }
+        var html = document.documentElement;
+        html.lang = locale;
+        html.dir = locale === 'ar' ? 'rtl' : 'ltr';
+        html.setAttribute('data-locale', locale);
+      } catch (e) {}
+    })();
   </script>
   <title>الربانيون | منصة للتعلم والعمل بالقرآن والسنة وتزكية النفس</title>
   <meta name="description" content="الربانيون منصة إسلامية للتعلم والعمل بالقرآن والسنة، وبناء الإيمان، وتعلم العقيدة، وتزكية النفس، والسير في منهج متدرج يجمع بين العلم والعمل." />
@@ -35,9 +56,7 @@
   <link rel="icon" type="image/svg+xml" href="/icons/app-icon.svg" />
   <link rel="icon" type="image/png" sizes="32x32" href="/icons/icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@400;500;600;700&family=Tajawal:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="preload" href="/fonts/cairo-arabic-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="/fonts/kfgqpc-hafs-v30.ttf" as="font" type="font/ttf" crossorigin />
   <script type="application/ld+json">
   {
@@ -48,6 +67,45 @@
     "logo": "/icons/app-icon.svg",
     "description": "منصة إسلامية للتعلم والعمل بالقرآن والسنة وتزكية النفس."
   }
+  </script>
+  <script>
+    // globalThis exists from Chrome 71; older system WebViews (e.g. 64-70) would stop the whole bundle on it.
+    if (typeof globalThis === 'undefined') { window.globalThis = window; }
+    // Fill-only polyfills for APIs missing in older system WebViews. Each runs only when the API is absent,
+    // so current WebViews are unaffected. Covered by tests/legacy-polyfills.test.mjs.
+    (function () {
+      try {
+        if (!Object.fromEntries) {
+          Object.fromEntries = function (it) { var o = {}; for (var e of it) { Object.defineProperty(o, e[0], { value: e[1], writable: true, enumerable: true, configurable: true }); } return o; };
+        }
+        if (!Promise.allSettled) {
+          Promise.allSettled = function (ps) {
+            return Promise.all(Array.from(ps, function (p) {
+              return Promise.resolve(p).then(
+                function (value) { return { status: 'fulfilled', value: value }; },
+                function (reason) { return { status: 'rejected', reason: reason }; });
+            }));
+          };
+        }
+        if (window.crypto && !window.crypto.randomUUID && window.crypto.getRandomValues) {
+          window.crypto.randomUUID = function () {
+            var b = new Uint8Array(16); window.crypto.getRandomValues(b);
+            b[6] = (b[6] & 15) | 64; b[8] = (b[8] & 63) | 128;
+            var h = Array.prototype.map.call(b, function (x) { return (x + 256).toString(16).slice(1); }).join('');
+            return h.slice(0, 8) + '-' + h.slice(8, 12) + '-' + h.slice(12, 16) + '-' + h.slice(16, 20) + '-' + h.slice(20);
+          };
+        }
+      } catch (e) { /* never block startup */ }
+    })();
+  </script>
+  <script nomodule>
+    // Only runs where the system WebView is too old for ES modules (Chrome below 61), instead of a blank screen.
+    document.addEventListener('DOMContentLoaded', function () {
+      var d = document.createElement('div');
+      d.setAttribute('style', 'padding:24px;font:18px sans-serif;direction:rtl;text-align:center;color:#244638');
+      d.textContent = 'محرك العرض (WebView) في هاتفك قديم. حدّث «Android System WebView» و«Chrome» من متجر Google Play ثم افتح التطبيق من جديد.';
+      document.body.appendChild(d);
+    });
   </script>
   <script type="application/ld+json">
   {

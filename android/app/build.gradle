@@ -7,19 +7,37 @@ android {
         applicationId "com.alrabbaniyoon.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 3
-        versionName "1.0.2"
+        versionCode 12
+        versionName "1.0.10"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        // مفتاح Play العام (ليس سرًّا، لكنه يُحقن وقت البناء حتى لا يعيش في المستودع).
+        // غيابه = بناء بلا تحقق توقيع، ويظهر ذلك في القرار (configured.playKey).
+        resValue "string", "play_license_key", (System.getenv('PLAY_LICENSE_PUBLIC_KEY') ?: "")
+        // بصمة SHA-256 لشهادة التوقيع المتوقعة. غيابها = فحص توقيع الحزمة مغلق في هذا البناء.
+        buildConfigField "String", "EXPECTED_SIGNING_SHA256", "\"${System.getenv('EXPECTED_SIGNING_SHA256') ?: ''}\""
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
              // Default: https://android.googlesource.com/platform/frameworks/base/+/282e181b58cf72b6ca770dc7ca5f91f135444502/tools/aapt/AaptAssets.cpp#61
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    buildFeatures {
+        buildConfig true
+    }
+    testOptions {
+        unitTests {
+            // Robolectric needs merged resources/manifest to run the real native classes on a simulated device.
+            includeAndroidResources = true
+        }
+    }
     buildTypes {
         release {
-            minifyEnabled false
-            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+            // PR-18: تصغير الشيفرة وحذف الموارد غير المستخدمة.
+            // getIdentifier("adhan_x", "raw", pkg) لا يراه المُقلِّص، فكل ملفات res/raw
+            // محمية في res/raw/keep.xml، وإلا اختفت أصوات الأذان من نسخة الإصدار بصمت.
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
             // Release is signed only via CI secrets; no debug fallback.
             if (System.getenv('KEYSTORE_BASE64')) {
                 def keystoreFile = file('release.keystore')
@@ -50,7 +68,12 @@ dependencies {
     implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"
     implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
     implementation project(':capacitor-android')
+    implementation "com.android.billingclient:billing:8.3.0"
     testImplementation "junit:junit:$junitVersion"
+    testImplementation "org.json:json:20231013"
+    // Test-only: run the real NativeAdhanStore/Recompute/Receiver code on a simulated Android runtime.
+    testImplementation "org.robolectric:robolectric:4.11.1"
+    testImplementation "androidx.test:core:1.5.0"
     androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
     androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"
     implementation project(':capacitor-cordova-android-plugins')

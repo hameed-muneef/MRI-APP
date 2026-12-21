@@ -7,6 +7,10 @@ import {addLocalNotification} from './local-inbox';
 import type {Reminder, NotificationChannel, NotificationCategory} from './types';
 import {resolveAudioUrlForWeb} from '../audio/url-resolver';
 import {isNativePlatform} from '../lib/device-location';
+import {shouldRequestPermission} from './permission-ask';
+import {noteNotifFailure} from './diagnostics';
+import {ALERT_ACTION_TYPE_ID, registerAlertActions} from './alert-actions';
+import {findNotificationTone} from '../sounds/notification-tones';
 
 let permissionState: NotificationPermission | null = null;
 
@@ -36,8 +40,9 @@ let systemPermissionInFlight: Promise<'granted' | 'denied' | 'prompt' | 'unsuppo
 /**
  * يضمن إذن إشعارات النظام من مكان واحد. عند ask=false يكتفي بقراءة الحالة دون
  * إظهار أي نافذة. عند السؤال تلقائيًا (ask غير محدد) لا يعيد سؤال من رفض سابقًا.
+ * عند force=true (فعل صريح من المستخدم، مثل زر التفعيل) يُسمح بإعادة الطلب مرة أخرى.
  */
-export function ensureSystemNotificationPermission(options?: { ask?: boolean }): Promise<'granted' | 'denied' | 'prompt' | 'unsupported'> {
+export function ensureSystemNotificationPermission(options?: { ask?: boolean; force?: boolean }): Promise<'granted' | 'denied' | 'prompt' | 'unsupported'> {
   if (systemPermissionInFlight) return systemPermissionInFlight;
   const task = (async (): Promise<'granted' | 'denied' | 'prompt' | 'unsupported'> => {
     if (isNativePlatform()) {
@@ -47,8 +52,7 @@ export function ensureSystemNotificationPermission(options?: { ask?: boolean }):
         if (current.display === 'granted' || current.display === 'denied' || current.display === 'unsupported') {
           return current.display as 'granted' | 'denied' | 'unsupported';
         }
-        if (options?.ask === false) return 'prompt';
-        if (hasAskedSystemNotificationPermission()) return 'prompt';
+        if (!shouldRequestPermission({permission:'default',asked:hasAskedSystemNotificationPermission(),ask:options?.ask,force:options?.force})) return 'prompt';
         markSystemNotificationAsked();
         const requested = await scheduler.requestPermissions();
         return requested.display === 'granted' || requested.display === 'denied' ? requested.display : 'prompt';
@@ -60,7 +64,7 @@ export function ensureSystemNotificationPermission(options?: { ask?: boolean }):
     if (Notification.permission === 'granted' || Notification.permission === 'denied') {
       return Notification.permission;
     }
-    if (options?.ask === false || hasAskedSystemNotificationPermission()) return 'prompt';
+    if (!shouldRequestPermission({permission:'default',asked:hasAskedSystemNotificationPermission(),ask:options?.ask,force:options?.force})) return 'prompt';
     markSystemNotificationAsked();
     const result = await requestBrowserPermission();
     return result === 'granted' || result === 'denied' ? result : 'prompt';
@@ -116,14 +120,28 @@ export async function getSystemDeliveryContext(): Promise<SystemDeliveryContext>
 }
 
 /** تسليم فوري عبر إشعارات نظام الهاتف (يظهر حتى على شاشة القفل). */
-async function deliverNativeImmediate(title: string, body: string, tag: string): Promise<boolean> {
+async function deliverNativeImmediate(title: string, body: string, tag: string, soundId?: string): Promise<boolean> {
   try {
-    const [scheduler, mod, { prayerId }] = await Promise.all([
+    const [scheduler, mod, { prayerId }, catalog] = await Promise.all([
       import('./native-prayer-scheduler'),
       import('@capacitor/local-notifications'),
       import('../lib/prayer-schedule'),
+      import('../sounds/adhan-catalog'),
     ]);
     await scheduler.ensureChannels();
+    await registerAlertActions();
+    let channelId = scheduler.GENERAL_CHANNEL_ID;
+    if (soundId === 'builtin:silent') {
+      channelId = scheduler.SILENT_REMINDER_CHANNEL_ID;
+    } else if (soundId) {
+      const adhan = catalog.findOrdinaryAdhan(soundId);
+      const tone = adhan ? undefined : findNotificationTone(soundId);
+      if (adhan || tone) {
+        const voice = adhan ?? tone!;
+        const { ensureNativeAdhanChannel } = await import('../lib/settings-opener');
+        channelId = (await ensureNativeAdhanChannel(voice.rawName, voice.name)) ?? scheduler.channelIdForRawSound(voice.rawName);
+      }
+    }
     const id = prayerId('instant', `${tag}:${Date.now()}`);
     await mod.LocalNotifications.schedule({
       notifications: [{
@@ -131,13 +149,16 @@ async function deliverNativeImmediate(title: string, body: string, tag: string):
         title: title.slice(0, 200),
         body: body.slice(0, 2000),
         schedule: { at: new Date(Date.now() + 1500), allowWhileIdle: true },
-        channelId: scheduler.GENERAL_CHANNEL_ID,
+        channelId,
         foreground: true,
         extra: { rabbaniKind: 'instant', tag },
+        actionTypeId: ALERT_ACTION_TYPE_ID,
       }] as never,
     });
     return true;
   } catch {
+    // الفشل لا يُخفى: يُسجَّل ليظهر للمستخدم في إعدادات الإشعارات.
+    noteNotifFailure('schedule');
     return false;
   }
 }
@@ -164,7 +185,7 @@ export async function requestBrowserPermission(): Promise<NotificationPermission
 
 export function showBrowserNotification(
   title: string,
-  opts: {body?: string; icon?: string; tag?: string; requireInteraction?: boolean; link?: string},
+  opts: {body?: string; icon?: string; tag?: string; requireInteraction?: boolean; link?: string; silent?: boolean},
 ): void {
   if (!isBrowserNotificationSupported()) return;
   if (Notification.permission !== 'granted') return;
@@ -179,7 +200,7 @@ export function showBrowserNotification(
         icon,
         tag: opts.tag,
         requireInteraction: opts.requireInteraction ?? false,
-        silent: false,
+        silent: opts.silent ?? false,
       });
       const TTL_MS = 30 * 60 * 1000;
       window.setTimeout(() => { try { notification.close(); } catch {} }, TTL_MS);
@@ -199,6 +220,7 @@ export function showBrowserNotification(
             badge,
             tag: opts.tag,
             requireInteraction: opts.requireInteraction ?? false,
+            silent: opts.silent ?? false,
             dir: 'rtl',
             lang: 'ar',
             data: opts.link ? {link: opts.link} : undefined,
@@ -235,24 +257,28 @@ export async function recordNotification(kind: string, title: string, body = '',
  * يرسل إشعارًا عبر القنوات المتاحة (داخل التطبيق + متصفح إن أمكن).
  * يُسجّل الحدث في جدول notification_events عبر RPC إن توفّر.
  */
-export async function deliverReminder(reminder: Reminder, channel: NotificationChannel = 'both'): Promise<void> {
+export async function deliverReminder(reminder: Reminder, requested: NotificationChannel = 'both'): Promise<void> {
+  // لا يوجد «داخل التطبيق فقط»: أي قيمة قديمة تُعامل كـ «النظام + التطبيق».
+  const channel: NotificationChannel = requested === 'system' ? 'system' : 'both';
   const title = reminder.title;
   const body = reminder.description || 'تذكير مخصص';
 
   // 1. إشعار داخل التطبيق (يظهر في مركز الإشعارات)
-  if (channel === 'in_app' || channel === 'both') await recordNotification('reminder', title, body, 'settings');
+  await recordNotification('reminder', title, body, 'settings');
 
-  // 2. إشعار نظامي خارج التطبيق: الهاتف أولًا (يصل والتطبيق مغلق)، ثم المتصفح على الويب
+  // 2. إشعار نظامي خارج التطبيق: الهاتف أولًا (يصل والتطبيق مغلق)، ثم المتصفح على الويب إذا كان الإذن ممنوحًا
   if (channel === 'system' || channel === 'both') {
     const ctx = await getSystemDeliveryContext();
     const route = chooseSystemDeliveryRoute(ctx);
     if (route === 'native') {
-      await deliverNativeImmediate(title, body, `reminder:${reminder.id}`);
-    } else if (!ctx.isNative && ctx.browserSupported) {
-      const perm = await requestBrowserPermission();
-      if (perm === 'granted') {
-        showBrowserNotification(title, {body, tag: `reminder:${reminder.id}`, requireInteraction: true});
-      }
+      await deliverNativeImmediate(title, body, `reminder:${reminder.id}`, reminder.sound_id);
+    } else if (route === 'browser') {
+      showBrowserNotification(title, {
+        body,
+        tag: `reminder:${reminder.id}`,
+        requireInteraction: true,
+        silent: reminder.sound_id === 'builtin:silent',
+      });
     }
   }
 }
@@ -260,17 +286,19 @@ export async function deliverReminder(reminder: Reminder, channel: NotificationC
 /**
  * يُظهر إشعارًا فوريًا (لأي وحدة) عبر القنوات المتاحة.
  */
-export async function deliverNotification(kind: string, title: string, body?: string, link?: string): Promise<void> {
+export async function deliverNotification(kind: string, title: string, body?: string, link?: string, soundId?: string): Promise<void> {
   await recordNotification(kind, title, body ?? '', link ?? '');
   const ctx = await getSystemDeliveryContext();
   const route = chooseSystemDeliveryRoute(ctx);
   if (route === 'native') {
-    await deliverNativeImmediate(title, body ?? '', `notification:${kind}:${Date.now()}`);
-  } else if (!ctx.isNative && ctx.browserSupported) {
-    const perm = await requestBrowserPermission();
-    if (perm === 'granted') {
-      showBrowserNotification(title, {body: body ?? '', tag: `notification:${kind}:${Date.now()}`});
-    }
+    await deliverNativeImmediate(title, body ?? '', `notification:${kind}:${Date.now()}`, soundId);
+  } else if (route === 'browser') {
+    showBrowserNotification(title, {
+      body: body ?? '',
+      tag: `notification:${kind}:${Date.now()}`,
+      link,
+      silent: soundId === 'builtin:silent',
+    });
   }
 }
 

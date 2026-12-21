@@ -1,0 +1,680 @@
+/* Monthly & Ramadan Achievement Digest — Serene editorial Light & Soft Dim Charcoal Dark styling */
+
+.ach-digest-banner {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 14px;
+  border-radius: 16px;
+  border: 1px solid var(--ach-line, #dde4f2);
+  background: var(--ach-card, #ffffff);
+  color: var(--ach-ink, #121833);
+  text-align: start;
+  font: inherit;
+  cursor: pointer;
+  transition: transform 140ms ease, box-shadow 140ms ease, border-color 140ms ease;
+}
+
+.ach-digest-banner:hover {
+  border-color: var(--ach-good, #16604d);
+  box-shadow: 0 4px 14px rgba(18, 42, 36, 0.06);
+}
+
+.ach-digest-banner:active {
+  transform: scale(0.99);
+}
+
+.ach-digest-banner.is-ramadan {
+  border-color: rgba(184, 136, 32, 0.38);
+  background: linear-gradient(135deg, rgba(20, 72, 59, 0.12) 0%, rgba(200, 155, 43, 0.15) 100%);
+}
+
+.ach-digest-banner-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  background: #16604d;
+  color: #ffffff;
+}
+
+.ach-digest-banner.is-ramadan .ach-digest-banner-icon {
+  background: #133b32;
+  color: #e8c670;
+}
+
+.ach-digest-banner-copy {
+  display: grid;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+
+.ach-digest-banner-kicker {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--ach-good, #16604d);
+}
+
+.ach-digest-banner.is-ramadan .ach-digest-banner-kicker {
+  color: #8c6514;
+}
+
+.ach-digest-banner-copy strong {
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.35;
+}
+
+.ach-digest-banner-copy small {
+  font-size: 12px;
+  color: var(--ach-muted, #4f5b7a);
+  line-height: 1.45;
+}
+
+.ach-digest-banner-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ach-good, #16604d);
+  flex-shrink: 0;
+}
+
+/* Full Digest View */
+.ach-digest-page {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.ach-digest-head-ico {
+  width: 40px;
+  height: 40px;
+  border-radius: 13px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  background: var(--ach-good-soft, #e4f3ec);
+  color: var(--ach-good, #16604d);
+}
+
+.ach-digest-head-ico.is-ramadan {
+  background: #133b32;
+  color: #e8c670;
+}
+
+.ach-digest-switcher {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  padding: 5px;
+  border-radius: 14px;
+  background: var(--ach-tab-track, #dfe6f2);
+}
+
+.ach-digest-switcher button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ach-ink, #121833);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+html[data-theme="light"] #root .app main.main .ach-digest-switcher button.is-active,
+.ach-digest-switcher button.is-active {
+  background: #16604d;
+  color: #ffffff;
+}
+
+html[data-theme="light"] #root .app main.main .ach-digest-switcher button.is-active span,
+html[data-theme="light"] #root .app main.main .ach-digest-switcher button.is-active svg {
+  color: #ffffff;
+  stroke: #ffffff;
+}
+
+.ach-digest-month-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 8px;
+  border-radius: 13px;
+  background: var(--ach-card, #ffffff);
+  border: 1px solid var(--ach-divider, #dde4f2);
+}
+
+.ach-digest-nav-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  border: 1px solid var(--ach-divider, #dde4f2);
+  background: transparent;
+  color: var(--ach-ink, #121833);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.ach-digest-nav-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.ach-digest-month-label {
+  font-size: 14.5px;
+  font-weight: 800;
+  color: var(--ach-ink, #121833);
+}
+
+/* Editorial Hero Card */
+.ach-digest-hero {
+  display: grid;
+  gap: 12px;
+  padding: 18px 18px 16px;
+  border-radius: 20px;
+  background: linear-gradient(155deg, #145947 0%, #0f4436 100%);
+  color: #f9fbfa;
+  box-shadow: 0 10px 26px rgba(15, 68, 54, 0.18);
+}
+
+.ach-digest-hero.is-ramadan {
+  background: linear-gradient(155deg, #0e2e28 0%, #154238 55%, #0c231f 100%);
+  border: 1px solid rgba(232, 198, 112, 0.36);
+  box-shadow: 0 12px 30px rgba(10, 32, 28, 0.28);
+}
+
+.ach-digest-hero-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ach-digest-hero-kicker {
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: #b7eedc;
+}
+
+.ach-digest-hero.is-ramadan .ach-digest-hero-kicker {
+  color: #e8c670;
+}
+
+.ach-digest-delta {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #d6f5ea;
+}
+
+.ach-digest-delta.is-down {
+  color: #f6dfb2;
+}
+
+#root .app main.main .ach-page .ach-digest-hero h2,
+.ach-digest-hero h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.35;
+  color: #ffffff;
+}
+
+#root .app main.main .ach-page .ach-digest-hero .ach-digest-headline,
+.ach-digest-headline {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.65;
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.ach-digest-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.ach-digest-kpi {
+  display: grid;
+  gap: 2px;
+  text-align: center;
+}
+
+#root .app main.main .ach-page .ach-digest-hero .ach-digest-kpi strong,
+.ach-digest-kpi strong {
+  font-size: 18px;
+  font-weight: 800;
+  color: #ffffff;
+  font-variant-numeric: tabular-nums;
+}
+
+#root .app main.main .ach-page .ach-digest-hero.is-ramadan .ach-digest-kpi strong,
+.ach-digest-hero.is-ramadan .ach-digest-kpi strong {
+  color: #f5df9c;
+}
+
+#root .app main.main .ach-page .ach-digest-hero .ach-digest-kpi span,
+.ach-digest-kpi span {
+  font-size: 11.5px;
+  color: rgba(255, 255, 255, 0.84);
+}
+
+/* Section Cards */
+.ach-digest-section {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 18px;
+  background: var(--ach-card, #ffffff);
+  border: 1px solid var(--ach-divider, #dde4f2);
+}
+
+.ach-digest-sec-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ach-good, #16604d);
+}
+
+.ach-digest-sec-head h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--ach-ink, #121833);
+}
+
+.ach-digest-rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+}
+
+.ach-digest-rows li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--ach-divider, #dde4f2);
+  font-size: 13.5px;
+}
+
+.ach-digest-rows li:first-child {
+  border-top: 0;
+  padding-top: 2px;
+}
+
+.ach-digest-rows li:last-child {
+  padding-bottom: 2px;
+}
+
+.ach-digest-rows li span {
+  color: var(--ach-body, #3b4668);
+}
+
+.ach-digest-rows li strong {
+  color: var(--ach-ink, #121833);
+  font-weight: 700;
+  text-align: end;
+}
+
+/* Ramadan 3-Tens Compact Side-by-Side */
+.ach-digest-tens.is-compact-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.ach-digest-ten-col {
+  display: grid;
+  gap: 5px;
+  padding: 10px 9px;
+  border-radius: 12px;
+  background: var(--ach-track, #f3f6fa);
+  text-align: center;
+}
+
+.ach-digest-ten-label {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--ach-ink, #121833);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ach-digest-ten-count {
+  font-size: 12px;
+  font-weight: 800;
+  color: #8c6514;
+  font-variant-numeric: tabular-nums;
+}
+
+.ach-digest-ten-sub {
+  font-size: 10.5px;
+  color: var(--ach-muted, #4f5b7a);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Unified Detail Sub-Tabs */
+.ach-digest-detail-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--ach-track, #eef2f7);
+}
+
+.ach-digest-detail-tabs button {
+  min-height: 38px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--ach-muted, #4f5b7a);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.ach-digest-detail-tabs button.is-active {
+  background: var(--ach-card, #ffffff);
+  color: var(--ach-good, #16604d);
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08);
+}
+
+html[data-theme="dark"] #root .app main.main .ach-digest-detail-tabs button.is-active {
+  background: #22303c;
+  color: #8cd9c3;
+}
+
+html[data-theme="dark"] #root .app main.main .ach-digest-ten-col {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+html[data-theme="dark"] #root .app main.main .ach-digest-ten-count {
+  color: #e8c670;
+}
+
+@media (max-width: 335px) {
+  .ach-digest-tens.is-compact-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .ach-digest-ten-col {
+    text-align: start;
+  }
+}
+
+/* Progress bars */
+.ach-digest-bar {
+  height: 5px;
+  border-radius: 99px;
+  background: var(--ach-track, #dfe6f2);
+  overflow: hidden;
+}
+
+.ach-digest-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: 99px;
+  background: #16604d;
+  transition: width 240ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.ach-digest-bar.is-takhliyah > span,
+.ach-digest-bar.is-gold > span {
+  background: #c89b2b;
+}
+
+/* Growth Tracks & Heart Mirror */
+.ach-digest-track-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.ach-digest-track-row {
+  display: grid;
+  gap: 5px;
+}
+
+.ach-digest-track-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.ach-digest-track-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--ach-ink, #121833);
+  min-width: 0;
+}
+
+.ach-digest-track-stat {
+  font-size: 12px;
+  color: var(--ach-muted, #4f5b7a);
+  white-space: nowrap;
+}
+
+.ach-digest-empty-note {
+  margin: 0;
+  font-size: 13px;
+  color: var(--ach-muted, #4f5b7a);
+}
+
+.ach-digest-heart-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 18px;
+  padding-top: 12px;
+  border-top: 1px solid var(--ach-divider, #dde4f2);
+}
+
+.ach-digest-heart-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--ach-body, #3b4668);
+}
+
+.ach-digest-heart-item svg {
+  color: var(--ach-good, #16604d);
+  flex-shrink: 0;
+}
+
+.ach-digest-heart-item strong {
+  color: var(--ach-ink, #121833);
+}
+
+/* Recommendation Card */
+.ach-digest-rec {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 18px;
+  background: var(--ach-good-soft, #e4f3ec);
+  border: 1px solid rgba(22, 96, 77, 0.2);
+}
+
+.ach-digest-rec-copy {
+  display: grid;
+  gap: 4px;
+}
+
+.ach-digest-rec-kicker {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: var(--ach-good, #16604d);
+}
+
+.ach-digest-rec h3 {
+  margin: 0;
+  font-size: 15.5px;
+  font-weight: 800;
+  color: var(--ach-ink, #121833);
+}
+
+.ach-digest-rec p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--ach-body, #3b4668);
+}
+
+/* Export bar */
+.ach-digest-export-bar {
+  display: grid;
+  gap: 8px;
+  justify-items: stretch;
+}
+
+.ach-digest-export-btn {
+  width: 100%;
+  min-height: 48px;
+  justify-content: center;
+}
+
+.ach-digest-privacy-note {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--ach-muted, #4f5b7a);
+  text-align: center;
+}
+
+/* Plus Lock Card */
+.ach-digest-lock-card {
+  display: grid;
+  gap: 14px;
+  padding: 18px;
+  border-radius: 18px;
+  background: var(--ach-card, #ffffff);
+  border: 1px solid rgba(184, 136, 32, 0.35);
+}
+
+.ach-digest-lock-copy {
+  display: grid;
+  gap: 6px;
+}
+
+.ach-digest-lock-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 800;
+  color: #8c6514;
+}
+
+.ach-digest-lock-card h3 {
+  margin: 0;
+  font-size: 16px;
+  color: var(--ach-ink, #121833);
+}
+
+.ach-digest-lock-card p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--ach-body, #3b4668);
+}
+
+/* Dark Mode Parity */
+html[data-theme="dark"] .ach-digest-banner {
+  background: linear-gradient(135deg, rgba(36, 114, 95, 0.2) 0%, rgba(229, 204, 142, 0.12) 100%);
+  border-color: rgba(126, 208, 184, 0.28);
+  color: #eef3f8;
+}
+
+html[data-theme="dark"] .ach-digest-banner.is-ramadan {
+  background: linear-gradient(135deg, rgba(20, 62, 53, 0.55) 0%, rgba(229, 204, 142, 0.16) 100%);
+  border-color: rgba(229, 204, 142, 0.36);
+}
+
+html[data-theme="dark"] .ach-digest-banner-kicker,
+html[data-theme="dark"] .ach-digest-banner-cta {
+  color: #7ed0b8;
+}
+
+html[data-theme="dark"] .ach-digest-banner.is-ramadan .ach-digest-banner-kicker,
+html[data-theme="dark"] .ach-digest-ten-count,
+html[data-theme="dark"] .ach-digest-lock-kicker {
+  color: #e5cc8e;
+}
+
+html[data-theme="dark"] #root .app main.main .ach-digest-switcher button.is-active,
+html[data-theme="dark"] .ach-digest-switcher button.is-active {
+  background: #24725f;
+  color: #ffffff;
+}
+
+html[data-theme="dark"] #root .app main.main .ach-digest-switcher button.is-active span,
+html[data-theme="dark"] #root .app main.main .ach-digest-switcher button.is-active svg {
+  color: #ffffff;
+  stroke: #ffffff;
+}
+
+html[data-theme="dark"] .ach-digest-bar > span {
+  background: #7ed0b8;
+}
+
+html[data-theme="dark"] .ach-digest-bar.is-takhliyah > span,
+html[data-theme="dark"] .ach-digest-bar.is-gold > span {
+  background: #e5cc8e;
+}
+
+html[data-theme="dark"] .ach-digest-rec {
+  background: rgba(36, 114, 95, 0.22);
+  border-color: rgba(126, 208, 184, 0.28);
+}
+
+@media (max-width: 360px) {
+  .ach-digest-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 12px;
+  }
+
+  .ach-digest-hero {
+    padding: 15px 14px;
+  }
+}

@@ -9,12 +9,14 @@
 .haramain-head p{margin:0;color:var(--color-body);font-size:14.5px;max-width:70ch}
 
 /* تبويبات القنوات */
-.haramain-tabs{display:flex;gap:10px;flex-wrap:wrap}
+.haramain-tabs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.haramain-tabs .haramain-tab{width:100%;box-sizing:border-box;justify-content:center;text-align:center}
+.haramain-tabs .haramain-tab span{align-items:center}
 .haramain-tab{display:inline-flex;align-items:center;gap:10px;padding:10px 14px;border:1.5px solid var(--border,rgba(0,0,0,.12));border-radius:14px;background:var(--surface-card,#fff);color:inherit;cursor:pointer;text-align:start;transition:border-color .15s,box-shadow .15s}
 .haramain-tab svg{color:var(--section-accent);flex:none}
 .haramain-tab span{display:flex;flex-direction:column;gap:1px}
 .haramain-tab strong{font-size:14.5px}
-.haramain-tab small{font-size:12px;color:var(--color-body);opacity:.85}
+.haramain-tab small{font-size:12px;color:#6B736B;opacity:1}
 .haramain-tab:hover{border-color:var(--section-accent)}
 .haramain-tab.active{border-color:var(--section-accent);box-shadow:inset 0 0 0 1.5px var(--section-accent)}
 
@@ -65,3 +67,10 @@ main[data-section="haramain"] .content {
   .haramain-tab{padding:8px 12px}
   .haramain-screen{border-radius:12px}
 }
+
+/* Visual refresh of the page itself; channels and their behaviour are unchanged. */
+.haramain-head{position:relative;overflow:hidden;padding:18px 18px 16px;border-radius:20px;border:1px solid color-mix(in srgb,var(--section-accent,#1d4e72) 28%,transparent);background:linear-gradient(135deg,color-mix(in srgb,var(--section-accent,#1d4e72) 14%,var(--color-surface,#fff)) 0%,var(--color-surface,#fff) 70%);box-shadow:0 6px 20px rgba(0,0,0,.06)}
+.haramain-head::after{content:"";position:absolute;inset-inline-start:-34px;inset-block-start:-34px;width:120px;height:120px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--section-accent,#1d4e72) 22%,transparent),transparent 70%);pointer-events:none}
+.haramain-head h1{font-size:28px;letter-spacing:.2px}
+.haramain-screen{border-radius:18px;box-shadow:0 10px 28px rgba(0,0,0,.18);outline:1px solid color-mix(in srgb,var(--section-accent,#1d4e72) 35%,transparent);outline-offset:-1px}
+.haramain-screen-actions .soft-btn{border-radius:12px}

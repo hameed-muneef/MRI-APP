@@ -1,0 +1,414 @@
+/* ============================================================================
+   Smart Coach Dedicated Page (صفحة المدرّب الذكي)
+   Calm, single-elevation surfaces, clean cascade, full light/dark & RTL/LTR parity.
+   ============================================================================ */
+
+.coach-page {
+  width: 100%;
+  max-width: 820px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  padding-bottom: 2.5rem;
+}
+
+.coach-page-header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0.15rem 0.1rem 0.1rem;
+}
+
+.coach-page-header h1 {
+  margin: 0;
+  font-size: clamp(1.38rem, 2.8vw, 1.75rem);
+  font-weight: 800;
+  line-height: 1.25;
+  color: var(--ink);
+}
+
+.coach-page-subtitle {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+/* Primary 3-Tab Segmented Navigation — always visible, clean, single row */
+.coach-page-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.3rem;
+  padding: 0.3rem;
+  border-radius: 14px;
+  background: var(--surface-soft, rgba(36, 70, 56, 0.06));
+  border: 1px solid var(--line);
+}
+
+#root .app .coach-page .coach-page-tabs button.coach-page-tab {
+  min-height: 44px;
+  padding: 0.5rem 0.7rem;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  font-weight: 700;
+  font-size: 0.9rem;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  cursor: pointer;
+  transition: background-color 160ms cubic-bezier(0.16, 1, 0.3, 1),
+    color 160ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 160ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+#root .app .coach-page .coach-page-tabs button.coach-page-tab:hover {
+  color: var(--ink);
+}
+
+#root .app .coach-page .coach-page-tabs button.coach-page-tab.is-active {
+  background: var(--surface, #ffffff);
+  color: var(--ink);
+  border-color: var(--line);
+}
+
+.coach-page-tab-count {
+  font-size: 0.8rem;
+  opacity: 0.78;
+  font-variant-numeric: tabular-nums;
+}
+
+.coach-tab-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+/* Embedded SmartCoachCard context line when page title is already above */
+.coach-page .sc-hub.is-embedded {
+  margin-top: 0;
+}
+
+.coach-page .sc-hub.is-embedded .sc-meta-standalone {
+  margin: 0 0 0.75rem;
+  font-size: 0.84rem;
+  color: var(--muted);
+}
+
+/* Paused state banner */
+.coach-paused-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  padding: 1.4rem;
+  border-radius: 18px;
+  background: var(--surface, #ffffff);
+  border: 1px solid var(--line);
+}
+
+.coach-paused-panel h2 {
+  margin: 0;
+  font-size: 1.08rem;
+  color: var(--ink);
+}
+
+.coach-paused-panel p {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.65;
+}
+
+.coach-paused-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+
+/* Wisdom Library Tab */
+.coach-wisdom-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.coach-wisdom-toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  padding: 1.1rem;
+  border-radius: 18px;
+  background: var(--surface, #ffffff);
+  border: 1px solid var(--line);
+}
+
+.coach-wisdom-toprow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+}
+
+.coach-wisdom-mode {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border-radius: 12px;
+  background: var(--surface-soft, rgba(36, 70, 56, 0.06));
+  border: 1px solid var(--line);
+}
+
+#root .app .coach-page .coach-wisdom-mode button {
+  min-height: 38px;
+  padding: 0.35rem 0.85rem;
+  border-radius: 9px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+#root .app .coach-page .coach-wisdom-mode button.is-active {
+  background: var(--surface, #ffffff);
+  color: var(--ink);
+  border-color: var(--line);
+}
+
+#root .app .coach-page button.coach-random-btn {
+  min-height: 40px;
+  padding: 0.45rem 0.9rem;
+  border-radius: 11px;
+  border: 1px solid var(--line);
+  background: var(--surface-soft, rgba(36, 70, 56, 0.05));
+  color: var(--ink);
+  font-size: 0.85rem;
+  font-weight: 600;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  cursor: pointer;
+}
+
+.coach-wisdom-search-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: 44px;
+  padding: 0 0.85rem;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--surface-soft, rgba(36, 70, 56, 0.04));
+}
+
+.coach-wisdom-search-wrap:focus-within {
+  border-color: var(--accent, #0F6B54);
+}
+
+.coach-wisdom-search-icon {
+  flex-shrink: 0;
+  color: var(--muted);
+  pointer-events: none;
+}
+
+#root .app .coach-page .coach-wisdom-search-wrap input.coach-wisdom-search {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  min-height: 42px;
+  padding: 0.45rem 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--ink);
+  font-size: 0.92rem;
+}
+
+#root .app .coach-page .coach-wisdom-search-wrap input.coach-wisdom-search:focus {
+  outline: none;
+  box-shadow: none;
+}
+
+.coach-wisdom-cats {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  overflow-x: auto;
+  padding-bottom: 0.1rem;
+  scrollbar-width: none;
+}
+
+.coach-wisdom-cats::-webkit-scrollbar {
+  display: none;
+}
+
+#root .app .coach-page .coach-wisdom-cats button.coach-wisdom-cat-btn {
+  min-height: 38px;
+  padding: 0.35rem 0.8rem;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.83rem;
+  font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+#root .app .coach-page .coach-wisdom-cats button.coach-wisdom-cat-btn.is-active {
+  background: var(--accent, #0F6B54);
+  color: #ffffff;
+  border-color: var(--accent, #0F6B54);
+}
+
+.coach-spotlight-card {
+  padding: 1.25rem;
+  border-radius: 18px;
+  background: var(--surface, #ffffff);
+  border: 1px solid var(--accent, #0F6B54);
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.coach-spotlight-kicker {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--accent, #0F6B54);
+}
+
+.coach-wisdom-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 0.85rem;
+}
+
+.coach-wisdom-card {
+  padding: 1.15rem 1.2rem;
+  border-radius: 16px;
+  background: var(--surface, #ffffff);
+  border: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.9rem;
+}
+
+.coach-wisdom-quote {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.75;
+  color: var(--ink);
+}
+
+.coach-wisdom-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  padding-top: 0.65rem;
+  border-top: 1px solid var(--line);
+}
+
+.coach-wisdom-cite {
+  font-size: 0.82rem;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.coach-wisdom-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.45rem;
+}
+
+#root .app .coach-page button.coach-wisdom-action-btn {
+  min-height: 36px;
+  padding: 0.35rem 0.75rem;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+  font-size: 0.82rem;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  cursor: pointer;
+}
+
+#root .app .coach-page button.coach-wisdom-action-btn.is-saved {
+  background: rgba(15, 107, 84, 0.12);
+  border-color: rgba(15, 107, 84, 0.38);
+  color: var(--accent, #0F6B54);
+}
+
+.coach-wisdom-empty {
+  padding: 2rem 1.25rem;
+  border-radius: 16px;
+  background: var(--surface, #ffffff);
+  border: 1px solid var(--line);
+  text-align: center;
+  color: var(--muted);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.coach-wisdom-more {
+  display: flex;
+  justify-content: center;
+  padding-top: 0.25rem;
+}
+
+/* Dark theme refinements */
+html[data-theme="dark"] .coach-page-tabs,
+html[data-theme="dark"] .coach-wisdom-mode {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+html[data-theme="dark"] #root .app .coach-page .coach-page-tabs button.coach-page-tab.is-active,
+html[data-theme="dark"] #root .app .coach-page .coach-wisdom-mode button.is-active {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+html[data-theme="dark"] #root .app .coach-page button.coach-random-btn,
+html[data-theme="dark"] .coach-wisdom-search-wrap {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+html[data-theme="dark"] .coach-spotlight-card {
+  border-color: rgba(155, 220, 196, 0.45);
+}
+
+html[data-theme="dark"] .coach-spotlight-kicker,
+html[data-theme="dark"] #root .app .coach-page button.coach-wisdom-action-btn.is-saved {
+  color: #9bdcc4;
+}
+
+@media (max-width: 640px) {
+  #root .app .coach-page .coach-page-tabs button.coach-page-tab {
+    padding: 0.45rem 0.4rem;
+    font-size: 0.85rem;
+    gap: 0.3rem;
+  }
+
+  .coach-wisdom-list {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,16 +1,18 @@
 
+> سجل تاريخي؛ كل اختبار/بناء/فحص خارجي أو حيّ يخص التاريخ والـ commit والبيئة المذكورة في مدخله فقط، ولا يثبت الحالة الحالية دون إعادة تحقق. لا يُعد هذا السجل موافقة نشر.
+
 ### MOBILE-LOCATION-PERMISSION — إذن الموقع (تقريبي) في أندرويد (2026-11-22)
 - **المشكلة**: على أندرويد، طلب geolocation في WebView كان يطلب `ACCESS_COARSE_LOCATION` + `ACCESS_FINE_LOCATION` معًا؛ وبما أن `ACCESS_FINE_LOCATION` مُزال من Manifest (الدقة التقريبية فقط)، كان `granted=false` في `permissionCallback` (الذي يتطلب نجاح كل الأذونات) على Android 11 وما دون، فتُرفض geolocation حتى مع منح التقريبي. كما لم تكن هناك معالجة «مرفوض بشكل دائم» أو فتح إعدادات التطبيق، ولم يكن هناك استخدام أصلي لـ `@capacitor/geolocation`.
 - **الحل**:
   - إضافة `@capacitor/geolocation@8.2.5` (4 إضافات الآن) و`cap sync`؛ إضافته لا تُضيف `ACCESS_FINE_LOCATION` إلى Manifest (يبقى coarse-only).
-  - مُساعد موحّد `src/lib/device-location.ts` (check/request/openSettings) يطلب `permissions: ['coarseLocation']` على native وgeolocation API على web، مع `enableHighAccuracy:false`.
+  - مُساعد موحّد `src/lib/device-location.ts` (check/request/openSettings) يطلب `permissions: ['coarseLocation']` على native وgeolocation API على web. فحوصات التدقيق اللاحقة أعادت تثبيت هذا القيد في manifest وطلبات الموقع الأصلية (`enableHighAccuracy:false`) واختبارته.
   - تحديث `useGeolocation`, `usePrayerTimes`, `PrayerLocationPicker`, `useNearbyMosques` لاستخدام المُساعد بدل `navigator.geolocation` مباشرة.
   - معالجة `denied` / `permanently-denied` (بناءً على حالة `hasAskedLocation`) مع rationale و زر «فتح إعدادات التطبيق» في شاشات المساجد، القبلة، ومنتقي المدينة.
   - Location persisted via localStorage/app-state; notifications reschedule on prayerLocation change (existing App.tsx effect).
   - Manual city/country fallback kept in MosquesScreen and QiblaScreen.
 - **الملفات**: `src/lib/device-location.ts`, `src/hooks/useGeolocation.ts`, `src/hooks/useNearbyMosques.ts`, `src/usePrayerTimes.ts`, `src/PrayerLocationPicker.tsx`, `src/features/qibla/QiblaScreen.tsx`, `package.json`, `android/app/src/main/assets/capacitor.plugins.json`.
 - **التحقق**: `npx tsc --noEmit` ناجح؛ `npm run test:unit` 102/102؛ `npm test` 148/148؛ `npm run build:android` ناجح مع `@capacitor/geolocation@8.2.5` مُسجّل؛ e2e mosques 8/8 وqibla 4/4 ناجحة.
-- **غير متحقق على جهاز**: dialog الإذن الأصلي، مسار «مرفوض بشكل دائم» + فتح الإعدادات، دقة التقريبي على أجهزة حقيقية، وإعادة الجدولة بعد تغيير الموقع.
+- **غير متحقق على جهاز**: dialog الإذن الأصلي، مسار «مرفوض بشكل دائم» + فتح الإعدادات، دقة التقريبي على أجهزة حقيقية، وإعادة الجدولة بعد تغيير الموقع. لا يوجد هدف iOS في المستودع.
 
 ### MOBILE-QIBLA-ACCURACY — دقة القبلة (بوصلة أصلية) (2026-11-22)
 - **المشكلة**: على Android WebView، حدث `deviceorientation` قد يكون نسبيًا (وليس مطلقًا) → اتجاه خاطئ؛ دقة البوصلة غير متحقق منها. التصحيح (declination) كان يُطبق via مكتبة `geomagnetism` (WMM) على web.
@@ -100,4 +102,358 @@
 - **الميزة**: إضافة مسارات وخطط منهج «بالقرآن نحيا» الثلاثة (`للمبتدئين`: ١٠/١٤/٢٦/٤٨ شهرًا، و`من البقرة`: ٥ إلى ٢٧ شهرًا، و`من الناس`: ٦/١٠/١٩ شهرًا) مباشرة داخل `مصحف الحفظ والإتقان` مع إمكانية اختيار أي خطة ومن أي اتجاه (`من البقرة ← الناس` أو `من الناس ← البقرة`)، ومعاينة الجدول اليومي الكامل، وتتبع التقدم التلقائي ومراجعة ربط الأسبوع.
 - **الملفات**: `src/quran-mastery/bilquran-plans.ts`, `src/views/quran/BilQuranPlansBrowser.tsx`, `src/views/quran/HifzMushafMode.tsx`, `src/views/quran/QuranPlansCard.tsx`, `src/home-cards.css`, `src/quran-mastery/bilquran-plans.test.tsx`.
 - **التحقق**: `npm run test:unit` (42 ملف / 313 اختبارًا ناجحًا)، `npm run quran:check` ناجح، `tsc --noEmit` ناجح، و`vite build` ناجح.
+
+### NOTIF-SOUND-AND-MUEZZINS-FIX — إصلاح التنبيهات الصوتية والأذان وإضافة 6 مؤذنين جدد (2026-11-26)
+- **المشكلة**:
+  1. فشل تشغيل الأصوات على متصفحات الويب والجوال بسبب استدعاء `.then()` قبل `audio.play()` (كسر صلاحية تفاعل المستخدم)، وتشغيل نغمات Web Audio قبل اكتمال `ctx.resume()`، واستدعاء `requestBrowserPermission()` من الخلفية أثناء إطلاق المنبهات.
+  2. افتقاد توجيه القنوات في المهام والتذكيرات الأصلية للأصوات الصامتة أو أصوات الأذان، وإرسال `NotificationCompat.DEFAULT_ALL` في `AdhanAlarmReceiver` وخطأ `ACTION_CHANNEL_NOTIFICATION_SETTINGS` في `BackgroundAudioPlugin`، وعدم دمج مواقيت الصلاة المحسوبة تلقائيًا في سياق مهام التنبيهات ومؤشر `LiveNotifications`.
+  3. الاقتصار على 6 مؤذنين فقط دون مؤذنين إضافيين مطلوبين في القائمة.
+- **الحل**:
+  - **إضافة 6 مؤذنين جدد مع الإبقاء على الستة الحاليين وتكبيرات العيد**: `مشاري راشد العفاسي` (`adhan_alafasy.ogg`)، `ناصر القطامي` (`adhan_qatami.ogg`)، `ماجد الهمثاني` (`adhan_hamathani.ogg`)، `فاروق حضراوي (الحرم المكي)` (`adhan_hadrawi.ogg`)، `حسان زبيدي (الحرم المكي)` (`adhan_zubaidi.ogg`)، و`أذان المسجد الأقصى` (`adhan_aqsa.ogg`) متطابقة بين `public/sounds/adhan/` و`android/app/src/main/res/raw/` ومُعرّفة في `adhan-catalog.ts`, `sound-selection.ts`, `NativeAdhanStore.java`, `SettingsOpenerPlugin.java`, و`vite.config.ts`.
+  - **إصلاح محرك الصوت والإشعارات**: فتح قفل الصوت (`installAudioUnlockListeners`/`unlockAudioPlayback`/`unlockBuiltInAudioContext`)، التشغيل المتزامن على الويب، إزالة طلب الإذن التلقائي غير الآمن في `delivery.ts`، توجيه القنوات عبر `resolveNativeReminderChannel` و`ensureChannelsForSounds`، تصحيح `AdhanAlarmReceiver` و`BackgroundAudioPlugin`، ودمج المواقيت المحسوبة في `App.tsx` و`SettingsView.tsx` و`LiveNotifications.tsx`.
+  - **تحسين واجهة الإشعارات وأزرار التجربة**: عرض حالة إذن المتصفح في `PermissionStatus` و`PrayerNotifications` مع أزرار تفعيل وتجربة وإيقاف مباشرة في لوحات الأذان والمهام والمنبهات الشخصية والإعدادات العامة.
+- **التحقق**: تحديث `adhan-catalog.test.ts`، `sound-selection.test.mjs`، `sound-library.test.tsx`، وإضافة `audio-playback.test.ts`؛ واجتياز `npm run test:unit`، `npm test`، `compile_applet`، و`lint_applet`.
+
+### LIGHT-BLUE-WHITE-CARDS-2026 — توحيد الوضع النهاري بالأبيض والأزرق مع إطار موحّد 1.5px ولمسات جمالية متناسقة (2026-11-27)
+- **التحديث**:
+  - مزامنة آخر تحديثات فرع `main` كاملةً (`ed3eabc`) إلى مساحة العمل.
+  - توحيد الوضع النهاري (`data-theme="light"`) بخلفية بيضاء هادئة (`#F8FAFE`) وكروت بيضاء نقية (`#FFFFFF`) مع **إطار أزرق موحّد بسمك `1.5px` (`#528AC7`)** حول البطاقة فقط دون أشرطة جانبية سميكة ودون تعدد الألوان الستة.
+  - تنسيق **البار العلوي (`.topbar`) والبار السفلي (`.mobile-nav`)** في الوضع النهاري بنفس اللغة البيضاء والزرقاء: خلفية بيضاء زجاجية ناصعة مع خط إطار أزرق `1.5px solid #528AC7`، وأزرار أيقونات وشريحة المستخدم بإطار أزرق وأيقونات `#1B5694`، وتبويب نشط أزرق جليدي `#EEF5FC` بإطار `1.5px solid #528AC7` (وزر الإعدادات النشط `#1B5694` بأيقونة بيضاء).
+  - إضافة لمسات جمالية متناسقة ضمن ثلاثية الألوان الهادئة (أزرق ملكي `#1B5694`، تيل بحري `#136F75` للقرآن والعبادات، ذهبي دافئ `#8F6210` للإنجاز والحرمين والتنبيهات)، وتنسيق حالات المهام وأشرطة التقدم (أزرق للقادم، عسلي للقريب الآن، زمردي للمنجز، مرجاني للمتأخر) وتدرج أبيض ثلجي لطيف لبطاقات «المدرّب» والتاريخ، مع إبقاء ورق المصحف مريحًا للقراءة.
+  - **الإبقاء على الوضع الليلي (`data-theme="dark"`) كما هو دون أي تغيير** بناءً على طلب المستخدم.
+- **الملفات**: `src/design-tokens.css`, `src/accent-cards.css`, `src/home-premium.css`, `src/daytime-palette.css`, `src/tasks-nextup.css`, `src/appearance.ts`, `docs/RABBANIYYUN_IMPLEMENTATION_PLAN.md`.
+- **التحقق**: اجتياز `tsc --noEmit` (`lint_applet`), `vite build` (`compile_applet`), `npm run test:unit`, و`npm test`.
+- **المتبقي**: معاينة التطبيق بصريًا في المتصفح/الهاتف للتأكد من ملاءمة الألوان على الشاشة الفعلية.
+
+### TODAY-TASKS-REPORT-EDIT-VIEW — عرض مهام اليوم كتقرير مختصر مع زر تعديل بالقلم (2026-11-27)
+- **التحديث**:
+  - تحويل بطاقات شاشة «مهام اليوم» (`TodayTasksView.tsx`) إلى **تقرير يومي مختصر** يعرض اسم المهمة، والوقت المجدول وحالته (`مؤكد`/`مبدئي`/`بلا وقت محدد`)، وحالة المنبه/الصامت، وشارة «الأقرب الآن»، والمصدر، مع زر «إنجاز» وزر القلم `✏️` للتعديل (وبالإبقاء على أزرار بدء المقرر/التسميع لمهام القرآن).
+  - عند الضغط على أيقونة القلم `✏️` تتمدد البطاقة نفسها (بطاقة واحدة في كل مرة — Accordion) لتظهر **التصميم التفصيلي الكامل** للتاريخ والوقت والتنبيه المسبق ونمط المنبه وأزرار `حفظ مبدئي` و`تأكيد الجدولة`، وتُطوى تلقائيًا بعد الحفظ أو التأكيد أو تغيير الفلتر.
+  - تحديث `tests/e2e/alarm-mode-tasks.spec.ts` لفتح محرر المهمة عبر زر القلم قبل تعديل نمط المنبه.
+- **الملفات**: `src/views/TodayTasksView.tsx`, `src/weekly-planning.css`, `src/accent-cards.css`, `tests/e2e/alarm-mode-tasks.spec.ts`, `docs/RABBANIYYUN_IMPLEMENTATION_PLAN.md`.
+- **التحقق**: اجتياز `tsc --noEmit` (`lint_applet`), `vite build` (`compile_applet`), `npm run test:unit`, و`npm test`.
+
+### MOSQUES-LIGHT-BLUE-REDESIGN — تحسين تصميم وألوان ونصوص تبويب المساجد في الوضع النهاري (2026-11-27)
+- **التحديث**:
+  - توحيد تبويب «المساجد القريبة» في الوضع النهاري (`data-theme="light"`) مع الهوية البيضاء والزرقاء وإطار `1.5px` الأزرق (`#528AC7`): إزالة الخلفيات الخضراء والذهبية القديمة، وإزالة الشريط الجانبي `5px` (`::before`) من بطاقات المساجد، واستبدال شارة المسافة الذهبية بشارة ثلجية أنيقة (`#EEF5FC` / `#1B5694`) وأيقونة المسجد بالتيل البحري (`#136F75` على `#EAF6F6`) وزر الخرائط بالأزرق الملكي (`#1B5694`).
+  - تبسيط النصوص وتقليل التكرار (اختصار سطر حالة الموقع ووصف الهيدر وإزالة تكرار «خط مستقيم» و«(تقدير)» وسطر عدم الاتصال تحت كل بطاقة)، وطيّ شريط المسافة المخصصة تحت زر «مسافة مخصصة» لإظهار قائمة المساجد أسرع على شاشة الجوال.
+  - **الإبقاء على الوضع الليلي (`data-theme="dark"`) كما هو دون تغيير**.
+- **الملفات**: `src/features/mosques/MosquesScreen.tsx`, `src/features/mosques/MosqueCard.tsx`, `src/mosques.css`, `src/accent-cards.css`, `docs/RABBANIYYUN_IMPLEMENTATION_PLAN.md`.
+- **التحقق**: اجتياز `tsc --noEmit` (`lint_applet`), `vite build` (`compile_applet`), `npm run test:unit`, و`npm test`.
+
+### MOSQUES-ADDRESS-RANK-POLISH — تنقية عناوين المساجد وإبراز رقم الترتيب بجانب الاسم (2026-11-27)
+- **التحديث**:
+  - إضافة دالة `formatMosqueLocation` (`src/features/mosques/location-format.ts`) لتنقية عناوين المساجد من التكرار ورموز البريد ورموز Plus Codes والنصوص الإنجليزية الزائدة عند توفر وصف عربي، مع حصر السطرين عبر CSS (`-webkit-line-clamp: 2`).
+  - نقل شارة ترتيب المسجد في الوضع النهاري من فوق زاوية مربع الأيقونة إلى مربع رقمي هادئ بجانب اسم المسجد (`h3::before` بلون `#EEF5FC` / `#1B5694`) لتبقى الأيقونة واضحة دون تداخل.
+- **الملفات**: `src/features/mosques/location-format.ts`, `src/features/mosques/location-format.test.ts`, `src/features/mosques/MosqueCard.tsx`, `src/accent-cards.css`, `docs/RABBANIYYUN_IMPLEMENTATION_PLAN.md`.
+- **التحقق**: اجتياز `tsc --noEmit` (`lint_applet`), `vite build` (`compile_applet`), `npm run test:unit`, و`npm test`.
+
+### STRONG-GOALS-LIGHT-REDESIGN — إعادة تصميم صفحة «المؤمن القوي» وأرشيف خطوات الأهداف (2026-11-27)
+- **التحديث**:
+  - توحيد صفحة «المؤمن القوي» في الوضع النهاري (`data-theme="light"`) مع الهوية البيضاء والزرقاء وإطار `1.5px` الأزرق (`#528AC7`) على شريط الملخص ونموذج الإنشاء وبطاقات الأهداف وبطاقات الفترات وأرشيف الأهداف، **مع إبقاء الوضع الليلي كما هو**.
+  - تحويل أعلى الصفحة إلى شريط ملخص مدمج مع طي نموذج إضافة الهدف خلف زر «إضافة الهدف» عند وجود أهداف سابقة، وإضافة شريط تقدم بصري ونسبة مئوية ومعلومات المدة المتبقية على كل بطاقة هدف.
+  - إزالة عنوان «ما الذي تعمل عليه الآن؟» واستبدال تكديس البطاقات الخمس بتبويبات فترات واضحة (`خطوات يومية` · `أسبوعية` · `شهرية` · `سنوية` · `خطوات محددة`) فوق بطاقة واحدة منظمة في `GoalPeriodCards`، وإزالة قسم «أرشيف خطوات الأهداف» (`GoalHistory`) من شاشة «المؤمن القوي» لتقليل الازدحام والاكتفاء بسجل كل خطوة داخل بطاقة الهدف وصفحة الإنجاز.
+- **الملفات**: `src/StrongGoals.tsx`, `src/GoalPeriodCards.tsx`, `src/views/AchievementView.tsx`, `src/strong-goals.css`, `src/accent-cards.css`, `tests/e2e/goals-flow.spec.ts`, `docs/RABBANIYYUN_IMPLEMENTATION_PLAN.md`.
+- **التحقق**: اجتياز `tsc --noEmit` (`lint_applet`), `vite build` (`compile_applet`), `npm run test:unit`, و`npm test`.
+
+### HOME-QURAN-COPY-CLEANUP — تنقيح وصف بطاقة «القرآن والسنة» في الرئيسية (2026-11-27)
+- **التحديث**:
+  - حذف عبارة «عند اعتماد مصدرها» من وصف بطاقة «القرآن والسنة» في `src/views/HomeView.tsx` لتصبح: «المصحف الشريف، حفظ القرآن ومراجعته، ومكتبة الصحيحين.».
+- **الملفات**: `src/views/HomeView.tsx`, `docs/RABBANIYYUN_IMPLEMENTATION_PLAN.md`.
+- **التحقق**: اجتياز `tsc --noEmit` (`lint_applet`) و`vite build` (`compile_applet`).
+
+### NOTIFICATIONS-UNIFIED-DEVICE-LEVEL — تنبيه موحد بلا فلترة وتفعيل الإشعارات على مستوى الجهاز مع زر إغلاق (2026-11-27)
+- **التحديث**:
+  - إضافة زر إغلاق مدمج (`×`) أعلى نافذة مركز الإشعارات (`NotificationCenter.tsx`) بتصميم متناسق مع الوضعين النهاري والليلي.
+  - إزالة أزرار التصفية (`الكل`، `الصلاة والتذكيرات`، `النظام`) وخيار «عرض غير المقروء فقط» لعرض جميع الإشعارات في قائمة موحدة واحدة دون فلترة.
+  - فرض توصيل التنبيهات على مستوى الجهاز (Capacitor `LocalNotifications` على الجوال و`Notification`/ServiceWorker على المتصفح) عبر تصدير `deliverDeviceNotification` في `src/notifications/delivery.ts` وتوحيد قنوات البث الحي في `src/notifications/LiveNotifications.tsx` (الصلوات، التذكيرات، المهام، المراجعة) دون أي مسار يقتصر على داخل التطبيق، مع شريط تفعيل سريع لإذن إشعارات الجهاز داخل مركز الإشعارات عند عدم منحه بعد.
+- **الملفات**: `src/views/NotificationCenter.tsx`, `src/notifications.css`, `src/notifications/delivery.ts`, `src/notifications/LiveNotifications.tsx`, `docs/RABBANIYYUN_IMPLEMENTATION_PLAN.md`.
+- **التحقق**: اجتياز `tsc --noEmit` (`lint_applet`), `vite build` (`compile_applet`), `npx vitest run src/notifications`, `npm run test:unit`, و`npm test`.
+
+### DAY-PLANNER-PRAYER-CLARITY — إبراز شريط الصلاة ومنع تداخل بطاقات التخطيط اليومي (2026-11-27)
+- **التحديث**:
+  - إزالة قواعد التجاوز التالفة في `src/home-cards.css` التي كانت تغطّي شريط الصلاة (`.fixed-prayer-bar`) بخلفية زرقاء باهتة تُخفي النص الأبيض والوقت وتفرض حدودًا خضراء وبيج قديمة.
+  - اعتماد شريط صلاة أزرق ملكي عالي التباين (`#1B5694` → `#144273`) مع نص أبيض واضح ووقت بإطار شفاف وأيقونات مميزة لكل وقت (قبل الفجر/فجر/ظهر/عصر/مغرب/عشاء) وبطاقات فترات بيضاء بإطار أزرق موحّد `1.5px` ومسافة فاصلة `22px` بين الفترات في الوضع النهاري، **مع إبقاء الوضع الليلي كما هو**.
+  - تحويل أعمال كل فترة في `src/DayPlanner.tsx` إلى صفوف مختصرة واضحة مفصولة بخطوط خفيفة (الوقت + الاسم + الحالة + زر تعديل وحذف) مع فتح محرر الاسم والوقت والتأكيد عند الضغط على العمل أو زر القلم فقط (Accordion)، وإضافة شريط انتقال سريع بين فترات اليوم مع عدد الأعمال في كل فترة.
+- **الملفات**: `src/DayPlanner.tsx`, `src/day-planner.css`, `src/home-cards.css`, `src/accent-cards.css`, `docs/RABBANIYYUN_IMPLEMENTATION_PLAN.md`.
+- **التحقق**: اجتياز `tsc --noEmit` (`lint_applet`), `vite build` (`compile_applet`), `npm run test:unit`, و`npm test`.
+
+### JOURNEY-BOOKS-CLEANUP — حذف كتب «السير إلى الله» (١٦ ملفًا) من `public/books` (2026-11-27)
+- **التحديث**:
+  - حذف مجلد `public/books` بالكامل (١٤ ملف PDF + `book-text.json` + `manifest.json`، قرابة ١٢٥ ميجابايت) بناءً على طلب المستخدم، مع حماية سكربتي `scripts/generate-book-manifest.mjs` و`scripts/prepare-cloudflare-pages.mjs` لتخطي المجلد عند عدم وجوده حتى لا يتعطل البناء.
+- **الملفات**: حذف `public/books/*`، تعديل `scripts/generate-book-manifest.mjs`, `scripts/prepare-cloudflare-pages.mjs`, `docs/RABBANIYYUN_IMPLEMENTATION_PLAN.md`.
+- **التحقق**: اجتياز `tsc --noEmit` (`lint_applet`), `vite build` (`compile_applet`), `npm run test:unit`, و`npm test`.
+
+### APK-SIZE-OPTIMIZATION — تقليص حجم حزمة التطبيق والـ APK بنحو ٢٨ ميجابايت دون حذف أي ميزة (2026-11-27)
+- **التحديث**:
+  - استبعاد مجلد صور مرفقات المحادثة (`dist/assets/aistudio`، ~٩.٥ ميجابايت) تلقائيًا من كل بناء ويب وأندرويد عبر إضافة `stripChatUploadsPlugin` في `vite.config.ts` وتحديث `scripts/build-android.mjs`، وإزالة المرجع القديم `books/manifest.json` من `includeAssets`.
+  - ضغط خلفيات التطبيق في `public/backgrounds` (`2026.jpg` من ٧ ميجابايت إلى ٢٤٣ كيلوبايت، وتحسين `zakhareph-hero.jpg` و`zakhareph-bg.jpg`) وحذف `2025.jpg` غير المستخدمة (توفير ~٧.٦ ميجابايت).
+  - توحيد ترميز أصوات الأذان (`.ogg` صوت بشري أحادي `16 kHz` جودة متوازنة عبر `libvorbis`) في كلٍّ من `public/sounds/adhan` (من ١٢ إلى ٦.١ ميجابايت) و`android/app/src/main/res/raw` (من ١١ إلى ٦.٠ ميجابايت) لتوفير ~١١ ميجابايت إضافية مع الحفاظ على جميع المؤذنين ووضوح الصوت.
+- **الملفات**: `vite.config.ts`, `scripts/build-android.mjs`, `public/backgrounds/*`, `public/sounds/adhan/*`, `android/app/src/main/res/raw/*`, `docs/RABBANIYYUN_IMPLEMENTATION_PLAN.md`.
+- **التحقق**: اجتياز `tsc --noEmit` (`lint_applet`), `vite build` (`compile_applet`), `npm run test:unit`, و`npm test`.
+
+### REPO-SYNC-AND-HARMONY-POLISH — مزامنة آخر تحديثات المستودع وتبديل اللون الوردي في بطاقة «حاسب نفسك» وإصلاحات التباين (2026-11-29)
+- **التحديث**:
+  - مزامنة آخر التحديثات والـ commits من فرع `main` (`ec70a94`, شاملاً PR #18 لتحسين بيانات المساجد، واللوحة النهارية البيضاء والزرقاء، وتحسينات مركز الإشعارات والتخطيط اليومي، وتقليص حجم الحزمة وحذف مجلد `public/books` وملفات المساجد المدمجة).
+  - استبدال اللون الوردي/الموف في قسم وبطاقة **«حاسب نفسك»** (`src/accent-cards.css`, `src/section-theme.ts`, `src/ui-hardening.css`) وألوان البطاقات الرابعة ذات الطابع الوردي في الأوراد والأهداف ومراجعة القرآن بلون **أزرق سماوي/تيل هادئ (`#7EC8E3` / `#3A6F7D`) ونحاسي دافئ** منسجم مع بقية ألوان التطبيق في الوضعين النهاري والليلي.
+  - استبقاء وإعادة تطبيق إصلاحات التباين وواجهة البحث: تباين `.goal-empty p` و`.quran-separation-columns small` و`.hf-tip h3` في الوضع الليلي، وتباين `.wird-card .count-row span` في الوضع النهاري، وإزالة الإطار الداخلي المكرر عن `.reciters-search-box`، وحصر محدِّد `header` في `home-premium.css` على `.main > header`.
+- **الملفات**: `src/accent-cards.css`, `src/section-theme.ts`, `src/ui-hardening.css`, `src/dark-auto-sweep.css`, `src/home-cards.css`, `src/home-premium.css`, `docs/RABBANIYYUN_IMPLEMENTATION_PLAN.md`.
+
+### ADHAN-UNIFIED-MUEZZIN-AND-CHANNEL — توحيد اختيار المؤذن وطريقة التنبيه على مستوى الجهاز وإزالة التعديل اليدوي للوقت (2026-12-01)
+- **التحديث**:
+  - **مؤذن موحّد لجميع الصلوات + خيارات إضافية مطوية**: إضافة منتقٍ موحّد أعلى لوحة الأذان (`#unified-muezzin-select` في `PrayerNotifications.tsx`) يشمل جميع المؤذنين المدمجين الـ 19 دون إنترنت مع أزرار المعاينة والتجربة والإيقاف؛ وعند تغيير المؤذن الموحّد تُطبَّق الدالة `applyUnifiedAdhanToPrefs` لتوحيد كل الصلوات وإزالة أي تخصيص صوت منفرد سابق، مع طي قائمة تخصيص كل صلاة داخل `<details className="notif-extras">` بعنوان «خيارات إضافية — تخصيص أذان لكل صلاة» وملخص نصي مقروء عند الطي (`summarizePerPrayerExtras`)، وحذف بطاقة المؤذن المكررة من `SettingsView.tsx`.
+  - **طريقة تنبيه واحدة على مستوى الجهاز كله**: إزالة قوائم اختيار القناة (`طريقة وصول التنبيه`) من بطاقات الصلوات في `PrayerNotifications.tsx` ومن إعدادات تنبيهات المهام في `TaskNotificationsPanel.tsx`، وتوحيد الخيار في الإعدادات العامة (`GeneralNotifications.tsx`) مع مزامنته تلقائيًا إلى `prayer_settings` و`task_notifications`، وتوحيد قناة التشغيل الحي في `LiveNotifications.tsx` (`reminder`, `task`, `review`, `prayer`).
+  - **إزالة تعديل الوقت اليدوي**: حذف حقل وملخص `تعديل يدوي للوقت` من واجهة الصلوات في `PrayerNotifications.tsx` وتصفير `adjust_minutes` عند الحفظ أو توحيد المؤذن.
+  - **تكميل الأصوات وإصلاح زر الإيقاف**: إضافة الأصوات السبعة المدمجة المتبقية + `takbeer:eid_malmo` إلى `src/notifications/sound-selection.ts`، ونقل زر `SoundStopButton` عبر `createPortal` إلى `document.body` كي لا يُحجب بفعل `backdrop-filter` في `.topbar`.
+- **الملفات**: `src/views/notifications/PrayerNotifications.tsx`, `src/views/notifications/GeneralNotifications.tsx`, `src/views/notifications/TaskNotificationsPanel.tsx`, `src/views/notifications/SoundPanel.tsx`, `src/views/notifications/NotificationSettings.tsx`, `src/views/SettingsView.tsx`, `src/notifications/LiveNotifications.tsx`, `src/notifications/SoundStopButton.tsx`, `src/notifications/sound-selection.ts`, `src/notifications.css`, `src/views/notifications/prayer-settings-unified.test.tsx`, `tests/sound-selection.test.mjs`, `tests/e2e/adhan-per-prayer.spec.ts`, `tests/e2e/adhan-panel-health.spec.ts`, `tests/e2e/notification-stop-button.spec.ts`, `tests/e2e/reminders-settings.spec.ts`, `docs/RABBANIYYUN_IMPLEMENTATION_PLAN.md`.
+- **التحقق**: اجتياز `tsc --noEmit` (`lint_applet`)، و`vite build` (`compile_applet`)، و`npm run build:android`، و`npm test` (179/179)، و`node --test tests/sound-selection.test.mjs tests/prayer-notifications.test.mjs` (8/8)، و`npm run quran:check && npm run prayer:check`، و`npx vitest run src --maxWorkers=2`، واختبارات Playwright E2E على `mobile-light` (`adhan-per-prayer.spec.ts` 3/3، و`adhan-panel-health.spec.ts` 5/5، و`notification-stop-button.spec.ts` 2/2، و`regression-fixes.spec.ts` 6/6، و`mastery-guided-navigation.spec.ts` 14/14).
+
+### MAIN-SYNC-REVIEW-FIXES — مراجعة الكود بعد مزامنة `main` (`3d7931a`) وإصلاح الأعطال المكتشفة (2026-12-02)
+- **الإصلاحات المنفَّذة**:
+  - **المصحف الشريف وتباين الواجهة (`src/mushaf.css`، `src/views/quran/MushafPages.tsx`، `src/features/quran/QuranSunnahView.tsx`)**:
+    - إزالة قاعدتي `@media (prefers-color-scheme:dark)` المكررتين في `src/mushaf.css` اللتين كانتا تفرضان متغيرات الوضع الداكن داخل الوضع النهاري على الأجهزة ذات النظام الداكن، وإصلاح تباين `.mf-khatmah-done` داخل بطاقة الختمة الفاتحة في الوضع الداكن.
+    - إضافة الدالة `autoScrollSpeedLabel` لإظهار تسمية سرعة التمرير الأقرب على كامل مدى الشريط (`40..1400`) بدل ثباتها على «متوسط»، وإدراج ورقة «المزيد» (`moreOpen`) في `useBackHandler`، ومنع إعادة تعيين الصفحة إلى 1 عند التحميل الأول في تأثير `autoScroll`، واستخدام `goToPage` في زر انتقال العلامات ليعمل من وضع الاستماع أيضًا، ومنع تمرير `QuranSunnahView` إلى ترويسة مخفية عند العودة إلى المصحف.
+  - **القبلة والبوصلة (`src/features/qibla/QiblaScreen.tsx`، `src/hooks/useCompassHeading.ts`، `src/features/qibla/CompassDial.tsx`)**:
+    - إزالة تكرار نص خطأ الموقع في شريط الحالة عند `geo.status === 'error'`، وربط زر «العودة إلى GPS» بالدالة `handleUseGps` لطلب الموقع فعليًا.
+    - سدّ تسرب مستشعر ومستمع `NativeCompass` عند الخروج السريع قبل اكتمال البدء غير المتزامن، واستعادة `hasSensor` عند وصول قراءات متأخرة بعد مهلة 2.5 ثانية، وإزالة حلقة `requestAnimationFrame` المستمرة بسرعة 60fps في `CompassDial` لصالح تحديث عند تغيّر الاتجاه فقط.
+  - **المساجد وتوافق WebView والبناء (`src/features/mosques/provider.ts`، `vite.config.ts`، `src/lib/device-location.ts`، `public/backgrounds/2025.jpg`)**:
+    - تفعيل الرجوع التلقائي إلى `runOnMainThread` عند فشل Web Worker (في WebView القديم مثل Chrome 64–79 الذي لا يدعم module workers)، مع اختبار وحدة لتغطيته.
+    - حذف مرجع `books/manifest.json` المفقود وقاعدة كاش `/books/` من `vite.config.ts`، وحذف الصورة غير المستخدمة `public/backgrounds/2025.jpg` (592KB)، وتحديث تعليق `src/lib/device-location.ts` ليطابق صلاحيات أندرويد الفعلية.
+  - **استقرار الاختبارات (`src/features/mosques/descriptive-labels.test.ts`، `src/features/mosques/egypt-data-quality.test.ts`)**:
+    - تجميع المخالفات قبل استدعاء `expect` بدل استدعائها مئات الآلاف من المرات داخل الحلقات، مما أزال مهلات الفشل (5000ms timeout) أثناء التشغيل المتوازي.
+- **التحقق**: اجتياز `vite build` (`compile_applet`)، و`tsc --noEmit` (`lint_applet`)، و`npm run test:unit` (120/120 ملف، 755/755 اختبارًا)، و`npm test` (196/196 اختبارًا)، و`npm run quran:check`، و`npm run prayer:check`.
+
+### MOSQUES-COMPACT-MAP-BUTTON — توحيد وتصغير زر «فتح في الخريطة» في المساجد القريبة (2026-12-02)
+- **التحديث**:
+  - تقصير النص الظاهر على زر الخريطة في `src/features/mosques/MosqueCard.tsx` إلى «فتح في الخريطة» مع أيقونة مدمجة (`13px`) والإبقاء على `aria-label` الكامل للوصول.
+  - تثبيت أبعاد الزر `.mosque-maps-btn` بمقاس موحّد صغير (`132px × 34px`، خط `12px`، سطر واحد) في `src/mosques.css` و`src/mosques-redesign.css` و`src/accent-cards.css` و`src/type-scale.css` (ومطابقة `.mosque-skel-btn`) مع لون زمردي موحّد في الوضعين النهاري والليلي، وضبط `.mosque-eta` كي لا يغيّر مقاس الزر أو يدفعه لسطر ثانٍ مهما اختلف طول نص الوقت التقديري.
+- **التحقق**: اجتياز `vite build` (`compile_applet`)، و`tsc --noEmit` (`lint_applet`)، واختبارات المساجد (`npx vitest run src/features/mosques` — 7/7 ملفات، 33/33 اختبارًا)، و`npm test` (196/196 اختبارًا).
+
+### ACHIEVEMENT-UI-REDESIGN — إعادة تصميم واجهة «الإنجاز» للوضعين النهاري والليلي (2026-12-02)
+- **التحديث**:
+  - إعادة بناء التصميم البصري لصفحة الإنجاز (`src/features/achievement/AchievementView.tsx`، `src/achievement/achievement.css`، `src/type-scale.css`) بما ينسجم مع اللوحة الهادئة للتطبيق (`palette-cool.css`) في الوضعين النهاري والليلي دون المساس بصدق القياس أو افتعال رقم إجمالي مصطنع.
+  - استبدال الأشرطة الجانبية السميكة والخلفيات الملوّنة الكاملة ببطاقات نظيفة بحدود دقيقة، مع حلقات تقدم دائرية (`ProgressRing`) وأرقام متراصة (`tabular-nums`) وحالات نصية مرفقة بأيقونات دلالية دون كبسولات مزدحمة، وشريط فترات مقسّم بعرض كامل (`الأسبوع / الشهر / السنة`) مع وضع نطاق التاريخ بجانب العنوان، واستخدام استعلامات الحاوية (`@container`) بحيث تبقى البطاقات بعمود واحد مريح داخل غلاف التطبيق (`480px`) دون تكسير الكلمات العربية.
+  - تطوير شاشات التفاصيل عبر بطاقة ملخص علوية، وشبكات مؤشرات (`KPI tiles`) لمسار الحفظ والأهداف والمهام، وشريط توزيع نسبي متعدد المقاطع للصلوات، وتقويم انتظام متكيّف حسب الفترة (شريط أسبوعي ٧ أيام، شبكة شهرية، وخريطة حرارية مدمجة للسنة)، وأزرار إجراءات وقوائم طي واضحة.
+- **التحقق**: اجتياز `vite build` (`compile_applet`)، و`tsc --noEmit` (`lint_applet`)، واختبارات وحدة الإنجاز (`npx vitest run src/achievement` — ملفان، 20/20 اختبارًا).
+
+
+### JOURNEY-BOOKS-CODE-REMOVAL — حذف ما تبقّى من كود ومسارات كتب «السير إلى الله» (2026-12-03)
+- **التحديث**:
+  - حذف قارئ الكتب النصي `src/BookReader.tsx` (كان يطلب `/books/book-text.json` والملف غير موجود، ولم يكن مستوردًا في أي شاشة)، و`src/book-reader.css`، و`src/book-topics.ts`، و`src/book-upload.css`، و`src/reading-progress.ts` (كان يستخدمه القارئ المحذوف فقط) مع اختباره `tests/reading-progress.test.mjs`.
+  - حذف أدوات إنتاج بيانات الكتب: `scripts/generate-book-manifest.mjs` (وسكربتاته `prebuild` و`manifest` في `package.json`) و`scripts/import-shamela.ps1`.
+  - إزالة مسار `/books/` من البناء: `scripts/prepare-cloudflare-pages.mjs` بقى فحص الحجم فقط بعد أن كان يوزّع تحويلات PDF إلى تخزين Supabase (وكان يفشل بـ ENOENT بعد حذف `public/books`)، وحذف `VITE_BOOKS_FROM_SUPABASE` من `scripts/build-cloudflare.mjs` و`capacitor.config.ts`، وحذف إزالة `dist/books` من `scripts/build-android.mjs`، وحذف التحقق من حاوية `journey-books` من `scripts/apply-cloud-schema.mjs`.
+  - إزالة تنظيف ملفات الكتب من لوحة الإدارة: حذف `src/resource-cleanup.ts` وزر «إعادة محاولة تنظيف الملفات غير المستخدمة» من `src/AdminDashboard.tsx`.
+  - تنظيف المراجع: `.gitignore`، وقسم متن الكتاب في `README.md`، وتعليمات PDF في `CLOUDFLARE_DEPLOY.md`.
+- **ما لم يُحذف**: ترحيلات قاعدة البيانات (`20261024_journey_books.sql`، `202610240005_resource_cleanup.sql`) لأنها سجل تغييرات مطبّق فعليًا، واختبار `tests/database-schema.test.mjs` الذي يتحقق من كائناتها.
+- **التحقق**: اجتياز `tsc --noEmit`، و`vite build`، و`npm run test:unit`، و`npm test`، وفحوص CI الثمانية.
+
+
+### MOBILE-RELEASE-READINESS-REVIEW — مراجعة جاهزية Android وإصلاح الانحدارات (2026-12-04)
+- **النطاق**: التحقق من Android فقط. لا يوجد هدف iOS في المستودع، وقد اختار المستخدم إبقاء الإصدار Android-only.
+- **الإصلاحات**:
+  - إزالة طلب الموقع الدقيق المتعارض مع سياسة الخصوصية؛ أصبح Manifest وCapacitor وقراءات الموقع الأصلية تقتصر على الإذن التقريبي (`coarseLocation`, `enableHighAccuracy: false`).
+  - إضافة اختبارات انحدار لطلب الإذن وقراءة الموقع وManifest.
+  - تصحيح اختبارات Playwright المتقادمة لتطابق مسارات التنقل وتسميات الأجندة الحالية ونسخة Android 1.0.2.
+  - إضافة السماح المحدد لمصدر Haramain الرسمي في سياسات CSP للتطبيق والاستضافة.
+- **التحقق**: `npm test` (196/196)، Vitest (786/786 عبر 124 ملفًا)، وTypeScript lint نجحوا. 38 سيناريو هاتف مركزًا و4 ملفات/أحجام مصفوفة Android عبر Chromium اجتازت؛ نتيجة إعادة المجموعة الهاتفية الكاملة مسجلة في تقارير الجودة.
+- **القيود/المتابعة**: بناء Gradle/JUnit الأصلي محجوب بسبب Java 27 وغياب Android SDK في بيئة التدقيق؛ محاكاة Pixel/Android في Playwright ليست جهاز Android فعليًا. لم يُختبر الإطلاق/الإشعار/الصوت/الموقع على جهاز حقيقي، ولا يوصى باعتبار التطبيق جاهزًا للإنتاج حتى التحقق الأصلي والخصوصية والأداء.
+
+### MOBILE-STORE-PUBLISH-READINESS — متابعة مراجعة النشر (2026-12-06)
+- **النطاق**: مراجعة نشر Android/Google Play استنادًا إلى الفرع `main` والـ workflow الفعلي، مع إبقاء الإصدار Android-only.
+- **الحالة**: **لا يُعتمد النشر العام بعد**؛ البناء الموقّع جاهز، لكن تبقى موافقات واختبارات متجر وجهاز فعلية خارج المستودع.
+- **ما تم التحقق منه**:
+  - **نطاق التحقق:** البنود التالية تسجل نتائج CI وفحوص URLs خارجية بتاريخ 2026-12-06 على النسخة/الإعداد المشار إليهما؛ لم تُعَد هذه الفحوص أثناء تعديل الوثائق، ولا تصف بالضرورة حالة الإنتاج أو Manifest الحالي.
+  - نجاح Android Build رقم 670 على `b06d8ae`: فحوص TypeScript والوحدات وقاعدة البيانات، اختبارات Java/Robolectric، بناء APK وAAB إصدار موقّعين؛ رُفعت ملفات الإصدار كـ artifacts.
+  - رابطا `https://alrabbaniyun.com/privacy.html` و`https://alrabbaniyun.com/delete-account.html` يعيدان HTTP 200 ويقدمان الصفحتين الصحيحتين؛ سياسة الخصوصية المنشورة تصرّح باستخدام الموقع الدقيق والتقريبي والميكروفون محليًا. الإذن الدقيق `ACCESS_FINE_LOCATION` مقصود ومُوثّق في التنفيذ والسياسة وملاحظات Play؛ وصف الإذن التقريبي فقط في مراجعة 2026-12-04 أصبح قديمًا بعد استعادته.
+  - كشف E2E الليلي عن فشل واحد متكرر في اختبار «إزالة شريط تراجع قديم» بسبب استخدام زر تنقل «حياتي» الذي لم يعد موجودًا في الشريط السفلي. عُدّل الاختبار لاستخدام بطاقة الأجندة الفعلية من الرئيسية، ثم اجتاز الاختبار المركز على سطح المكتب والهاتف.
+- **المتبقي قبل النشر العام**:
+  - إكمال إقرارات Play Console ومراجعتها وفق السلوك الفعلي: Data safety، الجمهور والتصنيف العمري، الإعلانات، صلاحية المنبهات الدقيقة والخدمات الأمامية، ومعلومات الاشتراك/الفوترة.
+  - إكمال صفحة المتجر (الوصف، الأيقونة ولقطات الشاشة) وتقرير ما قبل الإطلاق، واجتياز الاختبار المغلق المطلوب للحساب إن انطبق.
+  - التحقق على أجهزة Android فعلية مدعومة من إذن الموقع (بما فيه اختيار الدقة)، القبلة، المنبهات تحت Doze وبعد إعادة التشغيل، الإشعارات، الصوت بالخلفية، وتدفقات Google Play Billing التجريبية.
+- **التحقق المحلي**: اختبار Playwright المستهدف ناجح (2/2 لسطح المكتب والهاتف)، وVitest (823/823) و`npm run lint` ناجحان. طُبّع CRLF في اختبار CSP حتى يحسب البصمات كما يراها المتصفح على Windows. ما زال `npm test` المحلي يُظهر 6 إخفاقات مرتبطة بتحويلات `core.autocrlf=true` وافتراضات مسارات Windows في اختبارات الأصول/الترحيلات؛ خطوة الاختبارات نفسها ناجحة في Android Build 670 على Linux. يلزم إصلاح هذه الاختبارات المحلية منفصلًا، ولا يغيّر ذلك نتيجة بناء AAB على CI. اختبارات Playwright تحاكي Chromium وليست بديلًا عن جهاز Android حقيقي.
+
+### HADITH-SOURCE-LINK-REMOVAL — إزالة سهم مصدر الحديث من البطاقات (2026-12-06)
+- **التغيير**: إزالة أيقونة/رابط المصدر الخارجي من إجراءات كل حديث؛ الإبقاء على إجراءات العلامة والحفظ والتأمل والنسخ والمشاركة كما هي.
+- **التحقق**: `npm run lint` ناجح بعد التغيير؛ لا يوجد اختبار E2E مخصص لمكتبة الحديث.
+- **التالي**: لا يوجد إجراء إضافي متعلق بهذا التغيير.
+
+### FOLLOW-UP-PRODUCTION-READINESS-AUDIT
+- **الإصلاحات والتحقق**:
+  - توحيد معالجة نهايات الأسطر في فحوص بصمات ملفات الأذكار وترحيلات قاعدة البيانات، واستخدام `fileURLToPath` لمسارات الاختبارات على Windows.
+  - تحديث اختبار التراخيص ليتحقق من النص الثنائي الحالي، وتحسين التفاف عنوان الشريط العلوي على الشاشات الضيقة.
+  - رفع تباين زر القارئ المحدد في ورقة القراء الداكنة، وإضافة تحقق من العنوان العربي والإنجليزي عند عرضي 320 و393 بكسل.
+  - إعادة اختبار المسارات المستهدفة: `npm test` (199/199)، وVitest (829/829)، و`npm run lint`، و6 اختبارات Playwright مركزة عبر الهاتف وسطح المكتب؛ جميعها ناجحة.
+- **الحالة والقيود**: البناء الويب/Capacitor سبق أن نجح في هذه المراجعة، لكن لم يُنفّذ بناء Gradle محلي أو تحقق على جهاز Android فعلي. مجموعة E2E الكاملة لم تُثبت خلوّها من الإخفاقات؛ تشغيل سابق شامل تعثر تحت الحمل، بينما الاختبارات المركزة أعلاه ناجحة.
+- **المتبقي قبل النشر**: إكمال إقرارات ومتطلبات Google Play المذكورة في مراجعة النشر السابقة، وإعادة تشغيل E2E الكامل ببيئة مستقرة، وبناء AAB والتحقق من الوظائف الأصلية على أجهزة فعلية.
+
+### ANDROID-EMULATOR-VERIFICATION (2026-12-07)
+- **ما تم التحقق منه محليًا**: عُثر على Android SDK ومحاكي يعمل (API 37 / Android 17). نجح `npm run build:android` و`assembleDebug`، وثُبّت التطبيق وشُغّل؛ ظهرت الشاشة الرئيسية بالعربية في شجرة الإتاحة، وعمل التبديل إلى الإنجليزية ثم من المظهر الفاتح إلى الداكن. لم يظهر انهيار للتطبيق أو ANR أو خطأ JavaScript أثناء الفحص. بعد توليد fixtures كما يفعل CI، نجح `testDebugUnitTest`.
+- **الإصلاحات والتحقق الإضافي**: استبعاد `kotlin-stdlib-jdk7` و`kotlin-stdlib-jdk8` من إعدادات Android instrumentation فقط، لأنّها تكرر الأصناف الموجودة في stdlib الأحدث؛ ثم نجح `connectedDebugAndroidTest` على المحاكي. تصحيح اختبار instrumentation الافتراضي ليتحقق من package ID الحقيقي `com.alrabbaniyoon.app`. نجحت اختبارات Android المحلية كلها (104/104) بعد توليد fixtures parity عبر السكربتات المعتمدة.
+- **الحدود**: طُلبت أذونات الإشعارات والموقع والمنبهات الدقيقة أثناء تجربة المحاكي؛ هذا لا يثبت تسليم منبه فعلي تحت Doze أو بعد إعادة التشغيل. لم يُجر اختبار على هاتف فعلي.
+
+### QURAN-NIGHT-READING-SURFACE
+- **التغيير**: توحيد خلفية صفحات المصحف في الوضع الليلي مع لون بطاقات الحديث الهادئ (`#182823`) وحدوده الخضراء (`#2F4D42`) مع الإبقاء على لون نص الآيات الفاتح والتمييز الذهبي القائم.
+- **التغيير الإضافي**: توحيد نافذة البحث ونتائجها في الوضع الليلي مع سطح المصحف الأخضر، واستخدام سطح أخضر أفتح للحقول والنتائج مع نص واضح. رُفعت أولوية محدد حقل البحث داخل الورقة لتجاوز قاعدة إدخال عامة عالية الخصوصية دون تغيير ألوان بقية النماذج.
+- **التحقق**: `reader-visual.spec.ts` (4/4 على سطح المكتب والهاتف وفي الوضعين النهاري والليلي) يغطي تباين نص المصحف، بطاقات أقسام القرآن، وحقل البحث والعناصر النائبة ونتائج البحث وألسنة نافذة البحث؛ يتضمن إدخال عبارة بحث والتحقق من ظهور النتائج. `npm run lint` و`npm run build:android` و`git diff --check` ناجحة بعد إصلاح التدرج اللوني النهائي.
+- **الحدود**: لم يُعَد بناء APK أو فحص هذه اللمسات الأخيرة على WebView المحاكي/هاتف فعلي؛ ولا تمثل هذه الاختبارات تدقيقًا شاملًا لكل شاشات التطبيق أو موافقة نشر.
+
+### END-TO-END-PRODUCTION-AUDIT — تدقيق إنتاجي شامل وإصلاح الثغرات الوظيفية واللغوية والحزمة (2026-12-10)
+- **الإصلاحات المنفَّذة**:
+  - **ميزانية الحزمة (`vite.config.ts`)**: فصل `scheduler` عن حزمة `vendor-react` لخفض حجمها تحت حدّ 420 kB وإنجاح `npm run check:bundle`.
+  - **القبلة ودقة الحسابات (`src/lib/qibla.ts`، `src/lib/qibla.test.ts`، `src/features/qibla/QiblaScreen.tsx`)**: تقييد قيمة `a` في `haversineKm` ضمن `[0, 1]` لمنع `NaN` في النقاط المتقابلة قطبيًا مع إضافة اختبار وحدة، وإصلاح زر «اختر مدينتك» المعطّل في حالة تعذّر قراءة الإحداثيات بإظهار منتقي المدن في تلك الحالة، وترجمة رسائل الخطأ وإشعار اختيار المدينة، وتنقيح الصياغة العربية.
+  - **توطين شامل للإشعارات والرسائل (`src/i18n/location-messages.ts`، `src/i18n/display-names.ts`، `src/features/mosques/MosquesScreen.tsx`، `src/PrayerLocationPicker.tsx`، `src/features/app-shell/ViewRouter.tsx`، `src/store/use-app-effects.ts`، `src/views/quran/MushafPages.tsx`)**: ترجمة جميع رسائل خطأ الموقع والمساجد وأسماء الدول المفردة وإشعارات إتمام الخطوات والمراجعة والتلاوة والتنزيل بالوضعين العربي والإنجليزي مع التحديث الفوري عند تبديل اللغة.
+  - **توافق WebView وإزالة الحوارات المعطِّلة (`src/views/quran/UnderstandingSheet.tsx`)**: استبدال `window.confirm` بشريط تأكيد مضمّن غير معطِّل عند وجود ملاحظة غير محفوظة، وترجمة اسم السورة في عنوان اللوحة الإنجليزية.
+- **التحقق**: اجتياز `tsc --noEmit` (`lint_applet`)، و`npm run build` (`compile_applet`)، و`npm run check:bundle`، و`npm run check:css`، و`npm run quran:check`، و`npm run prayer:check`، و`npm test` (231/231)، و`npx vitest run --maxWorkers=2` (143 ملفًا، 912/912 اختبارًا).
+- **الحدود والمتابعة**: لم يُنفَّذ بناء Gradle/AAB محلي أو اختبار على جهاز Android حقيقي في هذه البيئة؛ يبقى إكمال إقرارات Google Play Console وتجربة الأذونات والمنبهات والبوصلة على أجهزة فعلية قبل النشر العام.
+
+### SMART-MOTIVATIONAL-COACH — تطوير المدرّب الذكي التحفيزي بحِكم الصالحين دون تخفيف الرتم (2026-12-10)
+- **التطوير المنفَّذ**:
+  - **مكتبة الحِكم الموثّقة (`src/coach/wisdom.ts`)**: ٢٢ مقولة وحكمة موثّقة بالعربية والإنجليزية من كتب الصالحين والأحاديث الصحيحة (ابن القيم في الفوائد ومفتاح دار السعادة والوابل الصيّب ومدارج السالكين، ابن عطاء الله في الحكم العطائية، ابن الجوزي في صيد الخاطر والتبصرة، الحسن البصري وسفيان الثوري في حلية الأولياء، الإمام الشافعي، يحيى بن معاذ، ابن رجب في لطائف المعارف، الغزالي في إحياء علوم الدين، وعمر بن الخطاب) موزّعة حتميًا دون عشوائية أو إنترنت على ٧ فئات.
+  - **محرك التحفيز الذكي (`src/coach/motivator.ts`، `src/hijri.ts`)**: بناء محرك محلي كامل للقدرات الثماني مع **منع تخفيف الرتم أو تقليص الأهداف نهائيًا**: استنهاض الهمّة عند الفتور (`gapDays >= 2` أو تعثّر الخطوات)، اكتشاف وقت الذروة وأقرب فراغ بين الصلوات، حماية سلسلة الالتزام والتنبيه المسائي قبل انقطاعها، استنهاض الأهداف قريبة الموعد، الترقية الاختيارية فقط عند الثبات العالي (`increase` / `raise-target`)، تحديد «أهم خطوة الآن» بزر بدء مباشر، الخلاصة الأسبوعية الصادقة (مقارنة ٧ أيام بـ ٧ أيام سابقة)، وتذكيرات المواسم الفاضلة وأيام السنة (رمضان والعشر الأواخر، الست من شوال، عشر ذي الحجة وعرفة، عاشوراء، الأيام البيض ١٣–١٥ هجري، الجمعة وسورة الكهف، صيام الإثنين والخميس).
+  - **الواجهات والتكامل (`src/coach/SmartCoachCard.tsx`، `src/coach/coach-hub.css`، `src/coach/CoachPanel.tsx`، `src/coach/CoachWird.tsx`، `src/coach/messages.ts`، `src/features/home/HomeView.tsx`، `src/features/tasks/TodayTasksView.tsx`، `src/StrongGoals.tsx`، `src/features/wirds/WirdsView.tsx`، `src/features/app-shell/ViewRouter.tsx`، `vite.config.ts`)**: إضافة بطاقة المدرّب الذكي المقسّمة (اليوم / الأسبوع / المواسم) باللغتين العربية والإنجليزية وفي الوضعين النهاري والليلي مع تحميل كسول وفصل حزمة `smart-coach` لإبقاء الحزمة الرئيسية ضمن ميزانية 420 kB، وإظهار حِكم الاستنهاض وزر «رفع الهمّة» الاختياري على بطاقات الأهداف والأوراد.
+- **التحقق**: اجتياز `tsc --noEmit` (`lint_applet`)، و`npm run build` (`compile_applet`)، و`npm run check:bundle`، و`npm run check:css` (صفر `!important` إضافية)، و`npm run quran:check`، و`npm run prayer:check`، و`npm test` (231/231)، و`npx vitest run --maxWorkers=2` (144 ملفًا، 920/920 اختبارًا تشمل `src/coach/motivator.test.ts` و`src/coach/messages.test.ts`).
+
+### SMART-COACH-REAL-LIFE-COMPANION — تحويل المدرّب الذكي إلى رفيق عملي يومي وتوحيد ألوانه (2026-12-11)
+- **التطوير المنفَّذ**:
+  - **توحيد الألوان والتباين وتجربة الصفحة الرئيسية (`src/coach/coach-hub.css`، `src/palette-cool.css`، `src/coach/SmartCoachCard.tsx`، `src/features/home/HomeView.tsx`، `src/StrongGoals.tsx`، `src/features/wirds/WirdsView.tsx`)**: تحويل المدرّب الذكي في الصفحة الرئيسية إلى شريط تحفيزي هادئ بإشارة واحدة أسفل الأجندة (يرتفع تلقائيًا أعلى الإنجاز والأجندة عند وجود تنبيه عاجل)، وتوحيد ألوان أزراره مع الهوية الزمردية (`--rb-*`) بخصوصية نظيفة دون أي `!important` إضافية لضمان نص أبيض واضح على الأزرار الأساسية في الوضعين النهاري والليلي.
+  - **حارس إعداد اليوم وتخطيط الغد (`src/coach/motivator.ts`، `src/coach/wisdom.ts`)**: رصد الأيام التي لم يسجّل فيها المستخدم مهامه أو خطة يومه بعد وتذكيره بفتح «يومي مع الله» أو سحب خطوة من أهدافه، والتحوّل بعد العشاء إلى بطاقة «تخطيط الغد في دقيقة» مع زر ترحيل المتبقي للغد بضغطة واحدة.
+  - **كاشف المهام المؤجّلة والأهداف المنسية**: رصد المهام المتأخرة بحساب أيام التأخير الفعلية مع زر جدولة فوري في أقرب فراغ بين الصلوات اليوم، ورصد الأهداف المتوقفة ٥+ أيام مع زر فوري لإدراج خطوتها التالية في مهام اليوم.
+  - **نبض المحطات اليومية ومحاسبة النفس وميزان التوازن الأسبوعي (`src/features/app-shell/ViewRouter.tsx`، `src/features/tasks/TodayTasksView.tsx`)**: تكييف التوجيه حول الصلوات الخمس مع تنبيه «فحص منتصف اليوم» عند صفر إنجاز، وتنبيه «وقفة محاسبة وإغلاق اليوم» عند غياب المراجعة يومين فأكثر، وإضافة ميزان التوازن الأسبوعي للأركان الأربعة (المهام والتخطيط، الأهداف، الأوراد والقرآن، والمحاسبة).
+- **التحقق**: اجتياز `tsc --noEmit` (`lint_applet`)، و`npm run build` (`compile_applet`)، و`npm run check:bundle`، و`npm run check:css` (صفر `!important` إضافية)، واختبارات وحدة المدرّب الذكي (`npx vitest run src/coach/`، 11 ملفًا، 102/102 اختبارًا).
+
+### SMART-COACH-EVOLUTION — دقة التقويم الهجري وضوابط الصيام الفقهية ودورة حياة الاقتراحات وسياسة التنبيهات الهادئة (2026-12-11)
+- **التطوير المنفَّذ**:
+  - **تعديل التقويم الهجري وضوابط الصيام الفقهية (`src/hijri.ts`، `src/coach/motivator.ts`، `src/features/home/HomeView.tsx`)**: إضافة فرق تعديل الأيام الهجرية (`-2..+2`) لمعالجة فروق رؤية الهلال في تقويم أم القرى مع توضيح شفاف في تبويب المواسم وتطبيقه في شريط التاريخ بالصفحة الرئيسية؛ وإضافة حارس فقهي صارم (`isProhibitedFastingHijri`) يمنع اقتراح الصيام أو التهيؤ له في الأيام التي يحرم صيامها (١ شوال عيد الفطر، ١٠ ذي الحجة عيد الأضحى، و١١–١٣ ذي الحجة أيام التشريق) وكذلك يمنع تكرار تذكيرات صيام التطوع أثناء شهر رمضان.
+  - **دورة حياة الاقتراحات وحِكم اليوم المحفوظة (`src/coach/types.ts`، `src/coach/wisdom.ts`، `src/coach/SmartCoachCard.tsx`، `src/state-schema.ts`)**: حفظ حالات الإخفاء اليومي (تهدئة ٢٤ ساعة) والتأجيل المؤقت، وحالة استجابة المواسم (`أنوي القيام به` / `أتممته` / `لا يناسبني اليوم`) بحيث لا يتكرر الموسم المستبعد، وإضافة حفظ/إلغاء حفظ الحِكم المفضلة مع قائمة «حِكَمي المحفوظة» ومنع تكرار الحكمة نفسها في الأيام المتتالية عبر `wisdomHistory` مع التحقق الكامل في مخطط الحفظ `state-schema.ts`.
+  - **سياسة التنبيهات الهادئة المركزية (`src/coach/notification-policy.ts`)**: بناء محرك قرار محلي حتمي يفرض احترام المفتاح العام وإذن النظام وعدم الإزعاج وساعات الهدوء الليلية (بما فيها النطاق الممتد عبر منتصف الليل) وحدّ التنبيهات اليومي (افتراضيًا ٢ يوميًا) وتفضيلات كل فئة ومنع تنبيه النشاط المكتمل ومنع تكرار الإشعار بمفاتيح idempotency، مع إبقاء «حكمة اليوم» داخل التطبيق بلا إشعارات دفع افتراضيًا.
+  - **لوحة إعدادات المدرّب الذكي (`src/coach/CoachSettingsSection.tsx`، `src/coach/coach-hub.css`)**: توسيع قسم المدرّب الذكي في الإعدادات (عربي RTL وإنجليزي LTR) بمفاتيح الفئات السبع، وحدّ التنبيهات اليومي، وساعات الهدوء، وشريط تعديل التاريخ الهجري مع معاينة حية لتاريخ اليوم المعدّل دون إضافة أي `!important` أو حقول نصية حرة.
+- **التحقق**: اجتياز `tsc --noEmit` (`lint_applet`)، و`npm run build` (`compile_applet`)، و`npm run check:bundle`، و`npm run check:css` (`3405/3405` — صفر `!important` إضافية)، واختبارات وحدة المدرّب الذكي (`npx vitest run src/coach/`، 12 ملفًا، 109/109 اختبارًا شاملة فحص ٣٦٥ يومًا لضوابط الصيام الفقهية و`src/coach/notification-policy.test.ts` و`src/coach/messages.test.ts`).
+
+### FULL-PRODUCTION-AUDIT-PLAY-READINESS — التدقيق الإنتاجي الشامل للويب وأندرويد (2026-12-11)
+- **الإصلاحات المنفَّذة**:
+  - **التباين والوضوح في الوضع النهاري (`src/weekly-planning.css`، `src/features/reflection/reflection.css`، `src/palette-cool.css`)**: إصلاح ضعف تباين زر «إنجاز / Done» في شريط التالي بالأجندة (من 2.35:1 إلى نص أبيض واضح على أخضر زمردي) وإصلاح تباين أزرار الوضع النشط في شاشة المحاسبة (`.refl-mode-switch button.is-active` وأخواتها، من 2.45:1 إلى نص أبيض نقي) مع المحافظة الصارمة على صفر `!important` إضافية (`3405/3405`).
+  - **استكمال التوطين الإنجليزي الكامل دون تسرب عربي (`src/features/qibla/QiblaScreen.tsx`، `src/i18n/phrase-map.ts`، `src/coach/motivator.ts`، `src/coach/SmartCoachCard.tsx`، `src/features/tasks/TodayTasksView.tsx`، `src/features/planners/WeeklyPlanner.tsx`، `src/features/planners/MonthlyPlanner.tsx`، `src/views/quran/MushafPageList.tsx`، `src/views/quran/QuranReader.tsx`، `src/views/quran/OfflineLibrary.tsx`)**: ترجمة رسالة رفض إذن الموقع في شاشة القبلة عبر `localizeLocationMessage`، وترجمة العناوين الافتراضية للمهام والأوراد ومصدر المدرّب الذكي وعناوين التفاسير ومصدر المصحف وإسناد معاني الكلمات في الوضع الإنجليزي.
+  - **تحصين الطبقة الأصلية لأندرويد والعمليات الجغرافية (`android/app/src/main/java/com/alrabbaniyoon/app/NativeLocationPlugin.java`، `BackgroundAudioService.java`، `CompassPlugin.java`، `src/lib/geo.ts`، `src/lib/geo.test.ts`)**: مزامنة دورة حياة طلبات الموقع المتزامنة ومنع تسرب `LocationListener` أو تعليق الوعود في `NativeLocationPlugin`؛ حصر قراءة ملفات الصوت المحلية في `BackgroundAudioService` ضمن مجلدَي التطبيق الخاصين (`filesDir`/`cacheDir`) والتحقق من بروتوكول التحويلات (`HTTPS` فقط)؛ ترقية قراءة دوران الشاشة في `CompassPlugin` إلى `Activity.getDisplay()` على Android 11–16 (API 30–36)؛ وتحصين `haversineMeters` و`buildGoogleMapsDirectionsUrl` ضد القيم غير المنتهية.
+- **التحقق**: فحص حي في Chromium (Playwright) عبر جميع الشاشات في الوضعين العربي RTL والإنجليزي LTR والوضعين النهاري والليلي (390×844 و320×667 و1280×800): صفر أخطاء Console/PageError، صفر تمرير أفقي، صفر أزرار ضعيفة التباين، وصفر تسربات عربية غير مقصودة في الوضع الإنجليزي؛ مع اجتياز `tsc --noEmit`، `npm run build`، `npm run check:bundle`، `npm run check:css`، `npm run quran:check`، `npm run prayer:check`، `npm test`، `npx vitest run src --maxWorkers=2`، و`npm run cap:sync`.
+- **الحدود والمتابعة**: بيئة التطوير الحالية لا تحتوي على JDK/Gradle لتجميع ملفات Java أو بناء AAB/APK موقّع؛ يُستكمل بناء AAB الموقّع واختبار أذونات GPS والبوصلة والأذان في الخلفية على هاتف أندرويد حقيقي وإقرارات Google Play Console قبل الإطلاق العام.
+
+### MUSHAF-SURAH-PICKER — اختيار السورة المباشر في وضعي القراءة والاستماع بالمصحف (2026-12-15)
+- **التطوير المنفَّذ**:
+  - **ورقة اختيار السورة السريعة (`src/views/quran/SurahPickerSheet.tsx`، `src/views/quran/mushaf-surah-picker.css`)**: بناء لوحة سفلية موحّدة ومتناغمة مع تصميم المصحف في الوضعين النهاري والليلي وباللغتين العربية (RTL) والإنجليزية (LTR)، تضم جميع السور الـ١١٤ مع بحث فوري بالاسم العربي (مع تطبيع التشكيل والهمزات وبادئتي «سورة» و«ال») أو الاسم الإنجليزي أو رقم السورة (عربي/لاتيني)، وإظهار نوع السورة وعدد الآيات ورقم الصفحة وحالة التوفّر دون إنترنت/لدى القارئ المختار، مع تمرير تلقائي إلى السورة الحالية وصفر `!important` إضافية.
+  - **التكامل في القراءة والاستماع (`src/views/quran/MushafPages.tsx`)**:
+    - في **وضع القراءة**: تحويل اسم السورة في الشريط العلوي المثبّت (`.mf-meta`) إلى زر اختيار مباشر متناغم (`.mf-surah-chip`) دون زيادة ارتفاع الشريط، ينتقل مباشرة إلى بداية السورة المختارة.
+    - في **وضع الاستماع**: جعل عنوان السورة في بطاقة المشغّل (`.mf-player-surah-btn`) وإضافة حقل «السورة» أعلى «إعدادات الاستماع» (`#mf-listen-surah`) يفتحان اللوحة نفسها لتبديل السورة وتشغيل تلاوتها فورًا، مع تحديث زر «التالي» للبقاء في وضع الاستماع والتمرير التلقائي لأعلى المشغّل عند الانتقال من القراءة إلى الاستماع.
+    - معالجة السور التي تبدأ في منتصف الصفحة (مثل الإخلاص والفلق والناس في صفحة ٦٠٤) بدقة عبر `resolveCurrentSurah` و`preferredSurah` بحيث تُعرض وتُشغَّل السورة المختارة دون تراجع إلى أول سورة في الصفحة.
+- **التحقق**: إضافة 5 اختبارات وحدة في `src/views/quran/surah-picker.test.ts` واجتياز `npx vitest run src/views/quran`، و`npm run check:css` (`3405/3405`)، و`npm run build`، و`npm run check:bundle` (حزمة `MushafPages` 105.3 kB، وكل الحزم تحت 420 kB)، و`npm run cap:sync`، والتحقق الحي في Playwright عبر عرضي 390px و320px في الوضعين النهاري والليلي دون تمرير أفقي أو أخطاء.
+
+### MUSHAF-SLEEP-TIMER — مؤقّت النوم الهادئ للاستماع في المصحف والمشغّل المصغّر (2026-12-15)
+- **التطوير المنفَّذ**:
+  - **محرك الصوت الخلفي (`src/audio/types.ts`، `src/audio/background-player.ts`)**: إضافة حالة `SleepTimerState` تفاعلية ضمن `AudioPlayerState` تدعم العدّ التنازلي الدقيق كل ثانية، وخفض الصوت التدريجي اللطيف في آخر ٨ ثوانٍ (`computeFadeVolume`) قبل الإيقاف المؤقت مع استعادة الصوت فورًا والحفاظ على موضع التلاوة، وخيار «عند نهاية السورة الحالية» (`setSleepTimerEndOfTrack`) لإيقاف التشغيل عند انتهاء السورة دون الانتقال للتالية، وخيار التمديد الفوري (`extendSleepTimer`)، مع إبقاء التوافق الكامل مع جسر أندرويد الأصلي (`native.setSleepTimer`).
+  - **واجهة مؤقّت النوم وتبسيط شاشة الاستماع (`src/views/quran/SleepTimerSheet.tsx`، `src/views/quran/ListenSettingsSheet.tsx`، `src/views/quran/mushaf-sleep-timer.css`، `src/views/quran/MushafPages.tsx`)**: تبسيط شاشة الاستماع لتظهر في إطار واحد هادئ بلا تكرار (المشغّل باختيار السورة والقارئ مباشرةً + صفّ سفلي متوازن يجمع «مؤقّت النوم» و«إعدادات التلاوة» + بطاقة السورة التالية)، مع نقل إعدادات التلاوة (القارئ، الرواية، نطاق التشغيل، ومكتبة القراء والتحميل) إلى ورقة سفلية مستقلة (`ListenSettingsSheet`)، وإخفاء شريط الصفحة المكرّر في وضع الاستماع فقط، وإضافة لوحة مؤقّت النوم (٦ مدد + نهاية السورة الحالية + خفض الصوت التدريجي) مع دعم زر الرجوع وصفر `!important` إضافية.
+  - **المشغّل المصغّر (`src/components/MiniAudioPlayer.tsx`، `src/audio.css`)**: إظهار مؤشّر هادئ للوقت المتبقي أو «نهاية السورة» في المشغّل المصغّر عند التنقل خارج شاشة المصحف.
+- **التحقق**: إضافة 7 اختبارات وحدة في `src/audio/sleep-timer.test.ts` واجتياز `npx vitest run src/audio src/views/quran` (60/60 اختبارًا)، و`npm run check:css` (`3405/3405`)، و`npm run build`، و`npm run check:bundle` (كل الحزم تحت 420 kB)، و`npm run cap:sync`، والتحقق الحي في Playwright عبر عرضي 390px و320px في الوضعين النهاري والليلي مع تأكيد ظهور بطاقة «التالي» بالكامل داخل الإطار الأول (`nextVisibleInViewport: true`) ودون أي أخطاء أو تمرير أفقي.
+
+### MUHASABAH-TRACKS-BRIDGE — ربط مسارات التغيير الحية مع الرئيسية والأجندة اليومية (2026-12-15)
+- **التطوير المنفَّذ**:
+  - **طبقة المزامنة الحية لمسارات التغيير (`src/features/reflection/muhasabah-store.ts`، `src/features/reflection/ReflectionView.tsx`)**: إضافة حدث المزامنة الفورية (`MUHASABAH_CHANGED_EVENT`) ودوال الاشتراك (`subscribeMuhasabahData`) والتصفية النشطة (`getActiveTracksForDate` لاستبعاد المسارات المؤرشفة أو المستقبلية) والتسجيل/التراجع الذري (`markMuhasabahTrackDay` و`toggleMuhasabahTrackDay`) ودالة قناع الخصوصية الموحدة (`getTrackDisplayTitle`)، مع ربط `ReflectionView` بالاشتراك الحي لضمان انعكاس أي تحديث خارجي فورًا بين جميع الشاشات وعبر التبويبات دون حلقات إعادة تصيير.
+  - **بطاقة «مساراتك اليوم» المركّزة والهادئة (`src/features/reflection/ActiveTracksBridgeCard.tsx`، `src/features/reflection/tracks-bridge.css`)**: بناء بطاقة مدمجة وهادئة تختفي تمامًا عند عدم وجود مسارات نشطة لليوم (صفر ازدحام)، وتعرض عند وجود مسارات نشطة شريط التقدم ونسبة الإنجاز وسلسلة الثبات وزري التسجيل الفوري («التزمت» و«تُبت» مع التراجع بضغطة ثانية) وإشعارًا هادئًا، مع الالتزام الكامل بخيار خصوصية مسارات التخلّي (`مسار تخلّي خاص •••` + رمز القفل) وتكافؤ تام في الوضعين النهاري والليلي وباللغتين العربية (RTL) والإنجليزية (LTR) وبصفر `!important` إضافية.
+  - **الدمج في التدفق اليومي والنسخ الاحتياطي (`src/features/home/HomeView.tsx`، `src/features/tasks/TodayTasksView.tsx`، `src/local-backup.ts`)**: إدراج البطاقة مباشرة أسفل «الأجندة» في الرئيسية وداخل تبويب «اليوم» في الأجندة مع زر وصول سريع إلى «حاسب نفسك»، وتسجيل مفتاح تفضيل الخفض التدريجي لمؤقّت النوم (`rabbani.mushaf.sleepTimerFadeOut`) في `USER_DATA_KEYS` لضمان شموله في النسخ الاحتياطي المحلي.
+- **التحقق**: إضافة 4 اختبارات وحدة متعددة المستويات في `src/features/reflection/muhasabah-tracks-sync.test.ts` واجتياز كامل اختبارات المشروع (`npx vitest run` — 149/149 ملفًا، 959/959 اختبارًا)، و`npm run check:css` (`3405/3405`)، و`npm run build`، و`npm run check:bundle` (كل الحزم تحت 420 kB)، و`npm run cap:sync`، بالإضافة إلى اختبار حي شامل في Playwright عبر 5 مستويات حقيقية (الحالة الفارغة بلا ازدحام، إنشاء مسار قُربة 21 يومًا ومسار تخلّي 7 أيام مع تصفية المسار المستقبلي، التسجيل من الرئيسية والتحقق الفوري في الأجندة و«وقفة اليوم» و«مرآة الفترة»، تفعيل قناع الخصوصية والتراجع والأرشفة، والفحص البصري في الوضعين النهاري والليلي وعرضي 390px و320px والوضع الإنجليزي LTR بصفر أخطاء وصفر تمرير أفقي).
+- **تبسيط الإعدادات والنسخ الاحتياطي (2026-12-15)**: إزالة واجهة تصدير واستيراد النسخ الاحتياطية (JSON) بالكامل من الإعدادات ومن باقة «الربانيون بلس» في `SettingsView.tsx` و`gates.ts` و`SubscriptionPrompt.tsx` مع الإبقاء على عرض حالة التخزين المحلي وخيار حذف البيانات المحلية، واجتياز `tsc --noEmit` و`npm run build` و`src/subscription` (53/53 اختبارًا).
+- **زر «تعطيل كل المنبهات» السريع (2026-12-15)**: إضافة شريط `MasterAlarmsBar` أعلى تبويب «المنبهات» في `NotificationSettings.tsx` مع تنسيقه في `src/notifications.css` (صفر `!important` إضافية، الوضع النهاري والليلي، العربية والإنجليزية) لتعطيل أو إعادة تفعيل جميع المنبهات وتذكيرات المهام والأذان بضغطة واحدة فورية مع إيقاف أي صوت جارٍ ومزامنة فورية مع تبويب «الهدوء» وجسر أندرويد الأصلي؛ تم التحقق باختبارات الإشعارات و`check:css` و`check:bundle` و`cap:sync` واختبار Playwright حي عبر الوضعين النهاري والليلي.
+
+### MONTHLY-RAMADAN-DIGEST — ملخص الإنجاز الشهري وحصاد رمضان وبطاقة الإنجاز القابلة للحفظ (2026-12-15)
+- **التطوير المنفَّذ**:
+  - **محرك التجميع الشهري والرمضاني الحتمي (`src/achievement/monthly-digest.ts`)**: محرك محلي نقي يحسب ملخص أي شهر من آخر ٦ أشهر مع مقارنة أيام الحضور بالشهر السابق (`deltaActiveDays`) وأطول سلسلة ثبات، ويرصد نافذة شهر رمضان تلقائيًا وفق تقويم أم القرى (`hijri.ts` + فرق الأيام الهجرية) ويقسّم الحصاد الرمضاني بدقة إلى «العشر الأوائل» و«العشر الأواسط» و«العشر الأواخر»، ويجمع بيانات المصحف والحفظ والصلوات (باستبعاد `missed`) والأوراد والأذكار والمهام ووقفات المحاسبة ومسارات التغيير وحال القلب، مع قناع خصوصية صارم لمسارات التخلّي وتوليد عنوان إنساني هادئ وتوصية واحدة عملية للشهر القادم.
+  - **مولّد بطاقة الإنجاز القابلة للحفظ والمشاركة (`src/achievement/digest-card-export.ts`)**: رسم بطاقة تحريرية عالية الدقة (`1080×1350` PNG) محليًا عبر HTML5 Canvas بدون أي مكتبات خارجية بهويتين متميزتين (عاجي-زمردي للملخص الشهري، وزمردي ليلي-ذهبي مع الهلال لحصاد رمضان)، تُخفي تلقائيًا نصوص الخواطر ومسارات التخلّي الخاصة وتدعم المشاركة عبر Web Share API مع بديل التنزيل المباشر كصورة PNG.
+  - **الواجهة والدمج في «الإنجاز» وباقة «الربانيون بلس» (`src/features/achievement/MonthlyDigestPanel.tsx`، `src/achievement/monthly-digest.css`، `src/features/achievement/AchievementView.tsx`، `src/subscription/gates.ts`، `src/subscription/SubscriptionPrompt.tsx`)**: إضافة بطاقة دخول مدمجة (`MonthlyDigestBanner`) في شاشة الإنجاز وشاشة عرض كاملة هادئة (`MonthlyDigestView`) مع زر التبديل بين «الملخص الشهري» و«حصاد رمضان»، ودعم زر الرجوع والانتقال المباشر من التوصية، وربط الميزة ببوابة `canUseMonthlyDigest` (`digest`) ضمن «الربانيون بلس» (مع معاينة مجانية للبطاقة الرئيسية ومفتوحة بالكامل على الويب)، بتكافؤ كامل للوضعين النهاري والليلي والعربية (RTL) والإنجليزية (LTR) وصفر `!important` إضافية.
+- **التحقق**: إضافة 5 اختبارات وحدة شاملة في `src/achievement/monthly-digest.test.ts` وتحديث `src/subscription/gates.test.ts` واجتياز كامل اختبارات المشروع (`npx vitest run`)، و`npm run check:css` (`3405/3405`)، و`npm run build`، و`npm run check:bundle` (`AchievementView` بحجم `169.5 kB` وكل الحزم تحت `420 kB`)، و`npm run cap:sync`، بالإضافة إلى تحقق حي وبصري في Playwright عبر الوضعين النهاري والليلي والعربية (RTL) والإنجليزية (LTR) وعرض 320px بصفر تمرير أفقي، مع فحص البطاقتين المصدّرتين (`PNG`) والتحقق من عدم تسرب أي مسار تخلّي خاص.
+
+### UI-CALM-DECLUTTER-PASS — مراجعة التنظيم البصري وتقليل التشتت في الرئيسية والإنجاز والملخص الشهري (2026-12-15)
+- **التحسينات المنفَّذة**:
+  - **الصفحة الرئيسية (`src/features/home/HomeDashboard.tsx`، `src/features/home/HomeView.tsx`، `src/features/home/home-calm.css`)**: إخفاء بطاقة «التذكيرات القادمة» تلقائيًا عند خلوها (وتظهر فور وجود تذكيرات فعلية)، إزالة بطاقتي «القبلة» و«المساجد» المكرّرتين لوجودهما الدائم في الشريط السفلي، اختصار معاينة الأجندة في الرئيسية إلى ٣ مهام مركّزة، وتنظيم بطاقات «نمضي بعلم وعمل» الأربع (`حاسب نفسك`، `المدرّب الذكي`، `القرآن والسنة`، `الحرمين`) في شبكة ٢×٢ مدمجة تتحول تلقائيًا إلى عمود واحد عند `≤340px` دون أي `!important`.
+  - **شاشة الإنجاز (`src/features/achievement/AchievementView.tsx`، `src/achievement/achievement.css`)**: تحويل أركان الإنجاز الستة إلى شبكة ٢×٣ مدمجة على الهواتف (`min-width: 340px`) بدل ٦ بطاقات طولية، وتبسيط شريط «حاسب نفسك والمراجعة» إلى بطاقة صف واحد نظيفة، ووضع «سجل إنجازاتك» داخل قسم قابل للطي (`<details>`) مطوي افتراضيًا برسالة موجزة بدل ٣ أزرار مكررة.
+  - **ملخص الشهر وحصاد رمضان (`src/features/achievement/MonthlyDigestPanel.tsx`، `src/achievement/monthly-digest.css`)**: تهدئة بطاقة الدخول لتنسجم مع سطح البطاقات الهادئ، تحويل «حصاد العشر الثلاث» في رمضان إلى شبكة ٣ أعمدة متجاورة داخل بطاقة واحدة، ودمج بطاقتي التفاصيل في بطاقة موحّدة بتبويبين هادئين (`العبادات والقرآن` | `المسارات والقلب`) مع الحفاظ الكامل على قناع الخصوصية وتكافؤ الوضعين النهاري والليلي.
+- **التحقق**: اجتياز `npm run check:css` (`3405/3405` — صفر `!important` إضافية)، و`npx vitest run src/achievement src/subscription` (80/80 اختبارًا)، و`npm run build` و`npm run check:bundle` (تراجع حجم `AchievementView` إلى `166.7 kB` و`index` إلى `359.6 kB`)، و`npm run cap:sync`، والتحقق البصري والحي عبر Playwright على 390px و320px (ارتفاع الرئيسية `1998px` بشبكة ٢×٢، الإنجاز `1355px`، الملخص الشهري `1320px`، حصاد رمضان `1396px`، صفر أخطاء وصفر تمرير أفقي).
+- **تخفيف النصوص التوضيحية المكرّرة في «حاسب نفسك» و«زكِّ نفسك» (2026-12-15)**: إزالة صندوق التوضيح السفلي («تُحفظ مراجعاتك ومساراتك محليًا...») والشروح الإضافية غير الضرورية أسفل العناوين في `ReflectionView.tsx` و`TracksPanel.tsx` و`MirrorPanel.tsx` و`WirdsView.tsx` لإبقاء الواجهة مباشرة وهادئة.
+
+### PRE-PUBLISH-QA-CHECK — الفحص الشامل قبل النشر للواجهات والألوان والخلفيات والتكامل بين الشاشات (2026-12-16)
+- **الإصلاحات المنفَّذة بناءً على التدقيق البصري والحي**:
+  - **تباين التبويبات والأزرار الممتلئة عند التحويم والضغط (`src/theme-engine.css`)**: استثناء الأزرار النشطة والممتلئة (`.is-active`، `.active`، `.selected`، `.primary`، `.ach-btn-primary`، `.ach-digest-export-btn`، `.hero-btn`) من قاعدة التحويم العامة (`var(--state-hover)` / `var(--state-pressed)`) التي كانت تبهت خلفية التبويب النشط في الوضع النهاري (تباين `1.23:1`) وتحجب نصه الأبيض؛ وذلك بصفر `!important` إضافية.
+  - **تمييز أزرار «مظهر المنصة» و«حجم الخط» المختارة في الوضع الليلي (`src/daytime-palette.css`)**: ترقية `.appearance-seg button.selected` و`.font-scale-seg button.selected` في الوضع الليلي من الرمادي الباهت إلى الأخضر الزمردي الواضح (`#24725F`) مع نص أبيض نقي (`#FFFFFF`) لوضوح الاختيار النشط فورًا.
+  - **انسجام ترويسة «القرآن والسنة» في الوضع الليلي (`src/ui-hardening.css`)**: استبدال الخلفية البنية القديمة (`#2B251F`) لبطاقة `.quran-intro` في الوضع الليلي بتدرّج زمردي-أردوازي متناغم (`#283B3B → #2E3949`) وحدّ أخضر هادئ ينسجم مع لوحة الوضع الليلي الموحّدة.
+- **التحقق**: اجتياز جميع الاختبارات الآلية (`npx vitest run` — 150/150 ملفًا، 965/965 اختبارًا)، وفحوصات البيانات والميزانية (`npm run quran:check`، `npm run prayer:check`، `npm run check:css` بـ `3405/3405` دون أي `!important` جديدة، `npm run check:bundle` بكل الحزم تحت `420 kB`)، والبناء ومزامنة أندرويد (`npm run build`، `npm run cap:sync`)، والتدقيق الحي عبر جميع الشاشات الرئيسية في الوضعين النهاري والليلي وباللغتين العربية (RTL) والإنجليزية (LTR) وعرض 320px (صفر أخطاء Console/PageError، صفر صور معطوبة، صفر تمرير أفقي، وتكامل حي كامل بين «حاسب نفسك» والرئيسية والأجندة والإنجاز والملخص الشهري وإعدادات المنبهات).
+
+### RELEASE-1.0.10-PLAY-PREP — تجهيز الإصدار `1.0.10` (`versionCode 12`) والفحص الشامل قبل الرفع إلى Google Play (2026-12-20)
+- **التغييرات المضمّنة في الإصدار**:
+  - **رفع رقم الإصدار**: تحديث `package.json` إلى `1.0.10` و`android/app/build.gradle` إلى `versionCode 12` و`versionName "1.0.10"` وتحديث توقّع اختبار E2E (`tests/e2e/system-cards-android-matrix.spec.ts`) ومزامنة حزمة أندرويد عبر `npm run build:android` (`cap sync android`).
+  - **اختيار نغمة تنبيه مستقلة لكل مهمة ومعاينتها**: دعم `soundId` في `TaskSchedule` وجميع شاشات المهام والتخطيط (`DayPlanner`, `WeeklyPlanner`, `MonthlyPlanner`, `StrongGoals`, `TodayTasksView`) مع تمريرها لقنوات ومنبهات أندرويد والويب.
+  - **إيقاف الصوت الجاري مؤقتًا واستئنافه تلقائيًا بعد الأذان والمنبّه**: تحديث `AdhanPlaybackService`, `AdhanAlarmReceiver`, `ReminderAlarmService` (بما فيها توجيه `ReminderAlarmService.stop` عبر `activeInstance` ليستأنف الصوت عند الضغط على إيقاف/تأجيل من الإشعار), `BackgroundAudioService`, `AudioResumePolicy`, وطبقة الويب `src/notifications/audio-interrupt.ts`.
+  - **اشتراكات ديناميكية بالكامل من Google Play Console**: إزالة الأسعار ونسب التوفير ومدد التجربة الثابتة في `SubscriptionPrompt.tsx` وقراءة `priceMicros` و`currencyCode` و`billingPeriod` و`trialPeriod` ديناميكيًا عبر `OfferChoice.java`, `PlayBillingPlugin.java`, و`src/subscription/plan-format.ts`.
+- **التحقق**:
+  - تدقيق جميع ملفات Java (58 ملفًا، صفر أخطاء توازن أو بنية) وتأكيد حماية `res/raw/keep.xml` (`@raw/adhan_*`, `@raw/tone_*`, `@string/play_license_key`) و`proguard-rules.pro`.
+  - اجتياز `npm test` (231/231)، و`npx vitest run src --maxWorkers=2` (153 ملفًا، 983/983 اختبارًا)، و`npm run quran:check`، و`npm run prayer:check`، و`npm run check:css` (`3401 <= 3405`)، و`npm run build:android`، و`npm run check:bundle` (كل الحزم `<= 420 kB`)، و`compile_applet` + `lint_applet`.
+  - اجتياز فحص Playwright الحي على الجوال (`390×844` عربي RTL وإنجليزي LTR، نهاري وليلي): التحقق من ظهور الإصدار `1.0.10`، اختيار نغمات المهام (11 خيارًا)، إيقاف الصوت واستئنافه تلقائيًا بعد انتهاء المنبه أو إيقافه، وتنسيق الخطط الديناميكية بصفر أخطاء وصفر تمرير أفقي.
+- **ملاحظة بناء AAB/APK**: لا يتوفر JDK/Android SDK داخل حاوية التطوير؛ تُستكمل اختبارات Gradle (`OfferChoiceTest`, `AudioResumePolicyTest`) وبناء حزمة `.aab` الموقّعة عبر Android Studio أو GitHub Actions قبل الرفع إلى Google Play Console.
+
+### HOME-SCANNABLE-REDESIGN — إعادة تصميم الصفحة الرئيسية لتقليل النص وجعلها بصرية وسريعة التصفح (2026-12-20)
+- **الدافع**: استجابةً لملاحظات المختبرين حول كثرة النصوص في الصفحة الرئيسية وشعورها كمقالات طويلة مقارنة بكونها مركزًا يوميًا سريعًا يجمع كل شيء في مكان واحد.
+- **التحسينات المنفَّذة**:
+  - **تخفيف الهيرو والآية اليومية (`src/features/home/HomeView.tsx`، `src/features/home/home-calm.css`)**: إزالة شارة «بسم الله...» المكررة، اختصار عرض الآية إلى سطرين افتراضيًا مع التوسيع بالضغط، ووضع مرجع السورة وزر «ابدأ يومك» في صف أفقي أنيق متوازن.
+  - **تحويل المدرّب الذكي في الرئيسية إلى شريط إجراء مدمج (`src/coach/SmartCoachCard.tsx`، `src/coach/coach-hub.css`)**: تقليص بطاقة المدرّب في الرئيسية من بطاقة طويلة (`402px` و55 كلمة مع فقرة وحكمة ومؤلف و4 أزرار) إلى شريط سطر واحد نظيف (`66px` و6–7 كلمات: أيقونة + إشارة موجزة + زر الإجراء + إغلاق، مع فتح الصفحة الكاملة للمدرّب عند الضغط)، مع الإبقاء على كامل الحِكم والتبويبات في صفحة «المدرّب الذكي» و«الأجندة».
+  - **تنظيف بطاقتَي الإنجاز والأجندة (`src/features/home/HomeView.tsx`، `src/home-today-cards.css`، `src/styles/home-refinement.css`)**: استبدال قائمة العناصر الخمسة في «الإنجاز» بملخص حي مختصر (`0/3 اليوم`)، ونقل رابط «الكل» إلى ترويسة الأجندة وتنسيق صفوف المهام كصف واحد نظيف مع شريط لون المصدر، وإزالة تكرار كلمة «اليوم / يومي مع الله» في كل صف.
+  - **توحيد بطاقات «حياتي مع الله» و«نمضي بعلم وعمل» (`src/features/home/HomeView.tsx`، `src/home-unified-cards.css`، `src/features/home/home-calm.css`)**: إزالة العناوين التمهيدية والأوصاف النصية الطويلة وبطاقة الحديث السفلية المكررة، وتوحيد البطاقات الثماني في شبكتين متطابقتين `2×2` من بطاقات أيقونة + عنوان واضح في الوضعين النهاري والليلي.
+- **التحقق**:
+  - تقليص النصوص في الرئيسية بأكثر من النصف: العربية من `176` إلى `86` كلمة (والارتفاع من `1984px` إلى `1419px`)، والإنجليزية من `197` إلى `93` كلمة (والارتفاع من `2116px` إلى `1419px`).
+  - التحقق البصري والحي في Playwright عبر `390×844` (عربي RTL وإنجليزي LTR، نهاري وليلي)، و`320×667`، و`1280×800`: صفر أخطاء، صفر تمرير أفقي، توازن كامل لبطاقات `2×2` في الوضعين، وعمل توسيع الآية والتنقل وإنجاز المهام بسلاسة.
+  - اجتياز `npm run check:css` (انخفاض `!important` من `3401` إلى `3382 <= 3405`)، و`npx vitest run src --maxWorkers=2`، و`npm test` (231/231)، و`npm run build:android`، و`npm run check:bundle` (كل الحزم `<= 420 kB`)، و`compile_applet` + `lint_applet`.
+
+### HOME-VISUAL-4-SECTION-REDESIGN — إعادة التصميم البصرية الشاملة للصفحة الرئيسية بأربعة أقسام متكاملة (2026-12-20)
+- **الدافع**: تنفيذ التصميم البصري المعتمد للصفحة الرئيسية بالحفاظ الكامل على الهيدر والبار السفلي والهوية الزمردية-الذهبية، وتبسيط الصفحة إلى 4 أقسام بصرية خفيفة وسريعة القراءة.
+- **التحسينات المنفَّذة**:
+  - **القسم 1 — بطاقة «آية اليوم» المدمجة (`src/features/home/HomeView.tsx`، `src/features/home/home-calm.css`)**: إضافة وسم ذهبي علوي «آية اليوم»، آية يومية قابلة للتوسيع بالضغط، وزر سماعة صوتي فعّال لتلاوة الآية مباشرة (`everyAyahUrl` مع إيقاف آمن عند المغادرة)، بجانب زر «ابدأ يومك ←» الذهبي.
+  - **القسم 2 — بطاقة الصلاة القادمة البصرية (`src/features/home/HomeDashboard.tsx`، `src/features/home/home-calm.css`)**: حلقة تقدم دائرية SVG بتدرّج أخضر-ذهبي تعرض اسم الصلاة ووقتها، ومؤشر عدّاد تنازلي وشريط تقدم خطي، وشريط زمني سفلي بالرموز للصلوات الخمس (`الفجر`، `الظهر`، `العصر`، `المغرب`، `العشاء`) مع نقاط الحالة، وحالة فارغة أنيقة بحلقة متقطعة عند عدم ضبط الموقع.
+  - **القسم 3 — بطاقة «أجندة اليوم» الموحّدة (`src/features/home/HomeView.tsx`، `src/coach/SmartCoachCard.tsx`، `src/touch-targets.css`)**: دمج ملخص الإنجاز (`X/Y تم الإنجاز` مع حلقة مصغرة تفتح «الإنجازات») مع شارات مهام اليوم الأفقية المدمجة (`34px` مع زر إنجاز دائري بمساحة لمس ممتدة غير مرئية)، ودمج تنبيه المهمة المؤجلة / المدرّب الذكي كشريط كهرماني لطيف أسفل البطاقة نفسها بزر إجراء مباشر («ثبّتها اليوم» / «رتّب الغد»).
+  - **القسم 4 — «مساراتك اليومية» (`src/features/home/HomeView.tsx`، `src/styles/home-refinement.css`، `src/features/home/home-calm.css`)**: صف أفقي من 4 بطاقات أيقونات واضحة (`يومي مع الله`، `أسبوعي مع الله`، `المؤمن القوي`، `المدرّب الذكي`) تتحول تلقائيًا إلى `2×2` على الشاشات الضيقة (`≤340px`)، مع شريط اختصارات ثانوي هادئ أسفلها (`شهري مع الله`، `حاسب نفسك`، `القرآن والسنة`، `الحرمين`) لضمان إبقاء كل المسارات في متناول اليد.
+- **التحقق**:
+  - تقليص ارتفاع الرئيسية إلى `990px` بالعربية و`967px` بالإنجليزية (بنحو `50%` أقل من السابق)، بصفر تمرير أفقي وصفر أخطاء في Playwright عبر `390×844` (عربي RTL وإنجليزي LTR، نهاري وليلي)، و`320×740` (شبكة `2×2` بلا انكسار كلمات)، و`1280×900`، والتحقق الحي من توسيع الآية، زر الصوت، إنجاز المهام وتحديث العداد فوريًا.
+  - اجتياز `npm run check:css` (`<= 3405`)، و`npx vitest run src --maxWorkers=2`، و`npm test` (231/231)، و`npm run build:android` (`cap sync android`)، و`npm run check:bundle` (كل الحزم `<= 420 kB`)، و`compile_applet` + `lint_applet`.
+
+### PRAYER-GPS-OFF-REDESIGN — إعادة تصميم شاشة مواقيت الصلاة والأذان عند تعطيل الموقع (GPS) (2026-12-21)
+- **الدافع**: تنفيذ التصميم البصري المرفق لشاشة «مواقيت الصلاة والأذان» التي تظهر عند الضغط على بطاقة الصلاة في الرئيسية بينما تحديد الموقع (GPS) متوقف أو غير محدد.
+- **التحسينات المنفَّذة**:
+  - **مكوّن مخصص `src/views/notifications/PrayerGpsPrompt.tsx` وتنسيقه `src/styles/prayer-gps-prompt.css`**:
+    - بطاقة تفعيل الموقع (`#FBF8F2` بحدود وزخارف ركنية إسلامية دقيقة، شارة ذهبية دائرية بحلقات متحدة المركز وأيقونة `MapPinOff`، عنوان «تفعيل تحديد الموقع (GPS)»، زر زمردي عميق `#0C4A34` «تفعيل الموقع الآن» مع معالجة حالات إغلاق GPS/رفض الإذن/العودة من الإعدادات).
+    - قسم تحديد المدينة يدويًا مع مربع بحث وزر «بحث» (بحث محلي أولًا عبر `searchCities` مع إكمال عبر Open-Meteo)، وصف أزرار سريعة للمدن الشائعة (`صنعاء`، `القاهرة`، `الرياض`، `مكة المكرمة`) مأخوذة مباشرة من `QIBLA_CITIES`.
+    - بطاقة معاينة «المواقيت الحالية (تلقائية / تقريبية)» بخمسة أعمدة وأيقونات (`الفجر`، `الظهر`، `العصر`، `المغرب`، `العشاء`) وتنبيه كهرماني «قد تختلف المواقيت إذا لم يتم تفعيل الموقع».
+    - دعم الوضع الليلي والشاشات الضيقة (`320px`) والإنجليزية/العربية (`RTL`/`LTR`) دون أي استخدام لـ `!important`.
+  - **دمج التصميم في `src/views/notifications/PrayerNotifications.tsx`**: عند غياب الموقع يُعرض `PrayerGpsPrompt` متبوعًا بقسم قابل للطي (`إعدادات صوت الأذان والتنبيهات`) يحتوي على كامل إعدادات المؤذن الموحد والتنبيهات وتخصيص كل صلاة دون فقدان أي وظيفة.
+  - **تحديث العنوان والتنقل**: تحديث عنوان القسم في `src/views/notifications/NotificationSettings.tsx` إلى «مواقيت الصلاة والأذان»، وتوجيه الضغط على بطاقة الصلاة في `src/features/home/HomeDashboard.tsx` مباشرة إلى شاشة مواقيت الصلاة والأذان حتى عند عدم ضبط الموقع.
+- **التحقق**:
+  - `npm install` استعاد حزمة `zod` الناقصة محليًا.
+  - `npx vitest run src/views/notifications/prayer-settings-unified.test.tsx`: **3/3** ناجحة.
+  - `npm run check:css`: ناجح (`3388 <= 3405`، صفر `!important` جديدة).
+  - `npx vite build`: ناجح.
+  - `npx playwright test tests/e2e/adhan-panel-health.spec.ts --project=mobile-light`: **5/5** ناجحة (بعد تحديث الاختبار لفتح بطاقة «إعدادات صوت الأذان والتنبيهات» عند غياب الموقع للتحقق من `NativeAdhanPanel`).
+  - الفحص البصري في Playwright على `390×844` (نهاري وليلي) و`320×740` (نهاري): صفر تمرير أفقي (`scrollWidth=320 === innerWidth=320`)، وأُصلحت ثلاث ملاحظات بصرية حية (تباين نص وأيقونة زر «تفعيل الموقع الآن» بإضافة الصنف `.primary` لتجاوز قاعدة `palette-cool.css`، هوامش الشرح أسفل الزر على `320px` بعيدًا عن الزخارف الركنية، وتباعد أيقونة البحث داخل حقل المدينة على `320px`).
+  - استعادة `mergeQuranState` ومساعديها (`stampOf`, `mergeById`) مع استيراد `QuranReflection` في `src/quran/learning.ts` من `HEAD`، واجتياز `npx tsc --noEmit` و`npm run build` (`tsc -b && vite build`) بنجاح كامل (`exit code 0`).
+- **غير متحقق على جهاز**: لم يُختبر على جهاز أندرويد فعلي بعد.
+
+### MOBILE-UX-REFACTOR-BATCH — تدقيق وإعادة هيكلة واجهات المحاسبة والتزكية والمدرب والتخطيط والأهداف (2026-12-21)
+- **النطاق**: إبقاء **الرئيسية** وشاشة **GPS/مواقيت الصلاة** دون أي تعديل، وتطبيق الإصلاحات الشاملة مع الحفاظ الكامل على منطق الأعمال والتخزين المحلي:
+  - **الإصلاحات العامة**:
+    - إزالة الزر العائم للعودة لأعلى (`<ScrollToTopFab />`) من `src/features/app-shell/AppShell.tsx` (مع إبقاء الملف لدعم الاختبارات).
+    - إخفاء عنوان الهيدر المتقلص على الجوال (`strong.crumb-current`) في `src/styles/topbar.css`.
+    - إنشاء `src/styles/ux-refactor.css` (وإضافته في `src/main.tsx`): إلغاء مقبض تغيير حجم `textarea` (`resize: none`)، وأنماط النوافذ السفلية الموحّدة (`BottomSheet`)، وبطاقة التقدم الموحّدة (`ProgressSummaryCard`)، ووسيلة إيضاح ألوان خريطة الأيام.
+    - إنشاء المكوّنين المشتركين `src/components/BottomSheet.tsx` و`src/components/ProgressSummaryCard.tsx`.
+  - **المحاسبة (`src/features/reflection/TracksPanel.tsx`)**: نقل نموذج `+ مسار جديد` إلى `BottomSheet` بدلًا من الدفع الرأسي، إزالة النسبة المتعارضة (`elapsedCommitmentRate`) لإظهار نسبة إنجاز واحدة موحدة، إضافة وسيلة إيضاح الألوان (ملتزم / مجدّد / غير مسجل)، وتبسيط أزرار الحالة («تم بحمد الله» / «تعثرت وأستعين بالله»).
+  - **زكّ نفسك (`src/features/wirds/WirdsView.tsx`)**: إضافة بطاقة «تركيزك هذا الأسبوع» بتتبع محلي وزر تطبيق يومي، شرائح «علاجات القلب السريعة» (غضب/فتور/قلق/تشتت/تسويف) داخل `BottomSheet`، بطاقتي ملخص «التخلية / التحلية» مرتبطتين بـ `loadMuhasabahData()`، بطاقة «إشراقة اليوم» مع النسخ، ونقل نموذج إضافة الورد إلى `BottomSheet`.
+  - **المدرّب الذكي (`src/features/coach/SmartCoachView.tsx`)**: إضافة شرائح اختصار سريعة أعلى الشاشة (التوجيه اليوم / علاج الفتور / الحِكم المحفوظة / التخطيط والهمة).
+  - **أسبوعي وشهري مع الله والمؤمن القوي (`src/features/planners/WeeklyPlanner.tsx`, `MonthlyPlanner.tsx`, `src/StrongGoals.tsx`)**: توحيد رأس الإنجاز عبر `ProgressSummaryCard`، ونقل نموذج إضافة الهدف الجديد في «المؤمن القوي» إلى `BottomSheet` عبر زر «هدف جديد».
+- **التحقق**:
+  - `npx tsc --noEmit`: ناجح (`exit code 0`).
+  - `npm run check:css`: ناجح (`3385 <= 3405` — انخفض عدد `!important` بـ 3 قواعد).
+  - Playwright على `390×844` و`360×740`: `scrollTopFabCount: 0`، صفر أخطاء `pageerror` أو `console.error`، صفر تمرير أفقي في **جميع** الشاشات الست (`المحاسبة`، `زكّ نفسك`، `المدرّب الذكي`، `أسبوعي مع الله`، `شهري مع الله`، `المؤمن القوي`)، وتأكيد عمل `BottomSheet` لكل من «مسار جديد» و«علاجات القلب» و«هدف جديد».
+  - أُصلح تباين النصوص البيضاء/الكريمية على الخلفيات الزمردية الداكنة (`tazkiyah-hero`، `ux-progress-summary`، `coach-quick-chip.is-active`) بتجاوز قاعدة `palette-cool.css` دون أي `!important`، وتأكد الفحص البصري بعد التعديل.
+
 

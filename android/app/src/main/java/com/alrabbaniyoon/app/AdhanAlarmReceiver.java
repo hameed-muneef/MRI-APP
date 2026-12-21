@@ -31,6 +31,15 @@ public class AdhanAlarmReceiver extends BroadcastReceiver {
 
     @Override
     public void onReceive(Context context, Intent intent) {
+        try {
+            handleAlarm(context, intent);
+        } finally {
+            // Keep the horizon topped up even if nobody opens the app (adds missing alarms only, never throws).
+            if (context != null) NativeAdhanRecompute.refresh(context, "alarm_fired");
+        }
+    }
+
+    private void handleAlarm(Context context, Intent intent) {
         if (context == null || intent == null) return;
         if (!NotificationManagerCompat.from(context).areNotificationsEnabled()) {
             return;
@@ -38,7 +47,7 @@ public class AdhanAlarmReceiver extends BroadcastReceiver {
 
         int alarmId = intent.getIntExtra(EXTRA_ALARM_ID, 1001);
         String title = intent.getStringExtra(EXTRA_TITLE);
-        if (title == null || title.isEmpty()) title = "حان وقت الصلاة";
+        if (title == null || title.isEmpty()) title = LocaleHelper.getString(context, R.string.adhan_default_title);
         String body = intent.getStringExtra(EXTRA_BODY);
         if (body == null) body = "";
         String rawSound = NativeAdhanStore.sanitizeAdhanRawName(intent.getStringExtra(EXTRA_RAW_SOUND));
@@ -46,10 +55,19 @@ public class AdhanAlarmReceiver extends BroadcastReceiver {
         String adhanType = intent.getStringExtra(EXTRA_ADHAN_TYPE);
         String prayerKey = intent.getStringExtra(EXTRA_PRAYER_KEY);
 
-        String channelId = NativeAdhanStore.ensureAdhanNotificationChannel(context, rawSound, soundTitle);
+        if ("silent".equals(adhanType)) {
+            NativeAdhanStore.ensureSilentChannel(context);
+            postChannelNotification(context, alarmId, NativeAdhanStore.SILENT_CHANNEL_ID, title, body, true);
+            return;
+        }
 
-        if ("short".equals(adhanType)) {
-            postChannelNotification(context, alarmId, channelId, title, body);
+        // لا قناة بصوت غير موجود: إن غاب الصوت المختار نستخدم الصوت المضمَّن، وإن غاب كل شيء
+        // نعرض تنبيهًا مرئيًا صامتًا بدل قناة صامتة تُوهم بأنها أذان.
+        String channelId = NativeAdhanStore.ensureAdhanChannelOrFallback(context, rawSound, soundTitle);
+        if (channelId == null) {
+            Logger.warn("AdhanAlarmReceiver", "no adhan sound available at all; posting a visible silent notification");
+            NativeAdhanStore.ensureSilentChannel(context);
+            postChannelNotification(context, alarmId, NativeAdhanStore.SILENT_CHANNEL_ID, title, body);
             return;
         }
 
@@ -69,6 +87,7 @@ public class AdhanAlarmReceiver extends BroadcastReceiver {
             svc.putExtra(EXTRA_BODY, body);
             svc.putExtra(EXTRA_RAW_SOUND, rawSound);
             svc.putExtra(EXTRA_SOUND_TITLE, soundTitle);
+            svc.putExtra(EXTRA_ADHAN_TYPE, "short".equals(adhanType) ? "short" : "full");
             svc.putExtra(EXTRA_CHANNEL_ID, channelId);
             svc.putExtra(EXTRA_PRAYER_KEY, prayerKey);
             ContextCompat.startForegroundService(context, svc);
@@ -92,6 +111,17 @@ public class AdhanAlarmReceiver extends BroadcastReceiver {
         String title,
         String body
     ) {
+        postChannelNotification(context, notificationId, channelId, title, body, false);
+    }
+
+    public static void postChannelNotification(
+        Context context,
+        int notificationId,
+        String channelId,
+        String title,
+        String body,
+        boolean silent
+    ) {
         if (!NotificationManagerCompat.from(context).areNotificationsEnabled()) return;
 
         Intent openIntent = new Intent(context, MainActivity.class);
@@ -111,12 +141,24 @@ public class AdhanAlarmReceiver extends BroadcastReceiver {
             .setCategory(NotificationCompat.CATEGORY_ALARM)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
-            .setDefaults(NotificationCompat.DEFAULT_ALL)
+            .setDefaults(silent ? 0 : (NotificationCompat.DEFAULT_VIBRATE | NotificationCompat.DEFAULT_LIGHTS))
+            .setSilent(silent)
             .setAutoCancel(true)
             .setContentIntent(contentPi);
 
+        // زر إيقاف على إشعار الأذان القصير/الصامت (النغمة تعمل من القناة، وإلغاء الإشعار يوقفها).
+        builder.addAction(
+            0,
+            LocaleHelper.getString(context, R.string.action_stop),
+            ReminderActionReceiver.actionIntent(context, ReminderActionReceiver.ACTION_STOP, notificationId, title, body, channelId, 0)
+        );
+
         try {
             NotificationManagerCompat.from(context).notify(notificationId, builder.build());
+            if (!silent) {
+                NativeReminderQueue.rememberRinging(context, notificationId);
+                ScreenOffStopReceiver.arm(context);
+            }
         } catch (SecurityException ignored) {}
     }
 }

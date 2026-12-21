@@ -1,4 +1,6 @@
-> Current scope update, 23 November2026: Tajweed lessons and their interim external links/checklist were removed by user request. Older phase records below are historical, not a remaining Tajweed delivery gate. Latest defect/audio verification is in QURAN_MASTERY_AUDIT.md.
+> Scope update recorded 2026-11-23: Tajweed lessons and their interim external links/checklist were removed by user request. Older phase records below are historical, not a remaining Tajweed delivery gate. The audit linked below was the latest defect/audio verification known at the time of this record.
+
+> Historical Phase 7 review snapshot: automated results refer to fetched code `86c36c7`; CI compile references identify their own commit/run. This report does not establish current branch, PR, or release status, nor replace the listed physical-device checks.
 
 # Phase 7: final review-code verification
 
@@ -27,7 +29,7 @@ Draft PR9 is stacked on draft Phase4: https://github.com/hameed-muneef/MRI-APP/p
 | Performance | Lazy feature loading retained; local screen-entry budget under5s, observed transition plus checks1.7–2.2s across themes/viewports | Not a low-end-phone or network benchmark |
 | Native reminders | Original recurrence/start/end/snooze respected; bounded30-day due summaries, channel/category/quiet-hour/permission gates, serialized refresh and scoped cancellation. Mocked plugin test cancels stale reminders after due removal/permission loss without touching prayer/task alarms | Closed-app delivery, completion/deferral/pause on device, battery limits/reboot/horizon remain user tests |
 | Android compile | Unsigned Java21/SDK36 compile passes on code86c36c7: https://github.com/hameed-muneef/MRI-APP/actions/runs/45214070405/job/137830358473 | Earlier parallel push run881e77f failed with truncated Gradle log while its PR run passed; latest PR compile passes. No packaging/signing/upload. Deprecation warnings for actions remain |
-| Privacy/sync | Local-only unchanged; temporary recording with explicit private save; no upload; legacy data preserved | Sync/conflict testing is inapplicable while sync disabled, not a sync safety pass |
+| Privacy/sync | The mastery feature's local storage was unchanged; temporary recording required an explicit private save; no mastery upload was implemented; legacy data was preserved | This subsystem was not connected to sync, so no sync/conflict test was performed. This does not describe other app integrations or establish their current activation |
 | Trusted content | No Quran source changes, invented rules/examples or automatic recitation judgment; external source attribution and unknown/unavailable states retained. Asbab al-nuzul ships bundled from Tafsir Center for Quranic Studies (tafsir.net) data under CC BY 4.0 (201 entries) with honest empty state per verse and license/change attribution; Tafsir al-Muyassar is the default tafsir via Quran.com API v4 per user request, replacing the QUL/tafsir_api Jalalayn route whose digitization rights were undocumented; Arabic word explanations ship bundled from the same CC BY 4.0 source, displayed with the source's own word text (no token alignment), gated by a segmentation check against the bundled Quran text |
 
 ## Physical Android protocol before release

@@ -1,5 +1,7 @@
 # Production Readiness Audit
 
+> **حالة الوثيقة: تقرير بتاريخ 2026-10-31.** تاريخي؛ لا يعكس الإصلاحات اللاحقة (PR-01 حتى PR-10).
+
 **Audit date:** 2026-10-31
 **Status:** **NOT READY FOR PRODUCTION**
 

@@ -23,6 +23,7 @@ import android.media.MediaMetadata;
 import android.media.MediaPlayer;
 import android.media.session.MediaSession;
 import android.media.session.PlaybackState;
+import android.content.ContentResolver;
 import android.net.Uri;
 import android.net.wifi.WifiManager;
 import android.os.Build;
@@ -167,7 +168,7 @@ public class BackgroundAudioService extends Service {
             String url = obj.optString("url", "").trim();
             if (url.isEmpty()) return null;
             String id = obj.optString("id", url);
-            String title = obj.optString("title", "الربانيون");
+            String title = obj.optString("title", "");
             String subtitle = obj.optString("subtitle", "");
             String cat = obj.optString("category", fallbackCategory);
             boolean live = obj.optBoolean("isLive", false);
@@ -229,7 +230,7 @@ public class BackgroundAudioService extends Service {
     private int currentIndex = -1;
     private String completedTrackId = null;
     private String currentCategory = null;
-    private String status = "idle"; // idle | loading | playing | paused | error
+    private volatile String status = "idle"; // idle | loading | playing | paused | error
     private String lastError = null;
     private volatile int prepareGeneration = 0;
     private int retryCount = 0;
@@ -245,9 +246,12 @@ public class BackgroundAudioService extends Service {
     private PowerManager.WakeLock wakeLock;
     private WifiManager.WifiLock wifiLock;
     private AudioManager audioManager;
+    private static volatile BackgroundAudioService activeInstance = null;
+
     private AudioFocusRequest focusRequest;
     private boolean hasAudioFocus = false;
     private boolean resumeOnFocusGain = false;
+    private boolean pausedForInterruption = false;
     private boolean noisyReceiverRegistered = false;
     private Bitmap appIconBitmap;
 
@@ -268,6 +272,8 @@ public class BackgroundAudioService extends Service {
         @Override
         public void onReceive(Context context, Intent intent) {
             if (AudioManager.ACTION_AUDIO_BECOMING_NOISY.equals(intent != null ? intent.getAction() : null)) {
+                resumeOnFocusGain = false;
+                pausedForInterruption = false;
                 pausePlayback();
             }
         }
@@ -276,10 +282,14 @@ public class BackgroundAudioService extends Service {
     private final AudioManager.OnAudioFocusChangeListener focusChangeListener = focusChange -> {
         if (focusChange == AudioManager.AUDIOFOCUS_LOSS) {
             resumeOnFocusGain = false;
+            pausedForInterruption = false;
+            hasAudioFocus = false;
+            focusRequest = null;
             pausePlayback();
         } else if (focusChange == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT) {
             if ("playing".equals(status) || "loading".equals(status)) {
                 resumeOnFocusGain = true;
+                pausedForInterruption = true;
                 pausePlayback();
             }
         } else if (focusChange == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK) {
@@ -290,12 +300,57 @@ public class BackgroundAudioService extends Service {
             if (mediaPlayer != null) {
                 try { mediaPlayer.setVolume(1.0f, 1.0f); } catch (Exception ignored) {}
             }
-            if (resumeOnFocusGain) {
+            if (resumeOnFocusGain || pausedForInterruption) {
                 resumeOnFocusGain = false;
+                pausedForInterruption = false;
                 resumePlayback();
             }
         }
     };
+
+    public static boolean isActivelyPlaying() {
+        BackgroundAudioService svc = activeInstance;
+        return svc != null && ("playing".equals(svc.status) || "loading".equals(svc.status));
+    }
+
+    /**
+     * Called by AdhanPlaybackService / ReminderAlarmService right before requesting transient focus.
+     * Pauses Quran/Haramain playback without abandoning focus so it resumes seamlessly afterwards.
+     */
+    public static boolean pauseForInterruption() {
+        BackgroundAudioService svc = activeInstance;
+        if (svc == null) return false;
+        boolean wasActive = "playing".equals(svc.status) || "loading".equals(svc.status);
+        if (!wasActive) return false;
+        Runnable doPause = () -> {
+            if ("playing".equals(svc.status) || "loading".equals(svc.status)) {
+                svc.pausedForInterruption = true;
+                svc.resumeOnFocusGain = true;
+                svc.pausePlayback();
+            }
+        };
+        if (Looper.myLooper() == Looper.getMainLooper()) {
+            doPause.run();
+        } else {
+            svc.handler.post(doPause);
+        }
+        return true;
+    }
+
+    /**
+     * Called when Adhan / reminder finishes cleanly; idempotent with AUDIOFOCUS_GAIN.
+     */
+    public static void resumeAfterInterruption() {
+        BackgroundAudioService svc = activeInstance;
+        if (svc == null) return;
+        svc.handler.post(() -> {
+            if (svc.pausedForInterruption || svc.resumeOnFocusGain) {
+                svc.pausedForInterruption = false;
+                svc.resumeOnFocusGain = false;
+                svc.resumePlayback();
+            }
+        });
+    }
 
     public static void setStateListener(StateListener listener) {
         stateListener = listener;
@@ -323,6 +378,7 @@ public class BackgroundAudioService extends Service {
     @Override
     public void onCreate() {
         super.onCreate();
+        activeInstance = this;
         ensureChannel();
         prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
         try {
@@ -333,11 +389,15 @@ public class BackgroundAudioService extends Service {
         mediaSession.setCallback(new MediaSession.Callback() {
             @Override
             public void onPlay() {
+                resumeOnFocusGain = false;
+                pausedForInterruption = false;
                 resumePlayback();
             }
 
             @Override
             public void onPause() {
+                resumeOnFocusGain = false;
+                pausedForInterruption = false;
                 pausePlayback();
             }
 
@@ -410,14 +470,20 @@ public class BackgroundAudioService extends Service {
             }
         } else if (ACTION_PAUSE.equals(action)) {
             resumeOnFocusGain = false;
+            pausedForInterruption = false;
             pausePlayback();
         } else if (ACTION_RESUME.equals(action)) {
+            resumeOnFocusGain = false;
+            pausedForInterruption = false;
             resumePlayback();
         } else if (ACTION_TOGGLE.equals(action)) {
             if ("playing".equals(status) || "loading".equals(status)) {
                 resumeOnFocusGain = false;
+                pausedForInterruption = false;
                 pausePlayback();
             } else {
+                resumeOnFocusGain = false;
+                pausedForInterruption = false;
                 resumePlayback();
             }
         } else if (ACTION_NEXT.equals(action)) {
@@ -474,7 +540,7 @@ public class BackgroundAudioService extends Service {
         }
 
         if (parsed.isEmpty()) {
-            lastError = "لا توجد مقاطع صوتية صالحة للتشغيل.";
+            lastError = LocaleHelper.getString(this, R.string.audio_error_no_valid_tracks);
             status = "error";
             emitState();
             stopAllAndSelf();
@@ -539,7 +605,7 @@ public class BackgroundAudioService extends Service {
                 if (gen != prepareGeneration) return;
                 Logger.error("BackgroundAudioService", "Failed resolving track " + track.url, ex);
                 String detail = ex.getMessage() != null ? ex.getMessage().trim() : "";
-                String message = "تعذر تحميل المقطع الصوتي." + (detail.isEmpty() ? "" : " (" + detail + ")");
+                String message = LocaleHelper.getString(this, R.string.audio_error_load_failed) + (detail.isEmpty() ? "" : " (" + detail + ")");
                 handler.post(() -> {
                     if (gen != prepareGeneration) return;
                     handlePlaybackError(message, track.url);
@@ -579,6 +645,19 @@ public class BackgroundAudioService extends Service {
             File parent = file.getParentFile();
             return parent != null && "offline_quran_audio".equals(parent.getName());
         } catch (Exception ignored) {
+            return false;
+        }
+    }
+
+    /** Confines local audio paths to this app's own filesDir or cacheDir (no arbitrary filesystem reads). */
+    private boolean isAllowedLocalAudioFile(File file) {
+        if (file == null || !file.isFile() || !file.canRead()) return false;
+        try {
+            String canonical = file.getCanonicalPath();
+            String filesRoot = getFilesDir().getCanonicalPath() + File.separator;
+            String cacheRoot = getCacheDir().getCanonicalPath() + File.separator;
+            return canonical.startsWith(filesRoot) || canonical.startsWith(cacheRoot);
+        } catch (IOException ignored) {
             return false;
         }
     }
@@ -712,7 +791,7 @@ public class BackgroundAudioService extends Service {
             String filePath = Uri.parse(rawUrl).getPath();
             if (filePath != null && !filePath.isEmpty()) {
                 File direct = new File(filePath);
-                if (direct.isFile() && direct.canRead()) {
+                if (isAllowedLocalAudioFile(direct)) {
                     return ResolvedSource.file(direct);
                 }
             }
@@ -724,13 +803,22 @@ public class BackgroundAudioService extends Service {
             lower = rawUrl.toLowerCase(Locale.US);
         }
 
+        // الإصدار يمنع النص الصريح (network_security_config)، فرابط http خارجي يُرفع إلى TLS
+        // بدل أن يفشل الاتصال. localhost سبق تفكيكه أعلاه إلى مسار محلي.
+        if (lower.startsWith("http://")
+            && !lower.startsWith("http://localhost")
+            && !lower.startsWith("http://127.0.0.1")) {
+            rawUrl = "https://" + rawUrl.substring("http://".length());
+            lower = rawUrl.toLowerCase(Locale.US);
+        }
+
         boolean isHttp = lower.startsWith("http://") || lower.startsWith("https://");
         if (!isHttp) {
             String cleanPath = stripQueryAndFragment(rawUrl).replaceFirst("^(?:\\./)+", "");
-            // Check real device file path first (e.g. /data/user/0/... or /storage/...)
+            // Check app-owned device file path first (confined to filesDir/cacheDir)
             if (cleanPath.startsWith("/")) {
                 File directFile = new File(cleanPath);
-                if (directFile.isFile() && directFile.canRead()) {
+                if (isAllowedLocalAudioFile(directFile)) {
                     return ResolvedSource.file(directFile);
                 }
             }
@@ -765,6 +853,19 @@ public class BackgroundAudioService extends Service {
                 if (tempAsset.exists()) {
                     //noinspection ResultOfMethodCallIgnored
                     tempAsset.delete();
+                }
+                // Bundled adhan audio ships once, in res/raw only (the web-asset copy is
+                // stripped at build time to avoid duplication). Resolve those names to
+                // their raw resource so native playback keeps working.
+                String relPath = cleanPath.replaceFirst("^/+", "");
+                if (relPath.startsWith("sounds/adhan/")) {
+                    String rawName = CustomSounds.sanitizeRawSound(
+                            relPath.substring("sounds/adhan/".length()));
+                    if (!rawName.isEmpty()
+                            && getResources().getIdentifier(rawName, "raw", getPackageName()) != 0) {
+                        return ResolvedSource.contentUri(Uri.parse(ContentResolver.SCHEME_ANDROID_RESOURCE
+                                + "://" + getPackageName() + "/raw/" + rawName));
+                    }
                 }
                 throw assetEx;
             }
@@ -815,7 +916,14 @@ public class BackgroundAudioService extends Service {
                     if (location == null || location.trim().isEmpty()) {
                         throw new IOException("Redirect without Location (HTTP " + code + ")");
                     }
-                    currentUrl = new URL(currentUrl, location.trim());
+                    URL nextUrl = new URL(currentUrl, location.trim());
+                    String proto = nextUrl.getProtocol() != null ? nextUrl.getProtocol().toLowerCase(Locale.US) : "";
+                    if ("http".equals(proto)) {
+                        nextUrl = new URL("https", nextUrl.getHost(), nextUrl.getPort(), nextUrl.getFile());
+                    } else if (!"https".equals(proto)) {
+                        throw new IOException("Unsupported redirect scheme: " + proto);
+                    }
+                    currentUrl = nextUrl;
                     continue;
                 }
 
@@ -961,7 +1069,7 @@ public class BackgroundAudioService extends Service {
                     startProgressTicker();
                     emitState();
                 } catch (Exception e) {
-                    handlePlaybackError("تعذر بدء التشغيل الصوتي.", track.url);
+                    handlePlaybackError(LocaleHelper.getString(this, R.string.audio_error_start_failed), track.url);
                 }
             });
             mp.setOnCompletionListener(player -> {
@@ -983,7 +1091,7 @@ public class BackgroundAudioService extends Service {
                     //noinspection ResultOfMethodCallIgnored
                     resolved.localFile.delete();
                 }
-                handlePlaybackError("تعذر تشغيل الصوت. تحقق من الاتصال بالإنترنت. (" + what + "/" + extra + ")", track.url);
+                handlePlaybackError(LocaleHelper.getString(this, R.string.audio_error_network_failed, what, extra), track.url);
                 return true;
             });
             mp.setOnInfoListener((player, what, extra) -> {
@@ -1008,7 +1116,7 @@ public class BackgroundAudioService extends Service {
                 resolved.localFile.delete();
             }
             String detail = ex != null && ex.getMessage() != null ? ex.getMessage() : "";
-            handlePlaybackError("تعذر تحميل المقطع الصوتي." + (detail.isEmpty() ? "" : " (" + detail + ")"), track.url);
+            handlePlaybackError(LocaleHelper.getString(this, R.string.audio_error_load_failed) + (detail.isEmpty() ? "" : " (" + detail + ")"), track.url);
         }
     }
 
@@ -1100,7 +1208,7 @@ public class BackgroundAudioService extends Service {
             boolean wasPlaying=mediaPlayer.isPlaying();
             mediaPlayer.setPlaybackParams(mediaPlayer.getPlaybackParams().setSpeed(playbackRate).setPitch(1f));
             if(!wasPlaying)mediaPlayer.pause();
-        } catch(Exception ex){lastError="تعذر تغيير سرعة التشغيل.";}
+        } catch(Exception ex){lastError=LocaleHelper.getString(this, R.string.audio_error_speed_failed);}
     }
 
     private void resumePlayback() {
@@ -1186,6 +1294,7 @@ public class BackgroundAudioService extends Service {
         status = "idle";
         lastError = null;
         resumeOnFocusGain = false;
+        pausedForInterruption = false;
 
         if (mediaSession != null) {
             try {
@@ -1331,10 +1440,10 @@ public class BackgroundAudioService extends Service {
         if (nm.getNotificationChannel(MEDIA_CHANNEL_ID) != null) return;
         NotificationChannel ch = new NotificationChannel(
             MEDIA_CHANNEL_ID,
-            "التشغيل الصوتي في الخلفية",
+            LocaleHelper.getString(this, R.string.channel_background_audio_name),
             NotificationManager.IMPORTANCE_LOW
         );
-        ch.setDescription("أدوات التحكم بتلاوة القرآن والأذكار والبث المباشر أثناء إغلاق الشاشة");
+        ch.setDescription(LocaleHelper.getString(this, R.string.channel_background_audio_desc));
         ch.setShowBadge(false);
         ch.setSound(null, null);
         ch.enableVibration(false);
@@ -1366,10 +1475,11 @@ public class BackgroundAudioService extends Service {
                 } catch (Exception ignored) {}
             }
 
+            String trackTitle = (track.title != null && !track.title.isEmpty()) ? track.title : LocaleHelper.getString(this, R.string.app_name);
             MediaMetadata.Builder metaBuilder = new MediaMetadata.Builder()
-                .putString(MediaMetadata.METADATA_KEY_TITLE, track.title)
+                .putString(MediaMetadata.METADATA_KEY_TITLE, trackTitle)
                 .putString(MediaMetadata.METADATA_KEY_ARTIST, track.subtitle.isEmpty() ? categoryLabel(track.category) : track.subtitle)
-                .putString(MediaMetadata.METADATA_KEY_ALBUM, "الربانيون");
+                .putString(MediaMetadata.METADATA_KEY_ALBUM, LocaleHelper.getString(this, R.string.app_name));
             if (!track.isLive && durMs > 0) {
                 metaBuilder.putLong(MediaMetadata.METADATA_KEY_DURATION, durMs);
             }
@@ -1415,12 +1525,13 @@ public class BackgroundAudioService extends Service {
 
     private Notification buildMediaNotification() {
         AudioTrackItem track = getCurrentTrack();
-        String title = track != null ? track.title : "الربانيون";
+        String appName = LocaleHelper.getString(this, R.string.app_name);
+        String title = (track != null && track.title != null && !track.title.isEmpty()) ? track.title : appName;
         String sub = track != null && !track.subtitle.isEmpty()
             ? track.subtitle
-            : (track != null ? categoryLabel(track.category) : "التشغيل الصوتي في الخلفية");
+            : (track != null ? categoryLabel(track.category) : LocaleHelper.getString(this, R.string.channel_background_audio_name));
         if ("loading".equals(status)) {
-            sub = "جارٍ التحميل… • " + sub;
+            sub = LocaleHelper.getString(this, R.string.media_loading_prefix, sub);
         } else if ("error".equals(status) && lastError != null) {
             sub = lastError;
         }
@@ -1459,7 +1570,7 @@ public class BackgroundAudioService extends Service {
         if (hasMulti) {
             builder.addAction(new Notification.Action.Builder(
                 Icon.createWithResource(this, android.R.drawable.ic_media_previous),
-                "السابق",
+                LocaleHelper.getString(this, R.string.media_action_previous),
                 serviceActionPi(ACTION_PREV, MEDIA_NOTIF_ID + 1)
             ).build());
         }
@@ -1469,21 +1580,21 @@ public class BackgroundAudioService extends Service {
                 this,
                 isPlayingOrLoading ? android.R.drawable.ic_media_pause : android.R.drawable.ic_media_play
             ),
-            isPlayingOrLoading ? "إيقاف مؤقت" : "تشغيل",
+            LocaleHelper.getString(this, isPlayingOrLoading ? R.string.media_action_pause : R.string.media_action_play),
             serviceActionPi(ACTION_TOGGLE, MEDIA_NOTIF_ID + 2)
         ).build());
 
         if (hasMulti) {
             builder.addAction(new Notification.Action.Builder(
                 Icon.createWithResource(this, android.R.drawable.ic_media_next),
-                "التالي",
+                LocaleHelper.getString(this, R.string.media_action_next),
                 serviceActionPi(ACTION_NEXT, MEDIA_NOTIF_ID + 3)
             ).build());
         }
 
         builder.addAction(new Notification.Action.Builder(
             Icon.createWithResource(this, android.R.drawable.ic_menu_close_clear_cancel),
-            "إغلاق",
+            LocaleHelper.getString(this, R.string.media_action_close),
             serviceActionPi(ACTION_STOP, MEDIA_NOTIF_ID + 4)
         ).build());
 
@@ -1502,9 +1613,9 @@ public class BackgroundAudioService extends Service {
     }
 
     private String categoryLabel(String cat) {
-        if ("azkar".equals(cat)) return "أذكار المسلم";
-        if ("haramain".equals(cat)) return "بث الحرمين المباشر";
-        return "القرآن الكريم";
+        if ("azkar".equals(cat)) return LocaleHelper.getString(this, R.string.media_category_azkar);
+        if ("haramain".equals(cat)) return LocaleHelper.getString(this, R.string.media_category_haramain);
+        return LocaleHelper.getString(this, R.string.media_category_quran);
     }
 
     private void emitState() {
@@ -1557,6 +1668,9 @@ public class BackgroundAudioService extends Service {
 
     @Override
     public void onDestroy() {
+        if (activeInstance == this) activeInstance = null;
+        pausedForInterruption = false;
+        resumeOnFocusGain = false;
         cancelPendingRetry();
         handler.removeCallbacks(sleepTimerRunnable);
         stopProgressTicker();

@@ -1,6 +1,8 @@
 # Quran mastery, Phase 2
 
-Status: implementation for review, not a release or merge approval. Phases 3–7 remain gated.
+> Historical Phase 2 implementation/review snapshot; the original review date/commit is not recorded here. Its verification totals describe that review, not current test runs. Later phase records document subsequent work; none of these records implies a current merge, release, or device-validation approval.
+
+Status at the Phase 2 review: implementation prepared for review, not a release or merge approval. At that point Phases 3–7 remained gated; their later records are separate.
 
 ## Entry points
 
@@ -14,7 +16,7 @@ Repetition scopes are verse, pairs of verses and full passage. Presets are 1/3/5
 
 Connection chains expand from the first verse to the full passage. An adjacent previously completed passage in the same surah can be connected in the next session. This is separate from the legacy ordering quiz.
 
-A/B/D/E are visual-only mask states. D progressively hides verses in canonical order. All modes retain immediate reveal-all and individual reveal. Reveal/help events and difficult-verse flags belong to RecallAttempt. C and word meanings remain gated; legacy word-fragment exercises are no longer offered. Canonical Quran asset bytes are not changed.
+A/B/D/E are visual-only mask states. D progressively hides verses in canonical order. All modes retain immediate reveal-all and individual reveal. Reveal/help events and difficult-verse flags belong to RecallAttempt. C and word meanings were gated at this Phase 2 snapshot; see later phase records for their subsequent scope. Canonical Quran asset bytes are not changed.
 
 ### `mastery-v1`
 
@@ -22,11 +24,11 @@ Assessments use exactly: لم أتقن بعد / أحتاج مزيداً من ا�
 
 Projection states are قيد الحفظ / بحاجة إلى تثبيت / متقن. Every projection stores assessment evidence IDs and policy version. Session completion never changes mastery by itself. A valid assessment must link to an attempt and its session/passsage, and an attempt can only be assessed once.
 
-A completed unassisted recall can advance the evidence ladder at most once on a due local calendar day. The ladder is same day, +1, +3, +7, +14, +30 days. Five eligible positive assessments across the due ladder and a final explicit "متقن" rating are needed for a mastered projection. Same-day, early, assisted and self-report assessments do not advance evidence. A weak rating resets the ladder and projection. This is conservative self-assessment evidence, not a claim of independently measured recitation accuracy or religious certification. Adaptive limits, deferrals and schedule-management UI remain Phase 4.
+A completed unassisted recall can advance the evidence ladder at most once on a due local calendar day. The ladder is same day, +1, +3, +7, +14, +30 days. Five eligible positive assessments across the due ladder and a final explicit "متقن" rating are needed for a mastered projection. Same-day, early, assisted and self-report assessments do not advance evidence. A weak rating resets the ladder and projection. This is conservative self-assessment evidence, not a claim of independently measured recitation accuracy or religious certification. Adaptive limits, deferrals, and schedule-management UI were outside the Phase 2 snapshot; see the later Phase 4 record.
 
 ## Local schema and privacy
 
-`types.ts` defines Plan, Passage, Session, RepetitionEvent, RecallAttempt, Assessment, MasteryProjection, RevisionSchedule and RecordingMeta. Plans/passages store references only, never Quran text. The version-1 root lives in `rabbani-mastery-v1`; the existing `rabbani-v1` is neither read nor migrated by this repository. Zod validates the complete root before writing. Each complete serialized snapshot is staged in a pending key before replacing the main key. localStorage writes are individually atomic; this is not a cross-tab database transaction or a multi-writer conflict resolver. Storage failures are shown in the UI. Corrupt/unsupported snapshots are retained in quarantine instead of being deleted. No auth or cloud sync is enabled.
+`types.ts` defines Plan, Passage, Session, RepetitionEvent, RecallAttempt, Assessment, MasteryProjection, RevisionSchedule and RecordingMeta. Plans/passages store references only, never Quran text. The version-1 root lives in `rabbani-mastery-v1`; the existing `rabbani-v1` is neither read nor migrated by this repository. Zod validates the complete root before writing. Each complete serialized snapshot is staged in a pending key before replacing the main key. localStorage writes are individually atomic; this is not a cross-tab database transaction or a multi-writer conflict resolver. Storage failures are shown in the UI. Corrupt/unsupported snapshots are retained in quarantine instead of being deleted. This mastery subsystem stores progress locally and has no account/cloud-sync path; this does not describe unrelated app integrations.
 
 ## Recordings
 

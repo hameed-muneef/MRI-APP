@@ -1,0 +1,9 @@
+/* خط المصحف (KFGQPC حفص). يُحمَّل من أول فتحة لأن آية الرئيسية وشاشة الدخول تستعملانه
+   قبل فتح قسم القرآن. font-display: swap يمنع حجب النص. الملف يُجلب عند أول استعمال فقط. */
+@font-face {
+  font-family: 'KFGQPC HAFS Uthmanic Script';
+  src: url('/fonts/kfgqpc-hafs-v30.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}

@@ -6,13 +6,14 @@ const source=readFileSync(new URL('../src/goal-plan.ts',import.meta.url),'utf8')
 const compiled=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText;
 const {goalPeriodKey,goalPeriodLabel,goalIsoWeek,goalWeekKey,goalWeeksInYear,goalSteps,stepsForPeriod,daysToGoal,goalStepDueDate,formatGoalDate,isGoalDateInRange,goalStepOccurrence}=await import(`data:text/javascript;base64,${Buffer.from(compiled).toString('base64')}`);
 
-test('daily, Monday-based weekly, and monthly progress keys roll over correctly',()=>{
-  const sunday=new Date(2026,9,25,12),monday=new Date(2026,9,26,12);
-  assert.equal(goalPeriodKey('daily',sunday),'2026-10-25');
-  assert.equal(goalPeriodKey('daily',monday),'2026-10-26');
-  assert.equal(goalPeriodKey('weekly',sunday),'2026-10-19');
-  assert.equal(goalPeriodKey('weekly',monday),'2026-10-26');
-  assert.equal(goalPeriodKey('monthly',monday),'2026-10');
+test('daily, Saturday-based weekly, and monthly progress keys roll over correctly',()=>{
+  const friday=new Date(2026,9,23,12),saturday=new Date(2026,9,24,12),sunday=new Date(2026,9,25,12);
+  assert.equal(goalPeriodKey('daily',friday),'2026-10-23');
+  assert.equal(goalPeriodKey('daily',saturday),'2026-10-24');
+  assert.equal(goalPeriodKey('weekly',friday),'2026-10-17');
+  assert.equal(goalPeriodKey('weekly',saturday),'2026-10-24');
+  assert.equal(goalPeriodKey('weekly',sunday),'2026-10-24');
+  assert.equal(goalPeriodKey('monthly',saturday),'2026-10');
   assert.equal(goalPeriodKey('monthly',new Date(2026,10,1,12)),'2026-11');
   assert.equal(goalPeriodKey('yearly',new Date(2026,11,31,12)),'2026');
   assert.equal(goalPeriodKey('yearly',new Date(2027,0,1,12)),'2027');
@@ -48,14 +49,15 @@ test('daily incomplete goal steps carry forward until completion or the inclusiv
   assert.equal(goalStepOccurrence({...goal,createdAt:'2026-11-01'},step,'2026-10-31'),false);
 });
 test('custom and recurring occurrences stay inside the inclusive goal date range',()=>{
-  const goal={id:'bounded',createdAt:'2026-10-31',targetDate:'2026-11-05'};
-  const custom={id:'custom',title:'موعد',period:'custom',customDate:'2026-11-05',done:{}};
-  assert.equal(goalStepOccurrence(goal,custom,'2026-11-05'),true);
+  const goal={id:'bounded',createdAt:'2026-10-31',targetDate:'2026-11-06'};
+  const custom={id:'custom',title:'موعد',period:'custom',customDate:'2026-11-06',done:{}};
+  assert.equal(goalStepOccurrence(goal,custom,'2026-11-06'),true);
   assert.equal(isGoalDateInRange(goal,'2026-10-30'),false);
-  assert.equal(isGoalDateInRange(goal,'2026-11-06'),false);
+  assert.equal(isGoalDateInRange(goal,'2026-11-07'),false);
   const weekly={id:'weekly',title:'أسبوعي',period:'weekly',done:{}};
-  assert.equal(goalStepOccurrence(goal,weekly,'2026-11-01'),true);
-  assert.equal(goalStepOccurrence(goal,weekly,'2026-11-08'),false);
+  assert.equal(goalStepOccurrence(goal,weekly,'2026-11-06'),true);
+  assert.equal(goalStepOccurrence(goal,weekly,'2026-11-01'),false);
+  assert.equal(goalStepOccurrence(goal,weekly,'2026-11-13'),false);
   const monthlyGoal={...goal,createdAt:'2026-10-01',targetDate:'2026-10-31'};
   const monthly={id:'monthly',title:'شهري',period:'monthly',done:{}};
   assert.equal(goalStepOccurrence(monthlyGoal,monthly,'2026-10-31'),true);
@@ -67,15 +69,15 @@ test('deadline counts calendar days, including same day and overdue',()=>{
   assert.equal(daysToGoal('2026-10-26',now),3);
   assert.equal(daysToGoal('2026-10-22',now),-1);
 });
-test('history labels use Arabic month names and ISO week numbers across years',()=>{
+test('history labels use Arabic month names and Saturday-based week numbers across years',()=>{
   assert.match(goalPeriodLabel('monthly','2026-10'),/أكتوبر/);
   assert.match(goalPeriodLabel('daily','2026-10-22'),/أكتوبر/);
-  assert.match(goalPeriodLabel('weekly','2026-10-19'),/٤٣/);
-  assert.match(goalPeriodLabel('weekly','2025-12-29'),/١.*٢٠٢٦/);
+  assert.match(goalPeriodLabel('weekly','2026-10-24'),/43/);
+  assert.match(goalPeriodLabel('weekly','2023-12-30'),/1.*2024/);
 });
-test('week selector uses ISO weeks, including a week that belongs to the next year',()=>{
-  assert.deepEqual(goalIsoWeek('2025-12-29'),{year:2026,week:1});
-  assert.equal(goalWeekKey(2026,1),'2025-12-29');
-  assert.equal(goalWeeksInYear(2025),52);
-  assert.equal(goalWeeksInYear(2026),53);
+test('week selector uses Saturday–Friday weeks, including a week that belongs to the next year',()=>{
+  assert.deepEqual(goalIsoWeek('2023-12-30'),{year:2024,week:1});
+  assert.equal(goalWeekKey(2024,1),'2023-12-30');
+  assert.equal(goalWeeksInYear(2024),53);
+  assert.equal(goalWeeksInYear(2026),52);
 });

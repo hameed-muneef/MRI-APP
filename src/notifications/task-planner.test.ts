@@ -1,9 +1,10 @@
 import {describe, expect, it} from 'vitest';
 import {pickDueItems} from './engine';
-import {buildNativeTaskPayloads, GENERAL_CHANNEL_ID} from './native-prayer-scheduler';
+import {buildNativeTaskPayloads, GENERAL_CHANNEL_ID, SILENT_REMINDER_CHANNEL_ID} from './native-prayer-scheduler';
 import {dailyTaskEvents, upcomingTaskAlerts} from './task-planner';
 import {DEFAULT_NOTIFICATION_PREFERENCE, type NotificationPreference} from './types';
 import type {Task, TaskSchedule} from '../app-state';
+import {parseStoredState} from '../state-schema';
 
 function makePrefs(patch: Partial<NotificationPreference> = {}): NotificationPreference {
   const base = structuredClone(DEFAULT_NOTIFICATION_PREFERENCE);
@@ -193,7 +194,7 @@ describe('task-planner and engine integration', () => {
     ).toEqual([]);
   });
 
-  it('builds native Capacitor payloads for future scheduled tasks and skips in_app channel', () => {
+  it('builds native Capacitor payloads for future scheduled tasks and migrates a legacy in_app channel to device notifications', () => {
     const now = new Date(2026, 10, 20, 10, 0, 0);
     const payloads = buildNativeTaskPayloads({tasks, taskSchedules: schedules}, makePrefs(), now, GENERAL_CHANNEL_ID, true);
     expect(payloads.length).toBeGreaterThan(0);
@@ -214,9 +215,116 @@ describe('task-planner and engine integration', () => {
         },
       },
     });
-    expect(buildNativeTaskPayloads({tasks, taskSchedules: schedules}, inAppOnly, now)).toEqual([]);
+    expect(buildNativeTaskPayloads({tasks, taskSchedules: schedules}, inAppOnly, now).length).toBeGreaterThan(0);
 
     const preview = upcomingTaskAlerts({tasks, taskSchedules: schedules}, makePrefs(), now, 5);
     expect(preview.length).toBe(4);
+  });
+
+  it('honors explicit mute and custom alert settings for dayplan, monthly, and goal step schedules', () => {
+    const now = new Date(2026, 10, 20, 4, 0, 0);
+    const prefs = makePrefs({
+      reminder_settings: {
+        default_channel: 'both',
+        snooze_minutes: 10,
+        task_notifications: {
+          enabled: true,
+          remind_before_minutes: 15,
+          notify_at_time: true,
+          include_initial: true,
+          include_day_plan: true,
+          channel: 'both',
+        },
+      },
+    });
+    const dayPlan = {
+      activities: {
+        'after-fajr-0': [
+          {id: 'dp-muted', title: 'نشاط صامت', timing: {anchor: 'الفجر', offset: 30}, scheduleStatus: 'confirmed' as const},
+          {id: 'dp-custom', title: 'نشاط مخصص', timing: {anchor: 'الفجر', offset: 60}, scheduleStatus: 'confirmed' as const},
+        ],
+      },
+      completed: {},
+      workStart: '',
+      sleep: '',
+    };
+    const mixedSchedules: Record<string, TaskSchedule> = {
+      'dayplan:dp-muted': {
+        title: 'نشاط صامت',
+        sourceLabel: 'يومي مع الله',
+        confirmedDate: '2026-11-20',
+        confirmedTime: '05:30',
+        notifyEnabled: false,
+      },
+      'dayplan:dp-custom': {
+        title: 'نشاط مخصص',
+        sourceLabel: 'يومي مع الله',
+        confirmedDate: '2026-11-20',
+        confirmedTime: '06:00',
+        notifyEnabled: true,
+        remindBeforeMinutes: 5,
+        alarmMode: true,
+      },
+      'goal:g1:s1': {
+        title: 'قراءة 10 صفحات',
+        sourceLabel: 'المؤمن القوي',
+        confirmedDate: '2026-11-20',
+        confirmedTime: '20:00',
+        notifyEnabled: true,
+        remindBeforeMinutes: 30,
+        alarmMode: true,
+      },
+    };
+    const events = dailyTaskEvents(
+      {tasks: [], taskSchedules: mixedSchedules, dayPlan, prayers: {الفجر: '05:00'}},
+      prefs,
+      now,
+      1,
+    );
+    expect(events.some(e => e.taskId === 'dayplan:dp-muted')).toBe(false);
+    const customBefore = events.find(e => e.taskId === 'dayplan:dp-custom' && e.kind === 'before');
+    expect(customBefore?.beforeMinutes).toBe(5);
+    expect(customBefore?.alarmMode).toBe(true);
+    expect(customBefore?.at.getHours()).toBe(5);
+    expect(customBefore?.at.getMinutes()).toBe(55);
+
+    const goalBefore = events.find(e => e.taskId === 'goal:g1:s1' && e.kind === 'before');
+    expect(goalBefore?.beforeMinutes).toBe(30);
+    expect(goalBefore?.alarmMode).toBe(true);
+    expect(goalBefore?.at.getHours()).toBe(19);
+    expect(goalBefore?.at.getMinutes()).toBe(30);
+  });
+
+  it('routes per-task soundId into dailyTaskEvents, native channels/alarm extras, and parseStoredState', () => {
+    const now = new Date(2026, 10, 20, 10, 0, 0);
+    const tonedSchedules: Record<string, TaskSchedule> = {
+      t1: {
+        ...schedules.t1,
+        alarmMode: true,
+        soundId: 'tone:hijaz-dawn',
+      },
+      t3: {
+        ...schedules.t3,
+        soundId: 'builtin:silent',
+      },
+    };
+    const prefs = makePrefs();
+    const events = dailyTaskEvents({tasks, taskSchedules: tonedSchedules}, prefs, now, 1);
+    const t1Event = events.find(e => e.taskId === 't1' && e.kind === 'before');
+    const t3Event = events.find(e => e.taskId === 't3' && e.kind === 'at');
+    expect(t1Event?.soundId).toBe('tone:hijaz-dawn');
+    expect(t3Event?.soundId).toBe('builtin:silent');
+
+    const payloads = buildNativeTaskPayloads({tasks, taskSchedules: tonedSchedules}, prefs, now, GENERAL_CHANNEL_ID, true);
+    const t1Payload = payloads.find(p => p.extra?.taskId === 't1');
+    const t3Payload = payloads.find(p => p.extra?.taskId === 't3');
+    expect(t1Payload?.channelId).toBe('al-rabbani-adhan-tone_hijaz_dawn-v2');
+    expect(t1Payload?.extra?.alarmMode).toBe(true);
+    expect(t1Payload?.extra?.rawSound).toBe('tone_hijaz_dawn');
+    expect(t3Payload?.channelId).toBe(SILENT_REMINDER_CHANNEL_ID);
+
+    const parsed = parseStoredState(JSON.stringify({taskSchedules: tonedSchedules}));
+    expect(parsed?.taskSchedules?.t1?.soundId).toBe('tone:hijaz-dawn');
+    expect(parsed?.taskSchedules?.t3?.soundId).toBe('builtin:silent');
   });
 });

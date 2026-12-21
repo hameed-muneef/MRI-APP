@@ -54,11 +54,11 @@ test('monthly completion sync preserves other months, periods and historical sna
   assert.equal(updated.tasks.find(t=>t.id==='next').done,false);
 });
 
-test('numbered weeks handle ISO year boundaries and valid week 53',()=>{
-  assert.equal(parseWeek('2026-W53'),'2026-12-28');
-  assert.deepEqual(weekDays(parseWeek('2026-W53')),['2026-12-28','2026-12-29','2026-12-30','2026-12-31','2027-01-01','2027-01-02','2027-01-03']);
-  assert.equal(parseWeek('2027-W01'),'2027-01-04');
-  for(const invalid of ['2025-W53','2026-W00','2026-W54','bad','2026-W1'])assert.equal(parseWeek(invalid),undefined);
+test('numbered weeks handle Saturday–Friday year boundaries and valid week 53',()=>{
+  assert.equal(parseWeek('2024-W53'),'2024-12-28');
+  assert.deepEqual(weekDays(parseWeek('2024-W53')),['2024-12-28','2024-12-29','2024-12-30','2024-12-31','2025-01-01','2025-01-02','2025-01-03']);
+  assert.equal(parseWeek('2025-W01'),'2025-01-04');
+  for(const invalid of ['2025-W53','2026-W53','2026-W00','2026-W54','bad','2026-W1'])assert.equal(parseWeek(invalid),undefined);
 });
 test('only tasks explicitly scheduled on the matching date appear in daily planning',()=>{
   const start=parseWeek('2026-W43');
@@ -66,7 +66,7 @@ test('only tasks explicitly scheduled on the matching date appear in daily plann
   const tasks=[scheduled,scheduleTask({...task,id:'no-day'},start),{...task,id:'legacy'},scheduleTask({...task,id:'tomorrow'},start,'2026-10-25')];
   assert.deepEqual(weeklyTasksForDate(tasks,'2026-10-24'),[scheduled]);
   assert.equal(weeklyTasksForDate(tasks,'2027-10-24').length,0);
-  assert.equal(scheduleTask(task,start,'2026-10-30').scheduledDate,undefined);
+  assert.equal(scheduleTask(task,start,'2026-10-31').scheduledDate,undefined);
   assert.deepEqual(weeklyTasksForDate(JSON.parse(JSON.stringify(tasks)),'2026-10-24'),[scheduled]);
 });
 test('editing any period preserves tasks in every other period and other weeks',()=>{

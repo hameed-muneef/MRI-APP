@@ -140,10 +140,10 @@ export const WORD_MEANINGS_PROVIDER = 'بيانات مدمجة على الجها
 
 export type WordMeaning = { word: string; meaning: string };
 
-type WordMeaningsData = Record<string, [string, string][]>;
+export type WordMeaningsData = Record<string, [string, string][]>;
 
 let wordMeaningsPromise: Promise<WordMeaningsData> | null = null;
-function loadWordMeanings(): Promise<WordMeaningsData> {
+export function loadAllWordMeanings(): Promise<WordMeaningsData> {
   if (!wordMeaningsPromise) {
     wordMeaningsPromise = fetch('/quran/word-meanings-ar.json')
       .then((res) => {
@@ -160,7 +160,7 @@ function loadWordMeanings(): Promise<WordMeaningsData> {
 
 /** شروح كلمات الآية من بيانات المصدر المدمجة؛ تُعرض بنص كلمات المصدر نفسه، بلا محاذاة آليّة مع نص الآية. */
 export async function fetchWordMeanings(verseKey: string): Promise<WordMeaning[] | null> {
-  const data = await loadWordMeanings();
+  const data = await loadAllWordMeanings();
   const rows = data[verseKey];
   if (!rows || rows.length === 0) return null;
   return rows.map(([word, meaning]) => ({ word, meaning }));

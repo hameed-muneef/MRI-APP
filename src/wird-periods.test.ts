@@ -24,4 +24,13 @@ describe('dhikr period rollover', () => {
     expect(changeWirdCount(original, 'wird', 10, now)[0].count).toBe(40);
     expect(changeWirdCount(original, 'wird', -100, now)[0].count).toBe(0);
   });
+  it('rolls weekly wirds over on Saturday and keeps Saturday through Friday in the same week', () => {
+    const fri = new Date(2026, 10, 20, 23, 59);
+    const sat = new Date(2026, 10, 21, 0, 1);
+    const nextFri = new Date(2026, 10, 27, 23, 59);
+    const nextSat = new Date(2026, 10, 28, 0, 1);
+    expect(periodKey('weekly', fri)).not.toBe(periodKey('weekly', sat));
+    expect(periodKey('weekly', sat)).toBe(periodKey('weekly', nextFri));
+    expect(periodKey('weekly', nextFri)).not.toBe(periodKey('weekly', nextSat));
+  });
 });

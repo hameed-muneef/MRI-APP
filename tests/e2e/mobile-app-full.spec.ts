@@ -41,30 +41,35 @@ test.describe('Full Mobile App Walkthrough (All Views & Scenarios)', () => {
 
     // 1. Home dashboard & cards
     await expect(page.locator('.hero')).toBeVisible();
-    await expect(page.locator('.home-today-entry')).toBeVisible();
+    await expect(page.locator('.home-today-entry.home-today-list')).toBeVisible();
     await expect(page.locator('.feature-card', { hasText: 'المساجد القريبة' })).toBeVisible();
 
     // 2. Today Tasks -> verify view & overflow
-    await page.locator('.home-today-entry').click();
-    await expect(page.locator('h1', { hasText: 'مركز المهام' })).toBeVisible();
+    await page.locator('.home-today-entry.home-today-list').click();
+    await expect(page.locator('h1.agenda-header-line')).toBeVisible();
+    await expect(page.locator('.agenda-period-tabs')).toBeVisible();
     await assertNoPageOverflow(page, 'tasks');
 
     // 3. Mobile nav -> حياتي (Day Planner) -> week / month / goals
-    await page.locator('.mobile-nav button', { hasText: 'حياتي' }).click();
-    await expect(page.locator('.crumb strong')).toContainText('يومي مع الله');
+    await page.locator('.mobile-nav button', { hasText: 'الرئيسية' }).click();
+    await page.getByRole('button', { name: /يومي مع الله/ }).first().click();
+    await expect(page.locator('.crumb strong')).toHaveText('حياتي مع الله');
+    await page.getByRole('button', { name: 'تخطيط يومي' }).click();
+    await page.getByRole('button', { name: 'ابدأ تخطيط يومك' }).click();
+    await expect(page.locator('.day-plan-content')).toBeVisible();
     await assertNoPageOverflow(page, 'day');
 
-    await page.locator('.crumb-home').click();
+    await page.getByRole('button',{name:'العودة إلى الصفحة السابقة'}).first().click();
     await page.locator('.feature-card', { hasText: 'أسبوعي مع الله' }).click();
     await expect(page.locator('.crumb strong')).toContainText('أسبوعي مع الله');
     await assertNoPageOverflow(page, 'week');
 
-    await page.locator('.crumb-home').click();
+    await page.getByRole('button',{name:'العودة إلى الصفحة السابقة'}).first().click();
     await page.locator('.feature-card', { hasText: 'شهري مع الله' }).click();
     await expect(page.locator('.crumb strong')).toContainText('شهري مع الله');
     await assertNoPageOverflow(page, 'month');
 
-    await page.locator('.crumb-home').click();
+    await page.getByRole('button',{name:'العودة إلى الصفحة السابقة'}).first().click();
     await page.locator('.feature-card', { hasText: 'المؤمن القوي' }).click();
     await expect(page.locator('.crumb strong')).toContainText('المؤمن القوي');
     await assertNoPageOverflow(page, 'goals');
@@ -101,11 +106,12 @@ test.describe('Full Mobile App Walkthrough (All Views & Scenarios)', () => {
     await expect(page.locator('.haramain')).toBeVisible();
     await assertNoPageOverflow(page, 'haramain');
 
-    // 8. Accountability (reflect) + Wirds (زكِّ نفسك)
-    const reflectBtn = page.locator('.mobile-nav button', { hasText: 'المحاسبة' });
+    // 8. Accountability (reflect) + Wirds (زكِّ نفسك) - reached from the home page
+    await page.locator('.mobile-nav button', { hasText: 'الرئيسية' }).click();
+    const reflectBtn = page.getByRole('button', { name: /حاسب نفسك/ }).first();
     await reflectBtn.scrollIntoViewIfNeeded();
     await reflectBtn.click();
-    await expect(page.locator('.crumb strong')).toContainText('محاسبة النفس');
+    await expect(page.locator('.crumb strong')).toContainText('حاسب نفسك');
     await assertNoPageOverflow(page, 'reflect');
 
     const wirdEntry = page.locator('button', { hasText: 'زكِّ نفسك' }).first();
@@ -169,7 +175,7 @@ test.describe('Full Mobile App Walkthrough (All Views & Scenarios)', () => {
     await expect(page.locator('.mosque-card').first()).toBeVisible();
 
     // Radius change & travel mode toggle work strictly from local memory offline
-    await page.locator('.mosques-radius-group button', { hasText: '3 كم' }).click();
+    await page.locator('.mosques-radius-group button', { hasText: '5 كم' }).click();
     await expect(page.locator('.mosque-card').first()).toBeVisible();
     await page.locator('.mosques-mode-group button', { hasText: 'سيارة' }).click();
     await expect(page.locator('.mosques-mode-group button', { hasText: 'سيارة' })).toHaveAttribute('aria-pressed', 'true');

@@ -1,0 +1,26 @@
+// مولَّد آليًا: node scripts/generate-has-markers.mjs — لا تُعدّله يدويًا.
+// كل صنف هنا يقابل `:has(<الوسيط>)` في CSS؛ src/lib/legacy-has.ts يضيفه للعناصر المطابقة.
+export const HAS_MARKERS: Record<string, string> = {
+  'has-22917405': ".mf-reading-dock.has-mini-player",
+  'has-30a5232b': ".mf-sheet-backdrop",
+  'has-34d8aa3f': ".hifz-actions-docked",
+  'has-3909df78': ".mf-shell",
+  'has-45824088': ".planned-activity-add",
+  'has-46803885': ".feature-copy > span",
+  'has-516b9783': "p",
+  'has-554bbf2b': "[role=\"tab\"]:nth-child(4)",
+  'has-5aadadf2': "> input[type=\"radio\"]",
+  'has-5b2c9a7f': ".qm-workspace",
+  'has-6a9ebf2c': ".day-planner",
+  'has-7daf170f': ".quran-reader",
+  'has-83dfa57f': ".home-date-bar",
+  'has-91e3f774': "> input[type=\"checkbox\"]",
+  'has-92a53630': ".learning-content",
+  'has-975d8d4f': ".today-tasks-view",
+  'has-b4ce26f1': ".mf-reading-dock",
+  'has-c730984b': ".ios-install-backdrop",
+  'has-c9a61050': ".hf-reading",
+  'has-d09b6e44': ".qm-steps",
+  'has-e18b7887': ".mosques-page",
+  'has-f673e485': ".day-planner, .today-tasks-view, .weekly-planner, .strong-goals",
+};

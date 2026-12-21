@@ -10,6 +10,7 @@ vi.mock('./device-location', () => ({
   hasAskedLocation: () => hasAskedLocation(),
   isNativePlatform: () => false,
   openLocationSettings: async () => false,
+  openDeviceLocationSourceSettings: async () => false,
 }));
 
 import {
@@ -171,5 +172,35 @@ describe('central location store', () => {
     expect(p).toBe('denied');
     expect(requestDeviceLocation).not.toHaveBeenCalled();
     expect(getCentralLocationState().status).toBe('denied');
+  });
+
+  it('tracks servicesDisabled when GPS is off and clears it on success', async () => {
+    requestDeviceLocation.mockResolvedValueOnce({
+      ok: false,
+      reason: 'unavailable',
+      message: 'GPS off',
+      servicesDisabled: true,
+    });
+    await ensureCentralLocation();
+    expect(getCentralLocationState().servicesDisabled).toBe(true);
+
+    requestDeviceLocation.mockResolvedValueOnce(OK);
+    await refreshDeviceLocation();
+    expect(getCentralLocationState().servicesDisabled).toBe(false);
+  });
+
+  it('clears stale denied status when permission is later granted in phone settings', async () => {
+    requestDeviceLocation.mockResolvedValueOnce(DENIED);
+    hasAskedLocation.mockReturnValue(true);
+    await ensureCentralLocation();
+    expect(getCentralLocationState().status).toBe('denied');
+    expect(getCentralLocationState().permanentlyDenied).toBe(true);
+
+    checkLocationPermission.mockResolvedValueOnce('granted');
+    const p = await syncCentralLocationPermission();
+    expect(p).toBe('granted');
+    expect(getCentralLocationState().status).toBe('idle');
+    expect(getCentralLocationState().permanentlyDenied).toBe(false);
+    expect(getCentralLocationState().error).toBeNull();
   });
 });

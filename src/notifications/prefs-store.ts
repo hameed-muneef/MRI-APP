@@ -4,6 +4,8 @@
 // الجوال المستقبلية دون تغيير نموذج البيانات.
 
 import {prefsSchema,reminderSchema} from './storage-schema';
+import {noteNotifFailure} from './diagnostics';
+import {migrateKey, setSchemaVersion} from '../storage/versioned';
 import {authClient} from '../auth';
 import {
   DEFAULT_NOTIFICATION_PREFERENCE,
@@ -14,6 +16,11 @@ import {
 
 const PREFS_CACHE = 'rabbani-notif-prefs-v1';
 const REMINDERS_CACHE = 'rabbani-notif-reminders-v1';
+// البند 36: إصدار مخطط هذا المفتاح. يزيد عند أي تغيير في شكل التذكير المحفوظ،
+// وتُشغَّل الترحيلات في readStoredReminders مرة واحدة فقط لكل جهاز.
+const REMINDERS_SCHEMA_VERSION = 1;
+/** مفتاح تخزين التذكيرات، لتتبّع تغييراتها من تبويب آخر عبر حدث storage. */
+export const REMINDERS_STORAGE_KEY = REMINDERS_CACHE;
 
 function storage(): Storage | null {
   try {
@@ -49,6 +56,16 @@ function mergePrefs(stored: unknown, fallback: NotificationPreference): Notifica
   for (const prayer of Object.keys(fallback.prayer_settings) as (keyof NotificationPreference['prayer_settings'])[]) {
     merged.prayer_settings[prayer]={...fallback.prayer_settings[prayer],...value.prayer_settings?.[prayer]};
   }
+  // لا يوجد خيار «داخل التطبيق فقط»: أي قيمة محفوظة قديمة تُرحَّل إلى «النظام + التطبيق» دون المساس بالتعطيل أو الصمت.
+  for (const prayer of Object.keys(merged.prayer_settings) as (keyof NotificationPreference['prayer_settings'])[]) {
+    const s = merged.prayer_settings[prayer];
+    if (s && (s.channel as string) === 'in_app') merged.prayer_settings[prayer] = {...s, channel: 'both'};
+  }
+  const rs = merged.reminder_settings;
+  if (rs) {
+    if ((rs.default_channel as string) === 'in_app') rs.default_channel = 'both';
+    if (rs.task_notifications && (rs.task_notifications.channel as string) === 'in_app') rs.task_notifications = {...rs.task_notifications, channel: 'both'};
+  }
   merged.global_enabled = value.global_enabled !== false;
   merged.dnd_enabled = value.dnd_enabled === true;
   return merged;
@@ -60,6 +77,8 @@ function loadLocalPrefs(): NotificationPreference {
     if (!raw) return DEFAULT_NOTIFICATION_PREFERENCE;
     return mergePrefs(JSON.parse(raw), DEFAULT_NOTIFICATION_PREFERENCE);
   } catch {
+    // إعدادات تالفة أو غير مقروءة: نرجع للافتراضي ونترك أثرًا يراه المستخدم.
+    noteNotifFailure('prefs-read');
     return DEFAULT_NOTIFICATION_PREFERENCE;
   }
 }
@@ -84,6 +103,7 @@ function sanitizeReminder(value: unknown): Reminder | null {
     linked_goal_id: item.linked_goal_id,
     linked_task_id: item.linked_task_id,
     enabled: item.enabled !== false,
+    ...(item.alarm_mode === true ? {alarm_mode: true} : {}),
     snooze_until: typeof item.snooze_until === 'string' ? item.snooze_until : null,
     created_at: typeof item.created_at === 'string' ? item.created_at : new Date().toISOString(),
     updated_at: typeof item.updated_at === 'string' ? item.updated_at : new Date().toISOString(),
@@ -98,17 +118,51 @@ function loadLocalReminders(): Reminder[] {
     if (!Array.isArray(parsed)) return [];
     return parsed.map(sanitizeReminder).filter((item): item is Reminder => item !== null);
   } catch {
+    // تذكيرات غير مقروءة: لا نُظهرها فارغة بصمت.
+    noteNotifFailure('reminders-read');
     return [];
   }
+}
+
+/**
+ * أحدث نسخة محفوظة من التذكيرات، أو null إن تعذّر التخزين.
+ * تُستعمل قبل كل تعديل حتى لا يكتب تبويب قديم فوق تغييرات تبويب آخر.
+ */
+export function readStoredReminders(): Reminder[] | null {
+  if (!storage()) return null;
+  // المرور من طبقة التخزين المُصدَّرة: يثبّت إصدار المخطط، ويشغّل أي ترحيل مسجّل لاحقًا مرة واحدة.
+  // الترحيل الحالي هوية (لا يغيّر الشكل)، فلا يتغيّر أي سلوك موجود.
+  migrateKey(
+    REMINDERS_CACHE,
+    REMINDERS_SCHEMA_VERSION,
+    loadLocalReminders,
+    value => saveLocalReminders((value ?? []) as Reminder[]),
+    (_from, value) => value,
+  );
+  return loadLocalReminders();
 }
 
 function saveLocalReminders(list: Reminder[]): void {
   try {
     storage()?.setItem(REMINDERS_CACHE, JSON.stringify(list.slice(0, 200)));
-  } catch {/* التخزين قد يكون ممتلئًا؛ التذكيرات تبقى في الذاكرة لهذه الجلسة */}
+    setSchemaVersion(REMINDERS_CACHE, REMINDERS_SCHEMA_VERSION);
+  } catch {
+    // التخزين قد يكون ممتلئًا؛ التذكيرات تبقى في الذاكرة لهذه الجلسة، ويُسجَّل الفشل.
+    noteNotifFailure('reminders-save');
+  }
 }
 
 export type PrefsSource = 'cloud' | 'local' | 'unknown';
+
+/**
+ * مدة الغفوة المحفوظة، للقراءة المتزامنة عند بناء حمولة المنبّه الأصلي.
+ * النسخة الأصلية تحتاج الرقم نفسه لتكتبه على زر «تأجيل» وتؤجّل به فعلًا.
+ */
+export function localSnoozeMinutes(): number {
+  const value = loadLocalPrefs().reminder_settings?.snooze_minutes;
+  if (typeof value !== 'number' || !Number.isFinite(value)) return 10;
+  return Math.max(1, Math.min(120, Math.round(value)));
+}
 
 /** يجلب التفضيلات: سحابة أولًا، وإن تعذَّر فالاحتياطي المحلي */
 export async function loadPrefs(): Promise<{prefs: NotificationPreference; source: PrefsSource}> {

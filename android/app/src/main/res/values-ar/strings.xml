@@ -1,0 +1,93 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <!-- هوية التطبيق -->
+    <string name="app_name">الربانيون</string>
+    <string name="title_activity_main">الربانيون</string>
+    <string name="app_subtitle">رفيقك الإيماني اليومي</string>
+
+    <!-- التنقل الرئيسي -->
+    <string name="nav_home">الرئيسية</string>
+    <string name="nav_daily">البرنامج اليومي</string>
+    <string name="nav_prayer_times">مواقيت الصلاة</string>
+    <string name="nav_quran">القرآن</string>
+    <string name="nav_surahs">السور</string>
+    <string name="nav_hifz">الحفظ</string>
+    <string name="nav_hadiths">الأحاديث</string>
+    <string name="nav_adhkar">الأذكار</string>
+    <string name="nav_dua">الدعاء</string>
+    <string name="nav_tasbeeh">التسبيح</string>
+    <string name="nav_sadaqah">الصدقة</string>
+    <string name="nav_zakat">الزكاة</string>
+    <string name="nav_qibla">القبلة</string>
+    <string name="nav_mosques">المساجد القريبة</string>
+    <string name="nav_haramain">بث الحرمين المباشر</string>
+    <string name="nav_goals">أهدافي</string>
+    <string name="nav_settings">الإعدادات</string>
+
+    <!-- اللغة والمظهر -->
+    <string name="language">اللغة</string>
+    <string name="language_arabic">العربية</string>
+    <string name="language_english">English</string>
+    <string name="theme_light">الوضع النهاري</string>
+    <string name="theme_dark">الوضع الليلي</string>
+
+    <!-- الصلوات والأذان -->
+    <string name="prayer_fajr">الفجر</string>
+    <string name="prayer_sunrise">الشروق</string>
+    <string name="prayer_dhuhr">الظهر</string>
+    <string name="prayer_asr">العصر</string>
+    <string name="prayer_maghrib">المغرب</string>
+    <string name="prayer_isha">العشاء</string>
+    <string name="adhan_default_title">حان وقت الصلاة</string>
+    <string name="adhan_service_default_title">أذان الصلاة</string>
+    <string name="adhan_playing_status">جارٍ تشغيل الأذان…</string>
+    <string name="adhan_action_stop">إيقاف الأذان</string>
+    <string name="adhan_test_title">تجربة الأذان</string>
+    <string name="adhan_test_body">صوت تجريبي لاختبار تنبيه الأذان</string>
+    <string name="adhan_error_no_sound">لا يوجد صوت أذان متاح على هذا الجهاز. أعد تثبيت التطبيق أو نزّل صوتًا ثم أعد المحاولة.</string>
+    <string name="adhan_error_no_sound_short">لا يوجد صوت أذان متاح على هذا الجهاز.</string>
+
+    <!-- التذكيرات وأزرار الإشعارات -->
+    <string name="reminder_default_title">تذكير</string>
+    <string name="action_stop">إيقاف</string>
+    <string name="action_snooze_format">تأجيل %1$s د</string>
+
+    <!-- قنوات الإشعارات -->
+    <string name="channel_reminder_alarm_name">منبه التذكير (وضع المنبه)</string>
+    <string name="channel_reminder_alarm_desc">تذكيرات مشغّلة بوضع المنبه: صوت متكرر حتى الإيقاف أو ستين ثانية</string>
+    <string name="channel_reminder_custom_name">تذكيرات بصوت مخصص</string>
+    <string name="channel_reminder_custom_desc">تذكيرات بصوت اخترته من ملفاتك: يشغّله التطبيق مرة واحدة</string>
+    <string name="channel_prayer_silent_name">تذكيرات الصلاة بدون صوت</string>
+    <string name="channel_prayer_silent_desc">تذكيرات قبل وبعد الصلاة الصامتة بدون صوت أو اهتزاز</string>
+    <string name="channel_general_name">تنبيهات عامة</string>
+    <string name="channel_general_desc">تذكيرات وتنبيهات عامة بصوت</string>
+    <string name="channel_background_audio_name">التشغيل الصوتي في الخلفية</string>
+    <string name="channel_background_audio_desc">أدوات التحكم بتلاوة القرآن والأذكار والبث المباشر أثناء إغلاق الشاشة</string>
+    <string name="channel_adhan_silent_name">تنبيه الصلاة بدون صوت</string>
+    <string name="channel_adhan_silent_desc">إشعار وقت الصلاة بدون صوت أو اهتزاز</string>
+    <string name="channel_adhan_playback_name">تشغيل الأذان</string>
+    <string name="channel_adhan_playback_desc">عرض التحكم وإيقاف الأذان أثناء التشغيل</string>
+    <string name="channel_adhan_prefix_tone">تنبيه — %1$s</string>
+    <string name="channel_adhan_prefix_adhan">الأذان — %1$s</string>
+    <string name="channel_adhan_default_tone">تنبيهات بصوت مختار</string>
+    <string name="channel_adhan_default_adhan">تنبيهات الأذان</string>
+    <string name="channel_adhan_desc">تنبيهات مواقيت الصلاة بالصوت المختار</string>
+
+    <!-- التحكم بالصوت في الخلفية والأقسام -->
+    <string name="media_loading_prefix">جارٍ التحميل… • %1$s</string>
+    <string name="media_action_previous">السابق</string>
+    <string name="media_action_pause">إيقاف مؤقت</string>
+    <string name="media_action_play">تشغيل</string>
+    <string name="media_action_next">التالي</string>
+    <string name="media_action_close">إغلاق</string>
+    <string name="media_category_azkar">أذكار المسلم</string>
+    <string name="media_category_haramain">بث الحرمين المباشر</string>
+    <string name="media_category_quran">القرآن الكريم</string>
+
+    <!-- رسائل خطأ الصوت -->
+    <string name="audio_error_no_valid_tracks">لا توجد مقاطع صوتية صالحة للتشغيل.</string>
+    <string name="audio_error_load_failed">تعذر تحميل المقطع الصوتي.</string>
+    <string name="audio_error_start_failed">تعذر بدء التشغيل الصوتي.</string>
+    <string name="audio_error_network_failed">تعذر تشغيل الصوت. تحقق من الاتصال بالإنترنت. (%1$d/%2$d)</string>
+    <string name="audio_error_speed_failed">تعذر تغيير سرعة التشغيل.</string>
+</resources>

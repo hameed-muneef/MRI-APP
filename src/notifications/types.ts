@@ -64,6 +64,8 @@ export type Reminder = {
   linked_goal_id?: string;
   linked_task_id?: string;
   enabled: boolean;
+  /** نمط منبه: رنين متكرر نحو دقيقة على الهاتف حتى الإيقاف أو التأجيل. الافتراضي مغلق. */
+  alarm_mode?: boolean;
   snooze_until?: string | null;
   created_at: string;
   updated_at: string;
@@ -211,8 +213,8 @@ export const DEFAULT_PRAYER_PREFERENCES: Record<PrayerName, {
   channel: NotificationChannel;
 }> = {
   الفجر: {enabled: true, adhan_type: 'full', channel: 'both'},
-  الظهر: {enabled: true, adhan_type: 'short', channel: 'in_app'},
-  العصر: {enabled: true, adhan_type: 'short', channel: 'in_app'},
+  الظهر: {enabled: true, adhan_type: 'short', channel: 'both'},
+  العصر: {enabled: true, adhan_type: 'short', channel: 'both'},
   المغرب: {enabled: true, adhan_type: 'full', remind_after_minutes: 0, channel: 'both'},
   العشاء: {enabled: true, adhan_type: 'full', remind_before_minutes: 10, channel: 'both'},
 };
@@ -249,9 +251,9 @@ export function getTaskNotificationSettings(prefs: NotificationPreference | null
     ? Math.max(0, Math.min(180, Math.round(rawMinutes)))
     : DEFAULT_TASK_NOTIFICATION_SETTINGS.remind_before_minutes;
   const channel: NotificationChannel =
-    raw?.channel === 'in_app' || raw?.channel === 'system' || raw?.channel === 'both'
+    raw?.channel === 'system' || raw?.channel === 'both'
       ? raw.channel
-      : prefs?.reminder_settings?.default_channel ?? DEFAULT_TASK_NOTIFICATION_SETTINGS.channel;
+      : prefs?.reminder_settings?.default_channel === 'system' ? 'system' : 'both';
   return {
     // التفعيل موحّد تحت مفتاح «تفعيل كل الإشعارات والمنبهات»؛ لا مفتاح مستقل للمهام.
     enabled: true,

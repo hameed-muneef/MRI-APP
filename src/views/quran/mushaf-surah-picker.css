@@ -1,0 +1,518 @@
+/* ==========================================================================
+   منتقي السور في المصحف الشريف (القراءة والاستماع) — متناسق مع لغة المصحف
+   Light & Dark parity, RTL & LTR logical properties, zero override hacks.
+   ========================================================================== */
+
+/* 1. زر اختيار السورة المدمج في شريط القراءة العلوي (.mf-meta) */
+html[data-theme] #root .app .mf-shell .mf-meta {
+  gap: 8px;
+}
+
+html[data-theme] #root .app .mf-shell .mf-meta-start {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+html[data-theme] #root .app .mf-shell .mf-surah-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 32px;
+  max-width: 150px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid var(--mf-line);
+  background: var(--mf-card);
+  color: var(--mf-ink);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  flex: 0 1 auto;
+  min-width: 0;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+html[data-theme] #root .app .mf-shell .mf-surah-chip span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+html[data-theme] #root .app .mf-shell .mf-surah-chip svg {
+  flex: 0 0 auto;
+  color: var(--mf-green);
+}
+
+html[data-theme] #root .app .mf-shell .mf-surah-chip:hover {
+  border-color: var(--mf-green);
+  background: var(--mf-green-soft);
+}
+
+html[data-theme] #root .app .mf-shell .mf-meta-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+.mf-meta-full {
+  display: inline;
+}
+
+.mf-meta-short {
+  display: none;
+}
+
+@media (max-width: 460px) {
+  .mf-meta-full {
+    display: none;
+  }
+  .mf-meta-short {
+    display: inline;
+  }
+  html[data-theme] #root .app .mf-shell .mf-surah-chip {
+    max-width: 132px;
+    padding: 0 8px;
+    font-size: 12px;
+  }
+}
+
+/* 2. زر اختيار السورة داخل بطاقة المشغّل وإعدادات الاستماع */
+html[data-theme] #root .app .mf-shell .mf-player-surah-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  max-width: 100%;
+  min-height: 44px;
+  padding: 4px 14px;
+  margin-inline: auto;
+  border-radius: 14px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--mf-ink);
+  font: inherit;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+html[data-theme] #root .app .mf-shell .mf-player-surah-btn:hover {
+  background: var(--mf-green-soft);
+  border-color: var(--mf-line);
+}
+
+html[data-theme] #root .app .mf-shell .mf-player-surah-btn h2 {
+  margin: 0;
+  font-size: 25px;
+  font-weight: 700;
+  color: var(--mf-ink);
+  line-height: 1.3;
+}
+
+html[data-theme] #root .app .mf-shell .mf-player-surah-btn svg {
+  flex: 0 0 auto;
+  color: var(--mf-green);
+}
+
+html[data-theme] #root .app .mf-shell .mf-surah-field-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--mf-line);
+  background: var(--mf-card);
+  color: var(--mf-ink);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  text-align: start;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+html[data-theme] #root .app .mf-shell .mf-surah-field-btn:hover {
+  border-color: var(--mf-green);
+  background: var(--mf-green-soft);
+}
+
+html[data-theme] #root .app .mf-shell .mf-surah-field-main {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  overflow: hidden;
+}
+
+html[data-theme] #root .app .mf-shell .mf-surah-field-num {
+  display: inline-grid;
+  place-items: center;
+  min-width: 28px;
+  height: 26px;
+  padding: 0 6px;
+  border-radius: 8px;
+  background: var(--mf-green-soft);
+  color: var(--mf-green);
+  font-size: 12.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  flex: 0 0 auto;
+}
+
+html[data-theme] #root .app .mf-shell .mf-surah-field-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+html[data-theme] #root .app .mf-shell .mf-surah-field-btn svg {
+  flex: 0 0 auto;
+  color: var(--mf-muted);
+}
+
+/* 3. ورقة اختيار السور السفلية (Searchable Bottom Sheet) */
+.mf-surah-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1280;
+  background: rgba(15, 28, 23, 0.45);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 12px 8px 0;
+}
+
+html[data-theme] #root .app .mf-surah-sheet {
+  width: min(520px, 100%);
+  max-height: 82dvh;
+  display: flex;
+  flex-direction: column;
+  border-radius: 22px 22px 0 0;
+  background: #fffdf8;
+  color: #17241f;
+  border: 1px solid #e3dac4;
+  border-bottom: 0;
+  box-shadow: 0 -10px 32px rgba(15, 36, 28, 0.22);
+  overflow: hidden;
+  animation: mf-slideup 160ms ease-out;
+}
+
+html[data-theme='dark'] #root .app .mf-surah-sheet {
+  background: #182823;
+  color: #f1efe5;
+  border-color: #2f4d42;
+  box-shadow: 0 -12px 36px rgba(0, 0, 0, 0.52);
+}
+
+html[data-theme] #root .app .mf-surah-sheet-head {
+  flex: 0 0 auto;
+  display: grid;
+  gap: 10px;
+  padding: 10px 14px 12px;
+  border-bottom: 1px solid #ece4d0;
+}
+
+html[data-theme='dark'] #root .app .mf-surah-sheet-head {
+  border-bottom-color: #294239;
+}
+
+html[data-theme] #root .app .mf-surah-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+html[data-theme] #root .app .mf-surah-title-row > div {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+html[data-theme] #root .app .mf-surah-title-row strong {
+  font-size: 16px;
+  font-weight: 800;
+  color: #17241f;
+}
+
+html[data-theme='dark'] #root .app .mf-surah-title-row strong {
+  color: #f1efe5;
+}
+
+html[data-theme] #root .app .mf-surah-title-row span {
+  font-size: 12px;
+  color: #5e6e67;
+}
+
+html[data-theme='dark'] #root .app .mf-surah-title-row span {
+  color: #a8bdb6;
+}
+
+html[data-theme] #root .app .mf-surah-close {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  border: 1px solid #e3dac4;
+  background: #f6f1e4;
+  color: #17241f;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex: 0 0 auto;
+}
+
+html[data-theme='dark'] #root .app .mf-surah-close {
+  border-color: #355449;
+  background: #20352f;
+  color: #f1efe5;
+}
+
+html[data-theme] #root .app .mf-surah-search-wrap {
+  position: relative;
+  display: block;
+}
+
+html[data-theme] #root .app .mf-surah-search-icon {
+  position: absolute;
+  top: 50%;
+  inset-inline-start: 12px;
+  transform: translateY(-50%);
+  color: #1e6b52;
+  pointer-events: none;
+  z-index: 1;
+}
+
+html[data-theme='dark'] #root .app .mf-surah-search-icon {
+  color: #7fd2ae;
+}
+
+html[data-theme] #root .app .mf-surah-search-input {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 44px;
+  padding-block: 9px;
+  padding-inline-start: 38px;
+  padding-inline-end: 58px;
+  border-radius: 12px;
+  border: 1.5px solid #d7ceb6;
+  color: #17241f;
+  font: inherit;
+  font-size: 14.5px;
+}
+
+html[data-theme] #root .app .mf-surah-search-input:focus {
+  outline: none;
+  border-color: #1e6b52;
+  box-shadow: 0 0 0 3px rgba(30, 107, 82, 0.14);
+}
+
+html[data-theme='dark'] #root .app .mf-surah-search-input {
+  border-color: #3a5c50;
+  color: #f1efe5;
+}
+
+html[data-theme='dark'] #root .app .mf-surah-search-input:focus {
+  border-color: #7fd2ae;
+  box-shadow: 0 0 0 3px rgba(127, 210, 174, 0.16);
+}
+
+html[data-theme] #root .app .mf-surah-search-clear {
+  position: absolute;
+  top: 50%;
+  inset-inline-end: 8px;
+  transform: translateY(-50%);
+  border: 0;
+  background: transparent;
+  color: #5e6e67;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  padding: 6px 8px;
+  cursor: pointer;
+  z-index: 1;
+}
+
+html[data-theme='dark'] #root .app .mf-surah-search-clear {
+  color: #a8bdb6;
+}
+
+html[data-theme] #root .app .mf-surah-sheet-body {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 10px 12px max(18px, env(safe-area-inset-bottom, 0px));
+}
+
+html[data-theme] #root .app .mf-surah-empty {
+  margin: 24px 8px;
+  text-align: center;
+  font-size: 14px;
+  color: #5e6e67;
+}
+
+html[data-theme='dark'] #root .app .mf-surah-empty {
+  color: #a8bdb6;
+}
+
+html[data-theme] #root .app .mf-surah-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+
+html[data-theme] #root .app .mf-surah-row {
+  width: 100%;
+  min-height: 56px;
+  padding: 8px 11px;
+  border-radius: 13px;
+  border: 1px solid #ede6d6;
+  background: #ffffff;
+  color: #17241f;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  text-align: start;
+  font: inherit;
+  cursor: pointer;
+  transition: background-color 0.14s ease, border-color 0.14s ease;
+}
+
+html[data-theme='dark'] #root .app .mf-surah-row {
+  border-color: #274037;
+  background: #1f332d;
+  color: #f1efe5;
+}
+
+html[data-theme] #root .app .mf-surah-row:hover {
+  border-color: #1e6b52;
+  background: #f1f7f4;
+}
+
+html[data-theme='dark'] #root .app .mf-surah-row:hover {
+  border-color: #7fd2ae;
+  background: #253e36;
+}
+
+html[data-theme] #root .app .mf-surah-row.is-current {
+  border-color: #1e6b52;
+  background: #e9f2ee;
+}
+
+html[data-theme='dark'] #root .app .mf-surah-row.is-current {
+  border-color: #7fd2ae;
+  background: rgba(127, 210, 174, 0.16);
+}
+
+html[data-theme] #root .app .mf-surah-row.is-unavailable {
+  opacity: 0.68;
+}
+
+html[data-theme] #root .app .mf-surah-num {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  background: #f6f0e1;
+  border: 1px solid #e2d4b0;
+  color: #7a5a12;
+  font-size: 13px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+html[data-theme='dark'] #root .app .mf-surah-num {
+  background: rgba(232, 207, 138, 0.1);
+  border-color: rgba(232, 207, 138, 0.28);
+  color: #e8cf8a;
+}
+
+html[data-theme] #root .app .mf-surah-row.is-current .mf-surah-num {
+  background: #1e6b52;
+  border-color: #1e6b52;
+  color: #ffffff;
+}
+
+html[data-theme='dark'] #root .app .mf-surah-row.is-current .mf-surah-num {
+  background: #7fd2ae;
+  border-color: #7fd2ae;
+  color: #0f2822;
+}
+
+html[data-theme] #root .app .mf-surah-info {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+
+html[data-theme] #root .app .mf-surah-info strong {
+  font-size: 15px;
+  font-weight: 700;
+  color: #17241f;
+  line-height: 1.35;
+}
+
+html[data-theme='dark'] #root .app .mf-surah-info strong {
+  color: #f1efe5;
+}
+
+html[data-theme] #root .app .mf-surah-info small {
+  font-size: 12px;
+  color: #5e6e67;
+  line-height: 1.4;
+}
+
+html[data-theme='dark'] #root .app .mf-surah-info small {
+  color: #a8bdb6;
+}
+
+html[data-theme] #root .app .mf-surah-offline-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: #17703f;
+  font-weight: 700;
+}
+
+html[data-theme='dark'] #root .app .mf-surah-offline-tag {
+  color: #7fd2ae;
+}
+
+html[data-theme] #root .app .mf-surah-unavail-tag {
+  color: #8a5a00;
+  font-weight: 600;
+}
+
+html[data-theme='dark'] #root .app .mf-surah-unavail-tag {
+  color: #e8c47a;
+}
+
+html[data-theme] #root .app .mf-surah-end {
+  flex: 0 0 auto;
+  color: #1e6b52;
+  display: inline-flex;
+  align-items: center;
+}
+
+html[data-theme='dark'] #root .app .mf-surah-end {
+  color: #7fd2ae;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-theme] #root .app .mf-surah-sheet {
+    animation: none;
+  }
+}

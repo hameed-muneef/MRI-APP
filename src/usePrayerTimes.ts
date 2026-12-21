@@ -35,6 +35,26 @@ export default function usePrayerTimes(enabled: boolean, saved?: PrayerLocation)
   const [prayers,setPrayers] = useState<Record<string,string>>({});
   const [status,setStatus] = useState('');
   const [loading,setLoading] = useState(false);
+  const [centralCoords,setCentralCoords] = useState<{latitude:number;longitude:number}|null>(null);
+
+  useEffect(()=>{
+    let active=true;
+    let unsub:(()=>void)|undefined;
+    void import('./lib/location-store').then(({getCentralLocationState,subscribeCentralLocation})=>{
+      if(!active) return;
+      const sync=(coords:{latitude:number;longitude:number}|null)=>{
+        setCentralCoords(prev=>{
+          if(!coords) return prev ? null : prev;
+          if(prev && prev.latitude===coords.latitude && prev.longitude===coords.longitude) return prev;
+          return {latitude:coords.latitude,longitude:coords.longitude};
+        });
+      };
+      sync(getCentralLocationState().coords);
+      unsub=subscribeCentralLocation(next=>sync(next.coords));
+    }).catch(()=>{/* ignore */});
+    return ()=>{active=false;unsub?.()};
+  },[]);
+
   useEffect(()=>{
     const check = ()=>setContext(old=>{
       const date=prayerDate(), zone=Intl.DateTimeFormat().resolvedOptions().timeZone;
@@ -47,11 +67,13 @@ export default function usePrayerTimes(enabled: boolean, saved?: PrayerLocation)
     return ()=>{clearInterval(timer);window.removeEventListener('focus',check);document.removeEventListener('visibilitychange',onVis)};
   },[]);
   const savedKey=saved?prayerLocationKey(saved):'';
+  const centralKey=centralCoords?`coords:${centralCoords.latitude.toFixed(3)},${centralCoords.longitude.toFixed(3)},${context.zone}`:'';
   useEffect(()=>{
     if(!enabled) return;
     let active=true;
+    const cacheZone=saved?savedKey:(centralKey||context.zone);
     if(!attempt){
-      const cached=loadPrayerTimesCache({date:context.date,zone:saved?savedKey:context.zone});
+      const cached=loadPrayerTimesCache({date:context.date,zone:cacheZone});
       if(cached){
         setPrayers(cached.times);
         setStatus(saved?`مواقيت ${saved.name} محفوظة محليًا · ${context.date}`:`مواقيت اليوم محفوظة محليًا · ${context.date} · توقيت الجهاز: ${context.zone}`);
@@ -59,29 +81,29 @@ export default function usePrayerTimes(enabled: boolean, saved?: PrayerLocation)
         return ()=>{active=false};
       }
     }
-    setPrayers({});
     setLoading(true);
     const fail=(message:string)=>{if(active){setStatus(message);setLoading(false)}};
-    const store=(times:Record<string,string>,cacheZone:string,label:string)=>{
+    const store=(times:Record<string,string>,targetCacheZone:string,label:string)=>{
       if(!active)return;
       setPrayers(times);
-      try{localStorage.setItem(CACHE_KEY,JSON.stringify({date:context.date,zone:cacheZone,times}))}catch{}
+      try{localStorage.setItem(CACHE_KEY,JSON.stringify({date:context.date,zone:targetCacheZone,times}))}catch{}
       setStatus(label);
       setLoading(false);
     };
-    const computeLocally=async(loc:PrayerLocation,cacheZone:string,label:string):Promise<boolean>=>{
+    const computeLocally=async(loc:PrayerLocation,targetCacheZone:string,label:string):Promise<boolean>=>{
       try{
         const {computeDayPrayerStrings,defaultMethodForCoordinates,mapAlAdhanMadhab,mapAlAdhanMethod}=await import('./lib/prayer-schedule');
         const method=loc.method===undefined?defaultMethodForCoordinates(loc.latitude,loc.longitude):mapAlAdhanMethod(loc.method);
         const times=computeDayPrayerStrings(
-          {latitude:loc.latitude,longitude:loc.longitude},
+          // القاعدة المختارة تُمرَّر كما هي، وإلا اختلف المعروض عن المسلَّح في خطوط العرض العالية.
+          {latitude:loc.latitude,longitude:loc.longitude,highLatitude:loc.highLatitude},
           new Date(),
           method,
           mapAlAdhanMadhab(loc.school),
           loc.timezone,
         );
         if(Object.keys(times).length>=5){
-          store(times,cacheZone,label);
+          store(times,targetCacheZone,label);
           return true;
         }
       }catch{/* fall through to the message below */}
@@ -92,22 +114,32 @@ export default function usePrayerTimes(enabled: boolean, saved?: PrayerLocation)
       void computeLocally(saved,savedKey,label).then(ok=>{
         if(!ok) fail('تعذر حساب المواقيت لهذا الموقع. اختر مدينة أخرى أو أدخل المواقيت يدويًا.');
       });
+    } else if(centralCoords && !attempt){
+      // نملك إحداثيات صالحة بالفعل من المخزن المركزي: نحسب المواقيت فورًا على الجهاز
+      // دون انتظار مستشعر GPS الذي قد يتأخر داخل المباني.
+      const loc:PrayerLocation={name:'موقعي',country:'',latitude:centralCoords.latitude,longitude:centralCoords.longitude,timezone:context.zone};
+      const label=`مواقيت اليوم حسب موقعك · ${context.date} · توقيت الجهاز: ${context.zone} · محسوبة على جهازك`;
+      void computeLocally(loc,centralKey||context.zone,label).then(ok=>{
+        if(!ok&&active) fail('تعذر حساب المواقيت. ابحث عن مدينتك أدناه أو أدخل المواقيت يدويًا.');
+      });
     } else {
       setStatus('جارٍ تحديد موقعك من الجهاز…');
       const advice='ابحث عن مدينتك أدناه أو أدخل المواقيت يدويًا.';
       void (async () => {
         // المخزن المركزي: طلب واحد مشترك مع القبلة والمساجد وبقية الأجزاء،
         // ويستخدم الموقع اليدوي المشترك إن اختاره المستخدم.
-        const {ensureCentralLocation}=await import('./lib/location-store');
+        const {ensureCentralLocation,getCentralLocationState}=await import('./lib/location-store');
         const res=await ensureCentralLocation({timeout:10000});
         if(!active) return;
-        if(!res.ok){ fail(`${res.message} ${advice}`); return; }
-        const loc:PrayerLocation={name:'موقعي',country:'',latitude:res.coords.latitude,longitude:res.coords.longitude,timezone:context.zone};
+        const coords=res.ok?res.coords:getCentralLocationState().coords;
+        if(!coords){ fail(`${res.ok?'':res.message} ${advice}`.trim()); return; }
+        const loc:PrayerLocation={name:'موقعي',country:'',latitude:coords.latitude,longitude:coords.longitude,timezone:context.zone};
+        const targetZone=`coords:${coords.latitude.toFixed(3)},${coords.longitude.toFixed(3)},${context.zone}`;
         const label=`مواقيت اليوم حسب موقعك · ${context.date} · توقيت الجهاز: ${context.zone} · محسوبة على جهازك`;
-        void computeLocally(loc,context.zone,label).then(ok=>{ if(!ok&&active) fail(`تعذر حساب المواقيت. ${advice}`); });
+        void computeLocally(loc,targetZone,label).then(ok=>{ if(!ok&&active) fail(`تعذر حساب المواقيت. ${advice}`); });
       })();
     }
     return ()=>{active=false};
-  },[enabled,context,attempt,savedKey]);
+  },[enabled,context,attempt,savedKey,centralKey]);
   return {prayers,status,loading,refresh:()=>setAttempt(value=>value+1)};
 }

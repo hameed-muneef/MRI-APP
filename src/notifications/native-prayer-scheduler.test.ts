@@ -6,6 +6,7 @@ import {
   buildNativeReminderPayloads,
   channelIdForRawSound,
   GENERAL_CHANNEL_ID,
+  SILENT_REMINDER_CHANNEL_ID,
 } from './native-prayer-scheduler';
 import { DEFAULT_NOTIFICATION_PREFERENCE, type NotificationPreference, type Reminder } from './types';
 import type { PrayerLocation } from '../prayer-location';
@@ -104,13 +105,15 @@ describe('buildNativePrayerPayloads', () => {
     ).toEqual([]);
   });
 
-  it('skips prayers marked silent or disabled and keeps before/after reminders properly routed', () => {
+  it('silent prayers still arm a no-audio device alarm; disabled are skipped and keeps before/after reminders properly routed', () => {
     const now = new Date(2026, 10, 20, 0, 10, 0);
     const prefs = makePrefs();
     prefs.prayer_settings['الفجر'] = {
       ...prefs.prayer_settings['الفجر'],
       enabled: true,
       adhan_type: 'silent',
+      remind_before_minutes: 10,
+      remind_after_minutes: 5,
     };
     prefs.prayer_settings['العصر'] = {
       ...prefs.prayer_settings['العصر'],
@@ -139,9 +142,19 @@ describe('buildNativePrayerPayloads', () => {
     });
 
     const fajr = payloads.filter((p) => p.extra?.prayer === 'Fajr');
-    expect(fajr).toEqual([]);
+    expect(fajr.length).toBeGreaterThan(0);
+    expect(fajr.some((p) => p.extra?.eventType === 'before' || p.extra?.eventType === 'after')).toBe(true); // before/after reminders ARE delivered for silent prayers
+    expect(fajr.filter((p) => p.extra?.eventType !== 'at').every((p) => p.channelId === SILENT_REMINDER_CHANNEL_ID)).toBe(true); // silent channel: no sound, no vibration
+    const fajrExtra = fajr.filter((p) => p.extra?.eventType !== 'at');
+    expect(fajrExtra.some((p) => p.extra?.eventType === 'before') && fajrExtra.some((p) => p.extra?.eventType === 'after')).toBe(true);
+    const disabledPrefs = JSON.parse(JSON.stringify(prefs));
+    disabledPrefs.prayer_settings['الفجر'].enabled = false;
+    expect(buildNativePrayerPayloads({ location: MAKKAH, prefs: disabledPrefs, days: 7, now, generalChannelId: GENERAL_CHANNEL_ID, exactAlarm: false, defaultAdhanId: 'almulla' }).filter((p) => p.extra?.prayer === 'Fajr')).toEqual([]); // fully off stays off
+    const silentAlarms = buildNativeAdhanAlarmInputs({ location: MAKKAH, prefs, days: 7, now }).filter((a) => a.prayerKey.endsWith(':fajr') || a.prayerKey.toLowerCase().endsWith(':fajr'));
+    expect(silentAlarms.length).toBeGreaterThan(0);
+    expect(silentAlarms.every((a) => a.adhanType === 'silent' && !a.body.includes('·'))).toBe(true);
     const asr = payloads.filter((p) => p.extra?.prayer === 'Asr');
-    expect(asr).toEqual([]);
+    expect(asr.length).toBeGreaterThan(0); // in_app القديمة لا تُسقط تنبيه الجهاز
 
     const dhuhrMain = payloads.filter((p) => p.extra?.prayer === 'Dhuhr' && p.extra?.eventType === 'at');
     const dhuhrBefore = payloads.filter((p) => p.extra?.prayer === 'Dhuhr' && p.extra?.eventType === 'before');
@@ -209,7 +222,7 @@ describe('buildNativeReminderPayloads', () => {
     expect(payloads[0].channelId).toBe(GENERAL_CHANNEL_ID);
   });
 
-  it('skips native scheduling when reminder default_channel is in_app only', () => {
+  it('still schedules a device notification when a legacy default_channel in_app reaches the builder', () => {
     const now = new Date(2026, 10, 20, 6, 0, 0);
     const prefs = makePrefs({
       reminder_settings: {
@@ -218,7 +231,7 @@ describe('buildNativeReminderPayloads', () => {
         snooze_minutes: 10,
       },
     });
-    expect(buildNativeReminderPayloads([baseReminder], prefs, now)).toEqual([]);
+    expect(buildNativeReminderPayloads([baseReminder], prefs, now).length).toBeGreaterThan(0);
   });
 });
 
@@ -243,6 +256,6 @@ it('mastery native payloads honor preferences and stable IDs without private lea
  const now=new Date(2026,10,23,7),root=createEmptyMasteryState(now);root.schedules=[{passageId:'x',dueDate:'2026-11-23',timezone:'UTC',intervalIndex:0,lapses:0,deferrals:[],updatedAt:''}];
  const source:Reminder={id:'quran-mastery-daily-review',user_id:'',title:'Review',scheduled_at:new Date(2026,10,23,9).toISOString(),recurrence:'daily',category:'worship',enabled:true,created_at:'',updated_at:''};
  const expanded=nativeMasteryReminders([source],root,now),prefs=makePrefs();const a=buildNativeReminderPayloads(expanded,prefs,now);expect(a.length).toBeGreaterThan(0);expect(a.map(x=>x.id)).toEqual(buildNativeReminderPayloads(expanded,prefs,now).map(x=>x.id));expect(new Set(a.map(x=>x.id)).size).toBe(a.length);
- expect(buildNativeReminderPayloads(expanded,makePrefs({global_enabled:false}),now)).toEqual([]);expect(buildNativeReminderPayloads(expanded,makePrefs({dnd_enabled:true}),now)).toEqual([]);expect(buildNativeReminderPayloads(expanded,makePrefs({categories:{...prefs.categories,worship:false}}),now)).toEqual([]);expect(buildNativeReminderPayloads(expanded,makePrefs({reminder_settings:{...prefs.reminder_settings,default_channel:'in_app'}}),now)).toEqual([]);
+ expect(buildNativeReminderPayloads(expanded,makePrefs({global_enabled:false}),now)).toEqual([]);expect(buildNativeReminderPayloads(expanded,makePrefs({dnd_enabled:true}),now)).toEqual([]);expect(buildNativeReminderPayloads(expanded,makePrefs({categories:{...prefs.categories,worship:false}}),now)).toEqual([]);expect(buildNativeReminderPayloads(expanded,makePrefs({reminder_settings:{...prefs.reminder_settings,default_channel:'in_app'}}),now).length).toBeGreaterThan(0);
  const quiet=makePrefs({quiet_hours:{enabled:true,start:'00:00',end:'23:59'}});expect(buildNativeReminderPayloads(expanded,quiet,now)).toEqual([]);
 });

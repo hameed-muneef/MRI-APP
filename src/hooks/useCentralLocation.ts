@@ -8,6 +8,7 @@ import {
   ensureCentralLocation,
   getCentralLocationState,
   openCentralLocationSettings,
+  openCentralLocationSourceSettings,
   refreshDeviceLocation,
   setManualLocation,
   subscribeCentralLocation,
@@ -23,6 +24,7 @@ export interface UseCentralLocation extends CentralLocationState {
   setManual: (latitude: number, longitude: number, label: string) => void;
   clearManual: () => void;
   openSettings: () => Promise<boolean>;
+  openLocationSourceSettings: () => Promise<boolean>;
   syncPermission: () => Promise<CentralLocationState['permission']>;
 }
 
@@ -39,6 +41,7 @@ export function useCentralLocation(): UseCentralLocation {
   }, []);
   const clearManual = useCallback(() => clearManualLocation(), []);
   const openSettings = useCallback(() => openCentralLocationSettings(), []);
+  const openLocationSourceSettings = useCallback(() => openCentralLocationSourceSettings(), []);
   const syncPermission = useCallback(() => syncCentralLocationPermission(), []);
-  return { ...state, ensure, refresh, setManual, clearManual, openSettings, syncPermission };
+  return { ...state, ensure, refresh, setManual, clearManual, openSettings, openLocationSourceSettings, syncPermission };
 }

@@ -1,28 +1,33 @@
 /* ============ Page styles (Madinah mushaf) ============ */
-.mf-shell{display:grid}
+.mf-shell{display:flex;flex-direction:column;min-height:100dvh;padding-bottom:calc(66px + env(safe-area-inset-bottom,0px))}
 .mf-pages{max-width:760px;margin:0 auto;position:relative}
 .mf-page{position:relative;background:linear-gradient(180deg,#f7efd9 0%,#f2e4c4 100%);border:1px solid rgba(90,60,20,.25);border-radius:2px;padding:18px clamp(20px,4.5vw,34px) 30px;margin:0 0 16px;box-shadow:0 1px 0 rgba(255,255,255,.6) inset, 0 3px 10px rgba(60,40,10,.1);content-visibility:auto;contain-intrinsic-size:auto 920px;overflow:hidden}
 .mf-page::before{content:'';position:absolute;inset:7px;border:1px solid rgba(90,60,20,.14);pointer-events:none}
-[data-theme="dark"] .mf-page{background:linear-gradient(180deg,#1c2a24 0%,#131e1a 100%);border-color:rgba(255,255,255,.14);box-shadow:0 3px 10px rgba(0,0,0,.45)}
-[data-theme="dark"] .mf-page::before{border-color:rgba(255,255,255,.07)}
-.mf-page-head,.mf-page-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11px;color:#6b4a1f;letter-spacing:.02em;font-family:Tajawal,Arial,sans-serif}
+[data-theme="dark"] .mf-page{background:linear-gradient(180deg,#373C3A 0%,#313634 100%);border-color:rgba(230,198,114,.28);box-shadow:0 4px 14px rgba(0,0,0,.28)}
+[data-theme="dark"] .mf-page::before{border-color:rgba(230,198,114,.16)}
+.mf-page-head,.mf-page-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11px;color:#6b4a1f;letter-spacing:.02em;font-family:Cairo,Tajawal,Arial,sans-serif}
 .mf-page-head{border-bottom:1px solid rgba(90,60,20,.18);padding-bottom:6px;margin-bottom:12px}
+[data-theme="dark"] .mf-page-head{color:#C8C3B6;border-bottom-color:rgba(230,198,114,.18)}
 .mf-page-foot{justify-content:center;margin-top:12px;font-variant-numeric:tabular-nums;color:#6b4a1f;width:34px;height:34px;line-height:34px;margin-inline:auto;border:1px solid rgba(90,60,20,.3);border-radius:50%;font-size:12px;background:rgba(255,255,255,.35)}
-[data-theme="dark"] .mf-page-foot{color:#c9ded6;border-color:rgba(255,255,255,.2);background:rgba(255,255,255,.06)}
+[data-theme="dark"] .mf-page-foot{color:#CEC9BC;border-color:rgba(230,198,114,.28);background:rgba(255,255,255,.06)}
 .mf-page-juz{font-weight:600}
 .mf-page-text{margin:0;font-family:'KFGQPC HAFS Uthmanic Script','Amiri Quran',serif;font-size:1em;line-height:1.85;text-align:justify;text-align-last:center;word-spacing:0;overflow-wrap:break-word;color:#1a1206}
-[data-theme="dark"] .mf-page-text{color:#e8e0cc}
+[data-theme="dark"] .mf-page-text{color:#D6D0C2}
+/* حبر الآيات في الوضع الداكن: ذهب هادئ بدل الأبيض الصارخ.
+   كل آية تحمل role="button"، فيأتي لونها من قاعدة #root .app [role="button"]؛ هذه القاعدة أخصّ منه
+   فتغلبه بلا !important. العلامات وأرقام الآيات لها لونها الخاص ولم تُمس. */
+[data-theme="dark"] #root .app .mf-page-text .mf-ayah{color:#F3EFE4}
 .mf-ayah{cursor:pointer;border-radius:4px;padding:0 1px;transition:background .15s ease}
 .mf-ayah:hover{background:rgba(196,166,74,.18)}
 .mf-ayah.active{background:rgba(196,166,74,.3);box-shadow:inset 0 -1px 0 rgba(196,166,74,.6)}
 .mf-ayah.playing{background:rgba(63,127,109,.22)}
-.mf-marker{font-size:.72em;color:#8a6d24;padding:0 2px;font-family:'KFGQPC HAFS Uthmanic Script','Amiri Quran',serif}
-.mf-sajda{color:#b06a1e;padding:0 3px;font-size:.9em}
+.mf-marker{font-size:.72em;color:#7A5A12;padding:0 2px;font-family:'KFGQPC HAFS Uthmanic Script','Amiri Quran',serif}
+.mf-sajda{color:#8A5516;padding:0 3px;font-size:.9em}
 .mf-surah-band{display:block;margin:14px 0 10px;text-align:center}
-.mf-surah-band-inner{display:inline-block;padding:5px 26px;border-radius:2px;border:1px solid rgba(196,166,74,.6);background:linear-gradient(180deg,rgba(196,166,74,.18),rgba(196,166,74,.08));font-family:Tajawal,Arial,sans-serif;font-size:.62em;letter-spacing:.05em;color:#5a3c10;font-weight:700}
+.mf-surah-band-inner{display:inline-block;padding:5px 26px;border-radius:2px;border:1px solid rgba(196,166,74,.6);background:linear-gradient(180deg,rgba(196,166,74,.18),rgba(196,166,74,.08));font-family:Cairo,Tajawal,Arial,sans-serif;font-size:.62em;letter-spacing:.05em;color:#5a3c10;font-weight:700}
 .mf-basmala{display:block;text-align:center;margin:8px 0 12px;font-size:.88em;color:#2c5347;font-family:'KFGQPC HAFS Uthmanic Script','Amiri Quran',serif}
-[data-theme="dark"] .mf-basmala{color:#c9ded6}
-[data-theme="dark"] .mf-surah-band-inner{color:#e8cf8a}
+[data-theme="dark"] .mf-basmala{color:#C5C2B6}
+[data-theme="dark"] .mf-surah-band-inner{color:#DBC58E}
 .mf-source{max-width:760px;margin:12px auto 0;font-size:11px;line-height:1.9;color:var(--muted,#6b7a74);text-align:center}
 
 /* ============ Control panel ============ */
@@ -106,25 +111,11 @@
   background: #fffdf8;
   color: #1a2a24;
 }
-@media (prefers-color-scheme:dark){
-  :root{--surface:#16241f;--surface-2:#101b18;--border:rgba(255,255,255,.12);--text:#e9f1ee;--muted:#a8bdb6;--primary:#7fd2ae;--on-primary:#0f2822;--primary-dark:#5fb892;--primary-soft:rgba(127,210,174,.12)}
-}
 
-.mf-toolbar{position:sticky;top:0;z-index:30;display:grid;gap:var(--gap);padding:14px 16px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:14px;box-shadow:var(--shadow)}
-.mf-toolbar-head{text-align:center;padding-bottom:8px;border-bottom:1px solid var(--border)}
-.mf-toolbar-title{margin:0;font-size:20px;font-weight:700;color:var(--primary);letter-spacing:-.3px}
-.mf-toolbar-desc{margin:4px 0 0;font-size:12px;color:var(--muted);line-height:1.6}
 
-.mf-grid-3{display:grid;grid-template-columns:1fr;gap:var(--gap)}
-@media (min-width:641px){.mf-grid-3{grid-template-columns:repeat(2,1fr)}}
-@media (min-width:1024px){.mf-grid-3{grid-template-columns:repeat(3,1fr)}}
 
-.mf-section{background:var(--surface-2);border:1px solid var(--border);border-radius:var(--radius);padding:12px;display:grid;gap:8px}
-.mf-sec-title{display:flex;align-items:center;gap:6px;margin:0;font-size:13px;font-weight:700;color:var(--primary);padding-bottom:6px;border-bottom:1px solid var(--border)}
 
-.mf-row{display:grid;gap:8px}
-.mf-row-nav{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
-.mf-row-audio{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
+
 
 .mf-field{display:grid;gap:6px;min-width:0}
 .mf-field-grow{min-width:0}
@@ -137,7 +128,7 @@
 .mf-btn:hover{background:var(--primary-soft)}
 .mf-btn:active{transform:scale(.98)}
 .mf-btn:focus-visible{outline:3px solid var(--primary);outline-offset:2px}
-.mf-btn.primary{background:var(--primary);color:#fff;border-color:var(--primary)}
+.mf-btn.primary{background:var(--primary);color:var(--on-primary,#fff);border-color:var(--primary)}
 .mf-btn.primary:hover{background:var(--primary-dark)}
 .mf-btn.soft{background:var(--primary-soft);color:var(--primary);border-color:transparent}
 .mf-btn.sm{height:36px;padding:0 10px;font-size:13px}
@@ -165,37 +156,16 @@
 .mf-progress{flex:1;max-width:260px;height:8px;border-radius:999px;background:var(--border);overflow:hidden}
 .mf-progress > span{display:block;height:100%;background:var(--primary);transition:width .3s ease}
 
-.mf-bottom-bar{display:none}
-@media (max-width:640px){
-  .mf-bottom-bar{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;position:sticky;bottom:0;padding:8px;background:var(--surface);border-top:1px solid var(--border);border-radius:var(--radius) var(--radius) 0 0;z-index:25}
-  .mf-bottom-bar .mf-btn{height:44px;font-size:12px;flex-direction:column;gap:2px}
-  .mf-grid-3{grid-template-columns:1fr}
-  .mf-reading-grid{grid-template-columns:repeat(2,1fr)}
-  .mf-section{padding:10px}
-  .mf-toolbar select{font-size:16px}
-  .mf-row-nav,.mf-row-audio{grid-template-columns:1fr}
-  .mf-statusbar{flex-direction:column;align-items:stretch;gap:6px}
-  .mf-progress{max-width:none}
-}
-@media (min-width:641px) and (max-width:1023px){
-  .mf-grid-3{grid-template-columns:repeat(2,1fr)}
-  .mf-sec-reading{grid-column:1/-1}
-}
-@media (min-width:1200px){
-  .mf-grid-3{grid-template-columns:repeat(3,1fr);gap:20px}
-}
 @media (prefers-reduced-motion:reduce){
   .mf-btn,.mf-progress > span,.mf-nowplaying{transition:none}
 }
-@media (prefers-color-scheme:dark){
-  :root{--surface:#16241f;--surface-2:#101b18;--border:rgba(255,255,255,.12);--text:#e9f1ee;--muted:#a8bdb6;--primary:#7fd2ae;--on-primary:#0f2822;--primary-dark:#5fb892;--primary-soft:rgba(127,210,174,.12)}
-}
+
 
 /* ============ Sheet (ayah options) ============ */
 .mf-popover-anchor{position:fixed;inset:0;z-index:70;pointer-events:none}
 .mf-popover{position:fixed;z-index:71;max-height:70vh;overflow:auto;background:#fffdf8;color:#1a2a24;border-radius:18px;padding:18px;display:grid;gap:10px;box-shadow:0 8px 30px rgba(0,0,0,.15);pointer-events:auto;animation:mf-pop 150ms ease-out;box-sizing:border-box;width:min(560px,calc(100vw - 32px));max-width:100%;overflow-x:hidden}
 .mf-sheet-backdrop.mf-scrim-light{background:rgba(0,0,0,.15)}
-.mf-sheet-mobile{position:fixed;bottom:0;left:8px;right:8px;max-height:70dvh;overflow:auto;background:#fffdf8;color:#1a2a24;border-radius:18px 18px 0 0;padding:12px 16px 16px;display:grid;gap:10px;box-shadow:0 -8px 30px rgba(0,0,0,.18);padding-bottom:calc(16px + env(safe-area-inset-bottom,0px));animation:mf-slideup 150ms ease-out;box-sizing:border-box;overflow-x:hidden}
+.mf-sheet-mobile{position:fixed;bottom:0;left:8px;right:8px;max-height:80dvh;overflow:auto;background:#fffdf8;color:#1a2a24;border-radius:18px 18px 0 0;padding:12px 16px 16px;display:grid;gap:10px;box-shadow:0 -8px 30px rgba(0,0,0,.18);padding-bottom:calc(16px + env(safe-area-inset-bottom,0px));animation:mf-slideup 150ms ease-out;box-sizing:border-box;overflow-x:hidden}
 .mf-drag-handle{width:40px;height:4px;border-radius:999px;background:var(--border);margin:0 auto 8px}
 /* ورقة العلامات/الختمة: خلفية فاتحة دائمًا (كانت شفافة في الوضع الداكن عندما
    يكون نظام التشغيل فاتحًا، فتظهر الأسماء داكنة على الصفحة الداكنة). */
@@ -205,12 +175,20 @@
 .mf-icon-btn:focus-visible{outline:3px solid var(--primary);outline-offset:2px}
 .mf-btn.selected{background:var(--primary-soft);color:var(--primary);border-color:var(--primary)}
 .mf-btn.selected:hover{background:var(--primary-soft);filter:brightness(.95)}
+.mf-sheet-backdrop.mf-sheet-backdrop-reciters{z-index:1300 !important}
+.mf-sheet-reciter-bar{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;background:var(--mf-green-soft,rgba(30,107,82,.08));border:1px solid var(--mf-line,rgba(30,107,82,.18))}
+.mf-sheet-reciter-select{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:6px;margin:0}
+.mf-sheet-reciter-label{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;color:var(--mf-green,#1E6B52);white-space:nowrap;flex:none}
+.mf-sheet-reciter-select select{flex:1 1 auto;min-width:0;width:100%;height:34px;padding:0 8px;border-radius:9px;border:1px solid var(--mf-line,rgba(30,107,82,.22));background:var(--mf-card,#FFFDF8);color:var(--mf-ink,#17241F);font:inherit;font-size:13px;font-weight:600}
+.mf-sheet-reciter-more{flex:none !important;min-height:34px !important;height:34px !important;padding:0 10px !important;white-space:nowrap !important;font-size:12px !important;border-radius:9px !important}
 .mf-sheet-actions{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
 .mf-sheet-actions .mf-btn{min-height:44px;font-size:13px;padding:0 8px;flex:1 1 90px;max-width:100%}
 .mf-sheet-content{display:grid;gap:6px;min-width:0;max-width:100%}
 .mf-content-select{display:flex;gap:6px;align-items:center;font-size:13px;min-width:0}
 .mf-content-select select{padding:5px 8px;border-radius:9px;border:1px solid var(--border);background:transparent;color:inherit;font:inherit;font-size:13px;max-width:100%;min-width:0;text-overflow:ellipsis}
-.mf-content-text{margin:0;line-height:2;font-size:15px;overflow-wrap:anywhere;word-break:break-word;white-space:pre-line}
+.mf-content-text{margin:0;line-height:2;font-size:16px;overflow-wrap:anywhere;word-break:break-word;white-space:pre-line}
+/* نص التفسير/الترجمة: حبر الصفحة نفسه، مش رمادي ثانوي — القراءة أهم من التراتب البصري هنا. */
+#root .app .mf-sheet .mf-content-text{color:var(--mf-ink,#17241F);font-size:16px;line-height:2.05}
 .mf-content-note{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--muted)}
 .mf-sheet-note{display:grid;gap:6px;min-width:0;max-width:100%}
 .mf-sheet-note textarea{min-height:96px;padding:8px;border-radius:10px;border:1px solid var(--border);background:transparent;color:inherit;font:inherit;font-size:16px;resize:vertical;width:100%;max-width:100%;box-sizing:border-box}
@@ -220,10 +198,18 @@
 @keyframes mf-pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
 @keyframes mf-slideup{from{opacity:0;transform:translateY(100%)}to{opacity:1;transform:translateY(0)}}
 @media (prefers-reduced-motion:reduce){.mf-popover,.mf-sheet-mobile{animation:none}}
-/* dark mode: keep popover light for readability */
-@media (prefers-color-scheme:dark){
-  .mf-popover,.mf-sheet-mobile,.mf-sheet{background:#fffdf8 !important;color:#1a2a24 !important}
+/* dark mode: المصحف ليلي فعلاً — اللوحات سطح فحمي ونص فاتح. قبل كده كانت الورقة فاتحة
+   (#fffdf8) والنص فاتح عليها، فالتباين كان ١.١٣:١ وورقة الآية كانت شبه فاضية. */
+[data-theme="dark"] .mf-popover,[data-theme="dark"] .mf-sheet-mobile,[data-theme="dark"] .mf-sheet:not(.mf-search-sheet){
+  background:#2B251F !important;color:#f1efe5 !important;border-color:#3A332B;
+  --mf-ink:#E9F1EE;--mf-muted:#A8BDB6;--mf-card:#2B251F;--mf-line:rgba(255,255,255,.14);
+  --border:rgba(255,255,255,.16);--muted:#A8BDB6;--text:#f1efe5;--text-secondary:#d2ddd7;
 }
+[data-theme="dark"] .mf-sheet .mf-khatmah-done{color:#7fd2ae}
+/* عناصر الأوراق التفاعلية في الوضع الداكن: بعض القواعد العامة تفرض حبراً داكناً على كل زر،
+   فيختفي على السطح الفحمي — نعيده فاتحاً هنا. */
+[data-theme="dark"] #root .app .mf-sheet :is(.mf-link-row,.mf-link-row span,.mf-bm-name,.mf-khatmah-stat){color:#f1efe5}
+[data-theme="dark"] #root .app .mf-sheet :is(.mf-content-select,.mf-sheet-foot,.mf-content-note){color:#C7D6D0}
 
 /* ============ Bookmarks & Khatma ============ */
 .mf-bookmark-list{list-style:none;margin:0;padding:0;display:grid;gap:8px;max-height:52vh;overflow:auto}
@@ -237,15 +223,14 @@
 .mf-khatmah-stat{margin:0;font-size:15px}
 .mf-khatmah-pace{display:flex;gap:6px;align-items:center;font-size:13px}
 .mf-khatmah-pace select{padding:5px 8px;border-radius:8px;border:1px solid var(--border);background:transparent;color:inherit;font:inherit;font-size:13px}
-.mf-khatmah-done{margin:0;color:#2f7d5f;font-weight:600}
-[data-theme="dark"] .mf-khatmah-done{color:#7fd2ae}
+.mf-khatmah-done{margin:0;color:#17703f;font-weight:600}
 
 /* ============ Offline library ============ */
 .offline-library{display:grid;gap:14px}
 .ol-head{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start}
 .ol-head h3{display:flex;align-items:center;gap:8px;margin:0 0 6px}
 .ol-head p{margin:0;line-height:1.9;max-width:72ch}
-.ol-usage{font-size:12px;padding:4px 10px;border-radius:999px;background:var(--primary-soft);color:var(--muted);white-space:nowrap}
+.ol-usage{font-size:12px;padding:4px 10px;border-radius:999px;background:var(--primary-soft);color:var(--hm-text-muted);white-space:nowrap}
 .ol-scope{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 12px;border-radius:12px;background:var(--primary-soft)}
 .ol-scope label{display:flex;gap:6px;align-items:center;font-size:13px}
 .ol-scope select{padding:6px 8px;border-radius:10px;border:1px solid var(--border);background:transparent;color:inherit;font:inherit;font-size:13px;max-width:260px}
@@ -309,6 +294,7 @@
 #root .app .reciters-tabs button.active,
 #root .app .reciter-btn-listen.selected{color:var(--on-primary,#fff)}
 #root .app .reciter-btn-listen{color:var(--primary)}
+#root .app .reciter-btn-listen.selected{background:#174a3c;border-color:#174a3c;color:#fff}
 
 .reciters-scope-bar{display:flex;align-items:center;gap:8px;min-width:0}
 .reciters-scope-label{font-size:12px;font-weight:700;color:var(--muted);white-space:nowrap;flex-shrink:0}
@@ -378,3 +364,393 @@
 /* Keep library active tabs readable even inside inherited pale sheet palettes. */
 #root .app .reciters-library .reciters-tabs button[aria-selected="true"]{background:#174a3c!important;color:#fff!important;border-color:#174a3c!important}
 .reciters-tabs{scroll-padding-inline:8px}.reciters-tabs button{scroll-margin-inline:8px}
+/* ملاحظات الآية: القائمة تحت الحقل وفي شيت «علاماتي» — قراءة وتحديث وحذف من نفس المصفوفة. */
+.mf-note-list{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:8px;min-width:0}
+.mf-note-list li{display:flex;align-items:flex-start;gap:8px;border:1px solid var(--border);border-radius:10px;padding:8px 10px;min-width:0}
+.mf-note-list li p{margin:0;flex:1;min-width:0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.8}
+.mf-note-list li small{color:var(--muted, #829086);font-size:12px;white-space:nowrap}
+.mf-notes-section{margin-top:18px;border-top:1px solid var(--border);padding-top:12px}
+
+/* ============ Mushaf screen v2 (read / listen) ============ */
+.mf-shell{
+  --mf-green:#1E6B52; --mf-green-dark:#175440; --mf-green-soft:#E9F2EE;
+  --mf-ink:#17241F; --mf-muted:#5E6E67; --mf-faint:#8B9992;
+  --mf-bg:#F4F1E7; --mf-card:#FFFDF8; --mf-line:#E7E0CD; --mf-line-soft:#F0EBDE;
+  --mf-gold:#C8A04A; --mf-gold-ink:#7A5A12;
+  --mf-shadow-1:0 1px 2px rgba(23,36,31,.05),0 1px 1px rgba(23,36,31,.03);
+  --mf-shadow-2:0 10px 24px rgba(23,36,31,.08),0 2px 4px rgba(23,36,31,.04);
+}
+[data-theme="dark"] .mf-shell{
+  --mf-bg:#101B18; --mf-card:#16241F; --mf-line:rgba(255,255,255,.12); --mf-line-soft:rgba(255,255,255,.07);
+  --mf-ink:#E9F1EE; --mf-muted:#A8BDB6; --mf-faint:#8EA39B; --mf-green:#7FD2AE; --mf-green-dark:#5FB892;
+  --mf-green-soft:rgba(127,210,174,.12); --mf-gold-ink:#E8CF8A;
+}
+#root .app .mf-shell{background:var(--mf-bg);color:var(--mf-ink);gap:12px;font-family:Cairo,Tajawal,Arial,sans-serif}
+.mf-header{position:sticky;top:0;z-index:30;height:56px;display:flex;align-items:center;gap:8px;padding:0 8px;background:var(--mf-bg);border-bottom:1px solid var(--mf-line)}
+.mf-header-t{flex:1;min-width:0;display:grid;text-align:center;line-height:1.3}
+.mf-header-t strong{font-size:17px;font-weight:700;color:var(--mf-ink)}
+.mf-header-t span{font-size:12px;color:var(--mf-muted)}
+.mf-back,.mf-more{width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:12px;background:transparent;color:var(--mf-ink);cursor:pointer}
+.mf-back:hover,.mf-more:hover{background:var(--mf-green-soft)}
+/* إزاحة شريط تقدّم المصحف = ارتفاع الشريط العلوي الفعلي (44px محتوى + 8px سفلي + الحافة الآمنة).
+   كانت 56px ثابتة والشريط 58–60px، فكانت كبسولة «الختمة» تُقصّ من أعلاها. وارتفاع الصف كان 32px
+   بينما الكبسولة 44px (حد اللمس)، فكانت تفيض 6px فوق الصف وتختفي تحت الشريط — رفعناه إلى 44px. */
+.mf-meta{position:sticky;top:calc(52px + max(8px, env(safe-area-inset-top, 0px)));z-index:29;height:44px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 12px;background:var(--mf-bg)}
+.mf-meta-text{font-size:12.5px;color:var(--mf-muted);font-variant-numeric:tabular-nums}
+.mf-khatma-chip{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:999px;border:1px solid var(--mf-line);background:var(--mf-card);color:var(--mf-green);font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+.mf-ring{width:14px;height:14px;border-radius:50%;background:conic-gradient(var(--mf-green) var(--mf-pct,0%),var(--mf-line) 0);-webkit-mask:radial-gradient(circle,transparent 4px,#000 5px);mask:radial-gradient(circle,transparent 4px,#000 5px)}
+
+/* Floating reading & auto-scroll dock (always reachable across all 604 pages) */
+#root .app .mf-shell[data-mode="read"]{padding-bottom:calc(124px + env(safe-area-inset-bottom,0px))}
+html:root:root:root:root #root .app .mf-shell .mf-toolbar.mf-reading-dock{
+  position:fixed !important;
+  inset-inline:12px !important;
+  bottom:calc(72px + env(safe-area-inset-bottom,0px)) !important;
+  z-index:910 !important;
+  width:fit-content !important;
+  max-width:min(420px,calc(100vw - 24px)) !important;
+  margin:0 auto !important;
+  padding:5px 7px !important;
+  display:grid !important;
+  gap:8px !important;
+  border-radius:16px !important;
+  background:rgba(255,253,248,.94) !important;
+  -webkit-backdrop-filter:saturate(150%) blur(14px);
+  backdrop-filter:saturate(150%) blur(14px);
+  border:1px solid var(--mf-line) !important;
+  box-shadow:0 8px 22px rgba(15,36,28,.12),0 2px 5px rgba(15,36,28,.05) !important;
+  transition:bottom .2s ease,border-color .2s ease,box-shadow .2s ease;
+}
+html:root:root:root:root #root .app .mf-shell .mf-toolbar.mf-reading-dock.is-expanded{
+  width:min(420px,calc(100vw - 24px)) !important;
+  padding:8px 10px !important;
+}
+html[data-theme="dark"]:root:root:root:root #root .app .mf-shell .mf-toolbar.mf-reading-dock{
+  background:rgba(20,35,30,.94) !important;
+  border-color:rgba(127,210,174,.22) !important;
+  box-shadow:0 10px 26px rgba(0,0,0,.42),0 2px 6px rgba(0,0,0,.22) !important;
+}
+html:root:root:root:root #root .app .mf-shell .mf-toolbar.mf-reading-dock.is-scrolling{
+  border-color:var(--mf-green) !important;
+}
+html:root:root:root:root #root .app .mf-shell .mf-toolbar.mf-reading-dock.has-mini-player{
+  bottom:calc(142px + env(safe-area-inset-bottom,0px)) !important;
+}
+
+.mf-dock-bar{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  min-width:0;
+}
+
+html:root:root:root:root #root .app .mf-shell .mf-reading-dock .mf-as-btn{
+  display:inline-flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+  gap:5px !important;
+  height:34px !important;
+  min-height:34px !important;
+  padding:0 10px !important;
+  border:1px solid rgba(30,107,82,.22) !important;
+  border-radius:11px !important;
+  background:var(--mf-green-soft) !important;
+  color:var(--mf-green) !important;
+  font-size:12px !important;
+  font-weight:700 !important;
+  cursor:pointer;
+  white-space:nowrap;
+  flex:0 1 auto;
+  min-width:0;
+  transition:background-color .16s ease,color .16s ease,border-color .16s ease,transform .12s ease;
+}
+html:root:root:root:root #root .app .mf-shell .mf-reading-dock .mf-as-btn svg{
+  width:13px !important;
+  height:13px !important;
+}
+html:root:root:root:root #root .app .mf-shell .mf-reading-dock .mf-as-btn :is(span,svg){
+  color:var(--mf-green) !important;
+}
+html:root:root:root:root #root .app .mf-shell .mf-reading-dock .mf-as-btn.on{
+  background:var(--mf-green) !important;
+  border-color:var(--mf-green) !important;
+  color:#FFFFFF !important;
+  box-shadow:0 3px 10px rgba(30,107,82,.24) !important;
+}
+html:root:root:root:root #root .app .mf-shell .mf-reading-dock .mf-as-btn.on :is(span,svg){
+  color:#FFFFFF !important;
+}
+html[data-theme="dark"]:root:root:root:root #root .app .mf-shell .mf-reading-dock .mf-as-btn.on,
+html[data-theme="dark"]:root:root:root:root #root .app .mf-shell .mf-reading-dock .mf-as-btn.on :is(span,svg){
+  color:#0F2822 !important;
+}
+.mf-as-pulse{
+  width:6px;
+  height:6px;
+  border-radius:50%;
+  background:currentColor;
+  flex:none;
+  animation:mf-as-blink 1.4s ease-in-out infinite;
+}
+@keyframes mf-as-blink{
+  0%,100%{opacity:1;transform:scale(1)}
+  50%{opacity:.35;transform:scale(.75)}
+}
+
+.mf-as-quick{
+  display:inline-flex;
+  align-items:center;
+  border:1px solid var(--mf-line);
+  border-radius:11px;
+  background:var(--mf-bg);
+  overflow:hidden;
+  flex:none;
+}
+html:root:root:root:root #root .app .mf-shell .mf-reading-dock .mf-as-step{
+  width:30px !important;
+  min-width:30px !important;
+  height:34px !important;
+  min-height:34px !important;
+  display:inline-flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+  border:0 !important;
+  background:transparent !important;
+  color:var(--mf-ink) !important;
+  cursor:pointer;
+  padding:0 !important;
+}
+html:root:root:root:root #root .app .mf-shell .mf-reading-dock .mf-as-step svg{
+  width:13px !important;
+  height:13px !important;
+}
+html:root:root:root:root #root .app .mf-shell .mf-reading-dock .mf-as-step:disabled{
+  opacity:.35 !important;
+  cursor:not-allowed;
+}
+html:root:root:root:root #root .app .mf-shell .mf-reading-dock .mf-as-speed-btn{
+  height:34px !important;
+  min-height:34px !important;
+  min-width:46px !important;
+  padding:0 5px !important;
+  border:0 !important;
+  border-inline:1px solid var(--mf-line) !important;
+  background:transparent !important;
+  cursor:pointer;
+  display:inline-flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+}
+html:root:root:root:root #root .app .mf-shell .mf-reading-dock .mf-as-speed-btn .mf-speed-val{
+  background:transparent !important;
+  padding:0 !important;
+  color:var(--mf-green) !important;
+  font-size:11px !important;
+  font-weight:700 !important;
+  white-space:nowrap;
+}
+
+html:root:root:root:root #root .app .mf-shell .mf-reading-dock .mf-dock-tools-btn{
+  width:34px !important;
+  min-width:34px !important;
+  height:34px !important;
+  min-height:34px !important;
+  display:inline-flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+  border:1px solid var(--mf-line) !important;
+  border-radius:11px !important;
+  background:var(--mf-bg) !important;
+  color:var(--mf-ink) !important;
+  cursor:pointer;
+  flex:none;
+  padding:0 !important;
+}
+html:root:root:root:root #root .app .mf-shell .mf-reading-dock .mf-dock-tools-btn svg{
+  width:14px !important;
+  height:14px !important;
+}
+html:root:root:root:root #root .app .mf-shell .mf-reading-dock .mf-dock-tools-btn.on{
+  background:var(--mf-green-soft) !important;
+  border-color:var(--mf-green) !important;
+  color:var(--mf-green) !important;
+}
+
+.mf-dock-drawer{
+  display:grid;
+  gap:10px;
+  padding:2px 2px 8px;
+  border-bottom:1px solid var(--mf-line);
+}
+.mf-speed-presets{
+  display:grid;
+  grid-template-columns:repeat(5,minmax(0,1fr));
+  gap:4px;
+}
+html:root:root:root:root #root .app .mf-shell .mf-reading-dock .mf-speed-chip{
+  min-height:32px !important;
+  padding:3px 3px !important;
+  border:1px solid var(--mf-line) !important;
+  border-radius:9px !important;
+  background:var(--mf-bg) !important;
+  color:var(--mf-muted) !important;
+  font-size:11px !important;
+  font-weight:600 !important;
+  cursor:pointer;
+  text-align:center;
+  line-height:1.25;
+}
+html:root:root:root:root #root .app .mf-shell .mf-reading-dock .mf-speed-chip.on{
+  background:var(--mf-green) !important;
+  border-color:var(--mf-green) !important;
+  color:#FFFFFF !important;
+}
+html[data-theme="dark"]:root:root:root:root #root .app .mf-shell .mf-reading-dock .mf-speed-chip.on{
+  color:#0F2822 !important;
+}
+.mf-dock-drawer .mf-slider{
+  width:100%;
+  accent-color:var(--mf-green);
+  cursor:pointer;
+}
+.mf-dock-font-row{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+}
+html:root:root:root:root #root .app .mf-shell .mf-reading-dock .mf-stepper button{
+  width:34px !important;
+  height:34px !important;
+  font-size:17px !important;
+}
+html:root:root:root:root #root .app .mf-shell .mf-reading-dock .mf-stepper b{
+  min-width:28px !important;
+  font-size:14px !important;
+}
+.mf-dock-hint{
+  margin:0;
+  font-size:11.5px;
+  color:var(--mf-muted);
+  text-align:center;
+}
+
+.mf-tools-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.mf-tool{display:flex;align-items:center;gap:10px;min-width:0}
+.mf-tool-label{font-size:13px;font-weight:600;color:var(--mf-muted)}
+.mf-vsep{width:1px;align-self:stretch;background:var(--mf-line)}
+.mf-switch{position:relative;width:46px;height:28px;border-radius:999px;border:0;background:var(--mf-line);cursor:pointer;padding:0;transition:background .15s}
+.mf-switch::after{content:'';position:absolute;top:3px;inset-inline-start:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:inset-inline-start .15s}
+.mf-switch.on{background:var(--mf-green)}
+.mf-switch.on::after{inset-inline-start:21px}
+.mf-stepper{display:inline-flex;align-items:center;border:1px solid var(--mf-line);border-radius:12px;overflow:hidden;background:var(--mf-bg)}
+.mf-stepper button{width:44px;height:44px;border:0;background:transparent;color:var(--mf-green);font-size:20px;font-weight:700;cursor:pointer}
+.mf-stepper b{min-width:34px;text-align:center;font-size:16px;color:var(--mf-ink)}
+#root .app .mf-shell .mf-speed{display:grid;gap:8px}
+#root .app .mf-shell .mf-speed-val{color:var(--mf-green)}
+@media (prefers-reduced-motion:reduce){
+  .mf-as-pulse{animation:none}
+}
+
+/* player card */
+.mf-player{margin:0 12px;padding:18px 16px;display:grid;gap:14px;background:var(--mf-card);border:1px solid var(--mf-line);border-radius:20px;box-shadow:var(--mf-shadow-2);text-align:center}
+.mf-player-head h2{margin:0;font-size:26px;font-weight:700;color:var(--mf-ink)}
+.mf-player-sub{display:block;margin-top:2px;font-size:13px;color:var(--mf-muted)}
+.mf-who{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;font-size:14px}
+.mf-dot{width:4px;height:4px;border-radius:50%;background:var(--mf-faint)}
+.mf-chip{padding:3px 10px;border-radius:999px;background:var(--mf-green-soft);color:var(--mf-green);font-size:12.5px;font-weight:600;white-space:normal}
+.mf-seek-bar{height:6px;border-radius:999px;background:var(--mf-line);overflow:hidden}
+.mf-seek-bar i{display:block;height:100%;background:var(--mf-green);border-radius:inherit}
+.mf-seek-times{display:flex;justify-content:space-between;margin-top:6px;font-size:12px;color:var(--mf-muted);font-variant-numeric:tabular-nums}
+.mf-controls{display:flex;align-items:center;justify-content:center;gap:22px}
+.mf-skip{position:relative;width:52px;height:52px;border:0;border-radius:50%;background:transparent;color:var(--mf-ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.mf-skip i{position:absolute;font-style:normal;font-size:10px;font-weight:700}
+.mf-skip:disabled{opacity:.4;cursor:not-allowed}
+.mf-play-big{width:68px;height:68px;border:0;border-radius:50%;background:var(--mf-green);color:#fff;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;box-shadow:var(--mf-shadow-2)}
+[data-theme="dark"] .mf-play-big{color:#0f2822}
+.mf-play-big.is-unavailable{background:var(--mf-line,#d9d3c3);color:#6b6b6b;cursor:not-allowed;box-shadow:none}
+[data-theme="dark"] .mf-play-big.is-unavailable{background:#2a3630;color:#8aa39a}
+.mf-play-status{margin:10px 0 0;text-align:center;font-size:13px;color:var(--mf-muted,#6b6b6b);display:flex;flex-direction:column;gap:8px;align-items:center}
+.mf-play-retry{border:1px solid var(--mf-line,#d9d3c3);background:transparent;color:inherit;border-radius:999px;padding:6px 14px;font-size:13px;cursor:pointer}
+
+/* listening settings panel */
+.mf-panel{margin:0 12px;padding:16px;display:grid;gap:14px;background:var(--mf-card);border:1px solid var(--mf-line);border-radius:18px;box-shadow:var(--mf-shadow-1)}
+.mf-panel h3{margin:0;font-size:15px;font-weight:700}
+.mf-panel .mf-field,.mf-jump .mf-field{display:grid;gap:6px}
+.mf-panel .mf-field label,.mf-jump .mf-field label{font-size:13px;font-weight:600;color:var(--mf-muted)}
+.mf-select select{width:100%;min-height:44px;padding:0 12px;border-radius:12px;border:1px solid var(--mf-line);background:var(--mf-card);color:var(--mf-ink);font:inherit;font-size:16px;text-overflow:clip}
+.mf-seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:4px;border-radius:14px;background:var(--mf-green-soft)}
+.mf-seg button{min-height:44px;border:0;border-radius:10px;background:transparent;color:var(--mf-muted);font:inherit;font-size:13px;font-weight:600;cursor:pointer;padding:0 4px}
+.mf-seg button.on{background:var(--mf-card);color:var(--mf-green);box-shadow:var(--mf-shadow-1)}
+.mf-link-row{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:48px;padding:0 4px;border:0;background:transparent;color:var(--mf-ink);font:inherit;font-size:14px;font-weight:600;cursor:pointer;text-align:start}
+.mf-link-row span{display:inline-flex;align-items:center;gap:8px}
+.mf-audio-extra{border-top:1px solid var(--mf-line-soft);margin-top:0}
+.mf-next{margin:0 12px;display:flex;align-items:center;gap:12px;min-height:64px;padding:10px 16px;background:var(--mf-card);border:1px solid var(--mf-line);border-radius:16px;color:var(--mf-ink);font:inherit;cursor:pointer;text-align:start}
+.mf-next-l{font-size:12px;color:var(--mf-gold-ink);font-weight:700}
+.mf-next-t{flex:1;display:grid;gap:2px;min-width:0}
+.mf-next-t span{font-size:12.5px;color:var(--mf-muted)}
+
+/* bottom tab bar */
+.mf-tabbar{position:fixed;inset-inline:0;bottom:0;z-index:920;height:calc(66px + env(safe-area-inset-bottom,0px));padding-bottom:env(safe-area-inset-bottom,0px);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--mf-card);border-top:1px solid var(--mf-line)}
+.mf-tabbar button{display:inline-flex;align-items:center;justify-content:center;gap:4px;border:0;background:transparent;color:var(--mf-muted);font:inherit;font-size:13px;font-weight:600;cursor:pointer;min-height:44px}
+.mf-tabbar button.on{color:var(--mf-green);box-shadow:inset 0 3px 0 var(--mf-green)}
+.mf-tabbar .mf-badge{margin-inline-start:4px}
+
+/* search / jump sheet */
+.mf-sheet-tabs{display:flex;align-items:center;gap:6px;margin-bottom:8px}
+.mf-sheet-tabs button[role="tab"]{flex:1;min-height:44px;border:0;border-radius:12px;background:transparent;color:#5b6b66;font:inherit;font-weight:700;cursor:pointer}
+.mf-sheet-tabs button[aria-selected="true"]{background:rgba(22,61,52,.08);color:#163d34}
+.mf-jump{display:grid;gap:12px}
+.mf-more-sheet{display:grid;gap:4px}
+
+/* hide the global bottom nav, the scroll-top button and the section header on this screen */
+#root .app:has(.mf-shell) .mobile-nav{display:none!important}
+#root .app:has(.mf-shell) .scroll-top-fab-dock{display:none!important}
+#root .app:has(.mf-shell) .quran-section-header{display:none!important}
+#root .app:has(.mf-shell) .mini-audio-player{bottom:calc(72px + env(safe-area-inset-bottom,0px))}
+
+/* On the Mushaf screen the section grid becomes one compact scrolling row, and the intro card is hidden,
+   so the text starts near the top. The buttons keep their data-quran-tab hooks. */
+#root .app .quran-page:has(.mf-shell) > .quran-intro{display:none!important}
+#root .app .quran-page:has(.mf-shell) > .quran-section-grid{
+  display:flex!important;flex-wrap:nowrap!important;overflow-x:auto;gap:8px!important;padding:6px 24px!important;margin:0!important;
+  grid-template-columns:none!important;scrollbar-width:none;
+  -webkit-mask-image:linear-gradient(to right,transparent 0,#000 22px,#000 calc(100% - 22px),transparent 100%);
+  mask-image:linear-gradient(to right,transparent 0,#000 22px,#000 calc(100% - 22px),transparent 100%)}
+#root .app .quran-page:has(.mf-shell) > .quran-section-grid::-webkit-scrollbar{display:none}
+#root .app .quran-page:has(.mf-shell) > .quran-section-grid > button{
+  flex:0 0 auto!important;width:auto!important;min-height:44px!important;height:44px;padding:0 12px!important;gap:6px!important;
+  flex-direction:row!important;white-space:nowrap;border-radius:999px!important}
+#root .app .quran-page:has(.mf-shell) > .quran-section-grid > button small{display:none!important}
+#root .app .quran-page:has(.mf-shell) > .quran-section-grid > button .quran-section-icon{width:24px!important;height:24px!important;min-width:24px!important}
+#root .app .quran-page:has(.mf-shell) > .quran-section-grid > button strong{font-size:13px!important;white-space:nowrap}
+
+/* Reading page colors in light theme: pure white paper #FFFFFF, crisp black Uthmani ink #0B0E11 (20:1). */
+html:not([data-theme="dark"]):root:root #root .app .mf-page{background:#FFFFFF!important}
+html:not([data-theme="dark"]):root:root #root .app .mf-page-text{color:#0B0E11!important}
+
+/* كلمات غريب القرآن: فيروزي هادئ في النهاري (5.53:1) وفيروزي سماوي ناعم في الداكن (6.67:1) */
+html:not([data-theme="dark"]) .mf-page-text .mf-gharib{color:#18718F;border-radius:4px;transition:background .15s ease}
+html:not([data-theme="dark"]) .mf-page-text .mf-gharib:hover,
+html:not([data-theme="dark"]) .mf-page-text .mf-gharib:active{background:rgba(24,113,143,.1)}
+html[data-theme="dark"] .mf-page-text .mf-gharib{color:#7CCBE0;border-radius:4px;transition:background .15s ease}
+html[data-theme="dark"] .mf-page-text .mf-gharib:hover,
+html[data-theme="dark"] .mf-page-text .mf-gharib:active{background:rgba(124,203,224,.14)}
+
+.mf-dock-toggle-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:6px;border-top:1px solid var(--border)}
+.mf-gharib-sheet{max-width:520px}
+.mf-gharib-head-word{display:block;font-family:'KFGQPC HAFS Uthmanic Script','Amiri Quran',serif;font-size:1.75rem;line-height:1.45;color:#18718F;font-weight:400}
+.mf-gharib-meaning{margin:8px 0 14px;font-size:15.5px;line-height:1.85;color:var(--text,#1a2a24)}
+.mf-gharib-actions{display:flex;justify-content:flex-start;margin-bottom:8px}
+
+/* mushaf redesign */
+.mf-search .mf-quick-jumps li button{border-color:var(--border);font-weight:700}
+
+/* رسالة تشغيل الصوت دون اتصال: بطاقة هادئة تختفي بعد ٥ ثوانٍ، ليست شريطًا دائمًا ولا حبة أوفلاين. */
+.mf-audio-offline-note { position: fixed; inset-inline: 12px; bottom: calc(76px + env(safe-area-inset-bottom, 0px)); z-index: 1400 !important; max-width: 480px; margin-inline: auto; background: #fdf9ec; color: #3a3223; border: 1px solid #e3d7b8; border-radius: 14px; padding: 12px 14px; box-shadow: 0 10px 28px rgba(0,0,0,.18); display: grid; gap: 10px; }
+.mf-audio-offline-note p { margin: 0; font-size: 13.5px; line-height: 1.7; display: flex; align-items: flex-start; gap: 6px; }
+.mf-audio-offline-note p svg { flex: 0 0 auto; margin-top: 3px; }
+.mf-audio-offline-actions { display: flex; gap: 8px; justify-content: flex-end; }
+.mf-audio-offline-actions .primary, .mf-audio-offline-actions .soft-btn { min-height: 36px; padding: 6px 14px; font-size: 13px; border-radius: 10px; }
+html[data-theme="dark"]:root:root #root .mf-audio-offline-note { background: #132d46 !important; color: #dcebe4 !important; border-color: #31516b !important; box-shadow: 0 10px 28px rgba(0,0,0,.5) !important; }

@@ -3,9 +3,11 @@ import type {Period, Wird} from './app-state';
 export function periodKey(period: Period, now = new Date()): string {
   if (period === 'daily') return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
   if (period === 'monthly') return `${now.getFullYear()}-${now.getMonth() + 1}`;
-  const start = new Date(Date.UTC(now.getFullYear(), 0, 1));
-  const calendarDay = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
-  return `${now.getFullYear()}-W${Math.ceil((((calendarDay - start.getTime()) / 86400000) + start.getUTCDay() + 1) / 7)}`;
+  const tuesday = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()));
+  tuesday.setUTCDate(tuesday.getUTCDate() + 3 - ((tuesday.getUTCDay() + 1) % 7));
+  const firstTuesday = new Date(Date.UTC(tuesday.getUTCFullYear(), 0, 4));
+  firstTuesday.setUTCDate(firstTuesday.getUTCDate() + 3 - ((firstTuesday.getUTCDay() + 1) % 7));
+  return `${tuesday.getUTCFullYear()}-W${Math.round((tuesday.getTime() - firstTuesday.getTime()) / 604800000) + 1}`;
 }
 
 export function normalizeWird(wird: Wird, now = new Date()): Wird {

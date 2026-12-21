@@ -34,7 +34,8 @@ test.describe('Hifz & Mastery mobile viewport fit (360x780)', () => {
     await checkNoOverflow(page, 'hifz-entry');
 
     // 1. Range picker (بالآيات + بالصفحات)
-    await page.locator('.hf-choice', {hasText: 'حفظ'}).click();
+    // بدون خطة نشطة «حفظ» بيفتح اختيار المقطع
+    await page.locator('.hf-two .hf-big').first().click();
     await expect(page.locator('.hf-range-card')).toBeVisible();
     await checkNoOverflow(page, 'hifz-range-ayah');
 
@@ -44,7 +45,7 @@ test.describe('Hifz & Mastery mobile viewport fit (360x780)', () => {
 
     // Go back to entry and browse Bil-Quran plans
     await page.locator('.hf-entry-head button[aria-label="رجوع"]').click();
-    await page.locator('.hf-plan-launch').click();
+    await page.locator('.hf-plans-row').click();
     await expect(page.locator('.hf-plans-wrap')).toBeVisible();
     await checkNoOverflow(page, 'hifz-plans-browser');
 
@@ -97,18 +98,19 @@ test.describe('Hifz & Mastery mobile viewport fit (360x780)', () => {
     // Advance stages to inspect understand, memorize, connect, recite, assess on 360px
     for (const label of ['understand', 'memorize', 'connect', 'recite', 'assess']) {
       await page.locator('.hf-next').click();
+      // مرحلة التسميع تفتح أولًا سؤال «هل تريد التسميع الآن؟» فوق كل شيء؛ أجب عنه قبل لمس أي ستارة تعليمية.
+      const startRecite = page.locator('.hf-ask .hf-ok');
+      if (await startRecite.count()) await startRecite.click();
       const dismiss = page.locator('.hf-scrim');
-      if (await dismiss.count()) await dismiss.click();
-      if (label === 'recite') {
-        const startRecite = page.locator('.hf-ask .hf-ok');
-        if (await startRecite.count()) await startRecite.click();
+      if (await dismiss.count()) {
+        try { await dismiss.click({timeout: 3000}); } catch { /* الستارة اختفت وحدها */ }
       }
       await checkNoOverflow(page, `hifz-stage-${label}`);
     }
 
     // Complete self-assessment and verify entry screen displays Active Plan progress
     await page.locator('.hf-assess button').first().click();
-    await expect(page.locator('.hf-active-plan')).toBeVisible();
+    await expect(page.locator('.hf-entry-body .hf-big').first()).toBeVisible();
     await checkNoOverflow(page, 'hifz-entry-active-plan');
   });
 });

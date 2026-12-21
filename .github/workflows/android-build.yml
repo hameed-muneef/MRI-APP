@@ -7,6 +7,11 @@ name: Android Build
 
 on:
   workflow_dispatch:
+  # على كل PR أيضًا: خطأ موارد XML أو Gradle لا يظهر في أي فحص آخر.
+  pull_request:
+    branches:
+      - main
+      - hameed/mobile-app
   push:
     branches:
       - main
@@ -39,6 +44,9 @@ jobs:
         run: |
           npm run lint
           npm run test:unit
+
+      - name: Database tests (all migrations applied to an in-process Postgres; RLS, grants, payment operations)
+        run: npm test
 
       - name: Check optional bundled Adhan audio assets (bundled in public/sounds/adhan + res/raw)
         run: |
@@ -84,8 +92,49 @@ jobs:
       - name: Make gradle executable
         run: chmod +x android/gradlew
 
+      - name: Cache Robolectric runtime artifacts
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository
+          key: robolectric-${{ runner.os }}-${{ hashFiles('android/**/*.gradle', 'android/**/gradle.properties', 'android/app/build.gradle') }}
+          restore-keys: |
+            robolectric-${{ runner.os }}-
+
+      - name: Native unit tests (Java prayer-time + alarm-plan parity against the JS scheduler)
+        run: |
+          node scripts/gen-native-plan-parity.cjs
+          node scripts/gen-recurrence-parity.cjs
+          # Robolectric downloads its android-all jars from Maven on first run; that download
+          # flakes on the runner and fails the whole job. Retry the task (max 3 attempts) so a
+          # transient download error does not block a merge, while a real test failure still
+          # fails all three attempts.
+          for attempt in 1 2 3; do
+            echo "Native unit tests — attempt $attempt of 3"
+            if ./android/gradlew -p android testDebugUnitTest --no-daemon; then
+              echo "Native unit tests passed on attempt $attempt"
+              exit 0
+            fi
+            if [ "$attempt" -lt 3 ]; then
+              echo "::warning::Native unit tests failed on attempt $attempt — retrying after 15s (known Robolectric MavenArtifactFetcher download flake)"
+              sleep 15
+            fi
+          done
+          echo "::error::Native unit tests failed after 3 attempts"
+          exit 1
+
       - name: Build debug APK (للتجربة الفورية)
         run: ./android/gradlew -p android assembleDebug --no-daemon
+        env:
+          PLAY_LICENSE_PUBLIC_KEY: ${{ secrets.PLAY_LICENSE_PUBLIC_KEY }}
+          EXPECTED_SIGNING_SHA256: ${{ secrets.EXPECTED_SIGNING_SHA256 }}
+
+      - name: Report entitlement build configuration (item 13)
+        run: |
+          if [ -n "$PLAY_LICENSE_PUBLIC_KEY" ]; then echo "playKey: configured"; else echo "playKey: missing"; fi
+          if [ -n "$EXPECTED_SIGNING_SHA256" ]; then echo "apkHash: configured"; else echo "apkHash: missing"; fi
+        env:
+          PLAY_LICENSE_PUBLIC_KEY: ${{ secrets.PLAY_LICENSE_PUBLIC_KEY }}
+          EXPECTED_SIGNING_SHA256: ${{ secrets.EXPECTED_SIGNING_SHA256 }}
 
       - name: Build signed release AAB and APK (متطلب متجر Play)
         if: env.HAS_KEYSTORE == 'true'
@@ -94,7 +143,32 @@ jobs:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          # البند 13: حقن مفتاح ترخيص Play وبصمة التوقيع وقت البناء من الأسرار.
+          # عند غيابهما يبقى التحقق مغلقًا ويظهر ذلك في القرار (configured.playKey/apkHash = false).
+          PLAY_LICENSE_PUBLIC_KEY: ${{ secrets.PLAY_LICENSE_PUBLIC_KEY }}
+          EXPECTED_SIGNING_SHA256: ${{ secrets.EXPECTED_SIGNING_SHA256 }}
         run: ./android/gradlew -p android bundleRelease assembleRelease --no-daemon
+
+      - name: Print release signing certificate (for phone-update checks)
+        if: env.HAS_KEYSTORE == 'true'
+        run: |
+          APK=android/app/build/outputs/apk/release/app-release.apk
+          BT=$(ls -d "${ANDROID_HOME:-/usr/local/lib/android/sdk}"/build-tools/* | sort -V | tail -1)
+          ls -la "$APK" 2>/dev/null || { echo "::warning::release apk not found at $APK"; find android/app/build/outputs -name '*.apk'; }
+          if [ -f "$APK" ]; then "$BT/apksigner" verify --print-certs "$APK" | head -6; fi
+
+      - name: Record artifact sizes and R8 outputs (PR-18 baseline)
+        run: |
+          echo "== release artifacts =="
+          find android/app/build/outputs -name '*.apk' -o -name '*.aab' | while read -r f; do
+            printf '%s  %s bytes\n' "$f" "$(stat -c%s "$f")"
+          done
+          if [ -s android/app/build/outputs/mapping/release/mapping.txt ]; then
+            echo "R8 mapping present: android/app/build/outputs/mapping/release/mapping.txt"
+          elif [ "$HAS_KEYSTORE" = 'true' ]; then
+            echo "::warning::Release build ran without an R8 mapping file"
+          fi
+          test -s android/app/src/main/res/raw/keep.xml || { echo "::error::res/raw/keep.xml missing: shrinkResources would strip adhan audio"; exit 1; }
 
       - name: Upload debug APK
         uses: actions/upload-artifact@v4

@@ -35,6 +35,9 @@ test('a saved city is validated before it is used for requests',()=>{
   assert.equal(sanitizePrayerLocation({...saved,latitude:999}),undefined);
   assert.equal(sanitizePrayerLocation(null),undefined);
   assert.equal(sanitizePrayerLocation({...saved,method:99}).method,undefined);
+  // قاعدة خطوط العرض العالية تُقبل فقط من القيم الثلاث، ولا تُضاف إن لم تُختر.
+  assert.equal(sanitizePrayerLocation({...saved,highLatitude:'angle'}).highLatitude,'angle');
+  assert.equal(sanitizePrayerLocation({...saved,highLatitude:'nonsense'}).highLatitude,undefined);
 });
 test('timings request carries the city zone, and method only when chosen',()=>{
   const saved={latitude:15.35,longitude:44.2};
@@ -46,4 +49,5 @@ test('cache key differs per city, method and school',()=>{
   assert.notEqual(prayerLocationKey(city),prayerLocationKey({...city,method:4}));
   assert.notEqual(prayerLocationKey(city),prayerLocationKey({...city,school:1}));
   assert.notEqual(prayerLocationKey(city),prayerLocationKey({...city,latitude:5}));
+  assert.notEqual(prayerLocationKey(city),prayerLocationKey({...city,highLatitude:'angle'}));
 });

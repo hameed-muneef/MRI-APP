@@ -40,12 +40,14 @@ export function upcomingReminders(reminders: Reminder[], now = new Date(), limit
   return items.sort((a, b) => a.at.getTime() - b.at.getTime()).slice(0, Math.max(0, limit));
 }
 
-/** «بعد 25 د» / «بعد ساعتين و5 د» */
-export function formatRemaining(ms: number): string {
+/** «بعد 25 د» / «بعد ساعتين و5 د» (or English "in 25 min" / "in 2 hr 5 min") */
+export function formatRemaining(ms: number, locale: 'ar' | 'en' = 'ar'): string {
+  const isEn = locale === 'en';
   const minutes = Math.max(0, Math.round(ms / 60000));
-  if (minutes < 1) return 'الآن';
-  if (minutes < 60) return `بعد ${minutes} د`;
+  if (minutes < 1) return isEn ? 'Now' : 'الآن';
+  if (minutes < 60) return isEn ? `in ${minutes} min` : `بعد ${minutes} د`;
   const h = Math.floor(minutes / 60);
   const m = minutes % 60;
+  if (isEn) return m ? `in ${h} hr ${m} min` : `in ${h} hr`;
   return m ? `بعد ${h} س و${m} د` : `بعد ${h} س`;
 }

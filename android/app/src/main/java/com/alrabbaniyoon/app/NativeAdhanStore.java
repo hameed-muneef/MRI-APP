@@ -13,7 +13,11 @@ import android.content.SharedPreferences;
 import android.media.AudioAttributes;
 import android.media.RingtoneManager;
 import android.net.Uri;
+import androidx.core.content.FileProvider;
+
+import java.io.File;
 import android.os.Build;
+import android.util.Log;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -34,6 +38,7 @@ public final class NativeAdhanStore {
     private static final String PREFS_NAME = "RABBANI_NATIVE_ADHAN_STORE_V1";
     private static final String KEY_ALARMS_JSON = "scheduled_alarms_json";
     public static final String DEFAULT_ADHAN_RAW = "adhan_almulla";
+    public static final String SILENT_CHANNEL_ID = "al-rabbani-adhan-silent-v1";
     public static final String PLAYBACK_CHANNEL_ID = "al-rabbani-adhan-playback-v1";
 
     private static final Set<String> ALLOWED_ADHAN_RAW_NAMES = new HashSet<>(Arrays.asList(
@@ -42,7 +47,20 @@ public final class NativeAdhanStore {
         "adhan_madinah",
         "adhan_madinah2",
         "adhan_mohammed",
-        "adhan_hamad"
+        "adhan_hamad",
+        "adhan_alafasy",
+        "adhan_qatami",
+        "adhan_hamathani",
+        "adhan_aqsa",
+        "adhan_nabawi",
+        "takbeerat_eid",
+        // نغمات إسلامية أصلية مولَّدة للتطبيق (public/sounds/tones): آمنة للنشر على Google Play.
+        "tone_hijaz_dawn",
+        "tone_madinah_breeze",
+        "tone_dhikr_chime",
+        "tone_quran_wird",
+        "tone_qiyam_serene",
+        "tone_masjid_serenity"
     ));
 
     public static final class AlarmSpec {
@@ -71,12 +89,12 @@ public final class NativeAdhanStore {
             this.body = body;
             this.rawSound = sanitizeAdhanRawName(rawSound);
             this.soundTitle = soundTitle != null ? soundTitle : "";
-            this.adhanType = "short".equals(adhanType) ? "short" : "full";
+            this.adhanType = "short".equals(adhanType) ? "short" : "silent".equals(adhanType) ? "silent" : "full";
             this.prayerKey = prayerKey != null ? prayerKey : String.valueOf(id);
         }
 
         public String channelId() {
-            return channelIdForRaw(rawSound);
+            return "silent".equals(adhanType) ? SILENT_CHANNEL_ID : channelIdForRaw(rawSound);
         }
 
         public JSONObject toJson() throws JSONException {
@@ -122,6 +140,23 @@ public final class NativeAdhanStore {
         return "al-rabbani-adhan-" + sanitizeAdhanRawName(rawName) + "-v2";
     }
 
+    /** Visible prayer-time notification with no sound and no vibration (user-approved "silent" semantics). */
+    public static void ensureSilentChannel(Context context) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return;
+        NotificationManager nm = context.getSystemService(NotificationManager.class);
+        if (nm == null || nm.getNotificationChannel(SILENT_CHANNEL_ID) != null) return;
+        NotificationChannel ch = new NotificationChannel(
+            SILENT_CHANNEL_ID,
+            LocaleHelper.getString(context, R.string.channel_adhan_silent_name),
+            NotificationManager.IMPORTANCE_DEFAULT
+        );
+        ch.setDescription(LocaleHelper.getString(context, R.string.channel_adhan_silent_desc));
+        ch.setSound(null, null);
+        ch.enableVibration(false);
+        ch.setLockscreenVisibility(android.app.Notification.VISIBILITY_PUBLIC);
+        nm.createNotificationChannel(ch);
+    }
+
     public static void ensurePlaybackServiceChannel(Context context) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return;
         NotificationManager nm = context.getSystemService(NotificationManager.class);
@@ -129,64 +164,104 @@ public final class NativeAdhanStore {
         if (nm.getNotificationChannel(PLAYBACK_CHANNEL_ID) != null) return;
         NotificationChannel ch = new NotificationChannel(
             PLAYBACK_CHANNEL_ID,
-            "تشغيل الأذان",
+            LocaleHelper.getString(context, R.string.channel_adhan_playback_name),
             NotificationManager.IMPORTANCE_LOW
         );
-        ch.setDescription("عرض التحكم وإيقاف الأذان أثناء التشغيل");
+        ch.setDescription(LocaleHelper.getString(context, R.string.channel_adhan_playback_desc));
         ch.setSound(null, null);
         ch.enableVibration(false);
         ch.setLockscreenVisibility(android.app.Notification.VISIBILITY_PUBLIC);
         nm.createNotificationChannel(ch);
     }
 
+    /** الصوت المضمَّن الذي يُستخدم بدلًا من صوت غير موجود. لا قناة بلا صوت أبدًا. */
+    public static final String FALLBACK_ADHAN_RAW = "adhan_almulla";
+
+    /** مجلد الأصوات المنزَّلة عند الطلب (خارج الحزمة). */
+    public static File downloadedAdhanFile(Context context, String rawName) {
+        File dir = new File(context.getFilesDir(), "adhans");
+        return new File(dir, sanitizeAdhanRawName(rawName) + ".ogg");
+    }
+
+    /**
+     * مصدر صوت الأذان: ملف res/raw إن كان مضمَّنًا، أو ملف منزَّل في files/adhans عبر FileProvider،
+     * أو null إن لم يوجد أي منهما.
+     */
+    public static Uri adhanSoundUri(Context context, String rawName) {
+        String safeRaw = sanitizeAdhanRawName(rawName);
+        if (safeRaw.isEmpty()) return null;
+        boolean bundled = context.getResources().getIdentifier(safeRaw, "raw", context.getPackageName()) != 0;
+        File downloaded = downloadedAdhanFile(context, safeRaw);
+        AdhanSoundSource.Kind kind = AdhanSoundSource.of(bundled, downloaded.isFile() && downloaded.length() > 0);
+        if (kind == AdhanSoundSource.Kind.RAW) {
+            return Uri.parse(ContentResolver.SCHEME_ANDROID_RESOURCE + "://" + context.getPackageName() + "/raw/" + safeRaw);
+        }
+        if (kind == AdhanSoundSource.Kind.FILE) {
+            try {
+                return FileProvider.getUriForFile(context, context.getPackageName() + ".fileprovider", downloaded);
+            } catch (Throwable t) {
+                return null;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * ينشئ قناة الأذان بصوتها. تعيد null إن لم يكن الصوت موجودًا محليًا — ولا تُنشئ قناة بلا صوت،
+     * لأن القناة تُثبَّت على صوتها لحظة الإنشاء ولا يمكن تغييره بعد ذلك.
+     */
     public static String ensureAdhanNotificationChannel(Context context, String rawName, String soundLabel) {
         String safeRaw = sanitizeAdhanRawName(rawName);
         String channelId = channelIdForRaw(safeRaw);
+        Uri soundUri = adhanSoundUri(context, safeRaw);
+        if (soundUri == null) return null;
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return channelId;
 
         NotificationManager nm = context.getSystemService(NotificationManager.class);
         if (nm == null) return channelId;
         if (nm.getNotificationChannel(channelId) != null) return channelId;
 
+        boolean isTone = safeRaw.startsWith("tone_");
         String name = (soundLabel != null && !soundLabel.trim().isEmpty())
-            ? ("الأذان — " + soundLabel.trim())
-            : "تنبيهات الأذان";
+            ? LocaleHelper.getString(
+                context,
+                isTone ? R.string.channel_adhan_prefix_tone : R.string.channel_adhan_prefix_adhan,
+                soundLabel.trim()
+            )
+            : LocaleHelper.getString(
+                context,
+                isTone ? R.string.channel_adhan_default_tone : R.string.channel_adhan_default_adhan
+            );
 
         NotificationChannel ch = new NotificationChannel(
             channelId,
             name,
             NotificationManager.IMPORTANCE_HIGH
         );
-        ch.setDescription("تنبيهات مواقيت الصلاة بالصوت المختار");
+        ch.setDescription(LocaleHelper.getString(context, R.string.channel_adhan_desc));
         ch.enableVibration(true);
         ch.enableLights(true);
         ch.setLockscreenVisibility(android.app.Notification.VISIBILITY_PUBLIC);
 
-        int resId = context.getResources().getIdentifier(safeRaw, "raw", context.getPackageName());
-        if (resId != 0) {
-            Uri soundUri = Uri.parse(ContentResolver.SCHEME_ANDROID_RESOURCE + "://" + context.getPackageName() + "/raw/" + safeRaw);
-            AudioAttributes attrs = new AudioAttributes.Builder()
-                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                .setUsage(AudioAttributes.USAGE_ALARM)
-                .build();
-            ch.setSound(soundUri, attrs);
-        } else {
-            // ملف الأدان المُحدّد غير موجود — تمرّر بلاذ. هذا يضمن أن يكون هناك صوت (حتى لو لم يكن بالأذان المختار)
-            // بدلاً من صامت تمامًا (خطأ شائع عند نقص الملفات المحلية).
-            Uri fallback = RingtoneManager.getActualDefaultRingtoneUri(
-                context, RingtoneManager.TYPE_NOTIFICATION
-            );
-            if (fallback != null) {
-                AudioAttributes attrs = new AudioAttributes.Builder()
-                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                    .setUsage(AudioAttributes.USAGE_ALARM)
-                    .build();
-                ch.setSound(fallback, attrs);
-            }
-        }
+        AudioAttributes attrs = new AudioAttributes.Builder()
+            .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+            .setUsage(AudioAttributes.USAGE_ALARM)
+            .build();
+        ch.setSound(soundUri, attrs);
 
         nm.createNotificationChannel(ch);
         return channelId;
+    }
+
+    /**
+     * قناة أذان بصوت موجود فعلًا: الصوت المطلوب، وإلا الصوت المضمَّن الافتراضي، وإلا null
+     * (بناء بلا أصوات أصلًا — لا يُنشأ شيء صامت).
+     */
+    public static String ensureAdhanChannelOrFallback(Context context, String rawName, String soundLabel) {
+        String channelId = ensureAdhanNotificationChannel(context, rawName, soundLabel);
+        if (channelId != null) return channelId;
+        Log.w("NativeAdhanStore", "adhan sound not available locally, falling back to " + FALLBACK_ADHAN_RAW + ": " + rawName);
+        return ensureAdhanNotificationChannel(context, FALLBACK_ADHAN_RAW, null);
     }
 
     /** أسماء الملفات المحلية المُسموحة في res/raw. يُستخدم في الشاشة التشخيصية + المحاذاة. */
@@ -216,7 +291,11 @@ public final class NativeAdhanStore {
 
         for (AlarmSpec spec : newAlarms) {
             if (spec == null || spec.triggerAtMs <= nowMs + 1000L) continue;
-            ensureAdhanNotificationChannel(context, spec.rawSound, spec.soundTitle);
+            if (ensureAdhanChannelOrFallback(context, spec.rawSound, spec.soundTitle) == null) {
+                // لا صوت متاح إطلاقًا: لا نجدول منبهًا ساكتًا، والمستخدم يرى تنبيهًا مرئيًا بدل لا شيء.
+                Log.w("NativeAdhanStore", "skipping alarm without any available adhan sound: " + spec.rawSound);
+                continue;
+            }
             armAlarm(context, am, spec, exactAllowed);
             try {
                 stored.put(spec.toJson());
@@ -243,7 +322,11 @@ public final class NativeAdhanStore {
 
         for (AlarmSpec spec : existing) {
             if (spec.triggerAtMs <= nowMs + 1000L) continue;
-            ensureAdhanNotificationChannel(context, spec.rawSound, spec.soundTitle);
+            if (ensureAdhanChannelOrFallback(context, spec.rawSound, spec.soundTitle) == null) {
+                // لا صوت متاح إطلاقًا: لا نجدول منبهًا ساكتًا، والمستخدم يرى تنبيهًا مرئيًا بدل لا شيء.
+                Log.w("NativeAdhanStore", "skipping alarm without any available adhan sound: " + spec.rawSound);
+                continue;
+            }
             armAlarm(context, am, spec, exactAllowed);
             try {
                 kept.put(spec.toJson());
@@ -253,6 +336,41 @@ public final class NativeAdhanStore {
 
         prefs(context).edit().putString(KEY_ALARMS_JSON, kept.toString()).apply();
         return restored;
+    }
+
+    /**
+     * Adds alarms whose ids are not already scheduled, without cancelling or replacing any existing alarm.
+     * Returns how many were added. Serialized with scheduleAll/cancelAll so JS and native refreshes cannot interleave.
+     */
+    public static synchronized int addMissingAlarms(Context context, List<NativeAdhanPlanner.Planned> planned) {
+        if (planned == null || planned.isEmpty()) return 0;
+        AlarmManager am = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
+        if (am == null) return 0;
+        ensurePlaybackServiceChannel(context);
+        List<AlarmSpec> existing = loadStored(context);
+        long nowMs = System.currentTimeMillis();
+        JSONArray kept = new JSONArray();
+        Set<Integer> ids = new HashSet<>();
+        for (AlarmSpec spec : existing) {
+            if (spec.triggerAtMs <= nowMs + 1000L) continue;
+            ids.add(spec.id);
+            try { kept.put(spec.toJson()); } catch (JSONException ignored) {}
+        }
+        boolean exactAllowed = canScheduleExact(context);
+        int added = 0;
+        for (NativeAdhanPlanner.Planned p : NativeAdhanPlanner.missing(planned, ids)) {
+            if (p.triggerAtMs <= nowMs + 1000L) continue;
+            AlarmSpec spec = new AlarmSpec(p.id, p.triggerAtMs, p.title, p.body, p.rawSound, p.soundTitle, p.adhanType, p.prayerKey);
+            if (ensureAdhanChannelOrFallback(context, spec.rawSound, spec.soundTitle) == null) {
+                // لا صوت متاح إطلاقًا: لا نجدول منبهًا ساكتًا، والمستخدم يرى تنبيهًا مرئيًا بدل لا شيء.
+                Log.w("NativeAdhanStore", "skipping alarm without any available adhan sound: " + spec.rawSound);
+                continue;
+            }
+            armAlarm(context, am, spec, exactAllowed);
+            try { kept.put(spec.toJson()); added++; } catch (JSONException ignored) {}
+        }
+        prefs(context).edit().putString(KEY_ALARMS_JSON, kept.toString()).apply();
+        return added;
     }
 
     public static synchronized int cancelAll(Context context) {

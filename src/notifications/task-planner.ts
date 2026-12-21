@@ -27,6 +27,8 @@ export type TaskEvent = {
   sourceLabel: string;
   title: string;
   body: string;
+  alarmMode?: boolean;
+  soundId?: string;
 };
 
 export type TaskScheduleContext = {
@@ -45,6 +47,8 @@ export type ScheduledTaskEntry = {
   time: string;
   confirmed: boolean;
   beforeMinutes: number;
+  alarmMode?: boolean;
+  soundId?: string;
 };
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -140,15 +144,17 @@ export function collectScheduledTasks(
     entries.push({
       id,
       title: schedule.title || ctx.tasks.find(t => t.id === id)?.title || 'مهمة مجدولة',
-      sourceLabel: schedule.sourceLabel || 'مركز المهام',
+      sourceLabel: schedule.sourceLabel || 'الأجندة',
       date,
       time,
       confirmed,
       beforeMinutes: clampLeadMinutes(schedule.remindBeforeMinutes, settings.remind_before_minutes),
+      alarmMode: schedule.alarmMode === true,
+      ...(schedule.soundId ? {soundId: schedule.soundId} : {}),
     });
   }
 
-  // تضمين الأنشطة المؤكدة في «يومي مع الله» لليوم عند تفعيل الخيار
+  // تضمين الأنشطة المؤكدة في «يومي مع الله» لليوم عند تفعيل الخيار (مع احترام كتم أي نشاط بعينه)
   if (settings.include_day_plan && ctx.dayPlan?.activities) {
     const anchors: Record<string, string> = {
       ...prayers,
@@ -157,6 +163,11 @@ export function collectScheduledTasks(
       'منتصف الليل': '00:00',
     };
     const seenIds = new Set(entries.map(e => `${e.date}:${e.id}`));
+    const mutedDayPlanIds = new Set(
+      Object.entries(ctx.taskSchedules ?? {})
+        .filter(([id, sch]) => id.startsWith('dayplan:') && sch?.notifyEnabled === false)
+        .map(([id]) => id),
+    );
     for (const [slotId, items] of Object.entries(ctx.dayPlan.activities)) {
       if (!Array.isArray(items) || !items.length) continue;
       const computed = activitySchedule(slotId, items, anchors);
@@ -167,16 +178,20 @@ export function collectScheduledTasks(
         const startTime = computed[index]?.start.time;
         if (!startTime || !TIME_RE.test(startTime)) return;
         const dayActId = `dayplan:${activity.id}`;
+        if (mutedDayPlanIds.has(dayActId)) return;
         if (seenIds.has(`${todayYmd}:${dayActId}`)) return;
         seenIds.add(`${todayYmd}:${dayActId}`);
+        const customSch = ctx.taskSchedules?.[dayActId];
         entries.push({
           id: dayActId,
           title: activity.title,
           sourceLabel: 'يومي مع الله',
           date: todayYmd,
-          time: startTime,
+          time: customSch?.confirmedTime ?? customSch?.initialTime ?? startTime,
           confirmed: true,
-          beforeMinutes: settings.remind_before_minutes,
+          beforeMinutes: clampLeadMinutes(customSch?.remindBeforeMinutes, settings.remind_before_minutes),
+          alarmMode: customSch?.alarmMode === true,
+          ...(customSch?.soundId ? {soundId: customSch.soundId} : {}),
         });
       });
     }
@@ -223,6 +238,8 @@ export function dailyTaskEvents(
         sourceLabel: entry.sourceLabel,
         title: `اقتراب موعد مهمة: ${entry.title}`,
         body: `متبقي ${beforeText} على الموعد (${clockLabel})${sourceSuffix}`,
+        alarmMode: entry.alarmMode === true,
+        ...(entry.soundId ? {soundId: entry.soundId} : {}),
       });
     }
 
@@ -239,6 +256,8 @@ export function dailyTaskEvents(
         sourceLabel: entry.sourceLabel,
         title: `حان وقت المهمة: ${entry.title}`,
         body: `موعد التنفيذ الآن (${clockLabel})${sourceSuffix}`,
+        alarmMode: entry.alarmMode === true,
+        ...(entry.soundId ? {soundId: entry.soundId} : {}),
       });
     }
   }

@@ -1,0 +1,381 @@
+/*
+ * Palette "warm" — surfaces unified on the brand cream/soft-dark (user decision 2026-12-04).
+ * ------------------------------------------------------------------
+ * A cool neutral layer on top of the existing themes. It does NOT change
+ * the app's identity: the green stays the primary (buttons, icons, links).
+ * What changes is the page/card language: ivory and blue-accent surfaces
+ * become warm ivory (light) and soft charcoal (dark); section colours stay a small accent only.
+ *
+ * Loaded last in main.tsx, after accent-cards.css, so the concrete
+ * declarations here win over the older !important accent rules.
+ *
+ * Measured (WCAG 2.x relative luminance):
+ *   light  card #FFFFFF vs page top #E2E6F2 = 1.25, vs bottom #D9E0EE = 1.33
+ *   light  #1F2A2A on card = 17.44, #4A5476 = 7.44, #5C6785 = 5.62
+ *   light  green #1E6F5C on card = 6.03
+ *   dark   #F4F7FF on card #202C45 = 13.00, #AEBBD4 = 7.20, #8E9BB5 = 4.98
+ *   dark   green #6FD3B0 on card = 7.71, card vs page #121A2B = 1.25
+ *          (border #33415A vs card = 1.36 carries the card boundary)
+ */
+
+/* ------------------------------------------------------------------ */
+/* light                                                              */
+/* ------------------------------------------------------------------ */
+html:root:root:root:root[data-theme="light"] {
+  /* page + surfaces */
+  --bg-app: #F4F0E6;
+  --bg-page: #F4F0E6;
+  --bg-secondary: #F3EFE3;
+  --bg-elevated: #FFFDF7;
+  --bg-header: #FFFDF7;
+  --bg-image-overlay: linear-gradient(180deg, #F4F0E6, #EDE6D6);
+  --surface-card: #FFFDF7;
+  --surface-card-elevated: #FFFDF7;
+  --surface-nested: #F7F2E6;
+  --surface-panel: #FFFDF7;
+  --surface-modal: #FFFDF7;
+  --surface-dropdown: #FFFDF7;
+  --surface-input: #FFFDF7;
+
+  /* text */
+  --text-primary: #1F2A2A;
+  --text-secondary: #4F5B54;
+  --text-muted: #616D65;
+  --text-disabled: #8B958D;
+
+  /* accent: the existing green, unchanged */
+  --accent-primary: #1e6f5c;
+  --accent-primary-hover: #17594a;
+
+  /* borders + elevation */
+  --border-subtle: #E7DFCC;
+  --border-default: #DFD5C0;
+  --border-strong: #C6B99D;
+  --shadow-card: 0 1px 2px rgba(46, 40, 34, .05);
+  --shadow-elevated: 0 8px 24px rgba(46, 40, 34, .08);
+  --shadow-soft: 0 1px 2px rgba(46, 40, 34, .05);
+  --state-hover: rgba(30, 111, 92, .07);
+  --state-selected: #e9f5f0;
+
+  /* shape */
+  --radius-card: 22px;
+
+  /* legacy aliases kept in sync */
+  --color-canvas: #F4F0E6;
+  --color-surface: #FFFDF7;
+  --color-surface-warm: #FFFDF7;
+  --color-surface-soft: #F7F2E6;
+  --color-ink: #1F2A2A;
+  --color-body: #4F5B54;
+  --color-muted: #616D65;
+  --color-border: #DFD5C0;
+  --color-border-strong: #C6B99D;
+  --color-selected: #e9f5f0;
+  --line-card: #DFD5C0;
+  --line-soft: #E7DFCC;
+
+  /* premium-home tokens */
+  --hm-bg: #F4F0E6;
+  --hm-surface: #FFFDF7;
+  --hm-surface-2: #F7F2E6;
+  --hm-border: #DFD5C0;
+  --hm-text: #1F2A2A;
+  --hm-text-muted: #4F5B54;
+  --hm-shadow-1: 0 1px 2px rgba(46, 40, 34, .05);
+  --hm-shadow-2: 0 4px 12px rgba(46, 40, 34, .08);
+  --hm-shadow-3: 0 12px 28px rgba(46, 40, 34, .10);
+  --hm-nav-bg: rgba(255, 253, 247, .96);
+  --hm-nav-border: #DFD5C0;
+}
+
+/* page background: mist gradient, one continuous field behind the content */
+html:root:root:root:root[data-theme="light"],
+html:root:root:root:root[data-theme="light"] body,
+html:root:root:root:root[data-theme="light"] #root,
+html:root:root:root:root[data-theme="light"] #root > div,
+html:root:root:root:root[data-theme="light"] #root .app,
+html:root:root:root:root[data-theme="light"] #root .app main.main {
+  background: linear-gradient(180deg, #EFEBE0 0%, #E7E0CE 100%) !important;
+  background-attachment: scroll !important;
+  background-size: 100% 100% !important;
+  background-repeat: no-repeat !important;
+  color: var(--text-secondary) !important;
+}
+
+/* card surfaces */
+html:root:root:root:root[data-theme="light"] #root .app.app main.main :is(.wide-card, .home-next-card, .home-today-entry, .feature-card, .panel, .today-task-card, .wird-card, .goal-card, .task-notif-link, .home-date-bar, .section-subnav, .today-wird-row, .quran-section-grid button) {
+  background: #FFFDF7 !important;
+  border: 1px solid #DFD5C0 !important;
+  border-color: #DFD5C0 !important;
+  border-radius: 22px !important;
+  box-shadow: 0 1px 2px rgba(46, 40, 34, .05) !important;
+  color: #1F2A2A !important;
+}
+html:root:root:root:root[data-theme="light"] #root .app.app main.main :is(.home-date-bar) {
+  border-radius: 999px !important;
+}
+html:root:root:root:root[data-theme="light"] #root .app.app main.main :is(.section-subnav, .soft-btn, .task-notif-link) {
+  background: #F7F2E6 !important;
+}
+
+/* text inside the cards (preserve semantic status chips and badges) */
+html:root:root:root:root[data-theme="light"] #root .app.app main.main :is(.wide-card, .home-next-card, .home-today-entry, .feature-card, .panel, .today-task-card, .wird-card, .goal-card, .task-notif-link) :is(p, span, small, em, time, li):not(:where(.home-task-overdue, .home-task-chip, .home-task-live, .hdl-mem-badge, .notif-error, .qm-error, .status-danger, .status-warn, .status-ok, .today-task-nextup, .today-task-overdue, .is-active *, .is-open *, .active *, .agenda-nextup-done *, button.primary *, button.selected *, .primary *, .sc-hub *, .sc-inline-motivation *, .sc-inline-upgrade *)) {
+  color: #4F5B54 !important;
+}
+html:root:root:root:root[data-theme="light"] #root .app.app main.main :is(.wide-card, .home-next-card, .home-today-entry, .feature-card, .panel, .today-task-card, .wird-card, .goal-card) :is(h1, h2, h3, h4, h5, strong, b, button:not(:where(.primary, .selected, .active, .is-active, .is-open, .agenda-nextup-done, .on, [aria-pressed="true"], [aria-selected="true"]))):not(:where(.sc-hub *, .sc-inline-motivation *, .sc-inline-upgrade *)) {
+  color: #1F2A2A !important;
+}
+html:root:root:root:root[data-theme="light"] #root .app.app main.main :is(.wide-card, .home-next-card, .home-today-entry, .feature-card, .panel, .today-task-card, .wird-card, .goal-card) :is(.inline-link, a) {
+  color: #1e6f5c !important;
+}
+
+/* icon chips: one green family everywhere (was blue / gold / teal per card) */
+html:root:root:root:root[data-theme="light"] #root .app.app main.main :is(.home-next-icon, .home-today-icon, .feature-icon, .wide-icon, .quran-section-icon) {
+  background: #e9f5f0 !important;
+  border-color: #cfe8de !important;
+  color: #1e6f5c !important;
+}
+html:root:root:root:root[data-theme="light"] #root .app.app main.main :is(.home-next-icon, .home-today-icon, .feature-icon, .wide-icon, .quran-section-icon) :is(svg, path, circle, polyline, rect) {
+  color: #1e6f5c !important;
+  stroke: #1e6f5c !important;
+}
+html:root:root:root:root[data-theme="light"] #root .app.app main.main :is(.home-task-dot, .wird-done-label, .today-task-complete-btn) {
+  color: #1e6f5c !important;
+}
+html:root:root:root:root[data-theme="light"] #root .app.app main.main :is(.today-task-complete-btn) {
+  background: #e9f5f0 !important;
+  border-color: #cfe8de !important;
+}
+html:root:root:root:root[data-theme="light"] #root .app.app main.main :is(.wird-card.is-complete, .goal-card.is-complete) .progress-track > div {
+  background: #1e6f5c !important;
+}
+
+/* quran section grid: accent vars + active state */
+html:root:root:root:root[data-theme="light"] #root .app.app main.main .quran-section-grid button {
+  --qt: #DFD5C0 !important;
+  --qt-ink: #1e6f5c !important;
+  --qt-bg: #e9f5f0 !important;
+}
+html:root:root:root:root[data-theme="light"] #root .app.app main.main .quran-section-grid button.active {
+  background: #e9f5f0 !important;
+  border-color: #1e6f5c !important;
+}
+
+/* الشريط العلوي في الثيم الفاتح خلفيته فاتحة (--hm-bg من home-premium.css)، وقد كانت هنا
+   كتلة «شريط كحلي متدرّج» تدهن النص والأيقونات بـ #f8faff. خلفيتها الكحلية لم تفز أبدًا
+   بالشريط، فبقي النص شبه الأبيض على شريط فاتح (تباين 1.07). وكانت تعمل بالصدفة فقط لأن
+   :not(a, b, c, d) القديم كان يحتسب صنفًا واحدًا؛ توسيع #168 إلى :not(a):not(b):not(c):not(d)
+   رفع تخصيصها ثلاثة أصناف فصارت تفوز — ومن هنا انقلب لون الأيقونات. أُزيلت الكتلة كاملة. */
+html:root:root:root:root[data-theme="light"] #root .app.app main.main header.topbar .home-date-bar {
+  background: #f8faff !important;
+  border: 1px solid #DFD5C0 !important;
+  color: #232a4b !important;
+}
+html:root:root:root:root[data-theme="light"] #root .app.app main.main header.topbar .home-date-bar * {
+  color: #232a4b !important;
+}
+
+/* bottom nav */
+html:root:root:root:root[data-theme="light"] #root .app.app nav.mobile-nav {
+  background: #FFFDF7 !important;
+  border-top: 1px solid #DFD5C0 !important;
+  border-color: #DFD5C0 !important;
+}
+html:root:root:root:root[data-theme="light"] #root .app.app nav.mobile-nav button {
+  color: #4F5B54 !important;
+}
+html:root:root:root:root[data-theme="light"] #root .app.app nav.mobile-nav button.active {
+  color: #1e6f5c !important;
+  background: #e9f5f0 !important;
+}
+html:root:root:root:root[data-theme="light"] #root .app.app nav.mobile-nav button.active :is(svg, path) {
+  color: #1e6f5c !important;
+  stroke: #1e6f5c !important;
+}
+html:root:root:root:root[data-theme="light"] #root .app.app nav.mobile-nav button:not(.active) :is(svg, path) {
+  color: #4F5B54 !important;
+  stroke: #4F5B54 !important;
+}
+
+/* money */
+html:root:root:root:root[data-theme="light"] #root .app.app main.main :is([class*=income], [class*=amount-pos], [class*=balance]) {
+  color: #157355 !important;
+}
+html:root:root:root:root[data-theme="light"] #root .app.app main.main :is([class*=expense], [class*=amount-neg], [class*=debt]) {
+  color: #b5422e !important;
+}
+
+/* ------------------------------------------------------------------ */
+/* dark: lifted soft dusk slate + gentle sage & muted sand gold       */
+/* ------------------------------------------------------------------ */
+html:root:root:root:root[data-theme="dark"] {
+  --bg-app: #2C3542;
+  --bg-page: #2C3542;
+  --bg-secondary: #303A48;
+  --bg-elevated: #3E4A5C;
+  --bg-header: #2F3947;
+  --surface-card: #364150;
+  --surface-card-elevated: #3E4A5C;
+  --surface-nested: #303A48;
+  --surface-panel: #364150;
+  --surface-modal: #3A4656;
+  --surface-dropdown: #3A4656;
+  --surface-input: #2F3947;
+
+  --text-primary: #EEF3F8;
+  --text-secondary: #CAD5E2;
+  --text-muted: #A8B7C9;
+  --text-disabled: #8394A8;
+
+  /* muted calm sage fill preserves >= 5.5:1 WCAG AA+ contrast with white text */
+  --accent-primary: #24725F;
+  --accent-primary-hover: #2C826D;
+
+  --border-subtle: #445164;
+  --border-default: #4E5C70;
+  --border-strong: #607087;
+  --shadow-card: 0 2px 10px rgba(15, 22, 32, .18);
+  --shadow-elevated: 0 12px 28px rgba(15, 22, 32, .26);
+  --shadow-soft: 0 2px 10px rgba(15, 22, 32, .18);
+  --state-hover: rgba(229, 204, 142, .11);
+  --state-selected: #2E4B49;
+
+  --radius-card: 22px;
+
+  --color-canvas: #2C3542;
+  --color-surface: #364150;
+  --color-surface-warm: #364150;
+  --color-surface-soft: #303A48;
+  --color-ink: #EEF3F8;
+  --color-body: #CAD5E2;
+  --color-muted: #A8B7C9;
+  --color-border: #4E5C70;
+  --color-border-strong: #607087;
+  --color-selected: #2E4B49;
+  --line-card: #4E5C70;
+  --line-soft: #445164;
+
+  --hm-bg: #2C3542;
+  --hm-surface: #364150;
+  --hm-surface-2: #303A48;
+  --hm-border: #4E5C70;
+  --hm-text: #EEF3F8;
+  --hm-text-muted: #CAD5E2;
+  --hm-shadow-1: 0 2px 10px rgba(15, 22, 32, .18);
+  --hm-shadow-2: 0 6px 18px rgba(15, 22, 32, .24);
+  --hm-shadow-3: 0 12px 28px rgba(15, 22, 32, .30);
+  --hm-nav-bg: rgba(47, 57, 71, .94);
+  --hm-nav-border: #49576B;
+}
+
+html:root:root:root:root[data-theme="dark"],
+html:root:root:root:root[data-theme="dark"] body,
+html:root:root:root:root[data-theme="dark"] #root,
+html:root:root:root:root[data-theme="dark"] #root > div,
+html:root:root:root:root[data-theme="dark"] #root .app,
+html:root:root:root:root[data-theme="dark"] #root .app main.main {
+  background: #2C3542 !important;
+  background-image: none !important;
+  color: var(--text-secondary) !important;
+}
+
+html:root:root:root:root[data-theme="dark"] #root .app.app main.main :is(.wide-card, .home-next-card, .home-today-entry, .feature-card, .panel, .today-task-card, .wird-card, .goal-card, .task-notif-link, .home-date-bar, .section-subnav, .today-wird-row, .quran-section-grid button) {
+  background: #364150 !important;
+  border: 1px solid #4E5C70 !important;
+  border-color: #4E5C70 !important;
+  border-radius: 22px !important;
+  box-shadow: 0 2px 10px rgba(15, 22, 32, .18) !important;
+  color: #EEF3F8 !important;
+}
+html:root:root:root:root[data-theme="dark"] #root .app.app main.main :is(.section-subnav, .soft-btn, .task-notif-link) {
+  background: #303A48 !important;
+}
+html:root:root:root:root[data-theme="dark"] #root .app.app main.main :is(.wide-card, .home-next-card, .home-today-entry, .feature-card, .panel, .today-task-card, .wird-card, .goal-card, .task-notif-link) :is(p, span, small, em, time, li):not(:where(.home-task-overdue, .home-task-chip, .home-task-live, .hdl-mem-badge, .notif-error, .qm-error, .status-danger, .status-warn, .status-ok, .today-task-nextup, .today-task-overdue, .is-active *, .active *, button.primary *, .sc-hub *, .sc-inline-motivation *, .sc-inline-upgrade *)) {
+  color: #CAD5E2 !important;
+}
+html:root:root:root:root[data-theme="dark"] #root .app.app main.main :is(.wide-card, .home-next-card, .home-today-entry, .feature-card, .panel, .today-task-card, .wird-card, .goal-card) :is(h1, h2, h3, h4, h5, strong, b, button:not(:where(.primary, .selected, .active, .is-active, .on, [aria-pressed="true"], [aria-selected="true"]))):not(:where(.sc-hub *, .sc-inline-motivation *, .sc-inline-upgrade *)) {
+  color: #EEF3F8 !important;
+}
+html:root:root:root:root[data-theme="dark"] #root .app.app main.main button.primary {
+  background: #24725F;
+  color: #FFFFFF;
+}
+html:root:root:root:root[data-theme="dark"] #root .app.app main.main :is(.wide-card, .home-next-card, .home-today-entry, .feature-card, .panel, .today-task-card, .wird-card, .goal-card) :is(.inline-link, a) {
+  color: #7ED0B8 !important;
+}
+
+/* icon chips carry gentle sage accent against lifted dusk slate cards */
+html:root:root:root:root[data-theme="dark"] #root .app.app main.main :is(.home-next-icon, .home-today-icon, .feature-icon, .wide-icon, .quran-section-icon) {
+  background: #2E4B49 !important;
+  border-color: #4A736E !important;
+  color: #7ED0B8 !important;
+}
+html:root:root:root:root[data-theme="dark"] #root .app.app main.main :is(.home-next-icon, .home-today-icon, .feature-icon, .wide-icon, .quran-section-icon) :is(svg, path, circle, polyline, rect) {
+  color: #7ED0B8 !important;
+  stroke: #7ED0B8 !important;
+}
+html:root:root:root:root[data-theme="dark"] #root .app.app main.main :is(.home-task-dot, .wird-done-label, .today-task-complete-btn) {
+  color: #7ED0B8 !important;
+}
+html:root:root:root:root[data-theme="dark"] #root .app.app main.main :is(.today-task-complete-btn) {
+  background: #2E4B49 !important;
+  border-color: #4A736E !important;
+}
+html:root:root:root:root[data-theme="dark"] #root .app.app main.main :is(.wird-card.is-complete, .goal-card.is-complete) .progress-track > div {
+  background: #7ED0B8 !important;
+}
+html:root:root:root:root[data-theme="dark"] #root .app.app main.main .quran-section-grid button {
+  --qt: #4E5C70 !important;
+  --qt-ink: #7ED0B8 !important;
+  --qt-bg: #2E4B49 !important;
+}
+html:root:root:root:root[data-theme="dark"] #root .app.app main.main .quran-section-grid button.active {
+  background: #2E4B49 !important;
+  border-color: #7ED0B8 !important;
+}
+
+html:root:root:root:root[data-theme="dark"] #root .app.app main.main header.topbar {
+  background: #2F3947 !important;
+  color: #EEF3F8 !important;
+  border: 0 !important;
+  box-shadow: 0 2px 12px rgba(15, 22, 32, .22) !important;
+}
+html:root:root:root:root[data-theme="dark"] #root .app.app main.main header.topbar :is(button, a, span, div):not(.notif-panel, .notif-panel *) {
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  color: #EEF3F8 !important;
+}
+html:root:root:root:root[data-theme="dark"] #root .app.app main.main header.topbar :is(svg, path):not(.notif-panel *) {
+  color: #EEF3F8 !important;
+  stroke: #EEF3F8 !important;
+}
+html:root:root:root:root[data-theme="dark"] #root .app.app main.main header.topbar .home-date-bar {
+  background: #364150 !important;
+  border: 1px solid #4E5C70 !important;
+  color: #EEF3F8 !important;
+}
+html:root:root:root:root[data-theme="dark"] #root .app.app main.main header.topbar .home-date-bar * {
+  color: #EEF3F8 !important;
+}
+
+html:root:root:root:root[data-theme="dark"] #root .app.app nav.mobile-nav {
+  background: #2F3947 !important;
+  border-top: 1px solid #49576B !important;
+  border-color: #49576B !important;
+}
+html:root:root:root:root[data-theme="dark"] #root .app.app nav.mobile-nav button {
+  color: #CAD5E2 !important;
+}
+html:root:root:root:root[data-theme="dark"] #root .app.app nav.mobile-nav button.active {
+  color: #FFFFFF !important;
+  background: #24725F !important;
+}
+html:root:root:root:root[data-theme="dark"] #root .app.app nav.mobile-nav button.active :is(svg, path) {
+  color: #FFFFFF !important;
+  stroke: #FFFFFF !important;
+}
+html:root:root:root:root[data-theme="dark"] #root .app.app nav.mobile-nav button:not(.active) :is(svg, path) {
+  color: #A8B7C9 !important;
+  stroke: #A8B7C9 !important;
+}

@@ -1,43 +1,45 @@
+import type {CoachMode} from './coach/types';
 export type GoalPeriod='daily'|'weekly'|'monthly'|'yearly'|'custom';
 export const goalPeriods:GoalPeriod[]=['daily','weekly','monthly','yearly','custom'];
 export type GoalStep={id:string;title:string;period:GoalPeriod;done:Record<string,boolean>;customDate?:string};
-export type Goal={id:string;title:string;benefit:string;targetDate?:string;createdAt?:string;steps?:GoalStep[];action?:string;period?:GoalPeriod};
+export type GoalCoach={enabled:boolean;enabledAt:string;dismissed?:string[];mode?:CoachMode};
+export type Goal={id:string;title:string;benefit:string;targetDate?:string;createdAt?:string;steps?:GoalStep[];action?:string;period?:GoalPeriod;coach?:GoalCoach};
 export function localGoalDate(now=new Date()){return `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`}
 export function goalPeriodKey(period:GoalPeriod,now=new Date(),customDate?:string){
   if(period==='custom')return customDate??'';
   if(period==='daily')return localGoalDate(now);
   if(period==='monthly')return `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
   if(period==='yearly')return String(now.getFullYear());
-  const monday=new Date(now.getFullYear(),now.getMonth(),now.getDate());
-  monday.setDate(monday.getDate()-((monday.getDay()+6)%7));
-  return localGoalDate(monday);
+  const saturday=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  saturday.setDate(saturday.getDate()-((saturday.getDay()+1)%7));
+  return localGoalDate(saturday);
 }
 export function goalPeriodLabel(period:GoalPeriod,key:string){
   if(period==='custom')return formatGoalDate(key);
-  if(period==='yearly')return `سنة ${Number(key).toLocaleString('ar-EG',{useGrouping:false})}`;
+  if(period==='yearly')return `سنة ${Number(key).toLocaleString('ar-EG-u-nu-latn',{useGrouping:false})}`;
   const date=new Date(`${period==='monthly'?`${key}-01`:key}T12:00:00`);
   if(Number.isNaN(date.getTime()))return key;
-  if(period==='monthly')return new Intl.DateTimeFormat('ar-EG',{calendar:'gregory',month:'long',year:'numeric'}).format(date);
-  if(period==='daily')return new Intl.DateTimeFormat('ar-EG',{calendar:'gregory',weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(date);
-  const thursday=new Date(date.getFullYear(),date.getMonth(),date.getDate());
-  thursday.setDate(thursday.getDate()+3-((thursday.getDay()+6)%7));
-  const firstThursday=new Date(thursday.getFullYear(),0,4);
-  firstThursday.setDate(firstThursday.getDate()+3-((firstThursday.getDay()+6)%7));
-  const week=Math.round((thursday.getTime()-firstThursday.getTime())/604800000)+1;
-  return `الأسبوع ${week.toLocaleString('ar-EG')} من ${thursday.getFullYear().toLocaleString('ar-EG',{useGrouping:false})} · يبدأ ${new Intl.DateTimeFormat('ar-EG',{calendar:'gregory',day:'numeric',month:'long'}).format(date)}`;
+  if(period==='monthly')return new Intl.DateTimeFormat('ar-EG-u-nu-latn',{calendar:'gregory',month:'long',year:'numeric'}).format(date);
+  if(period==='daily')return new Intl.DateTimeFormat('ar-EG-u-nu-latn',{calendar:'gregory',weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(date);
+  const tuesday=new Date(date.getFullYear(),date.getMonth(),date.getDate());
+  tuesday.setDate(tuesday.getDate()+3-((tuesday.getDay()+1)%7));
+  const firstTuesday=new Date(tuesday.getFullYear(),0,4);
+  firstTuesday.setDate(firstTuesday.getDate()+3-((firstTuesday.getDay()+1)%7));
+  const week=Math.round((tuesday.getTime()-firstTuesday.getTime())/604800000)+1;
+  return `الأسبوع ${week.toLocaleString('ar-EG-u-nu-latn')} من ${tuesday.getFullYear().toLocaleString('ar-EG-u-nu-latn',{useGrouping:false})} · يبدأ ${new Intl.DateTimeFormat('ar-EG-u-nu-latn',{calendar:'gregory',day:'numeric',month:'long'}).format(date)}`;
 }
 export function formatGoalDate(key:string){
   if(!/^\d{4}-\d{2}-\d{2}$/.test(key))return key;
   const [year,month,day]=key.split('-').map(Number);
   const date=new Date(year,month-1,day,12);
   if(date.getFullYear()!==year||date.getMonth()!==month-1||date.getDate()!==day)return key;
-  return new Intl.DateTimeFormat('ar-EG',{calendar:'gregory',weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(date);
+  return new Intl.DateTimeFormat('ar-EG-u-nu-latn',{calendar:'gregory',weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(date);
 }
 export function goalStepDueDate(step:GoalStep,now=new Date()){
   if(step.period==='custom')return step.customDate??'';
   if(step.period==='daily')return localGoalDate(now);
   const date=new Date(now.getFullYear(),now.getMonth(),now.getDate(),12);
-  if(step.period==='weekly')date.setDate(date.getDate()+(7-date.getDay())%7);
+  if(step.period==='weekly')date.setDate(date.getDate()+(12-date.getDay())%7);
   else if(step.period==='monthly')date.setDate(new Date(date.getFullYear(),date.getMonth()+1,0).getDate());
   else date.setMonth(11,31);
   return localGoalDate(date);
@@ -65,16 +67,16 @@ export function goalStepCompletionKey(step:GoalStep,completedOn=new Date()){
 export function goalIsoWeek(key:string){
   const date=new Date(`${key}T12:00:00`);
   if(Number.isNaN(date.getTime()))return {year:0,week:0};
-  const thursday=new Date(Date.UTC(date.getFullYear(),date.getMonth(),date.getDate()));
-  thursday.setUTCDate(thursday.getUTCDate()+3-((thursday.getUTCDay()+6)%7));
-  const firstThursday=new Date(Date.UTC(thursday.getUTCFullYear(),0,4));
-  firstThursday.setUTCDate(firstThursday.getUTCDate()+3-((firstThursday.getUTCDay()+6)%7));
-  return {year:thursday.getUTCFullYear(),week:Math.round((thursday.getTime()-firstThursday.getTime())/604800000)+1};
+  const tuesday=new Date(Date.UTC(date.getFullYear(),date.getMonth(),date.getDate()));
+  tuesday.setUTCDate(tuesday.getUTCDate()+3-((tuesday.getUTCDay()+1)%7));
+  const firstTuesday=new Date(Date.UTC(tuesday.getUTCFullYear(),0,4));
+  firstTuesday.setUTCDate(firstTuesday.getUTCDate()+3-((firstTuesday.getUTCDay()+1)%7));
+  return {year:tuesday.getUTCFullYear(),week:Math.round((tuesday.getTime()-firstTuesday.getTime())/604800000)+1};
 }
 export function goalWeekKey(year:number,week:number){
-  const firstMonday=new Date(Date.UTC(year,0,4));
-  firstMonday.setUTCDate(firstMonday.getUTCDate()-((firstMonday.getUTCDay()+6)%7)+(week-1)*7);
-  return firstMonday.toISOString().slice(0,10);
+  const firstSaturday=new Date(Date.UTC(year,0,4));
+  firstSaturday.setUTCDate(firstSaturday.getUTCDate()-((firstSaturday.getUTCDay()+1)%7)+(week-1)*7);
+  return firstSaturday.toISOString().slice(0,10);
 }
 export function goalWeeksInYear(year:number){return goalIsoWeek(goalWeekKey(year,53)).year===year?53:52}
 export function stepsForPeriod(goals:Goal[],period:GoalPeriod){

@@ -1,0 +1,596 @@
+/* ============================================================================
+   Unified Task Composer Cards (يومي مع الله · أسبوعي · شهري · المؤمن القوي)
+   Calm side-accent identity matching Agenda & Home, 2-tier fields, 1-tap chips.
+   Self-contained and cleanly reversible; zero overrides on other views.
+   ============================================================================ */
+
+/* Composer card surface + 4px rounded inline-start source bar */
+#root .app .task-composer-card[data-source-kind] {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  padding: 1.05rem 1.15rem 1.1rem 1.15rem;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: var(--surface, #ffffff);
+  box-shadow: 0 2px 10px rgba(20, 36, 30, 0.04);
+}
+
+#root .app .task-composer-card[data-source-kind]::after {
+  content: "";
+  position: absolute;
+  inset-block: 12px;
+  inset-inline-start: 0;
+  width: 4px;
+  border-radius: 99px;
+  background: var(--task-src-accent, #0F6B54);
+  pointer-events: none;
+}
+
+/* Header strip inside each composer card */
+.task-composer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+}
+
+.task-composer-identity {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 0;
+}
+
+.task-composer-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--task-src-soft, rgba(15, 107, 84, 0.1));
+  color: var(--task-src-text, #0C5744);
+}
+
+.task-composer-title {
+  margin: 0;
+  font-size: 0.94rem;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.3;
+}
+
+.task-composer-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.14rem 0.52rem;
+  border-radius: 7px;
+  background: var(--task-src-soft, rgba(15, 107, 84, 0.1));
+  color: var(--task-src-text, #0C5744);
+  font-size: 0.74rem;
+  font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* Tier 1: Full-width clean task input */
+.task-composer-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  width: 100%;
+}
+
+.task-composer-field > span {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+#root .app .task-composer-card .task-composer-title-input {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.6rem 0.85rem;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--surface-soft, rgba(36, 70, 56, 0.035));
+  color: var(--ink);
+  font-size: 0.96rem;
+  font-weight: 500;
+  transition: border-color 160ms ease, background-color 160ms ease;
+}
+
+#root .app .task-composer-card .task-composer-title-input:focus {
+  outline: none;
+  border-color: var(--task-src-accent, #0F6B54);
+  background: var(--surface, #ffffff);
+}
+
+/* Tier 2: Compact row for schedule / frequency controls */
+.task-composer-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 0.65rem;
+  align-items: end;
+}
+
+/* 1-tap Quick Chips strip */
+.task-composer-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.38rem;
+}
+
+.task-composer-chips-label {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--muted);
+  margin-inline-end: 0.15rem;
+}
+
+html[data-theme] #root .app.app main.main .task-composer-card button.task-composer-chip {
+  min-height: 33px;
+  padding: 0.25rem 0.72rem;
+  border-radius: 9px;
+  border: 1px solid var(--rb-border-card, rgba(24, 52, 42, 0.16));
+  box-shadow: inset 0 0 0 1px var(--rb-border-card, rgba(24, 52, 42, 0.14));
+  background: var(--surface-soft, rgba(36, 70, 56, 0.04));
+  color: var(--rb-text-secondary, var(--muted));
+  font-size: 0.79rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease, box-shadow 140ms ease;
+}
+
+html[data-theme] #root .app.app main.main .task-composer-card button.task-composer-chip:hover {
+  box-shadow: inset 0 0 0 1.25px var(--task-src-accent, #0F6B54);
+  color: var(--task-src-text, #0C5744);
+}
+
+html[data-theme] #root .app.app main.main .task-composer-card button.task-composer-chip.is-selected {
+  background: var(--task-src-soft, rgba(15, 107, 84, 0.12));
+  border-color: var(--task-src-accent, #0F6B54);
+  box-shadow: inset 0 0 0 1.5px var(--task-src-accent, #0F6B54);
+  color: var(--task-src-text, #0C5744);
+  font-weight: 700;
+}
+
+/* Action bar — ONE clear source-accented primary CTA + quiet secondary links */
+.task-composer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.55rem;
+  padding-top: 0.2rem;
+}
+
+.task-composer-secondary {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+html[data-theme] #root .app.app main.main .task-composer-card button.task-composer-submit {
+  min-height: 42px;
+  padding: 0.5rem 1.05rem;
+  border-radius: 12px;
+  border: 1px solid var(--task-src-accent, #0F6B54);
+  background: var(--task-src-accent, #0F6B54);
+  color: #ffffff;
+  font-size: 0.88rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  cursor: pointer;
+  transition: filter 140ms ease, transform 140ms ease;
+}
+
+html[data-theme] #root .app.app main.main .task-composer-card button.task-composer-submit:hover {
+  filter: brightness(1.06);
+}
+
+html[data-theme] #root .app.app main.main .task-composer-card button.task-composer-submit:active {
+  transform: scale(0.985);
+}
+
+#root .app .task-composer-card button.task-composer-ghost {
+  min-height: 38px;
+  padding: 0.4rem 0.78rem;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+#root .app .task-composer-card button.task-composer-ghost:hover {
+  color: var(--ink);
+  border-color: var(--task-src-accent, #0F6B54);
+}
+
+/* Inline confirmation feedback after adding */
+.task-composer-added {
+  margin: 0;
+  padding: 0.48rem 0.75rem;
+  border-radius: 10px;
+  background: var(--task-src-soft, rgba(15, 107, 84, 0.1));
+  color: var(--task-src-text, #0C5744);
+  font-size: 0.82rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+/* Matching subtle accent bar on Weekly / Monthly task cards inside their planners */
+#root .app .weekly-planner .weekly-task[data-source-kind] {
+  position: relative;
+  overflow: hidden;
+  padding-inline-start: 16px;
+}
+
+#root .app .weekly-planner .weekly-task[data-source-kind]::after {
+  content: "";
+  position: absolute;
+  inset-block: 10px;
+  inset-inline-start: 0;
+  width: 3.5px;
+  border-radius: 99px;
+  background: var(--task-src-accent, #7C5A33);
+  pointer-events: none;
+}
+
+/* Strong Believer Goal Creation card subtle gold bar */
+#root .app .strong-goals .goal-create[data-source-kind="goal"] {
+  position: relative;
+  overflow: hidden;
+}
+
+#root .app .strong-goals .goal-create[data-source-kind="goal"]::after {
+  content: "";
+  position: absolute;
+  inset-block: 14px;
+  inset-inline-start: 0;
+  width: 4px;
+  border-radius: 99px;
+  background: var(--task-src-accent, #B87B1E);
+  pointer-events: none;
+}
+
+/* Dark mode harmony */
+html[data-theme="dark"] #root .app .task-composer-card[data-source-kind] {
+  background: rgba(255, 255, 255, 0.035);
+  border-color: rgba(255, 255, 255, 0.11);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
+}
+
+html[data-theme="dark"] #root .app .task-composer-card .task-composer-title-input {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+html[data-theme="dark"] #root .app .task-composer-card .task-composer-title-input:focus {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+html[data-theme="dark"] #root .app.app main.main .task-composer-card button.task-composer-chip {
+  background: rgba(255, 255, 255, 0.05);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+}
+
+html[data-theme="dark"] #root .app.app main.main .task-composer-card button.task-composer-chip.is-selected {
+  background: var(--task-src-soft);
+  box-shadow: inset 0 0 0 1.5px var(--task-src-accent);
+  color: var(--task-src-text);
+}
+
+html[data-theme="dark"] #root .app.app main.main .task-composer-card button.task-composer-submit {
+  color: #0e1a15;
+}
+
+@media (max-width: 560px) {
+  #root .app .task-composer-card[data-source-kind] {
+    padding: 0.95rem 1rem;
+  }
+
+  .task-composer-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  #root .app .task-composer-card button.task-composer-submit {
+    width: 100%;
+  }
+
+  .task-composer-secondary {
+    justify-content: flex-end;
+  }
+}
+
+/* ============================================================================
+   Task Alert Controls (إضافة وتعديل تنبيه المهام في اليومي والأسبوعي والشهري والأهداف)
+   ============================================================================ */
+.task-alert-composer {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 0.62rem 0.78rem;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--surface-soft, rgba(36, 70, 56, 0.03));
+}
+
+.task-alert-composer.is-enabled {
+  border-color: var(--task-src-accent, #1B5694);
+  background: var(--task-src-soft, rgba(27, 86, 148, 0.06));
+}
+
+.task-alert-composer-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+html[data-theme] #root .app.app main.main button.task-alert-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  min-height: 36px;
+  padding: 0.32rem 0.78rem;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--surface, #ffffff);
+  color: var(--ink);
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+html[data-theme] #root .app.app main.main button.task-alert-toggle-btn.is-active {
+  background: var(--task-src-accent, #1B5694);
+  border-color: var(--task-src-accent, #1B5694);
+  color: #ffffff;
+}
+
+.task-alert-summary-time {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--task-src-text, var(--ink));
+}
+
+.task-alert-composer-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding-top: 0.25rem;
+  border-top: 1px solid var(--line);
+}
+
+.task-alert-controls-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0.55rem;
+  align-items: end;
+}
+
+.task-alert-alarm-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.task-alert-alarm-check input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--task-src-accent, #1B5694);
+}
+
+.task-alert-hint {
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.task-alert-inline-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.45rem;
+  width: 100%;
+}
+
+html[data-theme] #root .app.app main.main button.task-alert-chip-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+  min-height: 32px;
+  padding: 0.24rem 0.68rem;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: var(--surface-soft, rgba(27, 86, 148, 0.05));
+  color: var(--muted);
+  font-size: 0.77rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease;
+}
+
+html[data-theme] #root .app.app main.main button.task-alert-chip-btn.is-active {
+  background: var(--task-src-soft, rgba(27, 86, 148, 0.12));
+  border-color: var(--task-src-accent, #1B5694);
+  color: var(--task-src-text, #1B5694);
+}
+
+html[data-theme] #root .app.app main.main button.task-alert-chip-btn.is-muted {
+  opacity: 0.82;
+}
+
+.task-alert-inline-panel {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 0.78rem 0.85rem;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--surface, #ffffff);
+  box-shadow: 0 3px 10px rgba(20, 36, 30, 0.06);
+}
+
+.task-alert-inline-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.task-alert-inline-head strong {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.task-alert-inline-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+html[data-theme] #root .app.app main.main button.task-alert-save-btn,
+html[data-theme] #root .app.app main.main button.task-alert-mute-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.36rem;
+  min-height: 36px;
+  padding: 0.34rem 0.82rem;
+  font-size: 0.8rem;
+}
+
+html[data-theme="dark"] #root .app .task-alert-composer {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+html[data-theme="dark"] #root .app .task-alert-composer.is-enabled {
+  background: rgba(82, 138, 199, 0.12);
+  border-color: rgba(126, 179, 232, 0.48);
+}
+
+html[data-theme="dark"] #root .app.app main.main button.task-alert-toggle-btn {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.16);
+  color: #E7EEF5;
+}
+
+html[data-theme="dark"] #root .app.app main.main button.task-alert-toggle-btn.is-active {
+  background: var(--task-src-accent, #528AC7);
+  border-color: var(--task-src-accent, #528AC7);
+  color: #0e1a15;
+}
+
+html[data-theme="dark"] #root .app .task-alert-inline-panel {
+  background: #1B282F;
+  border-color: rgba(255, 255, 255, 0.14);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.32);
+}
+
+html[data-theme="dark"] #root .app.app main.main button.task-alert-chip-btn {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.15);
+  color: #C7D7DE;
+}
+
+html[data-theme="dark"] #root .app.app main.main button.task-alert-chip-btn.is-active {
+  background: rgba(82, 138, 199, 0.16);
+  border-color: rgba(126, 179, 232, 0.5);
+  color: #E7EEF5;
+}
+
+.day-task-alert-strip {
+  padding: 0 14px 10px;
+  padding-inline-start: 17px;
+}
+
+.weekly-task-alert-row {
+  margin-top: 8px;
+}
+
+.goal-step-alert-row {
+  margin-top: 8px;
+}
+
+.task-alert-tone-field {
+  grid-column: 1 / -1;
+}
+
+.task-alert-tone-row {
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+}
+
+.task-alert-tone-row > select {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+#root .app.app main.main button.task-alert-preview-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 38px;
+  min-width: 38px;
+  min-height: 38px;
+  padding: 0;
+  border-radius: 10px;
+  border: 1px solid rgba(46, 86, 132, 0.24);
+  background: rgba(46, 86, 132, 0.08);
+  color: var(--task-src-accent, #2e5684);
+  cursor: pointer;
+}
+
+#root .app.app main.main button.task-alert-preview-btn.is-playing {
+  background: var(--task-src-accent, #2e5684);
+  border-color: var(--task-src-accent, #2e5684);
+  color: #ffffff;
+}
+
+#root .app.app main.main button.task-alert-preview-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+html[data-theme="dark"] #root .app.app main.main button.task-alert-preview-btn {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.16);
+  color: #E7EEF5;
+}
+
+html[data-theme="dark"] #root .app.app main.main button.task-alert-preview-btn.is-playing {
+  background: var(--task-src-accent, #528AC7);
+  border-color: var(--task-src-accent, #528AC7);
+  color: #0e1a15;
+}
+
+

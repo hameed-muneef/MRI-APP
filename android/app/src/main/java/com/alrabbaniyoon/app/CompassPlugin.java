@@ -22,6 +22,9 @@ public class CompassPlugin extends Plugin implements SensorEventListener {
     private double declination = 0.0;
     private final float[] rotationMatrix = new float[9];
     private final float[] orientation = new float[3];
+    private volatile int sensorAccuracy = SensorManager.SENSOR_STATUS_ACCURACY_HIGH;
+    /** تقدير المنصة لدقة الاتجاه من values[4] بالراديان، أو -1 إذا لم يوفّره المستشعر. */
+    private volatile float headingAccuracyRad = -1f;
 
     @Override
     public void load() {
@@ -96,26 +99,58 @@ public class CompassPlugin extends Plugin implements SensorEventListener {
         if (type != Sensor.TYPE_ROTATION_VECTOR && type != Sensor.TYPE_GEOMAGNETIC_ROTATION_VECTOR) {
             return;
         }
+        if (event.accuracy >= 0) {
+            sensorAccuracy = event.accuracy;
+        }
+        // values[4] = تقدير دقة الاتجاه بالراديان (Android 18+، وغالبًا -1 إن لم يكن معروفًا).
+        // SENSOR_STATUS وحده يبقى «عاليًا» على أجهزة كثيرة حتى مع انحراف فعلي، فهذا تقدير أدق للعرض.
+        if (event.values.length > 4 && event.values[4] >= 0f) {
+            headingAccuracyRad = event.values[4];
+        }
         SensorManager.getRotationMatrixFromVector(rotationMatrix, event.values);
+
+        // دوران الشاشة الحالي: 0 / 90 / 180 / 270.
+        int screenRotationDeg = 0;
+        if (getActivity() != null) {
+            android.view.Display display = null;
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R) {
+                display = getActivity().getDisplay();
+            } else if (getActivity().getWindowManager() != null) {
+                @SuppressWarnings("deprecation")
+                android.view.Display legacyDisplay = getActivity().getWindowManager().getDefaultDisplay();
+                display = legacyDisplay;
+            }
+            if (display != null) {
+                int rot = display.getRotation();
+                screenRotationDeg = rot == android.view.Surface.ROTATION_90 ? 90
+                        : rot == android.view.Surface.ROTATION_180 ? 180
+                        : rot == android.view.Surface.ROTATION_270 ? 270 : 0;
+            }
+        }
+
+        // الاتجاه من مصفوفة الدوران: الخوارزمية في CompassMath (مختبرة في CompassMathTest)،
+        // وهي نفس منطق src/lib/compass-math.ts: محور التصويب ينتقل من الحافة العلوية والهاتف مسطح
+        // إلى ظهر الهاتف والهاتف مرفوع، فلا يتغيّر الاتجاه عند لفّ الهاتف حول محوره بعد رفعه.
+        final double magneticHeading = CompassMath.magneticHeadingDegrees(rotationMatrix, screenRotationDeg);
+        final double trueHeading = CompassMath.trueHeadingDegrees(rotationMatrix, screenRotationDeg, declination);
+
+        // الميل واللفّ للعرض فقط (الإطار الأصلي للجهاز، بلا remap)
         SensorManager.getOrientation(rotationMatrix, orientation);
-        double azimuthDeg = Math.toDegrees(orientation[0]);
-        if (azimuthDeg < 0) azimuthDeg += 360.0;
-        double trueHeading = azimuthDeg + declination;
-        if (trueHeading >= 360.0) trueHeading -= 360.0;
-        if (trueHeading < 0) trueHeading += 360.0;
         double pitch = Math.toDegrees(orientation[1]);
         double roll = Math.toDegrees(orientation[2]);
 
         JSObject data = new JSObject();
         data.put("heading", trueHeading);
-        data.put("magneticHeading", azimuthDeg);
+        data.put("magneticHeading", magneticHeading);
         data.put("pitch", pitch);
         data.put("roll", roll);
+        data.put("accuracy", sensorAccuracy);
+        data.put("accuracyRad", headingAccuracyRad);
         notifyListeners("heading", data);
     }
 
     @Override
     public void onAccuracyChanged(Sensor sensor, int accuracy) {
-        // no-op
+        sensorAccuracy = accuracy;
     }
 }

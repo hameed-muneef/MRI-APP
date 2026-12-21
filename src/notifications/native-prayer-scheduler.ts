@@ -9,7 +9,6 @@ import {
   mapAlAdhanMadhab,
   mapAlAdhanMethod,
   prayerId,
-  prayerNameAr,
   type PrayerMadhab,
   type PrayerMethod,
 } from '../lib/prayer-schedule';
@@ -18,16 +17,34 @@ import {
   ensureNativeAdhanChannel,
   getAndroidEnvironmentStatus,
   scheduleNativeAdhanAlarms,
+  setNativeRecomputeSpec,
   type NativeAdhanAlarmInput,
 } from '../lib/settings-opener';
 import type { PrayerLocation } from '../prayer-location';
 import type { MemorizationPassage } from '../quran/types';
 import {
+  adhanBody,
+  adhanTitle,
+  afterBody,
+  afterTitle,
+  beforeBody,
+  beforeTitle,
+  notificationLocale,
+  type NotificationLocale,
+} from './prayer-copy';
+import {
+  findOrdinaryAdhan,
   getSelectedDefaultAdhanId,
   resolvePrayerAdhan,
 } from '../sounds/adhan-catalog';
+import { SILENT_SOUND } from './sound-selection';
+import { findNotificationTone } from '../sounds/notification-tones';
+import { buildNativeRecomputeSpec } from './native-recompute-spec';
 import { isReminderAllowed } from './rules';
 import { upcomingOccurrences } from './scheduler';
+import { rebalanceNativeReminderQueue, setNativeReminderQueue, setNativeReminderRules } from '../lib/settings-opener';
+import { buildNativeRecurrenceRules } from './native-recurrence-rules';
+import { isImportedSoundId, syncNativeCustomSounds } from './native-custom-sounds';
 import { dailyTaskEvents, type TaskScheduleContext } from './task-planner';
 import {
   getTaskNotificationSettings,
@@ -36,9 +53,22 @@ import {
   type PrayerName,
   type Reminder,
 } from './types';
+import {ALARM_BUDGET_SPLIT,FAR_QUEUE_BUDGET} from './alarm-budget';
 
-export const ADHAN_CHANNEL_ID = 'al-rabbani-adhan-adhan_almulla-v1';
-export const GENERAL_CHANNEL_ID = 'al-rabbani-general';
+// v2: نفس رقم النسخة اللي في NativeAdhanStore.channelIdForRaw على الجانب الأصلي. القناة اللي بتحمل
+// الصوت بتتعمل هناك بالـid ده، فأي id مختلف هنا بيبعت الإشعار على قناة مش موجودة فيضيع الصوت.
+// اختبار channel-id-contract.test.ts بيفشل لو الاتنين اختلفوا تاني.
+export const ADHAN_CHANNEL_ID = 'al-rabbani-adhan-adhan_almulla-v2';
+/** القنوات العامة القديمة: كانت تعتمد على نغمة النظام الافتراضية فقد تصل صامتة. */
+const LEGACY_GENERAL_CHANNEL_ID = 'al-rabbani-general';
+const LEGACY_GENERAL_CHANNEL_V2_ID = 'al-rabbani-general-v2';
+/**
+ * v3: قناة جديدة بصوت صريح. أندرويد يثبّت صوت القناة لحظة إنشائها ولا يسمح بتغييره بعد ذلك،
+ * فأي جهاز أنشأ القناة قبل وجود `reminder_tone` يبقى صامتًا للأبد على نفس الـid مهما تغيّر الكود.
+ */
+export const GENERAL_CHANNEL_ID = 'al-rabbani-general-v3';
+/** قناة تذكيرات الصلوات الصامتة: إشعار على الجهاز بلا صوت ولا اهتزاز. */
+export const SILENT_REMINDER_CHANNEL_ID = 'al-rabbani-reminder-silent-v1';
 
 export const NOTIFICATIONS_CHANGED_EVENT = 'rabbani:notifications-changed';
 export const NATIVE_SCHEDULE_UPDATED_EVENT = 'rabbani:native-schedule-updated';
@@ -47,19 +77,105 @@ const PRAYER_IDS_STORAGE_KEY = 'rabbani-native-prayer-ids-v1';
 const REMINDER_IDS_STORAGE_KEY = 'rabbani-native-reminder-ids-v1';
 const TASK_IDS_STORAGE_KEY = 'rabbani-native-task-ids-v1';
 const REVIEW_IDS_STORAGE_KEY = 'rabbani-native-review-ids-v1';
-const MAX_PRAYER_ALARMS = 350;
-const MAX_REMINDER_ALARMS = 80;
-const MAX_TASK_ALARMS = 80;
-const MAX_REVIEW_ALARMS = 40;
+/** أفق جدولة الأذان بالأيام. يُحدَّث عند كل فتح للتطبيق (يوميًا)، فيبقى الأفق ≥ 29 يومًا بعد أي فتح. */
+export const MAX_SCHEDULE_DAYS = 30;
+export const DEFAULT_SCHEDULE_DAYS = 30;
+// ميزانية واحدة لكل التطبيق (راجع alarm-budget.ts): لا يتجاوز مجموع المنبهات 450 في أي حالة.
+const MAX_PRAYER_ALARMS = ALARM_BUDGET_SPLIT.prayer;
+const MAX_REMINDER_ALARMS = ALARM_BUDGET_SPLIT.reminder;
+const MAX_TASK_ALARMS = ALARM_BUDGET_SPLIT.task;
+const MAX_REVIEW_ALARMS = ALARM_BUDGET_SPLIT.review;
 /** أفق جدولة تنبيهات المراجعة على الهاتف (أيام). */
 const REVIEW_HORIZON_DAYS = 7;
 /** وقت تنبيه مراجعة الحفظ اليومي — يطابق محرك التسليم داخل التطبيق. */
 const REVIEW_HOUR = 9;
 
+/** Marker option: build the same payloads over the long "far queue" window (see syncFarQueue). */
+export interface FarQueueExtent { far: true }
+export const FAR_QUEUE: FarQueueExtent = { far: true };
+export const FAR_QUEUE_DAYS = 30;
+export const FAR_QUEUE_OCCURRENCES = 40;
+export const FAR_QUEUE_MAX_ITEMS = FAR_QUEUE_BUDGET;
+
+/**
+ * Pure: the payloads of the long window that LocalNotifications did not register, as plain queue rows.
+ * Same ids, titles, bodies and channels as the registered ones, so nothing is duplicated or reworded.
+ */
+export function farQueueItems(
+  extended: readonly NativeNotificationPayload[],
+  registered: readonly NativeNotificationPayload[],
+  soundKeys?: ReadonlyMap<string, string>,
+): Array<{ id: number; at: number; title: string; body: string; channelId: string; alarmMode?: boolean; soundKey?: string; rawSound?: string }> {
+  const have = new Set(registered.map((p) => p.id));
+  return extended
+    .filter((p) => !have.has(p.id))
+    .map((p) => ({ id: p.id, at: p.schedule.at.getTime(), title: p.title, body: p.body, channelId: p.channelId ?? GENERAL_CHANNEL_ID, ...(isAlarmPayload(p) ? { alarmMode: true } : {}), ...soundFieldsOf(p, soundKeys) }));
+}
+
+/**
+ * Android 7.x (API 24-25) has no notification channels, and LocalNotifications then plays the configured sound and
+ * vibrates for every notification, including silent-prayer reminders. The user decided silent means a device
+ * notification without audio, so on those versions silent before/after reminders go through the native queue,
+ * which posts them without sound or vibration. Android 8+ keeps using the channel (no sound) as before.
+ */
+export function splitSilentForLegacyAndroid<T extends { channelId?: string }>(
+  payloads: readonly T[],
+  sdkInt: number | undefined,
+): { registered: T[]; queued: T[] } {
+  if (typeof sdkInt !== 'number' || sdkInt >= 26) return { registered: [...payloads], queued: [] };
+  return {
+    registered: payloads.filter((p) => p.channelId !== SILENT_REMINDER_CHANNEL_ID),
+    queued: payloads.filter((p) => p.channelId === SILENT_REMINDER_CHANNEL_ID),
+  };
+}
+
+/** True for a payload that must ring as an alarm (per-reminder or per-task switch). */
+export function isAlarmPayload(p: { extra?: Record<string, unknown> }): boolean {
+  return p.extra?.alarmMode === true;
+}
+
+/** True when the payload's sound is an imported file: LocalNotifications cannot play it, so the device queue does. */
+export function hasImportedSound(p: { extra?: Record<string, unknown> }): boolean {
+  return typeof p.extra?.soundId === 'string' && p.extra.soundId !== '';
+}
+
+/** Pure. The optional sound fields of a queue row: the copied file (when it reached the phone) and the bundled raw name. */
+export function soundFieldsOf(p: { extra?: Record<string, unknown> }, soundKeys?: ReadonlyMap<string, string>): { soundKey?: string; rawSound?: string } {
+  const out: { soundKey?: string; rawSound?: string } = {};
+  const id = p.extra?.soundId;
+  const key = typeof id === 'string' ? soundKeys?.get(id) : undefined;
+  if (key) out.soundKey = key;
+  else if (typeof p.extra?.rawSound === 'string' && p.extra.rawSound) out.rawSound = p.extra.rawSound;
+  return out;
+}
+
+/** Extra fields a reminder/task payload carries for its sound choice (alarm rows with a bundled adhan, or any imported sound). */
+export function soundExtra(soundId: string | undefined, alarm: boolean): Record<string, unknown> {
+  if (isImportedSoundId(soundId)) return { soundId };
+  if (alarm) {
+    const adhan = findOrdinaryAdhan(soundId);
+    if (adhan) return { rawSound: adhan.rawName };
+    const tone = findNotificationTone(soundId);
+    if (tone) return { rawSound: tone.rawName };
+  }
+  return {};
+}
+
+/**
+ * Alarm-mode items never go through LocalNotifications (it cannot loop a sound): they are handed to the native queue
+ * only, with alarmMode: true on the row. Pure split of what LocalNotifications may register.
+ */
+export function splitAlarmPayloads<T extends { extra?: Record<string, unknown> }>(payloads: readonly T[]): { registered: T[]; alarms: T[] } {
+  return {
+    registered: payloads.filter((p) => !isAlarmPayload(p) && !hasImportedSound(p)),
+    alarms: payloads.filter((p) => isAlarmPayload(p) || hasImportedSound(p)),
+  };
+}
+
 export interface NativeScheduleOptions {
   location: PrayerLocation;
   prefs: NotificationPreference;
-  days?: number; // 7..14
+  days?: number; // 7..30
   method?: PrayerMethod;
   madhab?: PrayerMadhab;
   now?: Date;
@@ -93,8 +209,50 @@ export interface NativeNotificationPayload {
   extra?: Record<string, unknown>;
 }
 
+// نفس صيغة NativeAdhanStore.channelIdForRaw (Java): "al-rabbani-adhan-" + <raw> + "-v2".
+// قنوات أندرويد ما بتتغيرش بعد إنشائها، فالقناة القديمة (v1) تفضل موجودة على الأجهزة القديمة
+// وما بنحذفهاش؛ الإصلاح بيوجّه الإشعارات للقناة الجديدة اللي اتعملت بصوتها الصح.
 export function channelIdForRawSound(rawName: string): string {
-  return `al-rabbani-adhan-${rawName}-v1`;
+  return `al-rabbani-adhan-${rawName}-v2`;
+}
+
+/**
+ * Pure helper: resolves the Android notification channel for reminders, tasks, and review alerts
+ * based on the chosen sound ID (`builtin:silent` -> silent channel, bundled Adhan -> voice channel, else general).
+ */
+export function resolveNativeReminderChannel(
+  soundId: string | undefined,
+  fallbackChannelId = GENERAL_CHANNEL_ID,
+): string {
+  if (soundId === SILENT_SOUND) return SILENT_REMINDER_CHANNEL_ID;
+  const adhan = findOrdinaryAdhan(soundId);
+  if (adhan) return channelIdForRawSound(adhan.rawName);
+  // نغمات التنبيه المرخّصة لها قناتها أيضًا، فالاختيار بيوصل للإشعار المجدول.
+  const tone = findNotificationTone(soundId);
+  if (tone) return channelIdForRawSound(tone.rawName);
+  return fallbackChannelId;
+}
+
+async function ensureChannelsForSounds(soundIds: ReadonlyArray<string | undefined>): Promise<void> {
+  if (!isNative()) return;
+  const voices = new Map<string, string>();
+  for (const id of soundIds) {
+    const adhan = findOrdinaryAdhan(id);
+    if (adhan && !voices.has(adhan.rawName)) {
+      voices.set(adhan.rawName, adhan.name);
+      continue;
+    }
+    const tone = findNotificationTone(id);
+    if (tone && !voices.has(tone.rawName)) {
+      voices.set(tone.rawName, tone.name);
+    }
+  }
+  if (voices.size === 0) return;
+  await Promise.all(
+    [...voices.entries()].map(([rawSound, soundTitle]) =>
+      ensureNativeAdhanChannel(rawSound, soundTitle),
+    ),
+  );
 }
 
 let cachedChannelInfo: ActiveChannelInfo = {
@@ -130,7 +288,12 @@ function isNative(): boolean {
 async function loadPlugin() {
   try {
     const mod = await import('@capacitor/local-notifications');
-    return mod.LocalNotifications;
+    // Returning the Capacitor plugin proxy from an async function makes the runtime look up `.then` on it, and
+    // Capacitor rejects that with '"LocalNotifications.then()" is not implemented on android'. Hide `then` so the
+    // plugin is handed back as a plain value.
+    return new Proxy(mod.LocalNotifications, {
+      get: (target, prop, receiver) => (prop === 'then' ? undefined : Reflect.get(target, prop, receiver)),
+    });
   } catch {
     return null;
   }
@@ -175,6 +338,7 @@ export function buildNativeAdhanAlarmInputs(opts: {
   madhab?: PrayerMadhab;
   now?: Date;
   defaultAdhanId?: string;
+  locale?: NotificationLocale;
 }): NativeAdhanAlarmInput[] {
   const { prefs, location } = opts;
   if (!prefs.global_enabled || prefs.dnd_enabled || prefs.categories?.prayer === false) {
@@ -183,15 +347,16 @@ export function buildNativeAdhanAlarmInputs(opts: {
 
   const now = opts.now ?? new Date();
   const nowMs = now.getTime();
-  const days = Math.max(7, Math.min(14, opts.days ?? 10));
+  const days = Math.max(7, Math.min(MAX_SCHEDULE_DAYS, opts.days ?? DEFAULT_SCHEDULE_DAYS));
   const method = opts.method ?? (location.method === undefined
     ? defaultMethodForCoordinates(location.latitude, location.longitude)
     : mapAlAdhanMethod(location.method));
   const madhab = opts.madhab ?? mapAlAdhanMadhab(location.school);
   const fallbackAdhanId = opts.defaultAdhanId ?? getSelectedDefaultAdhanId();
+  const locale = opts.locale ?? notificationLocale();
 
   const schedule = computePrayerSchedule(
-    { latitude: location.latitude, longitude: location.longitude },
+    { latitude: location.latitude, longitude: location.longitude, highLatitude: location.highLatitude },
     now,
     days,
     method,
@@ -210,20 +375,23 @@ export function buildNativeAdhanAlarmInputs(opts: {
     const prayerName = prayerNameFromKey(item.prayer);
     const setting = prefs.prayer_settings?.[prayerName];
     if (!setting?.enabled) continue;
-    if (setting.channel === 'in_app') continue;
     const adhanType = setting.adhan_type ?? 'full';
-    if (adhanType === 'silent') continue;
 
     if (item.at.getTime() > nowMs + 1000 && !isQuietHoursActive(prefs, item.at)) {
       const adhan = resolvePrayerAdhan(setting.sound_id, fallbackAdhanId);
+      // اسم الأذان في كتالوج الأصوات له label إنجليزي جاهز (nameEn)؛ بنستخدمه في واجهة إنجليزي
+      // عشان الإشعار ما يبقاش فيه نص عربي، وبيرجع للاسم العربي لو مفيش label إنجليزي.
+      const adhanLabel = adhanType === 'silent'
+        ? undefined
+        : (locale === 'en' ? (adhan.nameEn ?? adhan.name) : adhan.name);
       alarms.push({
         id: prayerId(item.date, item.prayer),
         triggerAtMs: item.at.getTime(),
-        title: `حان وقت صلاة ${prayerNameAr(item.prayer)}`,
-        body: `وقت ${prayerNameAr(item.prayer)}: ${item.hhmm} · ${adhan.name}`,
+        title: adhanTitle(locale, item.prayer),
+        body: adhanBody(locale, item.prayer, item.hhmm, adhanLabel),
         rawSound: adhan.rawName,
         soundTitle: adhan.name,
-        adhanType: adhanType === 'short' ? 'short' : 'full',
+        adhanType: adhanType === 'short' ? 'short' : adhanType === 'silent' ? 'silent' : 'full',
         prayerKey: `${item.date}:${item.prayer}`,
       });
     }
@@ -245,6 +413,7 @@ export function buildNativeBeforeAfterPayloads(opts: {
   now?: Date;
   generalChannelId?: string;
   exactAlarm?: boolean;
+  locale?: NotificationLocale;
 }): NativeNotificationPayload[] {
   const { prefs, location } = opts;
   if (!prefs.global_enabled || prefs.dnd_enabled || prefs.categories?.prayer === false) {
@@ -253,16 +422,17 @@ export function buildNativeBeforeAfterPayloads(opts: {
 
   const now = opts.now ?? new Date();
   const nowMs = now.getTime();
-  const days = Math.max(7, Math.min(14, opts.days ?? 10));
+  const days = Math.max(7, Math.min(MAX_SCHEDULE_DAYS, opts.days ?? DEFAULT_SCHEDULE_DAYS));
   const method = opts.method ?? (location.method === undefined
     ? defaultMethodForCoordinates(location.latitude, location.longitude)
     : mapAlAdhanMethod(location.method));
   const madhab = opts.madhab ?? mapAlAdhanMadhab(location.school);
   const generalChannelId = opts.generalChannelId ?? GENERAL_CHANNEL_ID;
   const isExact = opts.exactAlarm !== false;
+  const locale = opts.locale ?? notificationLocale();
 
   const schedule = computePrayerSchedule(
-    { latitude: location.latitude, longitude: location.longitude },
+    { latitude: location.latitude, longitude: location.longitude, highLatitude: location.highLatitude },
     now,
     days,
     method,
@@ -281,9 +451,9 @@ export function buildNativeBeforeAfterPayloads(opts: {
     const prayerName = prayerNameFromKey(item.prayer);
     const setting = prefs.prayer_settings?.[prayerName];
     if (!setting?.enabled) continue;
-    if (setting.channel === 'in_app') continue;
     const adhanType = setting.adhan_type ?? 'full';
-    if (adhanType === 'silent') continue;
+    // الصلاة الصامتة: تذكيرات قبل/بعد تصل إشعارًا على الجهاز عبر قناة بلا صوت ولا اهتزاز.
+    const reminderChannelId = adhanType === 'silent' ? SILENT_REMINDER_CHANNEL_ID : generalChannelId;
 
     const before = setting.remind_before_minutes ?? 0;
     if (before > 0) {
@@ -291,10 +461,10 @@ export function buildNativeBeforeAfterPayloads(opts: {
       if (beforeAt.getTime() > nowMs + 1000 && !isQuietHoursActive(prefs, beforeAt)) {
         notifications.push({
           id: prayerId(item.date, `${item.prayer}-before`),
-          title: `تذكير: ${prayerNameAr(item.prayer)} بعد ${before} دقيقة`,
-          body: 'استعد للصلاة.',
+          title: beforeTitle(locale, item.prayer, before),
+          body: beforeBody(locale),
           schedule: { at: beforeAt, allowWhileIdle: true },
-          channelId: generalChannelId,
+          channelId: reminderChannelId,
           foreground: true,
           isExactNotification: isExact,
           extra: { rabbaniKind: 'prayer', prayer: item.prayer, date: item.date, eventType: 'before' },
@@ -308,10 +478,10 @@ export function buildNativeBeforeAfterPayloads(opts: {
       if (afterAt.getTime() > nowMs + 1000 && !isQuietHoursActive(prefs, afterAt)) {
         notifications.push({
           id: prayerId(item.date, `${item.prayer}-after`),
-          title: `بعد أذان ${prayerNameAr(item.prayer)} · ${after} دقيقة`,
-          body: 'اتبع الصلاة بالذكر والاستغفار.',
+          title: afterTitle(locale, item.prayer, after),
+          body: afterBody(locale),
           schedule: { at: afterAt, allowWhileIdle: true },
-          channelId: generalChannelId,
+          channelId: reminderChannelId,
           foreground: true,
           isExactNotification: isExact,
           extra: { rabbaniKind: 'prayer', prayer: item.prayer, date: item.date, eventType: 'after' },
@@ -381,6 +551,7 @@ export function buildNativeReminderPayloads(
   now = new Date(),
   generalChannelId = GENERAL_CHANNEL_ID,
   exactAlarm = true,
+  ext?: FarQueueExtent,
 ): NativeNotificationPayload[] {
   if (!prefs.global_enabled || prefs.dnd_enabled) {
     return [];
@@ -395,9 +566,13 @@ export function buildNativeReminderPayloads(
     if (!reminder.enabled) continue;
     // Quiet hours are checked at each future occurrence, not at scheduling time.
     if (!isReminderAllowed(reminder, {...prefs,quiet_hours:{...prefs.quiet_hours,enabled:false}}, now)) continue;
-    const channelPref = prefs.reminder_settings?.default_channel ?? 'both';
-    if (channelPref === 'in_app') continue;
 
+    const reminderChannelId = resolveNativeReminderChannel(
+      reminder.sound_id ?? prefs.reminder_settings?.default_sound_id,
+      generalChannelId,
+    );
+
+    const reminderSoundExtra = soundExtra(reminder.sound_id ?? prefs.reminder_settings?.default_sound_id, reminder.alarm_mode === true);
     const snoozeAt = reminder.snooze_until ? new Date(reminder.snooze_until) : null;
     if (snoozeAt && !Number.isNaN(snoozeAt.getTime()) && snoozeAt.getTime() > nowMs + 1000 && !isQuietHoursActive(prefs, snoozeAt)) {
       payloads.push({
@@ -405,14 +580,14 @@ export function buildNativeReminderPayloads(
         title: reminder.title,
         body: reminder.description || 'تذكير مؤجل',
         schedule: { at: snoozeAt, allowWhileIdle: true },
-        channelId: generalChannelId,
+        channelId: reminderChannelId,
         foreground: true,
         isExactNotification: exactAlarm,
-        extra: { rabbaniKind: 'reminder', reminderId: reminder.id },
+        extra: { rabbaniKind: 'reminder', reminderId: reminder.id, ...(reminder.alarm_mode === true ? { alarmMode: true } : {}), ...reminderSoundExtra },
       });
     }
 
-    const occurrences = upcomingOccurrences(reminder, now, 5);
+    const occurrences = upcomingOccurrences(reminder, now, ext ? FAR_QUEUE_OCCURRENCES : 5);
     for (const at of occurrences) {
       if (at.getTime() <= nowMs + 1000) continue;
       if (snoozeAt && at <= snoozeAt && snoozeAt.getTime()-at.getTime()<=60*60*1000) continue;
@@ -422,16 +597,16 @@ export function buildNativeReminderPayloads(
         title: reminder.title,
         body: reminder.description || 'تذكير مخصص',
         schedule: { at, allowWhileIdle: true },
-        channelId: generalChannelId,
+        channelId: reminderChannelId,
         foreground: true,
         isExactNotification: exactAlarm,
-        extra: { rabbaniKind: 'reminder', reminderId: reminder.id },
+        extra: { rabbaniKind: 'reminder', reminderId: reminder.id, ...(reminder.alarm_mode === true ? { alarmMode: true } : {}), ...reminderSoundExtra },
       });
     }
   }
 
   payloads.sort((a, b) => a.schedule.at.getTime() - b.schedule.at.getTime());
-  return payloads.slice(0, MAX_REMINDER_ALARMS);
+  return payloads.slice(0, ext ? FAR_QUEUE_MAX_ITEMS : MAX_REMINDER_ALARMS);
 }
 
 /**
@@ -443,20 +618,22 @@ export function buildNativeTaskPayloads(
   now = new Date(),
   generalChannelId = GENERAL_CHANNEL_ID,
   exactAlarm = true,
+  ext?: FarQueueExtent,
 ): NativeNotificationPayload[] {
   const settings = getTaskNotificationSettings(prefs);
   if (!prefs.global_enabled || prefs.dnd_enabled || prefs.categories?.task === false || !settings.enabled) {
     return [];
   }
-  if (settings.channel === 'in_app') {
-    return [];
-  }
 
   const nowMs = now.getTime();
-  const events = dailyTaskEvents(taskContext, prefs, now, 7);
+  const events = dailyTaskEvents(taskContext, prefs, now, ext ? FAR_QUEUE_DAYS : 7);
+  const fallbackTaskSoundId = settings.sound_id ?? prefs.reminder_settings?.default_sound_id;
   const payloads: NativeNotificationPayload[] = [];
 
   for (const event of events) {
+    const effectiveSoundId = event.soundId ?? fallbackTaskSoundId;
+    const taskChannelId = resolveNativeReminderChannel(effectiveSoundId, generalChannelId);
+    const taskSoundExtra = soundExtra(effectiveSoundId, event.alarmMode === true);
     if (event.at.getTime() <= nowMs + 1000) continue;
     if (isQuietHoursActive(prefs, event.at)) continue;
     payloads.push({
@@ -464,7 +641,7 @@ export function buildNativeTaskPayloads(
       title: event.title,
       body: event.body,
       schedule: { at: event.at, allowWhileIdle: true },
-      channelId: generalChannelId,
+      channelId: taskChannelId,
       foreground: true,
       isExactNotification: exactAlarm,
       extra: {
@@ -472,12 +649,14 @@ export function buildNativeTaskPayloads(
         taskId: event.taskId,
         date: event.date,
         eventType: event.kind,
+        ...(event.alarmMode === true ? { alarmMode: true } : {}),
+        ...taskSoundExtra,
       },
     });
   }
 
   payloads.sort((a, b) => a.schedule.at.getTime() - b.schedule.at.getTime());
-  return payloads.slice(0, MAX_TASK_ALARMS);
+  return payloads.slice(0, ext ? FAR_QUEUE_MAX_ITEMS : MAX_TASK_ALARMS);
 }
 
 /**
@@ -491,6 +670,7 @@ export function buildNativeReviewPayloads(
   now = new Date(),
   generalChannelId = GENERAL_CHANNEL_ID,
   exactAlarm = true,
+  ext?: FarQueueExtent,
 ): NativeNotificationPayload[] {
   if (!prefs.global_enabled || prefs.dnd_enabled) {
     return [];
@@ -498,13 +678,13 @@ export function buildNativeReviewPayloads(
   if (prefs.categories?.['reminder'] === false) {
     return [];
   }
-  const channelPref = prefs.reminder_settings?.default_channel ?? 'both';
-  if (channelPref === 'in_app') {
-    return [];
-  }
 
   const nowMs = now.getTime();
-  const horizonMs = REVIEW_HORIZON_DAYS * 24 * 60 * 60 * 1000;
+  const horizonMs = (ext ? FAR_QUEUE_DAYS : REVIEW_HORIZON_DAYS) * 24 * 60 * 60 * 1000;
+  const reviewChannelId = resolveNativeReminderChannel(
+    prefs.reminder_settings?.default_sound_id,
+    generalChannelId,
+  );
   const payloads: NativeNotificationPayload[] = [];
 
   for (const passage of passages) {
@@ -528,7 +708,7 @@ export function buildNativeReviewPayloads(
       title: `مراجعة حفظ — ${surahName}${ayahRange}`,
       body: 'حان وقت مراجعة مقطعك المحفوظ. «وَذَكِّرْ فَإِنَّ الذِّكْرَىٰ تَنفَعُ الْمُؤْمِنِينَ»',
       schedule: { at, allowWhileIdle: true },
-      channelId: generalChannelId,
+      channelId: reviewChannelId,
       foreground: true,
       isExactNotification: exactAlarm,
       extra: { rabbaniKind: 'review', passageId: passage.id, dueDate: passage.dueDate },
@@ -536,7 +716,7 @@ export function buildNativeReviewPayloads(
   }
 
   payloads.sort((a, b) => a.schedule.at.getTime() - b.schedule.at.getTime());
-  return payloads.slice(0, MAX_REVIEW_ALARMS);
+  return payloads.slice(0, ext ? FAR_QUEUE_MAX_ITEMS : MAX_REVIEW_ALARMS);
 }
 
 export async function ensureChannels(): Promise<ActiveChannelInfo> {
@@ -562,15 +742,32 @@ export async function ensureChannels(): Promise<ActiveChannelInfo> {
       const listed = await LN.listChannels();
       const existingChannels = (listed.channels ?? []) as Array<{ id: string }>;
       const hasGeneral = existingChannels.some((c) => c.id === GENERAL_CHANNEL_ID);
+      if (!existingChannels.some((c) => c.id === SILENT_REMINDER_CHANNEL_ID)) {
+        await LN.createChannel({
+          id: SILENT_REMINDER_CHANNEL_ID,
+          name: 'تذكيرات الصلاة بدون صوت',
+          description: 'تذكيرات قبل وبعد الصلاة الصامتة بدون صوت أو اهتزاز',
+          importance: 2,
+          visibility: 1,
+          vibration: false,
+        });
+      }
       if (!hasGeneral) {
         await LN.createChannel({
           id: GENERAL_CHANNEL_ID,
           name: 'تنبيهات عامة',
-          description: 'تذكيرات وتنبيهات عامة',
-          importance: 3,
+          description: 'تذكيرات وتنبيهات عامة بصوت',
+          importance: 4,
           visibility: 1,
           vibration: true,
+          sound: 'reminder_tone.ogg',
         });
+      }
+      // القنوات القديمة بلا صوت صريح: تُحذف حتى لا تبقى في إعدادات الهاتف.
+      for (const legacy of [LEGACY_GENERAL_CHANNEL_ID, LEGACY_GENERAL_CHANNEL_V2_ID]) {
+        if (existingChannels.some((c) => c.id === legacy)) {
+          try { await LN.deleteChannel({ id: legacy }); } catch { /* ignore */ }
+        }
       }
     } catch { /* ignore */ }
   }
@@ -686,6 +883,8 @@ export async function schedulePrayerNotifications(opts: NativeScheduleOptions): 
     const cancelled = cancelledNative + cancelledReminders;
 
     if (perms.display !== 'granted') {
+      await setNativeRecomputeSpec(null);
+      await setNativeReminderQueue('prayer', []);
       return {
         scheduled: 0,
         cancelled,
@@ -698,6 +897,13 @@ export async function schedulePrayerNotifications(opts: NativeScheduleOptions): 
     }
 
     const exactGranted = perms.exact === 'granted' || perms.exact === 'unsupported';
+    // Persist the recompute spec (or clear it when nothing should be scheduled) so native can top up the horizon.
+    await setNativeRecomputeSpec(buildNativeRecomputeSpec({
+      location: opts.location,
+      prefs: opts.prefs,
+      method: opts.method,
+      madhab: opts.madhab,
+    }));
     const adhanInputs = buildNativeAdhanAlarmInputs({
       location: opts.location,
       prefs: opts.prefs,
@@ -706,7 +912,7 @@ export async function schedulePrayerNotifications(opts: NativeScheduleOptions): 
       madhab: opts.madhab,
       now: opts.now,
     });
-    const reminderPayloads = buildNativeBeforeAfterPayloads({
+    const allReminderPayloads = buildNativeBeforeAfterPayloads({
       location: opts.location,
       prefs: opts.prefs,
       days: opts.days,
@@ -716,8 +922,12 @@ export async function schedulePrayerNotifications(opts: NativeScheduleOptions): 
       generalChannelId: GENERAL_CHANNEL_ID,
       exactAlarm: exactGranted,
     });
+    const legacySplit = splitSilentForLegacyAndroid(allReminderPayloads, (await getAndroidEnvironmentStatus())?.sdkInt);
+    const reminderPayloads = legacySplit.registered;
+    const legacyQueueItems = farQueueItems(legacySplit.queued, []);
 
-    if (adhanInputs.length === 0 && reminderPayloads.length === 0) {
+    if (adhanInputs.length === 0 && reminderPayloads.length === 0 && legacyQueueItems.length === 0) {
+      await setNativeReminderQueue('prayer', []);
       return {
         scheduled: 0,
         cancelled,
@@ -758,12 +968,14 @@ export async function schedulePrayerNotifications(opts: NativeScheduleOptions): 
         }
       }
       if (!warning && !exactGranted) {
-        warning = 'منبهات الأذان الدقيقة غير مفعلة — تمت الجدولة كمنبه تقريبي وقد يتأخر الأذان قليلًا أو يكتفي بصوت الإشعار عندما يكون التطبيق مغلقًا.';
+        warning = 'منبهات الأذان الدقيقة غير مفعلة — الجدولة تقريبية وقد يتأخر الأذان قليلًا.';
       }
     } catch (e) {
       warning = e instanceof Error ? e.message : 'فشل الجدولة';
     }
 
+    await setNativeReminderQueue('prayer', legacyQueueItems);
+    await rebalanceNativeReminderQueue();
     const latestPerms = await checkPermissions();
     const result: NativeScheduleResult = {
       scheduled: scheduledCount,
@@ -794,18 +1006,31 @@ export async function scheduleNativePersonalReminders(
 
     const perms = await checkPermissions();
     await ensureChannels();
+    await ensureChannelsForSounds([
+      prefs.reminder_settings?.default_sound_id,
+      ...reminders.map((r) => r.sound_id),
+    ]);
     await cancelScopedNotifications(LN, 'reminder', REMINDER_IDS_STORAGE_KEY);
-    if (perms.display !== 'granted') return 0;
+    if (perms.display !== 'granted') { await setNativeReminderRules([]); await setNativeReminderQueue('reminder', []); return 0; }
 
     const exactGranted = perms.exact === 'granted' || perms.exact === 'unsupported';
-    const payloads = buildNativeReminderPayloads(nativeMasteryReminders(reminders,loadMasteryState(),now), prefs, now, GENERAL_CHANNEL_ID, exactGranted);
-    if (payloads.length === 0) return 0;
+    const payloads = splitAlarmPayloads(buildNativeReminderPayloads(nativeMasteryReminders(reminders,loadMasteryState(),now), prefs, now, GENERAL_CHANNEL_ID, exactGranted)).registered;
+    const extended = buildNativeReminderPayloads(nativeMasteryReminders(reminders,loadMasteryState(),now), prefs, now, GENERAL_CHANNEL_ID, exactGranted, FAR_QUEUE);
+    const soundKeys = await syncNativeCustomSounds(extended.map((p) => p.extra?.soundId as string | undefined));
+    const farItems = farQueueItems(extended, payloads, soundKeys);
+    // Daily and weekly reminders keep renewing on the device past the planned window; replaced (or emptied) on every run, before the queue.
+    await setNativeReminderRules(buildNativeRecurrenceRules(nativeMasteryReminders(reminders,loadMasteryState(),now), prefs, now, extended, GENERAL_CHANNEL_ID, soundKeys));
+    if (payloads.length === 0) { await setNativeReminderQueue('reminder', farItems); return 0; }
 
     try {
       const res = await LN.schedule({ notifications: payloads as never });
       saveTrackedIds(REMINDER_IDS_STORAGE_KEY, payloads.map((p) => p.id));
+      // Queue only after the registered ones exist, so the shared alarm budget sees them.
+      await setNativeReminderQueue('reminder', farItems);
       return res.notifications?.length ?? payloads.length;
     } catch {
+      // Registering failed (for example the OS alarm limit): hand everything to the native queue instead of losing it.
+      await setNativeReminderQueue('reminder', farQueueItems(extended, [], soundKeys));
       return 0;
     }
   });
@@ -823,18 +1048,30 @@ export async function scheduleNativeTaskNotifications(
 
     const perms = await checkPermissions();
     await ensureChannels();
+    await ensureChannelsForSounds([
+      getTaskNotificationSettings(prefs).sound_id,
+      prefs.reminder_settings?.default_sound_id,
+      ...Object.values(taskContext.taskSchedules ?? {}).map((s) => s?.soundId),
+    ]);
     await cancelScopedNotifications(LN, 'task', TASK_IDS_STORAGE_KEY);
-    if (perms.display !== 'granted') return 0;
+    if (perms.display !== 'granted') { await setNativeReminderQueue('task', []); return 0; }
 
     const exactGranted = perms.exact === 'granted' || perms.exact === 'unsupported';
-    const payloads = buildNativeTaskPayloads(taskContext, prefs, now, GENERAL_CHANNEL_ID, exactGranted);
-    if (payloads.length === 0) return 0;
+    const payloads = splitAlarmPayloads(buildNativeTaskPayloads(taskContext, prefs, now, GENERAL_CHANNEL_ID, exactGranted)).registered;
+    const extended = buildNativeTaskPayloads(taskContext, prefs, now, GENERAL_CHANNEL_ID, exactGranted, FAR_QUEUE);
+    const soundKeys = await syncNativeCustomSounds(extended.map((p) => p.extra?.soundId as string | undefined));
+    const farItems = farQueueItems(extended, payloads, soundKeys);
+    if (payloads.length === 0) { await setNativeReminderQueue('task', farItems); return 0; }
 
     try {
       const res = await LN.schedule({ notifications: payloads as never });
       saveTrackedIds(TASK_IDS_STORAGE_KEY, payloads.map((p) => p.id));
+      // Queue only after the registered ones exist, so the shared alarm budget sees them.
+      await setNativeReminderQueue('task', farItems);
       return res.notifications?.length ?? payloads.length;
     } catch {
+      // Registering failed (for example the OS alarm limit): hand everything to the native queue instead of losing it.
+      await setNativeReminderQueue('task', farQueueItems(extended, [], soundKeys));
       return 0;
     }
   });
@@ -852,18 +1089,25 @@ export async function scheduleNativeReviewNotifications(
 
     const perms = await checkPermissions();
     await ensureChannels();
+    await ensureChannelsForSounds([prefs.reminder_settings?.default_sound_id]);
     await cancelScopedNotifications(LN, 'review', REVIEW_IDS_STORAGE_KEY);
-    if (perms.display !== 'granted') return 0;
+    if (perms.display !== 'granted') { await setNativeReminderQueue('review', []); return 0; }
 
     const exactGranted = perms.exact === 'granted' || perms.exact === 'unsupported';
     const payloads = buildNativeReviewPayloads(passages, prefs, now, GENERAL_CHANNEL_ID, exactGranted);
-    if (payloads.length === 0) return 0;
+    const extended = buildNativeReviewPayloads(passages, prefs, now, GENERAL_CHANNEL_ID, exactGranted, FAR_QUEUE);
+    const farItems = farQueueItems(extended, payloads);
+    if (payloads.length === 0) { await setNativeReminderQueue('review', farItems); return 0; }
 
     try {
       const res = await LN.schedule({ notifications: payloads as never });
       saveTrackedIds(REVIEW_IDS_STORAGE_KEY, payloads.map((p) => p.id));
+      // Queue only after the registered ones exist, so the shared alarm budget sees them.
+      await setNativeReminderQueue('review', farItems);
       return res.notifications?.length ?? payloads.length;
     } catch {
+      // Registering failed (for example the OS alarm limit): hand everything to the native queue instead of losing it.
+      await setNativeReminderQueue('review', farQueueItems(extended, []));
       return 0;
     }
   });
@@ -873,6 +1117,8 @@ export async function cancelAllPrayerNotifications(): Promise<void> {
   await enqueueSync(async () => {
     if (!isNative()) return;
     await cancelNativeAdhanAlarms();
+    await setNativeRecomputeSpec(null);
+    await setNativeReminderQueue('prayer', []);
     const LN = await loadPlugin();
     if (LN) {
       await cancelScopedNotifications(LN, 'prayer', PRAYER_IDS_STORAGE_KEY);
@@ -893,7 +1139,7 @@ export async function syncAllNativeNotifications(opts: {
     prayerResult = await schedulePrayerNotifications({
       location: opts.location,
       prefs: opts.prefs,
-      days: 10,
+      days: DEFAULT_SCHEDULE_DAYS,
     });
   } else {
     await cancelAllPrayerNotifications();

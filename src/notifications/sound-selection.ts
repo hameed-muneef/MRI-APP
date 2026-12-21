@@ -1,6 +1,7 @@
 // اختيار الصوت المناسب لكل حدث (نطاق عمل خالص قابل للاختبار بلا تشغيل فعلي)
 
 import type {AudioResource, NotificationPreference} from './types';
+import {findNotificationTone} from '../sounds/notification-tones';
 import type {PrayerEvent} from './prayer-planner';
 
 let customAlarmUrl: string | undefined;
@@ -43,6 +44,21 @@ const BUNDLED_ADHAN_URLS: Record<string, string> = {
   'hamad': '/sounds/adhan/adhan_hamad.ogg',
   'adhan:hamad': '/sounds/adhan/adhan_hamad.ogg',
   'adhan_hamad': '/sounds/adhan/adhan_hamad.ogg',
+  'alafasy': '/sounds/adhan/adhan_alafasy.ogg',
+  'adhan:alafasy': '/sounds/adhan/adhan_alafasy.ogg',
+  'adhan_alafasy': '/sounds/adhan/adhan_alafasy.ogg',
+  'qatami': '/sounds/adhan/adhan_qatami.ogg',
+  'adhan:qatami': '/sounds/adhan/adhan_qatami.ogg',
+  'adhan_qatami': '/sounds/adhan/adhan_qatami.ogg',
+  'hamathani': '/sounds/adhan/adhan_hamathani.ogg',
+  'adhan:hamathani': '/sounds/adhan/adhan_hamathani.ogg',
+  'adhan_hamathani': '/sounds/adhan/adhan_hamathani.ogg',
+  'aqsa': '/sounds/adhan/adhan_aqsa.ogg',
+  'adhan:aqsa': '/sounds/adhan/adhan_aqsa.ogg',
+  'adhan_aqsa': '/sounds/adhan/adhan_aqsa.ogg',
+  'nabawi': '/sounds/adhan/adhan_nabawi.ogg',
+  'adhan:nabawi': '/sounds/adhan/adhan_nabawi.ogg',
+  'adhan_nabawi': '/sounds/adhan/adhan_nabawi.ogg',
 };
 
 const BUNDLED_TAKBEER_URLS: Record<string, string> = {
@@ -75,6 +91,8 @@ export function planSound(soundId: string | undefined, library: readonly Pick<Au
   if (id in BUNDLED_TAKBEER_URLS) {
     return {mode: 'file', id, url: BUNDLED_TAKBEER_URLS[id]};
   }
+  const tone = findNotificationTone(id);
+  if (tone) return {mode: 'file', id, url: tone.url};
   if (id.startsWith('builtin:')) return {mode: 'tone', id};
   const found = library.find(item => item.id === id);
   if (found?.url && (/^https:\/\//i.test(found.url) || found.url.startsWith('/sounds/'))) {

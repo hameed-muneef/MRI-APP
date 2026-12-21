@@ -1,0 +1,153 @@
+/* مقياس طباعي واحد لكل مكوّنات الكروت — مصدر واحد للأحجام.
+   الهدف: عنوان كارت ١٤ · نص ١٣ · ميتا ١٢ · عنوان قسم ١٧ · زر ١٣٫٥ · رقم إحصائي ١٨.
+   البادئة `html[data-theme]:root:root:root #root .app.app main.main` مطابقة لأعلى خصوصية
+   في المشروع (accent-cards.css) حتى يغلب المقياس أي قاعدة أقدم. يُستورد آخر ملف في main.tsx. */
+
+html #root .app {
+  --ts-card-title: 14px;
+  --ts-body: 13px;
+  --ts-meta: 12px;
+  --ts-section: 17px;
+  --ts-btn: 13.5px;
+  --ts-num: 18px;
+  --ts-eyebrow: 11px;
+}
+
+/* ١) عنوان قسم داخل الصفحة (كارت كبير) */
+html[data-theme]:root:root:root #root .app.app main.main .panel > h2,
+html[data-theme]:root:root:root #root .app.app main.main .panel > .panel-head h2,
+html[data-theme]:root:root:root #root .app.app main.main .intention-card h2,
+html[data-theme]:root:root:root #root .app.app main.main .day-plan-content .intention-card h2 {
+  font-size: var(--ts-section) !important;
+  font-weight: 700 !important;
+  line-height: 1.4 !important;
+}
+
+/* ٢) عنوان كارت */
+html[data-theme]:root:root:root #root .app.app main.main .feature-card strong,
+html[data-theme]:root:root:root #root .app.app main.main .wide-card h3,
+html[data-theme]:root:root:root #root .app.app main.main .mosque-card-text h3,
+html[data-theme]:root:root:root #root .app.app main.main .goal-plan-card h3,
+html[data-theme]:root:root:root #root .app.app main.main .planned-activity-card strong,
+html[data-theme]:root:root:root #root .app.app main.main .panel h3,
+html[data-theme]:root:root:root #root .app.app main.main .panel h4,
+html[data-theme]:root:root:root #root .app.app main.main [class*="-card"] h3,
+html[data-theme]:root:root:root #root .app.app main.main [class*="-card"] h4 {
+  font-size: var(--ts-card-title) !important;
+  font-weight: 700 !important;
+  line-height: 1.45 !important;
+}
+
+/* ٣) نص الكارت */
+html[data-theme]:root:root:root #root .app.app main.main .wide-card p,
+html[data-theme]:root:root:root #root .app.app main.main [class*="-card"] p,
+html[data-theme]:root:root:root #root .app.app main.main .panel p {
+  font-size: var(--ts-body) !important;
+  line-height: 1.7 !important;
+}
+
+/* ٤) الميتا: سطر ثانوي داخل أي كارت */
+html[data-theme]:root:root:root #root .app.app main.main .feature-card .feature-copy span,
+html[data-theme]:root:root:root #root .app.app main.main [class*="-card"] small,
+html[data-theme]:root:root:root #root .app.app main.main [class*="-card"] .muted,
+html[data-theme]:root:root:root #root .app.app main.main [class*="-card"] [class*="meta"],
+html[data-theme]:root:root:root #root .app.app main.main [class*="-card"] [class*="loc"],
+html[data-theme]:root:root:root #root .app.app main.main .mosque-card-actions .mosque-eta,
+html[data-theme]:root:root:root #root .app.app main.main .home-next-card small,
+html[data-theme]:root:root:root #root .app.app main.main .panel small,
+html[data-theme]:root:root:root #root .app.app main.main .panel .muted {
+  font-size: var(--ts-meta) !important;
+  line-height: 1.5 !important;
+}
+
+/* ٥) الأرقام الإحصائية (وقت الصلاة القادمة) */
+html[data-theme]:root:root:root #root .app.app main.main .home-next-card strong,
+html[data-theme]:root:root:root #root .app.app main.main [class*="stat"] strong {
+  font-size: var(--ts-num) !important;
+  font-weight: 700 !important;
+  line-height: 1.2 !important;
+}
+html[data-theme]:root:root:root #root .app.app main.main .mosque-distance-badge strong {
+  font-size: 12.5px !important;
+  font-weight: 700 !important;
+  line-height: 1.25 !important;
+}
+html[data-theme]:root:root:root #root .app.app main.main .mosque-distance-badge small {
+  font-size: 9.5px !important;
+  line-height: 1.25 !important;
+}
+
+/* ٦) أزرار الكروت */
+html[data-theme]:root:root:root #root .app.app main.main [class*="-card"] button:not(.mosque-maps-btn),
+html[data-theme]:root:root:root #root .app.app main.main .panel button.primary:not(.mosque-maps-btn),
+html[data-theme]:root:root:root #root .app.app main.main .panel button.soft-btn {
+  font-size: var(--ts-btn) !important;
+  font-weight: 600 !important;
+}
+html[data-theme]:root:root:root #root .app.app main.main .mosque-card .mosque-maps-btn {
+  font-size: 12px !important;
+  font-weight: 700 !important;
+}
+
+/* ٧) شارات وعناوين صغيرة (eyebrow) */
+html[data-theme]:root:root:root #root .app.app main.main [class*="-card"] .eyebrow,
+html[data-theme]:root:root:root #root .app.app main.main .panel .eyebrow {
+  font-size: var(--ts-eyebrow) !important;
+  font-weight: 600 !important;
+  line-height: 1.4 !important;
+}
+
+/* ٨) عنوان الصفحة (page-intro) — قسم */
+html[data-theme]:root:root:root #root .app.app main.main .page-intro h1,
+html[data-theme]:root:root:root #root .app.app main.main .ach-page .page-intro h1 {
+  font-size: var(--ts-section) !important;
+  font-weight: 700 !important;
+  line-height: 1.4 !important;
+}
+html[data-theme]:root:root:root #root .app.app main.main .page-intro p {
+  font-size: var(--ts-body) !important;
+  line-height: 1.7 !important;
+}
+
+/* ٩) كروت الإنجاز: الحجم والوزن متظبّطين في المصدر (achievement.css). */
+
+/* ١٠) تبويبات وأزرار شرائط الرأس */
+html[data-theme]:root:root:root #root .app.app main.main .day-view-switch button,
+html[data-theme]:root:root:root #root .app.app main.main .section-subnav button {
+  font-size: var(--ts-btn) !important;
+  font-weight: 600 !important;
+}
+html[data-theme]:root:root:root #root .app.app main.main .day-start-bar strong {
+  font-size: var(--ts-card-title) !important;
+  font-weight: 700 !important;
+}
+html[data-theme]:root:root:root #root .app.app main.main .day-header-date {
+  font-size: var(--ts-meta) !important;
+  font-weight: 500 !important;
+}
+
+/* ١١) أساس الكارت: أي نص جوّاه من غير حجم صريح يورث حجم النص ١٣ */
+html[data-theme]:root:root:root #root .app.app main.main [class$="-card"],
+html[data-theme]:root:root:root #root .app.app main.main .panel {
+  font-size: var(--ts-body);
+}
+
+/* ── حد أدنى 12px لكل نص صغير (تقرير 2026-12-04، البند 22) ── */
+html #root .app { --ts-eyebrow: 12px; }
+html[data-theme]:root:root:root #root .app.app :is(
+  .agenda-tab-badge,
+  .internet-badge,
+  .internet-badge span,
+  .mosques-privacy-note,
+  .mosques-privacy-note span,
+  .ach-mini-caption,
+  .ach-ring-val,
+  .ach-reflect-copy span,
+  .ach-feed-count
+) { font-size: 12px !important; }
+
+/* الحالات التي تغلب فيها قاعدة أقدم أكثر خصوصية (0.72rem = 11.52px) */
+html[data-theme]:root:root:root:root:root:root:root:root:root:root:root:root #root .app.app main.main .agenda-view .agenda-period-tabs .agenda-tab-badge,
+html[data-theme]:root:root:root:root:root:root:root:root:root:root:root:root #root .app.app main.main :is(.ach-ring-val, .ach-mini-caption, .ach-reflect-copy span, .ach-feed-count) {
+  font-size: 12px !important;
+}

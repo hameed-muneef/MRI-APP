@@ -1,0 +1,175 @@
+/* ============================================================================
+   Unified Calm Task Source Distinction (Home + Agenda)
+   Subtle inline-start accent bar + tinted source chip + tiny icon.
+   Clean cascade, full Light/Dark & RTL/LTR parity.
+   ============================================================================ */
+
+/* Source color tokens — Light mode (calm, harmonious Islamic palette) */
+[data-source-kind="daily"] {
+  --task-src-accent: #0F6B54;
+  --task-src-soft: rgba(15, 107, 84, 0.10);
+  --task-src-text: #0C5744;
+}
+
+[data-source-kind="weekly"],
+[data-source-kind="monthly"] {
+  --task-src-accent: #7C5A33;
+  --task-src-soft: rgba(124, 90, 51, 0.10);
+  --task-src-text: #5E4121;
+}
+
+[data-source-kind="goal"] {
+  --task-src-accent: #B87B1E;
+  --task-src-soft: rgba(184, 123, 30, 0.12);
+  --task-src-text: #8F5C10;
+}
+
+[data-source-kind="wird"] {
+  --task-src-accent: #187C85;
+  --task-src-soft: rgba(24, 124, 133, 0.11);
+  --task-src-text: #126269;
+}
+
+[data-source-kind="quran"] {
+  --task-src-accent: #4E7535;
+  --task-src-soft: rgba(78, 117, 53, 0.12);
+  --task-src-text: #3B5C26;
+}
+
+/* Dark mode — luminous, soft, high-contrast tints */
+html[data-theme="dark"] [data-source-kind="daily"] {
+  --task-src-accent: #42C19A;
+  --task-src-soft: rgba(66, 193, 154, 0.14);
+  --task-src-text: #85DFC2;
+}
+
+html[data-theme="dark"] [data-source-kind="weekly"],
+html[data-theme="dark"] [data-source-kind="monthly"] {
+  --task-src-accent: #CFA777;
+  --task-src-soft: rgba(207, 167, 119, 0.15);
+  --task-src-text: #E8C9A1;
+}
+
+html[data-theme="dark"] [data-source-kind="goal"] {
+  --task-src-accent: #E2B156;
+  --task-src-soft: rgba(226, 177, 86, 0.15);
+  --task-src-text: #F0CD87;
+}
+
+html[data-theme="dark"] [data-source-kind="wird"] {
+  --task-src-accent: #5BC4CC;
+  --task-src-soft: rgba(91, 196, 204, 0.14);
+  --task-src-text: #94DFE5;
+}
+
+html[data-theme="dark"] [data-source-kind="quran"] {
+  --task-src-accent: #91BE6E;
+  --task-src-soft: rgba(145, 190, 110, 0.14);
+  --task-src-text: #B9DC9E;
+}
+
+/* 1) Agenda task & wird cards: sleek 3.5px rounded inline-start accent bar via ::after */
+#root .app .agenda-view .today-task-card[data-source-kind] {
+  position: relative;
+  overflow: hidden;
+}
+
+#root .app .agenda-view .today-task-card[data-source-kind]::after {
+  content: "";
+  position: absolute;
+  inset-block: 11px;
+  inset-inline-start: 0;
+  width: 3.5px;
+  border-radius: 99px;
+  background: var(--task-src-accent, #0F6B54);
+  pointer-events: none;
+}
+
+/* Keep missed tasks immediately recognizable with coral warning bar */
+#root .app .agenda-view .today-task-card.is-missed[data-source-kind]::after {
+  background: var(--rb-danger-text, #C04A3E);
+}
+
+/* Agenda Next-Up top strip matches its source too */
+#root .app .agenda-view .agenda-nextup-strip[data-source-kind] {
+  position: relative;
+  overflow: hidden;
+}
+
+#root .app .agenda-view .agenda-nextup-strip[data-source-kind]::after {
+  content: "";
+  position: absolute;
+  inset-block: 8px;
+  inset-inline-start: 0;
+  width: 4px;
+  border-radius: 99px;
+  background: var(--task-src-accent, #0F6B54);
+  pointer-events: none;
+}
+
+/* Subtle source label with tiny icon inside Agenda cards */
+#root .app .agenda-view .today-task-source .task-source-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.12rem 0.5rem;
+  border-radius: 7px;
+  background: var(--task-src-soft, rgba(15, 107, 84, 0.1));
+  color: var(--task-src-text, #0C5744);
+  font-size: 0.76rem;
+  font-weight: 600;
+  line-height: 1.45;
+  max-width: 100%;
+}
+
+#root .app .agenda-view .today-task-source .task-source-tag svg {
+  flex-shrink: 0;
+  opacity: 0.9;
+}
+
+#root .app .agenda-view .today-task-source .task-source-tag-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 2) Home upcoming agenda rows: matching 3px inline-start accent bar + mini source tag */
+#root .app .home-today-list .home-tasks-row[data-source-kind] {
+  position: relative;
+  padding-inline-start: 10px;
+}
+
+#root .app .home-today-list .home-tasks-row[data-source-kind]::after {
+  content: "";
+  position: absolute;
+  inset-block: 7px;
+  inset-inline-start: 0;
+  width: 3px;
+  border-radius: 99px;
+  background: var(--task-src-accent, #0F6B54);
+  pointer-events: none;
+}
+
+#root .app .home-today-list .home-tasks-row.home-tasks-row-overdue[data-source-kind]::after,
+#root .app .home-today-list .home-tasks-row.home-tasks-row-missed[data-source-kind]::after {
+  background: var(--rb-danger-text, #C04A3E);
+}
+
+#root .app .home-today-list .home-task-src-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.06rem 0.42rem;
+  border-radius: 6px;
+  background: var(--task-src-soft, rgba(15, 107, 84, 0.1));
+  color: var(--task-src-text, #0C5744);
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.35;
+  margin-inline-end: 0.35rem;
+  vertical-align: middle;
+}
+
+#root .app .home-today-list .home-task-src-tag svg {
+  flex-shrink: 0;
+}

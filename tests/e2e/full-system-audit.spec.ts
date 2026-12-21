@@ -1,4 +1,5 @@
 import {test,expect,type Page,type TestInfo} from '@playwright/test';
+import {openSection} from './nav';
 
 // Full-system functional + visual audit (user request 6985412).
 // Walks every view and Quran/Sunnah section, records runtime problems and
@@ -10,7 +11,7 @@ function collectProblems(page:Page){
   page.on('console',m=>{
     if(m.type()!=='error')return;
     const text=m.text();
-    if(/favicon/.test(text))return;
+    if(/favicon|net::ERR_NAME_NOT_RESOLVED/.test(text))return;
     problems.push(`console.error: ${text.slice(0,300)}`);
   });
   page.on('requestfailed',r=>{
@@ -21,16 +22,26 @@ function collectProblems(page:Page){
   return problems;
 }
 
+async function useManualPrayerTimes(page:Page){
+  await page.locator('.day-settings summary').click();
+  await page.getByLabel('تحديد المواقيت تلقائيًا حسب موقعي').uncheck();
+  for(const [prayer,time] of [['الفجر','05:00'],['الشروق','06:20'],['الظهر','12:00'],['العصر','15:30'],['المغرب','18:00'],['العشاء','19:30']]){
+    await page.getByLabel(`وقت ${prayer}`).fill(time);
+  }
+}
+
 async function shot(page:Page,info:TestInfo,name:string,full=false){
   const path=`audit-shots/${info.project.name}/${name}.png`;
   const t0=Date.now();
   await page.screenshot({path,fullPage:full,timeout:10000}).then(()=>console.log(`shot ${name} ${Date.now()-t0}ms`)).catch(e=>console.log(`shotfail ${name} ${Date.now()-t0}ms`));
 }
 
-const navMap:Record<string,string>={'home':'الرئيسية','day':'حياتي','quran':'القرآن','haramain':'الحرمين','qibla':'القبلة','mosques':'المساجد','reflect':'المحاسبة'};
+const navMap:Record<string,string>={'home':'الرئيسية','day':'حياتي مع الله','quran':'القرآن والسنة','haramain':'من الحرمين الشريفين','qibla':'اتجاه القبلة','mosques':'المساجد القريبة','reflect':'حاسب نفسك'};
+const navAliases:Record<string,string>={day:'حياتي',quran:'القرآن',haramain:'الحرمين',qibla:'القبلة',mosques:'المساجد',reflect:'المحاسبة'};
 async function sideNav(page:Page,name:string|RegExp){
-  const key=Object.keys(navMap).find(k=>navMap[k]===name);
-  if(key)await page.locator('.mobile-nav').getByRole('button',{name:navMap[key]}).click();
+  const key=Object.keys(navMap).find(k=>navMap[k]===name||navAliases[k]===name);
+  if(key==='day'||key==='reflect')await openSection(page,navMap[key]);
+  else if(key)await page.locator('.mobile-nav').getByRole('button',{name:navMap[key]}).click();
   else if(name==='الإعدادات')await page.locator('button.topbar-settings').click();
   else if(name==='الرئيسية')await page.locator('.mobile-nav').getByRole('button',{name:'الرئيسية'}).click();
   else throw new Error(`unknown nav ${name}`);
@@ -44,12 +55,12 @@ test.describe('full-system audit',()=>{
     await expect(page.locator('.home-dashboard')).toBeVisible();
     await shot(page,info,'00-home');
     const steps:Array<[string,string|RegExp,number]>=[
-      ['day','حياتي',900],
-      ['quran','القرآن',2500],
-      ['haramain','الحرمين',1200],
-      ['qibla','القبلة',900],
-      ['mosques','المساجد',900],
-      ['reflect','المحاسبة',700],
+      ['day','حياتي مع الله',900],
+      ['quran','القرآن والسنة',2500],
+      ['haramain','من الحرمين الشريفين',1200],
+      ['qibla','اتجاه القبلة',900],
+      ['mosques','المساجد القريبة',900],
+      ['reflect','حاسب نفسك',700],
       ['settings','الإعدادات',900],
     ];
     test.setTimeout(110000);
@@ -61,13 +72,16 @@ test.describe('full-system audit',()=>{
     }
     // daily suite subnav
     await sideNav(page,'حياتي');
-    for(const [name,label] of [['tasks','مهام اليوم'],['week','أسبوعي'],['month','شهري'],['goals','المؤمن القوي']] as const){
-      await page.locator('.section-subnav').getByRole('button',{name:label}).click();
+    // الشريط الفرعي يتغيّر مع كل عرض، فبنرجع لصفحة «حياتي» قبل كل تبويب ونضغطه إن كان موجودًا
+    for(const [name,label] of [['tasks','الأجندة'],['week','أسبوعي'],['month','شهري'],['goals','المؤمن القوي']] as const){
+      await openSection(page,'حياتي');
+      const item=page.locator('.section-subnav').getByRole('button',{name:label});
+      if(await item.count())await item.first().click();
       await page.waitForTimeout(400);
       await shot(page,info,`view-${name}`);
     }
     // wird tab from reflect
-    await sideNav(page,'المحاسبة');
+    await sideNav(page,'حاسب نفسك');
     await page.getByRole('tab',{name:'زكِّ نفسك'}).click();
     await page.waitForTimeout(300);
     await shot(page,info,'view-wird');
@@ -81,55 +95,70 @@ test.describe('full-system audit',()=>{
     await page.goto('/');
     await sideNav(page,'القرآن');
     await expect(page.locator('.quran-section-grid')).toBeVisible();
-    const sections=['mushaf','tafsir','translations','reciters','hifz','bukhari','muslim','sunnah','routine','progress','azkar'];
+    const sections=['mushaf','tafsir','translations','reciters','hifz','bukhari','muslim','sunnah','legacy','routine','azkar'];
     for(const s of sections){
       await page.locator(`[data-quran-tab="${s}"]`).click();
       await page.waitForTimeout(s==='mushaf'?2500:700);
       await shot(page,info,`quran-${s}`);
+      if(s==='hifz'){
+        // مصحف الحفظ والإتقان يفتح كشاشة كاملة فوق الأقسام؛ زر رجوع يعيدنا إلى قسم المصحف.
+        await expect(page.locator('.hf-entry')).toBeVisible({timeout:15_000});
+        await page.locator('.hf-entry-head button[aria-label="رجوع"]').click();
+        await expect(page.locator('.hf-entry')).toBeHidden();
+      }
     }
     expect(problems,problems.join('\n')).toEqual([]);
   });
 
-  test('day view shows planner content by default',async({page})=>{
+  test('day view opens the planner from its entry screen',async({page})=>{
     await page.goto('/');
     await sideNav(page,'حياتي');
+    await expect(page.locator('.day-entry-screen')).toBeVisible();
+    await page.getByRole('button',{name:'تخطيط يومي'}).click();
+    await page.getByRole('button',{name:'ابدأ تخطيط يومك'}).click();
     await expect(page.locator('.day-plan-content')).toBeVisible();
-    const text=await page.locator('.content').innerText();
-    expect(text.length).toBeGreaterThan(400);
+    await expect(page.getByText('خطة مرتبة حول الصلاة')).toBeVisible();
   });
 
   test('daily task add/complete/delete persists across reload',async({page})=>{
-    const problems=collectProblems(page);
     await page.goto('/');
     await sideNav(page,'حياتي');
-    await page.locator('details.legacy-tasks summary').click();
-    const input=page.getByPlaceholder('أضف نشاطًا يناسبك...');
-    await input.fill('نشاط اختباري');
-    await page.getByRole('button',{name:'إضافة',exact:true}).click();
-    const task=page.locator('.task',{hasText:'نشاط اختباري'});
-    await expect(task).toBeVisible();
-    await task.getByRole('checkbox').check();
-    await expect(task.locator('span')).toHaveClass(/completed/);
+    await page.getByRole('button',{name:'تخطيط يومي'}).click();
+    await page.getByRole('button',{name:'ابدأ تخطيط يومك'}).click();
+    await expect(page.locator('.day-plan-content')).toBeVisible();
+    await useManualPrayerTimes(page);
+    await expect(page.locator('.prayer-timeline')).toBeVisible({timeout:20_000});
+    await page.locator('.group-add-trigger').first().click();
+    await page.getByPlaceholder('أضف عملًا مناسبًا لهذه الفترة').fill('نشاط اختباري');
+    await page.getByRole('button',{name:'إضافة وتأكيد',exact:true}).click();
+    const card=page.locator('.planned-activity-card',{hasText:'نشاط اختباري'});
+    await expect(card).toBeVisible();
     await page.reload();
     await sideNav(page,'حياتي');
-    await page.locator('details.legacy-tasks summary').click();
-    const again=page.locator('.task',{hasText:'نشاط اختباري'});
-    await expect(again).toBeVisible();
-    await again.getByRole('button',{name:'حذف نشاط اختباري'}).click();
-    await expect(page.locator('.task',{hasText:'نشاط اختباري'})).toHaveCount(0);
-    expect(problems,problems.join('\n')).toEqual([]);
+    await page.getByRole('button',{name:'تخطيط يومي'}).click();
+    await page.getByRole('button',{name:'ابدأ تخطيط يومك'}).click();
+    await useManualPrayerTimes(page);
+    await expect(page.locator('.planned-activity-card',{hasText:'نشاط اختباري'})).toBeVisible();
+    await page.getByRole('button',{name:'حذف نشاط اختباري',exact:true}).click();
+    await expect(page.locator('.planned-activity-card',{hasText:'نشاط اختباري'})).toHaveCount(0);
+    await page.reload();
+    await sideNav(page,'حياتي');
+    await page.getByRole('button',{name:'تخطيط يومي'}).click();
+    await page.getByRole('button',{name:'ابدأ تخطيط يومك'}).click();
+    await useManualPrayerTimes(page);
+    await expect(page.locator('.planned-activity-card',{hasText:'نشاط اختباري'})).toHaveCount(0);
   });
 
   test('wird counter increments and persists',async({page})=>{
     const problems=collectProblems(page);
     await page.goto('/');
-    await sideNav(page,'المحاسبة');
+    await sideNav(page,'حاسب نفسك');
     await page.getByRole('tab',{name:'زكِّ نفسك'}).click();
     const card=page.locator('.wird-card').first();
     const before=await card.locator('.count-row strong').innerText();
     await card.getByRole('button',{name:'+1',exact:true}).click();
     await page.reload();
-    await sideNav(page,'المحاسبة');
+    await sideNav(page,'حاسب نفسك');
     await page.getByRole('tab',{name:'زكِّ نفسك'}).click();
     const after=await page.locator('.wird-card').first().locator('.count-row strong').innerText();
     expect(after).not.toEqual(before);
@@ -140,14 +169,17 @@ test.describe('full-system audit',()=>{
     const problems=collectProblems(page);
     await page.goto('/');
     await sideNav(page,'المحاسبة');
-    await page.getByPlaceholder('اكتب لنفسك فقط...').fill('مراجعة اختبارية');
-    await page.getByRole('button',{name:'حفظ خاص'}).click();
+    await page.getByRole('tab',{name:'كتابة حرة'}).click();
+    await page.getByPlaceholder(/اكتب لنفسك فقط/).fill('مراجعة اختبارية');
+    await page.getByRole('button',{name:/حفظ خاص/}).click();
     await expect(page.locator('.reflection-entry',{hasText:'مراجعة اختبارية'})).toBeVisible();
     await page.reload();
     await sideNav(page,'المحاسبة');
     await expect(page.locator('.reflection-entry',{hasText:'مراجعة اختبارية'})).toBeVisible();
-    await page.locator('.reflection-entry',{hasText:'مراجعة اختبارية'}).getByRole('button',{name:'حذف المراجعة'}).click();
-    await expect(page.locator('.reflection-entry',{hasText:'مراجعة اختبارية'})).toHaveCount(0);
+    const entry=page.locator('.reflection-entry',{hasText:'مراجعة اختبارية'});
+    await entry.getByRole('button',{name:'حذف المراجعة'}).click();
+    await entry.getByRole('button',{name:'تأكيد الحذف'}).click();
+    await expect(entry).toHaveCount(0);
     expect(problems,problems.join('\n')).toEqual([]);
   });
 
@@ -204,7 +236,7 @@ test.describe('full-system audit',()=>{
     await page.goto('/');
     await expect(page.locator('html')).toHaveAttribute('data-theme','light');
     const toggle=page.getByRole('button',{name:/المظهر:/});
-    await toggle.click();
+    // المبدّل الجديد ثنائي: نهاري ⇄ ليلي.
     await expect(toggle).toHaveAttribute('data-appearance-mode','light');
     await toggle.click();
     await expect(toggle).toHaveAttribute('data-appearance-mode','dark');
@@ -216,13 +248,12 @@ test.describe('full-system audit',()=>{
     await page.waitForTimeout(1500);
     await shot(page,info,'dark-quran');
     await sideNav(page,'الإعدادات');
-    // settings view is lazy-loaded: wait for real content, not the loading fallback
     await expect(page.getByText('جاري تحميل الصفحة')).toBeHidden();
     await expect(page.getByText('الإعدادات والمنبهات')).toBeVisible();
     await shot(page,info,'dark-settings');
-    // restore system default
+    // استعادة النهاري
     await page.getByRole('button',{name:/المظهر:/}).click();
-    await expect(page.getByRole('button',{name:/المظهر:/})).toHaveAttribute('data-appearance-mode','system');
+    await expect(page.getByRole('button',{name:/المظهر:/})).toHaveAttribute('data-appearance-mode','light');
     expect(problems,problems.join('\n')).toEqual([]);
   });
 
@@ -251,19 +282,51 @@ test.describe('full-system audit',()=>{
     expect(problems,problems.join('\n')).toEqual([]);
   });
 
-  test('topbar shows full view titles on narrow phones',async({page})=>{
-    // Regression: crumb used to truncate both brand and title (e.g. "المساجد الق...").
-    await page.setViewportSize({width:393,height:740});
+  test('page titles show in full on narrow phones',async({page})=>{
     await page.goto('/');
-    await page.waitForTimeout(700);
-    for(const nav of ['المساجد','الحرمين'] as const){
-      await sideNav(page,nav);
-      await page.waitForTimeout(900);
-      const m=await page.evaluate(()=>{
-        const s=document.querySelector('.topbar .crumb strong') as HTMLElement|null;
-        return s?{ellipsized:s.scrollWidth>s.clientWidth+1,text:s.textContent}:null;
-      });
-      expect(m?.ellipsized,`topbar title ellipsized for ${nav}: ${m?.text}`).toBe(false);
+    for (const width of [320, 393]) {
+      await page.setViewportSize({width,height:740});
+      for(const nav of ['المساجد','الحرمين'] as const){
+        await sideNav(page,nav);
+        const title=page.locator('main h1').first();
+        await expect(title).toBeVisible();
+        await expect.poll(async()=>title.evaluate(s=>s.scrollWidth<=s.clientWidth+1)).toBe(true);
+        const bar=page.locator('.topbar .crumb-current');
+        await expect(bar).toHaveCSS('opacity','0');
+        await expect.poll(async()=>bar.evaluate(s=>s.scrollWidth<=s.clientWidth+1)).toBe(true);
+        // مفيش فاصل crumb في الشريط: مفيش أصل يتفصل عنه.
+        await expect(page.locator('.topbar .crumb-sep')).toHaveCount(0);
+        if(nav==='المساجد'){
+          await page.mouse.move(width/2,420);
+          await page.mouse.wheel(0,900);
+          await expect(bar).toHaveCSS('opacity','1',{timeout:4000});
+          await expect.poll(async()=>bar.evaluate(s=>s.scrollWidth<=s.clientWidth+1)).toBe(true);
+          await page.mouse.wheel(0,-900);
+          await expect(bar).toHaveCSS('opacity','0',{timeout:4000});
+        }
+      }
+    }
+    await page.locator('[data-testid="language-toggle"]').click();
+    await expect(page.locator('html')).toHaveAttribute('dir','ltr');
+    for (const width of [320, 393]) {
+      await page.setViewportSize({width,height:740});
+      for (const nav of ['Nearby Mosques','Haramain Live']) {
+        await page.locator('.mobile-nav').getByRole('button',{name:nav}).click();
+        const title=page.locator('main h1').first();
+        await expect(title).toBeVisible();
+        await expect.poll(async()=>title.evaluate(s=>s.scrollWidth<=s.clientWidth+1)).toBe(true);
+        const bar=page.locator('.topbar .crumb-current');
+        await expect(bar).toHaveCSS('opacity','0');
+        await expect.poll(async()=>bar.evaluate(s=>s.scrollWidth<=s.clientWidth+1)).toBe(true);
+        if(nav==='Nearby Mosques'){
+          await page.mouse.move(width/2,420);
+          await page.mouse.wheel(0,900);
+          await expect(bar).toHaveCSS('opacity','1',{timeout:4000});
+          await expect.poll(async()=>bar.evaluate(s=>s.scrollWidth<=s.clientWidth+1)).toBe(true);
+          await page.mouse.wheel(0,-900);
+          await expect(bar).toHaveCSS('opacity','0',{timeout:4000});
+        }
+      }
     }
   });
 

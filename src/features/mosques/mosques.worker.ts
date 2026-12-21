@@ -23,6 +23,8 @@ export type WorkerResponse =
       ok: true;
       mosques: NearbyMosque[];
       widenedBeyondRadius: boolean;
+      totalWithinRadius: number;
+      farthestMeters: number;
       parseMs: number;
       searchMs: number;
     }
@@ -32,16 +34,16 @@ export type WorkerResponse =
       error: string;
     };
 
-let loadedCountryCode: string | null = null;
-let loadedIndex: GridIndex | null = null;
+const MAX_CACHED_COUNTRIES = 3;
+const indexCache = new Map<string, GridIndex>();
 
 async function ensureCountryIndex(countryCode: string, fileUrl: string): Promise<{ index: GridIndex; parseMs: number }> {
-  if (loadedCountryCode === countryCode && loadedIndex) {
-    return { index: loadedIndex, parseMs: 0 };
+  const existing = indexCache.get(countryCode);
+  if (existing) {
+    indexCache.delete(countryCode);
+    indexCache.set(countryCode, existing);
+    return { index: existing, parseMs: 0 };
   }
-  // Release previous country before loading a new one to keep memory footprint bounded.
-  loadedIndex = null;
-  loadedCountryCode = null;
 
   const res = await fetch(fileUrl);
   if (!res.ok) {
@@ -53,21 +55,25 @@ async function ensureCountryIndex(countryCode: string, fileUrl: string): Promise
   const index = buildGridIndex(tuples);
   const parseMs = Math.round((performance.now() - t0) * 10) / 10;
 
-  loadedCountryCode = countryCode;
-  loadedIndex = index;
+  if (indexCache.size >= MAX_CACHED_COUNTRIES) {
+    const oldest = indexCache.keys().next().value;
+    if (oldest !== undefined) indexCache.delete(oldest);
+  }
+  indexCache.set(countryCode, index);
   return { index, parseMs };
 }
 
 self.addEventListener('message', async (event: MessageEvent<WorkerRequest>) => {
   const msg = event.data;
   if (msg.type === 'dispose') {
-    loadedIndex = null;
-    loadedCountryCode = null;
+    indexCache.clear();
     const reply: WorkerResponse = {
       id: msg.id,
       ok: true,
       mosques: [],
       widenedBeyondRadius: false,
+      totalWithinRadius: 0,
+      farthestMeters: 0,
       parseMs: 0,
       searchMs: 0,
     };
@@ -78,7 +84,7 @@ self.addEventListener('message', async (event: MessageEvent<WorkerRequest>) => {
   try {
     const { index, parseMs } = await ensureCountryIndex(msg.countryCode, msg.fileUrl);
     const tSearch = performance.now();
-    const { items, widenedBeyondRadius } = searchGridIndex(
+    const { items, widenedBeyondRadius, totalWithinRadius, farthestMeters } = searchGridIndex(
       index,
       msg.lat,
       msg.lng,
@@ -92,6 +98,8 @@ self.addEventListener('message', async (event: MessageEvent<WorkerRequest>) => {
       ok: true,
       mosques: items,
       widenedBeyondRadius,
+      totalWithinRadius,
+      farthestMeters,
       parseMs,
       searchMs,
     };

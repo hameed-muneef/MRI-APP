@@ -1,5 +1,7 @@
 # Phase 6: offline and mobile readiness
 
+> Historical implementation snapshot; the original review date/commit is not recorded here. Test counts and production-preview results below belong to this review, not a current run. Physical Android and screen-reader gates remain unverified.
+
 Independent preparation while Phase5 religious-content gate remains open. No merge/release, auth/cloud or iOS support claim.
 
 ## Implemented
@@ -18,4 +20,4 @@ Production PWA actual check: build preview, first online service-worker setup, o
 
 ## Remaining gates
 
-User physical Android tests: calls/background recorder cleanup, shared audio preemption, lazy JS continuation when backgrounded, downloaded verse playback, notification permission/quiet-hours/cancel after completion while closed, battery restriction/reboot/horizon. Actual screen-reader check. iOS remains future/unverified. Provider edition and rights caveats remain. No sync conflict test is a pass for active sync: cloud/auth are disabled.
+User physical Android tests: calls/background recorder cleanup, shared audio preemption, lazy JS continuation when backgrounded, downloaded verse playback, notification permission/quiet-hours/cancel after completion while closed, battery restriction/reboot/horizon. Actual screen-reader check. iOS remains future/unverified. Provider edition and rights caveats remain. Mastery progress is not connected to cloud sync, so no sync-conflict test was performed; this is not evidence that the broader app has no cloud-capable code.

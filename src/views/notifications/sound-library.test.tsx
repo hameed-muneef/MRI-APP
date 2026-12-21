@@ -42,7 +42,7 @@ describe('custom sound classification & import validation', () => {
     });
   });
 
-  it('renders SoundPanel with classification tabs, Eid Takbeerat, bundled Adhan, general tones, and import controls', () => {
+  it('renders SoundPanel with classification tabs, Eid Takbeerat, bundled Adhan (11 muezzins), general tones, and import controls', () => {
     const html = renderToStaticMarkup(<SoundPanel notify={vi.fn()}/>);
     expect(html).toContain('الكل');
     expect(html).toContain('أذان');
@@ -50,16 +50,31 @@ describe('custom sound classification & import validation', () => {
     expect(html).toContain('نغمات عامة');
     expect(html).toContain('تكبيرات العيد');
     expect(html).toContain('أذان الحرم المدني');
+    expect(html).toContain('مشاري راشد العفاسي');
+    expect(html).toContain('ناصر القطامي');
+    expect(html).toContain('ماجد الهمثاني');
+    expect(html).toContain('أذان المسجد الأقصى');
+    expect(html).toContain('المدينة المنورة، المسجد النبوي');
+    expect(html).not.toContain('فاروق حضراوي');
+    expect(html).not.toContain('حسان زبيدي');
+    expect(html).not.toContain('إسطنبول');
+    expect(html).not.toContain('مالمو');
+    expect(html).not.toContain('الدار البيضاء');
+    expect(html).not.toContain('غانا');
+    expect(html).not.toContain('شالكار');
+    expect(html).not.toContain('الأذان الكلاسيكي');
     expect(html).toContain('نغمة جرس هادئة');
     expect(html).toContain('تصنيف الصوت عند الاستيراد');
     expect(html).toContain('استيراد نغمة أو صوت');
   });
 
-  it('renders grouped sound options in SoundSelectField', () => {
+  it('renders grouped sound options in SoundSelectField including new muezzins', () => {
     const html = renderToStaticMarkup(<SoundSelectField value="" onChange={vi.fn()}/>);
     expect(html).toContain('<optgroup label="أذان">');
     expect(html).toContain('<optgroup label="تكبيرات">');
     expect(html).toContain('<optgroup label="نغمات عامة">');
     expect(html).toContain('تكبيرات العيد');
+    expect(html).toContain('مشاري راشد العفاسي');
+    expect(html).toContain('أذان المسجد الأقصى');
   });
 });

@@ -1,0 +1,28 @@
+/* مركز المهام: العنوان المخفي بصريًا و«الأقرب الآن». ملف عام لا يُحمَّل كسولًا. */
+.today-tasks-view .today-tasks-sr-title{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.today-task-heading{list-style:none;margin:8px 4px 2px;font-size:.8rem;font-weight:800;color:var(--color-muted,var(--hm-muted-green));letter-spacing:.2px}
+.today-task-nextup{display:inline-flex;align-items:center;gap:5px;margin-top:5px;padding:3px 10px;border-radius:999px;font-size:.78rem;font-weight:800;width:fit-content;background:var(--hm-ok-bg);color:var(--hm-ok-text);border:1px solid var(--hm-ok-border)}
+.today-task-nextup.is-soon,.today-task-nextup.is-now{background:rgba(227,194,122,.3);color:var(--hm-warn-text-strong);border-color:rgba(227,194,122,.8)}
+.today-task-nextup.is-late{background:var(--hm-danger-bg);color:var(--hm-danger-text);border-color:var(--hm-danger-border)}
+.today-task-nextup.is-untimed{background:transparent;color:var(--hm-text-muted);opacity:1;border-style:dashed}
+[data-theme="dark"] .today-task-nextup{background:rgba(70,192,159,.16);color:var(--hm-ok-soft);border-color:rgba(70,192,159,.4)}
+[data-theme="dark"] .today-task-nextup.is-soon,[data-theme="dark"] .today-task-nextup.is-now{background:rgba(232,203,139,.18);color:var(--hm-gold-soft);border-color:rgba(232,203,139,.5)}
+[data-theme="dark"] .today-task-nextup.is-late{background:rgba(240,120,100,.16);color:var(--hm-danger-soft);border-color:rgba(240,120,100,.45)}
+.home-task-live{font-weight:800}
+.home-task-live.is-late{color:var(--hm-danger-text)}
+.home-task-live.is-soon,.home-task-live.is-now{color:var(--hm-warn-text)}
+[data-theme="dark"] .home-task-live.is-late{color:var(--hm-danger-soft)}
+[data-theme="dark"] .home-task-live.is-soon,[data-theme="dark"] .home-task-live.is-now{color:var(--hm-gold-soft)}
+/* كارت المهمة: زر الجدولة أيقونة فقط (≥44px) وسطر المصدر سطر واحد. */
+#root .app .today-task-schedule-toggle{flex:0 0 44px;width:44px;min-width:44px;height:44px;padding:0;display:inline-flex;align-items:center;justify-content:center}
+#root .app .today-task-source{flex-wrap:nowrap;overflow:hidden;white-space:nowrap}
+#root .app .today-task-source>span{flex:0 0 auto}
+#root .app .today-task-source>span:last-child{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+/* تذكيرات النهاردة: العنوان بنفس شكل «الأقرب الآن». */
+#root .app .today-reminders{display:grid;gap:8px}
+#root .app .today-reminders>.today-task-heading{margin:8px 4px 0;font-size:.8rem;font-weight:800;line-height:1.5}
+/* مفتاح «مفعّل» في صفوف التذكيرات: أخضر في الفاتح والداكن (زي «إنجاز»)؛ الداكن أخضر أصلًا. */
+html[data-theme="light"]:root:root:root #root .app.app main.main .today-reminder-row .today-task-notify-btn.is-on{background:#E9F5F0 !important;border-color:#4D997C !important;color:#1E6F5C !important}
+/* أوراد مركز المهام: الصف كله زر فتح، و«إنجاز» جنبه. */
+#root .app .today-wird-open{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:start;cursor:pointer;min-height:44px}
+#root .app .today-wird-open:disabled{cursor:default}

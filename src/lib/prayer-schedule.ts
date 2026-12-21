@@ -1,7 +1,7 @@
 // src/lib/prayer-schedule.ts
 // منطق خالص (pure) لحساب مواقيت الصلاة لعدة أيام باستخدام adhan.
 // لا يعتمد على React أو Capacitor. قابل للاختبار (Vitest).
-import { PrayerTimes, CalculationMethod, Madhab, Coordinates, type CalculationParameters } from 'adhan';
+import { PrayerTimes, CalculationMethod, Madhab, Coordinates, HighLatitudeRule, type CalculationParameters } from 'adhan';
 
 export type PrayerMethod =
   | 'MuslimWorldLeague' | 'Egyptian' | 'Karachi' | 'UmmAlQura' | 'Dubai'
@@ -10,7 +10,11 @@ export type PrayerMethod =
 
 export type PrayerMadhab = 'Shafi' | 'Hanafi';
 
-export interface PrayerLocation { latitude: number; longitude: number; }
+// قاعدة خطوط العرض العالية: 'auto' = HighLatitudeRule.recommended() وهو سلوك التطبيق الحالي
+// (سُبع الليل فوق 48° ونصفه تحته)، أو اختيار صريح: سُبع الليل، نصف الليل، أو الزاوية (18°/17°).
+export type HighLatitudeChoice = 'auto' | 'seventh' | 'middle' | 'angle';
+
+export interface PrayerLocation { latitude: number; longitude: number; highLatitude?: HighLatitudeChoice; }
 
 export interface PrayerAdjustments {
   fajr?: number; dhuhr?: number; asr?: number; maghrib?: number; isha?: number;
@@ -71,9 +75,12 @@ export function defaultMethodForCoordinates(latitude: number, longitude: number)
   if (within(24.4, 26.2, 50.7, 51.7)) return 'Qatar';
   if (within(22.5, 26.5, 51, 56.5)) return 'Dubai';
   if (within(28.5, 30.1, 46.5, 48.5)) return 'Kuwait';
+  // اليمن: صندوق مخصوص لحد 52.5 شرق (صلالة وظفار على 54.1+ بره الصندوق وطريقتهم ما بتتغيرش)
+  if (within(12.5, 19, 41, 52.5)) return 'UmmAlQura';
   if (within(16, 32.5, 34, 56.5)) return 'UmmAlQura';
   if (within(35.5, 42.5, 25.5, 45)) return 'Turkey';
-  if (within(24, 40, 44, 63.5)) return 'Tehran';
+  // إيران بس: الحد الغربي 46 شرق عشان بغداد (44.4) ما تاخدش طريقة طهران
+  if (within(24, 40, 46, 63.5)) return 'Tehran';
   if (within(5, 37, 60, 92)) return 'Karachi';
   if (within(-11, 8, 94, 121)) return 'Singapore';
   if (within(14, 73, -170, -50)) return 'NorthAmerica';
@@ -84,16 +91,35 @@ export function prayerNameAr(p: ScheduledPrayer['prayer']): string {
   return PRAYER_NAMES_AR[p];
 }
 
-function paramsFor(method: PrayerMethod, madhab: PrayerMadhab): CalculationParameters {
+const HIGH_LATITUDE_RULES: Record<Exclude<HighLatitudeChoice, 'auto'>, CalculationParameters['highLatitudeRule']> = {
+  seventh: HighLatitudeRule.SeventhOfTheNight,
+  middle: HighLatitudeRule.MiddleOfTheNight,
+  angle: HighLatitudeRule.TwilightAngle,
+};
+
+function paramsFor(method: PrayerMethod, madhab: PrayerMadhab, location: PrayerLocation): CalculationParameters {
   const factory = (CalculationMethod as Record<string, () => CalculationParameters>)[method];
   const p = factory ? factory() : CalculationMethod.MuslimWorldLeague();
   p.madhab = Madhab[madhab];
+  // قاعدة خطوط العرض العالية صارت اختيارًا في الإعدادات. الافتراضي 'auto' هو
+  // HighLatitudeRule.recommended() أي سلوك التطبيق قبل هذا التغيير حرفيًا، فلا يتغيّر
+  // وقت أحد. القاعدة تهمّ فوق 48° وفي ليالي الصيف القصيرة حيث يقيّد الحدّ الآمن الفجر.
+  const rule = location.highLatitude ?? 'auto';
+  p.highLatitudeRule = rule === 'auto'
+    ? HighLatitudeRule.recommended(new Coordinates(location.latitude, location.longitude))
+    : HIGH_LATITUDE_RULES[rule];
   return p;
 }
 
 function pad(n: number): string { return String(n).padStart(2, '0'); }
 
+/**
+ * كل الأوقات في هذا الملف تأتي من adhan مقرَّبة لأقرب دقيقة كاملة (adhan يقرّب داخليًا)،
+ * ولذلك تُنسَّق كما هي بلا تقريب إضافي: نفس الرقم الذي يُعرض هو نفس الرقم الذي يُسلَّح له
+ * المنبه، فلا يرى المستخدم 13:59 ويسمع الأذان 13:59:59.
+ */
 function formatHHMM(date: Date, timeZone?: string): string {
+  const rounded = date;
   if (timeZone) {
     try {
       const parts = new Intl.DateTimeFormat('en-GB', {
@@ -101,13 +127,13 @@ function formatHHMM(date: Date, timeZone?: string): string {
         hour: '2-digit',
         minute: '2-digit',
         hourCycle: 'h23',
-      }).formatToParts(date);
+      }).formatToParts(rounded);
       const hh = parts.find((p) => p.type === 'hour')?.value;
       const mm = parts.find((p) => p.type === 'minute')?.value;
       if (hh && mm) return `${hh}:${mm}`;
     } catch { /* fallback to device local time */ }
   }
-  return `${pad(date.getHours())}:${pad(date.getMinutes())}`;
+  return `${pad(rounded.getHours())}:${pad(rounded.getMinutes())}`;
 }
 
 export function computeDayPrayerStrings(
@@ -118,7 +144,7 @@ export function computeDayPrayerStrings(
   timeZone?: string,
 ): Record<string, string> {
   const coords = new Coordinates(location.latitude, location.longitude);
-  const params = paramsFor(method, madhab);
+  const params = paramsFor(method, madhab, location);
   const pt = new PrayerTimes(coords, date, params);
   const result: Record<string, string> = {};
   const entries: Array<[string, Date]> = [
@@ -145,7 +171,7 @@ export function computePrayerTimes(
   adjustments: PrayerAdjustments = {},
 ): ScheduledPrayer[] {
   const coords = new Coordinates(location.latitude, location.longitude);
-  const params = paramsFor(method, madhab);
+  const params = paramsFor(method, madhab, location);
   const pt = new PrayerTimes(coords, date, params);
   const adj: Record<string, number> = {
     Fajr: adjustments.fajr ?? 0,
@@ -158,6 +184,7 @@ export function computePrayerTimes(
   for (const key of PRAYER_KEYS) {
     const d = pt[ADHAN_KEY[key] as keyof PrayerTimes] as Date;
     if (!(d instanceof Date) || isNaN(d.getTime())) continue;
+    // نفس الرقم للعرض وللتسليح: adhan يقرّب لأقرب دقيقة، والتاريخ يبقى يوم الصلاة الفلكي.
     const adjusted = new Date(d.getTime() + (adj[key] ?? 0) * 60000);
     const ymd = `${adjusted.getFullYear()}-${pad(adjusted.getMonth() + 1)}-${pad(adjusted.getDate())}`;
     out.push({

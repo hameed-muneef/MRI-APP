@@ -93,7 +93,8 @@ test('juz, hizb and page navigation land on the first verse of each unit', async
 test('reference labels use Arabic digits and include an optional range', async () => {
   const asset = await loadQuran();
   assert.equal(referenceLabel(asset, 2, 255), 'البقرة: ٢٥٥');
-  assert.equal(referenceLabel(asset, 2, 255, 257), 'البقرة: ٢٥٥–٢٥٧');
+  // علامة LRM على جانبي الشرطة بتمنع القلب في السطر العربي: النطاق بيتقري من بدايته لآخره
+  assert.equal(referenceLabel(asset, 2, 255, 257), 'البقرة: ٢٥٥\u200E–\u200E٢٥٧');
   assert.equal(referenceLabel(asset, 2, 255, 255), 'البقرة: ٢٥٥');
   assert.equal(toArabicNumber(6236), '٦٢٣٦');
   assert.equal(fromArabicNumber('٦٢٣٦'), '6236');

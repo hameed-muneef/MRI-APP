@@ -8,6 +8,7 @@ import {
   checkLocationPermission,
   hasAskedLocation,
   isNativePlatform,
+  openDeviceLocationSourceSettings,
   openLocationSettings as openNativeLocationSettings,
   requestDeviceLocation,
   type LocationPermissionState,
@@ -44,6 +45,7 @@ export interface CentralLocationState {
   source: 'device' | 'manual' | null;
   error: string | null;
   permanentlyDenied: boolean;
+  servicesDisabled?: boolean;
   /** آخر نجاح فعلي لتحديد موقع الجهاز (ms epoch). */
   locatedAt: number | null;
 }
@@ -220,6 +222,7 @@ function applyResult(res: LocationResult): LocationResult {
       source: s.manual ? 'manual' : 'device',
       error: null,
       permanentlyDenied: false,
+      servicesDisabled: false,
       locatedAt,
     });
     return res;
@@ -230,6 +233,7 @@ function applyResult(res: LocationResult): LocationResult {
     permission: denied ? 'denied' : res.reason === 'unsupported' ? 'unsupported' : current().permission,
     error: res.message,
     permanentlyDenied: res.reason === 'permanently-denied' || (res.reason === 'denied' && hasAskedLocation()),
+    servicesDisabled: Boolean(res.servicesDisabled),
   });
   return res;
 }
@@ -290,7 +294,13 @@ export async function syncCentralLocationPermission(): Promise<LocationPermissio
   const permission = await checkLocationPermission();
   const s = current();
   const next: Partial<CentralLocationState> = { permission };
-  if (permission === 'denied' && !s.deviceCoords && !s.manual && s.status !== 'locating') {
+  if (permission === 'granted') {
+    next.permanentlyDenied = false;
+    if (s.status === 'denied') {
+      next.status = s.coords ? 'ready' : 'idle';
+      next.error = null;
+    }
+  } else if (permission === 'denied' && !s.deviceCoords && !s.manual && s.status !== 'locating') {
     next.status = 'denied';
     next.error = 'لم يُسمح بالوصول للموقع. يمكنك اختيار مدينتك يدويًا.';
     next.permanentlyDenied = hasAskedLocation();
@@ -327,6 +337,10 @@ export function clearManualLocation(): void {
 
 export async function openCentralLocationSettings(): Promise<boolean> {
   return openNativeLocationSettings();
+}
+
+export async function openCentralLocationSourceSettings(): Promise<boolean> {
+  return openDeviceLocationSourceSettings();
 }
 
 /** إعادة ضبط الذاكرة للاختبارات فقط؛ لا تمسح التخزين إلا عند الطلب. */

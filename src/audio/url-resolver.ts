@@ -154,7 +154,8 @@ export function resolveAudioUrlForWeb(rawUrl: string | undefined | null): string
  *   - `/_capacitor_file_/data/...` -> real local file path `/data/...`
  *   - `/sounds/...` -> bundled APK asset path `/sounds/...`
  * - Unwraps `file:///android_asset/public/...` -> `/...`
- * - Upgrades `//...` -> `https://...` (keeps explicit `http://` allowed for native HttpURLConnection).
+ * - Upgrades `//...` and external `http://...` -> `https://...`: الإصدار يمنع النص الصريح
+ *   عبر `network_security_config`، فرابط http خارجي كان سيفشل عند التشغيل.
  */
 export function resolveAudioUrlForNative(rawUrl: string | undefined | null): string | null {
   if (!rawUrl) return null;
@@ -179,7 +180,14 @@ export function resolveAudioUrlForNative(rawUrl: string | undefined | null): str
     return encodeSpaces(`https:${trimmed}`);
   }
 
-  if (/^(?:https?|file|content):\/\//i.test(trimmed)) {
+  if (/^http:\/\//i.test(trimmed)) {
+    if (LOCALHOST_HTTP_RE.test(trimmed)) {
+      return encodeSpaces(trimmed);
+    }
+    return encodeSpaces(`https://${trimmed.slice('http://'.length)}`);
+  }
+
+  if (/^(?:https|file|content):\/\//i.test(trimmed)) {
     return encodeSpaces(trimmed);
   }
 
@@ -221,15 +229,7 @@ export function expandAudioFallbackUrls(
     }
   }
   addDerivedMirrors(resolvedPrimary);
-  if (target === 'native' && /^http:\/\//i.test(primaryUrl.trim()) && !LOCALHOST_HTTP_RE.test(primaryUrl.trim())) {
-    // Prefer HTTPS first when native supports it, then keep original HTTP as last resort if TLS fails.
-    const httpsVariant = `https://${primaryUrl.trim().slice('http://'.length)}`;
-    const nativeHttps = resolveFn(httpsVariant);
-    if (nativeHttps && !seen.has(nativeHttps)) {
-      return [nativeHttps, ...candidates];
-    }
-  }
-
+  // لا مسار http بديل: الطبقة الأصلية ترفع الروابط الخارجية إلى https (النص الصريح ممنوع).
   return candidates;
 }
 
@@ -251,17 +251,52 @@ export async function loadLocalAudioObjectUrlForWebView(
 
   try {
     const res = await fetch(resolved, { signal, cache: 'force-cache' });
-    if (!res.ok) return null;
-    const blob = await res.blob();
-    if (!blob || blob.size === 0) return null;
-    const objectUrl = URL.createObjectURL(blob);
-    return {
-      url: objectUrl,
-      revoke: () => {
-        try { URL.revokeObjectURL(objectUrl); } catch { /* ignore */ }
-      },
-    };
+    if (res.ok) {
+      const blob = await res.blob();
+      if (blob && blob.size > 0) {
+        const objectUrl = URL.createObjectURL(blob);
+        return {
+          url: objectUrl,
+          revoke: () => {
+            try { URL.revokeObjectURL(objectUrl); } catch { /* ignore */ }
+          },
+        };
+      }
+    }
+  } catch { /* fall through to the raw-resource bridge */ }
+
+  // Bundled adhan audio ships once, in res/raw (the web-asset copy is stripped at build
+  // time). Bridge to the native raw resource when the web asset is absent.
+  const adhanMatch = /\/sounds\/adhan\/([a-z0-9_]+)\.ogg(?:$|[?#])/i.exec(resolved);
+  if (adhanMatch) {
+    try {
+      const { getNativeBackgroundAudioPlugin } = await import('./native-bridge');
+      const plugin = getNativeBackgroundAudioPlugin();
+      if (plugin?.getRawSound) {
+        const sound = await plugin.getRawSound({ name: adhanMatch[1] });
+        const bytes = base64ToBytes(sound.data);
+        if (bytes.length > 0) {
+          const objectUrl = URL.createObjectURL(new Blob([bytes], { type: sound.mime || 'audio/ogg' }));
+          return {
+            url: objectUrl,
+            revoke: () => {
+              try { URL.revokeObjectURL(objectUrl); } catch { /* ignore */ }
+            },
+          };
+        }
+      }
+    } catch { /* ignore */ }
+  }
+  return null;
+}
+
+function base64ToBytes(base64: string): Uint8Array {
+  try {
+    const binary = atob(base64);
+    const out = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) out[i] = binary.charCodeAt(i);
+    return out;
   } catch {
-    return null;
+    return new Uint8Array(0);
   }
 }

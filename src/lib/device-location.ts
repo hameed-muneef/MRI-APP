@@ -1,7 +1,7 @@
 // src/lib/device-location.ts
-// Unified coarse-location helper for native (Capacitor Geolocation) and web.
-// Native Android only requests ACCESS_COARSE_LOCATION (see AndroidManifest.xml).
-// Never requests ACCESS_FINE_LOCATION.
+// Unified device-location helper for native (Capacitor Geolocation) and web.
+// Native Android requests fine + coarse location (declared in AndroidManifest.xml)
+// for accurate nearby-mosque distances and Qibla bearing.
 
 import { Capacitor } from '@capacitor/core';
 
@@ -20,7 +20,7 @@ export type LocationFailureReason =
 
 export type LocationResult =
   | { ok: true; coords: DeviceCoords; source: 'native' | 'web' }
-  | { ok: false; reason: LocationFailureReason; message: string };
+  | { ok: false; reason: LocationFailureReason; message: string; servicesDisabled?: boolean };
 
 export type LocationPermissionState =
   | 'granted'
@@ -58,7 +58,7 @@ function deniedMessage(): string {
   return 'لم يُسمح بالوصول للموقع. يمكنك السماح به أو اختيار مدينتك يدويًا.';
 }
 
-function mapError(err: unknown): { reason: LocationFailureReason; message: string } {
+function mapError(err: unknown): { reason: LocationFailureReason; message: string; servicesDisabled?: boolean } {
   const msg = err instanceof Error ? err.message : String(err ?? '');
   const lower = msg.toLowerCase();
   if (lower.includes('denied') || lower.includes('permission')) {
@@ -68,7 +68,12 @@ function mapError(err: unknown): { reason: LocationFailureReason; message: strin
     return { reason: 'denied', message: deniedMessage() };
   }
   if (lower.includes('disabled') || lower.includes('services') || lower.includes('unavailable') || lower.includes('position unavailable')) {
-    return { reason: 'unavailable', message: 'تعذر تحديد موقعك. تحقق من تفعيل GPS ثم أعد المحاولة.' };
+    const servicesDisabled = lower.includes('disabled') || lower.includes('services');
+    return {
+      reason: 'unavailable',
+      message: 'تعذر تحديد موقعك. تحقق من تفعيل GPS ثم أعد المحاولة.',
+      ...(servicesDisabled ? { servicesDisabled: true } : {}),
+    };
   }
   if (lower.includes('timeout') || lower.includes('timed out')) {
     return { reason: 'timeout', message: 'انتهت مهلة تحديد الموقع. أعد المحاولة.' };
@@ -108,7 +113,9 @@ export async function requestLocationPermission(): Promise<LocationPermissionSta
     markLocationAsked();
     try {
       const { Geolocation } = await import('@capacitor/geolocation');
-      const s = await Geolocation.requestPermissions({ permissions: ['coarseLocation'] });
+      // الموقع الدقيق مطلوب: شاشات المساجد والقبلة بتحتاج مسافة واتجاه مضبوطين،
+      // والمانيفست بيعلن ACCESS_FINE_LOCATION أصلًا.
+      const s = await Geolocation.requestPermissions({ permissions: ['coarseLocation', 'location'] });
       if (s.coarseLocation === 'granted' || s.location === 'granted') return 'granted';
       return 'denied';
     } catch {
@@ -116,6 +123,55 @@ export async function requestLocationPermission(): Promise<LocationPermissionSta
     }
   }
   return checkLocationPermission();
+}
+
+type ReadOptions = { enableHighAccuracy: boolean; timeout: number; maximumAge: number };
+type ReadPosition = { coords: DeviceCoords };
+
+function isAndroidNative(): boolean {
+  try {
+    return (
+      isNativePlatform() &&
+      typeof Capacitor?.getPlatform === 'function' &&
+      Capacitor.getPlatform() === 'android'
+    );
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * قراءة موقع واحدة. على أندرويد نستخدم إضافتنا الأصلية NativeLocation لأن مسار الاحتياطي
+ * في @capacitor/geolocation يرمي IllegalStateException "Already resumed" على الأجهزة بلا
+ * Fused Location Provider (API 28 وما شابه). إن لم تكن الإضافة موجودة (بناء ويب أو APK
+ * أقدم) نكمل إلى إضافة Capacitor كما كان.
+ */
+async function readPosition(opts: ReadOptions): Promise<ReadPosition> {
+  if (isAndroidNative()) {
+    try {
+      const { NativeLocation } = await import('./native-location');
+      const fix = await NativeLocation.getCurrentLocation(opts);
+      return {
+        coords: {
+          latitude: fix.latitude,
+          longitude: fix.longitude,
+          accuracy: fix.accuracy ?? 0,
+        },
+      };
+    } catch (e) {
+      const { isPluginMissing } = await import('./native-location');
+      if (!isPluginMissing(e)) throw e;
+    }
+  }
+  const { Geolocation } = await import('@capacitor/geolocation');
+  const pos = await Geolocation.getCurrentPosition(opts);
+  return {
+    coords: {
+      latitude: pos.coords.latitude,
+      longitude: pos.coords.longitude,
+      accuracy: pos.coords.accuracy ?? 0,
+    },
+  };
 }
 
 export async function requestDeviceLocation(options?: { timeout?: number; maximumAge?: number }): Promise<LocationResult> {
@@ -139,23 +195,22 @@ export async function requestDeviceLocation(options?: { timeout?: number; maximu
       }
     }
     try {
-      const { Geolocation } = await import('@capacitor/geolocation');
       // حارس صلب: لا يبقى الزر «جارٍ التحديد» إلى الأبد إن لم يردّ المستشعر.
       const withGuard = <T,>(p: Promise<T>, ms: number): Promise<T> => Promise.race([
         p,
         new Promise<T>((_, reject) => setTimeout(() => reject(new Error('timeout')), ms)),
       ]);
-      const readOnce = (opts: { enableHighAccuracy: boolean; timeout: number; maximumAge: number }) =>
-        withGuard(Geolocation.getCurrentPosition(opts), opts.timeout + 4000);
+      const readOnce = (opts: ReadOptions) => withGuard(readPosition(opts), opts.timeout + 4000);
       let pos;
       try {
-        pos = await readOnce({ enableHighAccuracy: false, timeout, maximumAge });
+        // قراءة دقيقة أولًا، عشان المسافات وترتيب المساجد ما يبقوش على مستوى المدينة.
+        pos = await readOnce({ enableHighAccuracy: true, timeout, maximumAge });
       } catch (first) {
-        // محاولة ثانية تقبل آخر موقع معروف (حتى 10 دقائق) ثم موقعًا أدق، قبل إعلان الفشل.
+        // محاولة ثانية تقبل آخر موقع معروف (حتى 10 دقائق)، ثم قراءة أخيرة أخف تقبل آخر موقع محفوظ على الجهاز (حتى 24 ساعة) كي لا يفشل التحديد داخل المباني.
         try {
-          pos = await readOnce({ enableHighAccuracy: false, timeout: 8000, maximumAge: 600000 });
+          pos = await readOnce({ enableHighAccuracy: true, timeout: 8000, maximumAge: 600000 });
         } catch {
-          pos = await readOnce({ enableHighAccuracy: true, timeout: 12000, maximumAge: 0 }).catch(() => { throw first; });
+          pos = await readOnce({ enableHighAccuracy: false, timeout: 12000, maximumAge: 86400000 }).catch(() => { throw first; });
         }
       }
       return {
@@ -172,7 +227,12 @@ export async function requestDeviceLocation(options?: { timeout?: number; maximu
       if (m.reason === 'denied' || m.reason === 'permanently-denied') {
         m.message = deniedMessage();
       }
-      return { ok: false, reason: m.reason, message: m.message };
+      return {
+        ok: false,
+        reason: m.reason,
+        message: m.message,
+        ...(m.servicesDisabled ? { servicesDisabled: true } : {}),
+      };
     }
   }
 
@@ -209,7 +269,7 @@ export async function requestDeviceLocation(options?: { timeout?: number; maximu
           resolve({ ok: false, reason: 'timeout', message: 'انتهت مهلة تحديد الموقع. أعد المحاولة.' });
         }
       },
-      { enableHighAccuracy: false, timeout, maximumAge },
+      { enableHighAccuracy: true, timeout, maximumAge },
     );
   });
 }
@@ -219,6 +279,17 @@ export async function openLocationSettings(): Promise<boolean> {
   try {
     const { openAppSettings } = await import('./settings-opener');
     const res = await openAppSettings();
+    return Boolean(res.opened);
+  } catch {
+    return false;
+  }
+}
+
+export async function openDeviceLocationSourceSettings(): Promise<boolean> {
+  if (!isNativePlatform()) return false;
+  try {
+    const { openLocationSourceSettings } = await import('./settings-opener');
+    const res = await openLocationSourceSettings();
     return Boolean(res.opened);
   } catch {
     return false;

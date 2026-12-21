@@ -46,7 +46,7 @@ test.describe('Quran Reciters Library (244+) & Mobile Offline Download', () => {
     // 1. Open dedicated 'مكتبة القراء والتلاوات' tab
     await page.locator('.quran-section-grid button[data-quran-tab="reciters"]').click();
     await expect(page.locator('.reciters-library')).toBeVisible({ timeout: 10_000 });
-    await expect(page.locator('.reciters-library .ol-head h3')).toContainText('٢٤٤');
+    await expect(page.locator('.reciters-library .ol-head h3')).toContainText('244');
 
     // Verify no horizontal overflow on 360px
     const overflowTab = await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
@@ -63,23 +63,29 @@ test.describe('Quran Reciters Library (244+) & Mobile Offline Download', () => {
     // 3. Switch scope chip to 'سورة محددة' (سورة الفاتحة) and download offline to browser Cache Storage
     await page.locator('.reciters-scope-chips button[role="radio"]', { hasText: 'سورة محددة' }).click();
     await expect(page.locator('.reciters-single-surah select')).toBeVisible();
+    await page.locator('.reciters-single-surah select').selectOption('1');
+    await yasserCard.locator('.reciter-toggle').click(); // expand the collapsed card to reach its actions
     await yasserCard.getByRole('button', { name: 'تحميل', exact: true }).click();
 
-    await expect(yasserCard).toContainText('١ سورة', { timeout: 10_000 });
+    await expect(yasserCard).toContainText('1 سورة', { timeout: 10_000 });
     await expect(yasserCard.getByRole('button', { name: 'مكتمل', exact: true })).toBeVisible();
 
     // 4. Filter by 'المنزّلون' tab and verify downloaded reciter persists
     await page.locator('.reciters-tabs button', { hasText: 'المنزّلون' }).click();
     await expect(page.locator('.reciter-card', { hasText: 'ياسر الدوسري' })).toBeVisible();
 
-    // 5. Select the reciter ('استماع الآن') -> switches back to Mushaf with ياسر الدوسري active & offline badge shown
-    await page.locator('.reciter-card', { hasText: 'ياسر الدوسري' }).getByRole('button', { name: /استماع الآن/ }).click();
+    // 5. Select the reciter ('اعتماد للمصحف') -> switches back to Mushaf with ياسر الدوسري active & offline badge shown
+    const yCard = page.locator('.reciter-card', { hasText: 'ياسر الدوسري' });
+    if ((await yCard.locator('.reciter-toggle').getAttribute('aria-expanded')) !== 'true') await yCard.locator('.reciter-toggle').click();
+    await yCard.getByRole('button', { name: /اعتماد للمصحف/ }).click(); // 'استماع' now plays in place; 'اعتماد للمصحف' selects the reciter and opens the Mushaf
     await expect(page.locator('.mf-toolbar')).toBeVisible({ timeout: 10_000 });
+    await page.locator('.mf-tabbar button', { hasText: 'الاستماع' }).click();
     await expect(page.locator('.mf-offline-pill')).toContainText('السورة متاحة دون إنترنت');
 
     // 6. Verify Mushaf bottom-sheet opens cleanly on 320px dark theme (edge-to-edge, compact, above-the-fold)
     await page.setViewportSize({ width: 320, height: 740 });
     await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'dark'));
+    await page.locator('.mf-tabbar button', { hasText: 'الاستماع' }).click();
     await page.locator('.mf-audio-extra button').click();
 
     const sheet = page.locator('.mf-sheet-reciters');
@@ -87,6 +93,7 @@ test.describe('Quran Reciters Library (244+) & Mobile Offline Download', () => {
     await expect(sheet.locator('.ol-head')).toHaveCount(0);
     await expect(sheet.locator('.mf-sheet-reciters-head')).toBeVisible();
 
+    await sheet.getByRole('tab', { name: /المنزّلون/ }).click(); // the list stays empty until a category tab (or a search) is chosen
     const firstCard = sheet.locator('.reciter-card').first();
     await expect(firstCard).toBeVisible();
 
@@ -102,6 +109,12 @@ test.describe('Quran Reciters Library (244+) & Mobile Offline Download', () => {
     }
 
     // Verify 44px touch targets and dark-mode contrast inside the light-paper sheet
+    if ((await firstCard.locator('.reciter-toggle').getAttribute('aria-expanded')) !== 'true') await firstCard.locator('.reciter-toggle').click();
+    // The sheet's tabs and buttons paint through a 150ms colour transition (src/mushaf.css), so a
+    // getComputedStyle read taken mid-fade returns an interpolated colour pair and the contrast
+    // check below measures a colour no user ever settles on. Wait for the animations to finish so
+    // the assertion sees the colours that actually render.
+    await sheet.evaluate(el => Promise.all(el.getAnimations({subtree: true}).map(a => a.finished)));
     const uiMetrics = await sheet.evaluate(el => {
       const listenBtn = el.querySelector('.reciter-btn-listen.selected') as HTMLElement | null;
       const dlBtn = el.querySelector('.reciter-btn-dl') as HTMLElement | null;
@@ -157,21 +170,23 @@ test.describe('Quran Reciters Library (244+) & Mobile Offline Download', () => {
     await expect(page.locator('.reciters-library')).toBeVisible({ timeout: 10_000 });
 
     // Every reciter card exposes a one-tap full-mushaf download with its surah count
+    await page.getByRole('tab', { name: 'الأشهر' }).click(); // the list stays empty until a category tab is chosen
     const firstCard = page.locator('.reciter-card').first();
+    await firstCard.locator('.reciter-toggle').click(); // cards are collapsed by default; expand to reach the download actions
     const fullBtn = firstCard.locator('.reciter-btn-full');
     await expect(fullBtn).toBeVisible();
-    await expect(fullBtn).toContainText('تحميل المصحف كاملًا (١١٤ سورة)');
+    await expect(fullBtn).toContainText('تحميل المصحف كاملًا (114 سورة)');
 
     // Two-tap confirm protects against accidental multi-hundred-MB downloads
     await fullBtn.click();
     const confirmBtn = firstCard.locator('.reciter-full-confirm .soft-btn').first();
-    await expect(confirmBtn).toContainText('تأكيد تنزيل ١١٤ سورة');
+    await expect(confirmBtn).toContainText('تأكيد تنزيل 114 سورة');
     await confirmBtn.click();
 
     // Progress covers the whole mushaf, then the card shows a saved state
-    await expect(firstCard.locator('.reciter-dl-progress')).toContainText('/١١٤', { timeout: 10_000 });
+    await expect(firstCard.locator('.reciter-dl-progress')).toContainText('/114', { timeout: 10_000 });
     await expect(firstCard.locator('.reciter-btn-full.done')).toContainText('المصحف كاملًا محفوظ', { timeout: 45_000 });
-    await expect(firstCard).toContainText('١١٤ سورة');
+    await expect(firstCard).toContainText('114 سورة');
 
     // Contrast of the active tab stays readable in the standalone library too (light + dark)
     const activeTabPair = await page.evaluate(() => {

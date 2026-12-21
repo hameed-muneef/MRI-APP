@@ -45,13 +45,33 @@ export interface ActiveCoords {
   label?: string;
 }
 
-export const RADIUS_OPTIONS = [500, 1000, 3000, 5000] as const;
+export const RADIUS_OPTIONS = [1000, 5000, 10000] as const; // ثلاثة أزرار سريعة فقط حتى لا يتجاوز الصف عرض الشاشة؛ أي نطاق آخر (20، 40، 12.5) يُكتب في حقل «نطاق مخصص»
 export const MAX_RADIUS_METERS = 40000;
 export const MIN_RADIUS_METERS = 100;
 export const DEFAULT_RADIUS_METERS = 1000;
-export const DEFAULT_RESULTS_LIMIT = 30;
+/**
+ * سقف أمان لعدد المساجد المعادة، لا سقف للعرض: النطاق المطلوب يُغطَّى كاملًا ما لم يتجاوز العدد
+ * هذا السقف. في القاهرة عند 20 كم يوجد 8,533 مسجدًا وعند 40 كم 12,647، فالسقف السابق (1500)
+ * كان يقطع القائمة عند 4.8 كم مهما اختار المستخدم.
+ */
+export const DEFAULT_RESULTS_LIMIT = 20000;
+
+/** شريط المسافة: تدرّج لوغاريتمي (دقيق في الأمتار القليلة وسريع في العشرات من الكيلومترات). */
+export function radiusFromSlider(position: number): number {
+  const t = Math.min(1, Math.max(0, position / 100));
+  const raw = MIN_RADIUS_METERS * Math.pow(MAX_RADIUS_METERS / MIN_RADIUS_METERS, t);
+  const step = raw < 1000 ? 50 : raw < 5000 ? 100 : 500;
+  return Math.min(MAX_RADIUS_METERS, Math.max(MIN_RADIUS_METERS, Math.round(raw / step) * step));
+}
+export function sliderFromRadius(meters: number): number {
+  const m = Math.min(MAX_RADIUS_METERS, Math.max(MIN_RADIUS_METERS, meters));
+  return Math.round((Math.log(m / MIN_RADIUS_METERS) / Math.log(MAX_RADIUS_METERS / MIN_RADIUS_METERS)) * 100);
+}
 /** Minimum movement in meters before re-running grid search for the same radius & country. */
-export const RECOMPUTE_THRESHOLD_METERS = 150;
+export const RECOMPUTE_THRESHOLD_METERS = 30;
+
+/** Above this accuracy radius (meters) the fix is treated as coarse: one retry, keeping the sharpest fix. */
+export const COARSE_ACCURACY_METERS = 300;
 
 export interface UseNearbyMosquesOptions {
   provider?: MosqueProvider;
@@ -78,14 +98,24 @@ export function useNearbyMosques(options: UseNearbyMosquesOptions = {}) {
 
   const [meta, setMeta] = useState<MosqueMeta | null>(null);
   const [mosques, setMosques] = useState<NearbyMosque[]>([]);
+  // إجماليات البحث داخل النطاق المطلوب قبل أي قطع، لعرض رقم وأبعد مسافة صادقين.
+  const [totals, setTotals] = useState<{ totalWithinRadius: number; farthestMeters: number }>({
+    totalWithinRadius: 0,
+    farthestMeters: 0,
+  });
   const [countryNameAr, setCountryNameAr] = useState<string>('');
   const [countryCode, setCountryCode] = useState<string>('');
   const [outsideRegion, setOutsideRegion] = useState(false);
   const [loadingData, setLoadingData] = useState(false);
   const [dataError, setDataError] = useState<string | null>(null);
   const [timingMs, setTimingMs] = useState<{ parseMs: number; searchMs: number } | null>(null);
+  const [coarseAccuracy, setCoarseAccuracy] = useState(false);
 
   const mountedRef = useRef(true);
+  // رقم آخر بحث: أي رد متأخر لبحث أقدم يُتجاهل كي لا تظهر مساجد موقع سابق.
+  const searchSeqRef = useRef(0);
+  // موقع النتائج المعروضة حاليًا، لنعرف متى تصبح قديمة فنمسحها.
+  const shownForRef = useRef<{ lat: number; lng: number; countryOverride: string } | null>(null);
   const lastQueryRef = useRef<{
     lat: number;
     lng: number;
@@ -118,17 +148,30 @@ export function useNearbyMosques(options: UseNearbyMosquesOptions = {}) {
     };
   }, [provider]);
 
-  const requestGps = useCallback(() => {
+  const requestGps = useCallback((keepManual = false) => {
     setStage('locating');
     setGeoError(null);
+    setCoarseAccuracy(false);
     void (async () => {
       // طلب GPS صريح من المستخدم عبر المخزن المركزي (مُدمَج مع بقية الأجزاء).
       const { refreshDeviceLocation, clearManualLocation } = await import('../lib/location-store');
-      clearManualLocation();
-      const res = await refreshDeviceLocation({ timeout: 15000, maximumAge: 0 });
+      // المدينة اليدوية تُمسح فقط في المسار الصريح (زر «استخدم موقعي»)، لا في الفحص التلقائي.
+      if (!keepManual) clearManualLocation();
+      let res = await refreshDeviceLocation({ timeout: 15000, maximumAge: 0 });
+      if (res.ok && (res.coords.accuracy ?? 0) > COARSE_ACCURACY_METERS) {
+        // قراءة واحدة إضافية، ونحتفظ بأدق قراءة بين الاثنتين (الأصغر في نصف قطر الدقة).
+        const retry = await refreshDeviceLocation({ timeout: 15000, maximumAge: 0 });
+        if (
+          retry.ok &&
+          (retry.coords.accuracy ?? Infinity) <= (res.coords.accuracy ?? Infinity)
+        ) {
+          res = retry;
+        }
+      }
       if (!mountedRef.current) return;
       if (res.ok) {
         setCountryOverride('');
+        setCoarseAccuracy((res.coords.accuracy ?? 0) > COARSE_ACCURACY_METERS);
         setCoords({
           latitude: res.coords.latitude,
           longitude: res.coords.longitude,
@@ -137,6 +180,30 @@ export function useNearbyMosques(options: UseNearbyMosquesOptions = {}) {
         });
         setStage('ready');
         return;
+      }
+      if (keepManual) {
+        const { getCentralLocationState } = await import('../lib/location-store');
+        const shared = getCentralLocationState();
+        if (shared.manual) {
+          setCoords({
+            latitude: shared.manual.latitude,
+            longitude: shared.manual.longitude,
+            source: 'manual',
+            label: shared.manual.label,
+          });
+          setStage('ready');
+          return;
+        }
+        if (shared.deviceCoords && res.reason === 'timeout') {
+          setCoords({
+            latitude: shared.deviceCoords.latitude,
+            longitude: shared.deviceCoords.longitude,
+            accuracy: shared.deviceCoords.accuracy,
+            source: 'gps',
+          });
+          setStage('ready');
+          return;
+        }
       }
       if (res.reason === 'denied' || res.reason === 'permanently-denied') {
         setStage('denied');
@@ -151,9 +218,9 @@ export function useNearbyMosques(options: UseNearbyMosquesOptions = {}) {
     })();
   }, []);
 
-  // When returning from Android App Settings after granting location permission, retry GPS automatically.
+  // When returning from Android App Settings or GPS Settings after enabling location, retry GPS automatically.
   useEffect(() => {
-    if (stage !== 'denied' || coords) return;
+    if ((stage !== 'denied' && stage !== 'geo-error') || coords) return;
     return addAppResumeListener(() => {
       void (async () => {
         const { syncCentralLocationPermission } = await import('../lib/location-store');
@@ -170,18 +237,18 @@ export function useNearbyMosques(options: UseNearbyMosquesOptions = {}) {
     let cancelled = false;
     void (async () => {
       const { syncCentralLocationPermission, getCentralLocationState } = await import('../lib/location-store');
-      // المدينة اليدوية المشتركة (من المواقيت أو القبلة) لها الأولوية على GPS.
+      const p = await syncCentralLocationPermission();
+      if (cancelled) return;
+      // موقع الجهاز هو الأصل: المدينة اليدوية (من المواقيت أو القبلة) بديل فقط لما الإذن مش ممنوح.
       const shared = getCentralLocationState().manual;
-      if (shared) {
+      if (shared && p !== 'granted') {
         lastQueryRef.current = null;
         setCoords({ latitude: shared.latitude, longitude: shared.longitude, source: 'manual', label: shared.label });
         setStage('ready');
         return;
       }
-      const p = await syncCentralLocationPermission();
-      if (cancelled) return;
       if (p === 'granted') {
-        requestGps();
+        requestGps(true);
       } else if (p === 'denied') {
         setStage('denied');
         setGeoError('تم رفض إذن الموقع. يمكنك فتح الإعدادات لتفعيله أو اختيار دولة ومدينة يدويًا.');
@@ -205,6 +272,19 @@ export function useNearbyMosques(options: UseNearbyMosquesOptions = {}) {
         return;
       }
 
+      const seq = ++searchSeqRef.current;
+      // تغيّر الموقع (أو الدولة) يعني أن القائمة المعروضة لمكان آخر: امسحها بدل أن تبقى حتى يصل الرد.
+      const shown = shownForRef.current;
+      if (
+        shown &&
+        (shown.countryOverride !== override ||
+          haversineMeters(shown.lat, shown.lng, target.latitude, target.longitude) >= RECOMPUTE_THRESHOLD_METERS)
+      ) {
+        setMosques([]);
+        setTotals({ totalWithinRadius: 0, farthestMeters: 0 });
+        setTimingMs(null);
+        shownForRef.current = null;
+      }
       setLoadingData(true);
       setDataError(null);
       try {
@@ -215,7 +295,8 @@ export function useNearbyMosques(options: UseNearbyMosquesOptions = {}) {
           limit,
           override || undefined,
         );
-        if (!mountedRef.current) return;
+        if (!mountedRef.current || seq !== searchSeqRef.current) return;
+        shownForRef.current = { lat: target.latitude, lng: target.longitude, countryOverride: override };
         lastQueryRef.current = {
           lat: target.latitude,
           lng: target.longitude,
@@ -223,15 +304,16 @@ export function useNearbyMosques(options: UseNearbyMosquesOptions = {}) {
           countryOverride: override,
         };
         setMosques(result.mosques);
+        setTotals({ totalWithinRadius: result.totalWithinRadius, farthestMeters: result.farthestMeters });
         setCountryCode(result.countryCode);
         setCountryNameAr(result.countryNameAr);
         setOutsideRegion(result.outsideCoveredRegion);
         setTimingMs({ parseMs: result.parseMs, searchMs: result.searchMs });
       } catch {
-        if (!mountedRef.current) return;
+        if (!mountedRef.current || seq !== searchSeqRef.current) return;
         setDataError('تعذر تحميل بيانات المساجد. تأكد من سلامة ملفات البيانات ثم أعد المحاولة.');
       } finally {
-        if (mountedRef.current) setLoadingData(false);
+        if (mountedRef.current && seq === searchSeqRef.current) setLoadingData(false);
       }
     },
     [limit, provider],
@@ -290,12 +372,15 @@ export function useNearbyMosques(options: UseNearbyMosquesOptions = {}) {
     stage,
     geoError,
     coords,
+    coarseAccuracy,
     radiusMeters,
     setRadiusMeters,
     widenRadius,
     travelMode,
     setTravelMode,
     mosques,
+    totalWithinRadius: totals.totalWithinRadius,
+    farthestMeters: totals.farthestMeters,
     meta,
     countriesList,
     countryCode,

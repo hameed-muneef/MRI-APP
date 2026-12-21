@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import {
   buildGoogleMapsDirectionsUrl,
   formatArabicDistance,
+  formatCardDistance,
+  formatTravelEstimate,
   haversineMeters,
   sortNearestFirst,
 } from './geo';
@@ -43,6 +45,31 @@ describe('geo utilities', () => {
     );
     expect(buildGoogleMapsDirectionsUrl(30.0444, 31.2357, 'driving')).toBe(
       'https://www.google.com/maps/dir/?api=1&destination=30.0444,31.2357&travelmode=driving',
+    );
+  });
+
+  it('card distance has no false precision', () => {
+    expect(formatCardDistance(12)).toBe('أقل من 50 م');
+    expect(formatCardDistance(123)).toBe('120 م');
+    expect(formatCardDistance(997)).toBe('990 م');
+    expect(formatCardDistance(1500)).toBe('1.5 كم');
+  });
+
+  it('travel estimate is rounded to 5 minutes and labelled small when tiny', () => {
+    expect(formatTravelEstimate(100, 'walking')).toBe('أقل من 5 د');
+    expect(formatTravelEstimate(1000, 'walking')).toBe('15 د');
+    expect(formatTravelEstimate(10000, 'walking')).toBe('2 س 35 د');
+    expect(formatTravelEstimate(5000, 'driving')).toBe('10 د');
+  });
+
+  it('guards against non-finite and out-of-range coordinates safely', () => {
+    expect(Number.isNaN(haversineMeters(NaN, 46.67, 24.71, 46.67))).toBe(true);
+    expect(Number.isNaN(haversineMeters(24.71, Infinity, 24.71, 46.67))).toBe(true);
+    expect(buildGoogleMapsDirectionsUrl(NaN, Infinity, 'walking')).toBe(
+      'https://www.google.com/maps/dir/?api=1&destination=0,0&travelmode=walking',
+    );
+    expect(buildGoogleMapsDirectionsUrl(120, -250, 'driving')).toBe(
+      'https://www.google.com/maps/dir/?api=1&destination=90,-180&travelmode=driving',
     );
   });
 });

@@ -8,7 +8,7 @@
   "counts": {"categories": 132, "adhkar": 185},
   "languages": ["ar", "en", "tr"],
   "files": {
-    "ar": {"path": "azkar/ar.json", "bytes": 166566, "sha256": "7affdd9c1356f66f77057b631ac239cc41bde68f9bdc85d344a852a0a6ff6732"},
+    "ar": {"path": "azkar/ar.json", "bytes": 166558, "sha256": "83018470fa18785c7eb58735856a94b443375bf81f0af084207dae9b41b3b9cb"},
     "en": {"path": "azkar/en.json", "bytes": 145287, "sha256": "49d155762b9eac1011127a3afabd4a4094206138b7c161f587b29a473f59f3f1"},
     "tr": {"path": "azkar/tr.json", "bytes": 144559, "sha256": "48f2252b1fdb2848ff38da957926629e0409e921bfe59218f9ad941177073457"}
   },

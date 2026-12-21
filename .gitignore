@@ -6,8 +6,6 @@ tmp/
 .env.local
 .env.*.local
 *.local.png
-book-page-5.png
-book-reader-preview.png
 learning-preview.png
 
 # Capacitor Android (مخرجات البناء والملفات المولَّدة)
@@ -20,12 +18,12 @@ android/app/src/main/assets/public/
 android/keystores/
 android/app/release.keystore
 
-# QA artifacts (generated, not to be committed)
-qa/shots/
-qa/results.json
-qa/scan-log.txt
-qa/login-state.json
-qa/run*.log
+# QA artifacts (generated, not to be committed) — السكربتات في tests/manual، والمخرجات هنا
+tests/manual/shots/
+tests/manual/results.json
+tests/manual/scan-log.txt
+tests/manual/login-state.json
+tests/manual/run*.log
 
 
 # Test artifacts
@@ -46,3 +44,5 @@ _defs.sql
 
 upload-keystore.jks
 keystore-base64.txt
+android/app/src/test/resources/native-plan-parity.jsonl
+android/app/src/test/resources/recurrence-parity.jsonl

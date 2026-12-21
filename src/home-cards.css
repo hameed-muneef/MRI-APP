@@ -244,7 +244,7 @@ html #root .app main.main .home-today-list .home-tasks-head > strong {
   font-weight: 700 !important;
   color: #20537A !important;
 }
-html #root .app main.main .home-today-list .home-tasks-rows {
+html #root .app main.main .home-today-list .home-tasks-rows:not(.hua-pill-list) {
   list-style: none;
   margin: 0;
   padding: 0;
@@ -433,8 +433,8 @@ html #root .qm-line{display:flex;justify-content:space-between;align-items:cente
 html #root .qm-line.qm-line-center{justify-content:center;gap:.35em}
 html #root .qm-w{cursor:pointer;display:inline-block}
 html #root .qm-w .quran-verse-marker{margin-inline-start:.25em}
-html #root .qm-w.is-hidden .qm-w-text{color:transparent!important;-webkit-text-fill-color:transparent;border-bottom:2px dotted #5b88b3;opacity:1;background:none!important;display:inline-block;line-height:1.6}
-html[data-theme="dark"] #root .qm-w.is-hidden .qm-w-text{border-bottom-color:#8fb7dc}
+html #root .qm-w.is-hidden .qm-w-text{color:transparent!important;-webkit-text-fill-color:transparent;border-bottom:2px dotted #18718F;opacity:1;background:none!important;display:inline-block;line-height:1.6}
+html[data-theme="dark"] #root .qm-w.is-hidden .qm-w-text{border-bottom-color:#7CCBE0}
 html #root .qm-w.is-hidden{background:none!important}
 html #root .qm-w.is-hidden .quran-verse-marker{opacity:.5}
 html #root .qm-w.qm-verse-context{cursor:default}
@@ -442,7 +442,8 @@ html #root .qm-surah-head{text-align:center;margin:10px 0 6px}
 html #root .qm-basmala-line{text-align:center;margin:4px 0 6px;font-size:.9em}
 html #root .qm-verse-context{opacity:.68!important}
 html #root[data-theme="dark"] .qm-verse-context,html[data-theme="dark"] #root .qm-verse-context{opacity:.72!important}
-html #root .qm-w.qm-verse-playing,html #root .qm-w.qm-verse-selected{background:rgba(32,83,122,.16);border-radius:6px}
+html #root .qm-w.qm-verse-playing,html #root .qm-w.qm-verse-selected{background:rgba(24,113,143,.14);border-radius:6px;box-shadow:inset 0 -1.5px 0 rgba(24,113,143,.45)}
+html[data-theme="dark"] #root .qm-w.qm-verse-playing,html[data-theme="dark"] #root .qm-w.qm-verse-selected{background:rgba(223,194,125,.18);box-shadow:inset 0 -1.5px 0 rgba(223,194,125,.55)}
 /* app-wide calmer headings: smaller and lighter, hierarchy kept (h1 > h2 > h3) */
 html #root .app main h1{font-size:21px!important;font-weight:600!important;line-height:1.35}
 html #root .app main h2{font-size:18px!important;font-weight:600!important;line-height:1.4}
@@ -479,17 +480,10 @@ html #root .hifz-page .qm-page-nav button{min-width:40px;min-height:36px}
 html #root .hifz-actions{position:sticky;bottom:78px;z-index:30;padding:8px;border-radius:14px;background:#EAF3FC;border:1px solid #9FC4E6}
 html[data-theme="dark"] #root .hifz-actions,html #root[data-theme="dark"] .hifz-actions{background:#1B3A56;border-color:#26486B}
 
-/* جدول التخطيط اليومي (المستعاد): لوحة الألوان الزرقاء المعتمدة في الوضع النهاري، دون تغيير الأشكال */
-html:not([data-theme="dark"]) #root .app .day-plan-content .prayer-interval{background:#EAF3FC!important;border-color:#9FC4E6!important}
-html:not([data-theme="dark"]) #root .app .day-plan-content .prayer-interval-heading{background:#F4F8FC!important}
-html:not([data-theme="dark"]) #root .app .day-plan-content .planned-activity-card{background:#F4F8FC!important;border-color:#9FC4E6!important}
-html:not([data-theme="dark"]) #root .app .day-plan-content .fixed-prayer-bar{background:linear-gradient(115deg,#20537A 0%,#1B4466 100%)!important}
-html:not([data-theme="dark"]) #root .app .day-plan-content .prayer-note.sunrise-marker,html:not([data-theme="dark"]) #root .app .day-plan-content .sunrise-in-slot{background:#F4F8FC!important;border-color:#9FC4E6!important}
-html:not([data-theme="dark"]) #root .app .day-plan-content .group-add-trigger{background:#F4F8FC!important;border-color:#9FC4E6!important}
-html:not([data-theme="dark"]) #root .app .day-plan-content .task-time-selects select,html:not([data-theme="dark"]) #root .app .day-plan-content .rename-activity input{border-color:#9FC4E6!important}
+/* ألوان جدول التخطيط اليومي النهاري مُدارة بالكامل في accent-cards.css */
 
 /* الوضع الليلي: إزالة بقايا الأخضر في أزرار المخطط */
-html[data-theme="dark"] #root .app .day-plan-content .soft-btn,html[data-theme="dark"] #root .app .day-plan-content input[type="date"],html[data-theme="dark"] #root .app .day-plan-content .tabs button.active,html[data-theme="dark"] #root .app .day-plan-content [aria-pressed="true"],html[data-theme="dark"] #root .app .day-plan-content [aria-selected="true"]{background:#26486B!important;border-color:#3d6a94!important;color:#E3F0FB!important}
+html[data-theme="dark"] #root .app .day-plan-content .soft-btn,html[data-theme="dark"] #root .app .day-plan-content input[type="date"],html[data-theme="dark"] #root .app .day-plan-content .tabs button.active,html[data-theme="dark"] #root .app .day-plan-content [aria-pressed="true"],html[data-theme="dark"] #root .app .day-plan-content [aria-selected="true"]{background:var(--hm-border)!important;border-color:var(--hm-border)!important;color:#F3EFE4!important}
 
 /* شريط الأدوات الثلاثة ثابت أسفل الشاشة فوق شريط التنقل ليبقى في المتناول مع الصفحة الطويلة */
 html #root .hifz-actions{position:static!important}
@@ -505,7 +499,7 @@ html #root .hifz-actions button svg{width:16px;height:16px;flex:none}
 /* staged hifz flow */
 html #root .hf-screen,html #root .hf-screen *{box-sizing:border-box}
 html #root .hf-screen{direction:rtl;max-width:100vw;overflow-x:hidden}
-html #root .hf-entry{position:fixed;inset:0;z-index:2000;width:100%;max-width:100vw;height:100dvh;max-height:100dvh;display:flex;flex-direction:column;gap:10px;background:#f4f8fc;padding:max(10px,env(safe-area-inset-top)) 12px max(22px,env(safe-area-inset-bottom));overflow-y:auto;overflow-x:hidden;min-height:0}
+html #root .hf-entry{position:fixed;inset:0;z-index:2000;width:100%;max-width:100vw;height:100dvh;max-height:100dvh;display:flex;flex-direction:column;gap:10px;background:var(--hm-bg);padding:max(10px,env(safe-area-inset-top)) 12px max(22px,env(safe-area-inset-bottom));overflow-y:auto;overflow-x:hidden;min-height:0}
 html #root .hf-entry-head{display:flex;align-items:center;gap:8px;flex:none;min-height:44px;width:100%;max-width:1060px;margin-inline:auto}
 html #root .hf-entry-head strong{font-size:16px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 html #root .hf-icon-btn{display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;flex:none;border-radius:12px;background:transparent;border:0;color:inherit;padding:0;cursor:pointer}
@@ -513,26 +507,26 @@ html #root .hf-icon-btn.rec{background:#c0392b;color:#fff}
 html #root .hf-entry-body{display:flex;flex-direction:column;gap:12px;padding:4px 0 18px;width:100%;max-width:1060px;margin-inline:auto}
 html #root .hf-entry-body > h2{margin:2px 0;font-size:19px}
 html #root .hf-choices{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-html #root .hf-choice{display:flex;flex-direction:column;gap:5px;align-items:center;justify-content:center;min-height:112px;padding:12px 8px;border-radius:16px;font-size:20px;background:#EAF3FC;border:1px solid #9FC4E6;color:#20537A;min-width:0}
+html #root .hf-choice{display:flex;flex-direction:column;gap:5px;align-items:center;justify-content:center;min-height:112px;padding:12px 8px;border-radius:16px;font-size:20px;background:var(--hm-surface-2);border:1px solid var(--hm-border);color:#1E6F5C;min-width:0}
 html #root .hf-choice small{font-size:12px;opacity:.85;text-align:center}
-html #root .hf-link{background:none;border:0;color:#2f6b3f;text-decoration:underline;font-size:14px;padding:8px;min-height:44px;cursor:pointer}
+html #root .hf-link{background:none;border:0;color:#1E6F5C;text-decoration:underline;font-size:14px;padding:8px;min-height:44px;cursor:pointer}
 html #root .hf-link-quiet{color:inherit;opacity:.7;font-size:12.5px}
-html #root .hf-range-card{display:flex;flex-direction:column;gap:12px;padding:14px;border-radius:16px;background:#EAF3FC;border:1px solid #9FC4E6;width:100%;max-width:520px;margin-inline:auto}
+html #root .hf-range-card{display:flex;flex-direction:column;gap:12px;padding:14px;border-radius:16px;background:var(--hm-surface-2);border:1px solid var(--hm-border);width:100%;max-width:520px;margin-inline:auto}
 html #root .hf-range-card h2{margin:0;font-size:18px}
 html #root .hf-seg{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 html #root .hf-seg button{min-height:44px;border-radius:12px;font-size:13px;padding:6px 8px;min-width:0;cursor:pointer}
-html #root .hf-seg button.on{background:#2f6b3f;color:#fff}
+html #root .hf-seg button.on{background:#1E6F5C;color:#fff}
 html #root .hf-fields{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 html #root .hf-fields label{display:flex;flex-direction:column;gap:4px;font-size:13px;min-width:0}
 html #root .hf-fields .hf-wide{grid-column:1/-1}
 html #root .hf-hint{font-size:12.5px;margin:0;opacity:.85;line-height:1.55}
-html #root .hf-ok{min-height:46px;border-radius:12px;background:#2f6b3f;color:#fff;font-size:15.5px;font-weight:700;border:0;padding:8px 14px;cursor:pointer}
-html #root .hf-reading{position:fixed;inset:0;z-index:2000;width:100%;max-width:100vw;height:100dvh;max-height:100dvh;overflow:hidden;display:flex;flex-direction:column;background:#fbf6ea;color:#222}
-html #root .hf-top{flex:none;display:flex;align-items:center;gap:6px;padding:max(6px,env(safe-area-inset-top)) 8px 6px;min-height:48px;background:#fbf6ea;border-bottom:1px solid #e3d9bd}
-html #root .hf-title{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14.5px;font-weight:600;color:#6b5a1e}
+html #root .hf-ok{min-height:46px;border-radius:12px;background:#1E6F5C;color:#fff;font-size:15.5px;font-weight:700;border:0;padding:8px 14px;cursor:pointer}
+html #root .hf-reading{position:fixed;inset:0;z-index:2000;width:100%;max-width:100vw;height:100dvh;max-height:100dvh;overflow:hidden;display:flex;flex-direction:column;background:#F3F7F9;color:#0B0E11}
+html #root .hf-top{flex:none;display:flex;align-items:center;gap:6px;padding:max(6px,env(safe-area-inset-top)) 8px 6px;min-height:48px;background:#FFFFFF;border-bottom:1px solid rgba(24,113,143,.18)}
+html #root .hf-title{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14.5px;font-weight:700;color:#0E546D}
 html #root .hf-top-actions{flex:none;display:flex;gap:2px;align-items:center}
-html #root .hf-pagearea{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding:6px 6px 12px}
-html #root .hf-reading .hifz-page{margin:0 auto!important;width:100%;max-width:520px;padding:10px 8px 12px!important;border-radius:14px;overflow:hidden}
+html #root .hf-pagearea{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding:8px 8px 14px}
+html #root .hf-reading .hifz-page{margin:0 auto!important;width:100%;max-width:520px;padding:12px clamp(22px,6.2vw,34px) 16px;border-radius:6px;position:relative;overflow:hidden}
 html #root .hf-reading .qm-page-bar{font-size:12px;padding-bottom:6px;margin-bottom:6px}
 html #root .hf-reading .qm-page-bar > span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 html #root .hf-reading .qm-lines-scroll{max-width:100%;overflow-x:auto;overflow-y:hidden}
@@ -542,30 +536,38 @@ html #root .hf-reading .qm-basmala-line{margin:2px 0 4px;font-size:.88em}
 html #root .hf-reading .qm-mushaf-flow{font-size:clamp(20px,5.3vw,27px);line-height:1.95;margin:4px 0 8px}
 html #root .hf-status{font-size:12.5px;text-align:center;margin:6px auto;max-width:520px}
 html #root .hf-scrim{position:fixed;inset:0;z-index:5;background:rgba(0,0,0,.62);border:0;border-radius:0}
-html #root .hf-bottom{position:relative;flex:none;z-index:6;display:flex;flex-direction:column-reverse;gap:0;padding:0 0 max(6px,env(safe-area-inset-bottom));background:#fff;border-top:1px solid #e3d9bd}
-html #root .hf-strip{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:8px;margin:0 auto;padding:8px 10px;background:#fff;color:#2c2c2c;min-height:60px;width:100%;max-width:540px}
-html #root .hf-step{display:flex;align-items:center;gap:8px;flex:1 1 auto;min-width:0;background:#fff;border:1px solid #cdbf8d;border-radius:12px;padding:6px 10px;color:#2f6b3f;font-size:13.5px;font-weight:600;min-height:46px;cursor:pointer}
+html #root .hf-bottom{position:relative;flex:none;z-index:6;display:flex;flex-direction:column-reverse;gap:0;padding:0 0 max(6px,env(safe-area-inset-bottom));background:#FFFFFF;border-top:1px solid rgba(24,113,143,.18)}
+html #root .hf-strip{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:8px;margin:0 auto;padding:8px 10px;background:#FFFFFF;color:#2c2c2c;min-height:60px;width:100%;max-width:540px}
+html #root .hf-step{display:flex;align-items:center;gap:8px;flex:1 1 auto;min-width:0;background:#FFFFFF;border:1px solid rgba(24,113,143,.30);border-radius:12px;padding:6px 10px;color:#0E546D;font-size:13.5px;font-weight:600;min-height:46px;cursor:pointer}
 html #root .hf-step span{min-width:0;overflow:hidden;text-overflow:ellipsis}
-html #root .hf-step i{width:2px;height:20px;flex:none;background:#8a7a3a;opacity:.7}
-html #root .hf-plus{width:40px;height:40px;flex:none;border-radius:8px;background:#0b8a4a;color:#fff;border:0;display:inline-flex;align-items:center;justify-content:center;padding:0}
-html #root .hf-chip{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:40px;padding:5px 10px;border-radius:10px;background:#EAF3FC;border:1px solid #9FC4E6;color:#20537A;font-size:12.5px;font-weight:600;cursor:pointer}
+html #root .hf-step i{width:2px;height:20px;flex:none;background:rgba(24,113,143,.38);opacity:.8}
+html #root .hf-plus{width:40px;height:40px;flex:none;border-radius:8px;background:#1E6F5C;color:#fff;border:0;display:inline-flex;align-items:center;justify-content:center;padding:0}
+html #root .hf-chip{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:40px;padding:5px 10px;border-radius:10px;background:var(--hm-surface-2);border:1px solid var(--hm-border);color:#1E6F5C;font-size:12.5px;font-weight:600;cursor:pointer}
 html #root .hf-recite{flex-wrap:wrap;gap:6px;padding:6px 8px}
-html #root .hf-next{flex:none;min-height:46px;min-width:78px;padding:0 14px;border-radius:14px;background:#2f6b3f;color:#fff;border:0;font-size:15px;font-weight:700;box-shadow:0 3px 8px rgba(0,0,0,.22);cursor:pointer}
+html #root .hf-next{flex:none;min-height:46px;min-width:78px;padding:0 14px;border-radius:14px;background:#1E6F5C;color:#fff;border:0;font-size:15px;font-weight:700;box-shadow:0 3px 8px rgba(0,0,0,.22);cursor:pointer}
 html #root .hf-assess{display:flex;flex-direction:column;gap:8px;width:100%}
 html #root .hf-assess div{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-html #root .hf-assess button{min-height:44px;border-radius:12px;background:#EAF3FC;border:1px solid #9FC4E6;color:#20537A;font-size:13px;font-weight:600;padding:6px 8px}
+html #root .hf-assess button{min-height:44px;border-radius:12px;background:var(--hm-surface-2);border:1px solid var(--hm-border);color:#1E6F5C;font-size:13px;font-weight:600;padding:6px 8px}
 html #root .hf-tip{position:absolute;left:0;right:0;bottom:100%;z-index:8;margin:0 auto 10px;max-width:500px;width:calc(100% - 24px);max-height:44dvh;overflow-y:auto;padding:12px 14px;border-radius:16px;background:#fff;color:#6b5a1e;text-align:center;box-shadow:0 8px 26px rgba(0,0,0,.26)}
-html #root .hf-tip h3{margin:0 0 4px;color:#0b7a43;font-size:18px}
+/* التلميح إرشادي: ما يمنعش الكليك على اللي تحته (سكريم الشرح). زر «فهمت» بس هو اللي بيستقبل اللمس */
+html #root .hf-tip{pointer-events:none}
+html #root .hf-tip .hf-tip-ok{pointer-events:auto}
+html #root .hf-tip h3{margin:0 0 4px;color:#1E6F5C;font-size:18px}
 html #root .hf-tip p{margin:0;font-size:14px;line-height:1.7}
 html #root .hf-tip i{display:none}
 html #root .hf-rec{background:#fff;color:#222;padding:8px 10px;display:flex;flex-direction:column;gap:6px;border-top:1px solid #ddd;max-width:540px;width:100%;margin-inline:auto}
 html #root .hf-rec audio{width:100%}
 html #root .hf-rec div{display:flex;gap:8px;flex-wrap:wrap}
+html #root .hf-rec div button{padding:9px 16px;border-radius:10px;border:0;background:#e9f1e9;color:#21533d;font-weight:700;white-space:normal;line-height:1.5}
+html #root .hf-rec-timer{display:inline-flex;align-items:center;gap:4px;flex:none;font-size:12.5px;font-weight:700;font-variant-numeric:tabular-nums;color:#c0392b}
+html #root .hf-rec-timer i{width:8px;height:8px;border-radius:50%;background:#c0392b;animation:hf-rec-pulse 1s ease-in-out infinite}
+@keyframes hf-rec-pulse{0%,100%{opacity:1}50%{opacity:.35}}
+html #root .hf-tip-ok{margin-top:10px;padding:9px 20px;border:0;border-radius:10px;background:#1E6F5C;color:#fff;font-weight:800}
 html #root .hf-sheet-wrap{position:fixed;inset:0;z-index:2100;display:flex;flex-direction:column;justify-content:flex-end}
 html #root .hf-sheet-scrim{position:absolute;inset:0;background:rgba(0,0,0,.5);border:0;border-radius:0}
 html #root .hf-sheet{position:relative;max-height:88dvh;width:100%;max-width:520px;margin-inline:auto;overflow-y:auto;overflow-x:hidden;background:#fff;color:#222;border-radius:20px 20px 0 0;padding:14px 14px max(18px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px}
 html #root .hf-sheet-x{align-self:flex-start}
-html #root .hf-sheet-surah{margin:0;text-align:center;font-size:18px;text-decoration:underline;color:#20537A}
+html #root .hf-sheet-surah{margin:0;text-align:center;font-size:18px;text-decoration:underline;color:#1E6F5C}
 html #root .hf-pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 html #root .hf-pair > *{min-width:0}
 html #root .hf-field{display:flex;flex-direction:column;gap:6px;font-size:13px;min-width:0}
@@ -574,136 +576,149 @@ html #root .hf-stepper{display:flex;align-items:center;justify-content:space-bet
 html #root .hf-stepper button{width:40px;height:40px;flex:none;border-radius:10px;padding:0;display:inline-flex;align-items:center;justify-content:center}
 html #root .hf-speeds{display:flex;gap:6px;flex-wrap:wrap}
 html #root .hf-speeds button{flex:1 1 auto;min-height:44px;border-radius:10px;background:#fff;border:1px solid #bbb;color:#333;padding:6px 8px}
-html #root .hf-speeds button.on{background:#2f6b3f;color:#fff;border-color:#2f6b3f}
+html #root .hf-speeds button.on{background:#1E6F5C;color:#fff;border-color:#1E6F5C}
 html #root .hf-follow{display:flex;gap:8px;align-items:center;font-size:13px;min-height:40px}
 html #root .hf-saved h3{font-size:14px;margin:0 0 6px}
 html #root .hf-list h3{text-align:center;font-size:19px;margin:0}
 html #root .hf-list-sub{text-align:center;margin:0;font-size:13px;opacity:.7}
-html #root .hf-list-group{font-size:12.5px;padding:6px 8px;background:#eef2f3;border-radius:8px}
+html #root .hf-list-group{font-size:12.5px;padding:6px 8px;background:var(--hm-bg);border-radius:8px}
 html #root .hf-list-row{display:flex;justify-content:space-between;align-items:center;min-height:48px;background:#fff;border:0;border-bottom:1px solid #e5e5e5;border-radius:0;font-size:15.5px;color:#222;text-align:right;padding:8px 6px}
-html #root .hf-list-row[aria-current="true"]{background:#eef2f3}
+html #root .hf-list-row[aria-current="true"]{background:var(--hm-bg)}
+html #root .hf-plans-row{display:flex;align-items:center;justify-content:space-between;width:100%;gap:8px;padding:11px 14px;margin-top:10px;background:#fff;border:1px solid #e5e5e5;border-radius:12px;font-size:15px;color:#222;cursor:pointer}
+html #root .hf-plans-row svg{opacity:.55}
+html[data-theme="dark"] #root .hf-plans-row{background:var(--hm-surface);border-color:var(--hm-border);color:#F3EFE4}
+html #root .hf-secondary{display:flex;gap:8px;margin-top:10px}
+html #root .hf-secondary .hf-chip{flex:1}
+html #root .hf-archive-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 12px;margin-top:8px;background:#fff;border:1px solid #e5e5e5;border-radius:12px}
+html #root .hf-archive-row>div{display:flex;flex-direction:column;gap:2px;min-width:0;text-align:right}
+html #root .hf-archive-row strong{font-size:15px;color:#222}
+html #root .hf-archive-row small{font-size:12px;color:#6b6b6b}
+html[data-theme="dark"] #root .hf-archive-row{background:var(--hm-surface)!important;border-color:var(--hm-border)!important}
+html[data-theme="dark"] #root .hf-archive-row strong{color:#F3EFE4!important}
+html[data-theme="dark"] #root .hf-archive-row small{color:#C9C3B4!important}
 html #root:has(.hf-reading) .mobile-nav,html #root:has(.hf-reading) .scroll-top-fab-dock{display:none!important}
-html[data-theme="dark"] #root .hf-reading,html[data-theme="dark"] #root .hf-top{background:#14212c;color:#e6eef5;border-color:#26486B}
-html[data-theme="dark"] #root .hf-bottom{background:#1B3A56;border-top-color:#26486B}
-html[data-theme="dark"] #root .hf-range-card,html[data-theme="dark"] #root .hf-choice{background:#1B3A56;border-color:#26486B;color:#e6eef5}
-html[data-theme="dark"] #root .hf-entry{background:#0E1A24;color:#e6eef5}
+html[data-theme="dark"] #root .hf-reading,html[data-theme="dark"] #root .hf-top{background:#1E282E;color:#F3EFE4;border-color:#364B55}
+html[data-theme="dark"] #root .hf-bottom{background:#1E282E;border-top-color:#364B55}
+html[data-theme="dark"] #root .hf-range-card,html[data-theme="dark"] #root .hf-choice{background:var(--hm-surface-2);border-color:var(--hm-border);color:#F3EFE4}
+html[data-theme="dark"] #root .hf-entry{background:var(--hm-surface);color:#F3EFE4}
 html #root .hf-fields input,html #root .hf-fields select{width:100%;min-width:0;box-sizing:border-box}
-html #root:has(.hf-screen) .mobile-nav,html #root:has(.hf-screen) .scroll-top-fab-dock{display:none!important}
 html #root .hf-ask h3{text-align:center;font-size:19px;margin:0}
 html #root .hf-ask p{text-align:center;margin:0;font-size:14px;line-height:1.6}
-html #root .hf-ghost{min-height:46px;border-radius:12px;background:#fff;border:1px solid #2f6b3f;color:#2f6b3f;font-size:15px;font-weight:700;padding:8px 14px;cursor:pointer}
+html #root .hf-ghost{min-height:46px;border-radius:12px;background:#fff;border:1px solid #1E6F5C;color:#1E6F5C;font-size:15px;font-weight:700;padding:8px 14px;cursor:pointer}
 html #root .hf-field input{min-height:44px;border-radius:10px;width:100%;box-sizing:border-box}
 html #root .hf-ok:disabled{opacity:.5}
 @media(max-width:360px){html #root .hf-pair{grid-template-columns:1fr}}
-html[data-theme="dark"] #root .hf-reading .qm-mushaf-card{background:#101F2D!important;border-color:#26486B!important}
-html[data-theme="dark"] #root .hf-reading .qm-w{color:#eef3f7!important}
-html[data-theme="dark"] #root .hf-sheet,html[data-theme="dark"] #root .hf-rec{background:#1B3A56!important;color:#e6eef5!important}
+html[data-theme="dark"] #root .hf-sheet,html[data-theme="dark"] #root .hf-rec{background:var(--hm-surface-2)!important;color:#F3EFE4!important}
 html[data-theme="dark"] #root .hf-sheet *{color:inherit}
 html[data-theme="dark"] #root .hf-sheet .hf-ok,html[data-theme="dark"] #root .hf-sheet .hf-speeds button.on{color:#fff!important}
-html[data-theme="dark"] #root .hf-sheet select,html[data-theme="dark"] #root .hf-sheet input{background:#101F2D!important;color:#e6eef5!important;border-color:#26486B!important}
-html[data-theme="dark"] #root .hf-sheet .hf-speeds button,html[data-theme="dark"] #root .hf-list-row,html[data-theme="dark"] #root .hf-ghost,html[data-theme="dark"] #root .hf-stepper button{background:#101F2D!important;color:#e6eef5!important;border-color:#26486B!important}
-html[data-theme="dark"] #root .hf-list-group{background:#26486B}
-html[data-theme="dark"] #root .hf-list-row[aria-current="true"]{background:#26486B!important}
-html[data-theme="dark"] #root .hf-strip,html[data-theme="dark"] #root .hf-tip{background:#1B3A56;color:#e6eef5}
-html[data-theme="dark"] #root .hf-tip i{background:#1B3A56}
-html[data-theme="dark"] #root .hf-tip p{color:#cfe2f2}
-html[data-theme="dark"] #root .hf-step{background:#101F2D;color:#9be0b0;border-color:#26486B}
-html[data-theme="dark"] #root .hf-assess button,html[data-theme="dark"] #root .hf-chip{background:#101F2D;color:#AED3EE;border-color:#26486B}
-html[data-theme="dark"] #root .hf-sheet .hf-speeds button.on{background:#2f6b3f!important;border-color:#2f6b3f!important}
+html[data-theme="dark"] #root .hf-sheet select,html[data-theme="dark"] #root .hf-sheet input{background:var(--hm-surface)!important;color:#F3EFE4!important;border-color:var(--hm-border)!important}
+html[data-theme="dark"] #root .hf-sheet .hf-speeds button,html[data-theme="dark"] #root .hf-list-row,html[data-theme="dark"] #root .hf-ghost,html[data-theme="dark"] #root .hf-stepper button{background:var(--hm-surface)!important;color:#F3EFE4!important;border-color:var(--hm-border)!important}
+html[data-theme="dark"] #root .hf-list-group{background:var(--hm-border)}
+html[data-theme="dark"] #root .hf-list-row[aria-current="true"]{background:var(--hm-border)!important}
+html[data-theme="dark"] #root .hf-strip{background:#1E282E;color:#F3EFE4}
+html[data-theme="dark"] #root .hf-tip{background:var(--hm-surface-2);color:#F3EFE4}
+html[data-theme="dark"] #root .hf-rec div button{background:rgba(255,255,255,.12);color:#F3EFE4}
+html[data-theme="dark"] #root .hf-tip h3{color:#7AD6B8}
+html[data-theme="dark"] #root .hf-tip i{background:var(--hm-surface-2)}
+html[data-theme="dark"] #root .hf-tip p{color:#F3EFE4}
+html[data-theme="dark"] #root .hf-step{background:#243138;color:#F3EFE4;border-color:#415864}
+html[data-theme="dark"] #root .hf-step i{background:rgba(223,194,125,.42)}
+html[data-theme="dark"] #root .hf-assess button,html[data-theme="dark"] #root .hf-chip{background:#243138;color:#F3EFE4;border-color:#415864}
+html[data-theme="dark"] #root .hf-sheet .hf-speeds button.on{background:var(--hm-border)!important;border-color:var(--hm-border)!important}
 
-html #root .hf-title{color:#6b5a1e}
-html[data-theme="dark"] #root .hf-title{color:#f0d98a!important}
-html[data-theme="dark"] #root .hf-top .hf-icon-btn{color:#e6eef5}
-html[data-theme="dark"] #root .hf-pagearea .qm-card,html[data-theme="dark"] #root .hf-pagearea .qm-page-bar{color:#e6eef5}
-html #root .hf-reading select,html #root .hf-reading input[type=number],html #root .hf-reading input[type=date],html #root .hf-reading input[type=time],html #root .hf-entry select,html #root .hf-entry input{appearance:none;-webkit-appearance:none;border:1.5px solid #9FC4E6;border-radius:12px;background:#fff;color:#20537A;padding:0 12px;min-height:46px;font-size:15px}
-html #root .hf-reading select,html #root .hf-entry select{background-image:linear-gradient(45deg,transparent 50%,#20537A 50%),linear-gradient(-45deg,transparent 50%,#20537A 50%);background-size:6px 6px;background-repeat:no-repeat;background-position:14px 50%,20px 50%;padding-inline-start:34px}
-html #root .hf-stepper{border:1.5px solid #9FC4E6}
-html #root .hf-stepper button{background:#EAF3FC;border:0;color:#20537A}
-html[data-theme="dark"] #root .hf-pagearea button{background:#1B3A56!important;color:#e6eef5!important;border-color:#26486B!important}
-html #root .hf-entry-body .qm-notice{background:#EAF3FC;color:#20537A;border:1px solid #9FC4E6;border-radius:14px;padding:12px 14px}
-html[data-theme="dark"] #root .hf-entry-body .qm-notice{background:#1B3A56;color:#EAF3FC;border-color:#26486B}
-html #root .hf-seg button{background:#fff;color:#20537A;border:1px solid #9FC4E6}
-html #root .hf-seg button.on{background:#2f6b3f;color:#fff;border-color:#2f6b3f}
-html[data-theme="dark"] #root .hf-seg button{background:#101F2D;color:#EAF3FC;border:1px solid #26486B}
-html[data-theme="dark"] #root .hf-seg button.on{background:#2f6b3f;color:#fff;border-color:#3f8a53}
+html #root .hf-title{color:#0E546D}
+html[data-theme="dark"] #root .hf-title{color:#DFC27D!important}
+html[data-theme="dark"] #root .hf-top .hf-icon-btn{color:#F3EFE4}
+html[data-theme="dark"] #root .hf-pagearea .qm-card,html[data-theme="dark"] #root .hf-pagearea .qm-page-bar{color:#C7D7DE}
+html #root .hf-reading select,html #root .hf-reading input[type=number],html #root .hf-reading input[type=date],html #root .hf-reading input[type=time],html #root .hf-entry select,html #root .hf-entry input{appearance:none;-webkit-appearance:none;border:1.5px solid var(--hm-border);border-radius:12px;background:#fff;color:#1E6F5C;padding:0 12px;min-height:46px;font-size:15px}
+html #root .hf-reading select,html #root .hf-entry select{background-image:linear-gradient(45deg,transparent 50%,#1E6F5C 50%),linear-gradient(-45deg,transparent 50%,#1E6F5C 50%);background-size:6px 6px;background-repeat:no-repeat;background-position:14px 50%,20px 50%;padding-inline-start:34px}
+html #root .hf-stepper{border:1.5px solid var(--hm-border)}
+html #root .hf-stepper button{background:var(--hm-surface-2);border:0;color:#1E6F5C}
+html[data-theme="dark"] #root .hf-pagearea button{background:#222E34!important;color:#E6CF96!important;border-color:rgba(223,194,125,.36)!important}
+html #root .hf-entry-body .qm-notice{background:var(--hm-surface-2);color:#1E6F5C;border:1px solid var(--hm-border);border-radius:14px;padding:12px 14px}
+html[data-theme="dark"] #root .hf-entry-body .qm-notice{background:var(--hm-surface-2);color:#F3EFE4;border-color:var(--hm-border)}
+html #root .hf-seg button{background:#fff;color:#1E6F5C;border:1px solid var(--hm-border)}
+html #root .hf-seg button.on{background:#1E6F5C;color:#fff;border-color:#1E6F5C}
+html[data-theme="dark"] #root .hf-seg button{background:var(--hm-surface);color:#F3EFE4;border:1px solid var(--hm-border)}
+html[data-theme="dark"] #root .hf-seg button.on{background:var(--hm-border);color:#fff;border-color:#3f8a53}
 
 /* فهم الآية فوق وضع الحفظ الكامل (z-index:2000): كانت اللوحة مرسومة تحته فلا يظهر نص التفسير */
 html .qm-sheet-backdrop{z-index:2600!important}
 /* الوضع الليلي للوحة فهم الآية ولوحة إعدادات الاستماع */
-html[data-theme="dark"] .qm-sheet{background:#142b40;color:#e6f0f8;box-shadow:0 -8px 30px rgba(0,0,0,.5)}
-html[data-theme="dark"] .qm-sheet-head{background:#142b40}
-html[data-theme="dark"] .qm-sheet h3,html[data-theme="dark"] .qm-sheet h4,html[data-theme="dark"] .qm-sheet summary,html[data-theme="dark"] .qm-sheet label,html[data-theme="dark"] .qm-sheet .qm-muted{color:#e6f0f8}
-html[data-theme="dark"] .qm-sheet-verse{background:#1b3a56;color:#f1f7fc}
-html[data-theme="dark"] .qm-sheet button{background:#26486b;color:#f1f7fc;border-color:#4c7aa6}
-html[data-theme="dark"] .qm-sheet button[aria-pressed="true"],html[data-theme="dark"] .qm-sheet .qm-primary{background:#3b82c4;color:#fff;border-color:#8cc0ee}
-html[data-theme="dark"] .qm-sheet .icon-btn{background:#26486b;color:#fff;border:1px solid #8cc0ee;opacity:1}
+html[data-theme="dark"] .qm-sheet{background:var(--hm-surface-2);color:#F3EFE4;box-shadow:0 -8px 30px rgba(0,0,0,.5)}
+html[data-theme="dark"] .qm-sheet-head{background:var(--hm-surface-2)}
+html[data-theme="dark"] .qm-sheet h3,html[data-theme="dark"] .qm-sheet h4,html[data-theme="dark"] .qm-sheet summary,html[data-theme="dark"] .qm-sheet label,html[data-theme="dark"] .qm-sheet .qm-muted{color:#F3EFE4}
+html[data-theme="dark"] .qm-sheet-verse{background:var(--hm-surface-2);color:#f1f7fc}
+html[data-theme="dark"] .qm-sheet button{background:var(--hm-border);color:#f1f7fc;border-color:#4c7aa6}
+html[data-theme="dark"] .qm-sheet button[aria-pressed="true"],html[data-theme="dark"] .qm-sheet .qm-primary{background:#3b82c4;color:#fff;border-color:#7AD6B8}
+html[data-theme="dark"] .qm-sheet .icon-btn{background:var(--hm-border);color:#fff;border:1px solid #7AD6B8;opacity:1}
 html[data-theme="dark"] .qm-sheet .icon-btn svg{color:#fff;stroke:#fff;opacity:1}
-html[data-theme="dark"] .qm-sheet select,html[data-theme="dark"] .qm-sheet textarea{background:#0e1a24;color:#f1f7fc;border-color:#4c7aa6}
-html[data-theme="dark"] #root .hf-sheet{background:#142b40;color:#e6f0f8}
+html[data-theme="dark"] .qm-sheet select,html[data-theme="dark"] .qm-sheet textarea{background:var(--hm-surface);color:#f1f7fc;border-color:#4c7aa6}
+html[data-theme="dark"] #root .hf-sheet{background:var(--hm-surface-2);color:#F3EFE4}
 html[data-theme="dark"] #root .hf-sheet .hf-icon-btn,html[data-theme="dark"] #root .hf-sheet .hf-sheet-x{color:#fff}
-html[data-theme="dark"] #root .hf-sheet select,html[data-theme="dark"] #root .hf-sheet input{background:#0e1a24;color:#f1f7fc;border-color:#4c7aa6}
-html[data-theme="dark"] #root .hf-sheet .hf-speeds button,html[data-theme="dark"] #root .hf-sheet .hf-stepper button{background:#26486b;color:#f1f7fc;border-color:#4c7aa6}
+html[data-theme="dark"] #root .hf-sheet select,html[data-theme="dark"] #root .hf-sheet input{background:var(--hm-surface);color:#f1f7fc;border-color:#4c7aa6}
+html[data-theme="dark"] #root .hf-sheet .hf-speeds button,html[data-theme="dark"] #root .hf-sheet .hf-stepper button{background:var(--hm-border);color:#f1f7fc;border-color:#4c7aa6}
 html[data-theme="dark"] #root .hf-sheet .hf-speeds button.on{background:#3b82c4;color:#fff}
 html #root .hf-reciter{gap:6px}
-html #root .hf-rsearch{width:100%;box-sizing:border-box;min-height:44px;border:1px solid #9FC4E6;border-radius:12px;padding:8px 12px;font:inherit;background:#fff;color:#17324f}
-html #root .hf-rnote{color:#5b6f82;font-size:.8rem;line-height:1.5}
-html[data-theme="dark"] #root .hf-rsearch{background:#0e1a24;color:#f1f7fc;border-color:#4c7aa6}
-html[data-theme="dark"] #root .hf-rnote{color:#a9c0d4}
+html #root .hf-rsearch{width:100%;box-sizing:border-box;min-height:44px;border:1px solid var(--hm-border);border-radius:12px;padding:8px 12px;font:inherit;background:#fff;color:#1F2A2A}
+html #root .hf-rnote{color:#1E6F5C;font-size:.8rem;line-height:1.5}
+html[data-theme="dark"] #root .hf-rsearch{background:var(--hm-surface);color:#f1f7fc;border-color:#4c7aa6}
+html[data-theme="dark"] #root .hf-rnote{color:#7AD6B8}
 
-/* خطط الحفظ والمراجعة (منهج بالقرآن نحيا) داخل مصحف الحفظ والإتقان */
+/* خطط الحفظ والمراجعة داخل مصحف الحفظ والإتقان */
 html #root .hf-entry-body{width:100%;max-width:1060px;margin-inline:auto;box-sizing:border-box}
-html #root .hf-active-plan{display:flex;flex-direction:column;gap:12px;padding:16px;border-radius:16px;background:#fff;border:1.5px solid #9FC4E6;color:#17324f}
+html #root .hf-active-plan{display:flex;flex-direction:column;gap:12px;padding:16px;border-radius:16px;background:#fff;border:1.5px solid var(--hm-border);color:#1F2A2A}
 html #root .hf-active-plan-head{display:flex;flex-direction:column;gap:4px}
-html #root .hf-active-plan-head strong{font-size:18px;color:#12305a}
-html #root .hf-active-plan-meta{margin:0;font-size:13px;color:#496680;font-variant-numeric:tabular-nums}
-html #root .hf-plan-kicker{font-size:12.5px;font-weight:600;color:#20537A;opacity:.88}
-html #root .hf-plan-progress{height:7px;border-radius:6px;background:#EAF3FC;overflow:hidden}
-html #root .hf-plan-progress > div{height:100%;background:#2f6b3f;border-radius:6px;transition:width .2s ease}
-html #root .hf-active-plan-portion{display:flex;flex-direction:column;gap:4px;padding:10px 12px;border-radius:12px;background:#F4F8FC;border:1px solid #d4e6f7}
-html #root .hf-active-plan-portion small{font-size:12.5px;color:#496680}
+html #root .hf-active-plan-head strong{font-size:18px;color:#1F2A2A}
+html #root .hf-active-plan-meta{margin:0;font-size:13px;color:#566360;font-variant-numeric:tabular-nums}
+html #root .hf-plan-kicker{font-size:12.5px;font-weight:600;color:#1E6F5C;opacity:.88}
+html #root .hf-plan-progress{height:7px;border-radius:6px;background:var(--hm-surface-2);overflow:hidden}
+html #root .hf-plan-progress > div{height:100%;background:#1E6F5C;border-radius:6px;transition:width .2s ease}
+html #root .hf-active-plan-portion{display:flex;flex-direction:column;gap:4px;padding:10px 12px;border-radius:12px;background:var(--hm-surface-2);border:1px solid var(--hm-border)}
+html #root .hf-active-plan-portion small{font-size:12.5px;color:#566360}
 html #root .hf-active-plan-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 html #root .hf-active-plan-actions .hf-ok{flex:1 1 200px;padding:0 16px}
 html #root .hf-active-plan-nav{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 html #root .hf-active-plan-nav button{min-height:44px}
-html #root .hf-plan-launch{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:14px 16px;border-radius:16px;background:#fff;border:1.5px solid #9FC4E6;color:#17324f;text-align:right;min-height:68px;cursor:pointer}
+html #root .hf-plan-launch{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:14px 16px;border-radius:16px;background:#fff;border:1.5px solid var(--hm-border);color:#1F2A2A;text-align:right;min-height:68px;cursor:pointer}
 html #root .hf-plan-launch div{display:flex;flex-direction:column;gap:4px;min-width:0}
-html #root .hf-plan-launch strong{font-size:15.5px;color:#12305a}
-html #root .hf-plan-launch small{font-size:12.5px;color:#496680;line-height:1.5}
-html #root .hf-plan-launch > span{flex:none;padding:8px 14px;border-radius:10px;background:#2f6b3f;color:#fff;font-size:13.5px;font-weight:700;white-space:nowrap}
+html #root .hf-plan-launch strong{font-size:15.5px;color:#1F2A2A}
+html #root .hf-plan-launch small{font-size:12.5px;color:#566360;line-height:1.5}
+html #root .hf-plan-launch > span{flex:none;padding:8px 14px;border-radius:10px;background:#1E6F5C;color:#fff;font-size:13.5px;font-weight:700;white-space:nowrap}
 html #root .hf-plans-wrap{display:flex;flex-direction:column;gap:16px;padding-bottom:24px}
 html #root .hf-plans-hero{display:flex;flex-direction:column;gap:6px;text-align:center;max-width:680px;margin-inline:auto}
-html #root .hf-plans-hero h2{margin:0;font-size:clamp(22px,3.2vw,30px);color:#12305a;text-wrap:balance}
-html #root .hf-plans-hero p{margin:0;font-size:14px;color:#496680;line-height:1.65}
-html #root .hf-dir-box{display:flex;flex-direction:column;gap:8px;padding:14px;border-radius:14px;background:#fff;border:1px solid #c5ddf3}
-html #root .hf-dir-head{display:flex;align-items:center;gap:8px;color:#174a8c;font-size:14.5px}
+html #root .hf-plans-hero h2{margin:0;font-size:clamp(22px,3.2vw,30px);color:#1F2A2A;text-wrap:balance}
+html #root .hf-plans-hero p{margin:0;font-size:14px;color:#566360;line-height:1.65}
+html #root .hf-dir-box{display:flex;flex-direction:column;gap:8px;padding:14px;border-radius:14px;background:#fff;border:1px solid var(--hm-border)}
+html #root .hf-dir-head{display:flex;align-items:center;gap:8px;color:#1E6F5C;font-size:14.5px}
 html #root .hf-dir-bar{display:flex;flex-direction:column;gap:8px}
-html #root .hf-dir-label{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;font-weight:700;color:#20537A}
+html #root .hf-dir-label{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;font-weight:700;color:#1E6F5C}
 html #root .hf-track-tabs{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
-html #root .hf-track-tabs button{min-height:42px;padding:6px 12px;border-radius:10px;background:#fff;border:1px solid #9FC4E6;color:#20537A;font-size:13px;font-weight:700;white-space:nowrap;cursor:pointer}
-html #root .hf-track-tabs button.on{background:#12305a;border-color:#12305a;color:#fff}
+html #root .hf-track-tabs button{min-height:42px;padding:6px 12px;border-radius:10px;background:#fff;border:1px solid var(--hm-border);color:#1E6F5C;font-size:13px;font-weight:700;white-space:nowrap;cursor:pointer}
+html #root .hf-track-tabs button.on{background:#1F2A2A;border-color:#1F2A2A;color:#fff}
 html #root .hf-plans-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:12px;align-items:stretch}
-html #root .hf-plan-card{display:flex;flex-direction:column;justify-content:space-between;gap:12px;padding:16px;border-radius:16px;background:#fff;border:1px solid #c5ddf3;color:#17324f;min-width:0}
-html #root .hf-plan-card.is-active{border:2px solid #2f6b3f}
+html #root .hf-plan-card{display:flex;flex-direction:column;justify-content:space-between;gap:12px;padding:16px;border-radius:16px;background:#fff;border:1px solid var(--hm-border);color:#1F2A2A;min-width:0}
+html #root .hf-plan-card.is-active{border:2px solid #1E6F5C}
 html #root .hf-plan-card-top{display:flex;flex-direction:column;gap:6px}
-html #root .hf-plan-duration{font-size:24px;font-weight:800;color:#12305a;font-variant-numeric:tabular-nums}
-html #root .hf-plan-card h3{margin:0;font-size:17px;color:#174a8c}
-html #root .hf-plan-sub{margin:0;font-size:13.5px;color:#496680}
-html #root .hf-plan-preview-line{display:flex;align-items:flex-start;gap:6px;padding:10px;border-radius:10px;background:#F4F8FC;font-size:12.5px;color:#20537A;line-height:1.55}
+html #root .hf-plan-duration{font-size:24px;font-weight:800;color:#1F2A2A;font-variant-numeric:tabular-nums}
+html #root .hf-plan-card h3{margin:0;font-size:17px;color:#1E6F5C}
+html #root .hf-plan-sub{margin:0;font-size:13.5px;color:#566360}
+html #root .hf-plan-preview-line{display:flex;align-items:flex-start;gap:6px;padding:10px;border-radius:10px;background:var(--hm-surface-2);font-size:12.5px;color:#1E6F5C;line-height:1.55}
 html #root .hf-plan-preview-line svg{flex:none;margin-top:2px}
 html #root .hf-plan-card-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 html #root .hf-plan-card-actions button{min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:5px;font-size:13.5px;font-weight:700;padding:8px 10px;cursor:pointer}
-html #root .hf-plan-preview-head{display:flex;flex-direction:column;gap:12px;padding:16px;border-radius:16px;background:#fff;border:1px solid #c5ddf3}
+html #root .hf-plan-preview-head{display:flex;flex-direction:column;gap:12px;padding:16px;border-radius:16px;background:#fff;border:1px solid var(--hm-border)}
 html #root .hf-plan-preview-title{display:flex;flex-direction:column;gap:6px}
-html #root .hf-plan-preview-title h2{margin:0;font-size:21px;color:#12305a}
-html #root .hf-plan-preview-title p{margin:0;font-size:13.5px;color:#496680;line-height:1.6}
+html #root .hf-plan-preview-title h2{margin:0;font-size:21px;color:#1F2A2A}
+html #root .hf-plan-preview-title p{margin:0;font-size:13.5px;color:#566360;line-height:1.6}
 html #root .hf-plan-back{align-self:flex-start;padding:8px 14px;min-height:44px;cursor:pointer}
 html #root .hf-schedule-list{display:flex;flex-direction:column;gap:8px}
-html #root .hf-schedule-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-radius:12px;background:#fff;border:1px solid #d4e6f7}
-html #root .hf-schedule-row.is-milestone{border-color:#84b891;background:#f7fcf8}
+html #root .hf-schedule-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-radius:12px;background:#fff;border:1px solid var(--hm-surface-2)}
+html #root .hf-schedule-row.is-milestone{border-color:var(--hm-border);background:#f7fcf8}
 html #root .hf-schedule-meta{display:flex;flex-direction:column;gap:3px;min-width:0}
-html #root .hf-schedule-meta strong{font-size:14px;color:#12305a}
-html #root .hf-schedule-meta span{font-size:13.5px;color:#174a8c;font-weight:600}
-html #root .hf-schedule-meta small{font-size:12px;color:#496680}
+html #root .hf-schedule-meta strong{font-size:14px;color:#1F2A2A}
+html #root .hf-schedule-meta span{font-size:13.5px;color:#1E6F5C;font-weight:600}
+html #root .hf-schedule-meta small{font-size:12px;color:#1E6F5C}
 html #root .hf-schedule-row .hf-chip{min-height:44px;flex:none;font-weight:700;cursor:pointer}
 @media(max-width:480px){
   html #root .hf-plan-launch{flex-direction:column;align-items:stretch}
@@ -716,7 +731,7 @@ html[data-theme="dark"] #root .hf-plan-launch,
 html[data-theme="dark"] #root .hf-dir-box,
 html[data-theme="dark"] #root .hf-plan-card,
 html[data-theme="dark"] #root .hf-plan-preview-head,
-html[data-theme="dark"] #root .hf-schedule-row{background:#152B40;border-color:#26486B;color:#e6eef5}
+html[data-theme="dark"] #root .hf-schedule-row{background:var(--hm-surface-2);border-color:var(--hm-border);color:#F3EFE4}
 html[data-theme="dark"] #root .hf-active-plan-head strong,
 html[data-theme="dark"] #root .hf-plan-launch strong,
 html[data-theme="dark"] #root .hf-plans-hero h2,
@@ -741,4 +756,974 @@ html[data-theme="dark"] #root .hf-track-tabs button{background:#101F2D;border-co
 html[data-theme="dark"] #root .hf-track-tabs button.on{background:#2f6b3f;border-color:#3f8a53;color:#fff}
 html[data-theme="dark"] #root .hf-schedule-row.is-milestone{background:#16332c;border-color:#3f8a53}
 html[data-theme="dark"] #root .hf-schedule-meta span{color:#9fd3f6}
+
+
+/* Achievement & Coach entries: the icon sits beside the title and subtitle, vertically centred like the other home cards.
+   The generic `.home-today-entry span` grid rule used to stack the icon above the text, which left the title off-centre. */
+html #root .app main.main :is(.home-achievement-entry, .home-coach-entry) .home-tasks-head {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+  flex: 1;
+  min-width: 0;
+}
+html #root .app main.main :is(.home-achievement-entry, .home-coach-entry) .home-tasks-head > span:not(.home-today-icon) {
+  display: grid;
+  gap: 3px;
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+html #root .app main.main :is(.home-achievement-entry, .home-coach-entry) .home-tasks-head .home-today-icon {
+  flex: none;
+}
+
+/* Unified coach cards (CoachToday, CoachPanel, CoachWird) */
+html #root .app .goal-coach {
+  margin: 12px 0;
+  padding: 12px;
+  border: 1px solid #C9DCEC;
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+html #root .app .goal-coach-switch {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  min-height: 44px;
+}
+html #root .app .goal-coach-card {
+  padding: 12px;
+  border-radius: 12px;
+  background: #EAF3FC;
+  border: 1px solid #B7D3EA;
+  overflow: hidden;
+}
+html #root .app .goal-coach-card p {
+  margin: 4px 0 10px;
+  line-height: 1.7;
+}
+html #root .app .goal-coach-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+html #root .app .coach-today {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+html #root .app .coach-today-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+html #root .app .coach-today-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+html #root .app .coach-today-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  background: #DBEAF7;
+  color: #20537A;
+  border: 1px solid #A9CCE8;
+}
+html #root .app .coach-today-heading {
+  display: block;
+  font-size: 1.05rem;
+  color: #0F2C44;
+}
+html #root .app .coach-today-sub {
+  display: block;
+  font-size: 0.82rem;
+}
+html #root .app .coach-controls-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+html #root .app .coach-howto-trigger {
+  min-height: 44px;
+}
+html #root .app .coach-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+html #root .app .coach-tabs button {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-variant-numeric: tabular-nums;
+}
+html #root .app .coach-empty-invite {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+html #root .app .coach-activate-btn {
+  min-height: 44px;
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+html #root .app .coach-status-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: #F4F8FC;
+  border: 1px solid #D3E2F0;
+  font-size: 0.86rem;
+  font-variant-numeric: tabular-nums;
+  color: #20537A;
+}
+html #root .app .coach-callout-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #12305a;
+}
+html #root .app .coach-recovery-card {
+  background: #FEF8EA;
+  border-color: #E7C986;
+}
+html #root .app .coach-recovery-card .coach-callout-head {
+  color: #704908;
+}
+html #root .app .coach-quran-card {
+  background: #EDF7F0;
+  border-color: #A6D2B4;
+}
+html #root .app .coach-quran-card .coach-callout-head {
+  color: #1E5431;
+}
+html #root .app .coach-today-title {
+  font-size: 1rem;
+  margin: 4px 0 0;
+}
+html #root .app .coach-today-list {
+  margin: 0;
+  padding-inline-start: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+html #root .app .coach-today-item {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #F4F8FC;
+  border: 1px solid #D3E2F0;
+}
+html #root .app .coach-item-main {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+html #root .app .coach-item-copy {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+html #root .app .coach-item-slot {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 4px;
+  font-size: 0.82rem;
+  color: #20537A;
+  font-variant-numeric: tabular-nums;
+}
+html #root .app .coach-item-slot.is-scheduled {
+  color: #1E5431;
+  font-weight: 600;
+}
+html #root .app .coach-item-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+html #root .app .coach-action-btn {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+html #root .app .coach-deferred-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+html #root .app .coach-deferred-wrap > button {
+  min-height: 44px;
+  align-self: flex-start;
+}
+html #root .app .coach-slots-details {
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: #F4F8FC;
+  border: 1px solid #D3E2F0;
+}
+html #root .app .coach-slots-details summary {
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.9rem;
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+}
+html #root .app .coach-slots-list {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-variant-numeric: tabular-nums;
+}
+html #root .app .coach-slots-list li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 0.85rem;
+  padding-top: 6px;
+  border-top: 1px solid #DCE8F4;
+}
+html #root .app .coach-weekly-report {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+html #root .app .coach-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+@media (min-width: 640px) {
+  html #root .app .coach-kpi-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+html #root .app .coach-kpi-card {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #EAF3FC;
+  border: 1px solid #B7D3EA;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-variant-numeric: tabular-nums;
+}
+html #root .app .coach-kpi-card small {
+  font-size: 0.78rem;
+  color: #4E6E88;
+}
+html #root .app .coach-kpi-card strong {
+  font-size: 1.2rem;
+  color: #0F2C44;
+}
+html #root .app .coach-kpi-card span {
+  font-size: 0.78rem;
+  color: #20537A;
+}
+html #root .app .coach-weekly-recs {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+html[data-theme="dark"] #root .app .goal-coach {
+  border-color: #2B4A68;
+}
+html[data-theme="dark"] #root .app .goal-coach-card {
+  background: #1B3A56;
+  border-color: #3A5F81;
+  color: #F0F6FC;
+}
+html[data-theme="dark"] #root .app .coach-today-icon {
+  background: #26486B;
+  color: #AED3EE;
+  border-color: #3D6488;
+}
+html[data-theme="dark"] #root .app .coach-today-heading {
+  color: #F0F6FC;
+}
+html[data-theme="dark"] #root .app .coach-status-strip,
+html[data-theme="dark"] #root .app .coach-today-item,
+html[data-theme="dark"] #root .app .coach-slots-details {
+  background: #152B40;
+  border-color: #2B4A68;
+  color: #D7E7F5;
+}
+html[data-theme="dark"] #root .app .coach-item-slot {
+  color: #9CC8E8;
+}
+html[data-theme="dark"] #root .app .coach-item-slot.is-scheduled {
+  color: #8FD4A4;
+}
+html[data-theme="dark"] #root .app .coach-recovery-card {
+  background: #332711;
+  border-color: #6B5222;
+}
+html[data-theme="dark"] #root .app .coach-recovery-card .coach-callout-head {
+  color: #F7D78C;
+}
+html[data-theme="dark"] #root .app .coach-quran-card {
+  background: #143022;
+  border-color: #2F6849;
+}
+html[data-theme="dark"] #root .app .coach-quran-card .coach-callout-head {
+  color: #9CE0B2;
+}
+html[data-theme="dark"] #root .app .coach-slots-list li {
+  border-top-color: #26486B;
+}
+html[data-theme="dark"] #root .app .coach-kpi-card {
+  background: #1B3A56;
+  border-color: #3A5F81;
+}
+html[data-theme="dark"] #root .app .coach-kpi-card small {
+  color: #A9C3D8;
+}
+html[data-theme="dark"] #root .app .coach-kpi-card strong {
+  color: #F0F6FC;
+}
+html[data-theme="dark"] #root .app .coach-kpi-card span {
+  color: #9CC8E8;
+}
+
+/* مفاتيح الاختيار في مصحف الحفظ: الضغط أو التحويم لا يمسح لون المفتاح المختار (كان الأبيض يطغى على النص الأبيض). */
+html #root .app :is(.hf-seg,.hf-speeds,.hf-track-tabs) button.on,
+html #root .app :is(.hf-seg,.hf-speeds,.hf-track-tabs) button.on:hover:not(:disabled),
+html #root .app :is(.hf-seg,.hf-speeds,.hf-track-tabs) button.on:active:not(:disabled),
+html #root .app :is(.hf-seg,.hf-speeds,.hf-track-tabs) button.on:focus,
+html #root .app :is(.hf-seg,.hf-speeds,.hf-track-tabs) button[aria-pressed="true"]:not(:disabled),
+html #root .app :is(.hf-seg,.hf-speeds,.hf-track-tabs) button[aria-checked="true"]:not(:disabled){background:#2f6b3f;border-color:#2f6b3f;color:#fff}
+html #root .app :is(.hf-seg,.hf-speeds) button:not(.on):hover:not(:disabled),
+html #root .app :is(.hf-seg,.hf-speeds) button:not(.on):active:not(:disabled){background:#EAF3FC;color:#20537A}
+html[data-theme="dark"] #root .app :is(.hf-seg,.hf-speeds) button:not(.on):hover:not(:disabled),
+html[data-theme="dark"] #root .app :is(.hf-seg,.hf-speeds) button:not(.on):active:not(:disabled){background:#16293A;color:#EAF3FC}
+
+.coach-suggestion-line{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 12px;margin:6px 0;border-radius:12px;background:var(--surface-2,rgba(127,127,127,.08));font-size:.9rem;line-height:1.6}
+.coach-suggestion-line>span{flex:1 1 12rem}
+.home-coach-details{list-style:none;margin:-4px 0 10px;padding:8px 14px;border-radius:12px;background:var(--surface-2,rgba(127,127,127,.08));font-size:.88rem;line-height:1.7;display:grid;gap:2px}
+
+/* Mosques polish (overrides earlier layers) */
+html #root .mosques-radius-custom{display:grid!important;grid-template-columns:1fr auto;grid-template-areas:"label label" "range num";gap:8px 12px}
+html #root .mosques-radius-custom input[type=range]{grid-area:range;min-width:0;width:100%;appearance:auto;-webkit-appearance:auto;background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;height:28px;accent-color:#1d4e72}
+html #root .mosques-radius-custom input[type=number]{grid-area:num}
+html #root .mosques-radius-custom label{grid-area:label}
+html #root .mosques-chip-btn.active,html #root .mosques-chip-btn.active *{color:#fff!important}
+html #root .mosques-radius-group{display:grid!important;grid-template-columns:repeat(4,1fr)!important;gap:8px}html #root .mosques-radius-group .mosques-chip-btn{padding-inline:4px}
+
+/* PR-14/ب: الشبكة تبقى كما هي — لا حذف لبطاقة ولا لقسم.
+   الغرض: توحيد ارتفاع بطاقات الصف الواحد ومحاذاة الوصف ورابط السهم.
+   التوحيد مطلوب فقط حيث يلتف الوصف على سطرين (تحت 768px)؛ فوق كده كل الأوصاف
+   سطر واحد والبطاقات متساوية أصلًا (~145px)، فحجز سطرين هناك كان بيضيف ~27px
+   فراغ لكل بطاقة بلا فايدة. */
+html #root .app main.main .feature-grid {
+  align-items: stretch;
+}
+html #root .app main.main .feature-card .feature-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+html #root .app main.main .feature-card .feature-arrow {
+  bottom: 14px;
+}
+@media (max-width: 767px) {
+  html #root .app main.main .feature-card {
+    min-height: 172px;
+  }
+  html #root .app main.main .feature-card .feature-copy span {
+    min-height: 2.7em;
+    line-height: 1.35;
+    text-wrap: pretty;
+  }
+}
+@media (max-width: 390px) {
+  html #root .app main.main .feature-card {
+    min-height: 164px;
+  }
+  html #root .app main.main .feature-card .feature-copy span {
+    min-height: 2.7em;
+    font-size: 11px;
+  }
+}
+
+/* PR-14/ج: شبكة البطاقات العريضة (القرآن/الحرمين/حاسب نفسك) على الموبايل عمود واحد،
+   فأي وصف بيلف سطر زيادة بيكبّر بطاقته لوحدها (157 مقابل 135 عند 320). هنا الصفوف
+   بتتساوى على أطول بطاقة في الشبكة، فالارتفاع يبقى واحد مهما اختلف لفّ النص. */
+@media (max-width: 750px) {
+  html #root .app main.main .large-grid {
+    grid-auto-rows: 1fr;
+    align-items: stretch;
+  }
+}
+
+/* مفتاح «إخفاء/إظهار النص» في شاشة الحفظ كان شكله واحد في الحالتين، فالمستخدم ما كانش يعرف
+   هل التسميع مفعّل ولا لأ. الحالة المفعّلة بقت ممتلئة وواضحة (تباين > 4.5). */
+html #root .hf-top .hf-icon-btn[aria-pressed="true"],
+html #root .hf-screen .hf-chip[aria-pressed="true"] {
+  background: #1E6F5C !important;
+  color: #fff !important;
+  border-color: #1E6F5C !important;
+}
+html[data-theme="dark"] #root .hf-top .hf-icon-btn[aria-pressed="true"],
+html[data-theme="dark"] #root .hf-screen .hf-chip[aria-pressed="true"] {
+  background: #7AD6B8 !important;
+  color: #16314D !important;
+  border-color: #7AD6B8 !important;
+}
+
+/* hover (ماوس فقط): «التالي» ممتلئ بالأخضر ولازم يفضل ممتلئ في الفاتح (الداكن كان سليم 8.14:1) */
+@media (hover: hover) and (pointer: fine) {
+  html:not([data-theme="dark"]) #root .app .hf-next:hover:not(:disabled) { background-color: #175a4a; }
+}
+/* دليل الأزرار داخل الشرح (مرة واحدة) */
+html #root .hf-legend{list-style:none;margin:10px 0 0;padding:8px 10px;border-radius:12px;background:rgba(30,111,92,.08);text-align:right;font-size:13px;line-height:1.6}
+html #root .hf-legend li{margin:2px 0}
+html #root .hf-legend b{color:#1E6F5C}
+html[data-theme="dark"] #root .hf-legend{background:rgba(122,214,184,.12)}
+html[data-theme="dark"] #root .hf-legend b{color:#7AD6B8}
+
+/* شاشات قصيرة (≤640px ارتفاع): الشرح مع الدليل مضغوط عشان «فهمت» يظهر بدون تمرير داخلي ومنتصف الـscrim يفضل قابل للضغط */
+@media (max-height: 640px) {
+  html #root .hf-tip{padding:8px 12px;margin-bottom:6px}
+  html #root .hf-tip h3{display:none}
+  html #root .hf-tip p{font-size:12.5px;line-height:1.45}
+  html #root .hf-legend{margin-top:6px;padding:5px 8px;font-size:11.5px;line-height:1.45}
+  html #root .hf-legend li{margin:1px 0}
+  html #root .hf-legend-extra{display:none}
+  html #root .hf-tip-ok{margin-top:6px;padding:6px 16px}
+}
+
+/* الإجراءات الثانوية في شاشة الدخول: أزرار صغيرة جنب بعضها، مش كروت كبيرة */
+html #root .hf-secondary .hf-choice{min-height:0;padding:10px 12px;border-radius:12px;font-size:14.5px}
+html #root .hf-secondary .hf-choice span{font-size:14.5px}
+
+/* مجموعة اليوم: أربع بنود بعدّاداتها وزر واحد */
+html #root .hf-day-set{margin-top:10px;padding:10px 12px;border:1px solid #e5e5e5;border-radius:12px;background:#fff}
+html #root .hf-day-set h3{margin:0 0 8px;font-size:14px;color:#2C4A3F}
+html #root .hf-day-set ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+html #root .hf-day-set li{display:flex;align-items:baseline;gap:8px;font-size:14px;color:#222}
+html #root .hf-day-set li span{font-weight:600;white-space:nowrap}
+html #root .hf-day-set li small{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#6B6B6B;font-size:12px}
+html #root .hf-day-set li b{white-space:nowrap;font-weight:600;font-size:12.5px;color:#2C4A3F}
+html[data-theme="dark"] #root .hf-day-set{background:var(--hm-surface);border-color:var(--hm-border)}
+html[data-theme="dark"] #root .hf-day-set h3,html[data-theme="dark"] #root .hf-day-set li b{color:#9FD0BF}
+html[data-theme="dark"] #root .hf-day-set li{color:#F3EFE4}
+html[data-theme="dark"] #root .hf-day-set li small{color:#C9C3B4}
+
+/* سطر واحد هادي للمخارج الجانبية: حفظ حر · مراجعة */
+html #root .hf-mode-line{display:flex;flex-wrap:wrap;align-items:center;gap:2px;margin:10px 0 0;font-size:13.5px;color:#6b6b6b}
+html #root .hf-mode-line .hf-link{font-size:13.5px;padding:4px 2px;min-height:0;color:#1E6F5C}
+html #root .hf-mode-line .hf-mode-dot{opacity:.5}
+html[data-theme="dark"] #root .hf-mode-line{color:#C9C1B2}
+html[data-theme="dark"] #root .hf-mode-line .hf-link{color:#7AD6B8}
+
+/* صف فيه أكتر من مقطع: العدد والآيات، والمقاطع بتتفتح بالضغط */
+html #root .hf-day-set li.hf-day-set-multi{flex-wrap:wrap}
+html #root .hf-day-set-more{background:none;border:0;padding:2px 0;margin:0;font:inherit;font-size:12.5px;color:#1E6F5C;text-decoration:underline;cursor:pointer;text-align:right}
+html #root .hf-day-set-ranges{flex-basis:100%;margin-top:2px;line-height:1.6}
+html[data-theme="dark"] #root .hf-day-set-more{color:#7AD6B8}
+
+/* التاريخ بالحروف جانب حقل التاريخ: الحقل الأصلي بيتبع لغة المتصفح وممكن يتقري قلبه */
+html #root .qm-date-text{display:block;margin-top:2px;font-size:12.5px;color:#6b6b6b}
+html[data-theme="dark"] #root .qm-date-text{color:#C9C3B4}
+
+/* شاشة الدخول: زرّان جانب بعض، وتحتهما صف «خططي». مفيش حاجة تانية. */
+html #root .hf-entry-body.hf-entry-min{justify-content:center;flex:1 1 auto;min-height:0;padding:12px 0}
+html #root .hf-start-group{display:flex;flex-direction:column;gap:12px;width:100%}
+html #root .hf-two{display:flex;gap:10px;width:100%}
+html #root .hf-two .hf-big{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:34px 10px;min-height:132px;border:1px solid #dcdcdc;border-radius:16px;background:#fff;color:#1E6F5C;cursor:pointer}
+html #root .hf-two .hf-big strong{font-size:26px;font-weight:700;color:#174F41}
+html #root .hf-two .hf-big small{font-size:12.5px;color:#6b6b6b;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html[data-theme="dark"] #root .hf-two .hf-big{background:var(--hm-surface);border-color:var(--hm-border);color:#9FD0BF}
+html[data-theme="dark"] #root .hf-two .hf-big strong{color:#9FD0BF}
+html[data-theme="dark"] #root .hf-two .hf-big small{color:#C9C3B4}
+
+/* ---------- Location Quick Setup Pop-up (Light & Dark, zero !important) ---------- */
+@keyframes locModalSpin {
+  to { transform: rotate(360deg); }
+}
+
+html .loc-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  background: rgba(15, 31, 44, 0.52);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+@media (max-width: 540px) {
+  html .loc-modal-backdrop {
+    align-items: flex-end;
+    padding: 0;
+  }
+}
+
+html .loc-modal-card {
+  width: 100%;
+  max-width: 440px;
+  max-height: min(86vh, 660px);
+  overflow-y: auto;
+  background: #FFFFFF;
+  color: #162B3A;
+  border: 1px solid #D7E5F0;
+  border-radius: 22px;
+  padding: 18px 18px 20px;
+  box-shadow: 0 20px 50px rgba(15, 31, 44, 0.24);
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+@media (max-width: 540px) {
+  html .loc-modal-card {
+    max-width: none;
+    border-radius: 24px 24px 0 0;
+    border-bottom: 0;
+    padding: 18px 16px calc(22px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+html .loc-modal-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+html .loc-modal-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+}
+
+html .loc-modal-badge {
+  width: 42px;
+  height: 42px;
+  flex: none;
+  border-radius: 14px;
+  background: #E4F2EE;
+  color: #146B57;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+html .loc-modal-title-wrap h2 {
+  margin: 0;
+  font-size: 16.5px;
+  font-weight: 700;
+  color: #122E3D;
+  line-height: 1.35;
+}
+
+html .loc-modal-subtitle {
+  margin: 2px 0 0;
+  font-size: 12.5px;
+  color: #546F82;
+  line-height: 1.4;
+}
+
+html .loc-modal-close {
+  width: 34px;
+  height: 34px;
+  flex: none;
+  border-radius: 10px;
+  border: 1px solid #DCE7F0;
+  background: #F5F9FC;
+  color: #466175;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+html .loc-modal-primary {
+  width: 100%;
+  min-height: 48px;
+  padding: 11px 16px;
+  border: 0;
+  border-radius: 14px;
+  background: #146B57;
+  color: #FFFFFF;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  cursor: pointer;
+  box-shadow: 0 6px 16px rgba(20, 107, 87, 0.24);
+}
+
+html .loc-modal-primary:disabled {
+  opacity: 0.72;
+  cursor: wait;
+}
+
+html .loc-modal-spin {
+  animation: locModalSpin 0.9s linear infinite;
+}
+
+html .loc-modal-waiting {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #EDF6FC;
+  border: 1px solid #C8E0F2;
+  color: #1D4E6F;
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+html .loc-modal-issue {
+  padding: 12px 13px;
+  border-radius: 14px;
+  background: #FFF8EB;
+  border: 1px solid #F0D29A;
+  color: #5A3B0E;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+html .loc-modal-issue-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13.5px;
+  color: #7A4B08;
+}
+
+html .loc-modal-issue-body {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: #634419;
+}
+
+html .loc-modal-issue-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+html .loc-modal-issue-btn {
+  min-height: 36px;
+  padding: 7px 12px;
+  border-radius: 10px;
+  border: 1px solid #E3C284;
+  background: #FFFFFF;
+  color: #5A3B0E;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+html .loc-modal-issue-btn.primary {
+  background: #B96D12;
+  border-color: #B96D12;
+  color: #FFFFFF;
+}
+
+html .loc-modal-divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #627B8E;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+html .loc-modal-divider::before,
+html .loc-modal-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: #E2ECF3;
+}
+
+html .loc-modal-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+html .loc-modal-input-wrap {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+}
+
+html .loc-modal-search-icon {
+  position: absolute;
+  inset-inline-start: 12px;
+  color: #6B8294;
+  pointer-events: none;
+}
+
+html .loc-modal-input-wrap input {
+  width: 100%;
+  min-height: 42px;
+  padding: 9px 12px;
+  padding-inline-start: 36px;
+  border-radius: 12px;
+  border: 1px solid #CFE0EC;
+  background: #F7FAFD;
+  color: #162B3A;
+  font: inherit;
+  font-size: 14px;
+}
+
+html .loc-modal-input-wrap input:focus {
+  outline: 2px solid rgba(20, 107, 87, 0.25);
+  border-color: #146B57;
+  background: #FFFFFF;
+}
+
+html .loc-modal-search-btn {
+  min-height: 42px;
+  padding: 0 14px;
+  border-radius: 12px;
+  border: 1px solid #C8DDE8;
+  background: #EAF4F1;
+  color: #146B57;
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+html .loc-modal-search-msg {
+  margin: 0;
+  font-size: 12.5px;
+  color: #8A5314;
+}
+
+html .loc-modal-results {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+html .loc-modal-city-btn {
+  width: 100%;
+  min-height: 42px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  border: 1px solid #E3EDF4;
+  background: #F9FCFE;
+  color: #183244;
+  font: inherit;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-align: start;
+  cursor: pointer;
+}
+
+html .loc-modal-city-btn:hover {
+  border-color: #B4D7CC;
+  background: #EEF8F4;
+}
+
+html .loc-modal-city-pin {
+  color: #146B57;
+  flex: none;
+}
+
+html .loc-modal-city-name {
+  font-weight: 600;
+}
+
+html .loc-modal-city-country {
+  margin-inline-start: auto;
+  font-size: 12px;
+  color: #5E778A;
+}
+
+html .loc-modal-empty {
+  padding: 12px;
+  text-align: center;
+  font-size: 12.5px;
+  color: #627B8E;
+}
+
+/* Dark theme */
+html[data-theme="dark"] .loc-modal-backdrop {
+  background: rgba(5, 11, 17, 0.72);
+}
+
+html[data-theme="dark"] .loc-modal-card {
+  background: #172736;
+  color: #EDF4FA;
+  border-color: #2A4359;
+  box-shadow: 0 24px 56px rgba(0, 0, 0, 0.55);
+}
+
+html[data-theme="dark"] .loc-modal-badge {
+  background: rgba(122, 214, 184, 0.14);
+  color: #7AD6B8;
+}
+
+html[data-theme="dark"] .loc-modal-title-wrap h2 {
+  color: #F3F8FC;
+}
+
+html[data-theme="dark"] .loc-modal-subtitle {
+  color: #9EB7CB;
+}
+
+html[data-theme="dark"] .loc-modal-close {
+  background: #203447;
+  border-color: #324E67;
+  color: #C4D8E8;
+}
+
+html[data-theme="dark"] .loc-modal-primary {
+  background: #1F8A6E;
+  color: #FFFFFF;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+}
+
+html[data-theme="dark"] .loc-modal-waiting {
+  background: rgba(124, 186, 232, 0.12);
+  border-color: rgba(124, 186, 232, 0.28);
+  color: #C7E3F8;
+}
+
+html[data-theme="dark"] .loc-modal-issue {
+  background: rgba(217, 152, 46, 0.14);
+  border-color: rgba(236, 183, 89, 0.38);
+  color: #F6DFAF;
+}
+
+html[data-theme="dark"] .loc-modal-issue-head {
+  color: #FAD385;
+}
+
+html[data-theme="dark"] .loc-modal-issue-body {
+  color: #EEDBB3;
+}
+
+html[data-theme="dark"] .loc-modal-issue-btn {
+  background: #23384A;
+  border-color: rgba(236, 183, 89, 0.42);
+  color: #F7E4BD;
+}
+
+html[data-theme="dark"] .loc-modal-issue-btn.primary {
+  background: #C97A1B;
+  border-color: #C97A1B;
+  color: #FFFFFF;
+}
+
+html[data-theme="dark"] .loc-modal-divider {
+  color: #93AEC2;
+}
+
+html[data-theme="dark"] .loc-modal-divider::before,
+html[data-theme="dark"] .loc-modal-divider::after {
+  background: #294156;
+}
+
+html[data-theme="dark"] .loc-modal-search-icon {
+  color: #8CA9BE;
+}
+
+html[data-theme="dark"] .loc-modal-input-wrap input {
+  background: #101E2B;
+  border-color: #2D4961;
+  color: #F0F6FC;
+}
+
+html[data-theme="dark"] .loc-modal-input-wrap input:focus {
+  border-color: #7AD6B8;
+  outline-color: rgba(122, 214, 184, 0.22);
+  background: #122230;
+}
+
+html[data-theme="dark"] .loc-modal-search-btn {
+  background: rgba(122, 214, 184, 0.16);
+  border-color: rgba(122, 214, 184, 0.32);
+  color: #8EE2C5;
+}
+
+html[data-theme="dark"] .loc-modal-search-msg {
+  color: #F3C47A;
+}
+
+html[data-theme="dark"] .loc-modal-city-btn {
+  background: #1D3143;
+  border-color: #2C465E;
+  color: #EEF5FB;
+}
+
+html[data-theme="dark"] .loc-modal-city-btn:hover {
+  background: #233C51;
+  border-color: #4D8D7B;
+}
+
+html[data-theme="dark"] .loc-modal-city-pin {
+  color: #7AD6B8;
+}
+
+html[data-theme="dark"] .loc-modal-city-country {
+  color: #99B4C8;
+}
+
+html[data-theme="dark"] .loc-modal-empty {
+  color: #93AEC2;
+}
 

@@ -1,8 +1,7 @@
 import type {CapacitorConfig} from '@capacitor/cli';
 
 // إعداد تطبيق الأندرويد (Capacitor): يغلّف نفس بناء Vite داخل WebView أصلي.
-// بناء الويب للتطبيق: VITE_BOOKS_FROM_SUPABASE=true npm run build
-// ثم: npm run build && npx cap sync android
+// بناء الويب للتطبيق: npm run build:android
 const config: CapacitorConfig = {
   appId: 'com.alrabbaniyoon.app',
   // الاسم كما يظهر تحت الأيقونة على الشاشة الرئيسية

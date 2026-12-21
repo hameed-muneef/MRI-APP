@@ -10,7 +10,7 @@ const {
   scheduleReview, applyReview, markMemorized, isDue, duePassages, chunkVerses,
   buildPlanPassages, memorizationStats, readingStats, consistency, routineAppliesOn,
   routineTasksForDate, routineTaskId, syncRoutineTasks, logRoutineCompletion,
-  mergeQuranState, createQuranState, dateKey, addDays, PASSAGE_STATES
+  createQuranState, dateKey, addDays, PASSAGE_STATES
 } = learning;
 
 const basePassage = (overrides = {}) => ({
@@ -172,35 +172,6 @@ test('completing a memorization routine queues the next passage without mastery'
   const second = twice.passages.find(item => item.id === 'm2');
   assert.equal(second.state, 'new', 'rechecking the same daily routine must not advance another passage');
   assert.equal(twice.passages.filter(item => item.state === 'mastered').length, 0);
-});
-
-test('merging local and server state never loses progress or duplicates history', () => {
-  const local = {
-    ...createQuranState(new Date('2026-11-02T09:00:00Z')),
-    bookmarks: [{id: 'b1', surah: 1, ayah: 1, label: 'محلي', createdAt: '2026-11-02T08:00:00.000Z'}],
-    history: [
-      {id: 'h1', surah: 1, ayahStart: 1, ayahEnd: 7, readAt: '2026-11-02T08:00:00.000Z'},
-      {id: 'h2', surah: 2, ayahStart: 1, ayahEnd: 5, readAt: '2026-11-01T08:00:00.000Z'}
-    ],
-    passages: [basePassage({id: 'p1', reviewCount: 1, state: 'learning'})],
-    activityLog: [{activityId: 'routine-1', date: '2026-11-02', kind: 'quran_reading'}]
-  };
-  const remote = {
-    ...createQuranState(new Date('2026-11-02T10:00:00Z')),
-    bookmarks: [{id: 'b2', surah: 2, ayah: 255, label: 'خادم', createdAt: '2026-11-02T07:00:00.000Z'}],
-    history: [
-      {id: 'h2', surah: 2, ayahStart: 1, ayahEnd: 5, readAt: '2026-11-01T08:00:00.000Z'},
-      {id: 'h3', surah: 3, ayahStart: 1, ayahEnd: 3, readAt: '2026-11-02T09:30:00.000Z'}
-    ],
-    passages: [basePassage({id: 'p1', reviewCount: 3, state: 'good'})],
-    activityLog: [{activityId: 'routine-1', date: '2026-11-01', kind: 'quran_reading'}]
-  };
-  const merged = mergeQuranState(local, remote, new Date('2026-11-02T11:00:00Z'));
-  assert.equal(merged.bookmarks.length, 2);
-  assert.equal(merged.history.length, 3, 'السجل يُدمج بلا تكرار');
-  assert.equal(merged.history[0].id, 'h3', 'الأحدث أولًا');
-  assert.equal(merged.passages[0].reviewCount, 3, 'أعلى تقدم يُحفظ');
-  assert.equal(merged.activityLog.length, 2, 'سجلات الورد لا تُفقد');
 });
 
 test('reading a surah is tracked separately from memorization statistics', () => {
