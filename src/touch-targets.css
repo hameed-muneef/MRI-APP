@@ -127,3 +127,22 @@ html:root:root:root:root:root:root:root:root:root:root:root:root:root #root .app
 html:root:root:root:root:root:root:root:root:root:root:root:root:root #root .app.app :is(.mosques-radius-custom input, .mosques-radius-num-wrap input) {
   min-width: 0 !important;
 }
+
+/* WCAG 2.5.5 (Target Size): the shared controls — .icon-btn (34px), .soft-btn (38px),
+   .primary (42px), and the two modal close buttons (34/40px) — keep their painted size
+   and get a 44×44 hit area from a centred, invisible ::after overlay. The overlay belongs
+   to the button's own box, so a tap anywhere in it activates that control. Where a parent
+   clips overflow the overlay is clipped with it: the visible face never moves. */
+html:root:root:root:root:root:root:root:root:root:root:root:root:root #root .app.app :is(.icon-btn, .soft-btn, .primary, .ux-sheet-close, .loc-modal-close) {
+  position: relative;
+}
+html:root:root:root:root:root:root:root:root:root:root:root:root:root #root .app.app :is(.icon-btn, .soft-btn, .primary, .ux-sheet-close, .loc-modal-close)::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100%, 44px);
+  height: max(100%, 44px);
+  transform: translate(-50%, -50%);
+  border-radius: inherit;
+}

@@ -1,7 +1,8 @@
-import {useEffect, type ReactNode} from 'react';
+import {useEffect, useRef, type ReactNode} from 'react';
 import {createPortal} from 'react-dom';
 import {X} from 'lucide-react';
 import {useBackHandler} from '../navigation/useBackHandler';
+import {useFocusTrap} from '../navigation/useFocusTrap';
 import {useLocale} from '../i18n/locale';
 
 export interface BottomSheetProps {
@@ -14,6 +15,8 @@ export interface BottomSheetProps {
 export default function BottomSheet({open, title, onClose, children}: BottomSheetProps) {
   const isEn = useLocale() === 'en';
   useBackHandler(onClose, open);
+  const dialog = useRef<HTMLDivElement>(null);
+  useFocusTrap(dialog, open);
 
   useEffect(() => {
     if (!open) return;
@@ -36,6 +39,8 @@ export default function BottomSheet({open, title, onClose, children}: BottomShee
       role="presentation"
     >
       <div
+        ref={dialog}
+        tabIndex={-1}
         className="ux-sheet"
         dir={isEn ? 'ltr' : 'rtl'}
         role="dialog"
