@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Check, Crown, Loader2, RefreshCw, ShieldCheck, Sparkles, X } from 'lucide-react';
 import {
+  isSubscriptionEnforced,
   loadPlans,
   refreshEntitlement,
   startPurchase,
   type BasePlanId,
+  type BillingFailure,
   type BillingPlan,
   type PurchaseOutcome,
 } from './billing';
@@ -136,6 +138,31 @@ const MESSAGE_EN: Partial<Record<PurchaseOutcome, string>> = {
   error: 'Unable to complete the purchase right now. Please check your connection and try again.',
 };
 
+// رسائل الفشل منفصلة عن الشراء نفسه: «لا توجد باقة» ليست «تحقق من الاتصال»، و«لم يُخصم شيء» صريحة.
+const FAILURE_AR: Record<BillingFailure, string> = {
+  no_products: 'الاشتراك غير متاح لحسابك في Google Play حاليًا، ولم يُخصم منك أي مبلغ.',
+  unavailable: 'متجر Google Play غير متاح على هذا الجهاز الآن. لم يُخصم منك أي مبلغ.',
+  error: 'تعذّر الوصول إلى Google Play. لم يُخصم منك أي مبلغ، ويمكنك المحاولة لاحقًا.',
+};
+
+const FAILURE_EN: Record<BillingFailure, string> = {
+  no_products: 'This subscription is not available for your Google Play account yet. You have not been charged.',
+  unavailable: 'Google Play is not available on this device right now. You have not been charged.',
+  error: 'Could not reach Google Play. You have not been charged, and you can try again later.',
+};
+
+const CONFIRMING_AR = 'سُجّل الشراء، وجارٍ تأكيده من Google Play. تُفتح المزايا تلقائيًا عند التأكيد.';
+const CONFIRMING_EN = 'Your purchase was recorded and is being confirmed by Google Play. Features unlock automatically once it is confirmed.';
+
+const RESTORE_AR = {
+  restored: 'تمت استعادة اشتراكك من حساب Google Play بنجاح.',
+  none: 'لا يوجد اشتراك فعّال مرتبط بحساب Google Play الحالي. لم يتغيّر شيء.',
+};
+const RESTORE_EN = {
+  restored: 'Your Google Play subscription has been restored.',
+  none: 'No active subscription was found for this Google Play account. Nothing changed.',
+};
+
 export default function SubscriptionPrompt({
   reason = 'general',
   onClose,
@@ -146,7 +173,9 @@ export default function SubscriptionPrompt({
   const locale = useLocale();
   const isEn = locale === 'en';
   const nativeAndroid = isAndroidNative();
+  const enforced = isSubscriptionEnforced();
   const [plans, setPlans] = useState<BillingPlan[]>([]);
+  const [plansFailure, setPlansFailure] = useState<BillingFailure | null>(null);
   const [loadingPlans, setLoadingPlans] = useState(true);
   const [selectedPlanId, setSelectedPlanId] = useState<BasePlanId | null>(null);
   const [busy, setBusy] = useState(false);
@@ -154,10 +183,12 @@ export default function SubscriptionPrompt({
 
   const fetchPlans = useCallback(async () => {
     setLoadingPlans(true);
-    const loaded = await loadPlans();
+    const result = await loadPlans();
+    const loaded = result.status === 'ok' ? result.plans : [];
     const valid = loaded.filter((p) => Boolean(p.basePlanId && p.price?.trim()));
     const sorted = sortPlansForDisplay(valid);
     setPlans(sorted);
+    setPlansFailure(result.status === 'ok' ? (sorted.length ? null : 'no_products') : result.status);
     setSelectedPlanId((current) => {
       if (current && sorted.some((p) => p.basePlanId === current)) return current;
       return sorted[0]?.basePlanId ?? null;
@@ -166,13 +197,16 @@ export default function SubscriptionPrompt({
   }, []);
 
   useEffect(() => {
+    if (!enforced) return;
     let live = true;
     setLoadingPlans(true);
-    void loadPlans().then((loaded) => {
+    void loadPlans().then((result) => {
       if (!live) return;
+      const loaded = result.status === 'ok' ? result.plans : [];
       const valid = loaded.filter((p) => Boolean(p.basePlanId && p.price?.trim()));
       const sorted = sortPlansForDisplay(valid);
       setPlans(sorted);
+      setPlansFailure(result.status === 'ok' ? (sorted.length ? null : 'no_products') : result.status);
       setSelectedPlanId((current) => {
         if (current && sorted.some((p) => p.basePlanId === current)) return current;
         return sorted[0]?.basePlanId ?? null;
@@ -182,12 +216,16 @@ export default function SubscriptionPrompt({
     return () => {
       live = false;
     };
-  }, []);
+  }, [enforced]);
 
   const selectedPlan = useMemo(
     () => plans.find((p) => p.basePlanId === selectedPlanId) ?? plans[0] ?? null,
     [plans, selectedPlanId],
   );
+
+  // لا بيع ولا استعادة حين لا يكون الاشتراك مفعّلًا في هذا البناء (مرحلة التجربة أو الويب).
+  // الحارس الثاني في startPurchase يمنع أي نداء إلى Play، وهذا يمنع ظهور الواجهة أصلًا.
+  if (!enforced) return null;
 
   const copyMap = isEn ? REASON_COPY_EN : REASON_COPY_AR;
   const copy = copyMap[reason] ?? copyMap.general;
@@ -198,21 +236,28 @@ export default function SubscriptionPrompt({
     setBusy(true);
     setMsg('');
     const outcome = await startPurchase(id);
-    setMsg(messages[outcome] ?? '');
+    if (outcome === 'purchased') {
+      // الدفع وحده ليس دليلًا: نعرض «مفعّل» فقط بعد أن يؤكد التحقق أن الصلاحية سارية فعلًا.
+      const confirmed = await refreshEntitlement();
+      const premium = confirmed.status === 'ok' && confirmed.entitlement.tier === 'premium';
+      setMsg(premium ? (messages.purchased ?? '') : (isEn ? CONFIRMING_EN : CONFIRMING_AR));
+    } else {
+      setMsg(messages[outcome] ?? '');
+    }
     setBusy(false);
   };
 
   const restore = async () => {
     setBusy(true);
     setMsg('');
-    const ent = await refreshEntitlement();
-    setMsg(
-      ent === null
-        ? (messages.error ?? '')
-        : ent.tier === 'premium'
-          ? (isEn ? 'Your Google Play subscription has been restored.' : 'تمت استعادة اشتراكك من حساب Google Play بنجاح.')
-          : (isEn ? 'No active subscription was found for this Google Play account.' : 'لا يوجد اشتراك فعّال مرتبط بحساب Google Play الحالي.'),
-    );
+    const result = await refreshEntitlement();
+    if (result.status === 'ok') {
+      setMsg(result.entitlement.tier === 'premium'
+        ? (isEn ? RESTORE_EN.restored : RESTORE_AR.restored)
+        : (isEn ? RESTORE_EN.none : RESTORE_AR.none));
+    } else {
+      setMsg(isEn ? FAILURE_EN[result.status] : FAILURE_AR[result.status]);
+    }
     setBusy(false);
   };
 
@@ -298,9 +343,7 @@ export default function SubscriptionPrompt({
         <div className="sub-plans-state is-empty" role="status">
           <span>
             {nativeAndroid
-              ? (isEn
-                  ? 'Unable to load current prices from Google Play right now. Please check your connection and try again.'
-                  : 'تعذر تحميل الأسعار الحالية من Google Play حاليًا. تحقق من الاتصال ثم أعد المحاولة.')
+              ? (isEn ? FAILURE_EN[plansFailure ?? 'error'] : FAILURE_AR[plansFailure ?? 'error'])
               : (isEn
                   ? 'Live plans and local-currency pricing are loaded directly from Google Play inside the Android app.'
                   : 'تُعرض الباقات والأسعار تلقائيًا بعملتك المحلية من Google Play داخل تطبيق الأندرويد.')}

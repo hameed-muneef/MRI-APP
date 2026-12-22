@@ -272,6 +272,9 @@ export default function SettingsView({state, onReplace, notify, onOpenProfile, o
         <div className="settings-section-stack">
           <LanguagePanel/>
 
+          {/* كارت الاشتراك يظهر فقط حين يكون البيع مفعّلًا في هذا البناء. في مرحلة التجربة
+              كل المزايا مفتوحة للجميع، ولا يُعرض أي شيء يوحي بوجود اشتراك أو شراء. */}
+          {entitlement.enforced && (
           <section className="panel sub-settings-card" aria-label={isEn ? 'Al-Rabbaniyyun Plus' : 'باقة الربانيون بلس'}>
             <div className="sub-settings-row">
               <div>
@@ -300,6 +303,7 @@ export default function SettingsView({state, onReplace, notify, onOpenProfile, o
               <SubscriptionPrompt reason="general" onClose={() => setShowPlusModal(false)} />
             )}
           </section>
+          )}
 
           <CoachSettingsSection coachSettings={state.coachSettings} onCoachSettings={coachSettings => onReplace({...state, coachSettings})}/>
           {!LOCAL_ONLY && onOpenProfile && (

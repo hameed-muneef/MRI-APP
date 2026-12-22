@@ -6,6 +6,7 @@ import {goalPeriodKey} from '../../goal-plan';
 import {localDateKey} from '../../day-tracking';
 import {monthDays,scheduleMonthlyTask,moveMonthlyTask} from '../../weekly-planning';
 import {hijriDate} from '../../hijri';
+import {useHijriOffset} from '../../hijri-offset';
 import {uid} from '../../id';
 import {useEntitlement} from '../../subscription/useEntitlement';
 import {canUseLongTermPlanners} from '../../subscription/gates';
@@ -46,6 +47,7 @@ export default function MonthlyPlanner({tasks,onTasks,taskSchedules,onTaskSchedu
   const isEn=locale==='en';
   const numLocale=isEn?'en-US':'ar-EG-u-nu-latn';
   const entitlement=useEntitlement();
+  const hijriOffset=useHijriOffset();
   const allowed=canUseLongTermPlanners(entitlement.premium,entitlement.enforced);
   const [showPlans,setShowPlans]=useState(false);
   const [monthKey,setMonthKey]=useState(()=>goalPeriodKey('monthly'));
@@ -127,8 +129,8 @@ export default function MonthlyPlanner({tasks,onTasks,taskSchedules,onTaskSchedu
     onTasks(tasks.filter(item=>item.id!==taskId));
     removeTaskAlert(taskId);
   };
-  const hijriStart=hijriDate(days[0],locale);
-  const hijriEnd=hijriDate(days[days.length-1],locale);
+  const hijriStart=hijriDate(days[0],locale,hijriOffset);
+  const hijriEnd=hijriDate(days[days.length-1],locale,hijriOffset);
 
   return <div className="weekly-planner">
     <div className="page-intro">

@@ -25,7 +25,7 @@ import {goalStepCompletionKey, goalSteps, type Goal} from '../../goal-plan';
 import type {CourseCoach} from '../../coach/course';
 import type {WirdWithCoach} from '../../coach/habit';
 import type {NeglectedGoalAlert, OverdueTaskAlert, ReflectionNote, SeasonalPrompt} from '../../coach/motivator';
-import type {CoachSettings} from '../../coach/types';
+import {resolveHijriOffset, type CoachSettings} from '../../coach/types';
 import {notifyNativePrefsChanged} from '../../notifications/native-prayer-scheduler';
 import type {MemorizationPassage} from '../../quran/types';
 import {everyAyahUrl} from '../../quran/ayah-audio';
@@ -143,7 +143,7 @@ export default function HomeView({
 
   const dateObj = currentDate ? new Date(`${currentDate}T12:00:00`) : new Date();
   const ayah = dailyAyah(dateObj);
-  const hijri = hijriDate(dateObj, locale, coachSettings?.hijriOffsetDays ?? 0);
+  const hijri = hijriDate(dateObj, locale, resolveHijriOffset(coachSettings));
   const gregorian = new Intl.DateTimeFormat(isEn ? 'en-US' : 'ar-EG-u-nu-latn', {
     weekday: 'short',
     day: 'numeric',

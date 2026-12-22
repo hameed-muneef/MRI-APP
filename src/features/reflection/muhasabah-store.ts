@@ -1,4 +1,4 @@
-import {hijriDate} from '../../hijri';
+import {hijriDateWithOffset} from '../../hijri-offset';
 
 export type HeartMoodId = 'serene' | 'grateful' | 'striving' | 'tired' | 'repentant';
 
@@ -316,7 +316,7 @@ export function formatReflectionDateAr(dateStr: string, locale?: 'ar' | 'en'): s
   try {
     const intlLocale = loc === 'en' ? 'en-US' : 'ar-EG-u-nu-latn';
     const weekday = new Intl.DateTimeFormat(intlLocale, {weekday: 'long'}).format(d);
-    const hijri = hijriDate(d, loc);
+    const hijri = hijriDateWithOffset(d, loc);
     const gregorian = new Intl.DateTimeFormat(intlLocale, {day: 'numeric', month: 'short'}).format(d);
     return hijri ? `${weekday} · ${hijri} (${gregorian})` : `${weekday} · ${gregorian}`;
   } catch {

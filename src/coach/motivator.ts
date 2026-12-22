@@ -15,7 +15,7 @@ import type { Task, TaskSchedule, Wird } from '../app-state';
 import type { DayPlan } from '../DayPlanner';
 import { localDateKey, type DayRecords } from '../day-tracking';
 import { daysToGoal, goalPeriodKey, goalStepCompleted, goalSteps, type Goal } from '../goal-plan';
-import { hijriDate, hijriParts, isProhibitedFastingHijri, type HijriOffsetDays } from '../hijri';
+import { clampHijriOffset, hijriDate, hijriParts, isProhibitedFastingHijri, type HijriOffsetDays } from '../hijri';
 import type { MasteryStateRoot } from '../quran-mastery/types';
 import type { MemorizationPassage } from '../quran/types';
 import { isTaskDone } from '../task-periods';
@@ -764,7 +764,7 @@ export function detectSeasonalPrompts(
 ): SeasonalPrompt[] {
   const dateKey = localDateKey(now);
   const weekday = now.getDay(); // 0=Sun, 1=Mon, 2=Tue, 3=Wed, 4=Thu, 5=Fri, 6=Sat
-  const offsetDays = options.hijriOffsetDays ?? 0;
+  const offsetDays = clampHijriOffset(options.hijriOffsetDays ?? 0);
   const allowSunnahFasting = options.preferences?.sunnahFasting ?? true;
   const allowMajorSeasons = options.preferences?.majorSeasons ?? true;
   const allowFriday = (options.preferences?.majorSeasons ?? true) || (options.preferences?.worshipReminders ?? true);
