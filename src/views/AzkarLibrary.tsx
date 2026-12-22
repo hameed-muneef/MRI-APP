@@ -7,6 +7,7 @@ import type {AzkarAsset, AzkarCategory} from '../azkar/types';
 import {emitAchievement, makeEntry} from '../achievement/log';
 import {dayKey} from '../achievement/dates';
 import {loadAzkar, azkarAudioUrl, azkarAudioFallbackUrls, resetAzkarCache} from '../azkar/content';
+import {azkarSummaryText, azkarTotals} from '../azkar/summary';
 import {useLocale} from '../i18n/locale';
 
 type Lang = 'ar' | 'en' | 'tr';
@@ -55,6 +56,8 @@ export default function AzkarLibrary() {
   }, [counts]);
 
   const categories: AzkarCategory[] = asset ? asset[lang] : [];
+  // الأعداد من البيانات نفسها، مش مكتوبة بالإيد.
+  const totals = useMemo(() => azkarTotals(categories), [categories]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -128,11 +131,7 @@ export default function AzkarLibrary() {
       <div>
         <span className="eyebrow">{isEn ? "Hisn al-Muslim — Sheikh Sa'eed Al-Qahtani" : 'حصن المسلم — الشيخ سعيد القحطاني'}</span>
         <h2>{isEn ? 'Adhkar' : 'أذكار'}</h2>
-        <p className="muted">
-          {isEn
-            ? '132 categories, 185 authentic adhkar & duas. Audio plays in the background and continues automatically through each category.'
-            : '132 فئة، 185 ذكرًا ودعاءً. الصوت يعمل في الخلفية وينتقل تلقائيًا عبر أذكار الفئة.'}
-        </p>
+        <p className="muted">{azkarSummaryText(totals, isEn)}</p>
       </div>
       <div className="azkar-controls">
         <div className="azkar-lang" role="group" aria-label={isEn ? 'Adhkar text language' : 'لغة نص الأذكار'}>
