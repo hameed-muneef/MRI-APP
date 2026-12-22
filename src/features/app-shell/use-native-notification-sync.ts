@@ -3,7 +3,7 @@
 // المواقيت أو المهام أو عند عودة التطبيق من الخلفية.
 import {useEffect, useRef} from 'react';
 import type {User} from '@supabase/supabase-js';
-import type {State} from '../../app-state';
+import {today, type State} from '../../app-state';
 import type {Goal} from '../../goal-plan';
 import {LOCAL_ONLY} from '../../config';
 import {subscribeCentralLocation} from '../../lib/location-store';
@@ -27,14 +27,14 @@ export function useNativeNotificationSync({user, state, goals, locatedPrayers, m
     tasks: state.tasks,
     goals,
     taskSchedules: state.taskSchedules ?? {},
-    dayPlan: state.dayPlan,
+    dayPlan: state.dayPlans?.[today()],
     prayers: mergedTaskPrayers,
   });
   latestTaskContextRef.current = {
     tasks: state.tasks,
     goals,
     taskSchedules: state.taskSchedules ?? {},
-    dayPlan: state.dayPlan,
+    dayPlan: state.dayPlans?.[today()],
     prayers: mergedTaskPrayers,
   };
   const lastSyncContextRef = useRef<{ signature: string; atMs: number } | null>(null);
@@ -108,5 +108,5 @@ export function useNativeNotificationSync({user, state, goals, locatedPrayers, m
       window.clearInterval(rolloverCheck);
       cleanupResume?.();
     };
-  }, [state.prayerLocation, state.prayers, locatedPrayers.prayers, state.taskSchedules, state.tasks, goals, state.dayPlan, state.quran?.passages, state.coachSettings, user?.id]);
+  }, [state.prayerLocation, state.prayers, locatedPrayers.prayers, state.taskSchedules, state.tasks, goals, state.dayPlans, state.quran?.passages, state.coachSettings, user?.id]);
 }

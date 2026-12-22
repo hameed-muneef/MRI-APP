@@ -178,6 +178,53 @@
   cursor: not-allowed;
 }
 
+/* تاريخ الخطة: اليوم / نسخ خطة يوم سابق */
+#root .app .day-plan-date-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+#root .app .day-plan-date-actions .soft-btn {
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+#root .app .day-plan-carry-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+#root .app .day-plan-state-notes {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 16px;
+}
+
+#root .app .day-plan-note,
+#root .app .day-plan-empty {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px dashed #cfdbd3;
+  background: #fbfaf6;
+  color: #55675f;
+  font-size: 13px;
+  line-height: 1.75;
+}
+
+#root .app .day-plan-empty {
+  border-style: solid;
+  border-color: #d5dfd7;
+  background: #fffdf9;
+  color: #3c5148;
+  font-weight: 600;
+}
+
 /* بطاقة النية ووقفة الفجر */
 #root .app .intention-card {
   border: 1px solid #234739;

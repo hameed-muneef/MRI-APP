@@ -69,7 +69,7 @@ export const storedStateSchema=obj({
    wisdomHistory:z.array(str).optional(),
    favoriteWisdomIds:z.array(str).optional(),
  }).optional(),
- taskSchedules:rec(schedule).optional(),dayPlan:dayPlan.optional(),dayRecords:rec(dayRecord).optional(),
+ taskSchedules:rec(schedule).optional(),dayPlan:dayPlan.optional(),dayPlans:rec(dayPlan).optional(),dayPlanMigration:num.optional(),dayRecords:rec(dayRecord).optional(),
  prayerLocation:obj({name:str,country:str,latitude:num.min(-90).max(90),longitude:num.min(-180).max(180),timezone:str.refine(zone=>{try{new Intl.DateTimeFormat('en',{timeZone:zone});return true}catch{return false}}),method:num.optional(),school:z.union([z.literal(0),z.literal(1)]).optional()}).optional(),quran:quran.optional(),achievementLog:z.array(obj({id:str,kind:z.enum(['bilquran_step','adhkar_category','wird_complete','task_complete','quran_page','day_item_complete','reflection_entry']),date:str,refId:str,label:str.optional(),at:str})).optional(),
 });
 // التحقق الصارم: يُستخدم لرفض نسخة احتياطية تالفة قبل الكتابة.
