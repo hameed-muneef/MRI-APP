@@ -13,6 +13,7 @@ import {
 } from '../notifications/local-inbox';
 import {syncDeliveredNativeNotifications} from '../notifications/native-history';
 import {notificationCenterVisibility} from '../notifications/center-visibility';
+import {filterUnread} from '../notifications/notification-view';
 import '../notifications.css';
 import {useBackHandler} from '../navigation/useBackHandler';
 import {useScrollLock} from '../navigation/useScrollLock';
@@ -255,11 +256,12 @@ export default function NotificationCenter({user,profile,onNavigate}:Props){
   },[open]);
 
   const visibleItems=useMemo(()=>{
-    if(!legacy)return items.map(row=>isExpired(row,nowMs)?{...row,read_at:row.read_at??new Date(nowMs).toISOString()}:row);
-    return items.filter(row=>
-      (category==='all'||(row.notification_category??categoryOf(row.notification_kind))===category)
-      &&(!unreadOnly||!row.read_at)
-    );
+    const rows=items.map(row=>legacy?row:(isExpired(row,nowMs)?{...row,read_at:row.read_at??new Date(nowMs).toISOString()}:row));
+    const byCategory=legacy
+      ?rows.filter(row=>(category==='all'||(row.notification_category??categoryOf(row.notification_kind))===category))
+      :rows;
+    // «غير المقروء فقط» يصفّي ما على الشاشة أيضًا، لا الخادم وحده عند التحميل.
+    return filterUnread(byCategory,unreadOnly);
   },[items,legacy,category,unreadOnly,nowMs]);
 
   const pickCategory=(next:NotificationCategory|'all')=>{

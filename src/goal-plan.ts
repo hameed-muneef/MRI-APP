@@ -5,14 +5,18 @@ export type GoalStep={id:string;title:string;period:GoalPeriod;done:Record<strin
 export type GoalCoach={enabled:boolean;enabledAt:string;dismissed?:string[];mode?:CoachMode};
 export type Goal={id:string;title:string;benefit:string;targetDate?:string;createdAt?:string;steps?:GoalStep[];action?:string;period?:GoalPeriod;coach?:GoalCoach};
 export function localGoalDate(now=new Date()){return `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`}
+/** أول يوم (السبت) من أسبوع الخطة الذي يقع فيه التاريخ. مصدر واحد لبداية الأسبوع. */
+export function weekStart(now=new Date()){
+  const saturday=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  saturday.setDate(saturday.getDate()-((saturday.getDay()+1)%7));
+  return saturday;
+}
 export function goalPeriodKey(period:GoalPeriod,now=new Date(),customDate?:string){
   if(period==='custom')return customDate??'';
   if(period==='daily')return localGoalDate(now);
   if(period==='monthly')return `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
   if(period==='yearly')return String(now.getFullYear());
-  const saturday=new Date(now.getFullYear(),now.getMonth(),now.getDate());
-  saturday.setDate(saturday.getDate()-((saturday.getDay()+1)%7));
-  return localGoalDate(saturday);
+  return localGoalDate(weekStart(now));
 }
 export function goalPeriodLabel(period:GoalPeriod,key:string){
   if(period==='custom')return formatGoalDate(key);

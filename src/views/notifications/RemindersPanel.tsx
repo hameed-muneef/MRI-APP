@@ -156,7 +156,13 @@ export default function RemindersPanel({
         const editId = draft.id;
         try {
           // تُحفظ حالة التشغيل كما هي في المسودة: تعديل منبه موقوف لا يعيد تشغيله.
-          const stored = await updateReminder(editId, {...values, snooze_until: undefined});
+          // null يعني «امسح» للصوت والهدف المرتبط، بدلًا من ترك القيمة القديمة.
+          const stored = await updateReminder(editId, {
+            ...values,
+            sound_id: values.sound_id ?? null,
+            linked_goal_id: values.linked_goal_id ?? null,
+            snooze_until: undefined,
+          });
           commitReminders(list => list.map(item => (item.id === stored.id ? {...stored, alarm_mode: values.alarm_mode} : item)));
           notify(isEn ? 'Alarm updated' : 'حُدِّث المنبه');
         } catch {
