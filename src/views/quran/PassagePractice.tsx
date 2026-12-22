@@ -213,8 +213,8 @@ export default function PassagePractice({asset, passage, notify, onMemorized, on
       <div className="quran-rate-buttons">
         <button className="soft-btn" onClick={() => onRate(1)}>{isEn ? 'Struggled — Repeat' : 'تعثرت — أعد'}</button>
         <button className="soft-btn" onClick={() => onRate(3)}>{isEn ? 'Good' : 'جيد'}</button>
-        <button className="primary" onClick={() => onRate(4)}>{isEn ? 'Mastered' : 'راسخ'}</button>
-        <button className="soft-btn" onClick={() => onRate(5)}>{isEn ? 'Solidly Mastered' : 'راسخ جدًا'}</button>
+        <button className="primary" onClick={() => onRate(4)}>{isEn ? 'Very good' : 'جيد جدًا'}</button>
+        <button className="soft-btn" onClick={() => onRate(5)}>{isEn ? 'Solid recall' : 'حفظ متين'}</button>
       </div>
     </div>}
   </div>;

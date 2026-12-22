@@ -2,6 +2,7 @@
 // المنطق التجاري منفصل عن منصة التوصيل (المتصفح، الجوال المستقبلي).
 
 import {authClient} from '../auth';
+import {toTimestamptz} from './local-timestamp';
 import type {
   Reminder, ReminderInput, NotificationPreference, AudioResource, DeviceToken,
   NotificationEvent, NotificationKind
@@ -17,7 +18,7 @@ export async function createReminder(input: ReminderInput): Promise<Reminder> {
   if (!authClient) throw new Error('خدمة قاعدة البيانات غير مفعّلة.');
   const now = new Date().toISOString();
   const id = crypto.randomUUID();
-  const payload: Reminder = {
+  const payload: ReminderInput & {id: string; user_id: string; created_at: string; updated_at: string} = {
     ...input,
     id,
     user_id: '', // يُحشَد من الخادم عبر auth.uid()
@@ -27,7 +28,7 @@ export async function createReminder(input: ReminderInput): Promise<Reminder> {
   const {data, error} = await authClient.rpc('create_reminder', {
     p_title: payload.title,
     p_description: payload.description ?? '',
-    p_scheduled_at: payload.scheduled_at,
+    p_scheduled_at: toTimestamptz(payload.scheduled_at),
     p_recurrence: payload.recurrence,
     p_recurrence_config: payload.recurrence_config ?? {},
     p_sound_id: payload.sound_id ?? null,
@@ -45,12 +46,19 @@ export async function updateReminder(id: string, patch: Partial<ReminderInput>):
   const rpc: Record<string, unknown> = {p_reminder_id: id};
   if (patch.title !== undefined) rpc.p_title = patch.title;
   if (patch.description !== undefined) rpc.p_description = patch.description ?? '';
-  if (patch.scheduled_at !== undefined) rpc.p_scheduled_at = patch.scheduled_at;
+  if (patch.scheduled_at !== undefined) rpc.p_scheduled_at = toTimestamptz(patch.scheduled_at);
   if (patch.recurrence !== undefined) rpc.p_recurrence = patch.recurrence;
   if (patch.recurrence_config !== undefined) rpc.p_recurrence_config = patch.recurrence_config;
-  if (patch.sound_id !== undefined) rpc.p_sound_id = patch.sound_id ?? null;
+  if (patch.sound_id !== undefined) {
+    rpc.p_sound_id = patch.sound_id ?? null;
+    // coalesce في القاعدة يمنع المسح؛ العلم يكتب الصوت كما هو (null يمسحه).
+    if (patch.sound_id === null) rpc.p_clear_sound = true;
+  }
   if (patch.category !== undefined) rpc.p_category = patch.category;
-  if (patch.linked_goal_id !== undefined) rpc.p_linked_goal_id = patch.linked_goal_id ?? null;
+  if (patch.linked_goal_id !== undefined) {
+    rpc.p_linked_goal_id = patch.linked_goal_id ?? null;
+    if (patch.linked_goal_id === null) rpc.p_clear_linked_goal = true;
+  }
   if (patch.linked_task_id !== undefined) rpc.p_linked_task_id = patch.linked_task_id ?? null;
   if (patch.enabled !== undefined) rpc.p_enabled = patch.enabled;
   const {data, error} = await authClient.rpc('update_reminder', rpc);

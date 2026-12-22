@@ -71,7 +71,12 @@ export type Reminder = {
   updated_at: string;
 };
 
-export type ReminderInput = Omit<Reminder, 'id' | 'user_id' | 'created_at' | 'updated_at'>;
+export type ReminderInput = Omit<Reminder, 'id' | 'user_id' | 'created_at' | 'updated_at' | 'sound_id' | 'linked_goal_id' | 'linked_task_id'> & {
+  /** null يعني امسح القيمة المحفوظة (بدلًا من تركها كما هي). */
+  sound_id?: string | null;
+  linked_goal_id?: string | null;
+  linked_task_id?: string | null;
+};
 
 export type TaskNotificationSettings = {
   enabled: boolean;
