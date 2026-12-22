@@ -97,6 +97,21 @@ async function applyAndroidEnvironment(page: Page, profile: AndroidProfile) {
       {t: top, b: bottom},
     );
   }
+  // The default state no longer seeds wirds, and the accountability tab this walkthrough visits
+  // renders its grid only when a wird exists. Guarded so a reload keeps what the spec wrote.
+  await page.addInitScript(() => {
+    try {
+      const raw = localStorage.getItem('rabbani-v1');
+      const st = raw ? JSON.parse(raw) : {};
+      if (Array.isArray(st.wirds) && st.wirds.length > 0) return;
+      const now = new Date();
+      const key = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+      st.wirds = [{id: 'wird-test', title: 'ورد اختباري', target: 100, count: 0, period: 'daily', periodKey: key}];
+      localStorage.setItem('rabbani-v1', JSON.stringify(st));
+    } catch {
+      // ignore
+    }
+  });
 }
 
 for (const profile of ANDROID_PROFILES) {

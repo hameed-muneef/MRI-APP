@@ -295,7 +295,11 @@ test.describe('full-system audit',()=>{
     expect(problems,problems.join('\n')).toEqual([]);
   });
 
-  test('page titles show in full on narrow phones',async({page})=>{
+  test('page titles show in full on narrow phones',async({page,context})=>{
+    // A location gives the mosques screen a real list, so the page is tall enough for the topbar
+    // crumb to reveal itself on scroll; without one it is a short state card and never scrolls.
+    await context.grantPermissions(['geolocation']);
+    await context.setGeolocation({latitude:30.0444,longitude:31.2357});
     await page.goto('/');
     for (const width of [320, 393]) {
       await page.setViewportSize({width,height:740});
@@ -303,7 +307,13 @@ test.describe('full-system audit',()=>{
         await sideNav(page,nav);
         const title=page.locator('main h1').first();
         await expect(title).toBeVisible();
-        await expect.poll(async()=>title.evaluate(s=>s.scrollWidth<=s.clientWidth+1)).toBe(true);
+        // The mosques screen keeps its page heading sr-only: the box is clipped to a pixel on
+        // purpose, so its scrollWidth says nothing about what a user sees. The visible title on a
+        // narrow phone is the topbar crumb, checked below.
+        const titleIsSrOnly=await title.evaluate(s=>s.classList.contains('sr-only'));
+        if(!titleIsSrOnly){
+          await expect.poll(async()=>title.evaluate(s=>s.scrollWidth<=s.clientWidth+1)).toBe(true);
+        }
         const bar=page.locator('.topbar .crumb-current');
         await expect(bar).toHaveCSS('opacity','0');
         await expect.poll(async()=>bar.evaluate(s=>s.scrollWidth<=s.clientWidth+1)).toBe(true);
@@ -327,7 +337,13 @@ test.describe('full-system audit',()=>{
         await page.locator('.mobile-nav').getByRole('button',{name:nav}).click();
         const title=page.locator('main h1').first();
         await expect(title).toBeVisible();
-        await expect.poll(async()=>title.evaluate(s=>s.scrollWidth<=s.clientWidth+1)).toBe(true);
+        // The mosques screen keeps its page heading sr-only: the box is clipped to a pixel on
+        // purpose, so its scrollWidth says nothing about what a user sees. The visible title on a
+        // narrow phone is the topbar crumb, checked below.
+        const titleIsSrOnly=await title.evaluate(s=>s.classList.contains('sr-only'));
+        if(!titleIsSrOnly){
+          await expect.poll(async()=>title.evaluate(s=>s.scrollWidth<=s.clientWidth+1)).toBe(true);
+        }
         const bar=page.locator('.topbar .crumb-current');
         await expect(bar).toHaveCSS('opacity','0');
         await expect.poll(async()=>bar.evaluate(s=>s.scrollWidth<=s.clientWidth+1)).toBe(true);
