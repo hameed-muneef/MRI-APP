@@ -1344,7 +1344,10 @@
 }
 
 .day-message-dialog::backdrop {
-  background: color-mix(in srgb, var(--color-primary) 76%, transparent);
+  /* كان غسيلًا أخضر 76% من --color-primary فوق كل الشاشة، فصبغ البار السفلي وكل عناصر
+     الهيكل بالأخضر وبدت أسماؤها غير مقروءة (1.6:1). حجاب داكن محايد يعتّم بدل أن يلوّن،
+     مثل بقية حجبات الأبليكيشن (.mf-sheet-backdrop). */
+  background: rgba(0, 0, 0, .36);
 }
 
 .day-message-scroll {

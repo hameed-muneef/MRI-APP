@@ -463,7 +463,7 @@ html #root .mosque-eta{display:flex;align-items:center;gap:6px;font-size:14px;ma
 
 html #root .reciter-toggle{display:flex;align-items:center;gap:8px;width:100%;background:transparent;border:0;padding:6px 2px;text-align:right;font:inherit;color:inherit;cursor:pointer}
 html #root .reciter-toggle strong{flex:1 1 auto}
-html #root .reciter-toggle .reciter-meta-text{font-size:13px;opacity:.8}
+html #root .reciter-toggle .reciter-meta-text{font-size:13px;opacity:1}
 html #root .reciter-riwaya-groups{display:flex;flex-direction:column;gap:6px;width:100%}
 html #root .reciter-riwaya-group{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 html #root .reciter-riwaya-group small{width:100%;opacity:.75}

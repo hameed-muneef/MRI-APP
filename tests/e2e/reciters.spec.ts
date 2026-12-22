@@ -142,6 +142,26 @@ test.describe('Quran Reciters Library (244+) & Mobile Offline Download', () => {
     expect(contrastRatio(uiMetrics.listen!.color, uiMetrics.listen!.bg)).toBeGreaterThanOrEqual(4.5);
     expect(contrastRatio(uiMetrics.dl!.color, uiMetrics.dl!.bg)).toBeGreaterThanOrEqual(4.5);
 
+    // اسم القارئ والسطر الثاني داخل البطاقة الورقية: كانا #f1efe5 على #fffdf8 = 1.13:1،
+    // والسطر الثاني #afc0bb بشفافية .8 = 1.63:1، أي اسم قارئ لا يُقرأ في الوضع الداكن.
+    const cardInk = await sheet.evaluate(el => {
+      const card = el.querySelector('.reciter-card') as HTMLElement | null;
+      const name = el.querySelector('.reciter-toggle strong') as HTMLElement | null;
+      const meta = el.querySelector('.reciter-toggle .reciter-meta-text') as HTMLElement | null;
+      if (!card || !name || !meta) return null;
+      const metaStyle = getComputedStyle(meta);
+      return {
+        cardBg: getComputedStyle(card).backgroundColor,
+        nameColor: getComputedStyle(name).color,
+        metaColor: metaStyle.color,
+        metaOpacity: Number(metaStyle.opacity),
+      };
+    });
+    expect(cardInk).not.toBeNull();
+    expect(contrastRatio(cardInk!.nameColor, cardInk!.cardBg)).toBeGreaterThanOrEqual(4.5);
+    expect(cardInk!.metaOpacity).toBe(1);
+    expect(contrastRatio(cardInk!.metaColor, cardInk!.cardBg)).toBeGreaterThanOrEqual(4.5);
+
     const overflowModal320 = await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
     expect(overflowModal320).toBe(true);
 

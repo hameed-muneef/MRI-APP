@@ -25,6 +25,12 @@ html[data-theme] #root .app main.main header.topbar .topbar-brand-text {
   transition: top 140ms ease;
 }
 
+/* قاعدة الروابط العامة (#root .app a:not(.primary):not(.soft-btn)) أقوى من .skip-link
+   فتسرق لون النص فيصير 1.73:1 نهاري و3.68:1 داكن على #1E6F5C. تثبيت الأبيض هنا. */
+html[data-theme] #root .app a.skip-link {
+  color: #FFFFFF;
+}
+
 .skip-link:focus-visible {
   top: max(12px, env(safe-area-inset-top, 12px));
   outline: 2px solid #C89B2B;
