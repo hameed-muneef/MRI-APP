@@ -15,7 +15,7 @@ import {
   UserRound,
   Volume2,
 } from 'lucide-react';
-import {type State, createSeed} from '../../app-state';
+import {type State, createSeed, today} from '../../app-state';
 import CoachSettingsSection from '../../coach/CoachSettingsSection';
 import {
   deleteAllLocalData,
@@ -414,7 +414,7 @@ export default function SettingsView({state, onReplace, notify, onOpenProfile, o
             tasks: state.tasks,
             goals: visibleGoals,
             taskSchedules: state.taskSchedules ?? {},
-            dayPlan: state.dayPlan,
+            dayPlan: state.dayPlans?.[today()],
             prayers: mergedPrayers,
           }}
         />

@@ -229,9 +229,10 @@ function cleanAppStatePayload(raw: string): {changed: boolean; nextRaw: string; 
     }
   }
 
-  // 3. DayPlan default activities & their completion entries
-  if (state.dayPlan && typeof state.dayPlan === 'object' && !Array.isArray(state.dayPlan)) {
-    const dp = {...(state.dayPlan as Record<string, unknown>)};
+  // 3. DayPlan default activities & their completion entries.
+  // الخطة صارت لكل يوم على حدة (dayPlans)؛ ننظّف كل خطة، ونُبقي دعم الحقل القديم dayPlan.
+  const cleanPlanRecord = (source: Record<string, unknown>) => {
+    const dp = {...source};
     let dpChanged = false;
     if (dp.activities && typeof dp.activities === 'object' && !Array.isArray(dp.activities)) {
       const nextActivities: Record<string, unknown[]> = {};
@@ -284,9 +285,27 @@ function cleanAppStatePayload(raw: string): {changed: boolean; nextRaw: string; 
       }
     }
 
-    if (dpChanged) {
-      state.dayPlan = dp;
+    return {plan: dp, changed: dpChanged};
+  };
+
+  if (state.dayPlan && typeof state.dayPlan === 'object' && !Array.isArray(state.dayPlan)) {
+    const cleaned = cleanPlanRecord(state.dayPlan as Record<string, unknown>);
+    if (cleaned.changed) state.dayPlan = cleaned.plan;
+  }
+
+  if (state.dayPlans && typeof state.dayPlans === 'object' && !Array.isArray(state.dayPlans)) {
+    const nextPlans: Record<string, unknown> = {};
+    let plansChanged = false;
+    for (const [dateKey, plan] of Object.entries(state.dayPlans as Record<string, unknown>)) {
+      if (!plan || typeof plan !== 'object' || Array.isArray(plan)) {
+        nextPlans[dateKey] = plan;
+        continue;
+      }
+      const cleaned = cleanPlanRecord(plan as Record<string, unknown>);
+      nextPlans[dateKey] = cleaned.plan;
+      if (cleaned.changed) plansChanged = true;
     }
+    if (plansChanged) state.dayPlans = nextPlans;
   }
 
   // 4. Task schedules linked to removed/seeded tasks or default day-plan activities

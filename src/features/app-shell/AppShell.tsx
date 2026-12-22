@@ -16,6 +16,7 @@ import {MOBILE_SECTIONS, NAV_SECTIONS, isSectionActive} from '../../navigation/s
 import {sectionOfView} from '../../section-theme';
 import {authClient} from '../../auth';
 import {LOCAL_ONLY} from '../../config';
+import {today} from '../../app-state';
 import type {AppShellContext} from './app-shell-context';
 
 export function AppShell({shell, canRenderView: _canRenderView, children}: {shell: AppShellContext; canRenderView: boolean; children: ReactNode}) {
@@ -184,7 +185,7 @@ export function AppShell({shell, canRenderView: _canRenderView, children}: {shel
               tasks={state.tasks}
               goals={state.goals}
               taskSchedules={state.taskSchedules ?? {}}
-              dayPlan={state.dayPlan}
+              dayPlan={state.dayPlans?.[today()]}
               coachSettings={state.coachSettings}
               onToast={notify}
             />

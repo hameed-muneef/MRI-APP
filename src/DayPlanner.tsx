@@ -9,6 +9,7 @@ import './features/tasks/day-planner-task-cards.css';
 import DayMessage, {resolveMessage} from './DayMessage';
 import {openingMessage} from './day-message';
 import {createDayRecord,localDateKey,type DayRecords} from './day-tracking';
+import {carryForwardPlan,confirmedOnlyPlan,dateKeyOffset,emptyDayPlan,followRollover,isDateKey,planHasContent,previousPlanDate,type DayPlan,type DayPlanActivity,type DayPlans} from './day-plan-store';
 import {isTaskDone} from './task-periods';
 import usePrayerTimes from './usePrayerTimes';
 import PrayerLocationPicker from './PrayerLocationPicker';
@@ -17,7 +18,7 @@ import {offsetTime,timeLabel,activitySchedule,type ActivityTiming,slotClockTime}
 export {offsetTime} from './day-timing';
 import {TaskTimeSelect} from './TaskTimeSelect';
 import {useCentralLocation} from './hooks/useCentralLocation';
-import {CalendarCheck2, CalendarDays, CheckCircle2, ChevronDown, ChevronUp, Clock, MapPin, Pencil, Plus, Sun, Trash2} from 'lucide-react';
+import {CalendarCheck2, CalendarDays, CheckCircle2, ChevronDown, ChevronUp, Clock, CopyPlus, MapPin, Pencil, Plus, Sun, Trash2} from 'lucide-react';
 import {useLocale} from './i18n/locale';
 import {localizeLocationMessage} from './i18n/location-messages';
 import LocationQuickModal, {
@@ -55,10 +56,10 @@ const DEFAULT_ACTIVITY_EN: Record<string, string> = {
   'صلاة الضحى بعد ارتفاع الشمس': 'Duha Prayer after sunrise',
 };
 
-type Activity = {id: string; title: string; timing?: ActivityTiming; duration?:number; scheduleStatus?:'initial'|'confirmed'};
-export type DayPlan = {activities: Record<string, Activity[]>; completed: Record<string, string>; workStart: string; sleep: string; defaultsVersion?:number};
+type Activity = DayPlanActivity;
+export type {DayPlan} from './day-plan-store';
 export type ConfirmedTask={id:string;title:string;date:string;slot?:string;time?:string;confirmed:boolean};
-type Props = {scheduledTasks:Task[];confirmedTasks?:ConfirmedTask[];onWeek:()=>void;onMonth:()=>void;plan?: DayPlan; records?:DayRecords; dailyTasks:{id:string;title:string}[]; onRecords:(records:DayRecords)=>void; prayers: Record<string, string>; onPlan: (plan: DayPlan) => void; onPrayer: (name: string, time: string) => void; prayerLocation?:PrayerLocation; onPrayerLocation:(location?:PrayerLocation)=>void; onReflect: () => void; taskSchedules?: Record<string, TaskSchedule>; onTaskSchedules?: (schedules: Record<string, TaskSchedule>) => void; notify?: (message: string) => void};
+type Props = {scheduledTasks:Task[];confirmedTasks?:ConfirmedTask[];onWeek:()=>void;onMonth:()=>void;plans?: DayPlans; records?:DayRecords; dailyTasks:{id:string;title:string}[]; onRecords:(records:DayRecords)=>void; prayers: Record<string, string>; onPlan: (date: string, plan: DayPlan) => void; onPrayer: (name: string, time: string) => void; prayerLocation?:PrayerLocation; onPrayerLocation:(location?:PrayerLocation)=>void; onReflect: () => void; taskSchedules?: Record<string, TaskSchedule>; onTaskSchedules?: (schedules: Record<string, TaskSchedule>) => void; notify?: (message: string) => void};
 type HalfHourSlot={id:string;title:string;anchor:string;offset:number;start:string;end:string;items:string[]};
 type PrayerGroup={id:string;name:string;next:string;time:string;slots:HalfHourSlot[]};
 const intervalDefinitions=[{anchor:'الفجر',key:'after-fajr',next:'الظهر',count:16},{anchor:'الظهر',key:'after-dhuhr',next:'العصر',count:8},{anchor:'العصر',key:'after-asr',next:'المغرب',count:8},{anchor:'المغرب',key:'after-maghrib',next:'العشاء',count:6},{anchor:'العشاء',key:'after-isha',next:'منتصف الليل',count:12}];
@@ -71,7 +72,7 @@ const oldDefaultTitles:Record<string,string>={'before-0':'قيام وذكر ود
 const slotFromClock=(time:string,prayers:Record<string,string>)=>{const minutes=(Number(time.slice(0,2))*60+Number(time.slice(3,5)));const fajr=prayers['الفجر'];if(fajr){const fajrMinutes=Number(fajr.slice(0,2))*60+Number(fajr.slice(3,5));if(minutes>=fajrMinutes-30&&minutes<fajrMinutes)return beforeFajr.id}let chosen:{id:string;gap:number}|undefined;for(const group of makePrayerGroups(prayers)){const anchor=prayers[group.name];const anchorMinutes=Number(anchor.slice(0,2))*60+Number(anchor.slice(3,5));const elapsed=minutes-anchorMinutes;if(elapsed>=30){const offset=Math.floor((elapsed-30)/30)*30;if(group.slots.some(slot=>slot.offset===offset)){const gap=minutes-(anchorMinutes+30+offset);if(!chosen||gap<chosen.gap)chosen={id:`${group.id}-${offset}`,gap}}}}return chosen?.id};
 const normalizePlan=(source:DayPlan,prayers:Record<string,string>,slots:HalfHourSlot[]):DayPlan=>{const activities={...source.activities};const targets=new Set([...slots.map(slot=>slot.id),beforeFajr.id]);for(const [oldSlot,start] of Object.entries(legacySlotStart)){const legacy=activities[oldSlot];if(!legacy?.length)continue;const userItems=legacy.filter(activity=>oldDefaultTitles[activity.id]!==activity.title);if(!userItems.length){delete activities[oldSlot];continue}let target=oldSlot==='before'?beforeFajr.id:slotFromClock(start,prayers)??'after-fajr-0';for(const activity of userItems){activities[target]=[...(activities[target]??[]),activity]}delete activities[oldSlot]}for(const id of Object.keys(activities)){const match=/^time-(\d{2})-(\d{2})$/.exec(id);if(match&&activities[id].length){const userItems=activities[id].filter(activity=>oldDefaultTitles[activity.id]!==activity.title);if(userItems.length){const target=slotFromClock(`${match[1]}:${match[2]}`,prayers)??'after-fajr-0';activities[target]=[...(activities[target]??[]),...userItems]}delete activities[id]}}for(const id of Object.keys(activities))if(!targets.has(id)&&!dayPlanSlots.some(slot=>slot.id===id))delete activities[id];return {...source,activities}};
 const seedDefaultActivities=(source:DayPlan,_prayers:Record<string,string>):DayPlan=>{if((source.defaultsVersion??0)>=1)return source;return {...source,defaultsVersion:1}};
-export default function DayPlanner({scheduledTasks,confirmedTasks=[],onWeek,onMonth,plan,records={},dailyTasks,onRecords,prayers:manualPrayers,onPlan,onPrayer,prayerLocation,onPrayerLocation,taskSchedules={},onTaskSchedules,notify}:Props) {
+export default function DayPlanner({scheduledTasks,confirmedTasks=[],onWeek,onMonth,plans:plansProp,records={},dailyTasks,onRecords,prayers:manualPrayers,onPlan,onPrayer,prayerLocation,onPrayerLocation,taskSchedules={},onTaskSchedules,notify}:Props) {
   const locale = useLocale();
   const isEn = locale === 'en';
   const prayerLabel = (name: string) => (isEn ? (PRAYER_NAME_EN[name] ?? name) : name);
@@ -102,7 +103,7 @@ export default function DayPlanner({scheduledTasks,confirmedTasks=[],onWeek,onMo
   const openTrack=()=>{setSelectedDate(localDateKey());setTab('track');setMessage('resolve');window.scrollTo({top:0,behavior:'smooth'})};
 
   useEffect(()=>{
-    const check=()=>{const next=localDateKey();if(next!==today){setToday(next);setSelectedDate(selected=>selected===today?next:selected)}};
+    const check=()=>{const next=localDateKey();if(next!==today){setToday(next);setSelectedDate(selected=>followRollover(selected,today,next));setPlanDate(current=>followRollover(current,today,next))}};
     const timer=window.setInterval(check,30000);
     window.addEventListener('focus',check);
     return ()=>{clearInterval(timer);window.removeEventListener('focus',check)};
@@ -115,12 +116,14 @@ export default function DayPlanner({scheduledTasks,confirmedTasks=[],onWeek,onMo
   const prayerGroups=makePrayerGroups(prayers);
   const slots:HalfHourSlot[]=[...(prayers['الفجر']?[{...beforeFajr,start:offsetTime(prayers['الفجر'],-30),end:prayers['الفجر']}]:[]),...prayerGroups.flatMap(group=>group.slots)];
   const displayGroups:PrayerGroup[]=[...(prayers['الفجر']?[{id:'before-fajr',name:'قبل الفجر',next:'الفجر',time:offsetTime(prayers['الفجر'],-30),slots:[{...beforeFajr,start:offsetTime(prayers['الفجر'],-30),end:prayers['الفجر']}]}]:[]),...prayerGroups];
-  const rawDay=plan ?? initialDayPlan(prayers);
+  const rawDay=plansProp?.[planDate] ?? initialDayPlan(prayers);
   const hasPrayerTimes=['الفجر','الظهر','العصر','المغرب','العشاء'].every(name=>/^([01]\d|2[0-3]):[0-5]\d$/.test(prayers[name]??''));
   const normalizedDay=hasPrayerTimes?normalizePlan(rawDay,prayers,slots):rawDay;
   const day=hasPrayerTimes?seedDefaultActivities(normalizedDay,prayers):normalizedDay;
   const normalizedPlanChanged=JSON.stringify(day)!==JSON.stringify(rawDay);
-  useEffect(()=>{if(hasPrayerTimes&&normalizedPlanChanged)onPlan(day)},[rawDay,onPlan,hasPrayerTimes,normalizedPlanChanged]);
+  const planSaved=Boolean(plansProp?.[planDate]);
+  // لا نُنشئ مدخلًا ليوم لم يكتب فيه المستخدم شيئًا: الحفظ فقط إذا كانت الخطة موجودة أصلًا.
+  useEffect(()=>{if(hasPrayerTimes&&normalizedPlanChanged&&planSaved)onPlan(planDate,day)},[rawDay,onPlan,planDate,planSaved,hasPrayerTimes,normalizedPlanChanged]);
 
   const [locModalOpen,setLocModalOpen]=useState(false);
   const [locModalIssue,setLocModalIssue]=useState<LocationModalIssue>(null);
@@ -158,9 +161,9 @@ export default function DayPlanner({scheduledTasks,confirmedTasks=[],onWeek,onMo
   const fixedTiming=(time:string):ActivityTiming=>{const [hour,minute]=time.split(':').map(Number);return {anchor:'منتصف الليل',offset:hour*60+minute}};
   // مهام مركز المهام لهذا اليوم تُحقن تلقائيًا في مخطط اليوم: كل مهمة تحصل على بطاقتها داخل الفترة التي يقع وقتها فيها.
   const nearestSlotId=(time:string):string|undefined=>{const target=Number(time.slice(0,2))*60+Number(time.slice(3,5));let best:{id:string;gap:number}|undefined;for(const slot of slots){if(!slot.start)continue;const start=Number(slot.start.slice(0,2))*60+Number(slot.start.slice(3,5));const gap=Math.abs(start-target);if(!best||gap<best.gap)best={id:slot.id,gap}}return best?.id};
-  const buildPlannedDay=(targetDate:string):DayPlan=>{
+  const buildPlannedDay=(targetDate:string,base:DayPlan=plansProp?.[targetDate]??emptyDayPlan()):DayPlan=>{
     const forDate=confirmedTasks.filter(task=>task.date===targetDate);
-    const next={...day.activities};
+    const next={...base.activities};
     for(const task of forDate){
       const time=task.time??slotClockTime(task.slot,prayers);
       if(!time)continue;
@@ -168,9 +171,9 @@ export default function DayPlanner({scheduledTasks,confirmedTasks=[],onWeek,onMo
       if(!targetId)continue;
       next[targetId]=[...(next[targetId]??[]),{id:`confirmed:${task.id}`,title:task.title,timing:fixedTiming(time),scheduleStatus:task.confirmed?'confirmed' as const:'initial' as const}];
     }
-    return {...day,activities:next};
+    return {...base,activities:next};
   };
-  const plannedDay=buildPlannedDay(planDate);
+  const plannedDay=buildPlannedDay(planDate,day);
   const [drafts,setDrafts]=useState<Record<string,string>>({});
   const [draftTimes,setDraftTimes]=useState<Record<string,string>>({});
   const [alertDrafts,setAlertDrafts]=useState<Record<string,TaskAlertDraft>>({});
@@ -182,7 +185,7 @@ export default function DayPlanner({scheduledTasks,confirmedTasks=[],onWeek,onMo
   const ordered=['الفجر','الشروق','الظهر','العصر','المغرب','العشاء'].map(n=>prayers[n]);
   const invalidOrder=ordered.some((t,i)=>t && ordered.slice(0,i).some(prev=>prev && prev>=t));
   const workConflict=day.workStart && ((prayers['الشروق'] && day.workStart<prayers['الشروق']) || (prayers['الظهر'] && day.workStart>=prayers['الظهر']));
-  const setActivities=(id:string,items:Activity[])=>onPlan({...day,activities:{...day.activities,[id]:items}});
+  const setActivities=(id:string,items:Activity[])=>onPlan(planDate,{...day,activities:{...day.activities,[id]:items}});
   const upsertActivityAlert=(activityId:string,title:string,date:string,time:string,status:'initial'|'confirmed',opts:{notifyEnabled:boolean;remindBeforeMinutes?:number;alarmMode?:boolean;soundId?:string})=>{
     if(!onTaskSchedules)return;
     const key=`dayplan:${activityId}`;
@@ -229,7 +232,7 @@ export default function DayPlanner({scheduledTasks,confirmedTasks=[],onWeek,onMo
     }
     if(status==='confirmed')setExpandedTimeCardId(current=>current===activity.id?null:current);
   };
-  const updateActivityTime=(slot:HalfHourSlot,activity:Activity,time:string)=>{const targetId=slotFromClock(time,prayers);const target=slots.find(candidate=>candidate.id===targetId);setScheduleNotice('');const updated={...activity,timing:fixedTiming(time),scheduleStatus:'initial' as const};if(!target||target.id===slot.id){saveActivity(slot,activity,time,'initial');return}onPlan({...day,activities:{...day.activities,[slot.id]:(day.activities[slot.id]??[]).filter(item=>item.id!==activity.id),[target.id]:[...(day.activities[target.id]??[]),updated]}})};
+  const updateActivityTime=(slot:HalfHourSlot,activity:Activity,time:string)=>{const targetId=slotFromClock(time,prayers);const target=slots.find(candidate=>candidate.id===targetId);setScheduleNotice('');const updated={...activity,timing:fixedTiming(time),scheduleStatus:'initial' as const};if(!target||target.id===slot.id){saveActivity(slot,activity,time,'initial');return}onPlan(planDate,{...day,activities:{...day.activities,[slot.id]:(day.activities[slot.id]??[]).filter(item=>item.id!==activity.id),[target.id]:[...(day.activities[target.id]??[]),updated]}})};
   const addGroupActivity=(group:PrayerGroup,status:'initial'|'confirmed')=>{
     const title=drafts[group.id]?.trim(),time=draftTimes[group.id]||group.slots[0]?.start;
     if(!title||!time)return;
@@ -260,13 +263,29 @@ export default function DayPlanner({scheduledTasks,confirmedTasks=[],onWeek,onMo
   const syncTrackingRecord=(date:string)=>{
     const scheduled=scheduledTasksForDate(scheduledTasks,date);
     const forDatePlan=buildPlannedDay(date);
-    const trackPlan:DayPlan={...forDatePlan,activities:Object.fromEntries(Object.entries(forDatePlan.activities).map(([slot,items])=>[slot,items.filter(item=>item.scheduleStatus!=='initial')]))};
+    const trackPlan:DayPlan=confirmedOnlyPlan(forDatePlan);
     const record=createDayRecord(date,slots,trackPlan,anchors,[...dailyTasks,...scheduled],records[date]);
     record.items=record.items.map(item=>{const task=scheduled.find(task=>item.id===`extra:${task.id}`);return task?{...item,period:task.period==='monthly'?'من خطة الشهر':'من خطة الأسبوع',status:isTaskDone(task)?'done':item.status==='deferred'?'deferred':'pending'}:item});
     onRecords({...records,[date]:{...record,openingMessage,resolveMessage}});
     setSelectedDate(date);
   };
   const canStartTracking=!(invalidOrder || (automatic && locationTimes.loading));
+
+  // نسخ خطة أقرب يوم سابق: الطريقة التي تبقى بها الروتين اليومي بلا جعل الخطة عامة.
+  const carrySource=previousPlanDate(plansProp,planDate);
+  const [planNotice,setPlanNotice]=useState('');
+  const dateLabel=(key:string)=>new Intl.DateTimeFormat(isEn?'en-US':'ar-EG-u-nu-latn',{day:'numeric',month:'long'}).format(new Date(`${key}T12:00:00`));
+  const carryPlanForward=()=>{
+    const result=carryForwardPlan(plansProp,taskSchedules??{},planDate);
+    const sourceLabel=result.source?dateLabel(result.source):'';
+    if(result.status==='no-source'){setPlanNotice(isEn?'No earlier plan to copy.':'لا توجد خطة في يوم سابق لنسخها.');return}
+    if(result.status==='nothing-new'){setPlanNotice(isEn?`Everything in the ${sourceLabel} plan is already here.`:`كل أعمال خطة ${sourceLabel} موجودة هنا بالفعل.`);return}
+    onPlan(planDate,result.plans[planDate]);
+    if(onTaskSchedules)onTaskSchedules(result.schedules);
+    const copied=result.copied===1?(isEn?'one activity':'عمل واحد'):(isEn?`${result.copied} activities`:`${result.copied} أعمال`);
+    const skipped=result.skipped?(isEn?` · ${result.skipped} already here`:` · ${result.skipped} موجودة هنا بالفعل`):'';
+    setPlanNotice(isEn?`Copied ${copied} from ${sourceLabel}${skipped}.`:`نُسخ ${copied} من خطة ${sourceLabel}${skipped}.`);
+  };
 
   const renderLocationAlert=()=>(
     <section className="day-location-alert" role="alert">
@@ -327,11 +346,37 @@ export default function DayPlanner({scheduledTasks,confirmedTasks=[],onWeek,onMo
           <div className="day-plan-content">
             {!locationEnabled && !hasPrayerTimes && renderLocationAlert()}
             {dueTasks.length>0&&<section className="weekly-due" role="status" aria-live="polite"><h2>{isEn ? 'Reminder: You have tasks scheduled for today' : 'تذكير: لديك مهام مجدولة لليوم'}</h2><p>{isEn ? 'Keep these tasks in mind as you plan your day.' : 'راعِ هذه المهام عند ترتيب يومك.'}</p><ul>{dueTasks.map(task=><li key={task.id}><span className={isTaskDone(task)?'completed':''}>{task.title}</span> · {task.period==='monthly'?(isEn?'From monthly plan':'من خطة الشهر'):(isEn?'From weekly plan':'من خطة الأسبوع')}{isTaskDone(task)&&(isEn?' · Completed':' · مكتملة')}</li>)}</ul>{dueTasks.some(task=>task.period==='weekly')&&<button type="button" className="soft-btn" onClick={onWeek}>{isEn ? 'Review Weekly Plan' : 'مراجعة خطة الأسبوع'}</button>} {dueTasks.some(task=>task.period==='monthly')&&<button type="button" className="soft-btn" onClick={onMonth}>{isEn ? 'Review Monthly Plan' : 'مراجعة خطة الشهر'}</button>}</section>}
-            <div className="day-start-bar"><div><strong>{isEn ? `Plan for ${new Intl.DateTimeFormat('en-US',{day:'numeric',month:'long',year:'numeric'}).format(new Date(`${planDate}T12:00:00`))}` : `خطة ${new Intl.DateTimeFormat('ar-EG-u-nu-latn',{day:'numeric',month:'long',year:'numeric'}).format(new Date(`${planDate}T12:00:00`))}`}</strong><label>{isEn ? 'Plan date' : 'تاريخ الخطة'}<input type="date" value={planDate} onChange={event=>setPlanDate(event.target.value)}/></label></div></div>
+            <div className="day-start-bar">
+              <div>
+                <strong>{isEn ? `Plan for ${new Intl.DateTimeFormat('en-US',{day:'numeric',month:'long',year:'numeric'}).format(new Date(`${planDate}T12:00:00`))}` : `خطة ${new Intl.DateTimeFormat('ar-EG-u-nu-latn',{day:'numeric',month:'long',year:'numeric'}).format(new Date(`${planDate}T12:00:00`))}`}</strong>
+                <label>{isEn ? 'Plan date' : 'تاريخ الخطة'}<input type="date" value={planDate} onChange={event=>{const next=event.target.value;if(isDateKey(next)){setPlanDate(next);setPlanNotice('')}}}/></label>
+                <div className="day-plan-date-actions">
+                  {planDate!==today && <button type="button" className="soft-btn" onClick={()=>{setPlanDate(today);setPlanNotice('')}}>{isEn ? 'Back to today' : 'اليوم'}</button>}
+                  <button
+                    type="button"
+                    className="soft-btn day-plan-carry-btn"
+                    disabled={!carrySource}
+                    title={carrySource ? (isEn ? `Copies the plan of ${dateLabel(carrySource)} into this day` : `ينسخ خطة ${dateLabel(carrySource)} إلى هذا اليوم`) : (isEn ? 'No earlier plan to copy' : 'لا توجد خطة في يوم سابق لنسخها')}
+                    onClick={carryPlanForward}
+                  >
+                    <CopyPlus size={15} aria-hidden="true"/>
+                    {carrySource ? (isEn ? `Copy ${dateLabel(carrySource)} plan` : `نسخ خطة ${dateLabel(carrySource)}`) : (isEn ? 'Copy yesterday’s plan' : 'نسخ خطة أمس')}
+                  </button>
+                </div>
+              </div>
+            </div>
+            <div className="day-plan-state-notes">
+              {!carrySource && <p className="day-plan-note">{isEn ? 'No plan on an earlier day to copy yet. Add activities here, and they become what tomorrow’s copy starts from.' : 'لا توجد خطة في يوم سابق لنسخها بعد. أضف أعمال هذا اليوم، وستكون هي ما يُنسخ غدًا.'}</p>}
+              {carrySource && carrySource!==dateKeyOffset(planDate,-1) && <p className="day-plan-note">{isEn ? `Yesterday has no plan; the copy comes from the ${dateLabel(carrySource)} plan.` : `أمس لا يحتوي خطة؛ النسخ سيكون من خطة ${dateLabel(carrySource)}.`}</p>}
+              {planDate<today && <p className="day-plan-note">{isEn ? `You are editing a past day (${dateLabel(planDate)}). Changes here do not touch today’s plan.` : `أنت تعدّل خطة يوم مضى (${dateLabel(planDate)}). التعديلات هنا لا تمسّ خطة اليوم.`}</p>}
+              {planDate>today && <p className="day-plan-note">{isEn ? 'This is a future plan. It appears in the agenda and in tracking on its own day.' : 'هذه خطة يوم قادم. تظهر في الأجندة والمتابعة في يومها.'}</p>}
+              {!planHasContent(day) && <p className="day-plan-empty">{isEn ? 'No plan for this day yet. Add an activity from any period below, or copy an earlier day’s plan.' : 'لا خطة لهذا اليوم بعد. أضف عملًا من أي فترة أدناه، أو انسخ خطة يوم سابق.'}</p>}
+              {planNotice && <p className="day-plan-note" role="status">{planNotice}</p>}
+            </div>
             <details className="panel day-settings" open={settingsOpen} onToggle={event=>setSettingsOpen(event.currentTarget.open)}>
               <summary><Clock size={18}/> {isEn ? 'Your daily times & customization' : 'مواقيت يومك وتخصيصه'}</summary>
               <div className="prayer-location-controls"><label><input type="checkbox" checked={automatic} onChange={e=>setAutomatic(e.target.checked)}/> {isEn ? 'Calculate prayer times automatically from my location' : 'تحديد المواقيت تلقائيًا حسب موقعي'}</label>{automatic && <button type="button" className="soft-btn" disabled={locationTimes.loading} onClick={locationTimes.refresh}>{isEn ? 'Refresh Location & Times' : 'تحديث الموقع والمواقيت'}</button>}</div>{automatic && <p role="status" className="muted small">{locationTimes.status}</p>}{automatic && <PrayerLocationPicker location={savedLocation} onChange={onPrayerLocation}/>}<div className="prayer-grid">{['الفجر','الشروق','الظهر','العصر','المغرب','العشاء'].map(n=>{const sunrise=n==='الشروق';return <label className={sunrise?'prayer prayer-sunrise':'prayer'} key={n}><span className="prayer-name">{prayerLabel(n)}</span>{sunrise&&<span className="prayer-tag">{isEn ? 'Not a prayer' : 'ليس صلاة'}</span>}<input type="time" dir="ltr" readOnly={automatic} aria-label={isEn ? `${prayerLabel(n)} time` : `وقت ${n}`} value={prayers[n]||''} onChange={e=>onPrayer(n,e.target.value)}/><span className="prayer-time-text">{clock24(prayers[n])}</span></label>})}</div>
-              <div className="form-grid personal-times"><label>{isEn ? 'Work or study start' : 'بداية العمل أو الدراسة'}<input type="time" dir="ltr" value={day.workStart} onChange={e=>onPlan({...day,workStart:e.target.value})}/></label><label>{isEn ? 'Bedtime' : 'موعد النوم'}<input type="time" dir="ltr" value={day.sleep} onChange={e=>onPlan({...day,sleep:e.target.value})}/></label></div>
+              <div className="form-grid personal-times"><label>{isEn ? 'Work or study start' : 'بداية العمل أو الدراسة'}<input type="time" dir="ltr" value={day.workStart} onChange={e=>onPlan(planDate,{...day,workStart:e.target.value})}/></label><label>{isEn ? 'Bedtime' : 'موعد النوم'}<input type="time" dir="ltr" value={day.sleep} onChange={e=>onPlan(planDate,{...day,sleep:e.target.value})}/></label></div>
               {invalidOrder && <p role="alert" className="schedule-warning">{isEn ? 'Check prayer time order: Fajr, Sunrise, Dhuhr, Asr, Maghrib, then Isha.' : 'راجع ترتيب المواقيت: الفجر، ثم الشروق، ثم الظهر والعصر والمغرب والعشاء.'}</p>}
               {workConflict && <p role="alert" className="schedule-warning">{isEn ? 'Work start is suggested between Sunrise and Dhuhr; adjust if needed.' : 'العمل مقترح بين الشروق والظهر؛ عدّل إن لزم.'}</p>}
             </details>

@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vitest';
-import {loadFromRaw} from '../app-state';
+import {loadFromRaw, today} from '../app-state';
 import {SEED_CLEANUP_FLAG_KEY, runSeedCleanupMigration} from './seed-cleanup-migration';
 
 function createMemoryStorage(initial: Record<string, string> = {}): Storage {
@@ -141,9 +141,12 @@ describe('runSeedCleanupMigration', () => {
     expect(cleaned.wirds.map(w => w.id)).toEqual(['user-wird-1']);
     expect(cleaned.goals.map(g => g.id)).toEqual(['g-user']);
     expect(cleaned.reflections.map(r => r.id)).toEqual(['r-user']);
-    expect(cleaned.dayPlan?.activities['before-fajr-30']?.map(a => a.id)).toEqual(['user-dp-1']);
-    expect(cleaned.dayPlan?.activities['after-fajr-0']).toEqual([]);
-    expect(Object.keys(cleaned.dayPlan?.completed ?? {})).toEqual(['user-dp-1']);
+    // الخطة الواحدة القديمة صارت خطة اليوم بعد الترحيل (day-plan-store)
+    expect(cleaned.dayPlan).toBeUndefined();
+    const migratedPlan = cleaned.dayPlans?.[today()];
+    expect(migratedPlan?.activities['before-fajr-30']?.map(a => a.id)).toEqual(['user-dp-1']);
+    expect(migratedPlan?.activities['after-fajr-0']).toEqual([]);
+    expect(Object.keys(migratedPlan?.completed ?? {})).toEqual(['user-dp-1']);
     expect(Object.keys(cleaned.taskSchedules ?? {})).toEqual(['user-task-1']);
     expect(cleaned.dayRecords?.['2026-12-20']?.items?.map(i => i.id)).toEqual(['user-dp-1']);
     expect(cleaned.achievementLog?.map(a => a.id)).toEqual(['ach-user']);
