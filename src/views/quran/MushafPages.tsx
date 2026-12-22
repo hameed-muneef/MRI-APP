@@ -27,6 +27,7 @@ import {
 import {
   DEFAULT_MP3QURAN_RECITER_ID, resolveSingleAyahUrl
 } from '../../quran/ayah-audio';
+import {clearOpenSurah, readOpenSurah} from './open-surah';
 import {
   downloadReciterAudioPack, getSelectedReciterPref, isSurahOfflineDownloaded, offlineTrackId, saveSelectedReciterPref
 } from '../../quran/offline-audio';
@@ -145,9 +146,15 @@ export default function MushafPages({asset, state, onState, notify, autoPlayToke
   const sajdaKeys = useMemo(() => new Set(asset.sajdas ?? []), [asset]);
   const basmala = useMemo(() => basmalaText(asset), [asset]);
 
+  // طلب «افتح المصحف على سورة» (زر الكهف من المدرب): يُقرأ مرة واحدة عند الفتح ويُستهلك هنا،
+  // فما يفضلش معلّقًا لأي شاشة تانية.
+  const [pendingOpenSurah] = useState<number | null>(() => readOpenSurah());
   const savedPage = state.readingPosition?.page;
-  const [page, setPage] = useState<number>(() =>
-    savedPage && savedPage >= 1 && savedPage <= pages.length ? savedPage : 1);
+  const [page, setPage] = useState<number>(() => {
+    const requested = pendingOpenSurah != null ? surahFirstPage.get(pendingOpenSurah) : undefined;
+    if (requested) return requested;
+    return savedPage && savedPage >= 1 && savedPage <= pages.length ? savedPage : 1;
+  });
   const pageRef = useRef(page);
   useEffect(() => { pageRef.current = page; }, [page]);
   const wrapRef = useRef<HTMLDivElement | null>(null);
@@ -445,9 +452,16 @@ export default function MushafPages({asset, state, onState, notify, autoPlayToke
 
   // استعادة موضع القراءة المحفوظ بعد أول رسم: تثبيت حتى يستقر التخطيط والخط،
   // فيصحّح أي انزياح سببته الخطوط المتأخرة قبل تحرير التتبع.
+  // لو في طلب فتح سورة، هو اللي بيحدد المكان (أول السورة نفسها) والطلب بيتشال بعد التطبيق.
   useEffect(() => {
-    const target = savedPage && savedPage >= 1 && savedPage <= pages.length ? savedPage : 1;
+    const requested = pendingOpenSurah != null ? surahFirstPage.get(pendingOpenSurah) : undefined;
+    if (pendingOpenSurah != null) {
+      clearOpenSurah();
+      if (requested) setPreferredSurah(pendingOpenSurah);
+    }
+    const target = requested ?? (savedPage && savedPage >= 1 && savedPage <= pages.length ? savedPage : 1);
     if (target <= 1) return;
+    if (requested && pendingOpenSurah != null) surahTargetRef.current = {page: requested, surah: pendingOpenSurah};
     const timer = window.setTimeout(() => armAnchor(target), 0);
     return () => { window.clearTimeout(timer); releaseAnchor(); };
     // eslint-disable-next-line react-hooks/exhaustive-deps

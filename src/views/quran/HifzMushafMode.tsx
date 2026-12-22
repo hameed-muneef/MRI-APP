@@ -41,6 +41,7 @@ import {
 import BilQuranPlansBrowser from './BilQuranPlansBrowser';
 import {buildDaySet, spaceDaySetBacklog, type DaySetItem} from '../../quran-mastery/day-set';
 import {PENDING_RANGE_KEY} from './pending-range-key';
+import {reciteAttemptHideMode, reciteRevealHelp, reciteStartsHidden, trackReciteStart} from '../../quran-mastery/recite-guard';
 import type {QuranLearningState} from '../../quran/types';
 import type {JourneySection} from '../../quran/journey';
 
@@ -190,6 +191,8 @@ export default function HifzMushafMode({asset, notify, onDetailed, onExit, tasks
   const [root, setRoot] = useState<MasteryStateRoot>(() => loadMasteryState());
   const rootRef = useRef(root);
   const helpRef = useRef<RecallHelpEvent[]>([]);
+  // محاولة التسميع تتحسب «بدون مساعدة» فقط لو النص كان مخفي من أول الخطوة.
+  const reciteStartedHidden = useRef(false);
   const activePlanStepRef = useRef<number | null>(null);
   const [activePlan, setActivePlan] = useState<ActiveBilQuranPlanState | null>(() => loadActiveBilQuranPlan());
   // تبديل الخطة أو الاتجاه أو إيقافها بيصفّر الخطوات المنجزة، فبنطلب تأكيدًا داخل الشاشة قبل التنفيذ.
@@ -282,7 +285,11 @@ export default function HifzMushafMode({asset, notify, onDetailed, onExit, tasks
   const steps = session?.stages ?? [];
   useEffect(() => {
     if (!started) return;
-    setHidden(false);
+    // التسميع يبدأ والنص مخفي؛ الإظهار قرار المستخدم وبيتسجل مساعدة.
+    const recite = reciteStartsHidden(stage);
+    reciteStartedHidden.current = trackReciteStart(reciteStartedHidden.current, stage);
+    if (recite) helpRef.current = [];
+    setHidden(recite);
     setTip(!tipSeen.current);
     setAsk(stage === 'recite');
     setSched(false);
@@ -402,7 +409,10 @@ export default function HifzMushafMode({asset, notify, onDetailed, onExit, tasks
       if (!ok) return false;
       setIds(made[0]); setTailIds(made.slice(1));
       setHidden(false);
-    } else setHidden(false);
+    } else {
+      reciteStartedHidden.current = trackReciteStart(false, resume ? stage : 'listen');
+      setHidden(reciteStartsHidden(stage));
+    }
     setTip(!tipSeen.current);
     setPhase('entry');
     setStarted(true);
@@ -443,7 +453,7 @@ export default function HifzMushafMode({asset, notify, onDetailed, onExit, tasks
       for (const [i, id] of allIds().entries()) {
         const ss = cur.sessions.find(x => x.id === id.sessionId);
         if (!ss) continue;
-        const attempt = {...createRecallAttempt({sessionId: ss.id, range: ss.range, hideMode: 'E', newId: uid}), helpEvents: helpRef.current, recordingId: i === 0 ? lastRecordingId.current : undefined, completedAt: new Date().toISOString()};
+        const attempt = {...createRecallAttempt({sessionId: ss.id, range: ss.range, hideMode: reciteAttemptHideMode(reciteStartedHidden.current), newId: uid}), helpEvents: helpRef.current, recordingId: i === 0 ? lastRecordingId.current : undefined, completedAt: new Date().toISOString()};
         const result = applyAssessment({...cur, recallAttempts: [...cur.recallAttempts, attempt]}, {passageId: id.passageId, attemptId: attempt.id, label, newId: uid});
         let closed: MasterySession = ss;
         while (closed.stage !== 'assess' && !closed.endedAt) closed = advanceStage(closed);
@@ -835,7 +845,7 @@ export default function HifzMushafMode({asset, notify, onDetailed, onExit, tasks
             <summary>{isEn ? 'Previous Plans & Logs (Preserved)' : 'الخطط والسجلات السابقة (محفوظة دون تغيير)'}</summary>
             <QuranJourney asset={asset} state={state} onOpen={onOpenSection ?? (() => {})}/>
             <QuranMemorization asset={asset} state={state} onState={onState} notify={notify}/>
-            <QuranRevision asset={asset} state={state} onState={onState} notify={notify}/>
+            <QuranRevision asset={asset} state={state} onState={onState} notify={notify} onCreatePlan={() => setPhase('plans')}/>
           </details>
         </Suspense>}
       </div> : <div className="hf-entry-body">
@@ -911,7 +921,9 @@ export default function HifzMushafMode({asset, notify, onDetailed, onExit, tasks
     commit(r => ({...r, sessions: allIds().reduce((list, id) => { const ss = list.find(x => x.id === id.sessionId); return ss && !ss.endedAt && ss.stage === session.stage ? upsert(list, advanceStage(ss)) : list; }, r.sessions)}));
   };
   const toggleHidden = () => {
-    if (hidden && stage === 'recite') helpRef.current = [...helpRef.current, {kind: 'reveal_all', surah, at: new Date().toISOString()} as RecallHelpEvent];
+    // كشف النص أثناء التسميع مساعدة مسجّلة، فالمحاولة بعدها مش دليل استرجاع مستقل.
+    const help = reciteRevealHelp(hidden && stage === 'recite', surah, new Date().toISOString());
+    if (help) helpRef.current = [...helpRef.current, help];
     setHidden(h => !h);
   };
   const openSheet = () => { setRq(''); setDraft({from, to, settings}); setSheet(true); };

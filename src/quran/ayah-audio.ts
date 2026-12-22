@@ -2,10 +2,15 @@
 // يوفر روابط صوتية لكل آية على حدة لأكثر من 25 قارئًا مشهورًا،
 // ويُستخدم إلى جانب تلاوة MP3Quran.net (244+ قارئًا على مستوى السورة).
 
+import {moshafCategory} from './audio';
+
 export type AyahAudioResult = {verseKey: string; url: string};
 
 const BASE_AUDIO = 'https://verses.quran.com/';
 const CACHE = new Map<string, string>();
+
+/** الروايات اللي بنفرّق بينها في ملفات الآيات. */
+type Riwayah = ReturnType<typeof moshafCategory>;
 
 export type QuranComReciter = {id: number; name: string; style?: string | null};
 
@@ -43,23 +48,26 @@ const MP3QURAN_TO_QURANCOM_ID: Record<number, number> = {
 };
 
 /**
- * مجلدات EveryAyah.com المعتمدة والمُتحقَّق منها لتلاوة الآيات لأشهر القراء الإضافيين.
+ * مجلدات EveryAyah.com المعتمدة والمُتحقَّق منها، مفتوحة بالرواية.
+ * التحقق (ديسمبر ٢٠٢٦): كل مجلد اتفتح على everyayah.com/data واتأكد إن ملف أول آية بيرد 200.
+ * مافيش مجلد حفص لإبراهيم الدوسري على EveryAyah، فحفصه بيرجع null (والواجهة بتقولها صريح)
+ * بدل ما يشغّل ملفات ورش. ونفس القاعدة: رواية غير حفص ما تاخدش ملف حفص أبدًا.
  */
-const MP3QURAN_TO_EVERYAYAH_FOLDER: Record<number, string> = {
-  102: 'MaherAlMuaiqly128kbps',
-  92: 'Yasser_Ad-Dussary_128kbps',
-  86: 'Nasser_Alqatami_128kbps',
-  30: 'Ghamadi_40kbps',
-  5: 'Ahmed_ibn_Ali_al-Ajamy_128kbps_ketaballah.net',
-  81: 'Fares_Abbad_64kbps',
-  109: 'Muhammad_Ayyoub_128kbps',
-  74: 'Hudhaify_128kbps',
-  76: 'Ali_Jaber_64kbps',
-  111: 'Muhammad_Jibreel_128kbps',
-  43: 'Salah_Al_Budair_128kbps',
-  60: 'Abdullah_Basfar_192kbps',
-  62: 'Abdullaah_3awwaad_Al-Juhaynee_128kbps',
-  178: 'warsh/warsh_ibrahim_aldosary_128kbps',
+const MP3QURAN_TO_EVERYAYAH_FOLDERS: Record<number, Partial<Record<Riwayah, string>>> = {
+  102: {hafs: 'MaherAlMuaiqly128kbps'},
+  92: {hafs: 'Yasser_Ad-Dussary_128kbps'},
+  86: {hafs: 'Nasser_Alqatami_128kbps'},
+  30: {hafs: 'Ghamadi_40kbps'},
+  5: {hafs: 'Ahmed_ibn_Ali_al-Ajamy_128kbps_ketaballah.net'},
+  81: {hafs: 'Fares_Abbad_64kbps'},
+  109: {hafs: 'Muhammad_Ayyoub_128kbps'},
+  74: {hafs: 'Hudhaify_128kbps'},
+  76: {hafs: 'Ali_Jaber_64kbps'},
+  111: {hafs: 'Muhammad_Jibreel_128kbps'},
+  43: {hafs: 'Salah_Al_Budair_128kbps'},
+  60: {hafs: 'Abdullah_Basfar_192kbps'},
+  62: {hafs: 'Abdullaah_3awwaad_Al-Juhaynee_128kbps'},
+  178: {warsh: 'warsh/warsh_ibrahim_aldosary_128kbps'},
 };
 
 export function everyAyahUrl(folder: string, surah: number, ayah: number): string {
@@ -74,17 +82,24 @@ export type AyahReciterSource =
   | null;
 
 export function resolveAyahSourceForMp3QuranReciter(mp3ReciterId: number, moshafName?: string): AyahReciterSource {
-  // معالجة حالات المجود والمعلم لدى القراء الثلاثة الكبار
-  if (mp3ReciterId === 51 && moshafName?.includes('مجود')) return {kind: 'qurancom', recitationId: 1};
-  if (mp3ReciterId === 112 && moshafName?.includes('مجود')) return {kind: 'qurancom', recitationId: 8};
-  if (mp3ReciterId === 118 && moshafName?.includes('معلم')) return {kind: 'qurancom', recitationId: 12};
-
+  // الرواية المختارة هي اللي بتحدد الملف، مش معرّف القارئ لوحده.
+  const riwayah = moshafName ? moshafCategory(moshafName) : 'hafs';
+  // معالجة حالات المجود والمعلم لدى القراء الثلاثة الكبار (أنماط حفص).
+  if (riwayah === 'hafs' || riwayah === 'other') {
+    if (mp3ReciterId === 51 && moshafName?.includes('مجود')) return {kind: 'qurancom', recitationId: 1};
+    if (mp3ReciterId === 112 && moshafName?.includes('مجود')) return {kind: 'qurancom', recitationId: 8};
+    if (mp3ReciterId === 118 && moshafName?.includes('معلم')) return {kind: 'qurancom', recitationId: 12};
+  }
+  // رواية غير حفص (ورش/قالون/غيرها): ما نرجّعش مصدر حفص لها أبدًا،
+  // إلا لو في مجلد متحقَّق منه لنفس الرواية.
+  if (riwayah !== 'hafs') {
+    const folder = MP3QURAN_TO_EVERYAYAH_FOLDERS[mp3ReciterId]?.[riwayah];
+    return folder ? {kind: 'everyayah', folder} : null;
+  }
   const qcId = MP3QURAN_TO_QURANCOM_ID[mp3ReciterId];
   if (qcId) return {kind: 'qurancom', recitationId: qcId};
-
-  const folder = MP3QURAN_TO_EVERYAYAH_FOLDER[mp3ReciterId];
+  const folder = MP3QURAN_TO_EVERYAYAH_FOLDERS[mp3ReciterId]?.hafs;
   if (folder) return {kind: 'everyayah', folder};
-
   return null;
 }
 
