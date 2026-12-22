@@ -149,6 +149,11 @@ html:root:root:root:root:root[data-theme] #root .app main.main .mosques-page .mq
   white-space: nowrap;
 }
 
+/* الداكن: نفس حبر شرائح mq-chip (‎#D7E2DC‎) — الرمادي الفاتح #5A6B75 على #1C2B26 كان 2.67 */
+html:root:root:root:root:root[data-theme='dark'] #root .app main.main .mosques-page .mq-mode-seg button {
+  color: #D7E2DC;
+}
+
 html:root:root:root:root:root[data-theme] #root .app main.main .mosques-page .mq-mode-seg button.is-active,
 html:root:root:root:root:root[data-theme] #root .app main.main .mosques-page .mq-mode-seg button.is-active svg,
 html:root:root:root:root:root[data-theme] #root .app main.main .mosques-page .mq-mode-seg button.is-active span {
@@ -245,8 +250,9 @@ html[data-theme='dark'] .mq-rank {
   color: #DFB868;
 }
 
+/* الأخضر الأفتح #1E8E6D كان 4.08 مع الأبيض (شريحة الرقم) ومع البطاقة البيضاء (نص الشارة)؛ ‎#1B8263‎ = 4.75 في الاتجاهين */
 .mq-rank.is-closest {
-  background: #1E8E6D;
+  background: #1B8263;
   color: #FFFFFF;
 }
 
@@ -261,7 +267,7 @@ html[data-theme='dark'] .mq-rank {
   align-self: flex-start;
   font-size: 0.66rem;
   font-weight: 800;
-  color: #1E8E6D;
+  color: #1B8263;
   line-height: 1.2;
 }
 
