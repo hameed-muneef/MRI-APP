@@ -40,11 +40,13 @@ const getCategories=(locale:Locale):[NotificationCategory|'all',string][] => loc
 const viewLabelsAr:Record<string,string>={
   home:'الرئيسية',day:'حياتي مع الله',tasks:'الأجندة',week:'أسبوعي مع الله',month:'شهري مع الله',
   goals:'المؤمن القوي',reflect:'محاسبة النفس',wird:'زكِّ نفسك',profile:'حسابي',settings:'الإعدادات',
+  coach:'المدرّب الذكي',
   quran:'القرآن والسنة',haramain:'من الحرمين الشريفين',qibla:'اتجاه القبلة',mosques:'المساجد القريبة',
 };
 const viewLabelsEn:Record<string,string>={
   home:'Home',day:'Daily Life',tasks:'Agenda',week:'Weekly Planner',month:'Monthly Planner',
   goals:'Strong Believer',reflect:'Self-Reflection',wird:'Daily Adhkar',profile:'Profile',settings:'Settings',
+  coach:'Smart Coach',
   quran:'Quran & Sunnah',haramain:'Haramain Live',qibla:'Qibla Direction',mosques:'Nearby Mosques',
 };
 const targetLabel=(link:string,locale:Locale)=>(locale==='en'?viewLabelsEn:viewLabelsAr)[link];

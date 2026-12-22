@@ -54,6 +54,9 @@ import {
   type Reminder,
 } from './types';
 import {ALARM_BUDGET_SPLIT,FAR_QUEUE_BUDGET} from './alarm-budget';
+import { fastingSlotsForDay } from '../coach/fasting-notify';
+import { buildCoachIdempotencyKey, isWithinQuietHours } from '../coach/notification-policy';
+import { resolveCoachPreferences, suggestionsEnabled, type CoachSettings } from '../coach/types';
 
 // v2: نفس رقم النسخة اللي في NativeAdhanStore.channelIdForRaw على الجانب الأصلي. القناة اللي بتحمل
 // الصوت بتتعمل هناك بالـid ده، فأي id مختلف هنا بيبعت الإشعار على قناة مش موجودة فيضيع الصوت.
@@ -77,6 +80,8 @@ const PRAYER_IDS_STORAGE_KEY = 'rabbani-native-prayer-ids-v1';
 const REMINDER_IDS_STORAGE_KEY = 'rabbani-native-reminder-ids-v1';
 const TASK_IDS_STORAGE_KEY = 'rabbani-native-task-ids-v1';
 const REVIEW_IDS_STORAGE_KEY = 'rabbani-native-review-ids-v1';
+/** مفتاح مستقل لمجموعة تذكيرات صيام المدرّب، كي لا تمسّها إعادة جدولة أي فئة أخرى. */
+const COACH_IDS_STORAGE_KEY = 'rabbani-native-coach-ids-v1';
 /** أفق جدولة الأذان بالأيام. يُحدَّث عند كل فتح للتطبيق (يوميًا)، فيبقى الأفق ≥ 29 يومًا بعد أي فتح. */
 export const MAX_SCHEDULE_DAYS = 30;
 export const DEFAULT_SCHEDULE_DAYS = 30;
@@ -89,6 +94,8 @@ const MAX_REVIEW_ALARMS = ALARM_BUDGET_SPLIT.review;
 const REVIEW_HORIZON_DAYS = 7;
 /** وقت تنبيه مراجعة الحفظ اليومي — يطابق محرك التسليم داخل التطبيق. */
 const REVIEW_HOUR = 9;
+/** أفق جدولة تذكيرات صيام المدرّب على الهاتف (أيام). */
+export const COACH_FASTING_HORIZON_DAYS = 14;
 
 /** Marker option: build the same payloads over the long "far queue" window (see syncFarQueue). */
 export interface FarQueueExtent { far: true }
@@ -719,6 +726,71 @@ export function buildNativeReviewPayloads(
   return payloads.slice(0, ext ? FAR_QUEUE_MAX_ITEMS : MAX_REVIEW_ALARMS);
 }
 
+export interface CoachFastingBuildOptions {
+  prefs: NotificationPreference;
+  coachSettings?: CoachSettings;
+  now?: Date;
+  /** 7..14 يومًا؛ الافتراضي COACH_FASTING_HORIZON_DAYS. */
+  days?: number;
+  generalChannelId?: string;
+  exactAlarm?: boolean;
+  locale?: NotificationLocale;
+}
+
+/**
+ * Pure builder لتذكيرات صيام السنة من المدرّب الذكي (الإثنين والخميس، تهيئة المساء
+ * قبلهما، ويوم الأبيض الواحد). يمشي يومًا بيوم على fastingSlotsForDay نفسها، فالمواعيد
+ * وحماية الفقه وتأجيل ساعات السكوت هي نفسها التي يحسبها المحرك داخل التطبيق، ثم ينتج
+ * حمولات إشعار محلي بإشعار ثابت لكل تذكير. لا يُنتج شيئًا في الماضي.
+ */
+export function buildNativeCoachFastingPayloads(opts: CoachFastingBuildOptions): NativeNotificationPayload[] {
+  const { prefs } = opts;
+  if (!prefs.global_enabled || prefs.dnd_enabled) return [];
+  if (!suggestionsEnabled(opts.coachSettings)) return [];
+  const coachPrefs = resolveCoachPreferences(opts.coachSettings);
+  if (!coachPrefs.sunnahFasting) return [];
+
+  const now = opts.now ?? new Date();
+  const nowMs = now.getTime();
+  const days = Math.max(7, Math.min(COACH_FASTING_HORIZON_DAYS, opts.days ?? COACH_FASTING_HORIZON_DAYS));
+  const generalChannelId = opts.generalChannelId ?? GENERAL_CHANNEL_ID;
+  const isExact = opts.exactAlarm !== false;
+  const locale = opts.locale ?? notificationLocale();
+  const payloads: NativeNotificationPayload[] = [];
+
+  for (let offset = 0; offset < days; offset += 1) {
+    // منتصف نهار اليوم مرساة فقط؛ المواعيد نفسها ساعات جدارية على اليوم نفسه.
+    const day = new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset, 12, 0, 0, 0);
+    for (const slot of fastingSlotsForDay(day, opts.coachSettings)) {
+      const { candidate } = slot;
+      if (candidate.alreadyCompleted) continue;
+      if (slot.at.getTime() <= nowMs + 1000) continue;
+      // نفس قاعدة سياسة الإشعارات: لا تنبيه داخل ساعات سكوت المدرّب.
+      if (coachPrefs.quietHoursEnabled && isWithinQuietHours(slot.at, coachPrefs.quietStart, coachPrefs.quietEnd)) continue;
+      payloads.push({
+        id: prayerId('coach', `${candidate.dateKey}:${candidate.targetId}`),
+        title: locale === 'en' ? candidate.titleEn : candidate.titleAr,
+        body: locale === 'en' ? candidate.bodyEn : candidate.bodyAr,
+        schedule: { at: slot.at, allowWhileIdle: true },
+        channelId: generalChannelId,
+        foreground: true,
+        isExactNotification: isExact,
+        extra: {
+          rabbaniKind: 'coach',
+          coachCategory: candidate.category,
+          coachKey: buildCoachIdempotencyKey(candidate.category, candidate.dateKey, candidate.targetId),
+          coachDateKey: candidate.dateKey,
+          coachTargetId: candidate.targetId,
+          link: 'coach',
+        },
+      });
+    }
+  }
+
+  payloads.sort((a, b) => a.schedule.at.getTime() - b.schedule.at.getTime());
+  return payloads;
+}
+
 export async function ensureChannels(): Promise<ActiveChannelInfo> {
   const defaultAdhan = resolvePrayerAdhan(undefined, getSelectedDefaultAdhanId());
   if (!isNative()) {
@@ -824,7 +896,7 @@ export async function requestPermissions(): Promise<{ display: string; exact: st
 
 async function cancelScopedNotifications(
   LN: NonNullable<Awaited<ReturnType<typeof loadPlugin>>>,
-  kind: 'prayer' | 'reminder' | 'task' | 'review',
+  kind: 'prayer' | 'reminder' | 'task' | 'review' | 'coach',
   storageKey: string,
 ): Promise<number> {
   const tracked = new Set(loadTrackedIds(storageKey));
@@ -1113,6 +1185,46 @@ export async function scheduleNativeReviewNotifications(
   });
 }
 
+/**
+ * يجدول تذكيرات صيام المدرّب أصلًا على الهاتف، ويستبدل الدفعة السابقة بدلًا من تكديسها.
+ * تُنادى من syncAllNativeNotifications ومن إعادة مزامنة LiveNotifications نفسها،
+ * فتُعاد كلما تغيّرت التفضيلات أو إعدادات المدرّب أو اليوم.
+ */
+export async function scheduleNativeCoachFastingNotifications(
+  prefs: NotificationPreference,
+  coachSettings?: CoachSettings,
+  now = new Date(),
+): Promise<number> {
+  return enqueueSync(async () => {
+    if (!isNative()) return 0;
+    const LN = await loadPlugin();
+    if (!LN) return 0;
+
+    const perms = await checkPermissions();
+    await ensureChannels();
+    await cancelScopedNotifications(LN, 'coach', COACH_IDS_STORAGE_KEY);
+    if (perms.display !== 'granted') return 0;
+
+    const exactGranted = perms.exact === 'granted' || perms.exact === 'unsupported';
+    const payloads = buildNativeCoachFastingPayloads({
+      prefs,
+      coachSettings,
+      now,
+      generalChannelId: GENERAL_CHANNEL_ID,
+      exactAlarm: exactGranted,
+    });
+    if (payloads.length === 0) return 0;
+
+    try {
+      const res = await LN.schedule({ notifications: payloads as never });
+      saveTrackedIds(COACH_IDS_STORAGE_KEY, payloads.map((p) => p.id));
+      return res.notifications?.length ?? payloads.length;
+    } catch {
+      return 0;
+    }
+  });
+}
+
 export async function cancelAllPrayerNotifications(): Promise<void> {
   await enqueueSync(async () => {
     if (!isNative()) return;
@@ -1132,6 +1244,7 @@ export async function syncAllNativeNotifications(opts: {
   reminders?: readonly Reminder[];
   taskContext?: TaskScheduleContext;
   passages?: readonly MemorizationPassage[];
+  coachSettings?: CoachSettings;
 }): Promise<NativeScheduleResult | null> {
   if (!isNative()) return null;
   let prayerResult: NativeScheduleResult | null = null;
@@ -1153,6 +1266,8 @@ export async function syncAllNativeNotifications(opts: {
   if (opts.passages) {
     await scheduleNativeReviewNotifications(opts.passages, opts.prefs);
   }
+  // صيام المدرّب ليس تذكيرًا شخصيًا ولا مهمة: له باني وجدولة ومفتاح إلغاء خاصة به.
+  await scheduleNativeCoachFastingNotifications(opts.prefs, opts.coachSettings);
   return prayerResult;
 }
 

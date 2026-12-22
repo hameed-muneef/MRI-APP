@@ -985,7 +985,16 @@ export function detectSeasonalPrompts(
     }
   }
 
-  return rawPrompts.slice(0, 2);
+  // بطاقتان هما ميزانية قسم المواسم، لكن صيام الإثنين والخميس (وتهيئته مساء اليوم
+  // السابق) هو المواسم الوحيد الذي يُرسل منه إشعار، فلا يجوز أن يكون هو المُسقَط
+  // حين يملأ موسم كبير والأيام البيض البطاقتين (مثل 22 مارس 2027: الإثنين 14 شوال).
+  const SEASONAL_PROMPT_BUDGET = 2;
+  const kept = rawPrompts.slice(0, SEASONAL_PROMPT_BUDGET);
+  const NOTIFIED_SEASONAL_IDS = ['season:monday', 'season:thursday', 'season:prep-monday', 'season:prep-thursday'];
+  for (const prompt of rawPrompts.slice(SEASONAL_PROMPT_BUDGET)) {
+    if (NOTIFIED_SEASONAL_IDS.includes(prompt.id)) kept.push(prompt);
+  }
+  return kept;
 }
 
 /** Build the complete, offline, no-lightening Smart Motivational Coach snapshot. */

@@ -14,7 +14,7 @@ import {playAudio, stopAudio, type PlayAudioOptions} from './audio';
 import {beginAlertInterruption, scheduleEndAlertInterruption} from './audio-interrupt';
 import {playBuiltInTone} from './builtin-sounds';
 import {deliverReminder, getBrowserPermission, isBrowserNotificationSupported, recordNotification, showBrowserNotification} from './delivery';
-import {checkPermissions, isNativePlatform, scheduleNativePersonalReminders, NOTIFICATIONS_CHANGED_EVENT} from './native-prayer-scheduler';
+import {checkPermissions, isNativePlatform, scheduleNativeCoachFastingNotifications, scheduleNativePersonalReminders, NOTIFICATIONS_CHANGED_EVENT} from './native-prayer-scheduler';
 import {soundPlanForPrayer, soundPlanForReminder, soundPlanForTask, type SoundPlan} from './sound-selection';
 import {resolvePrayerAdhan} from '../sounds/adhan-catalog';
 import {resolveSchedulingLocation} from './scheduling-location';
@@ -135,7 +135,7 @@ export default function LiveNotifications({prayers, prayerLocation, passages, ta
         native ? checkPermissions().catch(() => null) : Promise.resolve(null),
       ]);
       if (!active) return;
-      if(native&&prefs&&reminders){const learning=loadMasteryState();const signature=JSON.stringify([reminders.reminders,prefs.prefs,learning.schedules,learning.plans,perms,new Date().toDateString()]);if(signature!==nativeSignature){await scheduleNativePersonalReminders(reminders.reminders,prefs.prefs);nativeSignature=signature;}}
+      if(native&&prefs&&reminders){const learning=loadMasteryState();const signature=JSON.stringify([reminders.reminders,prefs.prefs,learning.schedules,learning.plans,perms,new Date().toDateString(),state.current.coachSettings]);if(signature!==nativeSignature){await scheduleNativePersonalReminders(reminders.reminders,prefs.prefs);await scheduleNativeCoachFastingNotifications(prefs.prefs,state.current.coachSettings);nativeSignature=signature;}}
       if (prefs) state.current.prefs = prefs.prefs;
       if (reminders) state.current.reminders = filterMasteryReminders(reminders.reminders,loadMasteryState());
       if (library) state.current.library = library;
@@ -266,7 +266,8 @@ export default function LiveNotifications({prayers, prayerLocation, passages, ta
         }
         if (channel === 'both') {
           onToast(title);
-          void recordNotification('reminder', title, body, 'coach');
+          // الإشعار الأصلي مُجدول بالفعل على الهاتف، فسجل التنبيهات لا يحتاج نسخة ثانية منه.
+          if (!nativeSystemActive) void recordNotification('reminder', title, body, 'coach');
         }
         return;
       }

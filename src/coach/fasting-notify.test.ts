@@ -9,6 +9,7 @@ import {
   type FastingNotifyInput,
 } from './fasting-notify';
 import type {CoachSettings} from './types';
+import {detectSeasonalPrompts} from './motivator';
 
 const prefs = (over: Partial<NotificationPreference> = {}): NotificationPreference => ({
   ...DEFAULT_NOTIFICATION_PREFERENCE,
@@ -193,5 +194,43 @@ describe('ربط محرك المستحقات', () => {
       systemPermissionGranted: false,
     });
     expect(due.filter(item => item.kind === 'coach')).toHaveLength(0);
+  });
+});
+
+describe('بتر بطاقات المواسم لا يُسقط صيام الإثنين والخميس', () => {
+  // الإثنين 14 شوال 1448: موسم الست من شوال + يوم أبيض (14) يملأان البطاقتين،
+  // فكان بتر slice(0,2) يُسقط season:monday ويمنع تذكير صباح الصيام تمامًا.
+  const monday = new Date(2027, 2, 22, 12);
+  // الأحد 13 شوال 1448: موسم + يوم أبيض (13) + تهيئة الإثنين.
+  const sunday = new Date(2027, 2, 21, 12);
+
+  it('22 مارس 2027 (الإثنين 14 شوال) يبقى فيه تذكير صباح الصيام', () => {
+    const slots = fastingSlotsForDay(at(new Date(2027, 2, 22), 5));
+    const morning = slots.find(slot => slot.candidate.targetId === 'season:monday');
+    expect(morning).toBeDefined();
+    expect(morning!.at).toEqual(at(new Date(2027, 2, 22), 6));
+
+    const due = dueFastingNotifications(base(at(new Date(2027, 2, 22), 6, 1)));
+    expect(due.map(item => item.candidate.targetId)).toContain('season:monday');
+  });
+
+  it('ولا يُحذف شيء مقابل ذلك: الموسم والأيام البيض باقية في القائمة', () => {
+    const ids = detectSeasonalPrompts(monday).map(prompt => prompt.id);
+    expect(ids).toContain('season:shawwal');
+    expect(ids).toContain('season:white-days:10:14');
+    expect(ids).toContain('season:monday');
+  });
+
+  it('21 مارس 2027 (الأحد 13 شوال) يبقى فيه تذكير التهيئة 18:00', () => {
+    const ids = detectSeasonalPrompts(sunday).map(prompt => prompt.id);
+    expect(ids).toContain('season:prep-monday');
+    const slots = fastingSlotsForDay(at(new Date(2027, 2, 21), 12));
+    const prep = slots.find(slot => slot.candidate.targetId === 'season:prep-monday');
+    expect(prep).toBeDefined();
+    expect(prep!.at).toEqual(at(new Date(2027, 2, 21), 18));
+  });
+
+  it('باقي الأيام تظل ببطاقتين كحد أقصى', () => {
+    expect(detectSeasonalPrompts(new Date(2027, 2, 24, 12)).length).toBeLessThanOrEqual(2);
   });
 });
