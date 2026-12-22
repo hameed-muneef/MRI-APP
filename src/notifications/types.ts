@@ -97,6 +97,24 @@ export const DEFAULT_TASK_NOTIFICATION_SETTINGS: TaskNotificationSettings = {
   channel: 'both',
 };
 
+export type SeasonalNotificationSettings = {
+  /** Mon/Thu & White Days (13–15 Hijri) fasting alerts (including night-before prep). Default: true. */
+  sunnah_fasting: boolean;
+  /** Major Islamic seasons (Ramadan, Last 10 Nights, Dhul-Hijjah, Arafah, Ashura, Six of Shawwal, Friday). Default: true. */
+  major_seasons: boolean;
+  /** Local HH:MM for night-before fasting prep reminders. Default: '20:00'. */
+  evening_time: string;
+  /** Local HH:MM for morning seasonal reminders. Default: '08:30'. */
+  morning_time: string;
+};
+
+export const DEFAULT_SEASONAL_NOTIFICATION_SETTINGS: SeasonalNotificationSettings = {
+  sunnah_fasting: true,
+  major_seasons: true,
+  evening_time: '20:00',
+  morning_time: '08:30',
+};
+
 export type NotificationPreference = {
   user_id: string;
   global_enabled: boolean;
@@ -115,6 +133,7 @@ export type NotificationPreference = {
     default_channel: NotificationChannel;
     snooze_minutes: number;
     task_notifications?: TaskNotificationSettings;
+    seasonal_notifications?: SeasonalNotificationSettings;
   };
   quiet_hours: {
     enabled: boolean;
@@ -246,6 +265,7 @@ export const DEFAULT_NOTIFICATION_PREFERENCE: NotificationPreference = {
     default_channel: 'both',
     snooze_minutes: 10,
     task_notifications: DEFAULT_TASK_NOTIFICATION_SETTINGS,
+    seasonal_notifications: DEFAULT_SEASONAL_NOTIFICATION_SETTINGS,
   },
   quiet_hours: {enabled: false, start: '22:00', end: '06:00'},
   dnd_enabled: false,
@@ -271,5 +291,25 @@ export function getTaskNotificationSettings(prefs: NotificationPreference | null
     include_day_plan: raw?.include_day_plan === true,
     channel,
     sound_id: typeof raw?.sound_id === 'string' && raw.sound_id ? raw.sound_id : undefined,
+  };
+}
+
+const SEASONAL_CLOCK_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+export function getSeasonalNotificationSettings(
+  prefs: NotificationPreference | null | undefined,
+): SeasonalNotificationSettings {
+  const raw = prefs?.reminder_settings?.seasonal_notifications;
+  return {
+    sunnah_fasting: raw?.sunnah_fasting !== false,
+    major_seasons: raw?.major_seasons !== false,
+    evening_time:
+      typeof raw?.evening_time === 'string' && SEASONAL_CLOCK_RE.test(raw.evening_time)
+        ? raw.evening_time
+        : DEFAULT_SEASONAL_NOTIFICATION_SETTINGS.evening_time,
+    morning_time:
+      typeof raw?.morning_time === 'string' && SEASONAL_CLOCK_RE.test(raw.morning_time)
+        ? raw.morning_time
+        : DEFAULT_SEASONAL_NOTIFICATION_SETTINGS.morning_time,
   };
 }

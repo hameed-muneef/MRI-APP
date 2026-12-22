@@ -254,6 +254,13 @@ export default function ReflectionView({reflections, onAdd, onEdit, onDelete, na
     }));
   };
 
+  const handleClearAllTracks = () => {
+    updateLocal(prev => ({
+      ...prev,
+      tracks: [],
+    }));
+  };
+
   const toggleHidePrivateTracks = () => {
     updateLocal(prev => ({...prev, hidePrivateTracks: !prev.hidePrivateTracks}));
   };
@@ -828,6 +835,7 @@ export default function ReflectionView({reflections, onAdd, onEdit, onDelete, na
           onMarkDay={handleMarkTrackDay}
           onArchiveTrack={handleArchiveTrack}
           onDeleteTrack={handleDeleteTrack}
+          onClearAllTracks={handleClearAllTracks}
         />
       ) : (
         <SubscriptionPrompt reason="muhasabah" onClose={() => setActiveTab('today')} />

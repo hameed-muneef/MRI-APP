@@ -8,6 +8,7 @@ test.describe('نمط منبه للمهام', () => {
 
   test('off by default, saved with the schedule, kept after reload', async ({page}) => {
     await page.addInitScript(() => {
+      localStorage.setItem('clean_slate_v3_done', 'true');
       if (!localStorage.getItem('rabbani-v1')) {
         localStorage.setItem('rabbani-v1', JSON.stringify({tasks: [{id: 'alarm-t1', title: 'مهمة اختبار المنبه', period: 'daily', done: false, optional: true}]}));
       }

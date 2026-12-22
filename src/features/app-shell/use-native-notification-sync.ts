@@ -3,7 +3,7 @@
 // المواقيت أو المهام أو عند عودة التطبيق من الخلفية.
 import {useEffect, useRef} from 'react';
 import type {User} from '@supabase/supabase-js';
-import {today, type State} from '../../app-state';
+import type {State} from '../../app-state';
 import type {Goal} from '../../goal-plan';
 import {LOCAL_ONLY} from '../../config';
 import {subscribeCentralLocation} from '../../lib/location-store';
@@ -20,21 +20,20 @@ export function useNativeNotificationSync({user, state, goals, locatedPrayers, m
   latestPrayerLocationRef.current = state.prayerLocation;
   const latestPassagesRef = useRef(state.quran?.passages ?? []);
   latestPassagesRef.current = state.quran?.passages ?? [];
-  // إعدادات المدرّب تحدّد تذكيرات صيام السنة (المواعيد وساعات السكوت)، فتُمرّر للمزامنة الأصلية.
   const latestCoachSettingsRef = useRef(state.coachSettings);
   latestCoachSettingsRef.current = state.coachSettings;
   const latestTaskContextRef = useRef({
     tasks: state.tasks,
     goals,
     taskSchedules: state.taskSchedules ?? {},
-    dayPlan: state.dayPlans?.[today()],
+    dayPlan: state.dayPlan,
     prayers: mergedTaskPrayers,
   });
   latestTaskContextRef.current = {
     tasks: state.tasks,
     goals,
     taskSchedules: state.taskSchedules ?? {},
-    dayPlan: state.dayPlans?.[today()],
+    dayPlan: state.dayPlan,
     prayers: mergedTaskPrayers,
   };
   const lastSyncContextRef = useRef<{ signature: string; atMs: number } | null>(null);
@@ -49,7 +48,9 @@ export function useNativeNotificationSync({user, state, goals, locatedPrayers, m
       const d = new Date();
       const dayKey = `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
       const loc = resolveSchedulingLocation(latestPrayerLocationRef.current);
-      return `${dayKey}|${tz}|${loc ? `${loc.latitude.toFixed(3)},${loc.longitude.toFixed(3)},${loc.method},${loc.school}` : 'none'}`;
+      const cs = latestCoachSettingsRef.current;
+      const seasonSig = `${cs?.hijriOffsetDays ?? 0},${cs?.preferences?.sunnahFasting ?? true},${cs?.preferences?.majorSeasons ?? true}`;
+      return `${dayKey}|${tz}|${seasonSig}|${loc ? `${loc.latitude.toFixed(3)},${loc.longitude.toFixed(3)},${loc.method},${loc.school}` : 'none'}`;
     };
 
     const runNativeSync = async (always = false) => {
@@ -108,5 +109,5 @@ export function useNativeNotificationSync({user, state, goals, locatedPrayers, m
       window.clearInterval(rolloverCheck);
       cleanupResume?.();
     };
-  }, [state.prayerLocation, state.prayers, locatedPrayers.prayers, state.taskSchedules, state.tasks, goals, state.dayPlans, state.quran?.passages, state.coachSettings, user?.id]);
+  }, [state.prayerLocation, state.prayers, locatedPrayers.prayers, state.taskSchedules, state.tasks, goals, state.dayPlan, state.quran?.passages, state.coachSettings, user?.id]);
 }

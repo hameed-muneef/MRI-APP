@@ -10,6 +10,16 @@
  */
 
 export const SEED_CLEANUP_FLAG_KEY = 'seed_cleanup_v1_done';
+export const TRACKS_RESET_V2_FLAG_KEY = 'seed_cleanup_tracks_v2_done';
+/**
+ * One-time clean-slate reset for THIS release only: clears all legacy tasks,
+ * scheduled tasks, day plans, tracks, wirds, goals, reflections, and local
+ * reminders from earlier buggy versions, while strictly preserving user settings
+ * (theme, language, location, Adhan/notification preferences, billing) and all
+ * static Islamic reference data. Runs at most once per device and never again on
+ * future launches or future app versions.
+ */
+export const CLEAN_SLATE_V3_FLAG_KEY = 'clean_slate_v3_done';
 
 export interface SeedCleanupResult {
   ran: boolean;
@@ -541,8 +551,131 @@ function collectStorageKeys(store: Storage): string[] {
   return keys;
 }
 
+function clearAllSavedTracksPayload(raw: string): {changed: boolean; nextRaw: string; removed: number} {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    return {changed: false, nextRaw: raw, removed: 0};
+  }
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+    return {changed: false, nextRaw: raw, removed: 0};
+  }
+  const data = {...(parsed as Record<string, unknown>)};
+  if (!Array.isArray(data.tracks) || data.tracks.length === 0) {
+    return {changed: false, nextRaw: raw, removed: 0};
+  }
+  const removed = data.tracks.length;
+  data.tracks = [];
+  return {changed: true, nextRaw: JSON.stringify(data), removed};
+}
+
 /**
- * Executes the one-time cleanup migration synchronously on app startup.
+ * One-time clean-slate reset of legacy user planning/task/track/schedule data
+ * for THIS release only (guarded by CLEAN_SLATE_V3_FLAG_KEY).
+ * Strictly preserves prayerLocation, prayers, coachSettings, quran settings,
+ * and dayPlan workStart/sleep preferences.
+ */
+function cleanSlateAppStatePayload(raw: string): {changed: boolean; nextRaw: string; removed: number} {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    return {changed: false, nextRaw: raw, removed: 0};
+  }
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+    return {changed: false, nextRaw: raw, removed: 0};
+  }
+
+  const state = {...(parsed as Record<string, unknown>)};
+  let removed = 0;
+
+  for (const arrayField of ['tasks', 'wirds', 'goals', 'reflections', 'achievementLog'] as const) {
+    if (Array.isArray(state[arrayField]) && (state[arrayField] as unknown[]).length > 0) {
+      removed += (state[arrayField] as unknown[]).length;
+      state[arrayField] = [];
+    }
+  }
+
+  for (const mapField of ['taskSchedules', 'dayRecords'] as const) {
+    const map = state[mapField];
+    if (map && typeof map === 'object' && !Array.isArray(map)) {
+      const count = Object.keys(map as Record<string, unknown>).length;
+      if (count > 0) {
+        removed += count;
+        state[mapField] = {};
+      }
+    }
+  }
+
+  if (state.dayPlan && typeof state.dayPlan === 'object' && !Array.isArray(state.dayPlan)) {
+    const dp = {...(state.dayPlan as Record<string, unknown>)};
+    let dpChanged = false;
+    if (dp.activities && typeof dp.activities === 'object' && !Array.isArray(dp.activities)) {
+      const nextActivities: Record<string, unknown[]> = {};
+      for (const [slotId, items] of Object.entries(dp.activities as Record<string, unknown>)) {
+        if (Array.isArray(items) && items.length > 0) {
+          removed += items.length;
+          dpChanged = true;
+        }
+        nextActivities[slotId] = [];
+      }
+      if (dpChanged) dp.activities = nextActivities;
+    }
+    if (dp.completed && typeof dp.completed === 'object' && !Array.isArray(dp.completed)) {
+      const compCount = Object.keys(dp.completed as Record<string, unknown>).length;
+      if (compCount > 0) {
+        removed += compCount;
+        dp.completed = {};
+        dpChanged = true;
+      }
+    }
+    if (dpChanged) {
+      dp.defaultsVersion = 1;
+      state.dayPlan = dp;
+    }
+  }
+
+  if (removed === 0) return {changed: false, nextRaw: raw, removed: 0};
+  return {changed: true, nextRaw: JSON.stringify(state), removed};
+}
+
+function cleanSlateMuhasabahPayload(raw: string): {changed: boolean; nextRaw: string; removed: number} {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    return {changed: false, nextRaw: raw, removed: 0};
+  }
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+    return {changed: false, nextRaw: raw, removed: 0};
+  }
+  const data = {...(parsed as Record<string, unknown>)};
+  let removed = 0;
+
+  for (const arrayField of ['tracks', 'pledges'] as const) {
+    if (Array.isArray(data[arrayField]) && (data[arrayField] as unknown[]).length > 0) {
+      removed += (data[arrayField] as unknown[]).length;
+      data[arrayField] = [];
+    }
+  }
+  for (const mapField of ['checklists', 'moodByDate', 'moodByTextHash'] as const) {
+    const map = data[mapField];
+    if (map && typeof map === 'object' && !Array.isArray(map)) {
+      const count = Object.keys(map as Record<string, unknown>).length;
+      if (count > 0) {
+        removed += count;
+        data[mapField] = {};
+      }
+    }
+  }
+
+  if (removed === 0) return {changed: false, nextRaw: raw, removed: 0};
+  return {changed: true, nextRaw: JSON.stringify(data), removed};
+}
+
+/**
+ * Executes one-time cleanup migrations synchronously on app startup.
  * Must be called BEFORE rendering the UI or initializing stores.
  */
 export function runSeedCleanupMigration(storage?: Storage): SeedCleanupResult {
@@ -551,62 +684,153 @@ export function runSeedCleanupMigration(storage?: Storage): SeedCleanupResult {
     return {ran: false, cleanedKeys: [], removedCount: 0};
   }
 
+  let v1Done = false;
+  let v2TracksDone = false;
+  let v3CleanSlateDone = false;
   try {
-    if (store.getItem(SEED_CLEANUP_FLAG_KEY) === 'true') {
-      return {ran: false, cleanedKeys: [], removedCount: 0};
-    }
+    v1Done = store.getItem(SEED_CLEANUP_FLAG_KEY) === 'true';
+    v2TracksDone = store.getItem(TRACKS_RESET_V2_FLAG_KEY) === 'true';
+    v3CleanSlateDone = store.getItem(CLEAN_SLATE_V3_FLAG_KEY) === 'true';
   } catch {
     return {ran: false, cleanedKeys: [], removedCount: 0};
   }
 
+  if (v1Done && v2TracksDone && v3CleanSlateDone) {
+    return {ran: false, cleanedKeys: [], removedCount: 0};
+  }
+
   const cleanedKeys: string[] = [];
+  const markCleaned = (key: string) => {
+    if (!cleanedKeys.includes(key)) cleanedKeys.push(key);
+  };
   let removedCount = 0;
+  const muhasabahKey = 'rabbaniyyun_muhasabah_v1';
 
   try {
-    const allKeys = collectStorageKeys(store);
+    // One-time v3 clean-slate migration for THIS release ONLY:
+    // wipes all old/buggy tasks, scheduled tasks, day plans, tracks, and local
+    // scheduled reminders so upgrading users start completely fresh, while
+    // preserving all user settings & Islamic reference data. Sets the flag
+    // immediately so future launches and future versions NEVER repeat this reset.
+    if (!v3CleanSlateDone) {
+      const allKeys = collectStorageKeys(store);
+      const appStateKeys = allKeys.filter(
+        k => k === 'rabbani-v1' || k === 'al-rabbani-general-v2' || k.startsWith('rabbani-v1-user-'),
+      );
 
-    // Main app state keys (default, legacy, and per-user profiles)
-    const appStateKeys = allKeys.filter(
-      k => k === 'rabbani-v1' || k === 'al-rabbani-general-v2' || k.startsWith('rabbani-v1-user-'),
-    );
-
-    for (const key of appStateKeys) {
-      const raw = store.getItem(key);
-      if (!raw) continue;
-      const result = cleanAppStatePayload(raw);
-      if (result.changed) {
-        store.setItem(key, result.nextRaw);
-        cleanedKeys.push(key);
-        removedCount += result.removed;
+      for (const key of appStateKeys) {
+        const raw = store.getItem(key);
+        if (!raw) continue;
+        const result = cleanSlateAppStatePayload(raw);
+        if (result.changed) {
+          store.setItem(key, result.nextRaw);
+          markCleaned(key);
+          removedCount += result.removed;
+        }
       }
+
+      const muhasabahRaw = store.getItem(muhasabahKey);
+      if (muhasabahRaw) {
+        const result = cleanSlateMuhasabahPayload(muhasabahRaw);
+        if (result.changed) {
+          store.setItem(muhasabahKey, result.nextRaw);
+          markCleaned(muhasabahKey);
+          removedCount += result.removed;
+        }
+      }
+
+      for (const arrayKey of [
+        'rabbani-notif-reminders-v1',
+        'rabbani-tazkiyah-focus-days-v1',
+        'rabbani-local-notifications-v1',
+      ]) {
+        const raw = store.getItem(arrayKey);
+        if (!raw) continue;
+        try {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            store.setItem(arrayKey, '[]');
+            markCleaned(arrayKey);
+            removedCount += parsed.length;
+          }
+        } catch {
+          store.setItem(arrayKey, '[]');
+          markCleaned(arrayKey);
+        }
+      }
+
+      const firedRaw = store.getItem('rabbani-notif-fired-v1');
+      if (firedRaw && firedRaw !== '{}') {
+        store.setItem('rabbani-notif-fired-v1', '{}');
+        markCleaned('rabbani-notif-fired-v1');
+      }
+
+      store.setItem(SEED_CLEANUP_FLAG_KEY, 'true');
+      store.setItem(TRACKS_RESET_V2_FLAG_KEY, 'true');
+      store.setItem(CLEAN_SLATE_V3_FLAG_KEY, 'true');
+      return {ran: true, cleanedKeys, removedCount};
     }
 
-    // Muhasabah (Self-accountability) storage
-    const muhasabahKey = 'rabbaniyyun_muhasabah_v1';
-    const muhasabahRaw = store.getItem(muhasabahKey);
-    if (muhasabahRaw) {
-      const result = cleanMuhasabahPayload(muhasabahRaw);
-      if (result.changed) {
-        store.setItem(muhasabahKey, result.nextRaw);
-        cleanedKeys.push(muhasabahKey);
-        removedCount += result.removed;
+    if (!v1Done) {
+      const allKeys = collectStorageKeys(store);
+
+      // Main app state keys (default, legacy, and per-user profiles)
+      const appStateKeys = allKeys.filter(
+        k => k === 'rabbani-v1' || k === 'al-rabbani-general-v2' || k.startsWith('rabbani-v1-user-'),
+      );
+
+      for (const key of appStateKeys) {
+        const raw = store.getItem(key);
+        if (!raw) continue;
+        const result = cleanAppStatePayload(raw);
+        if (result.changed) {
+          store.setItem(key, result.nextRaw);
+          markCleaned(key);
+          removedCount += result.removed;
+        }
       }
+
+      // Muhasabah (Self-accountability) storage
+      const muhasabahRaw = store.getItem(muhasabahKey);
+      if (muhasabahRaw) {
+        const result = cleanMuhasabahPayload(muhasabahRaw);
+        if (result.changed) {
+          store.setItem(muhasabahKey, result.nextRaw);
+          markCleaned(muhasabahKey);
+          removedCount += result.removed;
+        }
+      }
+
+      // Local reminders & Tazkiyah focus logs (strip any sample/demo entries only)
+      for (const arrayKey of ['rabbani-notif-reminders-v1', 'rabbani-tazkiyah-focus-days-v1']) {
+        const raw = store.getItem(arrayKey);
+        if (!raw) continue;
+        const result = cleanArrayPayload(raw);
+        if (result.changed) {
+          store.setItem(arrayKey, result.nextRaw);
+          markCleaned(arrayKey);
+          removedCount += result.removed;
+        }
+      }
+
+      store.setItem(SEED_CLEANUP_FLAG_KEY, 'true');
     }
 
-    // Local reminders & Tazkiyah focus logs (strip any sample/demo entries only)
-    for (const arrayKey of ['rabbani-notif-reminders-v1', 'rabbani-tazkiyah-focus-days-v1']) {
-      const raw = store.getItem(arrayKey);
-      if (!raw) continue;
-      const result = cleanArrayPayload(raw);
-      if (result.changed) {
-        store.setItem(arrayKey, result.nextRaw);
-        cleanedKeys.push(arrayKey);
-        removedCount += result.removed;
+    // One-time v2 tracks reset: clears previously stored tracks on upgrade so
+    // the user starts Growth Tracks from scratch and writes whatever they want.
+    if (!v2TracksDone) {
+      const muhasabahRaw = store.getItem(muhasabahKey);
+      if (muhasabahRaw) {
+        const result = clearAllSavedTracksPayload(muhasabahRaw);
+        if (result.changed) {
+          store.setItem(muhasabahKey, result.nextRaw);
+          markCleaned(muhasabahKey);
+          removedCount += result.removed;
+        }
       }
+      store.setItem(TRACKS_RESET_V2_FLAG_KEY, 'true');
     }
 
-    // Mark migration complete immediately so it never runs again on future launches
-    store.setItem(SEED_CLEANUP_FLAG_KEY, 'true');
     return {ran: true, cleanedKeys, removedCount};
   } catch {
     return {ran: false, cleanedKeys, removedCount};

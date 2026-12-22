@@ -17,9 +17,7 @@ test.describe('الأهداف', () => {
     await page.waitForTimeout(900);
     await openGoals(page);
 
-    // The create form is only on screen once the goal list has a goal: an empty list offers the
-    // «إضافة هدف» call to action, a populated one the «هدف جديد» button.
-    await page.getByRole('button', {name: /^(إضافة هدف|هدف جديد)$/}).click();
+    await page.getByRole('button', {name: /^(هدف جديد|إضافة هدف)$/}).first().click();
     await page.locator('input[placeholder*="قراءة كتاب نافع"]').fill('هدف اختبار آلي');
     await page.locator('textarea[placeholder*="تعلّم ما ينفعني"]').fill('نية اختبار آلي');
     const targetDate = await page.evaluate(() => {

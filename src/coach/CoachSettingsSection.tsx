@@ -86,6 +86,12 @@ export default function CoachSettingsSection({
       labelEn: 'Show Daily Wisdom quotes inside the coach',
       checked: prefs.dailyWisdom,
     },
+    {
+      key: 'wisdomPopupOnLaunch',
+      labelAr: 'إظهار نافذة «حكمة اليوم» المنبثقة عند فتح التطبيق',
+      labelEn: 'Show Daily Wisdom popup when opening the app',
+      checked: prefs.wisdomPopupOnLaunch,
+    },
   ];
 
   return (
@@ -136,6 +142,25 @@ export default function CoachSettingsSection({
                 </label>
               ))}
             </div>
+            {prefs.dailyWisdom && prefs.wisdomPopupOnLaunch && (
+              <div className="sc-settings-row">
+                <span>{isEn ? 'Wisdom popup auto-close time' : 'مدة إغلاق نافذة الحكمة تلقائيًا'}</span>
+                <select
+                  className="sc-settings-select"
+                  aria-label={isEn ? 'Wisdom popup auto-close time' : 'مدة إغلاق نافذة الحكمة تلقائيًا'}
+                  value={prefs.wisdomPopupDurationSec}
+                  onChange={(e) =>
+                    onCoachSettings(
+                      updateCoachPreferences(coachSettings, {wisdomPopupDurationSec: Number(e.target.value)}),
+                    )
+                  }
+                >
+                  <option value={30}>{isEn ? '30 seconds' : '30 ثانية'}</option>
+                  <option value={60}>{isEn ? '1 minute (Default)' : 'دقيقة واحدة (افتراضي)'}</option>
+                  <option value={120}>{isEn ? '2 minutes' : 'دقيقتان'}</option>
+                </select>
+              </div>
+            )}
           </div>
 
           <div className="sc-settings-group">

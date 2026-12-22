@@ -13,9 +13,9 @@
   gap: 0.85rem;
   padding: 1.05rem 1.15rem 1.1rem 1.15rem;
   border-radius: 16px;
-  border: 1px solid var(--line);
-  background: var(--surface, #ffffff);
-  box-shadow: 0 2px 10px rgba(20, 36, 30, 0.04);
+  border: 1px solid var(--rb-border-card, var(--line));
+  background: var(--rb-surface-card, var(--surface, #ffffff));
+  box-shadow: var(--rb-shadow-card, 0 2px 10px rgba(20, 36, 30, 0.04));
 }
 
 #root .app .task-composer-card[data-source-kind]::after {
@@ -178,20 +178,26 @@ html[data-theme] #root .app.app main.main .task-composer-card button.task-compos
 }
 
 html[data-theme] #root .app.app main.main .task-composer-card button.task-composer-submit {
-  min-height: 42px;
-  padding: 0.5rem 1.05rem;
-  border-radius: 12px;
-  border: 1px solid var(--task-src-accent, #0F6B54);
-  background: var(--task-src-accent, #0F6B54);
+  min-height: 44px;
+  padding: 0.55rem 1.15rem;
+  border-radius: 13px;
+  border: 1px solid transparent;
+  background: var(--rb-nav-active-bg, linear-gradient(135deg, #0E6B50 0%, #195E84 100%));
   color: #ffffff;
-  font-size: 0.88rem;
+  font-size: 0.9rem;
   font-weight: 700;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.4rem;
+  gap: 0.45rem;
   cursor: pointer;
-  transition: filter 140ms ease, transform 140ms ease;
+  box-shadow: var(--rb-nav-active-shadow, 0 5px 14px rgba(14, 107, 80, 0.24));
+  transition: filter 140ms ease, transform 140ms ease, box-shadow 140ms ease;
+}
+
+html[data-theme] #root .app.app main.main .task-composer-card button.task-composer-submit :is(span, svg) {
+  color: #ffffff;
+  stroke: #ffffff;
 }
 
 html[data-theme] #root .app.app main.main .task-composer-card button.task-composer-submit:hover {
@@ -271,23 +277,25 @@ html[data-theme] #root .app.app main.main .task-composer-card button.task-compos
 
 /* Dark mode harmony */
 html[data-theme="dark"] #root .app .task-composer-card[data-source-kind] {
-  background: rgba(255, 255, 255, 0.035);
-  border-color: rgba(255, 255, 255, 0.11);
+  background: var(--rb-surface-subtle, #1A2B2E);
+  border-color: var(--rb-border-card, rgba(223, 184, 104, 0.14));
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
 }
 
 html[data-theme="dark"] #root .app .task-composer-card .task-composer-title-input {
-  background: rgba(255, 255, 255, 0.05);
-  border-color: rgba(255, 255, 255, 0.12);
+  background: rgba(14, 24, 23, 0.65);
+  border-color: var(--rb-border-card, rgba(223, 184, 104, 0.16));
+  color: var(--rb-text-primary, #F2F6F5);
 }
 
 html[data-theme="dark"] #root .app .task-composer-card .task-composer-title-input:focus {
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(14, 24, 23, 0.85);
 }
 
 html[data-theme="dark"] #root .app.app main.main .task-composer-card button.task-composer-chip {
   background: rgba(255, 255, 255, 0.05);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+  box-shadow: inset 0 0 0 1px var(--rb-border-card, rgba(223, 184, 104, 0.16));
+  color: var(--rb-text-secondary, #A2B5B2);
 }
 
 html[data-theme="dark"] #root .app.app main.main .task-composer-card button.task-composer-chip.is-selected {
@@ -297,7 +305,8 @@ html[data-theme="dark"] #root .app.app main.main .task-composer-card button.task
 }
 
 html[data-theme="dark"] #root .app.app main.main .task-composer-card button.task-composer-submit {
-  color: #0e1a15;
+  background: var(--rb-nav-active-bg, linear-gradient(135deg, #1B7A5E 0%, #1F688F 100%));
+  color: #ffffff;
 }
 
 @media (max-width: 560px) {
@@ -504,9 +513,9 @@ html[data-theme="dark"] #root .app.app main.main button.task-alert-toggle-btn {
 }
 
 html[data-theme="dark"] #root .app.app main.main button.task-alert-toggle-btn.is-active {
-  background: var(--task-src-accent, #528AC7);
-  border-color: var(--task-src-accent, #528AC7);
-  color: #0e1a15;
+  background: var(--rb-nav-active-bg, linear-gradient(135deg, #1B7A5E 0%, #1F688F 100%));
+  border-color: transparent;
+  color: #ffffff;
 }
 
 html[data-theme="dark"] #root .app .task-alert-inline-panel {

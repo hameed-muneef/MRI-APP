@@ -11,18 +11,17 @@ for (const selector of ['.home-achievement-entry', '.home-coach-entry'] as const
       const t = selector === '.home-coach-entry' ? test.skip : test;
       t(`${selector} progress badge is centred on one row, no overflow (${width}px, ${theme})`, async ({page}) => {
         await page.setViewportSize({width, height: 800});
-        await page.addInitScript((t) => { try { localStorage.setItem('rabbani-theme-v1', t); } catch { /* ignore */ } }, theme);
-        // The progress badge only renders when today has items (hasTodayItems), so seed one task
-        // for today; without it the card collapses to its quiet «الإنجاز» label and there is no
-        // ring to measure.
-        await page.addInitScript(() => {
-          const raw = localStorage.getItem('rabbani-v1');
-          const st = raw ? JSON.parse(raw) : {};
-          const d = new Date();
-          const day = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-          st.tasks = [{id: 't1', title: 'مهمة اليوم', period: 'daily', done: false, optional: false, scheduledDate: day}];
-          localStorage.setItem('rabbani-v1', JSON.stringify(st));
-        });
+        await page.addInitScript((t) => {
+          try {
+            localStorage.setItem('rabbani-theme-v1', t);
+            localStorage.setItem('clean_slate_v3_done', 'true');
+            if (!localStorage.getItem('rabbani-v1')) {
+              localStorage.setItem('rabbani-v1', JSON.stringify({
+                tasks: [{id: 'home-card-t1', title: 'ورد اليوم', period: 'daily', done: false, optional: false}],
+              }));
+            }
+          } catch { /* ignore */ }
+        }, theme);
         await page.goto('/');
         const card = page.locator(selector);
         await card.waitFor({state: 'visible', timeout: 30_000});

@@ -75,24 +75,28 @@
 }
 
 #root .app .goal-create-form,
-#root .app .goal-edit-form {
+#root .app .goal-edit-form,
+.ux-sheet .goal-create-form {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 12px;
 }
 
 #root .app .goal-create-form label,
-#root .app .goal-edit-form label {
+#root .app .goal-edit-form label,
+.ux-sheet .goal-create-form label {
   display: grid;
   gap: 6px;
   min-width: 0;
-  color: #4f625a;
+  color: var(--rb-text-secondary, #4D6472);
   font-weight: 700;
   font-size: 12.5px;
 }
 
 #root .app .goal-create-form input,
 #root .app .goal-create-form textarea,
+.ux-sheet .goal-create-form input,
+.ux-sheet .goal-create-form textarea,
 #root .app .goal-edit-form input,
 #root .app .goal-edit-form textarea,
 #root .app .goal-add-step input,
@@ -104,21 +108,23 @@
   max-width: 100%;
   min-height: 44px;
   padding: 9px 12px;
-  border: 1px solid #c8d5cd;
+  border: 1px solid #C6D9E7;
   border-radius: 10px;
   background: #ffffff;
-  color: #193129;
+  color: #102A33;
   font: inherit;
   font-size: 14px;
   box-sizing: border-box;
 }
 
 #root .app .goal-create-form textarea,
+.ux-sheet .goal-create-form textarea,
 #root .app .goal-edit-form textarea {
   min-height: 76px;
 }
 
-#root .app .goal-create-form button.primary {
+#root .app .goal-create-form button.primary,
+.ux-sheet .goal-create-form button.primary {
   width: 100%;
   min-height: 44px;
   justify-content: center;

@@ -1,0 +1,483 @@
+/* ==========================================================================
+   Opening Smart Coach Wisdom Popup (نافذة حكمة اليوم عند فتح التطبيق)
+   Light Mode: Crisp White + Azure Blue (#1B4965) + Emerald (#1E8E6D) + Gold (#C89B3C)
+   Dark Mode: Night Serenity (#0E1714 / #16231F) + Deep Emerald (#1F7A5E) + Warm Gold (#D6B25E)
+   No override rules. Compositor-only animations. Full RTL/LTR logical CSS.
+   ========================================================================== */
+
+@keyframes rbWisdomBackdropIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes rbWisdomCardIn {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+#root .app .rb-wisdom-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: max(16px, env(safe-area-inset-top)) 16px max(20px, env(safe-area-inset-bottom));
+  background: rgba(15, 36, 52, 0.56);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  animation: rbWisdomBackdropIn 0.22s ease-out both;
+}
+
+#root .app .rb-wisdom-dialog {
+  position: relative;
+  width: 100%;
+  max-width: 440px;
+  max-height: min(88dvh, 620px);
+  overflow-y: auto;
+  border-radius: 24px;
+  background: linear-gradient(168deg, #ffffff 0%, #f6fafc 58%, #f3faf7 100%);
+  border: 1px solid rgba(27, 73, 101, 0.16);
+  box-shadow:
+    0 24px 54px rgba(15, 36, 52, 0.24),
+    0 4px 14px rgba(30, 142, 109, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  color: #102a3c;
+  animation: rbWisdomCardIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+#root .app .rb-wisdom-progress-track {
+  position: relative;
+  height: 4px;
+  width: 100%;
+  background: rgba(27, 73, 101, 0.1);
+  overflow: hidden;
+  border-radius: 24px 24px 0 0;
+}
+
+#root .app .rb-wisdom-progress-fill {
+  height: 100%;
+  width: 100%;
+  transform-origin: right center;
+  background: linear-gradient(90deg, #1b4965 0%, #1e8e6d 55%, #c89b3c 100%);
+  transition: transform 0.25s linear;
+}
+
+html[dir="ltr"] #root .app .rb-wisdom-progress-fill {
+  transform-origin: left center;
+}
+
+#root .app .rb-wisdom-inner {
+  padding: 18px 22px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+#root .app .rb-wisdom-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+#root .app .rb-wisdom-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+#root .app .rb-wisdom-emblem {
+  width: 40px;
+  height: 40px;
+  border-radius: 13px;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, rgba(27, 73, 101, 0.11), rgba(30, 142, 109, 0.14));
+  border: 1px solid rgba(200, 155, 60, 0.36);
+  color: #1b4965;
+}
+
+#root .app .rb-wisdom-titles {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+#root .app .rb-wisdom-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.25;
+  color: #1b4965;
+}
+
+#root .app .rb-wisdom-subtitle {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #1e8e6d;
+  line-height: 1.3;
+}
+
+#root .app .rb-wisdom-close-icon {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 50%;
+  border: 1px solid rgba(27, 73, 101, 0.16);
+  background: rgba(27, 73, 101, 0.06);
+  color: #1b4965;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  margin: 0;
+  flex: none;
+  box-shadow: none;
+  transition: background-color 0.16s ease, transform 0.16s ease;
+}
+
+#root .app .rb-wisdom-close-icon:hover {
+  background: rgba(27, 73, 101, 0.13);
+}
+
+#root .app .rb-wisdom-close-icon:active {
+  transform: scale(0.95);
+}
+
+#root .app .rb-wisdom-body {
+  position: relative;
+  padding: 20px 18px 18px;
+  border-radius: 18px;
+  background: #ffffff;
+  border: 1px solid rgba(200, 155, 60, 0.32);
+  box-shadow: 0 6px 18px rgba(27, 73, 101, 0.05);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+#root .app .rb-wisdom-ornament {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #c89b3c;
+}
+
+#root .app .rb-wisdom-ornament-line {
+  height: 1px;
+  flex: 1;
+  background: linear-gradient(90deg, rgba(200, 155, 60, 0.45), rgba(30, 142, 109, 0.14));
+}
+
+#root .app .rb-wisdom-quote {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.85;
+  color: #0f293c;
+  letter-spacing: 0;
+  text-wrap: pretty;
+}
+
+html[dir="ltr"] #root .app .rb-wisdom-quote {
+  font-size: 17px;
+  line-height: 1.65;
+}
+
+#root .app .rb-wisdom-cite {
+  margin: 0;
+  padding-top: 10px;
+  border-top: 1px solid rgba(27, 73, 101, 0.09);
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #466579;
+  line-height: 1.5;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+}
+
+#root .app .rb-wisdom-author {
+  color: #1b4965;
+  font-weight: 800;
+}
+
+#root .app .rb-wisdom-book {
+  color: #557285;
+  font-weight: 500;
+}
+
+#root .app .rb-wisdom-timer-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 12.5px;
+  color: #4b687b;
+}
+
+#root .app .rb-wisdom-countdown {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+#root .app .rb-wisdom-countdown-num {
+  color: #1b4965;
+  font-weight: 800;
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+#root .app .rb-wisdom-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+#root .app .rb-wisdom-primary-btn {
+  flex: 1 1 auto;
+  min-height: 48px;
+  padding: 10px 18px;
+  border-radius: 14px;
+  border: 0;
+  background: linear-gradient(135deg, #1b4965 0%, #1e8e6d 100%);
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-shadow: 0 8px 18px rgba(27, 73, 101, 0.22);
+  transition: opacity 0.16s ease, transform 0.16s ease;
+}
+
+#root .app .rb-wisdom-primary-btn:hover {
+  opacity: 0.94;
+}
+
+#root .app .rb-wisdom-primary-btn:active {
+  transform: scale(0.98);
+}
+
+#root .app .rb-wisdom-secondary-btn {
+  flex: none;
+  min-height: 48px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(27, 73, 101, 0.18);
+  background: rgba(27, 73, 101, 0.05);
+  color: #1b4965;
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  box-shadow: none;
+  transition: background-color 0.16s ease, transform 0.16s ease;
+}
+
+#root .app .rb-wisdom-secondary-btn:hover {
+  background: rgba(27, 73, 101, 0.11);
+}
+
+#root .app .rb-wisdom-secondary-btn:active {
+  transform: scale(0.97);
+}
+
+#root .app .rb-wisdom-fav-btn {
+  width: 48px;
+  min-width: 48px;
+  height: 48px;
+  min-height: 48px;
+  padding: 0;
+  border-radius: 14px;
+  border: 1px solid rgba(200, 155, 60, 0.32);
+  background: rgba(200, 155, 60, 0.08);
+  color: #a67c22;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex: none;
+  box-shadow: none;
+  transition: background-color 0.16s ease, color 0.16s ease, transform 0.16s ease;
+}
+
+#root .app .rb-wisdom-fav-btn.is-fav {
+  background: rgba(200, 155, 60, 0.18);
+  border-color: #c89b3c;
+  color: #b45309;
+}
+
+#root .app .rb-wisdom-fav-btn:active {
+  transform: scale(0.95);
+}
+
+/* ==========================================================================
+   Dark Mode — Night Serenity (#0E1714 / #16231F / #1F7A5E / Warm Gold #D6B25E)
+   ========================================================================== */
+
+html[data-theme="dark"] #root .app .rb-wisdom-backdrop {
+  background: rgba(5, 11, 9, 0.74);
+}
+
+html[data-theme="dark"] #root .app .rb-wisdom-dialog {
+  background: linear-gradient(168deg, #16231f 0%, #101b18 100%);
+  border-color: rgba(214, 178, 94, 0.22);
+  box-shadow:
+    0 26px 60px rgba(0, 0, 0, 0.56),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  color: #eef5f2;
+}
+
+html[data-theme="dark"] #root .app .rb-wisdom-progress-track {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+html[data-theme="dark"] #root .app .rb-wisdom-progress-fill {
+  background: linear-gradient(90deg, #1f7a5e 0%, #37a583 55%, #d6b25e 100%);
+}
+
+html[data-theme="dark"] #root .app .rb-wisdom-emblem {
+  background: rgba(31, 122, 94, 0.2);
+  border-color: rgba(214, 178, 94, 0.34);
+  color: #d6b25e;
+}
+
+html[data-theme="dark"] #root .app .rb-wisdom-title {
+  color: #f3f7f5;
+}
+
+html[data-theme="dark"] #root .app .rb-wisdom-subtitle {
+  color: #7ccfb5;
+}
+
+html[data-theme="dark"] #root .app .rb-wisdom-close-icon {
+  background: rgba(255, 255, 255, 0.07);
+  border-color: rgba(255, 255, 255, 0.14);
+  color: #e6f0ec;
+}
+
+html[data-theme="dark"] #root .app .rb-wisdom-close-icon:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+html[data-theme="dark"] #root .app .rb-wisdom-body {
+  background: #0e1714;
+  border-color: rgba(214, 178, 94, 0.24);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
+}
+
+html[data-theme="dark"] #root .app .rb-wisdom-ornament {
+  color: #d6b25e;
+}
+
+html[data-theme="dark"] #root .app .rb-wisdom-ornament-line {
+  background: linear-gradient(90deg, rgba(214, 178, 94, 0.45), rgba(31, 122, 94, 0.16));
+}
+
+html[data-theme="dark"] #root .app .rb-wisdom-quote {
+  color: #f4f8f6;
+}
+
+html[data-theme="dark"] #root .app .rb-wisdom-cite {
+  border-top-color: rgba(255, 255, 255, 0.09);
+  color: #9bb5ac;
+}
+
+html[data-theme="dark"] #root .app .rb-wisdom-author {
+  color: #e5c473;
+}
+
+html[data-theme="dark"] #root .app .rb-wisdom-book {
+  color: #9bb5ac;
+}
+
+html[data-theme="dark"] #root .app .rb-wisdom-timer-row {
+  color: #9eb6ae;
+}
+
+html[data-theme="dark"] #root .app .rb-wisdom-countdown-num {
+  color: #e5c473;
+}
+
+html[data-theme="dark"] #root .app .rb-wisdom-primary-btn {
+  background: linear-gradient(135deg, #1f7a5e 0%, #269170 100%);
+  color: #ffffff;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+}
+
+html[data-theme="dark"] #root .app .rb-wisdom-secondary-btn {
+  background: rgba(255, 255, 255, 0.07);
+  border-color: rgba(255, 255, 255, 0.14);
+  color: #e2eee9;
+}
+
+html[data-theme="dark"] #root .app .rb-wisdom-secondary-btn:hover {
+  background: rgba(255, 255, 255, 0.13);
+}
+
+html[data-theme="dark"] #root .app .rb-wisdom-fav-btn {
+  background: rgba(214, 178, 94, 0.1);
+  border-color: rgba(214, 178, 94, 0.32);
+  color: #d6b25e;
+}
+
+html[data-theme="dark"] #root .app .rb-wisdom-fav-btn.is-fav {
+  background: rgba(214, 178, 94, 0.22);
+  border-color: #e5c473;
+  color: #f3d280;
+}
+
+@media (max-width: 390px) {
+  #root .app .rb-wisdom-inner {
+    padding: 16px 16px 18px;
+    gap: 14px;
+  }
+
+  #root .app .rb-wisdom-body {
+    padding: 16px 14px 14px;
+  }
+
+  #root .app .rb-wisdom-quote {
+    font-size: 17.5px;
+    line-height: 1.8;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #root .app .rb-wisdom-backdrop,
+  #root .app .rb-wisdom-dialog {
+    animation: none;
+  }
+
+  #root .app .rb-wisdom-progress-fill {
+    transition: none;
+  }
+}

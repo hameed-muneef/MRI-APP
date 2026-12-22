@@ -36,6 +36,7 @@ const KEPT_ON_CLEAR = new Set([
   'rabbani-native-reminder-ids-v1',
   'rabbani-native-task-ids-v1',
   'rabbani-native-review-ids-v1',
+  'rabbani-native-seasonal-ids-v1',
   'rabbani-quran-offline-audio-v1',
 ]);
 
@@ -46,6 +47,8 @@ const IGNORED_KEYS = new Set([
   'rb.coach.launchCount.v1', // عدّاد فتحات التطبيق لتنويع الحكم تلقائيًا
   'rb.coach.sessionSeed.v1', // بذرة الجلسة في sessionStorage فقط
   'seed_cleanup_v1_done', // علامة تشغيل ترحيل تنظيف البيانات التجريبية مرة واحدة فقط
+  'seed_cleanup_tracks_v2_done', // علامة تشغيل مسح المسارات القديمة لمرة واحدة عند التحديث
+  'clean_slate_v3_done', // علامة التصفير النظيف لمرة واحدة في هذا الإصدار فقط
 ]);
 
 describe('قائمة مفاتيح بيانات المستخدم', () => {

@@ -19,6 +19,10 @@ export type CoachPreferences = {
   majorSeasons?: boolean;
   /** Show daily classical wisdom quotes inside the Smart Coach. Default: true. */
   dailyWisdom?: boolean;
+  /** Show a calm Daily Wisdom popup whenever the user opens the app. Default: true. */
+  wisdomPopupOnLaunch?: boolean;
+  /** Auto-close duration (seconds) for the opening Daily Wisdom popup. Default: 60 (1 minute). */
+  wisdomPopupDurationSec?: number;
   /** Push notification for daily wisdom. Strictly OFF by default to stay non-intrusive. */
   wisdomPushEnabled?: boolean;
   /** Suppress Smart Coach notifications during quiet hours. Default: true. */
@@ -39,6 +43,8 @@ export const DEFAULT_COACH_PREFERENCES: Required<CoachPreferences> = {
   sunnahFasting: true,
   majorSeasons: true,
   dailyWisdom: true,
+  wisdomPopupOnLaunch: true,
+  wisdomPopupDurationSec: 60,
   wisdomPushEnabled: false,
   quietHoursEnabled: true,
   quietStart: '22:00',
@@ -83,6 +89,10 @@ export function resolveCoachPreferences(settings?: CoachSettings): Required<Coac
   const maxDaily = typeof raw?.maxDailyNotifications === 'number' && Number.isFinite(raw.maxDailyNotifications)
     ? Math.max(0, Math.min(6, Math.round(raw.maxDailyNotifications)))
     : DEFAULT_COACH_PREFERENCES.maxDailyNotifications;
+  const popupDuration =
+    typeof raw?.wisdomPopupDurationSec === 'number' && Number.isFinite(raw.wisdomPopupDurationSec)
+      ? Math.max(15, Math.min(180, Math.round(raw.wisdomPopupDurationSec)))
+      : DEFAULT_COACH_PREFERENCES.wisdomPopupDurationSec;
   return {
     morningPlanning: raw?.morningPlanning ?? DEFAULT_COACH_PREFERENCES.morningPlanning,
     eveningClosure: raw?.eveningClosure ?? DEFAULT_COACH_PREFERENCES.eveningClosure,
@@ -91,6 +101,8 @@ export function resolveCoachPreferences(settings?: CoachSettings): Required<Coac
     sunnahFasting: raw?.sunnahFasting ?? DEFAULT_COACH_PREFERENCES.sunnahFasting,
     majorSeasons: raw?.majorSeasons ?? DEFAULT_COACH_PREFERENCES.majorSeasons,
     dailyWisdom: raw?.dailyWisdom ?? DEFAULT_COACH_PREFERENCES.dailyWisdom,
+    wisdomPopupOnLaunch: raw?.wisdomPopupOnLaunch ?? DEFAULT_COACH_PREFERENCES.wisdomPopupOnLaunch,
+    wisdomPopupDurationSec: popupDuration,
     wisdomPushEnabled: raw?.wisdomPushEnabled ?? DEFAULT_COACH_PREFERENCES.wisdomPushEnabled,
     quietHoursEnabled: raw?.quietHoursEnabled ?? DEFAULT_COACH_PREFERENCES.quietHoursEnabled,
     quietStart: raw?.quietStart && CLOCK_RE.test(raw.quietStart) ? raw.quietStart : DEFAULT_COACH_PREFERENCES.quietStart,

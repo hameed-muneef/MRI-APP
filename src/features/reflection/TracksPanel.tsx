@@ -38,6 +38,7 @@ type Props = {
   onMarkDay: (trackId: string, dateKey: string, mark: TrackDayMark | null) => void;
   onArchiveTrack: (trackId: string, archived: boolean) => void;
   onDeleteTrack: (trackId: string) => void;
+  onClearAllTracks?: () => void;
 };
 
 const DURATIONS_AR: readonly {days: TrackDuration; label: string; sub: string}[] = [
@@ -92,6 +93,7 @@ export default function TracksPanel({
   onMarkDay,
   onArchiveTrack,
   onDeleteTrack,
+  onClearAllTracks,
 }: Props) {
   const locale = useLocale();
   const isEn = locale === 'en';
@@ -107,6 +109,7 @@ export default function TracksPanel({
   const [showOptional, setShowOptional] = useState(initialDraft?.kind === 'takhliyah');
   const [titleError, setTitleError] = useState(false);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [confirmClearAll, setConfirmClearAll] = useState(false);
   const [expandedGridIds, setExpandedGridIds] = useState<Record<string, boolean>>({});
   const [showArchived, setShowArchived] = useState(false);
   const titleInputRef = useRef<HTMLInputElement | null>(null);
@@ -417,15 +420,55 @@ export default function TracksPanel({
                   : <><EyeOff size={15}/> {isEn ? 'Hide Takhliyah' : 'إخفاء التخلّي'}</>}
               </button>
             )}
+            {tracks.length > 0 && onClearAllTracks && (
+              <button
+                type="button"
+                className="soft-btn danger"
+                aria-expanded={confirmClearAll}
+                onClick={() => setConfirmClearAll(v => !v)}
+              >
+                <Trash2 size={15} aria-hidden="true"/> {isEn ? 'Clear Tracks' : 'مسح المسارات'}
+              </button>
+            )}
             <button
               type="button"
               className="primary refl-add-track-btn"
-              onClick={() => setComposerOpen(true)}
+              onClick={() => {
+                setConfirmClearAll(false);
+                setComposerOpen(true);
+              }}
             >
               <Plus size={16}/> {isEn ? 'New Track' : 'مسار جديد'}
             </button>
           </div>
         </div>
+
+        {confirmClearAll && tracks.length > 0 && onClearAllTracks && (
+          <div className="refl-confirm-delete" role="alert">
+            <span>
+              {isEn
+                ? 'Clear all tracks and start from scratch?'
+                : 'هل تريد مسح جميع المسارات والبدء من البداية؟'}
+            </span>
+            <div className="refl-confirm-btns">
+              <button type="button" className="soft-btn" onClick={() => setConfirmClearAll(false)}>
+                {isEn ? 'Cancel' : 'إلغاء'}
+              </button>
+              <button
+                type="button"
+                className="selected refl-danger-btn"
+                onClick={() => {
+                  onClearAllTracks();
+                  setConfirmClearAll(false);
+                  setConfirmDeleteId(null);
+                  setShowArchived(false);
+                }}
+              >
+                {isEn ? 'Confirm Clear' : 'تأكيد المسح'}
+              </button>
+            </div>
+          </div>
+        )}
 
         {activeTracks.length >= 3 && (
           <p className="refl-focus-tip">
@@ -581,8 +624,8 @@ export default function TracksPanel({
           <strong>{isEn ? 'No active tracks yet' : 'لا توجد مسارات نشطة بعد'}</strong>
           <p className="muted">
             {isEn
-              ? 'Start your first 7-, 21-, or 40-day accountability journey.'
-              : 'ابدأ أول رحلة محاسبة لمدة ٧ أو ٢١ أو ٤٠ يومًا.'}
+              ? 'Start from scratch and write any 7-, 21-, or 40-day track you want to commit to.'
+              : 'ابدأ من البداية واكتب المسار الذي تريد الالتزام به لمدة ٧ أو ٢١ أو ٤٠ يومًا.'}
           </p>
           <button type="button" className="primary refl-empty-cta" onClick={() => setComposerOpen(true)}>
             <Plus size={16} aria-hidden="true"/> {isEn ? 'New Track' : 'إضافة مسار جديد'}

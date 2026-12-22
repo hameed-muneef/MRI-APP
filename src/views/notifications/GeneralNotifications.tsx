@@ -5,7 +5,12 @@ import {Send, Square} from 'lucide-react';
 import {loadPrefs, savePrefs} from '../../notifications/prefs-store';
 import {testAlertMessage} from '../../notifications/test-alert-copy';
 import {STOP_HINT_TEXT} from '../../notifications/stop-hint-copy';
-import {DEFAULT_NOTIFICATION_PREFERENCE, type NotificationChannel, type NotificationPreference} from '../../notifications/types';
+import {
+  DEFAULT_NOTIFICATION_PREFERENCE,
+  getSeasonalNotificationSettings,
+  type NotificationChannel,
+  type NotificationPreference,
+} from '../../notifications/types';
 import {channelLabel, SoundSelectField} from './SoundPanel';
 import {NOTIFICATIONS_CHANGED_EVENT, isNativePlatform, notifyNativePrefsChanged} from '../../notifications/native-prayer-scheduler';
 import {
@@ -117,6 +122,7 @@ export default function GeneralNotifications({notify}: {notify: (message: string
 
   if (loading) return <p className="muted" role="status">{isEn ? 'Loading settings…' : 'جارٍ تحميل الإعدادات…'}</p>;
   const quiet = prefs.quiet_hours;
+  const seasonal = getSeasonalNotificationSettings(prefs);
 
   return (
     <div className="notif-general-panel">
@@ -139,6 +145,44 @@ export default function GeneralNotifications({notify}: {notify: (message: string
             <label>{isEn ? 'To' : 'إلى'}<input type="time" dir="ltr" value={quiet.end} onChange={event => change({quiet_hours: {...quiet, end: event.target.value}})}/></label>
           </div>
         )}
+        <label className="notif-switch">
+          <input
+            type="checkbox"
+            checked={seasonal.sunnah_fasting}
+            onChange={event =>
+              change({
+                reminder_settings: {
+                  ...prefs.reminder_settings,
+                  seasonal_notifications: {...seasonal, sunnah_fasting: event.target.checked},
+                },
+              })
+            }
+          />
+          <span>
+            {isEn
+              ? 'Sunnah fasting alerts (Mon/Thu & White Days 13–15 Hijri, night-before prep)'
+              : 'تنبيهات صيام السنّة (الإثنين والخميس والأيام البيض، مع تذكير الليلة السابقة)'}
+          </span>
+        </label>
+        <label className="notif-switch">
+          <input
+            type="checkbox"
+            checked={seasonal.major_seasons}
+            onChange={event =>
+              change({
+                reminder_settings: {
+                  ...prefs.reminder_settings,
+                  seasonal_notifications: {...seasonal, major_seasons: event.target.checked},
+                },
+              })
+            }
+          />
+          <span>
+            {isEn
+              ? 'Islamic seasons alerts (Ramadan, Last 10 Nights, Dhul-Hijjah, Arafah, Ashura, Shawwal, Friday)'
+              : 'تنبيهات المواسم الدينية (رمضان، العشر الأواخر، عشر ذي الحجة، عرفة، عاشوراء، شوال، الجمعة)'}
+          </span>
+        </label>
         <details className="settings-inner-details"><summary>{isEn ? 'Additional alert options' : 'خيارات إضافية للتنبيهات'}</summary>
         <div className="form-grid">
           <label>{isEn ? 'Where alerts appear' : 'مكان ظهور التذكير'}

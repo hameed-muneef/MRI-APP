@@ -147,14 +147,18 @@ export function PermissionPromptCard({
 }
 
 export function PermissionDeniedCard({
+  title,
   message,
   canOpenSettings,
+  settingsLabel,
   onOpenSettings,
   onRetry,
   onToggleManual,
 }: {
+  title?: string;
   message: string;
   canOpenSettings: boolean;
+  settingsLabel?: string;
   onOpenSettings: () => void;
   onRetry: () => void;
   onToggleManual: () => void;
@@ -165,13 +169,13 @@ export function PermissionDeniedCard({
       <div className="mosque-state-icon">
         <AlertTriangle size={24} aria-hidden="true" />
       </div>
-      <h2>{isEn ? 'Location Access Unavailable' : 'تعذر الوصول إلى الموقع'}</h2>
+      <h2>{title ?? (isEn ? 'Location Access Unavailable' : 'تعذر الوصول إلى الموقع')}</h2>
       <p>{message}</p>
       <div className="mosque-state-actions">
         {canOpenSettings && (
           <button type="button" className="primary" onClick={onOpenSettings}>
             <Settings2 size={17} aria-hidden="true" />
-            <span>{isEn ? 'Open App Settings' : 'فتح إعدادات التطبيق'}</span>
+            <span>{settingsLabel ?? (isEn ? 'Open App Settings' : 'فتح إعدادات التطبيق')}</span>
           </button>
         )}
         <button type="button" className="soft-btn" onClick={onRetry}>

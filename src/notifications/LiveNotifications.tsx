@@ -13,8 +13,8 @@ import {listAudioResources} from './service';
 import {playAudio, stopAudio, type PlayAudioOptions} from './audio';
 import {beginAlertInterruption, scheduleEndAlertInterruption} from './audio-interrupt';
 import {playBuiltInTone} from './builtin-sounds';
-import {deliverReminder, getBrowserPermission, isBrowserNotificationSupported, recordNotification, showBrowserNotification} from './delivery';
-import {checkPermissions, isNativePlatform, scheduleNativeCoachFastingNotifications, scheduleNativePersonalReminders, NOTIFICATIONS_CHANGED_EVENT} from './native-prayer-scheduler';
+import {deliverReminder, isBrowserNotificationSupported, recordNotification, showBrowserNotification} from './delivery';
+import {checkPermissions, isNativePlatform, scheduleNativePersonalReminders, NOTIFICATIONS_CHANGED_EVENT} from './native-prayer-scheduler';
 import {soundPlanForPrayer, soundPlanForReminder, soundPlanForTask, type SoundPlan} from './sound-selection';
 import {resolvePrayerAdhan} from '../sounds/adhan-catalog';
 import {resolveSchedulingLocation} from './scheduling-location';
@@ -33,7 +33,6 @@ import type {TaskScheduleContext} from './task-planner';
 import type {CoachSettings} from '../coach/types';
 import SoundStopButton from './SoundStopButton';
 import {currentLocale} from '../i18n/locale';
-import {isInAppNotificationsEnabled} from './in-app-switch';
 
 const REFRESH_MS = 60000;
 // A single browser tab can briefly have two watcher deliveries during React
@@ -118,6 +117,7 @@ export default function LiveNotifications({prayers, prayerLocation, passages, ta
 
   useEffect(() => { state.current.passages = passages ?? []; }, [passages]);
   useEffect(() => { state.current.taskContext = taskContext; }, [tasks, goals, taskSchedules, dayPlan, prayers, located.prayers]);
+  useEffect(() => { state.current.coachSettings = coachSettings; }, [coachSettings]);
 
   useEffect(() => {
     let active = true;
@@ -136,7 +136,7 @@ export default function LiveNotifications({prayers, prayerLocation, passages, ta
         native ? checkPermissions().catch(() => null) : Promise.resolve(null),
       ]);
       if (!active) return;
-      if(native&&prefs&&reminders){const learning=loadMasteryState();const signature=JSON.stringify([reminders.reminders,prefs.prefs,learning.schedules,learning.plans,perms,new Date().toDateString(),state.current.coachSettings]);if(signature!==nativeSignature){await scheduleNativePersonalReminders(reminders.reminders,prefs.prefs);await scheduleNativeCoachFastingNotifications(prefs.prefs,state.current.coachSettings);nativeSignature=signature;}}
+      if(native&&prefs&&reminders){const learning=loadMasteryState();const signature=JSON.stringify([reminders.reminders,prefs.prefs,learning.schedules,learning.plans,perms,new Date().toDateString()]);if(signature!==nativeSignature){await scheduleNativePersonalReminders(reminders.reminders,prefs.prefs);nativeSignature=signature;}}
       if (prefs) state.current.prefs = prefs.prefs;
       if (reminders) state.current.reminders = filterMasteryReminders(reminders.reminders,loadMasteryState());
       if (library) state.current.library = library;
@@ -169,18 +169,14 @@ export default function LiveNotifications({prayers, prayerLocation, passages, ta
       prefs: state.current.prefs,
       passages: state.current.passages,
       taskContext: state.current.taskContext,
-      coachSettings: state.current.coachSettings,
-      // الإذن ممنوح فقط لو ظهر فعلًا: النظام الأصلي أو متصفح مفعّل؛ ما لا يدعم
-      // الإشعارات أصلًا يُترك undefined كي يصل التنبيه داخل التطبيق على الأقل.
-      coachPermissionGranted: state.current.nativeSystemActive
-        || (isBrowserNotificationSupported() ? getBrowserPermission() === 'granted' : undefined),
+      seasonalContext: {
+        coachSettings: state.current.coachSettings,
+        locale: currentLocale() === 'en' ? 'en' : 'ar',
+      },
     } : null,
     (item: DueItem) => {
       const {prefs, library, nativeSystemActive} = state.current;
       const unifiedChannel = prefs.reminder_settings?.default_channel === 'system' ? 'system' : 'both';
-      // مفتاح «تفعيل الإشعارات داخل المنصة» من صفحة الحساب: عند إيقافه لا تنبيه عائم
-      // ولا سطر جديد في مركز الإشعارات، وتبقى إشعارات النظام كما هي.
-      const inApp = isInAppNotificationsEnabled();
       if (item.kind === 'reminder') {
         const isEn = currentLocale() === 'en';
         const channel = unifiedChannel;
@@ -188,10 +184,10 @@ export default function LiveNotifications({prayers, prayerLocation, passages, ta
         if (!handledNatively) {
           play(soundPlanForReminder(item.reminder.sound_id, prefs, library));
           void deliverReminder(item.reminder, channel);
-        } else if (channel === 'both' && inApp) {
+        } else if (channel === 'both') {
           void recordNotification('reminder', item.reminder.title, item.reminder.description || (isEn ? 'Personal reminder' : 'تذكير مخصص'), 'settings');
         }
-        if (channel === 'both' && inApp) onToast(item.reminder.title);
+        if (channel === 'both') onToast(item.reminder.title);
         return;
       }
       if (item.kind === 'task') {
@@ -212,7 +208,7 @@ export default function LiveNotifications({prayers, prayerLocation, passages, ta
             });
           }
         }
-        if (channel === 'both' && inApp) {
+        if (channel === 'both') {
           onToast(item.event.title);
           void recordNotification('task', item.event.title, item.event.body, 'tasks');
         }
@@ -244,34 +240,31 @@ export default function LiveNotifications({prayers, prayerLocation, passages, ta
             });
           }
         }
-        if (channel === 'both' && inApp) {
+        if (channel === 'both') {
           onToast(title);
           void recordNotification('reminder', title, body, 'settings');
         }
         return;
       }
-      if (item.kind === 'coach') {
-        const isEn = currentLocale() === 'en';
-        const {candidate} = item;
-        const title = isEn ? candidate.titleEn : candidate.titleAr;
-        const body = isEn ? candidate.bodyEn : candidate.bodyAr;
+      if (item.kind === 'seasonal') {
+        if (!claimAudio(item.key)) return;
         const channel = unifiedChannel;
-        if (!nativeSystemActive) {
-          const soundId = prefs.reminder_settings?.default_sound_id;
+        const handledNatively = nativeSystemActive;
+        const soundId = prefs.reminder_settings?.default_sound_id;
+        if (!handledNatively) {
           play(soundPlanForReminder(soundId, prefs, library));
           if (isBrowserNotificationSupported()) {
-            showBrowserNotification(title, {
-              body,
+            showBrowserNotification(item.event.title, {
+              body: item.event.body,
               tag: item.key,
-              link: 'coach',
+              requireInteraction: false,
               silent: soundId === 'builtin:silent',
             });
           }
         }
-        if (channel === 'both' && inApp) {
-          onToast(title);
-          // الإشعار الأصلي مُجدول بالفعل على الهاتف، فسجل التنبيهات لا يحتاج نسخة ثانية منه.
-          if (!nativeSystemActive) void recordNotification('reminder', title, body, 'coach');
+        if (channel === 'both') {
+          onToast(item.event.title);
+          void recordNotification('worship', item.event.title, item.event.body, 'home');
         }
         return;
       }
@@ -304,7 +297,7 @@ export default function LiveNotifications({prayers, prayerLocation, passages, ta
           });
         }
       }
-      if (channel === 'both' && inApp) {
+      if (channel === 'both') {
         onToast(event.title);
         void recordNotification('prayer', event.title, event.body, 'settings');
       }

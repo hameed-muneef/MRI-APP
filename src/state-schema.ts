@@ -57,6 +57,8 @@ export const storedStateSchema=obj({
      sunnahFasting:bool.optional(),
      majorSeasons:bool.optional(),
      dailyWisdom:bool.optional(),
+     wisdomPopupOnLaunch:bool.optional(),
+     wisdomPopupDurationSec:z.number().int().min(15).max(180).optional(),
      wisdomPushEnabled:bool.optional(),
      quietHoursEnabled:bool.optional(),
      quietStart:str.optional(),

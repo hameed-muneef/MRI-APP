@@ -41,6 +41,7 @@ export const USER_DATA_KEYS: readonly string[] = [
   'rabbani-native-reminder-ids-v1',
   'rabbani-native-task-ids-v1',
   'rabbani-native-review-ids-v1',
+  'rabbani-native-seasonal-ids-v1',
   // الأذان والتلاوة
   'rabbani-adhan-id',
   'rabbani-external-adhan-slot',
@@ -195,6 +196,7 @@ const KEEP_KEYS = new Set([
   'rabbani-native-reminder-ids-v1',
   'rabbani-native-task-ids-v1',
   'rabbani-native-review-ids-v1',
+  'rabbani-native-seasonal-ids-v1',
   'rabbani-quran-offline-audio-v1',
 ]);
 

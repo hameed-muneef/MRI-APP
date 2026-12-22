@@ -182,6 +182,7 @@ test.describe('Upcoming Reminders, Alarms & Settings Mobile Redesign', () => {
 
   test('a task scheduled past tomorrow lives in قادمة, with Arabic date and time', async ({page}) => {
     await page.addInitScript(() => {
+      localStorage.setItem('clean_slate_v3_done', 'true');
       if (!localStorage.getItem('rabbani-v1')) {
         localStorage.setItem('rabbani-v1', JSON.stringify({tasks: [{id: 'far-1', title: 'مهمة بعد خمسة أيام', period: 'daily', done: false, optional: true}]}));
       }
@@ -218,6 +219,7 @@ test.describe('Upcoming Reminders, Alarms & Settings Mobile Redesign', () => {
   test('a missed task restarts its reschedule draft from now', async ({page}) => {
     await page.clock.install({time: new Date('2026-12-03T10:00:00+02:00')});
     await page.addInitScript(() => {
+      localStorage.setItem('clean_slate_v3_done', 'true');
       if (!localStorage.getItem('rabbani-v1')) {
         localStorage.setItem('rabbani-v1', JSON.stringify({
           tasks: [{id: 'late-1', title: 'مهمة فات موعدها', period: 'weekly', done: false, optional: true}],
