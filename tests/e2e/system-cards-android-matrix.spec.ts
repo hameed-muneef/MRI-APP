@@ -97,6 +97,21 @@ async function applyAndroidEnvironment(page: Page, profile: AndroidProfile) {
       {t: top, b: bottom},
     );
   }
+  // The default state no longer seeds wirds, and the accountability tab this walkthrough visits
+  // renders its grid only when a wird exists. Guarded so a reload keeps what the spec wrote.
+  await page.addInitScript(() => {
+    try {
+      const raw = localStorage.getItem('rabbani-v1');
+      const st = raw ? JSON.parse(raw) : {};
+      if (Array.isArray(st.wirds) && st.wirds.length > 0) return;
+      const now = new Date();
+      const key = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+      st.wirds = [{id: 'wird-test', title: 'ورد اختباري', target: 100, count: 0, period: 'daily', periodKey: key}];
+      localStorage.setItem('rabbani-v1', JSON.stringify(st));
+    } catch {
+      // ignore
+    }
+  });
 }
 
 for (const profile of ANDROID_PROFILES) {
@@ -150,7 +165,10 @@ for (const profile of ANDROID_PROFILES) {
       await assertNoOverflow(page, `${profile.id}:settings-adhan`);
 
       await page.locator('.mobile-nav button', {hasText: 'الرئيسية'}).click();
-      await page.locator('.home-next-card-reminders').click();
+      // The «التذكيرات القادمة» card only renders while a reminder is upcoming, so open the same
+      // tab from the header settings button.
+      await page.locator('button.topbar-settings').click();
+      await page.locator('.settings-tabs button[role="tab"]', {hasText: 'المنبهات'}).click();
       await expect(page.locator('.settings-tabs button[role="tab"][aria-selected="true"]')).toContainText('المنبهات');
 
       // 2. Settings tabs (عام + الصوتيات + الهدوء) and SoundPanel categories + custom audio import

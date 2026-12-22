@@ -19,7 +19,9 @@ for (const theme of ['light', 'dark'] as const) {
     // Seed before the app boots: seeding after load and reloading raced with the app's own state flush.
     await page.addInitScript(seed);
     await page.goto('/');
-    await page.locator('.home-today-list').click();
+    // The agenda card opens the tasks screen from its title button; a click on the card body lands
+    // on a task row's complete button, which stops propagation and never navigates.
+    await page.getByRole('button', {name: 'أجندة اليوم'}).first().click();
     const cards = page.locator('.today-task-card');
     await expect(cards.first()).toBeVisible();
     await expect(page.locator('.today-task-heading').first()).toHaveText('الأقرب الآن');
@@ -66,7 +68,7 @@ for (const theme of ['light', 'dark'] as const) {
     await expect(card.locator('.home-tasks-row').filter({hasText: 'مهمة أ'})).toHaveCount(0);
     await expect(card.locator('.home-tasks-row').nth(0)).toContainText('مهمة ب');
     await expect(card.locator('.home-tasks-row').nth(3)).toContainText('مهمة بلا وقت');
-    await card.click();
+    await page.getByRole('button', {name: 'أجندة اليوم'}).first().click();
     await expect(page.locator('.today-task-card').first()).toBeVisible();
   });
 }

@@ -29,27 +29,31 @@ test.describe('Nearby Mosques (mobile viewport)', () => {
     await expect(mosquesNavBtn).toHaveAttribute('aria-current', 'page');
     await expect(page.locator('.mosques-page')).toBeVisible();
 
-    const cards = page.locator('.mosque-card');
+    const cards = page.locator('.mq-card');
     await expect(cards.first()).toBeVisible({ timeout: 10_000 });
 
-    // Verify ascending distances
-    const badgeTexts = await page.locator('.mosque-distance-badge strong').allInnerTexts();
-    const meters = badgeTexts.map((txt) => {
-      if (txt.includes('كم')) return parseFloat(txt) * 1000;
-      return parseFloat(txt);
+    // Verify ascending distances. The redesigned card carries the distance in one stats line
+    // ("70 م • أقل من 5 د مشيًا"), so read its leading distance token.
+    const statsTexts = await page.locator('.mq-card .mq-card-stats').allInnerTexts();
+    const meters = statsTexts.map((txt) => {
+      const match = txt.match(/([\d.,]+)\s*(كم|م)/);
+      if (!match) return NaN;
+      const value = parseFloat(match[1].replace(',', '.'));
+      return match[2] === 'كم' ? value * 1000 : value;
     });
+    expect(meters.length).toBeGreaterThan(1);
     for (let i = 1; i < meters.length; i += 1) {
       expect(meters[i]).toBeGreaterThanOrEqual(meters[i - 1]);
     }
 
     // Open Google Maps (walking default)
-    await cards.first().locator('.mosque-maps-btn').click();
+    await cards.first().locator('.mq-dir-btn').click();
     let opened = await page.evaluate(() => (window as unknown as { __openedUrls: string[] }).__openedUrls);
     expect(opened[0]).toMatch(/^https:\/\/www\.google\.com\/maps\/dir\/\?api=1&destination=-?\d+(\.\d+)?,-?\d+(\.\d+)?&travelmode=walking$/);
 
     // Switch to driving and click again
-    await page.locator('.mosques-mode-group button', { hasText: 'سيارة' }).click();
-    await cards.first().locator('.mosque-maps-btn').click();
+    await page.locator('.mq-mode-seg button', { hasText: 'سيارة' }).click();
+    await cards.first().locator('.mq-dir-btn').click();
     opened = await page.evaluate(() => (window as unknown as { __openedUrls: string[] }).__openedUrls);
     expect(opened[1]).toMatch(/travelmode=driving$/);
   });
@@ -114,12 +118,12 @@ test.describe('Nearby Mosques (mobile viewport)', () => {
     // Search and select Riyadh
     await page.locator('#mosque-city-search').fill('الرياض');
     await page.locator('.mosque-city-list button', { hasText: 'الرياض' }).click();
-    await expect(page.locator('.mosque-card').first()).toBeVisible({ timeout: 10_000 });
+    await expect(page.locator('.mq-card').first()).toBeVisible({ timeout: 10_000 });
 
     // Switch radius to 5 كم (the app offers 1/5/10 كم quick chips) and verify active state
-    const radius5km = page.locator('.mosques-radius-group button', { hasText: '5 كم' });
+    const radius5km = page.locator('.mq-chip', { hasText: '5 كم' });
     await radius5km.click();
-    await expect(radius5km).toHaveClass(/active/);
+    await expect(radius5km).toHaveAttribute('aria-pressed', 'true');
 
     // Verify no horizontal overflow at 320px viewport (excluding intentional scrollable nav)
     const docOverflow = await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);

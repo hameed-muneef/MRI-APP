@@ -91,7 +91,10 @@ test('understanding failure is retryable; source changes retain unsaved notes an
  await sheet.getByLabel('ملاحظة خاصة عن الآية').fill('مسودة غير محفوظة');
  await sheet.getByLabel('التفسير',{exact:true}).selectOption('16');
  await expect(sheet.getByLabel('ملاحظة خاصة عن الآية')).toHaveValue('مسودة غير محفوظة');
- page.once('dialog',d=>d.accept());await page.keyboard.press('Escape');
+ page.keyboard.press('Escape');
+ // A dirty note now asks before it is thrown away: an in-panel alert with «تجاهل» replaces the
+ // native confirm the spec used to answer with a dialog handler.
+ await sheet.getByRole('alert').getByRole('button',{name:'تجاهل'}).click();
  await expect(sheet).toHaveCount(0);
  await expect(ui.getByRole('button',{name:'فهم الآيات',exact:true})).toBeFocused();
 });

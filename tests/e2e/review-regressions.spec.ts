@@ -29,8 +29,8 @@ async function seed(page: Page, fixture: Fixture) {
     const state = createSeed();
     if (data.kind === 'passages') state.quran.passages = data.passages;
     else {
-      state.wirds[0].count = data.count;
-      state.wirds[0].periodKey = data.periodKey;
+      // The default state no longer seeds wirds, so the fixture creates the one it counts.
+      state.wirds = [{id: 'wird-test', title: 'ورد اختباري', target: 100, count: data.count, period: 'daily', periodKey: data.periodKey}];
     }
     localStorage.setItem('rabbani-v1', JSON.stringify(state));
   }, fixture);

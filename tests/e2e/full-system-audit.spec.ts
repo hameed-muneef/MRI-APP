@@ -129,7 +129,7 @@ test.describe('full-system audit',()=>{
     await useManualPrayerTimes(page);
     await expect(page.locator('.prayer-timeline')).toBeVisible({timeout:20_000});
     await page.locator('.group-add-trigger').first().click();
-    await page.getByPlaceholder('أضف عملًا مناسبًا لهذه الفترة').fill('نشاط اختباري');
+    await page.getByPlaceholder('مثلًا: قراءة ورد من القرآن أو إنجاز مهمة مركّزة').fill('نشاط اختباري');
     await page.getByRole('button',{name:'إضافة وتأكيد',exact:true}).click();
     const card=page.locator('.planned-activity-card',{hasText:'نشاط اختباري'});
     await expect(card).toBeVisible();
@@ -151,6 +151,17 @@ test.describe('full-system audit',()=>{
 
   test('wird counter increments and persists',async({page})=>{
     const problems=collectProblems(page);
+    // The default state no longer seeds wirds, so seed one — only when none is stored, so the
+    // reload in the middle of this test reads back what the counter wrote instead of a fresh seed.
+    await page.addInitScript(() => {
+      const raw = localStorage.getItem('rabbani-v1');
+      const st = raw ? JSON.parse(raw) : {};
+      if (Array.isArray(st.wirds) && st.wirds.length > 0) return;
+      const now = new Date();
+      const key = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+      st.wirds = [{id: 'wird-test', title: 'ورد اختباري', target: 100, count: 0, period: 'daily', periodKey: key}];
+      localStorage.setItem('rabbani-v1', JSON.stringify(st));
+    });
     await page.goto('/');
     await sideNav(page,'حاسب نفسك');
     await page.getByRole('tab',{name:'زكِّ نفسك'}).click();
@@ -171,7 +182,7 @@ test.describe('full-system audit',()=>{
     await sideNav(page,'المحاسبة');
     await page.getByRole('tab',{name:'كتابة حرة'}).click();
     await page.getByPlaceholder(/اكتب لنفسك فقط/).fill('مراجعة اختبارية');
-    await page.getByRole('button',{name:/حفظ خاص/}).click();
+    await page.getByRole('button',{name:/حفظ ومزامنة آمنة/}).click();
     await expect(page.locator('.reflection-entry',{hasText:'مراجعة اختبارية'})).toBeVisible();
     await page.reload();
     await sideNav(page,'المحاسبة');
@@ -188,6 +199,8 @@ test.describe('full-system audit',()=>{
     await page.goto('/');
     await sideNav(page,'حياتي');
     await page.locator('.section-subnav').getByRole('button',{name:'المؤمن القوي'}).click();
+    // An empty goal list shows the «إضافة هدف» call to action; the form only exists once opened.
+    await page.getByRole('button',{name:/^(إضافة هدف|هدف جديد)$/}).click();
     await page.getByPlaceholder('مثلًا: قراءة كتاب نافع').fill('هدف اختباري');
     await page.getByPlaceholder('مثلًا: تعلّم ما ينفعني والعمل به').fill('نية اختبارية');
     await page.locator('.goal-create-form input[type=date]').fill('2027-01-01');
@@ -206,11 +219,11 @@ test.describe('full-system audit',()=>{
     await page.goto('/');
     await sideNav(page,'حياتي');
     await page.locator('.section-subnav').getByRole('button',{name:'أسبوعي'}).click();
-    await page.getByPlaceholder('ما الذي تريد إنجازه؟').fill('نشاط أسبوعي اختباري');
+    await page.getByLabel('المهمة الأسبوعية').fill('نشاط أسبوعي اختباري');
     await page.getByRole('button',{name:'إضافة المهمة'}).click();
     await expect(page.locator('.task',{hasText:'نشاط أسبوعي اختباري'})).toBeVisible();
     await page.locator('.section-subnav').getByRole('button',{name:'شهري'}).click();
-    await page.getByPlaceholder('ما الذي تريد إنجازه؟').fill('نشاط شهري اختباري');
+    await page.getByLabel('المهمة الشهرية').fill('نشاط شهري اختباري');
     await page.getByRole('button',{name:'إضافة المهمة'}).click();
     await expect(page.locator('.task',{hasText:'نشاط شهري اختباري'})).toBeVisible();
     await page.reload();
@@ -282,7 +295,11 @@ test.describe('full-system audit',()=>{
     expect(problems,problems.join('\n')).toEqual([]);
   });
 
-  test('page titles show in full on narrow phones',async({page})=>{
+  test('page titles show in full on narrow phones',async({page,context})=>{
+    // A location gives the mosques screen a real list, so the page is tall enough for the topbar
+    // crumb to reveal itself on scroll; without one it is a short state card and never scrolls.
+    await context.grantPermissions(['geolocation']);
+    await context.setGeolocation({latitude:30.0444,longitude:31.2357});
     await page.goto('/');
     for (const width of [320, 393]) {
       await page.setViewportSize({width,height:740});
@@ -290,7 +307,13 @@ test.describe('full-system audit',()=>{
         await sideNav(page,nav);
         const title=page.locator('main h1').first();
         await expect(title).toBeVisible();
-        await expect.poll(async()=>title.evaluate(s=>s.scrollWidth<=s.clientWidth+1)).toBe(true);
+        // The mosques screen keeps its page heading sr-only: the box is clipped to a pixel on
+        // purpose, so its scrollWidth says nothing about what a user sees. The visible title on a
+        // narrow phone is the topbar crumb, checked below.
+        const titleIsSrOnly=await title.evaluate(s=>s.classList.contains('sr-only'));
+        if(!titleIsSrOnly){
+          await expect.poll(async()=>title.evaluate(s=>s.scrollWidth<=s.clientWidth+1)).toBe(true);
+        }
         const bar=page.locator('.topbar .crumb-current');
         await expect(bar).toHaveCSS('opacity','0');
         await expect.poll(async()=>bar.evaluate(s=>s.scrollWidth<=s.clientWidth+1)).toBe(true);
@@ -314,7 +337,13 @@ test.describe('full-system audit',()=>{
         await page.locator('.mobile-nav').getByRole('button',{name:nav}).click();
         const title=page.locator('main h1').first();
         await expect(title).toBeVisible();
-        await expect.poll(async()=>title.evaluate(s=>s.scrollWidth<=s.clientWidth+1)).toBe(true);
+        // The mosques screen keeps its page heading sr-only: the box is clipped to a pixel on
+        // purpose, so its scrollWidth says nothing about what a user sees. The visible title on a
+        // narrow phone is the topbar crumb, checked below.
+        const titleIsSrOnly=await title.evaluate(s=>s.classList.contains('sr-only'));
+        if(!titleIsSrOnly){
+          await expect.poll(async()=>title.evaluate(s=>s.scrollWidth<=s.clientWidth+1)).toBe(true);
+        }
         const bar=page.locator('.topbar .crumb-current');
         await expect(bar).toHaveCSS('opacity','0');
         await expect.poll(async()=>bar.evaluate(s=>s.scrollWidth<=s.clientWidth+1)).toBe(true);

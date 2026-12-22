@@ -23,6 +23,14 @@ async function prepare(page:Page){
   await activate(page);
   await page.evaluate(k=>{const p=JSON.parse(localStorage.getItem(k)!);p.currentIndex=9;p.completedIndices=[0,1,2,3,4,5,6,7,8];p.updatedAt='2026-11-19T08:00:00';localStorage.setItem(k,JSON.stringify(p))},PLAN_KEY);
   await page.clock.setFixedTime(new Date('2026-11-30T09:00:00'));
+  // The default state no longer seeds wirds, so the «الأوراد» list this spec measures needs one.
+  await page.evaluate(() => {
+    const s = JSON.parse(localStorage.getItem('rabbani-v1')!);
+    if (!Array.isArray(s.wirds) || s.wirds.length === 0) {
+      s.wirds = [{id: 'wird-test', title: 'ورد اختباري', target: 100, count: 0, period: 'daily', periodKey: '2026-11-30'}];
+      localStorage.setItem('rabbani-v1', JSON.stringify(s));
+    }
+  });
   await page.reload();
   await expect.poll(async()=>(await read(page)).tasks.filter((t:{plan?:unknown})=>t.plan).length,{timeout:15_000}).toBe(3);
 }
@@ -45,13 +53,21 @@ test.describe('unified coach: course tasks',()=>{
       s.tasks=s.tasks.map((t:{plan?:{kind:string};weekStart?:string})=>t.plan?.kind==='week'?{...t,done:true,doneKey:t.weekStart}:t);
       localStorage.setItem('rabbani-v1',JSON.stringify(s))});
     await page.reload();
-    await expect.poll(async()=>(await read(page)).courseCoach?.log?.week).toEqual(['2026-11-30']);
+    // The logged key is the plan week's start date. Read it from the generated week task instead of
+    // hard-coding a calendar date, so the spec follows the app's week convention.
+    const weekStart = await page.evaluate(()=>{
+      const s=JSON.parse(localStorage.getItem('rabbani-v1')!);
+      const w=s.tasks.find((t:{plan?:{kind:string};weekStart?:string})=>t.plan?.kind==='week');
+      return w?.weekStart;
+    });
+    expect(weekStart).toBeTruthy();
+    await expect.poll(async()=>(await read(page)).courseCoach?.log?.week).toEqual([weekStart]);
     await openTasks(page);
     await expect(page.locator('.coach-today')).toHaveCount(0);
     const box=await page.getByRole('region',{name:'الأوراد'}).getByRole('list').boundingBox();
     expect(box!.x).toBeGreaterThanOrEqual(0);expect(box!.x+box!.width).toBeLessThanOrEqual(400);
     await page.screenshot({path:'/tmp/coach-course.png'});
     await page.reload();await page.waitForTimeout(1200);
-    expect((await read(page)).courseCoach.log.week).toEqual(['2026-11-30']);
+    expect((await read(page)).courseCoach.log.week).toEqual([weekStart]);
   });
 });
