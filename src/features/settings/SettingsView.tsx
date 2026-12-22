@@ -1,4 +1,4 @@
-import {useEffect, useRef, useState} from 'react';
+import {useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent} from 'react';
 import {useEntitlement, useVisibleGoals} from '../../subscription/useEntitlement';
 import SubscriptionPrompt from '../../subscription/SubscriptionPrompt';
 import {
@@ -31,6 +31,7 @@ import NotificationSettings, {
   type OpenSection,
 } from '../../views/notifications/NotificationSettings';
 import SoundPanel from '../../views/notifications/SoundPanel';
+import {SETTINGS_TABS, nextSettingsTabIndex, settingsPanelId, settingsTabId, type SettingsTab} from './settings-tabs';
 import {AppearancePanel} from '../../AppearanceToggle';
 import {FontScalePanel} from '../../FontScalePanel';
 import {LanguagePanel} from '../../i18n/LanguageToggle';
@@ -56,8 +57,6 @@ type Props = {
   onOpenProfile?: () => void;
   onOpenLicenses?: () => void;
 };
-
-type SettingsTab = 'general' | 'alarms' | 'adhan' | 'quiet' | 'sound';
 
 // كل قيمة في OpenSection لازم يكون لها تبويب صريح: لو حد ضاف قسم جديد في النوع
 // ومكتبوش هنا، الـswitch بيسقط على never ويفشل الـtypecheck بدل ما يوديه «عام» بصمت.
@@ -198,6 +197,17 @@ export default function SettingsView({state, onReplace, notify, onOpenProfile, o
     setActiveTab(tab);
   };
 
+  // Keyboard navigation for the tab strip: arrows follow the visual direction
+  // (RTL flips them), Home/End jump to the edges, and tabIndex keeps one tab stop.
+  const onTabsKeyDown = (event: ReactKeyboardEvent<HTMLElement>) => {
+    const index = SETTINGS_TABS.indexOf(activeTab);
+    const next = nextSettingsTabIndex(index, SETTINGS_TABS.length, event.key, !isEn);
+    if (next === null) return;
+    event.preventDefault();
+    selectTab(SETTINGS_TABS[next]);
+    event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]')[next]?.focus();
+  };
+
   return (
     <div className="settings-hub">
       <div className="page-intro">
@@ -213,11 +223,14 @@ export default function SettingsView({state, onReplace, notify, onOpenProfile, o
           ? '"Sound" controls how alerts sound; the other tabs control when you are notified.'
           : '«الصوت» يضبط شكل التنبيه، وباقي التبويبات تضبط متى تُنبَّه.'}
       </p>
-      <nav className="settings-tabs" role="tablist" aria-label={isEn ? 'Settings sections' : 'أقسام الإعدادات'}>
+      <nav className="settings-tabs" role="tablist" aria-orientation="horizontal" onKeyDown={onTabsKeyDown} aria-label={isEn ? 'Settings sections' : 'أقسام الإعدادات'}>
         <button
           type="button"
           role="tab"
+          id={settingsTabId('general')}
+          aria-controls={settingsPanelId('general')}
           aria-selected={activeTab === 'general'}
+          tabIndex={activeTab === 'general' ? 0 : -1}
           className={activeTab === 'general' ? 'active' : ''}
           onClick={() => selectTab('general')}
         >
@@ -226,7 +239,10 @@ export default function SettingsView({state, onReplace, notify, onOpenProfile, o
         <button
           type="button"
           role="tab"
+          id={settingsTabId('alarms')}
+          aria-controls={settingsPanelId('alarms')}
           aria-selected={activeTab === 'alarms'}
+          tabIndex={activeTab === 'alarms' ? 0 : -1}
           className={activeTab === 'alarms' ? 'active' : ''}
           onClick={() => selectTab('alarms')}
         >
@@ -235,7 +251,10 @@ export default function SettingsView({state, onReplace, notify, onOpenProfile, o
         <button
           type="button"
           role="tab"
+          id={settingsTabId('adhan')}
+          aria-controls={settingsPanelId('adhan')}
           aria-selected={activeTab === 'adhan'}
+          tabIndex={activeTab === 'adhan' ? 0 : -1}
           className={activeTab === 'adhan' ? 'active' : ''}
           onClick={() => selectTab('adhan')}
         >
@@ -244,7 +263,10 @@ export default function SettingsView({state, onReplace, notify, onOpenProfile, o
         <button
           type="button"
           role="tab"
+          id={settingsTabId('quiet')}
+          aria-controls={settingsPanelId('quiet')}
           aria-selected={activeTab === 'quiet'}
+          tabIndex={activeTab === 'quiet' ? 0 : -1}
           className={activeTab === 'quiet' ? 'active' : ''}
           onClick={() => selectTab('quiet')}
         >
@@ -253,7 +275,10 @@ export default function SettingsView({state, onReplace, notify, onOpenProfile, o
         <button
           type="button"
           role="tab"
+          id={settingsTabId('sound')}
+          aria-controls={settingsPanelId('sound')}
           aria-selected={activeTab === 'sound'}
+          tabIndex={activeTab === 'sound' ? 0 : -1}
           className={activeTab === 'sound' ? 'active' : ''}
           onClick={() => selectTab('sound')}
         >
@@ -262,14 +287,14 @@ export default function SettingsView({state, onReplace, notify, onOpenProfile, o
       </nav>
 
       {activeTab === 'sound' && (
-        <section className="panel notif-settings" aria-label={isEn ? 'Alert sound settings' : 'كيف يبدو التنبيه'}>
+        <section id={settingsPanelId('sound')} role="tabpanel" aria-labelledby={settingsTabId('sound')} tabIndex={0} className="panel notif-settings">
           <h3><Volume2 size={18}/> {isEn ? 'Alert Sounds' : 'كيف يبدو التنبيه'}</h3>
           <SoundPanel notify={notify}/>
         </section>
       )}
 
       {activeTab === 'general' && (
-        <div className="settings-section-stack">
+        <div id={settingsPanelId('general')} role="tabpanel" aria-labelledby={settingsTabId('general')} tabIndex={0} className="settings-section-stack">
           <LanguagePanel/>
 
           {/* كارت الاشتراك يظهر فقط حين يكون البيع مفعّلًا في هذا البناء. في مرحلة التجربة
@@ -328,10 +353,6 @@ export default function SettingsView({state, onReplace, notify, onOpenProfile, o
             />
           </section>
 
-          <section className="panel notif-settings" aria-label={isEn ? 'Adhan & Alert Audio Library' : 'مكتبة النغمات والتنبيهات والأذان'}>
-            <h3><Volume2 size={18}/> {isEn ? 'Adhan & Alert Audio Library' : 'مكتبة النغمات والتنبيهات والأذان'}</h3>
-            <SoundPanel notify={notify}/>
-          </section>
 
           <section className="panel">
             <h3><HardDrive size={18}/> {isEn ? 'Local Storage & Data' : 'التخزين المحلي والبيانات'}</h3>
@@ -381,6 +402,7 @@ export default function SettingsView({state, onReplace, notify, onOpenProfile, o
       )}
 
       {activeTab === 'alarms' && (
+        <div id={settingsPanelId('alarms')} role="tabpanel" aria-labelledby={settingsTabId('alarms')} tabIndex={0}>
         <NotificationSettings
           mode="alarms"
           focusTarget={focusTarget}
@@ -396,10 +418,11 @@ export default function SettingsView({state, onReplace, notify, onOpenProfile, o
             prayers: mergedPrayers,
           }}
         />
+        </div>
       )}
 
       {(activeTab === 'adhan' || keptTabs.has('adhan')) && (
-        <div hidden={activeTab !== 'adhan'}>
+        <div id={settingsPanelId('adhan')} role="tabpanel" aria-labelledby={settingsTabId('adhan')} tabIndex={0} hidden={activeTab !== 'adhan'}>
         <NotificationSettings
           mode="adhan"
           focusTarget={focusTarget}
@@ -414,7 +437,7 @@ export default function SettingsView({state, onReplace, notify, onOpenProfile, o
       )}
 
       {(activeTab === 'quiet' || keptTabs.has('quiet')) && (
-        <div hidden={activeTab !== 'quiet'}>
+        <div id={settingsPanelId('quiet')} role="tabpanel" aria-labelledby={settingsTabId('quiet')} tabIndex={0} hidden={activeTab !== 'quiet'}>
         <NotificationSettings
           mode="quiet"
           focusTarget={focusTarget}

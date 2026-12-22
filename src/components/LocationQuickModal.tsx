@@ -12,6 +12,7 @@ import {
   X,
 } from 'lucide-react';
 import { useBackHandler } from '../navigation/useBackHandler';
+import { useFocusTrap } from '../navigation/useFocusTrap';
 import {
   isNativePlatform,
   openDeviceLocationSourceSettings,
@@ -92,6 +93,8 @@ export default function LocationQuickModal({
   const waitingReturnRef = useRef(false);
 
   useBackHandler(onClose, open);
+  const modalRef = useRef<HTMLDivElement>(null);
+  useFocusTrap(modalRef, open);
 
   useEffect(() => {
     if (open) {
@@ -314,6 +317,8 @@ export default function LocationQuickModal({
       data-testid="location-quick-modal-backdrop"
     >
       <div
+        ref={modalRef}
+        tabIndex={-1}
         className="loc-modal-card"
         dir={isEn ? 'ltr' : 'rtl'}
         role="dialog"

@@ -4,6 +4,7 @@ import {useEffect, useRef, useState} from 'react';
 import type {Dispatch, SetStateAction} from 'react';
 import type {User} from '@supabase/supabase-js';
 import {load, serializeState, type State} from '../app-state';
+import {createOnceReporter} from './storage-error-report';
 
 export type AppStore = {
   storageKey: string;
@@ -23,12 +24,16 @@ export function useAppStore({user, onStorageError}: {user: User | null; onStorag
   // مرجع ثابت للدالة: تغييره لا يجب أن يعيد كتابة التخزين في كل render.
   const onStorageErrorRef = useRef(onStorageError);
   onStorageErrorRef.current = onStorageError;
+  const reportStorageErrorRef = useRef<((message: string) => void) | null>(null);
+  if (!reportStorageErrorRef.current) {
+    reportStorageErrorRef.current = createOnceReporter(message => onStorageErrorRef.current(message));
+  }
 
   useEffect(() => {
     try {
       localStorage.setItem(storageKey, serializeState(state));
     } catch {
-      onStorageErrorRef.current('تعذر حفظ البيانات على هذا الجهاز. صدّر بياناتك قبل إغلاق الصفحة.');
+      reportStorageErrorRef.current?.('تعذر حفظ البيانات على هذا الجهاز. صدّر بياناتك قبل إغلاق الصفحة.');
     }
   }, [state, storageKey]);
 
