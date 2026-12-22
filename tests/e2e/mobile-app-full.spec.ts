@@ -176,10 +176,10 @@ test.describe('Full Mobile App Walkthrough (All Views & Scenarios)', () => {
     await expect(page.locator('.mq-card').first()).toBeVisible();
 
     // Radius change & travel mode toggle work strictly from local memory offline
-    await page.locator('.mosques-radius-group button', { hasText: '5 كم' }).click();
+    await page.locator('.mq-chip', { hasText: '5 كم' }).click();
     await expect(page.locator('.mq-card').first()).toBeVisible();
-    await page.locator('.mosques-mode-group button', { hasText: 'سيارة' }).click();
-    await expect(page.locator('.mosques-mode-group button', { hasText: 'سيارة' })).toHaveAttribute('aria-pressed', 'true');
+    await page.locator('.mq-mode-seg button', { hasText: 'سيارة' }).click();
+    await expect(page.locator('.mq-mode-seg button', { hasText: 'سيارة' })).toHaveAttribute('aria-pressed', 'true');
 
     // Qibla works offline
     await page.locator('.mobile-nav button', { hasText: 'القبلة' }).click();
