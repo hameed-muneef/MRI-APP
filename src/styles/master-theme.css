@@ -412,6 +412,32 @@ html:root:root:root:root:root[data-theme] :is([role='option'][aria-selected='tru
   color: var(--mt-dropdown-selected-text);
 }
 
+/* منتقي الدولة يرسم ورقًا فاتحًا هويته في country-selector.css، لكن قاعدة [role='listbox']
+   أعلاه كانت تصبغ قائمته #1C2B26 في الداكن، فيصير النص الداكن #293e33 على قائمة داكنة.
+   نُبقي هذا الودجت على ورقته الفاتحة في الوضعين بدل خلط الطبقتين. */
+html:root:root:root:root:root[data-theme="dark"] .country-selector-menu ul[role="listbox"] {
+  background: transparent;
+  color: #293e33;
+  border: 0;
+  box-shadow: none;
+}
+html:root:root:root:root:root[data-theme="dark"] .country-selector-menu ul[role="listbox"] [role="option"][aria-selected="true"] {
+  background: #e9eee7;
+  color: #244638;
+}
+html:root:root:root:root:root[data-theme="dark"] .country-selector-menu .country-selector-search {
+  background: #fffefa !important;
+  border-color: #d4ddd3 !important;
+  color: #244638 !important;
+}
+html:root:root:root:root:root[data-theme="dark"] .country-selector-menu .country-selector-search input {
+  background: transparent !important;
+  color: #244638 !important;
+}
+html:root:root:root:root:root[data-theme="dark"] .country-selector-menu .country-selector-search input::placeholder {
+  color: #52686a !important;
+}
+
 /* ── Strict Mushaf & Hifz Inner Reading Page Protection ── */
 html[data-theme] .mf-paper,
 html[data-theme] .mf-page,
@@ -657,7 +683,8 @@ html:root:root:root:root:root[data-theme='dark'] #root .app.app main.main:is([da
 }
 
 html:root:root:root:root:root[data-theme='light'] #root .app.app main.main:is([data-section='accountability'], [data-section='tazkiya']) .eyebrow {
-  color: #9A6B0A;
+  /* #9A6B0A على #F6F8FA كان 4.4:1 لنص 12.5px، أي تحت AA. درجة أغمق بنفس عائلة الذهبي. */
+  color: #8A5F09;
 }
 
 html:root:root:root:root:root[data-theme='dark'] #root .app.app main.main:is([data-section='accountability'], [data-section='tazkiya']) .eyebrow {

@@ -2452,9 +2452,11 @@ html[data-theme="dark"]:root:root:root #root .app main[data-section="quran"] .re
   color: #E9F1EE !important;
 }
 html[data-theme="dark"]:root:root:root #root .app .mf-sheet-reciters .soft-btn {
-  background: rgba(22, 61, 52, .08) !important;
-  color: #163d34 !important;
-  border: 1px solid rgba(22, 61, 52, .18) !important;
+  /* الشيت فحمي في الداكن، وكانت القاعدة تفرض حبر الورق الفاتح (#163d34) على خلفية شبه شفافة،
+     فصارت «عرض المزيد» و«تأكيد الحذف» غير مقروءة (1.04:1). */
+  background: #2B251F !important;
+  color: #f1efe5 !important;
+  border: 1px solid #5A5044 !important;
 }
 html[data-theme="dark"]:root:root:root #root .app .mf-sheet-reciters .soft-btn.selected {
   background: #163d34 !important;
@@ -2464,7 +2466,16 @@ html[data-theme="dark"]:root:root:root #root .app .mf-sheet-reciters .reciter-ca
   background: #fffdf8 !important;
   border-color: rgba(22, 61, 52, .18) !important;
   color: #1a2a24 !important;
+  /* البطاقة ورق فاتح داخل شيت فحمي. كانت القاعدة العامة (سطر 785) تفرض على strong/li حبرًا
+     فاتحًا #f1efe5، وسطر الرواية يقرأ --muted الذي صار #afc0bb داخل الشيت، فصار اسم القارئ
+     أبيض على أبيض (1.13:1). نُعيد هنا رموز الورق الفاتح لبنات البطاقة. */
+  --text: #1a2a24; --text-primary: #1a2a24; --text-secondary: #304b50; --muted: #5b6b66;
+  --surface: #fbf8f1; --surface-2: #f3ecdc; --border: rgba(22, 61, 52, .16);
+  --primary: #163d34; --primary-soft: rgba(22, 61, 52, .08);
 }
+/* الرموز وحدها لا تكفي: سطرا 785-786 يكتبان لونًا حرفيًا بـ!important على strong/small. */
+html[data-theme="dark"]:root:root:root #root .app .mf-sheet-reciters .reciter-card :is(strong,em,p,label,li,.reciter-toggle) { color: #1a2a24 !important; }
+html[data-theme="dark"]:root:root:root #root .app .mf-sheet-reciters .reciter-card :is(small,.muted,.reciter-meta-text) { color: #5b6b66 !important; opacity: 1 !important; }
 html[data-theme="dark"]:root:root:root #root .app .mf-sheet-reciters .reciter-card.reciter-selected {
   background: #EAF5EE !important;
   border-color: #163d34 !important;

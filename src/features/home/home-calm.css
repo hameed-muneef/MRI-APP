@@ -184,7 +184,8 @@ html #root .app main.main .home-prayer-visual .hpv-kicker {
   font-size: 11.5px;
   font-weight: 600;
   line-height: 1.3;
-  opacity: 0.84;
+  /* كانت شفافية .84 على 12.5px فتسقط «الصلاة القادمة:» إلى 4.3:1 في النهاري. */
+  opacity: 1;
 }
 
 html #root .app main.main .home-prayer-visual .hpv-prayer-name {
@@ -943,6 +944,7 @@ html[data-theme="dark"] #root .app.app main.main .home-today-list.home-unified-a
   border-color: #1F7A5E;
   color: #FFFFFF;
 }
+
 
 html[data-theme="dark"] #root .app.app main.main .home-today-list.home-unified-agenda button.hua-empty-cta:hover {
   background: #269271;
