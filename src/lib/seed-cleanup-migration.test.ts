@@ -139,16 +139,20 @@ describe('runSeedCleanupMigration', () => {
     expect(store.getItem(CLEAN_SLATE_V3_FLAG_KEY)).toBe('true');
 
     // Verify complete clean slate for tasks, schedules, dayPlan, tracks, reminders
+    const cleanedRaw = JSON.parse(store.getItem('rabbani-v1')!);
+    expect(cleanedRaw.dayPlan?.activities['before-fajr-30']).toEqual([]);
+    expect(cleanedRaw.dayPlan?.activities['after-fajr-0']).toEqual([]);
+    expect(cleanedRaw.dayPlan?.completed).toEqual({});
+    expect(cleanedRaw.dayPlan?.workStart).toBe('08:00');
+    expect(cleanedRaw.dayPlan?.sleep).toBe('23:00');
+
     const cleaned = loadFromRaw(store.getItem('rabbani-v1'));
     expect(cleaned.tasks).toEqual([]);
     expect(cleaned.wirds).toEqual([]);
     expect(cleaned.goals).toEqual([]);
     expect(cleaned.reflections).toEqual([]);
-    expect(cleaned.dayPlan?.activities['before-fajr-30']).toEqual([]);
-    expect(cleaned.dayPlan?.activities['after-fajr-0']).toEqual([]);
-    expect(cleaned.dayPlan?.completed).toEqual({});
-    expect(cleaned.dayPlan?.workStart).toBe('08:00');
-    expect(cleaned.dayPlan?.sleep).toBe('23:00');
+    expect(cleaned.dayPlan).toBeUndefined();
+    expect(cleaned.dayPlans ?? {}).toEqual({});
     expect(cleaned.taskSchedules).toEqual({});
     expect(cleaned.dayRecords).toEqual({});
     expect(cleaned.achievementLog).toEqual([]);

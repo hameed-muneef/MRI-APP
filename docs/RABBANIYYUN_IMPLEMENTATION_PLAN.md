@@ -633,3 +633,11 @@
   - `npm run check:css` (انخفاض عدد `!important` بحوالي 110 قاعدة وبقي أقل بكثير من `3405`)، و`npm run test:unit`، و`npm test`، و`VITE_LOCAL_ONLY=true npm run build:android`، و`npm run check:bundle` (جميع ملفات JS ضمن `420 kB`): ناجحة بالكامل.
   - فحص بصري عبر Playwright على `390×844` في الوضعين النهاري والليلي لجميع الشاشات (`يومي`، `أسبوعي`، `شهري`، `المؤمن القوي`، نموذج إضافة مهمة، نافذة هدف جديد، وبطاقة هدف مفتوحة): تطابق لوني كامل، صفر تمرير أفقي (`390 === 390`)، وصفر أخطاء في وحدة التحكم.
 
+### CI-MAIN-SYNC-FIX — إصلاح تعارضات الدمج وفشل GitHub Actions في بناء الأندرويد والاختبارات (2026-12-22)
+- **التحديث**:
+  - **مزامنة محرك وجدولة الإشعارات (`src/notifications/engine.ts`، `src/notifications/native-prayer-scheduler.ts`، `src/notifications/LiveNotifications.tsx`)**: استكمال دعم إشعارات صيام السنة للمدرّب (`COACH_FASTING_HORIZON_DAYS` و`buildNativeCoachFastingPayloads` و`scheduleNativeCoachFastingNotifications` و`dueFastingNotifications`)، واستبدال إسقاط التذكيرات أثناء ساعات الهدوء بالتأجيل الآمن عبر `deferPastQuietHours` دون كتم الأذان الأساسي أبدًا، وتمرير مفتاح إشعارات داخل التطبيق (`isInAppNotificationsEnabled`) عبر جميع مسارات التسليم الستة.
+  - **تحديث ترحيل البداية النظيفة (`src/lib/seed-cleanup-migration.ts` و`src/lib/seed-cleanup-migration.test.ts`)**: شمول خريطة `dayPlans` الجديدة في مسح البداية النظيفة لمرة واحدة ومواءمة الاختبار مع ترحيل `migrateLegacyDayPlan`.
+  - **توافق CI وحارس القفل الواحد (`package-lock.json` وحذف `bun.lock`)**: مزامنة `package-lock.json` مع الإصدار `1.0.11` وإزالة ملف `bun.lock` الذي كان يكسر فحص `Single lockfile guard` في `ci.yml`.
+- **التحقق**:
+  - `npm run lint` (`tsc --noEmit`)، `npm run check:css`، `npm run test:unit` (174 ملف اختبار)، `npm test` (231/231)، `node scripts/gen-native-plan-parity.cjs` (2156 حالة)، `node scripts/gen-recurrence-parity.cjs` (672 حالة)، `VITE_LOCAL_ONLY=true npm run build:android`، `npx cap doctor android`، `npm run check:bundle` (جميع ملفات JS ضمن `420 kB`)، و`npm ci --dry-run`: ناجحة بالكامل.
+

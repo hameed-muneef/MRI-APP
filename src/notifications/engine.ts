@@ -7,15 +7,19 @@ import {nextDueDate} from './scheduler';
 import {dailyPrayerEvents, isPrayerEventAllowed, type PrayerEvent} from './prayer-planner';
 import {dailyTaskEvents, isTaskEventAllowed, type TaskEvent, type TaskScheduleContext} from './task-planner';
 import {dailySeasonalEvents, isSeasonalEventAllowed, type SeasonalEvent} from './seasonal-planner';
+import {deferPastQuietHours, quietHoursSpanMinutes} from './quiet-hours-defer';
 import {isReminderAllowed} from './rules';
 import type {NotificationPreference, Reminder} from './types';
 import type {NotificationLocale} from './prayer-copy';
 import type {MemorizationPassage} from '../quran/types';
 import type {CoachSettings} from '../coach/types';
+import {dueFastingNotifications} from '../coach/fasting-notify';
+import type {CoachNotificationCandidate} from '../coach/notification-policy';
 
 export type SeasonalScheduleContext = {
   coachSettings?: CoachSettings;
   locale?: NotificationLocale;
+  systemPermissionGranted?: boolean;
 };
 
 export type DueItem =
@@ -23,7 +27,8 @@ export type DueItem =
   | {kind: 'prayer'; key: string; event: PrayerEvent; at: Date; silent: boolean}
   | {kind: 'review'; key: string; passage: MemorizationPassage; at: Date}
   | {kind: 'task'; key: string; event: TaskEvent; at: Date}
-  | {kind: 'seasonal'; key: string; event: SeasonalEvent; at: Date};
+  | {kind: 'seasonal'; key: string; event: SeasonalEvent; at: Date}
+  | {kind: 'coach'; key: string; candidate: CoachNotificationCandidate; at: Date};
 
 /**
  * نطاق عمل خالص: يجمع المستحقات الآن (يسمح بالأحداث المتأخرة حتى 60 دقيقة للمنبهات
@@ -41,7 +46,8 @@ export function pickDueItems(
 ): DueItem[] {
   const due: DueItem[] = [];
   if (prefs.global_enabled) {
-    const probe = new Date(now.getTime() - 60 * 60 * 1000 - 1);
+    const lookbackMinutes = 60 + quietHoursSpanMinutes(prefs);
+    const probe = new Date(now.getTime() - lookbackMinutes * 60 * 1000 - 1);
     for (const reminder of reminders) {
       if (!reminder.enabled) continue;
       const next = nextDueDate(reminder, probe);
@@ -64,12 +70,13 @@ export function pickDueItems(
       }
       if (candidates.length === 0) continue;
       if (!isReminderAllowed(reminder, prefs, now)) continue;
-      for (const effective of candidates) {
+      for (const rawEffective of candidates) {
+        const effective = deferPastQuietHours(prefs, rawEffective);
         const late = now.getTime() - effective.getTime();
         if (late > 60 * 60 * 1000) continue; // ضاع موعده منذ أكثر من ساعة
-        const key = `rem:${reminder.id}:${effective.toISOString()}`;
+        const key = `rem:${reminder.id}:${rawEffective.toISOString()}`;
         if (fired.has(key)) continue;
-        // أطلق فقط إذا كان مستحقًا (≤2 دقائق متأخر) أو خلال 30 ثانية في المستقبل (فاصل tick)
+        // أطلق فقط إذا كان مستحقًا (≤60 دقيقة متأخر) أو خلال 30 ثانية في المستقبل (فاصل tick)
         if (late >= -30000 && late <= 60 * 60 * 1000) {
           due.push({kind: 'reminder', key, reminder, at: effective});
         }
@@ -78,13 +85,13 @@ export function pickDueItems(
   }
   if (prayers) {
     for (const event of dailyPrayerEvents(prayers, prefs, now)) {
-      const late = now.getTime() - event.at.getTime();
-      if (late > 10 * 60 * 1000) continue;
+      const deliveredAt = event.kind === 'at' ? event.at : deferPastQuietHours(prefs, event.at);
+      const late = now.getTime() - deliveredAt.getTime();
       if (late < -30000 || late > 10 * 60 * 1000) continue;
       if (fired.has(event.key) || fired.has(`${event.key}:done`)) continue;
       if (!isPrayerEventAllowed(event, prefs, now)) continue;
       const silent = prefs.prayer_settings?.[event.prayer]?.adhan_type === 'silent';
-      due.push({kind: 'prayer', key: event.key, event, at: event.at, silent});
+      due.push({kind: 'prayer', key: event.key, event, at: deliveredAt, silent});
     }
   }
   // Memorization review notifications
@@ -97,36 +104,44 @@ export function pickDueItems(
       if (!prefs.global_enabled) continue;
       if (prefs.categories?.['reminder'] === false) continue;
       if (prefs.dnd_enabled) continue;
-      const quiet = prefs.quiet_hours;
-      if (quiet?.enabled) {
-        const current = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-        const active = quiet.start <= quiet.end ? current >= quiet.start && current <= quiet.end : current >= quiet.start || current <= quiet.end;
-        if (active) continue;
-      }
-      const at = new Date(now);
-      at.setHours(9, 0, 0, 0);
-      if (now < at) continue;
-      due.push({kind: 'review', key, passage, at: at < now ? now : at});
+      const baseAt = new Date(now);
+      baseAt.setHours(9, 0, 0, 0);
+      const effectiveAt = deferPastQuietHours(prefs, baseAt);
+      if (now < effectiveAt) continue;
+      due.push({kind: 'review', key, passage, at: effectiveAt < now ? now : effectiveAt});
     }
   }
   if (taskContext) {
     for (const event of dailyTaskEvents(taskContext, prefs, now, 1)) {
-      const late = now.getTime() - event.at.getTime();
-      if (late > 10 * 60 * 1000) continue;
+      const deliveredAt = deferPastQuietHours(prefs, event.at);
+      const late = now.getTime() - deliveredAt.getTime();
       if (late < -30000 || late > 10 * 60 * 1000) continue;
       if (fired.has(event.key) || fired.has(`${event.key}:done`)) continue;
       if (!isTaskEventAllowed(event, prefs, now)) continue;
-      due.push({kind: 'task', key: event.key, event, at: event.at});
+      due.push({kind: 'task', key: event.key, event, at: deliveredAt});
     }
   }
   if (seasonalContext) {
     for (const event of dailySeasonalEvents(prefs, seasonalContext.coachSettings, now, 1, seasonalContext.locale ?? 'ar')) {
-      const late = now.getTime() - event.at.getTime();
+      const deliveredAt = deferPastQuietHours(prefs, event.at);
+      const late = now.getTime() - deliveredAt.getTime();
       // Allow up to 60 minutes late window for seasonal/fasting alerts so opening the app slightly after 20:00 or 08:30 still delivers calmly
       if (late < -30000 || late > 60 * 60 * 1000) continue;
       if (fired.has(event.key) || fired.has(`${event.key}:done`)) continue;
       if (!isSeasonalEventAllowed(event, prefs, seasonalContext.coachSettings, now)) continue;
-      due.push({kind: 'seasonal', key: event.key, event, at: event.at});
+      due.push({kind: 'seasonal', key: event.key, event, at: deliveredAt});
+    }
+    const sentKeys = [...fired].map(key => key.replace(/:done$/, ''));
+    const coachDue = dueFastingNotifications({
+      now,
+      coachSettings: seasonalContext.coachSettings,
+      prefs,
+      systemPermissionGranted: seasonalContext.systemPermissionGranted,
+      sentKeys,
+    });
+    for (const item of coachDue) {
+      if (fired.has(item.key) || fired.has(`${item.key}:done`)) continue;
+      due.push({kind: 'coach', key: item.key, candidate: item.candidate, at: item.at});
     }
   }
   return due.sort((a, b) => a.at.getTime() - b.at.getTime());
@@ -171,6 +186,11 @@ export function saveFiredKeys(storage: Pick<Storage, 'getItem'|'setItem'> | null
     for (const key of keys) {
       if (key.startsWith('prayer:') || key.startsWith('task:') || key.startsWith('season:')) {
         const match = /^(?:prayer|task|season):(\d{4}-\d{2}-\d{2}):/.exec(key);
+        if (!match) continue;
+        const bucket = match[1] === today ? today : match[1] === yesterday ? yesterday : null;
+        if (bucket && store[bucket].length < 200) store[bucket].push(key);
+      } else if (key.startsWith('coach:')) {
+        const match = /^coach:[^:]+:(\d{4}-\d{2}-\d{2}):/.exec(key);
         if (!match) continue;
         const bucket = match[1] === today ? today : match[1] === yesterday ? yesterday : null;
         if (bucket && store[bucket].length < 200) store[bucket].push(key);

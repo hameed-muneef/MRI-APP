@@ -597,7 +597,7 @@ function cleanSlateAppStatePayload(raw: string): {changed: boolean; nextRaw: str
     }
   }
 
-  for (const mapField of ['taskSchedules', 'dayRecords'] as const) {
+  for (const mapField of ['taskSchedules', 'dayRecords', 'dayPlans'] as const) {
     const map = state[mapField];
     if (map && typeof map === 'object' && !Array.isArray(map)) {
       const count = Object.keys(map as Record<string, unknown>).length;
