@@ -48,6 +48,11 @@ if (!process.env.PARITY_TZ) {
       scheduled_at: new Date(sc.base).toISOString(), recurrence: sc.rec, recurrence_config: sc.cfg || {},
       snooze_until: sc.snoozeFromNow ? new Date(now.getTime() + sc.snoozeFromNow).toISOString() : undefined};
     const payloads = m.buildNativeReminderPayloads([reminder], prefs, now, 'al-rabbani-general', true, m.FAR_QUEUE);
+    // rawPlan: ما يوسّعه الجهاز فعلًا. التطبيق يخطط المواعيد *مؤجلة* (ساعات الهدوء تزيحها ولا تحذفها)،
+    // والجهاز يستقبل quietOn=false فيخطط المواعيد الخام بعد نهاية الخطة. فمقارنة Java لازم تكون مع
+    // القائمة الخام (نفس الباني بلا ساعات هدوء)، لا مع الخطة المؤجلة، وإلا صار الاختبار يقارن شكلين مختلفين.
+    const rawPrefs = {...prefs, quiet_hours: {...prefs.quiet_hours, enabled: false}};
+    const rawPayloads = m.buildNativeReminderPayloads([reminder], rawPrefs, now, 'al-rabbani-general', true, m.FAR_QUEUE);
     const rules = m.buildNativeRecurrenceRules([reminder], prefs, now, [], 'al-rabbani-general');
     const rulesAfter = m.buildNativeRecurrenceRules([reminder], prefs, now, payloads, 'al-rabbani-general');
     const frontier = rulesAfter.length ? rulesAfter[0].frontierMs : now.getTime();
@@ -67,6 +72,8 @@ if (!process.env.PARITY_TZ) {
       rulesNoFrontier: rules, rulesAfterPlan: rulesAfter,
       // the one-off snooze notification is registered by the app itself, not part of the recurrence
       payloads: payloads.filter(p => !(reminder.snooze_until && p.id === m.prayerId('rem-snooze', reminder.id + ':' + new Date(reminder.snooze_until).toISOString()))).map(p => ({id: p.id, at: p.schedule.at.getTime(), title: p.title, body: p.body, channelId: p.channelId})),
+      // the raw occurrences the device expands (quiet hours off), compared against the Java scheduler
+      rawPlan: rawPayloads.filter(p => !(reminder.snooze_until && p.id === m.prayerId('rem-snooze', reminder.id + ':' + new Date(reminder.snooze_until).toISOString()))).map(p => ({id: p.id, at: p.schedule.at.getTime(), title: p.title, body: p.body, channelId: p.channelId})),
       tail}) + '\n');
   }
 }

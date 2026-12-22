@@ -600,25 +600,35 @@ export function buildNativeReminderPayloads(
 
     // نبدأ من قبل الآن بقدر ساعات الهدوء: الموعد الذي أُزيح إلى ما بعد النافذة يبقى داخل الخطة.
     const plannedFrom = new Date(nowMs - quietHoursSpanMinutes(prefs) * 60 * 1000);
-    const occurrences = upcomingOccurrences(reminder, plannedFrom, ext ? FAR_QUEUE_OCCURRENCES : 5);
+    const target = ext ? FAR_QUEUE_OCCURRENCES : 5;
     const usedTimes = new Set<number>();
-    for (const plannedAt of occurrences) {
-      if (plannedAt.getTime() <= nowMs + 1000) continue;
-      if (snoozeAt && plannedAt <= snoozeAt && snoozeAt.getTime()-plannedAt.getTime()<=60*60*1000) continue;
-      // ساعات الهدوء تؤجل الموعد ولا تحذفه، ولا نكرر موعدًا وصل إلى نفس الدقيقة بعد التأجيل.
-      const at = deferPastQuietHours(prefs, plannedAt);
-      if (at.getTime() <= nowMs + 1000 || usedTimes.has(at.getTime())) continue;
-      usedTimes.add(at.getTime());
-      payloads.push({
-        id: prayerId('rem', `${reminder.id}:${at.toISOString()}`),
-        title: reminder.title,
-        body: reminder.description || 'تذكير مخصص',
-        schedule: { at, allowWhileIdle: true },
-        channelId: reminderChannelId,
-        foreground: true,
-        isExactNotification: exactAlarm,
-        extra: { rabbaniKind: 'reminder', reminderId: reminder.id, ...(reminder.alarm_mode === true ? { alarmMode: true } : {}), ...reminderSoundExtra },
-      });
+    // التأجيل قد يُسقط أول موعد (يُزاح إلى وقت مضى)، فنطلب مواعيد أكثر حتى تمتلئ الخطة:
+    // ساعات الهدوء تؤخّر التذكير ولا تُخسّره موعدًا عند حد النافذة.
+    let want = target;
+    const plannedSoFar = payloads.length;
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      const occurrences = upcomingOccurrences(reminder, plannedFrom, want);
+      for (const plannedAt of occurrences) {
+        if (plannedAt.getTime() <= nowMs + 1000) continue;
+        if (snoozeAt && plannedAt <= snoozeAt && snoozeAt.getTime()-plannedAt.getTime()<=60*60*1000) continue;
+        // ساعات الهدوء تؤجل الموعد ولا تحذفه، ولا نكرر موعدًا وصل إلى نفس الدقيقة بعد التأجيل.
+        const at = deferPastQuietHours(prefs, plannedAt);
+        if (at.getTime() <= nowMs + 1000 || usedTimes.has(at.getTime())) continue;
+        usedTimes.add(at.getTime());
+        payloads.push({
+          id: prayerId('rem', `${reminder.id}:${at.toISOString()}`),
+          title: reminder.title,
+          body: reminder.description || 'تذكير مخصص',
+          schedule: { at, allowWhileIdle: true },
+          channelId: reminderChannelId,
+          foreground: true,
+          isExactNotification: exactAlarm,
+          extra: { rabbaniKind: 'reminder', reminderId: reminder.id, ...(reminder.alarm_mode === true ? { alarmMode: true } : {}), ...reminderSoundExtra },
+        });
+      }
+      const produced = payloads.length - plannedSoFar;
+      if (produced >= target || occurrences.length < want) break;
+      want += target - produced;
     }
   }
 
