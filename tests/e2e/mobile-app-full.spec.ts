@@ -42,10 +42,11 @@ test.describe('Full Mobile App Walkthrough (All Views & Scenarios)', () => {
     // 1. Home dashboard & cards
     await expect(page.locator('.hero')).toBeVisible();
     await expect(page.locator('.home-today-entry.home-today-list')).toBeVisible();
-    await expect(page.locator('.feature-card', { hasText: 'المساجد القريبة' })).toBeVisible();
+    // Mosques moved from a home feature card to the bottom navigation on phones.
+    await expect(page.locator('.mobile-nav button', { hasText: 'المساجد' })).toBeVisible();
 
     // 2. Today Tasks -> verify view & overflow
-    await page.locator('.home-today-entry.home-today-list').click();
+    await page.getByRole('button', { name: 'أجندة اليوم' }).first().click();
     await expect(page.locator('h1.agenda-header-line')).toBeVisible();
     await expect(page.locator('.agenda-period-tabs')).toBeVisible();
     await assertNoPageOverflow(page, 'tasks');
@@ -96,7 +97,7 @@ test.describe('Full Mobile App Walkthrough (All Views & Scenarios)', () => {
     // 6. Nearby Mosques screen
     await page.locator('.mobile-nav button', { hasText: 'المساجد' }).click();
     await expect(page.locator('.mosques-page')).toBeVisible();
-    await expect(page.locator('.mosque-card').first()).toBeVisible({ timeout: 10_000 });
+    await expect(page.locator('.mq-card').first()).toBeVisible({ timeout: 10_000 });
     await assertNoPageOverflow(page, 'mosques');
 
     // 7. Haramain Live (scrollable in mobile nav)
@@ -165,18 +166,18 @@ test.describe('Full Mobile App Walkthrough (All Views & Scenarios)', () => {
     await expect(page.locator('.haramain')).toBeVisible();
 
     await page.locator('.mobile-nav button', { hasText: 'المساجد' }).click();
-    await expect(page.locator('.mosque-card').first()).toBeVisible({ timeout: 10_000 });
+    await expect(page.locator('.mq-card').first()).toBeVisible({ timeout: 10_000 });
 
     await context.setOffline(true);
     await page.evaluate(() => window.dispatchEvent(new Event('offline')));
 
     // Offline banner appears on Mosques, cards remain usable
     await expect(page.locator('.mosques-offline-banner')).toBeVisible();
-    await expect(page.locator('.mosque-card').first()).toBeVisible();
+    await expect(page.locator('.mq-card').first()).toBeVisible();
 
     // Radius change & travel mode toggle work strictly from local memory offline
     await page.locator('.mosques-radius-group button', { hasText: '5 كم' }).click();
-    await expect(page.locator('.mosque-card').first()).toBeVisible();
+    await expect(page.locator('.mq-card').first()).toBeVisible();
     await page.locator('.mosques-mode-group button', { hasText: 'سيارة' }).click();
     await expect(page.locator('.mosques-mode-group button', { hasText: 'سيارة' })).toHaveAttribute('aria-pressed', 'true');
 

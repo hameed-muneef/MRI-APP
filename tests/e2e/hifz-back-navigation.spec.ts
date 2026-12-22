@@ -75,7 +75,7 @@ test.describe('hifz hardware back navigation', () => {
     await page.reload();
     await page.locator('.mobile-nav button', {hasText: 'الرئيسية'}).click();
     await page.waitForTimeout(700);
-    await page.locator('button', {hasText: 'الأجندة'}).first().click();
+    await page.getByRole('button', {name: 'أجندة اليوم'}).first().click();
     await expect(page.getByText('الأجندة').first()).toBeVisible();
     await page.locator('.today-task-card').filter({hasText: 'تسميع الإخلاص'}).locator('.today-task-menu-btn').first().click();
     await page.locator('button', {hasText: 'ابدأ التسميع'}).first().click();

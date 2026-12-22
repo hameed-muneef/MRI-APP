@@ -16,7 +16,8 @@ async function open(page: import('@playwright/test').Page, at: string, rows: Row
   // Seed before the app boots: seeding after load and reloading raced with the app's own state flush on unload.
   await page.addInitScript(seedRows, rows);
   await page.goto('/');
-  await page.locator('.home-today-list').click();
+  // The agenda card navigates from its title button; the card body click lands on a task row.
+  await page.getByRole('button', {name: 'أجندة اليوم'}).first().click();
   await expect(page.locator('.today-task-card').first()).toBeVisible();
 }
 

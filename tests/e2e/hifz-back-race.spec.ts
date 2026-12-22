@@ -22,7 +22,7 @@ test.describe('hifz back pressed in the instant the reading layer mounts', () =>
     await page.reload();
     await page.locator('.mobile-nav button', {hasText: 'الرئيسية'}).click();
     await page.waitForTimeout(700);
-    await page.locator('button', {hasText: 'الأجندة'}).first().click();
+    await page.getByRole('button', {name: 'أجندة اليوم'}).first().click();
     await expect(page.getByText('الأجندة').first()).toBeVisible();
     await page.evaluate(() => { new MutationObserver((_m, o) => { if (document.querySelector('.hf-reading')) { o.disconnect(); history.back(); } }).observe(document.body, {childList: true, subtree: true}); });
     await page.locator('.today-task-card').filter({hasText: 'تسميع الإخلاص'}).locator('.today-task-menu-btn').first().click();

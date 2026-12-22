@@ -8,7 +8,9 @@ test.describe('settings tabs keep unsaved changes', () => {
   test('quiet-hours change survives switching to the adhan tab and back', async ({page}) => {
     await page.goto('/');
     await expect(page.locator('.home-dashboard')).toBeVisible();
-    await page.locator('.home-next-card-reminders').click();
+    // The «التذكيرات القادمة» card only renders while a reminder is upcoming; the header settings
+    // button opens the same tabs.
+    await page.locator('button.topbar-settings').click();
     const tab = (n: string) => page.locator('.settings-tabs button[role="tab"]', {hasText: n});
     await tab('الهدوء').click();
     const cb = page.locator('label', {hasText: 'ساعات الهدوء (لا'}).locator('input[type=checkbox]').first();
@@ -40,6 +42,16 @@ test.describe('notification panel position', () => {
 test.describe('wird delete asks first', () => {
   test.use({viewport: {width: 390, height: 844}});
   test('cancel keeps the wird, confirm removes it', async ({page}) => {
+    // The default state no longer seeds wirds, so seed the one this test deletes.
+    await page.addInitScript(() => {
+      const raw = localStorage.getItem('rabbani-v1');
+      const st = raw ? JSON.parse(raw) : {};
+      if (Array.isArray(st.wirds) && st.wirds.length > 0) return;
+      const now = new Date();
+      const key = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+      st.wirds = [{id: 'wird-test', title: 'ورد اختباري', target: 100, count: 0, period: 'daily', periodKey: key}];
+      localStorage.setItem('rabbani-v1', JSON.stringify(st));
+    });
     await page.goto('/');
     await openSection(page, 'حاسب نفسك');
     await page.getByRole('tab', {name: 'زكِّ نفسك'}).click();
@@ -62,6 +74,13 @@ test.describe('wird delete asks first', () => {
 test.describe('task reminder toggle before the task is scheduled', () => {
   test.use({viewport: {width: 390, height: 844}});
   test('says the choice applies when the schedule is saved', async ({page}) => {
+    // The default state no longer seeds tasks; this test needs one unscheduled task to open.
+    await page.addInitScript(() => {
+      const raw = localStorage.getItem('rabbani-v1');
+      const st = raw ? JSON.parse(raw) : {};
+      st.tasks = [{id: 't1', title: 'مهمة تجريبية', period: 'daily', done: false, optional: false}];
+      localStorage.setItem('rabbani-v1', JSON.stringify(st));
+    });
     await page.goto('/');
     await openSection(page, 'حياتي');
     await page.getByRole('button', {name: 'الأجندة'}).first().click();

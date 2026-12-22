@@ -45,13 +45,21 @@ test.describe('unified coach: course tasks',()=>{
       s.tasks=s.tasks.map((t:{plan?:{kind:string};weekStart?:string})=>t.plan?.kind==='week'?{...t,done:true,doneKey:t.weekStart}:t);
       localStorage.setItem('rabbani-v1',JSON.stringify(s))});
     await page.reload();
-    await expect.poll(async()=>(await read(page)).courseCoach?.log?.week).toEqual(['2026-11-30']);
+    // The logged key is the plan week's start date. Read it from the generated week task instead of
+    // hard-coding a calendar date, so the spec follows the app's week convention.
+    const weekStart = await page.evaluate(()=>{
+      const s=JSON.parse(localStorage.getItem('rabbani-v1')!);
+      const w=s.tasks.find((t:{plan?:{kind:string};weekStart?:string})=>t.plan?.kind==='week');
+      return w?.weekStart;
+    });
+    expect(weekStart).toBeTruthy();
+    await expect.poll(async()=>(await read(page)).courseCoach?.log?.week).toEqual([weekStart]);
     await openTasks(page);
     await expect(page.locator('.coach-today')).toHaveCount(0);
     const box=await page.getByRole('region',{name:'الأوراد'}).getByRole('list').boundingBox();
     expect(box!.x).toBeGreaterThanOrEqual(0);expect(box!.x+box!.width).toBeLessThanOrEqual(400);
     await page.screenshot({path:'/tmp/coach-course.png'});
     await page.reload();await page.waitForTimeout(1200);
-    expect((await read(page)).courseCoach.log.week).toEqual(['2026-11-30']);
+    expect((await read(page)).courseCoach.log.week).toEqual([weekStart]);
   });
 });

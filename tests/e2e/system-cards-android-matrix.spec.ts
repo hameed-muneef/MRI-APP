@@ -150,7 +150,10 @@ for (const profile of ANDROID_PROFILES) {
       await assertNoOverflow(page, `${profile.id}:settings-adhan`);
 
       await page.locator('.mobile-nav button', {hasText: 'الرئيسية'}).click();
-      await page.locator('.home-next-card-reminders').click();
+      // The «التذكيرات القادمة» card only renders while a reminder is upcoming, so open the same
+      // tab from the header settings button.
+      await page.locator('button.topbar-settings').click();
+      await page.locator('.settings-tabs button[role="tab"]', {hasText: 'المنبهات'}).click();
       await expect(page.locator('.settings-tabs button[role="tab"][aria-selected="true"]')).toContainText('المنبهات');
 
       // 2. Settings tabs (عام + الصوتيات + الهدوء) and SoundPanel categories + custom audio import
