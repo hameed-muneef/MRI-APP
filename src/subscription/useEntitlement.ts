@@ -1,8 +1,35 @@
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { isSubscriptionEnforced, refreshEntitlement } from './billing';
 import { hasPremiumAccess, parseEntitlement, readEntitlementRaw, subscribeEntitlement } from './entitlement';
-import { getNativeDecision, isAndroidNative, loadSecureDecision, subscribeNativeDecision } from './secure-entitlement';
+import { getNativeDecision, isAndroidNative, loadSecureDecision, subscribeNativeDecision, type NativeDecision } from './secure-entitlement';
 import { visibleGoals } from './gates';
+import { SUBSCRIPTIONS_TEST_PHASE } from '../config';
+
+/**
+ * قرار «هل هذا المستخدم مالك للباقة؟» في صورة دالة نقية، كي يُختبر مباشرة دون DOM.
+ * في مرحلة التجربة: نعم للجميع. وفي غير ذلك: القرار يأتي من الطبقة الأصلية على أندرويد
+ * (توقيع الشراء + تحقق Play) أو من سجل الويب. لا يوجد مسار يمنح الباقة بلا شراء.
+ */
+export function resolvePremium({
+  testPhase,
+  enforced,
+  android,
+  native,
+  raw,
+  nowMs,
+}: {
+  testPhase: boolean;
+  enforced: boolean;
+  android: boolean;
+  native: NativeDecision | null;
+  raw: string;
+  nowMs: number;
+}): boolean {
+  if (testPhase) return true;
+  if (!enforced) return false;
+  if (android) return native?.premium === true;
+  return hasPremiumAccess(parseEntitlement(raw), nowMs);
+}
 
 /**
  * حالة الصلاحية الحالية. على أندرويد المصدر هو قرار الطبقة الأصلية (متجر مشفّر + تحقق Play)،
@@ -17,12 +44,18 @@ export function useEntitlement(): { enforced: boolean; premium: boolean } {
     return () => window.clearInterval(id);
   }, []);
   const enforced = isSubscriptionEnforced();
-  const premium = useMemo(() => {
-    if (!enforced) return false;
-    if (isAndroidNative()) return native?.premium === true;
+  const premium = useMemo(
+    () => resolvePremium({
+      testPhase: SUBSCRIPTIONS_TEST_PHASE,
+      enforced,
+      android: isAndroidNative(),
+      native,
+      raw,
+      nowMs: Date.now(),
+    }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    return hasPremiumAccess(parseEntitlement(raw), Date.now());
-  }, [enforced, native, raw, tick]);
+    [enforced, native, raw, tick],
+  );
   return { enforced, premium };
 }
 

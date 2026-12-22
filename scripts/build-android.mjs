@@ -9,8 +9,17 @@ function run(command, args, env = process.env) {
   if (result.status !== 0) process.exit(result.status ?? 1);
 }
 
+// مرحلة الاشتراك في هذا البناء — المفتاح الوحيد الذي يقرأه التطبيق (src/config.ts).
+// 'test' (الافتراضي): كل المزايا مفتوحة للجميع، ولا بيع ولا استعادة.
+// 'enforced': باقات وشراء واستعادة عبر Google Play، والبوابات مغلقة لمن لم يشترِ.
+// للتفعيل: SUBSCRIPTIONS_PHASE=enforced npm run build:android
+const SUBSCRIPTION_PHASE = process.env.SUBSCRIPTIONS_PHASE === 'enforced' ? 'enforced' : 'test';
+if (SUBSCRIPTION_PHASE === 'enforced' && !process.env.PLAY_LICENSE_PUBLIC_KEY) {
+  console.warn('WARNING: subscriptions are enforced but PLAY_LICENSE_PUBLIC_KEY is not set, so purchase signatures are not verified.');
+}
+
 run(process.execPath, ['scripts/generate-capacitor-assets.mjs']);
-run('npm', ['run', 'build'], {...process.env, VITE_LOCAL_ONLY: 'true'});
+run('npm', ['run', 'build'], {...process.env, VITE_LOCAL_ONLY: 'true', VITE_SUBSCRIPTIONS_PHASE: SUBSCRIPTION_PHASE});
 run('npx', ['cap', 'sync', 'android']);
 stripDuplicatedAdhanAssets();
 console.log('Android assets and Capacitor sync ready (chat uploads excluded).');

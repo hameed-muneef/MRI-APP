@@ -1,5 +1,6 @@
 import {lazy,Suspense,useEffect,useRef,useState} from 'react';
 import {useEntitlement,useEntitlementRefresh,useVisibleGoals} from './subscription/useEntitlement';
+import {useHijriOffsetSync} from './hijri-offset';
 import {today,type View} from './app-state';
 import {useAppStore} from './store/use-app-store';
 import {useAppEffects} from './store/use-app-effects';
@@ -155,6 +156,7 @@ function Workspace({user,admin}:{user:User|null;admin:boolean}){
   const {storageKey,state,setState,update}=useAppStore({user,onStorageError:setToast});
   const [currentDate,setCurrentDate]=useState(today);
   useEntitlementRefresh();
+  useHijriOffsetSync(state.coachSettings);
   const entitlement=useEntitlement();
   const visible=useVisibleGoals(state.goals);
   const goals=visible.goals;
