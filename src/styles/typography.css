@@ -259,7 +259,7 @@ html:root:root:root:root:root #root .app.app main.main :is(
   .ach-page .page-intro h1,
   .ach-hero-top h1,
   .ach-head-title h1,
-  .quran-intro h1,
+  .quran-hero h1,
   .mosques-header h1,
   .mosques-hero h1,
   .qibla-hero h1
@@ -326,7 +326,6 @@ html:root:root:root:root:root #root .app.app main.main :is(
   .ach-card-title,
   .ach-headline,
   .ach-detail-hero-val,
-  .quran-section-grid button strong,
   .qm-card h3,
   [class*="-card"] h3,
   [class*="-card"] h4

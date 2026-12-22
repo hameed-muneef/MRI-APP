@@ -70,7 +70,7 @@ export default function CoachSettingsSection({
     },
     {
       key: 'sunnahFasting',
-      labelAr: 'صيام السنة (الإثنين والخميس والأيام البيض)',
+      labelAr: 'صيام السنّة (الإثنين والخميس والأيام البيض)',
       labelEn: 'Sunnah fasting (Mon/Thu & White Days)',
       checked: prefs.sunnahFasting,
     },

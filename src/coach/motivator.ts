@@ -969,7 +969,7 @@ export function detectSeasonalPrompts(
       pushPrompt({
         id: forMon ? 'season:prep-monday' : 'season:prep-thursday',
         kind: 'sunnah_fasting',
-        titleAr: forMon ? 'تذكير: غدًا الإثنين (صيام السنة)' : 'تذكير: غدًا الخميس (صيام السنة)',
+        titleAr: forMon ? 'تذكير: غدًا الإثنين (صيام السنّة)' : 'تذكير: غدًا الخميس (صيام السنّة)',
         titleEn: forMon ? 'Reminder: Monday Sunnah Fast Tomorrow' : 'Reminder: Thursday Sunnah Fast Tomorrow',
         subtitleAr: 'إن رغبت في صيام الغد اقتداءً بالسنة فاعقد النية من الليلة وتهيّأ للسحور.',
         subtitleEn: 'If you wish to fast tomorrow following the Sunnah, set your intention tonight and prepare for Suhoor.',

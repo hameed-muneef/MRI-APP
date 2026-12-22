@@ -185,6 +185,7 @@ export function AppShell({shell, canRenderView: _canRenderView, children}: {shel
               goals={state.goals}
               taskSchedules={state.taskSchedules ?? {}}
               dayPlan={state.dayPlan}
+              coachSettings={state.coachSettings}
               onToast={notify}
             />
             {user && (

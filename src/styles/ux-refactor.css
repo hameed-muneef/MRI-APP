@@ -839,25 +839,25 @@ html:root:root:root:root:root[data-theme] #root .app.app main.main .muhasaba-day
   border-color: rgba(223, 184, 104, 0.18);
 }
 :root[data-theme='dark'] .muhasaba-reflect-box {
-  background: #132822;
-  border-color: #285245;
+  background: #153449;
+  border-color: #1B4965;
 }
 :root[data-theme='dark'] .muhasaba-reflect-box:nth-child(2) {
-  background: #13222E;
-  border-color: #284C66;
+  background: #1B4965;
+  border-color: #3E80A6;
 }
 :root[data-theme='dark'] .muhasaba-reflect-box:nth-child(3) {
-  background: #232117;
-  border-color: #4E4527;
+  background: #163B53;
+  border-color: #1B4965;
 }
 :root[data-theme='dark'] .muhasaba-reflect-box span {
-  color: #7ED0B8;
+  color: #D6E4EC;
 }
 :root[data-theme='dark'] .muhasaba-reflect-box:nth-child(2) span {
-  color: #84C2F8;
+  color: #FFFFFF;
 }
 :root[data-theme='dark'] .muhasaba-reflect-box:nth-child(3) span {
-  color: #F0C964;
+  color: #D6E4EC;
 }
 :root[data-theme='dark'] .muhasaba-day-pill {
   color: #D7E5E0;
@@ -894,10 +894,14 @@ html:root:root:root:root:root[data-theme] #root .app.app main.main .muhasaba-day
 :root[data-theme='dark'] .muhasaba-save-meta small {
   color: #A9BEB7;
 }
-:root[data-theme='dark'] .muhasaba-reflect-box textarea {
-  background: #0F1B1A;
-  border-color: #2A4540;
-  color: #F2F5F3;
+html[data-theme="dark"]:root:root:root:root #root .app main.main .muhasaba-reflect-box textarea {
+  background-color: #102A3C !important;
+  border-color: #2B6A92 !important;
+  color: #F2F5F3 !important;
+}
+html[data-theme="dark"]:root:root:root:root #root .app main.main .muhasaba-reflect-box textarea:focus {
+  border-color: #6FA8CC !important;
+  box-shadow: 0 0 0 2px rgba(27, 73, 101, 0.55) !important;
 }
 :root[data-theme='dark'] .muhasaba-dot {
   background: #213433;

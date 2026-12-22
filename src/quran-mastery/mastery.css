@@ -57,5 +57,19 @@ body:has(.qm-steps) .quran-page>.quran-journey,body:has(.qm-steps) .quran-page>d
 
 .qm-workspace .qm-current-verse{outline:2px solid #2E7D67;outline-offset:2px;background:var(--hm-surface-2);color:#2E7D67;border-color:var(--hm-border)} [data-theme="dark"] #root .app .qm-workspace .qm-current-verse{outline-color:#A6E6D0;background:var(--hm-surface-2);color:var(--hm-text);border-color:var(--hm-border)}
 
+/* Dark mode overrides for mastery bottom sheet, error box, and update notice */
+[data-theme="dark"] .qm-sheet{background:var(--surface-dropdown,#1C2B26);color:var(--hm-text,#F2F5F3);border:1px solid var(--hm-border,rgba(255,255,255,.1));box-shadow:0 -10px 32px rgba(0,0,0,.48)}
+[data-theme="dark"] .qm-sheet-head{background:var(--surface-dropdown,#1C2B26);border-bottom:1px solid var(--hm-border,rgba(255,255,255,.08))}
+[data-theme="dark"] .qm-sheet :is(h3,h4){color:var(--hm-text,#F2F5F3)}
+[data-theme="dark"] .qm-sheet-body,[data-theme="dark"] .qm-sheet p,[data-theme="dark"] .qm-sheet dd{color:var(--hm-text,#F2F5F3)}
+[data-theme="dark"] .qm-sheet-verse{background:var(--hm-surface,#16231F);color:var(--hm-text,#F2F5F3)}
+[data-theme="dark"] .qm-sheet-verse .quran-verse-marker{color:var(--color-gold,#DFB868)}
+[data-theme="dark"] .qm-words dt{color:var(--color-gold,#DFB868)}
+[data-theme="dark"] .qm-sheet button{background:var(--hm-surface,#16231F);color:var(--hm-text,#F2F5F3);border-color:var(--hm-border,rgba(255,255,255,.16))}
+[data-theme="dark"] .qm-sheet .qm-primary{background:var(--accent-primary,#1F7A5E);color:#fff;border-color:var(--accent-primary,#1F7A5E)}
+[data-theme="dark"] .qm-sheet :is(select,textarea,input){background:var(--surface-input,#14201C);color:var(--hm-text,#F2F5F3);border-color:var(--hm-border,rgba(255,255,255,.16))}
+[data-theme="dark"] .qm-error{background:rgba(192,57,43,.16);color:#FFB4AB;border-color:rgba(255,140,130,.45)}
+[data-theme="dark"] .qm-update-notice{background:var(--surface-dropdown,#1C2B26);color:var(--hm-text,#F2F5F3);border-color:var(--accent-primary,#1F7A5E)}
+
 /* سطر نسبة المصدر: صغير وهادئ أسفل النص، لا يزاحم القراءة */
 .qm-sheet .qm-attribution{font-size:.75rem;line-height:1.6;margin:.5rem 0 0;padding-top:.45rem;border-top:1px dashed rgba(120,140,150,.35);color:inherit;opacity:.8}

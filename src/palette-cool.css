@@ -103,7 +103,7 @@ html:root:root:root:root[data-theme="light"] #root .app main.main {
 }
 
 /* card surfaces */
-html:root:root:root:root[data-theme="light"] #root .app.app main.main:not([data-section="accountability"]):not([data-section="tazkiya"]):not(:has(.home-date-bar)):not(:has(.settings-hub)) :is(.wide-card, .home-next-card, .home-today-entry, .feature-card, .panel, .today-task-card, .wird-card, .goal-card, .task-notif-link, .home-date-bar, .section-subnav, .today-wird-row, .quran-section-grid button) {
+html:root:root:root:root[data-theme="light"] #root .app.app main.main:not([data-section="accountability"]):not([data-section="tazkiya"]):not(:has(.home-date-bar)):not(:has(.settings-hub)) :is(.wide-card, .home-next-card, .home-today-entry, .feature-card, .panel, .today-task-card, .wird-card, .goal-card, .task-notif-link, .home-date-bar, .section-subnav, .today-wird-row) {
   background: var(--surface-card);
   border: 1px solid var(--border-default);
   border-color: #DFD5C0 !important;
@@ -130,12 +130,12 @@ html:root:root:root:root[data-theme="light"] #root .app.app main.main:not([data-
 }
 
 /* icon chips: one green family everywhere (was blue / gold / teal per card) */
-html:root:root:root:root[data-theme="light"] #root .app.app main.main:not(:has(.home-date-bar)) :is(.home-next-icon, .home-today-icon, .feature-icon, .wide-icon, .quran-section-icon) {
+html:root:root:root:root[data-theme="light"] #root .app.app main.main:not(:has(.home-date-bar)) :is(.home-next-icon, .home-today-icon, .feature-icon, .wide-icon) {
   background: #e9f5f0 !important;
   border-color: #cfe8de !important;
   color: #1e6f5c !important;
 }
-html:root:root:root:root[data-theme="light"] #root .app.app main.main:not(:has(.home-date-bar)) :is(.home-next-icon, .home-today-icon, .feature-icon, .wide-icon, .quran-section-icon) :is(svg, path, circle, polyline, rect) {
+html:root:root:root:root[data-theme="light"] #root .app.app main.main:not(:has(.home-date-bar)) :is(.home-next-icon, .home-today-icon, .feature-icon, .wide-icon) :is(svg, path, circle, polyline, rect) {
   color: #1e6f5c !important;
   stroke: #1e6f5c !important;
 }
@@ -150,16 +150,7 @@ html:root:root:root:root[data-theme="light"] #root .app.app main.main :is(.wird-
   background: #1e6f5c !important;
 }
 
-/* quran section grid: accent vars + active state */
-html:root:root:root:root[data-theme="light"] #root .app.app main.main .quran-section-grid button {
-  --qt: #DFD5C0 !important;
-  --qt-ink: #1e6f5c !important;
-  --qt-bg: #e9f5f0 !important;
-}
-html:root:root:root:root[data-theme="light"] #root .app.app main.main .quran-section-grid button.active {
-  background: #e9f5f0 !important;
-  border-color: #1e6f5c !important;
-}
+
 
 /* الشريط العلوي في الثيم الفاتح خلفيته فاتحة (--hm-bg من home-premium.css)، وقد كانت هنا
    كتلة «شريط كحلي متدرّج» تدهن النص والأيقونات بـ #f8faff. خلفيتها الكحلية لم تفز أبدًا
@@ -279,7 +270,7 @@ html:root:root:root:root[data-theme="dark"] #root .app main.main {
   color: var(--text-secondary);
 }
 
-html:root:root:root:root[data-theme="dark"] #root .app.app main.main :is(.wide-card, .home-next-card, .home-today-entry, .feature-card, .panel, .today-task-card, .wird-card, .goal-card, .task-notif-link, .home-date-bar, .section-subnav, .today-wird-row, .quran-section-grid button) {
+html:root:root:root:root[data-theme="dark"] #root .app.app main.main :is(.wide-card, .home-next-card, .home-today-entry, .feature-card, .panel, .today-task-card, .wird-card, .goal-card, .task-notif-link, .home-date-bar, .section-subnav, .today-wird-row) {
   background: var(--surface-card);
   border: 1px solid var(--border-default);
   border-color: var(--border-default);
@@ -305,12 +296,12 @@ html:root:root:root:root[data-theme="dark"] #root .app.app main.main :is(.wide-c
 }
 
 /* icon chips carry gentle sage accent against lifted dusk slate cards */
-html:root:root:root:root[data-theme="dark"] #root .app.app main.main :is(.home-next-icon, .home-today-icon, .feature-icon, .wide-icon, .quran-section-icon) {
+html:root:root:root:root[data-theme="dark"] #root .app.app main.main :is(.home-next-icon, .home-today-icon, .feature-icon, .wide-icon) {
   background: #2E4B49 !important;
   border-color: #4A736E !important;
   color: #7ED0B8 !important;
 }
-html:root:root:root:root[data-theme="dark"] #root .app.app main.main :is(.home-next-icon, .home-today-icon, .feature-icon, .wide-icon, .quran-section-icon) :is(svg, path, circle, polyline, rect) {
+html:root:root:root:root[data-theme="dark"] #root .app.app main.main :is(.home-next-icon, .home-today-icon, .feature-icon, .wide-icon) :is(svg, path, circle, polyline, rect) {
   color: #7ED0B8 !important;
   stroke: #7ED0B8 !important;
 }
@@ -324,15 +315,7 @@ html:root:root:root:root[data-theme="dark"] #root .app.app main.main :is(.today-
 html:root:root:root:root[data-theme="dark"] #root .app.app main.main :is(.wird-card.is-complete, .goal-card.is-complete) .progress-track > div {
   background: #7ED0B8 !important;
 }
-html:root:root:root:root[data-theme="dark"] #root .app.app main.main .quran-section-grid button {
-  --qt: #4E5C70 !important;
-  --qt-ink: #7ED0B8 !important;
-  --qt-bg: #2E4B49 !important;
-}
-html:root:root:root:root[data-theme="dark"] #root .app.app main.main .quran-section-grid button.active {
-  background: #2E4B49 !important;
-  border-color: #7ED0B8 !important;
-}
+
 
 html:root:root:root:root[data-theme="dark"] #root .app.app main.main header.topbar {
   background: #2F3947 !important;

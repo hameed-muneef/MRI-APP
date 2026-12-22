@@ -280,8 +280,6 @@ body:has(.learning-content) body::before{opacity:.18}
 [data-theme="dark"] #root .app .journey-library-card p{color:#C8D8CE}
 
 /* Match Quran/Sunnah cards to the soft green dark-mode card family. */
-[data-theme="dark"] #root .app main[data-section="quran"] .quran-intro,
-[data-theme="dark"] #root .app main[data-section="quran"] .quran-section-grid button,
 [data-theme="dark"] #root .app main[data-section="quran"] .quran-hadith-list li,
 [data-theme="dark"] #root .app main[data-section="quran"] .quran-hadith-book-grid button,
 [data-theme="dark"] #root .app main[data-section="quran"] .quran-today-list li,
@@ -290,8 +288,6 @@ body:has(.learning-content) body::before{opacity:.18}
   border-color:#527C6A;
   color:#EDEDED;
 }
-[data-theme="dark"] #root .app main[data-section="quran"] .quran-section-grid button:hover,
-[data-theme="dark"] #root .app main[data-section="quran"] .quran-section-grid button.active,
 [data-theme="dark"] #root .app main[data-section="quran"] .quran-hadith-book-grid button:hover{
   background:linear-gradient(145deg,#315744 0%,#27463A 100%);
   border-color:#79A98F;

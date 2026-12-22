@@ -3,6 +3,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile, readdir} from 'node:fs/promises';
+import {join} from 'node:path';
+import {pathToFileURL} from 'node:url';
 import {transformHas, collectHasMarkers, hasClassName} from '../scripts/legacy-has.mjs';
 import {expandCssSelectors} from '../scripts/expand-selectors.mjs';
 
@@ -12,7 +14,7 @@ const cssTexts = async () => {
   const entries = await readdir(SRC, {recursive: true, withFileTypes: true});
   const files = entries
     .filter((e) => e.isFile() && e.name.endsWith('.css'))
-    .map((e) => new URL(`${e.parentPath ?? e.path}/${e.name}`, 'file:'));
+    .map((e) => pathToFileURL(join(e.parentPath ?? e.path, e.name)));
   const out = [];
   for (const file of files) out.push(expandCssSelectors(await readFile(file, 'utf8')));
   return out;

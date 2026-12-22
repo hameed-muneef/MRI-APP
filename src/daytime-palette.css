@@ -182,19 +182,14 @@ html[data-theme="light"] #root .app main.main[data-section] {
 /* Quran index navigation tabs: green -> blue (reading surfaces stay paper) */
 html[data-theme="light"] body #root .app main.main[data-section="quran"] .quran-section-grid [data-quran-tab],
 html[data-theme="light"] body #root .app main.main[data-section="quran"] [data-quran-tab] {
-  --qtab-bg: var(--hm-surface-2) !important;
-  --qtab-border: #CDBE98 !important;
-  --qtab-icon-bg: var(--hm-surface-2) !important;
-  --qtab-icon-fg: #1E6F5C !important;
-  --qtab-active-bg: var(--hm-surface-2) !important;
+  --qtab-bg: #FFFFFF !important;
+  --qtab-border: #D8E0E8 !important;
+  --qtab-icon-bg: #F2F6F9 !important;
+  --qtab-icon-fg: #5A6B75 !important;
+  --qtab-active-bg: #EDF4F8 !important;
 }
 
-/* Quran index intro panel: warm gradient -> pale blue-white */
-html[data-theme="light"] body #root .app main.main[data-section="quran"] .quran-intro,
-html[data-theme="light"] body #root .app .quran-intro {
-  background: linear-gradient(135deg, #FFFFFF 0%, var(--hm-surface-2) 100%) !important;
-  border-color: var(--hm-border) !important;
-}
+
 
 /* Quran journey card on the index: warm ivory -> pale blue, gold accent kept */
 html[data-theme="light"] #root .app .quran-journey {
@@ -329,18 +324,14 @@ html[data-theme="dark"] #root .app .day-start-bar {
 
 html[data-theme="dark"] body #root .app main.main[data-section="quran"] .quran-section-grid [data-quran-tab],
 html[data-theme="dark"] body #root .app main.main[data-section="quran"] [data-quran-tab] {
-  --qtab-bg: var(--hm-surface) !important;
-  --qtab-border: var(--hm-border) !important;
-  --qtab-icon-bg: var(--hm-surface-2) !important;
-  --qtab-icon-fg: #7AD6B8 !important;
-  --qtab-active-bg: var(--hm-surface-2) !important;
+  --qtab-bg: #16231F !important;
+  --qtab-border: #223831 !important;
+  --qtab-icon-bg: #223831 !important;
+  --qtab-icon-fg: #9FB0A9 !important;
+  --qtab-active-bg: #223831 !important;
 }
 
-html[data-theme="dark"] body #root .app main.main[data-section="quran"] .quran-intro,
-html[data-theme="dark"] body #root .app .quran-intro {
-  background: linear-gradient(135deg, var(--hm-surface) 0%, var(--hm-surface) 100%) !important;
-  border-color: var(--hm-border) !important;
-}
+
 
 /* Day planner header: green -> navy in both modes */
 html[data-theme="light"] #root .app .day-planner .day-page-header {

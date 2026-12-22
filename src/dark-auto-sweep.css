@@ -2,8 +2,8 @@
    الخلفيات: شبه بيضاء → surface-raised، ملوّنة فاتحة → surface، وردي → طبقة حمراء.
    النصوص: داكن جدًا → dark-body، ثانوي → dark-muted، ذهبي → gold-ink، أحمر → وردي فاتح.
    محتوى المصحف/الكتب مستثنى (له نهاره الخاص). */
-[data-theme="dark"] .quran-intro{background:linear-gradient(135deg,var(--dark-surface-raised),var(--dark-surface))}
-[data-theme="dark"] .quran-section-grid button:hover{background:var(--dark-surface-raised)}
+[data-theme="dark"] .quran-hero{background:#1B4965}
+
 [data-theme="dark"] .quran-surah-filter{background:var(--dark-surface-raised)}
 [data-theme="dark"] .quran-surah-scroll button:hover{background:var(--dark-surface)}
 [data-theme="dark"] .quran-surah-number{background:var(--dark-surface)}

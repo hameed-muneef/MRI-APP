@@ -106,6 +106,7 @@
   color: var(--dark-muted, #bcae96);
 }
 [data-theme="dark"] .admin-page .admin-users-table-wrap,
+[data-theme="dark"] .admin-page .admin-permission-current,
 [data-theme="dark"] .admin-page .admin-content-archive-list > li {
   background: var(--dark-surface-raised, var(--color-ink));
   border-color: var(--dark-border, var(--color-body));

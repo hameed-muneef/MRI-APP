@@ -53,6 +53,21 @@ const SECTIONS: {id: QuranSection; title: string; titleEn: string; description: 
   {id: 'azkar', title: 'أذكار', titleEn: 'Adhkar', description: 'حصن المسلم — أذكار الصباح والمساء وسائر الأوقات، مع عداد تكرار وصوت.', descriptionEn: 'Hisn al-Muslim — Morning, Evening, and daily Adhkar with counter & audio.', icon: Flower2}
 ];
 
+const BADGE_CLASS: Record<QuranSection, 'qb-mint' | 'qb-blue' | 'qb-plain'> = {
+  mushaf: 'qb-mint',
+  tafsir: 'qb-blue',
+  translations: 'qb-blue',
+  reciters: 'qb-plain',
+  hifz: 'qb-mint',
+  revision: 'qb-plain',
+  legacy: 'qb-plain',
+  bukhari: 'qb-blue',
+  muslim: 'qb-plain',
+  sunnah: 'qb-blue',
+  routine: 'qb-plain',
+  azkar: 'qb-mint',
+};
+
 export default function QuranSunnahView({state, onState, tasks, onTasks, taskSchedules, onTaskSchedules, notify, onOpenTasks, initialSection, hubResetToken, onBackToPrevious}: Props) {
   const isEn = useLocale() === 'en';
   const [section, setSection] = useState<QuranSection | null>(initialSection === 'revision' ? 'hifz' : initialSection ?? null);
@@ -142,11 +157,10 @@ export default function QuranSunnahView({state, onState, tasks, onTasks, taskSch
   const savedPage = state.readingPosition?.page;
 
   return <div className="quran-page" data-quran-hub={section === null ? 'true' : undefined}>
-    <div className="page-intro quran-intro">
-      <span className="eyebrow">{isEn ? 'Quran & Sunnah' : 'القرآن والسنة'}</span>
+    <section className="quran-hero" aria-label={isEn ? 'Quran & Sunnah' : 'القرآن والسنة'}>
       <h1>{isEn ? 'Quran & Sunnah' : 'القرآن والسنة'}</h1>
-      {section === null && <p className="muted small quran-hub-sub">{isEn ? 'Choose a section to begin' : 'اختر القسم الذي تريد البدء به'}</p>}
-    </div>
+      <p>{isEn ? 'Choose a section to begin' : 'اختر القسم الذي تريد البدء به'}</p>
+    </section>
 
     <nav className="quran-section-grid" aria-label={isEn ? 'Quran & Sunnah Sections' : 'أقسام القرآن والسنة'}>
       {SECTIONS.map(item => {
@@ -156,7 +170,7 @@ export default function QuranSunnahView({state, onState, tasks, onTasks, taskSch
           ? (isEn ? `${baseDesc} · Last read: Page ${savedPage}` : `${baseDesc} · آخر قراءة: صفحة ${toArabicNumber(savedPage)}`)
           : baseDesc;
         return <button key={item.id} data-quran-tab={item.id} aria-current={section === item.id ? 'page' : undefined} className={section === item.id ? 'active' : ''} onClick={() => handleSectionChange(item.id)}>
-          <span className="quran-section-icon"><Icon size={22}/></span>
+          <span className={`quran-section-icon ${BADGE_CLASS[item.id]}`}><Icon size={22}/></span>
           <strong>{isEn ? item.titleEn : item.title}</strong>
           <small>{desc}</small>
         </button>;

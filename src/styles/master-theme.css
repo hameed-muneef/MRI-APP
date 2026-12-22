@@ -938,3 +938,37 @@ html:root:root:root:root:root[data-theme='dark'] #root .app.app main.main .agend
   color: #E5EFEA;
 }
 
+/* Azure top & bottom bars in dark mode — same deep blue as the Quran & Sunnah hero. */
+html:root:root:root:root:root[data-theme="dark"]:root {
+  --rb-nav-bg: rgba(27, 73, 101, 0.94) !important;
+  --rb-nav-active-bg: #2E6C94 !important;
+  --rb-nav-active-fg: #FFFFFF !important;
+  --rb-nav-inactive-label: #D6E4EC !important;
+  --rb-border-nav: rgba(255, 255, 255, 0.10) !important;
+}
+html[data-theme="dark"]:root:root:root:root:root #root .app.app main.main header.topbar {
+  background: #1B4965 !important;
+  border-bottom-color: #3E80A6 !important;
+  color: #FFFFFF !important;
+}
+html[data-theme="dark"]:root:root:root:root:root #root .app.app main.main header.topbar :is(.crumb-home, .topbar-brand-name, .topbar-brand-sub, .icon-btn, .notif-bell, .user-chip) {
+  color: #FFFFFF !important;
+}
+html[data-theme="dark"]:root:root:root:root:root #root .app.app nav.mobile-nav {
+  background: rgba(27, 73, 101, 0.94) !important;
+  border-color: rgba(255, 255, 255, 0.10) !important;
+  color: #FFFFFF !important;
+}
+html[data-theme="dark"]:root:root:root:root:root #root .app.app nav.mobile-nav button {
+  color: rgba(214, 228, 236, 0.80) !important;
+}
+html[data-theme="dark"]:root:root:root:root:root #root .app.app nav.mobile-nav button.active {
+  background: #2E6C94 !important;
+  box-shadow: 0 5px 14px rgba(9, 30, 44, 0.35) !important;
+}
+html[data-theme="dark"]:root:root:root:root:root #root .app.app nav.mobile-nav button.active,
+html[data-theme="dark"]:root:root:root:root:root #root .app.app nav.mobile-nav button.active svg,
+html[data-theme="dark"]:root:root:root:root:root #root .app.app nav.mobile-nav button.active span {
+  color: #FFFFFF !important;
+}
+

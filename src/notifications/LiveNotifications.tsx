@@ -13,7 +13,7 @@ import {listAudioResources} from './service';
 import {playAudio, stopAudio, type PlayAudioOptions} from './audio';
 import {beginAlertInterruption, scheduleEndAlertInterruption} from './audio-interrupt';
 import {playBuiltInTone} from './builtin-sounds';
-import {deliverReminder, isBrowserNotificationSupported, recordNotification, showBrowserNotification} from './delivery';
+import {deliverReminder, getBrowserPermission, isBrowserNotificationSupported, recordNotification, showBrowserNotification} from './delivery';
 import {checkPermissions, isNativePlatform, scheduleNativePersonalReminders, NOTIFICATIONS_CHANGED_EVENT} from './native-prayer-scheduler';
 import {soundPlanForPrayer, soundPlanForReminder, soundPlanForTask, type SoundPlan} from './sound-selection';
 import {resolvePrayerAdhan} from '../sounds/adhan-catalog';
@@ -30,6 +30,7 @@ import type {DayPlan} from '../DayPlanner';
 import type {Goal} from '../goal-plan';
 import type {MemorizationPassage} from '../quran/types';
 import type {TaskScheduleContext} from './task-planner';
+import type {CoachSettings} from '../coach/types';
 import SoundStopButton from './SoundStopButton';
 import {currentLocale} from '../i18n/locale';
 
@@ -86,10 +87,11 @@ type Props = {
   goals?: Goal[];
   taskSchedules?: Record<string, TaskSchedule>;
   dayPlan?: DayPlan;
+  coachSettings?: CoachSettings;
   onToast: (message: string) => void;
 };
 
-export default function LiveNotifications({prayers, prayerLocation, passages, tasks, goals, taskSchedules, dayPlan, onToast}: Props) {
+export default function LiveNotifications({prayers, prayerLocation, passages, tasks, goals, taskSchedules, dayPlan, coachSettings, onToast}: Props) {
   // الموقع المركزي المشترك: إن وُجد موقع للجهاز أو موقع يدوي تُحسب المواقيت منه دون طلب إضافي.
   const sharedLocation = useCentralLocation();
   const located = usePrayerTimes(Boolean(prayerLocation) || Boolean(sharedLocation.coords), sanitizePrayerLocation(prayerLocation));
@@ -104,12 +106,14 @@ export default function LiveNotifications({prayers, prayerLocation, passages, ta
     prayers: {} as Record<string, string>,
     passages: [] as MemorizationPassage[],
     taskContext: undefined as TaskScheduleContext | undefined,
+    coachSettings: undefined as CoachSettings | undefined,
     nativeSystemActive: false,
     ready: false,
   });
   state.current.prayers = mergedPrayers;
   state.current.passages = passages ?? [];
   state.current.taskContext = taskContext;
+  state.current.coachSettings = coachSettings;
 
   useEffect(() => { state.current.passages = passages ?? []; }, [passages]);
   useEffect(() => { state.current.taskContext = taskContext; }, [tasks, goals, taskSchedules, dayPlan, prayers, located.prayers]);
@@ -164,6 +168,11 @@ export default function LiveNotifications({prayers, prayerLocation, passages, ta
       prefs: state.current.prefs,
       passages: state.current.passages,
       taskContext: state.current.taskContext,
+      coachSettings: state.current.coachSettings,
+      // الإذن ممنوح فقط لو ظهر فعلًا: النظام الأصلي أو متصفح مفعّل؛ ما لا يدعم
+      // الإشعارات أصلًا يُترك undefined كي يصل التنبيه داخل التطبيق على الأقل.
+      coachPermissionGranted: state.current.nativeSystemActive
+        || (isBrowserNotificationSupported() ? getBrowserPermission() === 'granted' : undefined),
     } : null,
     (item: DueItem) => {
       const {prefs, library, nativeSystemActive} = state.current;
@@ -234,6 +243,30 @@ export default function LiveNotifications({prayers, prayerLocation, passages, ta
         if (channel === 'both') {
           onToast(title);
           void recordNotification('reminder', title, body, 'settings');
+        }
+        return;
+      }
+      if (item.kind === 'coach') {
+        const isEn = currentLocale() === 'en';
+        const {candidate} = item;
+        const title = isEn ? candidate.titleEn : candidate.titleAr;
+        const body = isEn ? candidate.bodyEn : candidate.bodyAr;
+        const channel = unifiedChannel;
+        if (!nativeSystemActive) {
+          const soundId = prefs.reminder_settings?.default_sound_id;
+          play(soundPlanForReminder(soundId, prefs, library));
+          if (isBrowserNotificationSupported()) {
+            showBrowserNotification(title, {
+              body,
+              tag: item.key,
+              link: 'coach',
+              silent: soundId === 'builtin:silent',
+            });
+          }
+        }
+        if (channel === 'both') {
+          onToast(title);
+          void recordNotification('reminder', title, body, 'coach');
         }
         return;
       }

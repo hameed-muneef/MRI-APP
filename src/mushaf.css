@@ -712,7 +712,7 @@ html:root:root:root:root #root .app .mf-shell .mf-reading-dock .mf-stepper b{
 
 /* On the Mushaf screen the section grid becomes one compact scrolling row, and the intro card is hidden,
    so the text starts near the top. The buttons keep their data-quran-tab hooks. */
-#root .app .quran-page:has(.mf-shell) > .quran-intro{display:none!important}
+#root .app .quran-page:has(.mf-shell) > .quran-hero{display:none!important}
 #root .app .quran-page:has(.mf-shell) > .quran-section-grid{
   display:flex!important;flex-wrap:nowrap!important;overflow-x:auto;gap:8px!important;padding:6px 24px!important;margin:0!important;
   grid-template-columns:none!important;scrollbar-width:none;

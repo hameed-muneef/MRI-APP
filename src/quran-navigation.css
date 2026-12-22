@@ -1,16 +1,15 @@
-/* One calm green palette for Quran navigation, matching the mastery workspace.
-   Selection is also conveyed by border weight and aria-current, never hue alone. */
+/* Semantic palette for Quran section navigation cards (light: pure white / slate; dark: night surface). */
 html[data-theme="light"] #root .app main[data-section="quran"] .quran-section-grid [data-quran-tab] {
-  --qtab-bg: #E0EEE5 !important; --qtab-border: #6C907D !important; --qtab-icon-bg: #C8E1D2 !important;
-  --qtab-icon-fg: #20553E !important; --qtab-active-bg: #C8E1D2 !important;
+  --qtab-bg: #FFFFFF !important; --qtab-border: #D8E0E8 !important; --qtab-icon-bg: #F2F6F9 !important;
+  --qtab-icon-fg: #5A6B75 !important; --qtab-active-bg: #EDF4F8 !important;
 }
 html[data-theme="dark"] #root .app main[data-section="quran"] .quran-section-grid [data-quran-tab] {
-  --qtab-bg: #203F35 !important; --qtab-border: #6E9D88 !important; --qtab-icon-bg: #2C5747 !important;
-  --qtab-icon-fg: #A5DFC0 !important; --qtab-active-bg: #2C5747 !important;
+  --qtab-bg: #16231F !important; --qtab-border: #223831 !important; --qtab-icon-bg: #223831 !important;
+  --qtab-icon-fg: #9FB0A9 !important; --qtab-active-bg: #223831 !important;
 }
 #root .app .quran-section-grid button[data-quran-tab] { min-height: 48px; }
 #root .app .quran-section-grid button[data-quran-tab] strong {
-  white-space: normal; overflow: visible; overflow-wrap: anywhere; line-height: 1.5;
+  white-space: normal; overflow: visible; overflow-wrap: anywhere; line-height: 1.25;
 }
 #root .app .quran-section-grid button[data-quran-tab="hifz"] { grid-column: 1 / -1; }
 #root .app .quran-section-grid button[data-quran-tab]:hover {
@@ -21,7 +20,7 @@ html[data-theme="dark"] #root .app main[data-section="quran"] .quran-section-gri
 }
 
 /* Focus the learning journey: surrounding navigation returns on saved exit. */
-body:has(.qm-steps) .quran-page > :is(.quran-intro,.quran-section-grid,.quran-section-header) { display: none !important; }
+body:has(.qm-steps) .quran-page > :is(.quran-hero,.quran-section-grid,.quran-section-header) { display: none !important; }
 .qm-workspace { scroll-margin-top: 80px; }
 .qm-workspace h2:focus { outline: none; }
 .qm-workspace .qm-audio-settings summary { cursor: pointer; min-height: 44px; }
@@ -70,9 +69,9 @@ body:has(.qm-steps) .qm-footer small { flex-basis: 100%; font-size: 12px; }
   min-height: 40px;
   padding: 0 12px;
   border-radius: 10px;
-  border: 1px solid #6C907D;
-  background: #E0EEE5;
-  color: #163D34;
+  border: 1px solid #D8E0E8;
+  background: #FFFFFF;
+  color: #16232B;
   font: inherit;
   font-size: 13px;
   font-weight: 700;
@@ -80,16 +79,16 @@ body:has(.qm-steps) .qm-footer small { flex-basis: 100%; font-size: 12px; }
 }
 
 #root .app .quran-back-hub-btn:hover {
-  background: #C8E1D2;
+  background: #F2F6F9;
 }
 
 html[data-theme="dark"] #root .app .quran-back-hub-btn {
-  border-color: #6E9D88;
-  background: #203F35;
-  color: #D9F2E4;
+  border-color: #223831;
+  background: #16231F;
+  color: #F2F5F3;
 }
 
 html[data-theme="dark"] #root .app .quran-back-hub-btn:hover {
-  background: #2C5747;
+  background: #223831;
 }
 

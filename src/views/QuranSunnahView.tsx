@@ -43,14 +43,30 @@ const SECTIONS: {id: QuranSection; title: string; description: string; icon: typ
   {id: 'translations', title: 'مكتبة الترجمات', description: 'ترجمات معتمدة قابلة للتنزيل والقراءة دون اتصال، مع حفظ المصدر.', icon: Languages},
   {id: 'reciters', title: 'مكتبة القراء والتلاوات', description: 'تصفح ٢٤٠+ قارئًا مشهورًا بجميع الروايات، واستمع مباشرة عند الفتح أو نزّل السور للموبايل.', icon: Volume2},
   {id: 'hifz', title: 'مصحف الحفظ والإتقان', description: 'الحفظ والمراجعة والاسترجاع في رحلة واحدة، مع خطط وأدلة إتقان محفوظة على جهازك.', icon: Brain},
-  {id: 'plans', title: 'خطط القرآن والإنجاز', description: 'خطتك المتفق عليها، تقدمك، وموضعك الحالي.', icon: TrendingUp},
+  {id: 'plans', title: 'الخطط والسجلات السابقة', description: 'خطتك المتفق عليها، تقدمك، وموضعك الحالي.', icon: TrendingUp},
   {id: 'bukhari', title: 'صحيح البخاري', description: '', icon: Library},
   {id: 'muslim', title: 'صحيح مسلم', description: '', icon: Library},
   {id: 'sunnah', title: 'حفظ السنة', description: '', icon: ScrollText},
   {id: 'routine', title: 'وردي اليومي', description: 'جدولة القرآن والسنة داخل مهام اليوم نفسها.', icon: CalendarClock},
-  {id: 'progress', title: 'سجل الإنجاز', description: 'قراءة وحفظ وإتقان وانتظام وتأملات خاصة.', icon: TrendingUp},
-  {id: 'azkar', title: 'أذكار', description: 'حصن المسلم — أذكار الصباح والمساء وسائر الأوقات، مع عداد تكرار وصوت.', icon: Flower2}
+  {id: 'azkar', title: 'أذكار', description: 'حصن المسلم — أذكار الصباح والمساء وسائر الأوقات، مع عداد تكرار وصوت.', icon: Flower2},
+  {id: 'progress', title: 'سجل الإنجاز', description: 'قراءة وحفظ وإتقان وانتظام وتأملات خاصة.', icon: TrendingUp}
 ];
+
+const BADGE_CLASS: Record<QuranSection, 'qb-mint' | 'qb-blue' | 'qb-plain'> = {
+  mushaf: 'qb-mint',
+  tafsir: 'qb-blue',
+  translations: 'qb-blue',
+  reciters: 'qb-plain',
+  hifz: 'qb-mint',
+  plans: 'qb-plain',
+  revision: 'qb-plain',
+  bukhari: 'qb-blue',
+  muslim: 'qb-plain',
+  sunnah: 'qb-blue',
+  routine: 'qb-plain',
+  progress: 'qb-plain',
+  azkar: 'qb-mint',
+};
 
 export default function QuranSunnahView({state, onState, tasks, onTasks, taskSchedules, onTaskSchedules, notify, onOpenTasks, initialSection}: Props) {
   const [section, setSection] = useState<QuranSection>(initialSection === 'revision' ? 'hifz' : initialSection ?? 'mushaf');
@@ -102,16 +118,16 @@ export default function QuranSunnahView({state, onState, tasks, onTasks, taskSch
   const current = SECTIONS.find(item => item.id === section) ?? SECTIONS[0];
 
   return <div className="quran-page">
-    <div className="page-intro quran-intro">
-      <span className="eyebrow">القرآن والسنة</span>
+    <section className="quran-hero" aria-label="القرآن والالسنة">
       <h1>القرآن والسنة</h1>
-    </div>
+      <p>اختر القسم الذي تريد البدء به</p>
+    </section>
 
     <nav className="quran-section-grid" aria-label="أقسام القرآن والسنة">
       {SECTIONS.map(item => {
         const Icon = item.icon;
         return <button key={item.id} data-quran-tab={item.id} aria-current={section === item.id ? 'page' : undefined} className={section === item.id ? 'active' : ''} onClick={() => handleSectionChange(item.id)}>
-          <span className="quran-section-icon"><Icon size={22}/></span>
+          <span className={`quran-section-icon ${BADGE_CLASS[item.id]}`}><Icon size={22}/></span>
           <strong>{item.title}</strong>
           <small>{item.description}</small>
         </button>;

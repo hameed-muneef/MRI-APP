@@ -845,8 +845,6 @@ html[data-theme="dark"] #root .app .home-today-entry svg {
   color: var(--text-secondary);
 }
 
-.quran-page .quran-intro,
-.quran-page .quran-section-grid button,
 .quran-page .quran-hadith-list li,
 .quran-page .quran-hadith-book-grid button,
 .quran-page .quran-today-list li,
@@ -858,8 +856,6 @@ html[data-theme="dark"] #root .app .home-today-entry svg {
   color: var(--text-secondary);
 }
 
-.quran-page .quran-section-grid button:hover,
-.quran-page .quran-section-grid button.active,
 .quran-page .quran-hadith-book-grid button:hover,
 .azkar-category-head:hover,
 .azkar-items li:hover {

@@ -111,37 +111,8 @@ html[data-theme="light"]:root:root:root #root .app.app main.main:not(:has(.home-
 html[data-theme="light"]:root:root:root #root .app.app main.main:not(:has(.home-date-bar)) .progress-track > div { background:#244638 !important; }
 html[data-theme="light"]:root:root:root #root .app.app main.main :is(.wird-card.is-complete, .goal-card.is-complete) .progress-track > div { background:#1E6F5C !important; }
 html[data-theme="light"]:root:root:root #root .app.app main.main .wird-done-label { color:#1E6F5C !important; font-weight:700; background:transparent !important; border:0 !important; padding:0; }
-/* قوائم القرآن: في النهاري أبيض مع إطار أزرق 1.5px، وأيقونات من الثلاثية المتناسقة، وفي الليلي تيل كما هو */
-html[data-theme="light"]:root:root:root #root .app .quran-section-grid button:not(.active) { --qt:#C9BEA4; --qt-ink:#244638; --qt-bg:#FFFFFF; }
-html[data-theme="dark"]:root:root:root #root .app .quran-section-grid button:not(.active) { --qt:#6CC4CB; --qt-ink:#6CC4CB; --qt-bg:#A9C7B4; }
-html[data-theme="light"]:root:root:root #root .app .quran-section-grid button:not(.active) {
-  border:1.5px solid #C9BEA4 !important;
-  border-inline-start:1.5px solid #C9BEA4 !important;
-  background:var(--qt-bg) !important;
-}
-html[data-theme="light"]:root:root:root #root .app .quran-section-grid button:not(.active):hover {
-  background:#F4F8FE !important;
-  border-color:#244638 !important;
-}
-html[data-theme="dark"]:root:root:root #root .app .quran-section-grid button:not(.active) {
-  border:1.5px solid color-mix(in srgb,var(--qt) 45%,transparent) !important;
-  background:var(--qt-bg) !important;
-}
-html:root:root:root #root .app .quran-section-grid button:not(.active) .quran-section-icon { color:var(--qt-ink) !important; }
-html[data-theme="light"]:root:root:root #root .app .quran-section-grid button:not(.active) .quran-section-icon {
-  background:#EFE9DA !important;
-  border:1px solid #D5CBB6 !important;
-}
-html[data-theme="light"]:root:root:root #root .app .quran-section-grid button:is([data-quran-tab="mushaf"],[data-quran-tab="reciters"],[data-quran-tab="hifz"],[data-quran-tab="revision"],[data-quran-tab="routine"]):not(.active) .quran-section-icon {
-  background:#EAF6F6 !important;
-  color:#136F75 !important;
-  border-color:#B2DCDE !important;
-}
-html[data-theme="light"]:root:root:root #root .app .quran-section-grid button:is([data-quran-tab="tafsir"],[data-quran-tab="bukhari"],[data-quran-tab="muslim"],[data-quran-tab="azkar"]):not(.active) .quran-section-icon {
-  background:#FBF5E6 !important;
-  color:#8F6210 !important;
-  border-color:#E4CFA0 !important;
-}
+
+
 html[data-theme="light"]:root:root:root #root .app.app main.main .home-today-list .home-task-meta { color:#5C655E !important; }
 html[data-theme="light"]:root:root:root #root .app.app main.main .wide-card .inline-link { color:#244638 !important; }
 html[data-theme="dark"]:root:root:root #root .app.app main.main .home-today-list .home-task-meta { color:#5A5044 !important; }

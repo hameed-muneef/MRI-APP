@@ -3,13 +3,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile, readdir} from 'node:fs/promises';
+import {join} from 'node:path';
+import {pathToFileURL} from 'node:url';
 import {expandCssSelectors, expandSelectorList} from '../scripts/expand-selectors.mjs';
 
 const cssFiles = async (dir = new URL('../src/', import.meta.url)) => {
   const entries = await readdir(dir, {recursive: true, withFileTypes: true});
   return entries
     .filter((e) => e.isFile() && e.name.endsWith('.css'))
-    .map((e) => new URL(`${e.parentPath ?? e.path}/${e.name}`, 'file:'));
+    .map((e) => pathToFileURL(join(e.parentPath ?? e.path, e.name)));
 };
 
 test(':is(a, b) يُوسَّع إلى محددين', () => {

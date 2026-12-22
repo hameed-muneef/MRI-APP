@@ -3,6 +3,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile, readdir} from 'node:fs/promises';
+import {join} from 'node:path';
+import {pathToFileURL} from 'node:url';
 import {addValueFallbacks} from '../scripts/legacy-values.mjs';
 
 const SRC = new URL('../src/', import.meta.url);
@@ -40,7 +42,7 @@ test('كل قيمة احتياطية في CSS المشروع خالية من ا�
   const entries = await readdir(SRC, {recursive: true, withFileTypes: true});
   const files = entries
     .filter((e) => e.isFile() && e.name.endsWith('.css'))
-    .map((e) => new URL(`${e.parentPath ?? e.path}/${e.name}`, 'file:'));
+    .map((e) => pathToFileURL(join(e.parentPath ?? e.path, e.name)));
   for (const file of files) {
     const {css} = addValueFallbacks(await readFile(file, 'utf8'));
     for (const line of css.split('\n')) {

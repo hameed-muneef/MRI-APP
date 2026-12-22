@@ -9,12 +9,22 @@ import {dailyTaskEvents, isTaskEventAllowed, type TaskEvent, type TaskScheduleCo
 import {isReminderAllowed} from './rules';
 import type {NotificationPreference, Reminder} from './types';
 import type {MemorizationPassage} from '../quran/types';
+import {dueFastingNotifications} from '../coach/fasting-notify';
+import type {CoachNotificationCandidate} from '../coach/notification-policy';
+import type {CoachSettings} from '../coach/types';
 
 export type DueItem =
   | {kind: 'reminder'; key: string; reminder: Reminder; at: Date}
   | {kind: 'prayer'; key: string; event: PrayerEvent; at: Date; silent: boolean}
   | {kind: 'review'; key: string; passage: MemorizationPassage; at: Date}
-  | {kind: 'task'; key: string; event: TaskEvent; at: Date};
+  | {kind: 'task'; key: string; event: TaskEvent; at: Date}
+  | {kind: 'coach'; key: string; candidate: CoachNotificationCandidate; at: Date};
+
+/** مدخلات فئة صيام المدرّب التي تُقيَّم داخل pickDueItems بنفس سياسة الإشعارات المركزية. */
+export type CoachDueInput = {
+  settings?: CoachSettings;
+  systemPermissionGranted?: boolean;
+};
 
 /**
  * نطاق عمل خالص: يجمع المستحقات الآن (يسمح بالأحداث المتأخرة حتى 60 دقيقة للمنبهات
@@ -28,6 +38,7 @@ export function pickDueItems(
   now = new Date(),
   passages?: MemorizationPassage[],
   taskContext?: TaskScheduleContext,
+  coach?: CoachDueInput,
 ): DueItem[] {
   const due: DueItem[] = [];
   if (prefs.global_enabled) {
@@ -109,6 +120,23 @@ export function pickDueItems(
       due.push({kind: 'task', key: event.key, event, at: event.at});
     }
   }
+  if (coach) {
+    // مفاتيح الصيام المُسلَّمة سابقًا (مفتاح coach:* يُخزَّن بلا لاحق :done)
+    const sentKeys: string[] = [];
+    for (const key of fired) {
+      if (!key.startsWith('coach:')) continue;
+      sentKeys.push(key.endsWith(':done') ? key.slice(0, -':done'.length) : key);
+    }
+    for (const item of dueFastingNotifications({
+      now,
+      coachSettings: coach.settings,
+      prefs,
+      systemPermissionGranted: coach.systemPermissionGranted,
+      sentKeys,
+    })) {
+      due.push({kind: 'coach', key: item.key, candidate: item.candidate, at: item.at});
+    }
+  }
   return due.sort((a, b) => a.at.getTime() - b.at.getTime());
 }
 
@@ -171,6 +199,8 @@ type WatcherInput = {
   prefs: NotificationPreference;
   passages?: MemorizationPassage[];
   taskContext?: TaskScheduleContext;
+  coachSettings?: CoachSettings;
+  coachPermissionGranted?: boolean;
 };
 
 /**
@@ -193,10 +223,14 @@ export function useDueWatcher(
       const input = inputRef.current();
       if (!input) return;
       const now = new Date();
-      const due = pickDueItems(input.reminders, input.prayers, input.prefs, fired, now, input.passages, input.taskContext);
+      const due = pickDueItems(input.reminders, input.prayers, input.prefs, fired, now, input.passages, input.taskContext, {
+        settings: input.coachSettings,
+        systemPermissionGranted: input.coachPermissionGranted,
+      });
       if (!due.length) return;
       for (const item of due) {
-        fired.add(item.kind === 'reminder' ? item.key : `${item.key}:done`);
+        // مفاتيح المدرّب (coach:*) تُخزَّن بلا :done كي تُقرأ كمفاتيح idempotency في السياسة.
+        fired.add(item.kind === 'reminder' || item.kind === 'coach' ? item.key : `${item.key}:done`);
         try {deliverRef.current(item)} catch {/* فشل توصيل واحد لا يعطل بقية المستحقات */}
       }
       saveFiredKeys(storage, fired);
