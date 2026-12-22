@@ -28,10 +28,11 @@ test('a disabled category mutes only its own reminders; unknown categories stay 
   assert.equal(isReminderAllowed({category: 'custom'}, p, at(12, 0)), true);
 });
 
-test('quiet hours mute reminders, including windows that cross midnight', () => {
+test('quiet hours never block a reminder: they defer it, so the rule keeps it allowed', () => {
   const p = prefs({quiet_hours: {enabled: true, start: '22:00', end: '06:00'}});
-  assert.equal(isReminderAllowed(reminder, p, at(23, 30)), false);
-  assert.equal(isReminderAllowed(reminder, p, at(5, 0)), false);
+  // التأجيل مسؤولية الجدولة (quiet-hours-defer.ts)، وليس الحذف مسؤولية هذه القاعدة.
+  assert.equal(isReminderAllowed(reminder, p, at(23, 30)), true);
+  assert.equal(isReminderAllowed(reminder, p, at(5, 0)), true);
   assert.equal(isReminderAllowed(reminder, p, at(12, 0)), true);
   assert.equal(isReminderAllowed(reminder, prefs({quiet_hours: {enabled: false, start: '22:00', end: '06:00'}}), at(23, 30)), true);
 });

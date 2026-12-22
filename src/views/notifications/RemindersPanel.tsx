@@ -25,6 +25,7 @@ import {effectiveNextDueDate, WEEK_DAYS} from '../../notifications/scheduler';
 import {createReminder, deleteReminder, snoozeReminder, toggleReminder, updateReminder} from '../../notifications/service';
 import {loadPrefs, loadReminders, readStoredReminders, REMINDERS_STORAGE_KEY, storeLocalReminder} from '../../notifications/prefs-store';
 import {testAlertMessage} from '../../notifications/test-alert-copy';
+import {applySnooze, mergeSnoozedReminder, snoozeMinutes} from './reminder-snooze';
 import {SoundSelectField} from './SoundPanel';
 import {RECURRENCE_LABELS, type Reminder, type ReminderRecurrence} from '../../notifications/types';
 import {
@@ -154,7 +155,8 @@ export default function RemindersPanel({
       if (draft.id) {
         const editId = draft.id;
         try {
-          const stored = await updateReminder(editId, {...values, snooze_until: undefined, enabled: true});
+          // تُحفظ حالة التشغيل كما هي في المسودة: تعديل منبه موقوف لا يعيد تشغيله.
+          const stored = await updateReminder(editId, {...values, snooze_until: undefined});
           commitReminders(list => list.map(item => (item.id === stored.id ? {...stored, alarm_mode: values.alarm_mode} : item)));
           notify(isEn ? 'Alarm updated' : 'حُدِّث المنبه');
         } catch {
@@ -281,21 +283,19 @@ export default function RemindersPanel({
   const snooze = async (reminder: Reminder) => {
     if (busy) return;
     setBusy(true);
+    // المدة من إعدادات الإشعارات (snooze_minutes)، لا رقم ثابت في الكود.
+    const minutes = snoozeMinutes();
     try {
       try {
-        const stored = await snoozeReminder(reminder.id, 10);
-        commitReminders(list => list.map(item => (item.id === stored.id ? {...stored, alarm_mode: item.alarm_mode} : item)));
+        const stored = await snoozeReminder(reminder.id, minutes);
+        // الحالة المحفوظة تغلب رد الخادم: منبه موقوف يبقى موقوفًا بعد التأجيل.
+        commitReminders(list => list.map(item => (item.id === stored.id ? mergeSnoozedReminder(stored, item) : item)));
       } catch {
-        const until = new Date(Date.now() + 10 * 60000).toISOString();
         commitReminders(list =>
-          list.map(item =>
-            item.id === reminder.id
-              ? {...item, enabled: true, snooze_until: until, updated_at: new Date().toISOString()}
-              : item,
-          ),
+          list.map(item => (item.id === reminder.id ? applySnooze(item, minutes) : item)),
         );
       }
-      notify(isEn ? 'Alarm snoozed for 10 minutes' : 'أُجّل المنبه 10 دقائق');
+      notify(isEn ? `Alarm snoozed for ${minutes} minutes` : `أُجّل المنبه ${minutes} دقيقة`);
     } finally {
       setBusy(false);
     }

@@ -33,6 +33,7 @@ import type {TaskScheduleContext} from './task-planner';
 import type {CoachSettings} from '../coach/types';
 import SoundStopButton from './SoundStopButton';
 import {currentLocale} from '../i18n/locale';
+import {isInAppNotificationsEnabled} from './in-app-switch';
 
 const REFRESH_MS = 60000;
 // A single browser tab can briefly have two watcher deliveries during React
@@ -177,6 +178,9 @@ export default function LiveNotifications({prayers, prayerLocation, passages, ta
     (item: DueItem) => {
       const {prefs, library, nativeSystemActive} = state.current;
       const unifiedChannel = prefs.reminder_settings?.default_channel === 'system' ? 'system' : 'both';
+      // مفتاح «تفعيل الإشعارات داخل المنصة» من صفحة الحساب: عند إيقافه لا تنبيه عائم
+      // ولا سطر جديد في مركز الإشعارات، وتبقى إشعارات النظام كما هي.
+      const inApp = isInAppNotificationsEnabled();
       if (item.kind === 'reminder') {
         const isEn = currentLocale() === 'en';
         const channel = unifiedChannel;
@@ -184,10 +188,10 @@ export default function LiveNotifications({prayers, prayerLocation, passages, ta
         if (!handledNatively) {
           play(soundPlanForReminder(item.reminder.sound_id, prefs, library));
           void deliverReminder(item.reminder, channel);
-        } else if (channel === 'both') {
+        } else if (channel === 'both' && inApp) {
           void recordNotification('reminder', item.reminder.title, item.reminder.description || (isEn ? 'Personal reminder' : 'تذكير مخصص'), 'settings');
         }
-        if (channel === 'both') onToast(item.reminder.title);
+        if (channel === 'both' && inApp) onToast(item.reminder.title);
         return;
       }
       if (item.kind === 'task') {
@@ -208,7 +212,7 @@ export default function LiveNotifications({prayers, prayerLocation, passages, ta
             });
           }
         }
-        if (channel === 'both') {
+        if (channel === 'both' && inApp) {
           onToast(item.event.title);
           void recordNotification('task', item.event.title, item.event.body, 'tasks');
         }
@@ -240,7 +244,7 @@ export default function LiveNotifications({prayers, prayerLocation, passages, ta
             });
           }
         }
-        if (channel === 'both') {
+        if (channel === 'both' && inApp) {
           onToast(title);
           void recordNotification('reminder', title, body, 'settings');
         }
@@ -264,7 +268,7 @@ export default function LiveNotifications({prayers, prayerLocation, passages, ta
             });
           }
         }
-        if (channel === 'both') {
+        if (channel === 'both' && inApp) {
           onToast(title);
           // الإشعار الأصلي مُجدول بالفعل على الهاتف، فسجل التنبيهات لا يحتاج نسخة ثانية منه.
           if (!nativeSystemActive) void recordNotification('reminder', title, body, 'coach');
@@ -300,7 +304,7 @@ export default function LiveNotifications({prayers, prayerLocation, passages, ta
           });
         }
       }
-      if (channel === 'both') {
+      if (channel === 'both' && inApp) {
         onToast(event.title);
         void recordNotification('prayer', event.title, event.body, 'settings');
       }

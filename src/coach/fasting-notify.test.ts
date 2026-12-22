@@ -163,11 +163,16 @@ describe('سياسة الإشعارات المركزية على تنبيهات �
     ).toHaveLength(0);
   });
 
-  it('ساعات السكوت الخارجية (تطبيق) تمنع التسليم', () => {
+  it('ساعات السكوت الخارجية (تطبيق) تؤجل التسليم إلى نهاية النافذة ولا تحذفه', () => {
     const quiet = prefs({quiet_hours: {enabled: true, start: '16:00', end: '23:00'}});
-    // تهيئة المساء 18:00 داخل سكوت التطبيق
+    // تهيئة المساء 18:00 داخل سكوت التطبيق: لا تسليم في وقتها
     const sunday = findDay(new Date(2026, 0, 4), weekdayIs(0));
     expect(dueFastingNotifications(base(at(sunday, 18, 5), {prefs: quiet}))).toHaveLength(0);
+    // لكنها لا تُحذف: تصل في أول دقيقة بعد النافذة وبوقتها المؤجل ظاهرًا.
+    const later = dueFastingNotifications(base(at(sunday, 23, 1), {prefs: quiet}));
+    const prep = later.find(item => item.candidate.targetId === 'season:prep-monday');
+    expect(prep).toBeDefined();
+    expect(prep!.at).toEqual(at(sunday, 23, 1));
   });
 });
 

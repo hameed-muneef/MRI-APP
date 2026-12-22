@@ -41,6 +41,7 @@ import { SILENT_SOUND } from './sound-selection';
 import { findNotificationTone } from '../sounds/notification-tones';
 import { buildNativeRecomputeSpec } from './native-recompute-spec';
 import { isReminderAllowed } from './rules';
+import { deferPastQuietHours, quietHoursSpanMinutes } from './quiet-hours-defer';
 import { upcomingOccurrences } from './scheduler';
 import { rebalanceNativeReminderQueue, setNativeReminderQueue, setNativeReminderRules } from '../lib/settings-opener';
 import { buildNativeRecurrenceRules } from './native-recurrence-rules';
@@ -48,14 +49,13 @@ import { isImportedSoundId, syncNativeCustomSounds } from './native-custom-sound
 import { dailyTaskEvents, type TaskScheduleContext } from './task-planner';
 import {
   getTaskNotificationSettings,
-  isQuietHoursActive,
   type NotificationPreference,
   type PrayerName,
   type Reminder,
 } from './types';
 import {ALARM_BUDGET_SPLIT,FAR_QUEUE_BUDGET} from './alarm-budget';
-import { fastingSlotsForDay } from '../coach/fasting-notify';
-import { buildCoachIdempotencyKey, isWithinQuietHours } from '../coach/notification-policy';
+import { deferPastCoachQuietHours, fastingSlotsForDay } from '../coach/fasting-notify';
+import { buildCoachIdempotencyKey } from '../coach/notification-policy';
 import { resolveCoachPreferences, suggestionsEnabled, type CoachSettings } from '../coach/types';
 
 // v2: نفس رقم النسخة اللي في NativeAdhanStore.channelIdForRaw على الجانب الأصلي. القناة اللي بتحمل
@@ -384,7 +384,7 @@ export function buildNativeAdhanAlarmInputs(opts: {
     if (!setting?.enabled) continue;
     const adhanType = setting.adhan_type ?? 'full';
 
-    if (item.at.getTime() > nowMs + 1000 && !isQuietHoursActive(prefs, item.at)) {
+    if (item.at.getTime() > nowMs + 1000) {
       const adhan = resolvePrayerAdhan(setting.sound_id, fallbackAdhanId);
       // اسم الأذان في كتالوج الأصوات له label إنجليزي جاهز (nameEn)؛ بنستخدمه في واجهة إنجليزي
       // عشان الإشعار ما يبقاش فيه نص عربي، وبيرجع للاسم العربي لو مفيش label إنجليزي.
@@ -464,8 +464,9 @@ export function buildNativeBeforeAfterPayloads(opts: {
 
     const before = setting.remind_before_minutes ?? 0;
     if (before > 0) {
-      const beforeAt = new Date(item.at.getTime() - before * 60000);
-      if (beforeAt.getTime() > nowMs + 1000 && !isQuietHoursActive(prefs, beforeAt)) {
+      // ساعات الهدوء تُؤجّل تذكير ما قبل الصلاة، ولا تحذفه.
+      const beforeAt = deferPastQuietHours(prefs, new Date(item.at.getTime() - before * 60000));
+      if (beforeAt.getTime() > nowMs + 1000) {
         notifications.push({
           id: prayerId(item.date, `${item.prayer}-before`),
           title: beforeTitle(locale, item.prayer, before),
@@ -481,8 +482,8 @@ export function buildNativeBeforeAfterPayloads(opts: {
 
     const after = setting.remind_after_minutes ?? 0;
     if (after > 0) {
-      const afterAt = new Date(item.at.getTime() + after * 60000);
-      if (afterAt.getTime() > nowMs + 1000 && !isQuietHoursActive(prefs, afterAt)) {
+      const afterAt = deferPastQuietHours(prefs, new Date(item.at.getTime() + after * 60000));
+      if (afterAt.getTime() > nowMs + 1000) {
         notifications.push({
           id: prayerId(item.date, `${item.prayer}-after`),
           title: afterTitle(locale, item.prayer, after),
@@ -571,8 +572,8 @@ export function buildNativeReminderPayloads(
     // Mastery due-state is evaluated live; do not schedule a stale daily alert while closed.
     if(reminder.id==='quran-mastery-daily-review')continue;
     if (!reminder.enabled) continue;
-    // Quiet hours are checked at each future occurrence, not at scheduling time.
-    if (!isReminderAllowed(reminder, {...prefs,quiet_hours:{...prefs.quiet_hours,enabled:false}}, now)) continue;
+    // Quiet hours are applied per occurrence when it is planned (deferred, never dropped).
+    if (!isReminderAllowed(reminder, prefs, now)) continue;
 
     const reminderChannelId = resolveNativeReminderChannel(
       reminder.sound_id ?? prefs.reminder_settings?.default_sound_id,
@@ -581,12 +582,15 @@ export function buildNativeReminderPayloads(
 
     const reminderSoundExtra = soundExtra(reminder.sound_id ?? prefs.reminder_settings?.default_sound_id, reminder.alarm_mode === true);
     const snoozeAt = reminder.snooze_until ? new Date(reminder.snooze_until) : null;
-    if (snoozeAt && !Number.isNaN(snoozeAt.getTime()) && snoozeAt.getTime() > nowMs + 1000 && !isQuietHoursActive(prefs, snoozeAt)) {
+    const snoozePlannedAt = snoozeAt && !Number.isNaN(snoozeAt.getTime())
+      ? deferPastQuietHours(prefs, snoozeAt)
+      : null;
+    if (snoozePlannedAt && snoozePlannedAt.getTime() > nowMs + 1000) {
       payloads.push({
-        id: prayerId('rem-snooze', `${reminder.id}:${snoozeAt.toISOString()}`),
+        id: prayerId('rem-snooze', `${reminder.id}:${snoozePlannedAt.toISOString()}`),
         title: reminder.title,
         body: reminder.description || 'تذكير مؤجل',
-        schedule: { at: snoozeAt, allowWhileIdle: true },
+        schedule: { at: snoozePlannedAt, allowWhileIdle: true },
         channelId: reminderChannelId,
         foreground: true,
         isExactNotification: exactAlarm,
@@ -594,11 +598,17 @@ export function buildNativeReminderPayloads(
       });
     }
 
-    const occurrences = upcomingOccurrences(reminder, now, ext ? FAR_QUEUE_OCCURRENCES : 5);
-    for (const at of occurrences) {
-      if (at.getTime() <= nowMs + 1000) continue;
-      if (snoozeAt && at <= snoozeAt && snoozeAt.getTime()-at.getTime()<=60*60*1000) continue;
-      if (isQuietHoursActive(prefs, at)) continue;
+    // نبدأ من قبل الآن بقدر ساعات الهدوء: الموعد الذي أُزيح إلى ما بعد النافذة يبقى داخل الخطة.
+    const plannedFrom = new Date(nowMs - quietHoursSpanMinutes(prefs) * 60 * 1000);
+    const occurrences = upcomingOccurrences(reminder, plannedFrom, ext ? FAR_QUEUE_OCCURRENCES : 5);
+    const usedTimes = new Set<number>();
+    for (const plannedAt of occurrences) {
+      if (plannedAt.getTime() <= nowMs + 1000) continue;
+      if (snoozeAt && plannedAt <= snoozeAt && snoozeAt.getTime()-plannedAt.getTime()<=60*60*1000) continue;
+      // ساعات الهدوء تؤجل الموعد ولا تحذفه، ولا نكرر موعدًا وصل إلى نفس الدقيقة بعد التأجيل.
+      const at = deferPastQuietHours(prefs, plannedAt);
+      if (at.getTime() <= nowMs + 1000 || usedTimes.has(at.getTime())) continue;
+      usedTimes.add(at.getTime());
       payloads.push({
         id: prayerId('rem', `${reminder.id}:${at.toISOString()}`),
         title: reminder.title,
@@ -641,13 +651,14 @@ export function buildNativeTaskPayloads(
     const effectiveSoundId = event.soundId ?? fallbackTaskSoundId;
     const taskChannelId = resolveNativeReminderChannel(effectiveSoundId, generalChannelId);
     const taskSoundExtra = soundExtra(effectiveSoundId, event.alarmMode === true);
-    if (event.at.getTime() <= nowMs + 1000) continue;
-    if (isQuietHoursActive(prefs, event.at)) continue;
+    // ساعات الهدوء تؤجل تنبيه المهمة إلى ما بعد النافذة، ولا تحذفه.
+    const at = deferPastQuietHours(prefs, event.at);
+    if (at.getTime() <= nowMs + 1000) continue;
     payloads.push({
       id: prayerId('task', event.key),
       title: event.title,
       body: event.body,
-      schedule: { at: event.at, allowWhileIdle: true },
+      schedule: { at, allowWhileIdle: true },
       channelId: taskChannelId,
       foreground: true,
       isExactNotification: exactAlarm,
@@ -705,8 +716,9 @@ export function buildNativeReviewPayloads(
       at.setHours(REVIEW_HOUR, 0, 0, 0);
       if (at.getTime() <= nowMs + 1000) at.setDate(at.getDate() + 1);
     }
+    // مراجعة الحفظ تُؤجّل بعد ساعات الهدوء ولا تُحذف.
+    at = deferPastQuietHours(prefs, at);
     if (at.getTime() - nowMs > horizonMs) continue;
-    if (isQuietHoursActive(prefs, at)) continue;
 
     const surahName = passage.surah ? `سورة ${passage.surah}` : 'مقطع';
     const ayahRange = passage.ayahStart && passage.ayahEnd ? ` (آية ${passage.ayahStart}–${passage.ayahEnd})` : '';
@@ -764,14 +776,14 @@ export function buildNativeCoachFastingPayloads(opts: CoachFastingBuildOptions):
     for (const slot of fastingSlotsForDay(day, opts.coachSettings)) {
       const { candidate } = slot;
       if (candidate.alreadyCompleted) continue;
-      if (slot.at.getTime() <= nowMs + 1000) continue;
-      // نفس قاعدة سياسة الإشعارات: لا تنبيه داخل ساعات سكوت المدرّب.
-      if (coachPrefs.quietHoursEnabled && isWithinQuietHours(slot.at, coachPrefs.quietStart, coachPrefs.quietEnd)) continue;
+      // ساعات السكوت (سكوت المدرّب ثم ساعات هدوء التطبيق) تؤجل التنبيه، ولا تحذفه.
+      const at = deferPastQuietHours(prefs, deferPastCoachQuietHours(slot.at, coachPrefs));
+      if (at.getTime() <= nowMs + 1000) continue;
       payloads.push({
         id: prayerId('coach', `${candidate.dateKey}:${candidate.targetId}`),
         title: locale === 'en' ? candidate.titleEn : candidate.titleAr,
         body: locale === 'en' ? candidate.bodyEn : candidate.bodyAr,
-        schedule: { at: slot.at, allowWhileIdle: true },
+        schedule: { at, allowWhileIdle: true },
         channelId: generalChannelId,
         foreground: true,
         isExactNotification: isExact,

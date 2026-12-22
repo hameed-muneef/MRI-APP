@@ -7,6 +7,7 @@ import {nextDueDate} from './scheduler';
 import {dailyPrayerEvents, isPrayerEventAllowed, type PrayerEvent} from './prayer-planner';
 import {dailyTaskEvents, isTaskEventAllowed, type TaskEvent, type TaskScheduleContext} from './task-planner';
 import {isReminderAllowed} from './rules';
+import {deferPastQuietHours, quietHoursSpanMinutes} from './quiet-hours-defer';
 import type {NotificationPreference, Reminder} from './types';
 import type {MemorizationPassage} from '../quran/types';
 import {dueFastingNotifications} from '../coach/fasting-notify';
@@ -42,7 +43,10 @@ export function pickDueItems(
 ): DueItem[] {
   const due: DueItem[] = [];
   if (prefs.global_enabled) {
-    const probe = new Date(now.getTime() - 60 * 60 * 1000 - 1);
+    // نافذة الالتقاط تمتد بقدر ساعات الهدوء: تذكير أُزيل من داخل النافذة إلى ما بعدها
+    // يبقى مرشحًا حتى موعده المؤجَّل، فلا يضيع بينما يمشي المؤشر إلى اليوم التالي.
+    const quietSpanMs = quietHoursSpanMinutes(prefs) * 60 * 1000;
+    const probe = new Date(now.getTime() - 60 * 60 * 1000 - 1 - quietSpanMs);
     for (const reminder of reminders) {
       if (!reminder.enabled) continue;
       const next = nextDueDate(reminder, probe);
@@ -65,7 +69,9 @@ export function pickDueItems(
       }
       if (candidates.length === 0) continue;
       if (!isReminderAllowed(reminder, prefs, now)) continue;
-      for (const effective of candidates) {
+      for (const planned of candidates) {
+        // ساعات الهدوء تؤجل ولا تحذف: الموعد المؤجَّل هو ما يُسلَّم ويُخزَّن في المفتاح.
+        const effective = deferPastQuietHours(prefs, planned);
         const late = now.getTime() - effective.getTime();
         if (late > 60 * 60 * 1000) continue; // ضاع موعده منذ أكثر من ساعة
         const key = `rem:${reminder.id}:${effective.toISOString()}`;
@@ -79,13 +85,16 @@ export function pickDueItems(
   }
   if (prayers) {
     for (const event of dailyPrayerEvents(prayers, prefs, now)) {
-      const late = now.getTime() - event.at.getTime();
+      if (!isPrayerEventAllowed(event, prefs, now)) continue;
+      // الأذان ومنبّه الصلاة لا يُكتمان بساعات الهدوء أبدًا. تذكيرا «قبل» و«بعد»
+      // يُزاحان بعد النافذة بدل أن يُسقطا.
+      const at = event.kind === 'at' ? event.at : deferPastQuietHours(prefs, event.at);
+      const late = now.getTime() - at.getTime();
       if (late > 10 * 60 * 1000) continue;
       if (late < -30000 || late > 10 * 60 * 1000) continue;
       if (fired.has(event.key) || fired.has(`${event.key}:done`)) continue;
-      if (!isPrayerEventAllowed(event, prefs, now)) continue;
       const silent = prefs.prayer_settings?.[event.prayer]?.adhan_type === 'silent';
-      due.push({kind: 'prayer', key: event.key, event, at: event.at, silent});
+      due.push({kind: 'prayer', key: event.key, event: {...event, at}, at, silent});
     }
   }
   // Memorization review notifications
@@ -98,26 +107,25 @@ export function pickDueItems(
       if (!prefs.global_enabled) continue;
       if (prefs.categories?.['reminder'] === false) continue;
       if (prefs.dnd_enabled) continue;
-      const quiet = prefs.quiet_hours;
-      if (quiet?.enabled) {
-        const current = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-        const active = quiet.start <= quiet.end ? current >= quiet.start && current <= quiet.end : current >= quiet.start || current <= quiet.end;
-        if (active) continue;
-      }
-      const at = new Date(now);
-      at.setHours(9, 0, 0, 0);
+      const nine = new Date(now);
+      nine.setHours(9, 0, 0, 0);
+      if (now < nine) continue;
+      // ساعات الهدوء تؤجل مراجعة الحفظ ولا تحذفها: لا تُسلَّم قبل موعدها المؤجل.
+      const at = deferPastQuietHours(prefs, nine < now ? now : nine);
       if (now < at) continue;
-      due.push({kind: 'review', key, passage, at: at < now ? now : at});
+      due.push({kind: 'review', key, passage, at});
     }
   }
   if (taskContext) {
     for (const event of dailyTaskEvents(taskContext, prefs, now, 1)) {
-      const late = now.getTime() - event.at.getTime();
+      if (!isTaskEventAllowed(event, prefs, now)) continue;
+      // تذكير المهمة يؤجل بعد ساعات الهدوء ولا يُحذف.
+      const at = deferPastQuietHours(prefs, event.at);
+      const late = now.getTime() - at.getTime();
       if (late > 10 * 60 * 1000) continue;
       if (late < -30000 || late > 10 * 60 * 1000) continue;
       if (fired.has(event.key) || fired.has(`${event.key}:done`)) continue;
-      if (!isTaskEventAllowed(event, prefs, now)) continue;
-      due.push({kind: 'task', key: event.key, event, at: event.at});
+      due.push({kind: 'task', key: event.key, event: {...event, at}, at});
     }
   }
   if (coach) {

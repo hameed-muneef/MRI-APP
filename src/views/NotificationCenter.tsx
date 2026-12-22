@@ -341,8 +341,8 @@ export default function NotificationCenter({user,profile,onNavigate}:Props){
       </header>
       {preferencesOff?<div className="notif-state" role="status">
         <Bell size={18}/>
-        <span>{isEn?'Notifications are paused in Settings. You can re-enable them anytime.':'الإشعارات متوقفة من الإعدادات، فلا تصل تنبيهات جديدة. يمكنك تفعيلها من إعدادات الإشعارات.'}</span>
-        <button type="button" className="soft-btn" onClick={()=>{setOpen(false);onNavigate('settings')}}>{isEn?'Open Notification Settings':'فتح إعدادات الإشعارات'}</button>
+        <span>{isEn?'In-app notifications are off in your account settings, so nothing new appears here. Notifications from your phone or browser are not affected.':'الإشعارات داخل المنصة متوقفة من إعدادات حسابك، فلا يظهر هنا تنبيه جديد. إشعارات الهاتف أو المتصفح لا تتأثر بذلك.'}</span>
+        <button type="button" className="soft-btn" onClick={()=>{setOpen(false);onNavigate('profile')}}>{isEn?'Open Account Settings':'فتح إعدادات الحساب'}</button>
       </div>:<>
       {confirmClear&&(
         <div className="notif-confirm" role="alertdialog" aria-label={isEn?'Confirm clearing all notifications':'تأكيد حذف جميع الإشعارات'}>
