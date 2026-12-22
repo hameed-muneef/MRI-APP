@@ -83,12 +83,17 @@ describe('buildNativeReviewPayloads', () => {
     expect(buildNativeReviewPayloads([p], inApp, NOW)).not.toHaveLength(0);
   });
 
-  it('does not schedule a review during quiet hours', () => {
+  it('defers a review that falls inside quiet hours instead of dropping it', () => {
     const quiet = makePrefs();
     quiet.quiet_hours = {enabled: true, start: '06:00', end: '10:00'};
-    expect(buildNativeReviewPayloads([passage('2026-11-26')], quiet, NOW)).toHaveLength(0);
+    const deferred = buildNativeReviewPayloads([passage('2026-11-26')], quiet, NOW);
+    expect(deferred).toHaveLength(1);
+    expect(deferred[0].schedule.at.getHours()).toBe(10);
+    expect(deferred[0].schedule.at.getMinutes()).toBe(1);
     quiet.quiet_hours = {enabled: true, start: '22:00', end: '08:00'};
-    expect(buildNativeReviewPayloads([passage('2026-11-26')], quiet, NOW)).toHaveLength(1);
+    const untouched = buildNativeReviewPayloads([passage('2026-11-26')], quiet, NOW);
+    expect(untouched).toHaveLength(1);
+    expect(untouched[0].schedule.at.getHours()).toBe(9);
   });
 
   it('uses stable ids and the same Arabic title as the in-app engine', () => {

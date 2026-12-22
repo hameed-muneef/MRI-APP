@@ -8,7 +8,7 @@ import {
   GENERAL_CHANNEL_ID,
   SILENT_REMINDER_CHANNEL_ID,
 } from './native-prayer-scheduler';
-import { DEFAULT_NOTIFICATION_PREFERENCE, type NotificationPreference, type Reminder } from './types';
+import { DEFAULT_NOTIFICATION_PREFERENCE, isQuietHoursActive, type NotificationPreference, type Reminder } from './types';
 import type { PrayerLocation } from '../prayer-location';
 
 const MAKKAH: PrayerLocation = {
@@ -171,13 +171,32 @@ describe('buildNativePrayerPayloads', () => {
     expect(beforeAfterOnly.every((p) => p.extra?.eventType !== 'at')).toBe(true);
   });
 
-  it('excludes events falling inside quiet_hours including midnight wrap', () => {
+  it('never mutes the adhan for quiet hours, and defers before/after reminders past the window', () => {
     const now = new Date(2026, 10, 20, 0, 1, 0);
     const prefs = makePrefs({
-      quiet_hours: { enabled: true, start: '00:00', end: '23:59' },
+      quiet_hours: { enabled: true, start: '22:00', end: '06:00' },
     });
+    prefs.prayer_settings['الفجر'] = {
+      ...prefs.prayer_settings['الفجر'],
+      enabled: true,
+      adhan_type: 'full',
+      remind_before_minutes: 30,
+      remind_after_minutes: 0,
+    };
     const payloads = buildNativePrayerPayloads({ location: MAKKAH, prefs, days: 7, now });
-    expect(payloads).toEqual([]);
+
+    // الأذان ومنبّه الصلاة مستثنيان: يبقى أذان الفجر في موعده داخل ساعات الهدوء.
+    const fajrAt = payloads.filter((p) => p.extra?.prayer === 'Fajr' && p.extra?.eventType === 'at');
+    expect(fajrAt.length).toBeGreaterThan(0);
+    expect(fajrAt.every((p) => p.schedule.at.getHours() < 6)).toBe(true);
+
+    // تذكير «قبل الفجر» يقع داخل النافذة، فيُزاح إلى أول دقيقة بعدها ولا يُحذف.
+    const fajrBefore = payloads.filter((p) => p.extra?.prayer === 'Fajr' && p.extra?.eventType === 'before');
+    expect(fajrBefore.length).toBeGreaterThan(0);
+    for (const p of fajrBefore) {
+      expect(p.schedule.at.getHours()).toBe(6);
+      expect(p.schedule.at.getMinutes()).toBe(1);
+    }
   });
 
   it('caps payloads safely under Android AlarmManager limit', () => {
@@ -257,5 +276,5 @@ it('mastery native payloads honor preferences and stable IDs without private lea
  const source:Reminder={id:'quran-mastery-daily-review',user_id:'',title:'Review',scheduled_at:new Date(2026,10,23,9).toISOString(),recurrence:'daily',category:'worship',enabled:true,created_at:'',updated_at:''};
  const expanded=nativeMasteryReminders([source],root,now),prefs=makePrefs();const a=buildNativeReminderPayloads(expanded,prefs,now);expect(a.length).toBeGreaterThan(0);expect(a.map(x=>x.id)).toEqual(buildNativeReminderPayloads(expanded,prefs,now).map(x=>x.id));expect(new Set(a.map(x=>x.id)).size).toBe(a.length);
  expect(buildNativeReminderPayloads(expanded,makePrefs({global_enabled:false}),now)).toEqual([]);expect(buildNativeReminderPayloads(expanded,makePrefs({dnd_enabled:true}),now)).toEqual([]);expect(buildNativeReminderPayloads(expanded,makePrefs({categories:{...prefs.categories,worship:false}}),now)).toEqual([]);expect(buildNativeReminderPayloads(expanded,makePrefs({reminder_settings:{...prefs.reminder_settings,default_channel:'in_app'}}),now).length).toBeGreaterThan(0);
- const quiet=makePrefs({quiet_hours:{enabled:true,start:'00:00',end:'23:59'}});expect(buildNativeReminderPayloads(expanded,quiet,now)).toEqual([]);
+ const quiet=makePrefs({quiet_hours:{enabled:true,start:'06:00',end:'10:00'}});const deferred=buildNativeReminderPayloads(expanded,quiet,now);expect(deferred.length).toBeGreaterThan(0);expect(deferred.every(x=>!isQuietHoursActive(quiet,x.schedule.at))).toBe(true);expect(deferred.every(x=>x.schedule.at.getHours()===10&&x.schedule.at.getMinutes()===1)).toBe(true);
 });

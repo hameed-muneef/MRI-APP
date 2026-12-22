@@ -4,6 +4,7 @@ import {authClient} from '../../auth';
 import CountrySelector from '../../CountrySelector';
 import {displayName,emptyProfile,fetchProfile,saveProfile,saveSettings,type Profile} from '../../user-profile';
 import {setLocale,useLocale} from '../../i18n/locale';
+import {setInAppNotificationsEnabled} from '../../notifications/in-app-switch';
 import '../../profile.css';
 
 type Props={user:{id:string;email?:string}|null;notify:(message:string)=>void;onProfileSaved?:()=>void};
@@ -52,6 +53,8 @@ export default function ProfileView({user,notify,onProfileSaved}:Props){
         notifications:base.notification_preferences.enabled!==false,
         prayerTimes:(base.prayer_settings.times&&typeof base.prayer_settings.times==='object'?base.prayer_settings.times:{}) as Record<string,string>,
       }));
+      // مرآة محلية للمفتاح كي يقرأها التسليم داخل التطبيق بلا انتظار الشبكة.
+      setInAppNotificationsEnabled(base.notification_preferences.enabled!==false);
     }catch(caught){setError(caught instanceof Error?caught.message:(isEn?'Could not load account details.':'تعذر تحميل بيانات الحساب.'))}
     finally{setLoading(false)}
   };
@@ -82,6 +85,7 @@ export default function ProfileView({user,notify,onProfileSaved}:Props){
         prayerSettings:{times:settings.prayerTimes},
         notificationPreferences:{enabled:settings.notifications},
       });
+      setInAppNotificationsEnabled(settings.notifications);
       if(settings.locale==='en'||settings.locale==='ar'){
         setLocale(settings.locale);
       }

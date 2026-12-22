@@ -176,7 +176,10 @@ export function prayerKey(prayer: PrayerName): string {
   return prayer;
 }
 
-export function isQuietHoursActive(settings: NotificationPreference | null, now = new Date()): boolean {
+export function isQuietHoursActive(
+  settings: {quiet_hours?: {enabled: boolean; start: string; end: string}} | null,
+  now = new Date(),
+): boolean {
   if (!settings || !settings.quiet_hours?.enabled) return false;
   const start = settings.quiet_hours.start;
   const end = settings.quiet_hours.end;

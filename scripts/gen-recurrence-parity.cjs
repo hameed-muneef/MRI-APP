@@ -60,7 +60,7 @@ if (!process.env.PARITY_TZ) {
       if (t <= now.getTime() + 1000) continue;
       const sn = reminder.snooze_until ? new Date(reminder.snooze_until).getTime() : null;
       if (sn && at <= new Date(sn) && sn - t <= 3600000) continue;
-      if (m.isQuietHoursActive(prefs, at)) continue;
+      // quiet hours never drop an occurrence: the rule carries quietOn=false, so the device plans the tail as-is
       tail.push({id: m.prayerId('rem', reminder.id + ':' + at.toISOString()), at: t});
     }
     process.stdout.write(JSON.stringify({tz: process.env.PARITY_TZ, scenario: sc.id, nowMs: now.getTime(), toMs,

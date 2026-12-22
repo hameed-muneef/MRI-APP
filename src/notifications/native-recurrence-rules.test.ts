@@ -38,10 +38,11 @@ describe('native recurrence rules (device renewal of daily and weekly custom rem
     expect(buildNativeRecurrenceRules(rs, prefs({categories: {...prefs().categories, worship: false}}), now, [], CH)).toEqual([]);
     expect(buildNativeRecurrenceRules([rem({id: 'quran-mastery-daily-review'})], prefs(), now, [], CH)).toEqual([]);
   });
-  it('carries quiet hours, snooze and the dates; an end date that is not a plain date is ignored like the app ignores it', () => {
+  it('never asks the device to drop occurrences for quiet hours, and carries the snooze and the dates', () => {
     const p = prefs({quiet_hours: {enabled: true, start: '23:00', end: '04:30'}});
     const [r] = buildNativeRecurrenceRules([rem({snooze_until: '2026-11-25T09:20:00.000Z', recurrence_config: {start_date: '2026-11-10', end_date: '2026-12-03'}})], p, now, [], CH);
-    expect(r).toMatchObject({quietOn: true, quietStart: '23:00', quietEnd: '04:30', snoozeMs: Date.parse('2026-11-25T09:20:00.000Z'), start: '2026-11-10', end: '2026-12-03'});
+    // ساعات الهدوء تؤجل في خطة التطبيق، ولا تُسقط أي موعد على الجهاز.
+    expect(r).toMatchObject({quietOn: false, quietStart: '23:00', quietEnd: '04:30', snoozeMs: Date.parse('2026-11-25T09:20:00.000Z'), start: '2026-11-10', end: '2026-12-03'});
     const [r2] = buildNativeRecurrenceRules([rem({recurrence_config: {end_date: '2026-12-03T00:00:00Z'}})], prefs(), now, [], CH);
     expect(r2.end).toBeNull();
   });

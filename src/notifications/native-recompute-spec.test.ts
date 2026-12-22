@@ -6,7 +6,7 @@ const loc = {latitude: 30.0444, longitude: 31.2357, label: 'Cairo'} as never;
 const prefs = () => JSON.parse(JSON.stringify(DEFAULT_NOTIFICATION_PREFERENCE));
 
 describe('buildNativeRecomputeSpec', () => {
-  it('carries version, location, method, madhab, adjustments, quiet hours and per-prayer settings', () => {
+  it('carries version, location, method, madhab, adjustments, quiet-hours fields and per-prayer settings', () => {
     const p = prefs();
     p.prayer_settings['الفجر'].adjust_minutes = 4;
     p.prayer_settings['العصر'].adhan_type = 'silent';
@@ -17,7 +17,8 @@ describe('buildNativeRecomputeSpec', () => {
     expect(s.adjust.Fajr).toBe(4);
     expect(s.prayers.Asr.type).toBe('silent');
     expect(s.prayers.Fajr.nameAr).toBe('الفجر');
-    expect(s.quiet).toEqual({enabled: true, start: '23:00', end: '04:00'});
+    // الأذان مستثنى من ساعات الهدوء: المخطط يحمل النافذة لكنه لا يطلب كتمًا.
+    expect(s.quiet).toEqual({enabled: false, start: '23:00', end: '04:00'});
     expect(Object.keys(s.prayers)).toEqual(['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha']);
     // قاعدة خطوط العرض العالية تصل للمسلَّح: الافتراضي سُبع الليل، والاختيار يُرمَّز برقم.
     expect(s.highLat).toBe(0); // auto

@@ -95,23 +95,17 @@ export function dailyPrayerEvents(
  * قاعدة السماح بالتسليم (نطاق عمل خالص، صريحة بلا منطق مخفي):
  * - المحرك مغلق عالميًا → لا شيء.
  * - فئة «الصلاة» معطلة → لا إشعارات صلاة.
- * - عدم الإزعاج أو ساعات الهدوء المفعلة → يُكتم كل شيء خلال نافذتها.
+ * - عدم الإزعاج → يُكتم كل شيء خلاله.
+ * ساعات الهدوء ليست هنا: الأذان ومنبّه الصلاة لا يُكتمان أبدًا، وتذكيرا قبل/بعد
+ * يُزاحان بعد النافذة بدل أن يُسقطا (engine.ts).
  */
 export function isPrayerEventAllowed(
   _event: PrayerEvent,
   prefs: Pick<NotificationPreference, 'global_enabled' | 'categories' | 'quiet_hours' | 'dnd_enabled'>,
-  now = new Date(),
+  _now = new Date(),
 ): boolean {
   if (!prefs.global_enabled) return false;
   if (prefs.categories && prefs.categories.prayer === false) return false;
   if (prefs.dnd_enabled) return false;
-  const quiet = prefs.quiet_hours;
-  if (quiet?.enabled) {
-    const current = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-    const start = quiet.start;
-    const end = quiet.end;
-    const active = start <= end ? current >= start && current <= end : current >= start || current <= end;
-    if (active) return false;
-  }
   return true;
 }
