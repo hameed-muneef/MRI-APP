@@ -43,6 +43,28 @@ function expectedSlots(now: Date, days: number, coachSettings?: CoachSettings) {
 }
 
 describe('buildNativeCoachFastingPayloads — تذكيرات صيام المدرّب أصلًا على الهاتف', () => {
+  it('يؤجل تذكير الصيام داخل ساعات سكوت المدرّب بدل حذفه', () => {
+    const settings: CoachSettings = {
+      globalEnabled: true,
+      preferences: {quietHoursEnabled: true, quietStart: '17:00', quietEnd: '19:00'},
+    };
+    const start = at(2027, 3, 22, 5, 0);
+    let targetId: string | null = null;
+    for (let i = 0; i < 14 && !targetId; i += 1) {
+      const day = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i, 12, 0, 0, 0);
+      const slot = fastingSlotsForDay(day, settings).find(s => s.candidate.targetId.startsWith('season:prep-'));
+      if (slot) targetId = slot.candidate.targetId;
+    }
+    expect(targetId).not.toBeNull();
+
+    const payloads = buildNativeCoachFastingPayloads({prefs: prefs(), now: start, coachSettings: settings});
+    const deferred = payloads.find(p => (p.extra as {coachTargetId?: string}).coachTargetId === targetId);
+    expect(deferred).toBeDefined();
+    // سكوت المدرّب 17:00–19:00: الموعد 18:00 يصبح 19:00، ولا يُحذف.
+    expect(deferred!.schedule.at.getHours()).toBe(19);
+    expect(deferred!.schedule.at.getMinutes()).toBe(0);
+  });
+
   const monday = at(2027, 3, 22, 5, 0); // الإثنين 14 شوال 1448
 
   it('يغطي نافذة 14 يومًا بمواعيد fastingSlotsForDay نفسها، ولا شيء في الماضي', () => {

@@ -2,6 +2,8 @@ import {describe, expect, it} from 'vitest';
 import {pickDueItems} from './engine';
 import {isPrayerEventAllowed} from './prayer-planner';
 import {DEFAULT_NOTIFICATION_PREFERENCE, type NotificationPreference, type Reminder} from './types';
+import {buildNativeTaskPayloads, GENERAL_CHANNEL_ID} from './native-prayer-scheduler';
+import type {Task, TaskSchedule} from '../app-state';
 import type {MemorizationPassage} from '../quran/types';
 
 // ساعات الهدوء لا تحذف شيئًا: الأذان ومنبّه الصلاة يصلان في موعدهما، وكل تذكير آخر
@@ -30,6 +32,21 @@ const reminder = (patch: Partial<Reminder> = {}): Reminder => ({
 });
 
 const at = (hours: number, minutes = 0) => new Date(2026, 11, 20, hours, minutes, 0, 0);
+
+const taskContext = () => {
+  const tasks: Task[] = [{id: 't1', title: 'مراجعة سورة الكهف', period: 'daily', done: false, optional: true}];
+  const taskSchedules: Record<string, TaskSchedule> = {
+    t1: {
+      title: 'مراجعة سورة الكهف',
+      sourceLabel: 'يومي مع الله',
+      initialDate: '2026-12-20',
+      initialTime: '05:00',
+      confirmedDate: '2026-12-20',
+      confirmedTime: '05:00',
+    },
+  };
+  return {tasks, taskSchedules};
+};
 
 const passages = (dueDate = '2026-12-20'): MemorizationPassage[] => [{
   id: 'p1',
@@ -85,6 +102,26 @@ describe('quiet hours never delete an alarm or a reminder', () => {
     const before = due.filter(item => item.kind === 'prayer' && item.event.kind === 'before');
     expect(before).toHaveLength(1);
     expect(before[0].at.getTime()).toBe(at(6, 1).getTime());
+  });
+
+  it('defers a task reminder inside the window instead of dropping it', () => {
+    const p = quietPrefs();
+    // بلا تذكير «قبل» كي يبقى حدث واحد لكل يوم.
+    p.reminder_settings.task_notifications = {...p.reminder_settings.task_notifications!, remind_before_minutes: 0};
+    const ctx = taskContext();
+    const early = pickDueItems([], null, p, new Set(), at(5, 0), [], ctx);
+    expect(early.filter(item => item.kind === 'task')).toEqual([]);
+
+    const later = pickDueItems([], null, p, new Set(), at(6, 1), [], ctx);
+    const tasks = later.filter(item => item.kind === 'task');
+    expect(tasks).toHaveLength(1);
+    expect(tasks[0].at.getTime()).toBe(at(6, 1).getTime());
+
+    // المسار الأصلي على الهاتف يؤجل بنفس القاعدة.
+    const payloads = buildNativeTaskPayloads(ctx, p, at(5, 0), GENERAL_CHANNEL_ID);
+    const first = payloads[0];
+    expect(first.schedule.at.getTime()).toBe(at(6, 1).getTime());
+    expect(payloads.every(payload => !(payload.schedule.at.getHours() < 6))).toBe(true);
   });
 
   it('defers a memorization review instead of dropping it', () => {

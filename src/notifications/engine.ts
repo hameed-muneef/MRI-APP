@@ -118,12 +118,14 @@ export function pickDueItems(
   }
   if (taskContext) {
     for (const event of dailyTaskEvents(taskContext, prefs, now, 1)) {
-      const late = now.getTime() - event.at.getTime();
+      if (!isTaskEventAllowed(event, prefs, now)) continue;
+      // تذكير المهمة يؤجل بعد ساعات الهدوء ولا يُحذف.
+      const at = deferPastQuietHours(prefs, event.at);
+      const late = now.getTime() - at.getTime();
       if (late > 10 * 60 * 1000) continue;
       if (late < -30000 || late > 10 * 60 * 1000) continue;
       if (fired.has(event.key) || fired.has(`${event.key}:done`)) continue;
-      if (!isTaskEventAllowed(event, prefs, now)) continue;
-      due.push({kind: 'task', key: event.key, event, at: event.at});
+      due.push({kind: 'task', key: event.key, event: {...event, at}, at});
     }
   }
   if (coach) {

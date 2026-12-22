@@ -49,14 +49,13 @@ import { isImportedSoundId, syncNativeCustomSounds } from './native-custom-sound
 import { dailyTaskEvents, type TaskScheduleContext } from './task-planner';
 import {
   getTaskNotificationSettings,
-  isQuietHoursActive,
   type NotificationPreference,
   type PrayerName,
   type Reminder,
 } from './types';
 import {ALARM_BUDGET_SPLIT,FAR_QUEUE_BUDGET} from './alarm-budget';
-import { fastingSlotsForDay } from '../coach/fasting-notify';
-import { buildCoachIdempotencyKey, isWithinQuietHours } from '../coach/notification-policy';
+import { deferPastCoachQuietHours, fastingSlotsForDay } from '../coach/fasting-notify';
+import { buildCoachIdempotencyKey } from '../coach/notification-policy';
 import { resolveCoachPreferences, suggestionsEnabled, type CoachSettings } from '../coach/types';
 
 // v2: نفس رقم النسخة اللي في NativeAdhanStore.channelIdForRaw على الجانب الأصلي. القناة اللي بتحمل
@@ -652,13 +651,14 @@ export function buildNativeTaskPayloads(
     const effectiveSoundId = event.soundId ?? fallbackTaskSoundId;
     const taskChannelId = resolveNativeReminderChannel(effectiveSoundId, generalChannelId);
     const taskSoundExtra = soundExtra(effectiveSoundId, event.alarmMode === true);
-    if (event.at.getTime() <= nowMs + 1000) continue;
-    if (isQuietHoursActive(prefs, event.at)) continue;
+    // ساعات الهدوء تؤجل تنبيه المهمة إلى ما بعد النافذة، ولا تحذفه.
+    const at = deferPastQuietHours(prefs, event.at);
+    if (at.getTime() <= nowMs + 1000) continue;
     payloads.push({
       id: prayerId('task', event.key),
       title: event.title,
       body: event.body,
-      schedule: { at: event.at, allowWhileIdle: true },
+      schedule: { at, allowWhileIdle: true },
       channelId: taskChannelId,
       foreground: true,
       isExactNotification: exactAlarm,
@@ -776,14 +776,14 @@ export function buildNativeCoachFastingPayloads(opts: CoachFastingBuildOptions):
     for (const slot of fastingSlotsForDay(day, opts.coachSettings)) {
       const { candidate } = slot;
       if (candidate.alreadyCompleted) continue;
-      if (slot.at.getTime() <= nowMs + 1000) continue;
-      // نفس قاعدة سياسة الإشعارات: لا تنبيه داخل ساعات سكوت المدرّب.
-      if (coachPrefs.quietHoursEnabled && isWithinQuietHours(slot.at, coachPrefs.quietStart, coachPrefs.quietEnd)) continue;
+      // ساعات السكوت (سكوت المدرّب ثم ساعات هدوء التطبيق) تؤجل التنبيه، ولا تحذفه.
+      const at = deferPastQuietHours(prefs, deferPastCoachQuietHours(slot.at, coachPrefs));
+      if (at.getTime() <= nowMs + 1000) continue;
       payloads.push({
         id: prayerId('coach', `${candidate.dateKey}:${candidate.targetId}`),
         title: locale === 'en' ? candidate.titleEn : candidate.titleAr,
         body: locale === 'en' ? candidate.bodyEn : candidate.bodyAr,
-        schedule: { at: slot.at, allowWhileIdle: true },
+        schedule: { at, allowWhileIdle: true },
         channelId: generalChannelId,
         foreground: true,
         isExactNotification: isExact,

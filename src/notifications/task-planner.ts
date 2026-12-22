@@ -9,9 +9,9 @@ import {goalStepCompletionKey, goalSteps, type Goal} from '../goal-plan';
 import {isTaskDone} from '../task-periods';
 import {
   getTaskNotificationSettings,
-  isQuietHoursActive,
   type NotificationPreference,
 } from './types';
+import {deferPastQuietHours} from './quiet-hours-defer';
 
 export type TaskEventKind = 'before' | 'at';
 
@@ -268,13 +268,14 @@ export function dailyTaskEvents(
 export function isTaskEventAllowed(
   _event: Pick<TaskEvent, 'taskId' | 'kind'>,
   prefs: NotificationPreference,
-  now = new Date(),
+  _now = new Date(),
 ): boolean {
   const settings = getTaskNotificationSettings(prefs);
   if (!prefs.global_enabled || prefs.dnd_enabled) return false;
   if (prefs.categories?.task === false) return false;
   if (!settings.enabled) return false;
-  return !isQuietHoursActive(prefs, now);
+  // ساعات الهدوء تؤجل التنبيه ولا تحذفه، فهي ليست سبب منع هنا (engine.ts).
+  return true;
 }
 
 /** يرجع التنبيهات القادمة للمهام المجدولة مرتبة بالأقرب للعرض في الإعدادات ومركز المهام */
@@ -286,6 +287,9 @@ export function upcomingTaskAlerts(
 ): TaskEvent[] {
   const nowMs = now.getTime();
   return dailyTaskEvents(ctx, prefs, now, 7)
-    .filter(event => event.at.getTime() > nowMs && !isQuietHoursActive(prefs, event.at))
+    // القائمة تعرض الموعد القادم فعلًا: تنبيه داخل ساعات الهدوء يظهر بوقته المؤجل.
+    .map(event => ({...event, at: deferPastQuietHours(prefs, event.at)}))
+    .filter(event => event.at.getTime() > nowMs)
+    .sort((a, b) => a.at.getTime() - b.at.getTime())
     .slice(0, Math.max(0, limit));
 }
