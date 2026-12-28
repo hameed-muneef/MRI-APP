@@ -146,6 +146,12 @@ export function expandCssSelectors(css) {
   let depth = 0;
   while (index < css.length) {
     const ch = css[index];
+    // التعليقات قد تحتوي `;` أو `{}`؛ نتجاوزها كاملة حتى لا تُعامل كفاصل قواعد.
+    if (ch === '/' && css[index + 1] === '*') {
+      const end = css.indexOf('*/', index + 2);
+      index = end === -1 ? css.length : end + 2;
+      continue;
+    }
     if (ch === '{') {
       const prelude = css.slice(preludeStart, index);
       const trimmed = prelude.trim();

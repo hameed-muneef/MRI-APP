@@ -533,6 +533,16 @@ export default function TracksPanel({
                 <Trash2 size={16} aria-hidden="true"/>
               </button>
             )}
+            {tracks.length > 0 && onClearAllTracks && (
+              <button
+                type="button"
+                className="soft-btn danger"
+                aria-expanded={confirmClearAll}
+                onClick={() => setConfirmClearAll(v => !v)}
+              >
+                <Trash2 size={15} aria-hidden="true"/> {isEn ? 'Clear Tracks' : 'مسح المسارات'}
+              </button>
+            )}
             <button
               type="button"
               className="primary refl-add-track-btn"

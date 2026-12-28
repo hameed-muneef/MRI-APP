@@ -754,6 +754,50 @@ html:root:root:root:root[data-theme="dark"] #root .app.app main.main .home-short
   stroke: rgba(132, 194, 248, 0.22);
 }
 
+html[data-theme="dark"] #root .app.app main.main .home-today-list.home-unified-agenda button.hua-empty-cta {
+  background: #1F7A5E;
+  border-color: #1F7A5E;
+  color: #FFFFFF;
+}
+
+html[data-theme="dark"] #root .app.app main.main .home-today-list.home-unified-agenda button.hua-empty-cta:hover {
+  background: #269271;
+  border-color: #269271;
+}
+
+html[data-theme="dark"] #root .app.app main.main .home-today-list.home-unified-agenda .sc-embedded-strip {
+  background: rgba(31, 122, 94, 0.16);
+  border-color: rgba(126, 212, 181, 0.28);
+  color: #F2F5F3;
+}
+
+html[data-theme="dark"] #root .app.app main.main .home-today-list.home-unified-agenda .sc-embedded-icon {
+  color: #8BE0C5;
+}
+
+html[data-theme="dark"] #root .app.app main.main .home-today-list.home-unified-agenda .sc-embedded-prefix {
+  color: #FFFFFF;
+}
+
+html[data-theme="dark"] #root .app.app main.main .home-today-list.home-unified-agenda .sc-embedded-detail {
+  color: #CBD7D2;
+}
+
+html[data-theme="dark"] #root .app.app main.main .home-today-list.home-unified-agenda button.sc-embedded-cta {
+  background: #1F7A5E;
+  border-color: #1F7A5E;
+  color: #FFFFFF;
+}
+
+html[data-theme="dark"] #root .app.app main.main .home-today-list.home-unified-agenda button.sc-embedded-cta:hover:not(:disabled) {
+  background: #269271;
+  color: #FFFFFF;
+}
+
+html[data-theme="dark"] #root .app.app main.main .home-today-list.home-unified-agenda button.sc-embedded-dismiss {
+  color: #9FB0A9;
+}
+
 html[data-theme="dark"] #root .app.app main.main .feature-grid.home-pathways-grid .hp-ico-badge {
   background: #252E3A;
 }
