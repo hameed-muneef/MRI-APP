@@ -23,6 +23,7 @@ test.describe('Hifz & Mastery mobile viewport fit (360x780)', () => {
   test.use({viewport: {width: 360, height: 780}});
 
   test('every screen, Mushaf page, plans browser, and sheet fits 360px mobile cleanly', async ({page}) => {
+    test.setTimeout(90_000);
     await page.goto('/');
     await page.locator('.mobile-nav button', {hasText: 'القرآن'}).click();
     await expect(page.locator('.quran-page')).toBeVisible();

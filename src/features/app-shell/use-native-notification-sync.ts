@@ -20,6 +20,8 @@ export function useNativeNotificationSync({user, state, goals, locatedPrayers, m
   latestPrayerLocationRef.current = state.prayerLocation;
   const latestPassagesRef = useRef(state.quran?.passages ?? []);
   latestPassagesRef.current = state.quran?.passages ?? [];
+  const latestCoachSettingsRef = useRef(state.coachSettings);
+  latestCoachSettingsRef.current = state.coachSettings;
   const latestTaskContextRef = useRef({
     tasks: state.tasks,
     goals,
@@ -46,7 +48,9 @@ export function useNativeNotificationSync({user, state, goals, locatedPrayers, m
       const d = new Date();
       const dayKey = `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
       const loc = resolveSchedulingLocation(latestPrayerLocationRef.current);
-      return `${dayKey}|${tz}|${loc ? `${loc.latitude.toFixed(3)},${loc.longitude.toFixed(3)},${loc.method},${loc.school}` : 'none'}`;
+      const cs = latestCoachSettingsRef.current;
+      const seasonSig = `${cs?.hijriOffsetDays ?? 0},${cs?.preferences?.sunnahFasting ?? true},${cs?.preferences?.majorSeasons ?? true}`;
+      return `${dayKey}|${tz}|${seasonSig}|${loc ? `${loc.latitude.toFixed(3)},${loc.longitude.toFixed(3)},${loc.method},${loc.school}` : 'none'}`;
     };
 
     const runNativeSync = async (always = false) => {
@@ -76,6 +80,7 @@ export function useNativeNotificationSync({user, state, goals, locatedPrayers, m
           reminders,
           taskContext: latestTaskContextRef.current,
           passages: latestPassagesRef.current,
+          coachSettings: latestCoachSettingsRef.current,
         });
         lastSyncContextRef.current = { signature: sig, atMs: Date.now() };
       } catch { /* ignore */ }
@@ -104,5 +109,5 @@ export function useNativeNotificationSync({user, state, goals, locatedPrayers, m
       window.clearInterval(rolloverCheck);
       cleanupResume?.();
     };
-  }, [state.prayerLocation, state.prayers, locatedPrayers.prayers, state.taskSchedules, state.tasks, goals, state.dayPlan, state.quran?.passages, user?.id]);
+  }, [state.prayerLocation, state.prayers, locatedPrayers.prayers, state.taskSchedules, state.tasks, goals, state.dayPlan, state.quran?.passages, state.coachSettings, user?.id]);
 }

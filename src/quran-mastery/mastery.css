@@ -73,3 +73,18 @@ body:has(.qm-steps) .quran-page>.quran-journey,body:has(.qm-steps) .quran-page>d
 
 /* سطر نسبة المصدر: صغير وهادئ أسفل النص، لا يزاحم القراءة */
 .qm-sheet .qm-attribution{font-size:.75rem;line-height:1.6;margin:.5rem 0 0;padding-top:.45rem;border-top:1px dashed rgba(120,140,150,.35);color:inherit;opacity:.8}
+
+/* لوحة التفسير: تنقل بين الآيات، خلاصة الميسر، أسباب النزول، وحجم الخط */
+.qm-sheet button:disabled{opacity:.5;cursor:not-allowed}
+.qm-ayah-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 0}
+.qm-ayah-nav .qm-ayah-progress{font-size:.85rem;color:var(--hm-text-muted);white-space:nowrap}
+.qm-study-tools{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px;margin:.5rem 0}
+.qm-study-tools .qm-field{flex:1 1 190px;min-width:0;margin:0}
+.qm-font-ctl{display:flex;flex-direction:column;gap:4px}
+.qm-font-ctl-label{font-size:.8rem;color:var(--hm-text-muted)}
+.qm-font-ctl-row{display:flex;align-items:center;gap:6px}
+.qm-font-ctl-row button{min-width:48px;padding:8px 10px}
+.qm-font-ctl-val{min-width:44px;text-align:center;font-size:.85rem;font-weight:700}
+.qm-tafsir-summary,.qm-asbab{margin:12px 0;padding:10px 12px;border:1px solid var(--hm-border);border-radius:12px;background:var(--hm-surface-2)}
+.qm-tafsir-summary h4,.qm-asbab h4{margin:0 0 6px}
+[data-theme="dark"] .qm-tafsir-summary,[data-theme="dark"] .qm-asbab{background:var(--hm-surface,#16231F);border-color:var(--hm-border,rgba(255,255,255,.16))}

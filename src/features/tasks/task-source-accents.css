@@ -13,15 +13,15 @@
 
 [data-source-kind="weekly"],
 [data-source-kind="monthly"] {
-  --task-src-accent: #7C5A33;
-  --task-src-soft: rgba(124, 90, 51, 0.10);
-  --task-src-text: #5E4121;
+  --task-src-accent: #195E84;
+  --task-src-soft: rgba(25, 94, 132, 0.11);
+  --task-src-text: #144D6D;
 }
 
 [data-source-kind="goal"] {
-  --task-src-accent: #B87B1E;
-  --task-src-soft: rgba(184, 123, 30, 0.12);
-  --task-src-text: #8F5C10;
+  --task-src-accent: #0E6B50;
+  --task-src-soft: rgba(14, 107, 80, 0.11);
+  --task-src-text: #0A5640;
 }
 
 [data-source-kind="wird"] {
@@ -45,15 +45,15 @@ html[data-theme="dark"] [data-source-kind="daily"] {
 
 html[data-theme="dark"] [data-source-kind="weekly"],
 html[data-theme="dark"] [data-source-kind="monthly"] {
-  --task-src-accent: #CFA777;
-  --task-src-soft: rgba(207, 167, 119, 0.15);
-  --task-src-text: #E8C9A1;
+  --task-src-accent: #4DA3D9;
+  --task-src-soft: rgba(77, 163, 217, 0.16);
+  --task-src-text: #8ECBF2;
 }
 
 html[data-theme="dark"] [data-source-kind="goal"] {
-  --task-src-accent: #E2B156;
-  --task-src-soft: rgba(226, 177, 86, 0.15);
-  --task-src-text: #F0CD87;
+  --task-src-accent: #42C19A;
+  --task-src-soft: rgba(66, 193, 154, 0.16);
+  --task-src-text: #85DFC2;
 }
 
 html[data-theme="dark"] [data-source-kind="wird"] {

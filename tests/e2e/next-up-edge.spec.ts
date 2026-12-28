@@ -4,6 +4,10 @@ test.use({ viewport: { width: 390, height: 844 }, timezoneId: 'Africa/Cairo' });
 
 type Row = { id: string; title: string; time: string; date: string; done?: boolean; period?: string };
 const seedRows = (rows: Row[]) => {
+  // Mark the device as already migrated so the one-time seed-cleanup sweep does not wipe the fixture.
+  localStorage.setItem('seed_cleanup_v1_done', 'true');
+  localStorage.setItem('seed_cleanup_tracks_v2_done', 'true');
+  localStorage.setItem('clean_slate_v3_done', 'true');
   const tasks = rows.map(r => ({ id: r.id, title: r.title, period: r.period ?? 'daily', done: Boolean(r.done), optional: false }));
   const taskSchedules: Record<string, unknown> = {};
   for (const r of rows) if (r.time) taskSchedules[r.id] = { title: r.title, sourceLabel: 'يومي مع الله', initialDate: r.date, initialTime: r.time, confirmedDate: r.date, confirmedTime: r.time, notifyEnabled: true };
@@ -16,7 +20,8 @@ async function open(page: import('@playwright/test').Page, at: string, rows: Row
   // Seed before the app boots: seeding after load and reloading raced with the app's own state flush on unload.
   await page.addInitScript(seedRows, rows);
   await page.goto('/');
-  await page.locator('.home-today-list').click();
+  // The agenda card navigates from its title button; the card body click lands on a task row.
+  await page.getByRole('button', {name: 'أجندة اليوم'}).first().click();
   await expect(page.locator('.today-task-card').first()).toBeVisible();
 }
 

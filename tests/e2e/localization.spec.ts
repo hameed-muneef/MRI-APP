@@ -26,7 +26,9 @@ test.describe('Arabic <-> English Localization & RTL/LTR Switching', () => {
     await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
     await expect(page.locator('[data-testid="language-toggle"]')).toHaveText('ع');
-    await expect(page.locator('.topbar-brand-name')).toContainText('الرَّبَّانِيُّون');
+    // The brand is transliterated in English: data-no-translate keeps it Latin inside an LTR page,
+    // so the same brand reads «الرَّبَّانِيُّون» in Arabic and «Al-Rabbaniyyun» in English.
+    await expect(page.locator('.topbar-brand-name')).toContainText('Al-Rabbaniyyun');
 
     // Sacred Quranic Ayah stays Arabic RTL
     const ayah = page.locator('.hero-ayah-text');

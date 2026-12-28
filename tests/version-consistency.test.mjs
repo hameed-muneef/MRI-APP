@@ -21,7 +21,7 @@ test('versionCode رقم صحيح ومتزايد', () => {
 });
 
 test('شاشات الإعدادات تعرض إصدار التطبيق من المصدر المشترك', () => {
-  for (const path of ['src/views/SettingsView.tsx', 'src/features/settings/SettingsView.tsx']) {
+  for (const path of ['src/features/settings/SettingsView.tsx']) {
     const source = readFileSync(join(root, path), 'utf8');
     const label = source.match(/<span ref=\{versionRef\}[^>]*>([\s\S]*?)<\/span>/)?.[1];
     assert.ok(label?.includes('__APP_VERSION__'), path);

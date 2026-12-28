@@ -585,8 +585,9 @@ export default function HadithLibrary({collectionKey, mode, state, onState, noti
                     <button type="button" className="soft-btn" onClick={() => reviewHadithPassage(passage, 2)}>{isEn ? 'Needs Review' : 'أحتاج مراجعة'}</button>
                     <button type="button" className="soft-btn" onClick={() => reviewHadithPassage(passage, 3)}>{isEn ? 'Hard' : 'تذكرت بصعوبة'}</button>
                     <button type="button" className="soft-btn" onClick={() => reviewHadithPassage(passage, 4)}>{isEn ? 'Good' : 'حفظ جيد'}</button>
-                    <button type="button" className="primary" onClick={() => reviewHadithPassage(passage, 5)}><Check size={15}/> {isEn ? 'Mastered' : 'متقن'}</button>
+                    <button type="button" className="primary" onClick={() => reviewHadithPassage(passage, 5)}><Check size={15}/> {isEn ? 'Solid recall' : 'حفظ متين'}</button>
                   </div>
+                  <p className="muted small">{isEn ? 'A hadith only reads as "Mastered" after spaced reviews at 1, 3, 7, 14 and 30 days.' : 'لا يظهر الحديث «متقنًا» إلا بعد مراجعات متباعدة بعد 1 و3 و7 و14 و30 يومًا.'}</p>
                 </li>;
               })}
             </ul>

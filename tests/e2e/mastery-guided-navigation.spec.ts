@@ -65,13 +65,13 @@ for(const theme of ['light','dark'])for(const width of [320,390,1280])test(`guid
  await expect(ui.getByLabel('القارئ',{exact:true})).toBeVisible();
  await ui.locator('h2').scrollIntoViewIfNeeded();await page.screenshot({path:shot(`guided-session-${theme}-${width}.png`)});
  await ui.getByRole('button',{name:'التالي: افهم',exact:true}).click();await expect(ui.locator('.qm-guidance')).toContainText('اقرأ الآيات');
- await ui.getByRole('button',{name:'التالي: احفظ',exact:true}).click();
+ await ui.getByRole('button',{name:'التالي: اقرأ وكرّر',exact:true}).click();
  await ui.getByRole('button',{name:'اختبار استرجاع كامل',exact:true}).click();await expect(ui.getByRole('status').filter({hasText:'المخفي: ١، ٢، ٣'})).toBeVisible();
  await expect(ui.locator('.qm-w.is-hidden').first()).toBeVisible();
  expect(await ui.locator('.qm-w.is-hidden .qm-w-text').first().evaluate(e=>getComputedStyle(e).webkitTextFillColor)).toMatch(/rgba\(0, 0, 0, 0\)|transparent/);
  await ui.getByRole('button',{name:'رجوع وحفظ الموضع',exact:true}).click();await expect(page.locator('.quran-section-grid')).toBeVisible();
  await page.reload();await page.locator('.mobile-nav button').filter({hasText:'القرآن'}).first().click();await page.locator('[data-quran-tab="hifz"]').click();await page.locator('.hf-plans-row').click();await page.locator('[data-hifz-detailed]').click();
- await ui.getByRole('button',{name:/استئناف/}).click();await expect(ui.locator('h2')).toHaveText('احفظ');
+ await ui.getByRole('button',{name:/استئناف/}).click();await expect(ui.locator('h2')).toHaveText('اقرأ وكرّر');
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 });
 

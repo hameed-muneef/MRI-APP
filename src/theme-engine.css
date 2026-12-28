@@ -437,7 +437,7 @@ html[data-theme="dark"] #root .app .wide-card[data-section]:hover {
    quiet per-card tint, tied to the daily rhythm (the muted sage of the
    «يومي مع الله» card) instead of the flat blue card. */
 html[data-theme="dark"] #root .app .home-next-card,
-html[data-theme="dark"] #root .app .home-today-entry {
+html[data-theme="dark"] #root .app .home-today-entry:not(.home-shortcut-card) {
   background: linear-gradient(
       165deg,
       color-mix(in srgb, #8e978d 24%, var(--surface-card)) 0%,
@@ -448,7 +448,7 @@ html[data-theme="dark"] #root .app .home-today-entry {
 }
 
 html[data-theme="dark"] #root .app .home-next-card .home-next-icon,
-html[data-theme="dark"] #root .app .home-today-entry svg {
+html[data-theme="dark"] #root .app .home-today-entry:not(.home-shortcut-card) svg {
   background: color-mix(in srgb, #8e978d 28%, var(--surface-nested)) !important;
   border-color: color-mix(in srgb, #8e978d 36%, var(--border-subtle)) !important;
   color: #adb3ac !important;

@@ -1,5 +1,19 @@
 import {useEffect, useMemo, useState} from 'react';
-import {ArrowLeft, ArrowRight, Check, ChevronLeft, ChevronRight, Compass, Lock, RotateCcw} from 'lucide-react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  CalendarDays,
+  Check,
+  CheckCircle2,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  ChevronUp,
+  Compass,
+  Lock,
+  RotateCcw,
+  Undo2,
+} from 'lucide-react';
 import {
   type MuhasabahLocalData,
   type TrackDayMark,
@@ -10,13 +24,14 @@ import {
   subscribeMuhasabahData,
   toggleMuhasabahTrackDay,
 } from './muhasabah-store';
+import {partitionBridgeTracks, type TracksBridgeVariant} from './tracks-bridge-model';
 import {useLocale} from '../../i18n/locale';
 import {toLatinDigits} from '../../lib/ui-numbers';
 import './tracks-bridge.css';
 
 type Props = {
   todayKey: string;
-  variant?: 'home' | 'agenda';
+  variant?: TracksBridgeVariant;
   onOpenReflection?: () => void;
   notify?: (message: string) => void;
 };
@@ -33,6 +48,7 @@ export default function ActiveTracksBridgeCard({
   const DirArrow = isEn ? ArrowRight : ArrowLeft;
 
   const [data, setData] = useState<MuhasabahLocalData>(() => loadMuhasabahData());
+  const [showLogged, setShowLogged] = useState(false);
 
   useEffect(() => {
     setData(loadMuhasabahData());
@@ -41,21 +57,42 @@ export default function ActiveTracksBridgeCard({
     });
   }, []);
 
+  // Collapse the "logged today" drawer automatically when a new day starts
+  useEffect(() => {
+    setShowLogged(false);
+  }, [todayKey]);
+
   const activeTracks = useMemo(
     () => getActiveTracksForDate(data, todayKey),
     [data, todayKey],
   );
 
+  const partition = useMemo(
+    () => partitionBridgeTracks(activeTracks, todayKey, variant),
+    [activeTracks, todayKey, variant],
+  );
+
+  useEffect(() => {
+    if (partition.loggedTracks.length === 0 && showLogged) {
+      setShowLogged(false);
+    }
+  }, [partition.loggedTracks.length, showLogged]);
+
+  useEffect(() => {
+    if (partition.allLogged) {
+      setShowLogged(false);
+    }
+  }, [partition.allLogged]);
+
   if (activeTracks.length === 0) return null;
 
-  const loggedTodayCount = activeTracks.filter(t => Boolean(t.marks[todayKey])).length;
-  const visibleTracks = variant === 'home' ? activeTracks.slice(0, 2) : activeTracks;
-  const remainingCount = activeTracks.length - visibleTracks.length;
+  const loggedTodayCount = partition.loggedTracks.length;
 
-  const openTracksTab = () => {
+  const openTracksDays = (expandTarget: string = 'all') => {
     if (!onOpenReflection) return;
     try {
       window.sessionStorage.setItem('rb_reflect_initial_tab', 'tracks');
+      window.sessionStorage.setItem('rb_reflect_expand_days', expandTarget);
     } catch { /* ignore */ }
     onOpenReflection();
   };
@@ -77,26 +114,151 @@ export default function ActiveTracksBridgeCard({
       } else {
         notify(
           isEn
-            ? `Logged today’s commitment for "${displayTitle}"`
-            : `تم تسجيل التزامك اليوم في «${displayTitle}»`,
+            ? `Logged "${displayTitle}" — saved in your days`
+            : `تم تسجيل التزامك في «${displayTitle}» — حُفظ في الأيام`,
         );
       }
     } else if (result.nextMark === 'repented') {
       notify(
         isEn
-          ? 'Logged repentance & renewal — keep going gently'
-          : 'تم تسجيل التوبة والتجديد — واصل المسير برفق',
+          ? 'Logged repentance & renewal — saved in your days'
+          : 'تم تسجيل التوبة والتجديد — حُفظ في الأيام',
       );
     } else {
-      notify(isEn ? 'Cleared today’s mark' : 'تم إلغاء تسجيل اليوم');
+      notify(isEn ? 'Returned track to today’s list' : 'أُعيد المسار لقائمة اليوم');
     }
   };
+
+  const renderLoggedDrawerList = () => (
+    <ul className="tracks-bridge-logged-list" data-tracks-logged-list="">
+      {partition.loggedTracks.map(track => {
+        const stats = computeTrackStats(track, todayKey);
+        const todayMark = track.marks[todayKey] ?? 'done';
+        const isMasked = data.hidePrivateTracks && track.kind === 'takhliyah';
+        const displayTitle = getTrackDisplayTitle(track, data.hidePrivateTracks, locale);
+        const statusText =
+          todayMark === 'done'
+            ? (isEn ? 'Kept it' : 'التزمت')
+            : (isEn ? 'Repented' : 'تُبت');
+
+        return (
+          <li
+            key={track.id}
+            className={`tracks-bridge-logged-item is-mark-${todayMark}`}
+            data-track-id={track.id}
+            data-track-mark={todayMark}
+          >
+            <div className="tracks-bridge-logged-main">
+              <span className={`tracks-bridge-logged-mark is-${todayMark}`} aria-hidden="true">
+                {todayMark === 'done' ? <Check size={14} /> : <RotateCcw size={13} />}
+              </span>
+              <div className="tracks-bridge-logged-text">
+                <div className="tracks-bridge-logged-title">
+                  {isMasked && <Lock size={12} className="tracks-bridge-lock" aria-hidden="true" />}
+                  <span data-no-translate="true">{displayTitle}</span>
+                </div>
+                <div className="tracks-bridge-logged-meta">
+                  <span className={`tracks-bridge-logged-status is-${todayMark}`}>{statusText}</span>
+                  <span aria-hidden="true">·</span>
+                  <span>
+                    {toLatinDigits(stats.doneCount)}/{toLatinDigits(track.targetDays)} ({toLatinDigits(stats.percent)}%)
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div className="tracks-bridge-logged-actions">
+              {onOpenReflection && (
+                <button
+                  type="button"
+                  className="tracks-bridge-days-btn"
+                  onClick={() => openTracksDays(track.id)}
+                  aria-label={isEn ? `View days for ${displayTitle}` : `عرض أيام «${displayTitle}»`}
+                >
+                  <CalendarDays size={13} aria-hidden="true" />
+                  <span>{isEn ? 'Days' : 'الأيام'}</span>
+                </button>
+              )}
+              <button
+                type="button"
+                className="tracks-bridge-undo-btn"
+                data-track-action="undo"
+                onClick={() => handleToggle(track.id, todayMark)}
+                aria-label={isEn ? `Undo today’s mark for ${displayTitle}` : `تراجع عن تسجيل اليوم لمسار «${displayTitle}»`}
+              >
+                <Undo2 size={13} aria-hidden="true" />
+                <span>{isEn ? 'Undo' : 'تراجع'}</span>
+              </button>
+            </div>
+          </li>
+        );
+      })}
+    </ul>
+  );
+
+  if (partition.allLogged) {
+    return (
+      <section
+        className={`tracks-bridge-card is-${variant} is-all-logged`}
+        aria-label={isEn ? 'Today’s growth tracks completed' : 'أُنجزت مسارات التغيير اليوم'}
+        data-tracks-bridge={variant}
+        data-tracks-all-logged="true"
+      >
+        <header className="tracks-bridge-head">
+          <div className="tracks-bridge-title-group">
+            <span className="tracks-bridge-icon is-complete" aria-hidden="true">
+              <CheckCircle2 size={19} />
+            </span>
+            <div className="tracks-bridge-heading">
+              <strong>
+                {partition.allDone
+                  ? (isEn ? 'All tracks kept today, Alhamdulillah' : 'أتممت مساراتك اليوم بحمد الله')
+                  : (isEn ? 'All tracks logged today' : 'سجّلت جميع مساراتك اليوم')}
+              </strong>
+              <span className="tracks-bridge-tally">
+                {isEn
+                  ? `${loggedTodayCount}/${activeTracks.length} · Saved in your days`
+                  : `${toLatinDigits(loggedTodayCount)}/${toLatinDigits(activeTracks.length)} · محفوظة في سجل الأيام`}
+              </span>
+            </div>
+          </div>
+        </header>
+
+        <div className="tracks-bridge-done-actions">
+          {onOpenReflection && (
+            <button
+              type="button"
+              className="tracks-bridge-done-link"
+              data-track-action="open-days"
+              onClick={() => openTracksDays('all')}
+            >
+              <CalendarDays size={15} aria-hidden="true" />
+              <span>{isEn ? 'View in days' : 'عرض في الأيام'}</span>
+            </button>
+          )}
+          <button
+            type="button"
+            className="tracks-bridge-done-toggle"
+            data-track-action="toggle-logged"
+            aria-expanded={showLogged}
+            onClick={() => setShowLogged(prev => !prev)}
+          >
+            <span>{showLogged ? (isEn ? 'Hide' : 'إخفاء') : (isEn ? 'Review / Undo' : 'تعديل / تراجع')}</span>
+            {showLogged ? <ChevronUp size={15} aria-hidden="true" /> : <ChevronDown size={15} aria-hidden="true" />}
+          </button>
+        </div>
+
+        {showLogged && renderLoggedDrawerList()}
+      </section>
+    );
+  }
 
   return (
     <section
       className={`tracks-bridge-card is-${variant}`}
       aria-label={isEn ? 'Today’s growth tracks' : 'مسارات التغيير اليوم'}
       data-tracks-bridge={variant}
+      data-tracks-all-logged="false"
     >
       <header className="tracks-bridge-head">
         <div className="tracks-bridge-title-group">
@@ -116,18 +278,17 @@ export default function ActiveTracksBridgeCard({
           <button
             type="button"
             className="tracks-bridge-open-btn"
-            onClick={onOpenReflection}
+            onClick={() => openTracksDays('all')}
           >
-            <span>{isEn ? 'Self-Reflection' : 'حاسب نفسك'}</span>
+            <span>{isEn ? 'Days & Tracks' : 'الأيام والمسارات'}</span>
             <DirChevron size={15} aria-hidden="true" />
           </button>
         )}
       </header>
 
       <ul className="tracks-bridge-list">
-        {visibleTracks.map(track => {
+        {partition.visiblePendingTracks.map(track => {
           const stats = computeTrackStats(track, todayKey);
-          const todayMark = track.marks[todayKey] ?? null;
           const isMasked = data.hidePrivateTracks && track.kind === 'takhliyah';
           const displayTitle = getTrackDisplayTitle(track, data.hidePrivateTracks, locale);
           const kindLabel =
@@ -142,9 +303,9 @@ export default function ActiveTracksBridgeCard({
           return (
             <li
               key={track.id}
-              className={`tracks-bridge-row is-${track.kind}${todayMark ? ` is-marked-${todayMark}` : ''}`}
+              className={`tracks-bridge-row is-${track.kind}`}
               data-track-id={track.id}
-              data-track-mark={todayMark ?? 'none'}
+              data-track-mark="none"
             >
               <div className="tracks-bridge-info">
                 <div className="tracks-bridge-row-title">
@@ -185,8 +346,8 @@ export default function ActiveTracksBridgeCard({
               <div className="tracks-bridge-actions">
                 <button
                   type="button"
-                  className={`tracks-bridge-btn is-done${todayMark === 'done' ? ' is-active' : ''}`}
-                  aria-pressed={todayMark === 'done'}
+                  className="tracks-bridge-btn is-done"
+                  aria-pressed={false}
                   data-track-action="done"
                   onClick={() => handleToggle(track.id, 'done')}
                 >
@@ -195,8 +356,8 @@ export default function ActiveTracksBridgeCard({
                 </button>
                 <button
                   type="button"
-                  className={`tracks-bridge-btn is-repented${todayMark === 'repented' ? ' is-active' : ''}`}
-                  aria-pressed={todayMark === 'repented'}
+                  className="tracks-bridge-btn is-repented"
+                  aria-pressed={false}
                   data-track-action="repented"
                   onClick={() => handleToggle(track.id, 'repented')}
                 >
@@ -209,19 +370,50 @@ export default function ActiveTracksBridgeCard({
         })}
       </ul>
 
-      {remainingCount > 0 && onOpenReflection && (
+      {partition.remainingPendingCount > 0 && onOpenReflection && (
         <button
           type="button"
           className="tracks-bridge-more-btn"
-          onClick={openTracksTab}
+          onClick={() => openTracksDays('all')}
         >
           <span>
             {isEn
-              ? `More tracks (+${remainingCount})`
-              : `بقية المسارات (+${toLatinDigits(remainingCount)})`}
+              ? `More tracks (+${partition.remainingPendingCount})`
+              : `بقية المسارات (+${toLatinDigits(partition.remainingPendingCount)})`}
           </span>
           <DirArrow size={15} aria-hidden="true" />
         </button>
+      )}
+
+      {loggedTodayCount > 0 && (
+        <div className="tracks-bridge-logged-section">
+          <button
+            type="button"
+            className="tracks-bridge-logged-toggle"
+            data-track-action="toggle-logged"
+            aria-expanded={showLogged}
+            onClick={() => setShowLogged(prev => !prev)}
+          >
+            <span className="tracks-bridge-logged-toggle-lead">
+              <CheckCircle2 size={15} aria-hidden="true" />
+              <span>
+                {partition.allDone
+                  ? (isEn
+                    ? `Done today (${loggedTodayCount})`
+                    : `تم اليوم (${toLatinDigits(loggedTodayCount)})`)
+                  : (isEn
+                    ? `Logged today (${loggedTodayCount})`
+                    : `سُجّل اليوم (${toLatinDigits(loggedTodayCount)})`)}
+              </span>
+            </span>
+            <span className="tracks-bridge-logged-toggle-tail">
+              <span>{showLogged ? (isEn ? 'Hide' : 'إخفاء') : (isEn ? 'Show / Undo' : 'عرض / تراجع')}</span>
+              {showLogged ? <ChevronUp size={15} aria-hidden="true" /> : <ChevronDown size={15} aria-hidden="true" />}
+            </span>
+          </button>
+
+          {showLogged && renderLoggedDrawerList()}
+        </div>
       )}
     </section>
   );

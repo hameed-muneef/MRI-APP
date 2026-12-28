@@ -2,7 +2,7 @@
 // التذييل، وشريط عدم الاتصال، والرسائل القصيرة. تُستقبل ككائن واحد بدل عشرات
 // الـprops، والمحتوى يُمرَّر كأبناء. لا منطق هنا: عرض فقط.
 import {useEffect, useRef, useState, type ReactNode} from 'react';
-import {ArrowRight, Check, CreditCard, Settings2, ShieldCheck, UserRound, WifiOff} from 'lucide-react';
+import {ArrowRight, Check, CreditCard, Settings, ShieldCheck, UserRound, WifiOff} from 'lucide-react';
 import {AppearanceToggle} from '../../AppearanceToggle';
 import {LanguageToggle} from '../../i18n/LanguageToggle';
 import {useT} from '../../i18n/locale';
@@ -110,7 +110,7 @@ export function AppShell({shell, canRenderView: _canRenderView, children}: {shel
             </button>
           )}
           <button onClick={() => navigate('settings')}>
-            <Settings2 size={18} /> {t('nav.settings')}
+            <Settings size={18} /> {t('nav.settings')}
           </button>
           {!LOCAL_ONLY && (
             <button
@@ -214,7 +214,7 @@ export function AppShell({shell, canRenderView: _canRenderView, children}: {shel
                 aria-current={view === 'settings' ? 'page' : undefined}
                 onClick={() => navigate('settings')}
               >
-                <Settings2 size={18} aria-hidden="true" />
+                <Settings size={18} aria-hidden="true" />
               </button>
             </div>
           </div>

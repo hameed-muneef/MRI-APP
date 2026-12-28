@@ -13,6 +13,7 @@ import {
 } from '../notifications/local-inbox';
 import {syncDeliveredNativeNotifications} from '../notifications/native-history';
 import {notificationCenterVisibility} from '../notifications/center-visibility';
+import {filterUnread} from '../notifications/notification-view';
 import '../notifications.css';
 import {useBackHandler} from '../navigation/useBackHandler';
 import {useScrollLock} from '../navigation/useScrollLock';
@@ -40,11 +41,13 @@ const getCategories=(locale:Locale):[NotificationCategory|'all',string][] => loc
 const viewLabelsAr:Record<string,string>={
   home:'الرئيسية',day:'حياتي مع الله',tasks:'الأجندة',week:'أسبوعي مع الله',month:'شهري مع الله',
   goals:'المؤمن القوي',reflect:'محاسبة النفس',wird:'زكِّ نفسك',profile:'حسابي',settings:'الإعدادات',
+  coach:'المدرّب الذكي',
   quran:'القرآن والسنة',haramain:'من الحرمين الشريفين',qibla:'اتجاه القبلة',mosques:'المساجد القريبة',
 };
 const viewLabelsEn:Record<string,string>={
   home:'Home',day:'Daily Life',tasks:'Agenda',week:'Weekly Planner',month:'Monthly Planner',
   goals:'Strong Believer',reflect:'Self-Reflection',wird:'Daily Adhkar',profile:'Profile',settings:'Settings',
+  coach:'Smart Coach',
   quran:'Quran & Sunnah',haramain:'Haramain Live',qibla:'Qibla Direction',mosques:'Nearby Mosques',
 };
 const targetLabel=(link:string,locale:Locale)=>(locale==='en'?viewLabelsEn:viewLabelsAr)[link];
@@ -253,11 +256,12 @@ export default function NotificationCenter({user,profile,onNavigate}:Props){
   },[open]);
 
   const visibleItems=useMemo(()=>{
-    if(!legacy)return items.map(row=>isExpired(row,nowMs)?{...row,read_at:row.read_at??new Date(nowMs).toISOString()}:row);
-    return items.filter(row=>
-      (category==='all'||(row.notification_category??categoryOf(row.notification_kind))===category)
-      &&(!unreadOnly||!row.read_at)
-    );
+    const rows=items.map(row=>legacy?row:(isExpired(row,nowMs)?{...row,read_at:row.read_at??new Date(nowMs).toISOString()}:row));
+    const byCategory=legacy
+      ?rows.filter(row=>(category==='all'||(row.notification_category??categoryOf(row.notification_kind))===category))
+      :rows;
+    // «غير المقروء فقط» يصفّي ما على الشاشة أيضًا، لا الخادم وحده عند التحميل.
+    return filterUnread(byCategory,unreadOnly);
   },[items,legacy,category,unreadOnly,nowMs]);
 
   const pickCategory=(next:NotificationCategory|'all')=>{
@@ -339,8 +343,8 @@ export default function NotificationCenter({user,profile,onNavigate}:Props){
       </header>
       {preferencesOff?<div className="notif-state" role="status">
         <Bell size={18}/>
-        <span>{isEn?'Notifications are paused in Settings. You can re-enable them anytime.':'الإشعارات متوقفة من الإعدادات، فلا تصل تنبيهات جديدة. يمكنك تفعيلها من إعدادات الإشعارات.'}</span>
-        <button type="button" className="soft-btn" onClick={()=>{setOpen(false);onNavigate('settings')}}>{isEn?'Open Notification Settings':'فتح إعدادات الإشعارات'}</button>
+        <span>{isEn?'In-app notifications are off in your account settings, so nothing new appears here. Notifications from your phone or browser are not affected.':'الإشعارات داخل المنصة متوقفة من إعدادات حسابك، فلا يظهر هنا تنبيه جديد. إشعارات الهاتف أو المتصفح لا تتأثر بذلك.'}</span>
+        <button type="button" className="soft-btn" onClick={()=>{setOpen(false);onNavigate('profile')}}>{isEn?'Open Account Settings':'فتح إعدادات الحساب'}</button>
       </div>:<>
       {confirmClear&&(
         <div className="notif-confirm" role="alertdialog" aria-label={isEn?'Confirm clearing all notifications':'تأكيد حذف جميع الإشعارات'}>

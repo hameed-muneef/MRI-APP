@@ -13,9 +13,11 @@ type Props = {
   state: QuranLearningState;
   onState: (next: QuranLearningState) => void;
   notify: (text: string) => void;
+  /** يفتح مسار إنشاء خطة الحفظ الحقيقي (شاشة الحفظ ومصحفها) بدل زر ميّت. */
+  onCreatePlan: () => void;
 };
 
-export default function QuranRevision({asset, state, onState, notify}: Props) {
+export default function QuranRevision({asset, state, onState, notify, onCreatePlan}: Props) {
   const isEn = useLocale() === 'en';
   const [selected, setSelected] = useState<string | null>(null);
   const passes = useMemo(() => state.passages.filter(passage => passage.contentType === 'quran' && (passage.reviewCount > 0 || passage.state !== 'new')), [state.passages]);
@@ -165,7 +167,7 @@ export default function QuranRevision({asset, state, onState, notify}: Props) {
         <strong>{isEn ? 'Create a Hifz Plan' : 'أنشئ خطة حفظ'}</strong>
         <p>{isEn ? 'Start memorizing short passages and retain them with spaced revision.' : 'ابدأ بحفظ مقاطع قصيرة وتابعها بنظام المراجعة المتباعدة.'}</p>
       </div>
-      <button className="primary rev-cta-btn">{isEn ? 'Create Hifz Plan' : 'إنشاء خطة حفظ'}</button>
+      <button type="button" className="primary rev-cta-btn" onClick={onCreatePlan}>{isEn ? 'Create Hifz Plan' : 'إنشاء خطة حفظ'}</button>
     </section>}
 
     {active ? <section className="panel">

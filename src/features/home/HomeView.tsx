@@ -1,68 +1,54 @@
 import {
-  Trophy,
-  BookOpen,
-  BookMarked,
-  CalendarDays,
-  CalendarRange,
-  Heart,
-  Shield,
-  ChevronLeft,
-  ChevronRight,
   ArrowLeft,
   ArrowRight,
-  ShieldCheck,
+  BookMarked,
+  BookOpen,
+  CalendarCheck2,
+  CalendarDays,
+  CalendarRange,
+  CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
+  Compass,
+  Heart,
   MonitorPlay,
-  Check,
+  Shield,
+  ShieldCheck,
   Sparkles,
+  Sun,
   Volume2,
   VolumeX,
-  Sun,
-  Plus,
 } from 'lucide-react';
+import {useEffect, useMemo, useRef, useState} from 'react';
 import {type Task, type TaskSchedule, type View, type Wird} from '../../app-state';
 import type {AchievementEntry} from '../../achievement/log';
-import {goalStepCompletionKey, goalSteps, type Goal} from '../../goal-plan';
+import type {Goal} from '../../goal-plan';
 import type {CourseCoach} from '../../coach/course';
 import type {WirdWithCoach} from '../../coach/habit';
-import type {NeglectedGoalAlert, OverdueTaskAlert, ReflectionNote, SeasonalPrompt} from '../../coach/motivator';
-import type {CoachSettings} from '../../coach/types';
-import {notifyNativePrefsChanged} from '../../notifications/native-prayer-scheduler';
+import type {ReflectionNote} from '../../coach/motivator';
+import {resolveHijriOffset, type CoachSettings} from '../../coach/types';
 import type {MemorizationPassage} from '../../quran/types';
 import {everyAyahUrl} from '../../quran/ayah-audio';
 import {type PrayerLocation} from '../../prayer-location';
 import {hijriDate} from '../../hijri';
 import HomeDashboard from './HomeDashboard.tsx';
-import {goalStepsForHome, nearestTasks, planStepsToday, wirdsForHome, type HomeTask} from '../../home-tasks';
-import {orderTodayAgendaItems} from '../tasks/agenda-order';
-import {resolveTaskSourceKind} from '../tasks/task-source-style';
-import '../tasks/task-source-accents.css';
-import {lazy, Suspense, useEffect, useRef, useState} from 'react';
-const SmartCoachCard = lazy(() => import('../../coach/SmartCoachCard'));
 import type {DayPlan} from '../../DayPlanner';
 import {localDateKey, type DayRecords} from '../../day-tracking';
 import {type SectionId} from '../../section-theme';
-import {isTaskDone, markTaskDone} from '../../task-periods';
+import {isTaskDone} from '../../task-periods';
 import {dailyAyah} from './daily-ayah';
-import {useLocale, type Locale} from '../../i18n/locale';
+import {useLocale} from '../../i18n/locale';
 import {surahNameEn} from '../../i18n/surah-names-en';
-import {builtinTitle} from '../../i18n/builtin-labels';
-import ActiveTracksBridgeCard from '../reflection/ActiveTracksBridgeCard';
+import {toLatinDigits} from '../../lib/ui-numbers';
+import {
+  type MuhasabahLocalData,
+  getActiveTracksForDate,
+  loadMuhasabahData,
+  subscribeMuhasabahData,
+} from '../reflection/muhasabah-store';
+import {partitionBridgeTracks} from '../reflection/tracks-bridge-model';
+import HomeAzkarCard from './HomeAzkarCard';
 import './home-calm.css';
-
-const agendaTimeFmtAr = new Intl.DateTimeFormat('ar-EG-u-nu-latn', {hour: 'numeric', minute: '2-digit'});
-const agendaTimeFmtEn = new Intl.DateTimeFormat('en-US', {hour: 'numeric', minute: '2-digit'});
-const dayFmtAr = new Intl.DateTimeFormat('ar-EG-u-nu-latn', {day: 'numeric', month: 'short'});
-const dayFmtEn = new Intl.DateTimeFormat('en-US', {day: 'numeric', month: 'short'});
-
-function homeTaskWhen(date: string, overdue: boolean, todayKey: string, tomorrowKey: string, locale: Locale): string {
-  const isEn = locale === 'en';
-  const day = date === todayKey
-    ? (isEn ? 'Today' : 'اليوم')
-    : date === tomorrowKey
-      ? (isEn ? 'Tomorrow' : 'غدًا')
-      : (isEn ? dayFmtEn : dayFmtAr).format(new Date(`${date}T12:00:00`));
-  return `${overdue ? (isEn ? 'Overdue · ' : 'متأخرة · ') : ''}${day}`;
-}
 
 const pathways: Array<{
   id: 'day' | 'week' | 'goals' | 'coach';
@@ -77,8 +63,18 @@ const pathways: Array<{
   {id: 'coach', title: 'المدرّب الذكي', titleEn: 'Coach', section: 'daily', tone: 'coach'},
 ];
 
-const MINI_RING_R = 9;
+const MINI_RING_R = 8.5;
 const MINI_RING_C = 2 * Math.PI * MINI_RING_R;
+
+function formatPendingTracksLabel(count: number, isEn: boolean): string {
+  if (isEn) {
+    return count === 1 ? '1 track left today' : `${count} tracks left today`;
+  }
+  if (count === 1) return 'متبقي مسار واحد اليوم';
+  if (count === 2) return 'متبقي مساران اليوم';
+  if (count >= 3 && count <= 10) return `متبقي ${toLatinDigits(count)} مسارات اليوم`;
+  return `متبقي ${toLatinDigits(count)} مسارًا اليوم`;
+}
 
 export default function HomeView({
   navigate,
@@ -88,25 +84,11 @@ export default function HomeView({
   onPrayerLocation,
   currentDate,
   tasks = [],
-  taskSchedules = {},
-  onTaskSchedules,
-  onTasks,
-  onCompleteDayPlanStep,
-  onCompleteWird,
   dayPlan,
   dayRecords,
-  goals = [],
-  wirds = [],
-  reflections = [],
-  courseCoach,
   coachSettings,
-  onCoachSettings,
-  achievementLog = [],
-  quranPassages = [],
   notify,
-  onOpenQuran,
-  onUpdateGoal,
-  onUpdateWird,
+  onOpenAzkar,
 }: {
   goals?: Goal[];
   wirds?: Wird[];
@@ -132,6 +114,7 @@ export default function HomeView({
   onCompleteWird?: (wirdId: string) => void;
   notify?: (message: string) => void;
   onOpenQuran?: (surah?: number) => void;
+  onOpenAzkar?: (categoryId?: number) => void;
   onUpdateGoal?: (goal: Goal) => void;
   onUpdateWird?: (wird: WirdWithCoach) => void;
 }) {
@@ -139,11 +122,10 @@ export default function HomeView({
   const isEn = locale === 'en';
   const DirChevron = isEn ? ChevronRight : ChevronLeft;
   const DirArrow = isEn ? ArrowRight : ArrowLeft;
-  const agendaTimeFmt = isEn ? agendaTimeFmtEn : agendaTimeFmtAr;
 
   const dateObj = currentDate ? new Date(`${currentDate}T12:00:00`) : new Date();
   const ayah = dailyAyah(dateObj);
-  const hijri = hijriDate(dateObj, locale, coachSettings?.hijriOffsetDays ?? 0);
+  const hijri = hijriDate(dateObj, locale, resolveHijriOffset(coachSettings));
   const gregorian = new Intl.DateTimeFormat(isEn ? 'en-US' : 'ar-EG-u-nu-latn', {
     weekday: 'short',
     day: 'numeric',
@@ -154,10 +136,16 @@ export default function HomeView({
   const [ayahPlaying, setAyahPlaying] = useState(false);
   const ayahAudioRef = useRef<HTMLAudioElement | null>(null);
   const [clock, setClock] = useState(() => Date.now());
+  const [muhasabahData, setMuhasabahData] = useState<MuhasabahLocalData>(() => loadMuhasabahData());
 
   useEffect(() => {
     const id = window.setInterval(() => setClock(Date.now()), 20000);
     return () => window.clearInterval(id);
+  }, []);
+
+  useEffect(() => {
+    setMuhasabahData(loadMuhasabahData());
+    return subscribeMuhasabahData(incoming => setMuhasabahData(incoming));
   }, []);
 
   useEffect(() => {
@@ -202,7 +190,6 @@ export default function HomeView({
 
   const now = new Date(clock);
   const todayKey = localDateKey(now);
-  const tomorrowKey = localDateKey(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1));
   const doneStepIds = new Set(
     (dayRecords?.[todayKey]?.items ?? []).filter(item => item.status === 'done').map(item => item.id),
   );
@@ -221,124 +208,27 @@ export default function HomeView({
   const allTodayDone = hasTodayItems && todayDoneTotalCount >= todayTotalCount;
   const progressRatio = hasTodayItems ? Math.min(1, Math.max(0, todayDoneTotalCount / todayTotalCount)) : 0;
   const progressRingOffset = MINI_RING_C * (1 - progressRatio);
-  const progressBadgeText = hasTodayItems
-    ? (isEn ? `${todayDoneTotalCount}/${todayTotalCount} done` : `${todayDoneTotalCount}/${todayTotalCount} تم الإنجاز`)
-    : (isEn ? 'Overview' : 'الإنجاز');
+  const agendaProgressLabel = allTodayDone
+    ? (isEn ? `All done · ${todayDoneTotalCount}/${todayTotalCount}` : `أُنجزت · ${toLatinDigits(todayDoneTotalCount)}/${toLatinDigits(todayTotalCount)}`)
+    : (isEn ? `${todayDoneTotalCount}/${todayTotalCount} done` : `تم ${toLatinDigits(todayDoneTotalCount)} من ${toLatinDigits(todayTotalCount)}`);
 
-  const candidates = nearestTasks(tasks, taskSchedules, prayers, now, 60, [
-    ...planStepsToday(dayPlan, prayers, now, doneStepIds, taskSchedules),
-    ...goalStepsForHome(goals, taskSchedules, prayers, now),
-    ...wirdsForHome(wirds, tasks, taskSchedules, prayers, now),
-  ]);
-  const todayCands = candidates.filter(t => t.date === todayKey && !t.overdue);
-  const todayById = new Map(todayCands.map(t => [t.id, t]));
-  const ordered = orderTodayAgendaItems(todayCands.map(t => ({id: t.id, time: t.time})), now, 4);
-  const futureCands = candidates.filter(t => t.date > todayKey);
-  const pastDayCands = candidates.filter(t => t.overdue);
-  const allUpcomingTasks: (HomeTask & {live?: string; liveState?: string; missedToday?: boolean})[] = [
-    ...ordered.nextUp.map(r => ({...todayById.get(r.id)!, live: r.label, liveState: r.state})),
-    ...ordered.laterToday.map(r => ({...todayById.get(r.id)!, live: r.label, liveState: r.state})),
-    ...ordered.untimedIds.map(id => todayById.get(id)!),
-    ...futureCands,
-    ...ordered.missed.map(r => ({
-      ...todayById.get(r.id)!,
-      live: isEn ? `Missed · ${r.label}` : `فات وقتها · ${r.label}`,
-      liveState: 'missed',
-      missedToday: true,
-    })),
-    ...pastDayCands,
-  ];
-  const upcomingTasks = allUpcomingTasks.slice(0, 4);
-  const remainingAgendaCount = Math.max(0, allUpcomingTasks.length - upcomingTasks.length);
+  const activeTracks = useMemo(
+    () => getActiveTracksForDate(muhasabahData, todayKey),
+    [muhasabahData, todayKey],
+  );
+  const tracksPartition = useMemo(
+    () => partitionBridgeTracks(activeTracks, todayKey, 'home'),
+    [activeTracks, todayKey],
+  );
+  const tracksTotalCount = activeTracks.length;
+  const tracksLoggedCount = tracksPartition.loggedTracks.length;
+  const tracksPendingCount = tracksPartition.pendingTracks.length;
 
-  const handleAddSeasonalTask = (prompt: SeasonalPrompt) => {
-    if (!onTasks) return;
-    const title = isEn ? prompt.actionTaskTitleEn : prompt.actionTaskTitleAr;
-    if (tasks.some(t => t.title.trim() === prompt.actionTaskTitleAr || t.title.trim() === prompt.actionTaskTitleEn)) return;
-    const newTask: Task = {
-      id: `season:${prompt.id}:${todayKey}`,
-      title,
-      period: 'daily',
-      done: false,
-      optional: false,
-      scheduledDate: todayKey,
-      sourceLabel: isEn ? 'Blessed Season' : 'موسم طاعة',
-    };
-    onTasks([...tasks, newTask]);
-    notify?.(isEn ? `Added "${title}" to today’s tasks` : `أُضيفت «${title}» إلى مهام اليوم`);
-  };
-
-  const handleScheduleOverdueToday = (alert: OverdueTaskAlert) => {
-    if (!onTaskSchedules) return;
-    const existing = taskSchedules[alert.taskId];
-    onTaskSchedules({
-      ...taskSchedules,
-      [alert.taskId]: {
-        ...existing,
-        title: alert.title,
-        sourceLabel: alert.sourceLabel ?? existing?.sourceLabel ?? (isEn ? 'Daily Task' : 'مهمة يومية'),
-        initialDate: todayKey,
-        initialTime: alert.suggestedTime,
-        confirmedDate: todayKey,
-        confirmedTime: alert.suggestedTime,
-        notifyEnabled: true,
-      },
-    });
-    if (onTasks) {
-      onTasks(tasks.map(t => (t.id === alert.taskId ? {...t, scheduledDate: todayKey} : t)));
-    }
-    notifyNativePrefsChanged();
-    notify?.(
-      isEn
-        ? `Scheduled "${alert.title}" for today at ${alert.suggestedTime}`
-        : `تم تثبيت «${alert.title}» اليوم الساعة ${alert.suggestedTime}`,
-    );
-  };
-
-  const handlePullGoalStepToToday = (alert: NeglectedGoalAlert) => {
-    if (!onTasks) return;
-    if (tasks.some(t => t.title.trim() === alert.nextStepTitle.trim() && (!t.scheduledDate || t.scheduledDate === todayKey))) return;
-    const newTask: Task = {
-      id: `goal-pull:${alert.goalId}:${alert.nextStepId ?? 'step'}:${todayKey}`,
-      title: alert.nextStepTitle,
-      period: 'daily',
-      done: false,
-      optional: false,
-      scheduledDate: todayKey,
-      sourceLabel: alert.goalTitle,
-    };
-    onTasks([...tasks, newTask]);
-    notify?.(
-      isEn
-        ? `Added "${alert.nextStepTitle}" from "${alert.goalTitle}" to today`
-        : `أُضيفت «${alert.nextStepTitle}» من هدف «${alert.goalTitle}» إلى مهام اليوم`,
-    );
-  };
-
-  const handleCarryRemainingToTomorrow = (taskIds: string[], nextDateKey: string) => {
-    if (!onTasks || taskIds.length === 0) return;
-    const idSet = new Set(taskIds);
-    onTasks(tasks.map(t => (idSet.has(t.id) ? {...t, scheduledDate: nextDateKey} : t)));
-    if (onTaskSchedules) {
-      const nextSchedules = {...taskSchedules};
-      let touched = false;
-      for (const id of taskIds) {
-        const existing = nextSchedules[id];
-        if (existing) {
-          nextSchedules[id] = {...existing, initialDate: nextDateKey, confirmedDate: nextDateKey};
-          touched = true;
-        }
-      }
-      if (touched) {
-        onTaskSchedules(nextSchedules);
-        notifyNativePrefsChanged();
-      }
-    }
-    notify?.(
-      isEn
-        ? `Carried ${taskIds.length} remaining tasks to tomorrow`
-        : `تم ترحيل ${taskIds.length} مهام متبقية إلى الغد`,
-    );
+  const openTracksSection = () => {
+    try {
+      window.sessionStorage.setItem('rb_reflect_initial_tab', 'tracks');
+    } catch { /* ignore */ }
+    navigate('reflect');
   };
 
   return <>
@@ -394,40 +284,50 @@ export default function HomeView({
       navigate={navigate}
     />
 
-    {/* SECTION 3 — Unified Today's Progress & Agenda (All-in-One) */}
-    <section className="home-today-entry home-today-list home-unified-agenda" onClick={() => navigate('tasks')}>
-      <div className="hua-head">
+    {/* SECTION 3 — Clean 2-Card Gateway Row (Today’s Agenda & Growth Tracks) */}
+    <section
+      className="home-shortcuts-row"
+      aria-label={isEn ? 'Agenda and tracks shortcuts' : 'أجندة اليوم ومسارات التزكية'}
+    >
+      <article
+        className={`home-shortcut-card is-agenda home-today-entry home-today-list${allTodayDone ? ' is-complete' : ''}`}
+        onClick={() => navigate('tasks')}
+      >
+        <div className="hsc-top">
+          <span className="hsc-icon is-agenda" aria-hidden="true">
+            <CalendarCheck2 size={18}/>
+          </span>
+          <DirChevron size={16} className="hsc-chevron" aria-hidden="true"/>
+        </div>
+
         <button
           type="button"
-          className="home-tasks-head hua-title-btn"
+          className="hsc-title-btn"
           onClick={e => {
             e.stopPropagation();
             navigate('tasks');
           }}
         >
-          <span className="home-today-icon hua-trophy-chip" aria-hidden="true">
-            <Trophy size={17}/>
-          </span>
           <strong>{isEn ? 'Today’s Agenda' : 'أجندة اليوم'}</strong>
         </button>
 
-        <button
-          type="button"
-          className={`home-achievement-entry hua-progress-btn${hasTodayItems ? '' : ' is-quiet'}`}
-          data-section="journey"
-          data-view="achievement"
-          onClick={e => {
-            e.stopPropagation();
-            navigate('achievement');
-          }}
-        >
-          {hasTodayItems && (
+        {hasTodayItems ? (
+          <button
+            type="button"
+            className={`home-achievement-entry hua-progress-btn hsc-progress-row${allTodayDone ? ' is-done' : ''}`}
+            data-section="journey"
+            data-view="achievement"
+            onClick={e => {
+              e.stopPropagation();
+              navigate('achievement');
+            }}
+          >
             <span className="hua-mini-ring" aria-hidden="true">
               <svg viewBox="0 0 24 24">
                 <defs>
                   <linearGradient id="huaRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stopColor="var(--rb-ring-start, #1B4965)" />
-                    <stop offset="100%" stopColor="var(--rb-ring-end, #4B5EAA)" />
+                    <stop offset="0%" stopColor="var(--rb-ring-start, #0E6B50)" />
+                    <stop offset="100%" stopColor="var(--rb-ring-end, #195E84)" />
                   </linearGradient>
                 </defs>
                 <circle className="hua-mini-track" cx="12" cy="12" r={MINI_RING_R} />
@@ -444,185 +344,48 @@ export default function HomeView({
                 )}
               </svg>
             </span>
-          )}
-          <small className="hua-progress-label">{progressBadgeText}</small>
-          <DirChevron size={14} className="hua-progress-chevron" aria-hidden="true"/>
-        </button>
-      </div>
-
-      {upcomingTasks.length === 0 ? (
-        allTodayDone ? (
-          <div className="hua-empty-row">
-            <small className="home-tasks-empty">
-              {isEn ? 'All today’s tasks completed' : 'أتممت مهام اليوم بحمد الله'}
-            </small>
-          </div>
+            <small className="hua-progress-label">{agendaProgressLabel}</small>
+          </button>
         ) : (
-          <div className="hua-empty-state">
-            <p className="hua-empty-copy">
-              {isEn ? 'No tasks added for today yet' : 'لم تسجّل مهام اليوم بعد'}
-            </p>
-            <button
-              type="button"
-              className="hua-empty-cta"
-              onClick={e => {
-                e.stopPropagation();
-                navigate('day');
-              }}
-            >
-              <Plus size={15} aria-hidden="true"/>
-              <span>{isEn ? 'Add Task' : 'إضافة مهمة'}</span>
-            </button>
-          </div>
-        )
-      ) : (
-        <ul className="home-tasks-rows hua-pill-list">
-          {upcomingTasks.map(task => {
-            const late = task.overdue;
-            const missed = Boolean(task.missedToday);
-            const sourceKind = task.sourceKind ?? resolveTaskSourceKind({id: task.id});
-            const isPlanStep = task.id.startsWith('plan:');
-            const isGoalStep = task.id.startsWith('goal:');
-            const isWirdStep = task.id.startsWith('wird:');
-            const canComplete = isPlanStep
-              ? Boolean(onCompleteDayPlanStep)
-              : isGoalStep
-                ? Boolean(onUpdateGoal)
-                : isWirdStep
-                  ? Boolean(onCompleteWird)
-                  : Boolean(onTasks);
-            const handleComplete = () => {
-              if (isPlanStep) {
-                const rest = task.id.slice('plan:'.length);
-                const sep = rest.indexOf(':');
-                if (sep > 0) onCompleteDayPlanStep?.(rest.slice(0, sep), rest.slice(sep + 1), task.title, todayKey);
-              } else if (isGoalStep) {
-                const [, goalId, stepId] = task.id.split(':');
-                const goal = goals.find(g => g.id === goalId);
-                if (goal && onUpdateGoal) {
-                  const compDate = /^\d{4}-\d{2}-\d{2}$/.test(task.date) ? new Date(`${task.date}T12:00:00`) : now;
-                  onUpdateGoal({
-                    ...goal,
-                    steps: goalSteps(goal).map(s =>
-                      s.id === stepId ? {...s, done: {...s.done, [goalStepCompletionKey(s, compDate)]: true}} : s,
-                    ),
-                  });
-                  notify?.(isEn ? `Completed "${task.title}"` : `تم إنجاز «${task.title}»`);
-                }
-              } else if (isWirdStep) {
-                const wirdId = task.id.slice('wird:'.length);
-                onCompleteWird?.(wirdId);
-                notify?.(isEn ? `Completed "${task.title}"` : `تم إتمام «${task.title}»`);
-              } else {
-                onTasks?.(tasks.map(item => (item.id === task.id ? markTaskDone(item, true) : item)));
-              }
-            };
+          <span className="hsc-summary is-muted">
+            {isEn ? 'No tasks for today' : 'لا مهام لليوم بعد'}
+          </span>
+        )}
+      </article>
 
-            const timeHint = task.live
-              ? task.live
-              : task.time
-                ? agendaTimeFmt.format(new Date(`${task.date}T${task.time}:00`))
-                : task.date !== todayKey
-                  ? homeTaskWhen(task.date, false, todayKey, tomorrowKey, locale)
-                  : '';
+      <button
+        type="button"
+        className={`home-shortcut-card is-tracks${tracksTotalCount > 0 && tracksPartition.allLogged ? ' is-complete' : ''}`}
+        onClick={openTracksSection}
+      >
+        <span className="hsc-top">
+          <span className={`hsc-icon is-tracks${tracksTotalCount > 0 && tracksPartition.allLogged ? ' is-complete' : ''}`} aria-hidden="true">
+            {tracksTotalCount > 0 && tracksPartition.allLogged ? <CheckCircle2 size={18}/> : <Compass size={18}/>}
+          </span>
+          <DirChevron size={16} className="hsc-chevron" aria-hidden="true"/>
+        </span>
 
-            return (
-              <li
-                key={task.id}
-                data-source-kind={sourceKind}
-                className={`home-tasks-row hua-pill${late ? ' home-tasks-row-overdue' : missed ? ' home-tasks-row-missed' : ''}`}
-              >
-                {canComplete ? (
-                  <button
-                    type="button"
-                    className="home-task-check hua-pill-check"
-                    aria-label={isEn ? `Complete ${task.title}` : `إتمام ${task.title}`}
-                    onClick={e => {
-                      e.stopPropagation();
-                      handleComplete();
-                    }}
-                  >
-                    <Check size={13} aria-hidden="true"/>
-                  </button>
-                ) : (
-                  <span className="hua-pill-check-static" aria-hidden="true">
-                    <Check size={13}/>
-                  </span>
-                )}
-                <span className="home-task-name hua-pill-title" data-no-translate="true">
-                  {builtinTitle(isWirdStep ? task.id.slice('wird:'.length) : task.id, task.title, isEn)}
-                </span>
-                {timeHint && (
-                  <span className={`home-task-meta hua-pill-meta${late ? ' home-task-overdue' : ''}`}>
-                    {timeHint}
-                  </span>
-                )}
-              </li>
-            );
-          })}
-          {remainingAgendaCount > 0 && (
-            <li className="hua-pill-more-wrap">
-              <button
-                type="button"
-                className="home-tasks-all hua-more-pill"
-                onClick={e => {
-                  e.stopPropagation();
-                  navigate('tasks');
-                }}
-              >
-                <span>{isEn ? `+${remainingAgendaCount} more` : `+${remainingAgendaCount} أخرى`}</span>
-                <DirChevron size={13} aria-hidden="true"/>
-              </button>
-            </li>
-          )}
-        </ul>
-      )}
+        <strong className="hsc-title">
+          {isEn ? 'Growth Tracks' : 'مسارات التزكية'}
+        </strong>
 
-      {/* Subtle embedded Smart Coach / Overdue Task strip inside Section 3 (hidden when already showing the clean empty-day CTA) */}
-      {(upcomingTasks.length > 0 || hasTodayItems) && (
-        <Suspense fallback={null}>
-          <SmartCoachCard
-            mode="home"
-            homeSlot="embedded"
-            goals={goals}
-            tasks={tasks}
-            wirds={wirds}
-            reflections={reflections}
-            courseCoach={courseCoach}
-            coachSettings={coachSettings}
-            onCoachSettings={onCoachSettings}
-            prayers={prayers}
-            dayPlan={dayPlan}
-            dayRecords={dayRecords}
-            taskSchedules={taskSchedules}
-            achievementLog={achievementLog}
-            quranPassages={quranPassages}
-            now={now}
-            onOpenCoach={() => navigate('coach')}
-            onOpenAgenda={() => navigate('tasks')}
-            onOpenDayPlanner={() => navigate('day')}
-            onOpenReflection={() => navigate('reflect')}
-            onOpenGoals={() => navigate('goals')}
-            onOpenWirds={() => navigate('wird')}
-            onOpenQuran={onOpenQuran ?? (() => navigate('quran'))}
-            onAddSeasonalTask={onTasks ? handleAddSeasonalTask : undefined}
-            onScheduleOverdueToday={onTaskSchedules ? handleScheduleOverdueToday : undefined}
-            onPullGoalStepToToday={onTasks ? handlePullGoalStepToToday : undefined}
-            onCarryRemainingToTomorrow={onTasks ? handleCarryRemainingToTomorrow : undefined}
-            onUpdateGoal={onUpdateGoal}
-            onUpdateWird={onUpdateWird}
-          />
-        </Suspense>
-      )}
+        {tracksTotalCount === 0 ? (
+          <span className="hsc-summary is-muted">
+            {isEn ? 'Start a track' : 'ابدأ مسار تغيير'}
+          </span>
+        ) : tracksPartition.allLogged ? (
+          <span className="hsc-summary is-done">
+            {isEn
+              ? `Done today · ${tracksLoggedCount}/${tracksTotalCount}`
+              : `أُنجز اليوم · ${toLatinDigits(tracksLoggedCount)}/${toLatinDigits(tracksTotalCount)}`}
+          </span>
+        ) : (
+          <span className="hsc-summary is-pending">
+            {formatPendingTracksLabel(tracksPendingCount, isEn)}
+          </span>
+        )}
+      </button>
     </section>
-
-    {/* Conditional Muhasabah active tracks card (invisible when empty) */}
-    <ActiveTracksBridgeCard
-      todayKey={todayKey}
-      variant="home"
-      onOpenReflection={() => navigate('reflect')}
-      notify={notify}
-    />
 
     {admin && (
       <a className="home-admin-entry" href="/admin">
@@ -632,10 +395,21 @@ export default function HomeView({
       </a>
     )}
 
-    {/* SECTION 4 — Quick Access Horizontal Cards (Daily Pathways) */}
+    {/* SECTION 4 — Quick Access Horizontal Cards (Daily Pathways) & Daily Adhkar */}
     <div className="section-title home-section-compact">
       <h2>{isEn ? 'Daily Pathways' : 'مساراتك اليومية'}</h2>
     </div>
+    <HomeAzkarCard
+      todayKey={todayKey}
+      now={now}
+      onOpenAzkar={categoryId => {
+        if (onOpenAzkar) {
+          onOpenAzkar(categoryId);
+        } else {
+          navigate('quran');
+        }
+      }}
+    />
     <div className="feature-grid home-pathways-grid">
       {pathways.map(p => (
         <button

@@ -1,5 +1,5 @@
 import {salvageStoredState,type SalvageReport} from './state-schema';
-import {type DayPlan} from './DayPlanner';
+import {type DayPlan, type DayPlans, migrateLegacyDayPlan} from './day-plan-store';
 import {type DayRecords} from './day-tracking';
 import {type Goal} from './goal-plan';
 import {type AchievementEntry} from './achievement/log';
@@ -18,7 +18,8 @@ export type TaskSchedule={initialDate?:string;initialSlot?:string;initialTime?:s
 export type Wird={id:string;title:string;target:number;count:number;period:Period;periodKey:string;coach?:{enabled:boolean;enabledAt:string;dismissed?:string[];log?:string[];mode?:CoachMode}};
 import type {CourseCoach} from './coach/course';
 import type {CoachMode,CoachSettings} from './coach/types';
-export type State={coachSettings?:CoachSettings;courseCoach?:CourseCoach;dayPlan?:DayPlan;dayRecords?:DayRecords;taskSchedules?:Record<string,TaskSchedule>;tasks:Task[];goals:Goal[];wirds:Wird[];reflections:{id:string;date:string;text:string}[];lessonStep:number;prayers:Record<string,string>;prayerLocation?:PrayerLocation;quran:QuranLearningState;achievementLog?:AchievementEntry[]};
+// dayPlan: حقل قديم (خطة واحدة عامة) — يُرحَّل إلى dayPlans عند القراءة، راجع day-plan-store.ts
+export type State={coachSettings?:CoachSettings;courseCoach?:CourseCoach;dayPlan?:DayPlan;dayPlans?:DayPlans;dayPlanMigration?:number;dayRecords?:DayRecords;taskSchedules?:Record<string,TaskSchedule>;tasks:Task[];goals:Goal[];wirds:Wird[];reflections:{id:string;date:string;text:string}[];lessonStep:number;prayers:Record<string,string>;prayerLocation?:PrayerLocation;quran:QuranLearningState;achievementLog?:AchievementEntry[]};
 
 export const today=()=>new Date().toLocaleDateString('en-CA');
 
@@ -28,7 +29,7 @@ export function createSeed():State{
 
 // الحقول العليا التي تعرفها هذه النسخة. أي حقل آخر في التخزين يُحفظ كما هو
 // ويُعاد كتابته مع الحالة، كي لا تفقد نسخة أقدم بيانات كتبتها نسخة أحدث.
-const STATE_KEYS = new Set(['coachSettings','courseCoach','dayPlan','dayRecords','taskSchedules','tasks','goals','wirds','reflections','lessonStep','prayers','prayerLocation','quran','achievementLog']);
+const STATE_KEYS = new Set(['coachSettings','courseCoach','dayPlan','dayPlans','dayPlanMigration','dayRecords','taskSchedules','tasks','goals','wirds','reflections','lessonStep','prayers','prayerLocation','quran','achievementLog']);
 let unknownExtras: Record<string, unknown> = {};
 
 /** يحوّل الحالة إلى نص التخزين مع إبقاء الحقول التي لا تعرفها هذه النسخة. */
@@ -82,13 +83,15 @@ export function loadFromRaw(raw:string|null):State{
     const wirds=droppedKeys.has('wirds')
       ? seed.wirds
       : normalizeWirds(x.wirds||[]);
-    return {
+    const state:State={
       ...seed,
       ...x,
       tasks,
       quran:{...createQuranState(),...(x.quran??{})},
       wirds,
     };
+    // ترحيل «الخطة الواحدة» القديمة إلى خطة اليوم — يُنفَّذ مرة واحدة لكل حالة.
+    return migrateLegacyDayPlan(state,today()).state;
   }
   return createSeed();
 }

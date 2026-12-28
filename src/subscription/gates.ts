@@ -1,7 +1,7 @@
 import { FREE_GOAL_LIMIT } from './entitlement';
 
 // قواعد الحدود المجانية لباقة «الربانيون بلس».
-// `enforced` = false تعني لا قيود (الويب، أو قبل تفعيل VITE_SUBSCRIPTIONS_ENABLED=true على أندرويد).
+// `enforced` = false تعني لا قيود: مرحلة التجربة (SUBSCRIPTION_PHASE='test' في config.ts) أو الويب.
 // القاعدة الذهبية: المواقيت والقبلة والقرآن والتفسير والأذكار والأذان الأساسي ومهام اليوم لا تُقفل أبدًا.
 
 export type SubscriptionReason =

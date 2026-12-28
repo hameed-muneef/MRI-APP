@@ -41,6 +41,7 @@ export const USER_DATA_KEYS: readonly string[] = [
   'rabbani-native-reminder-ids-v1',
   'rabbani-native-task-ids-v1',
   'rabbani-native-review-ids-v1',
+  'rabbani-native-seasonal-ids-v1',
   // الأذان والتلاوة
   'rabbani-adhan-id',
   'rabbani-external-adhan-slot',
@@ -76,6 +77,9 @@ export const USER_DATA_KEYS: readonly string[] = [
   'quran-gharib-highlight-v1',
   // الأذكار
   'azkar-counts-v1',
+  'azkar-daily-v2',
+  'azkar-favorites-v1',
+  'azkar-font-v1',
   // المظهر واللغة والاشتراك
   'rabbani-theme-v1',
   'rb.locale.v1',
@@ -195,6 +199,7 @@ const KEEP_KEYS = new Set([
   'rabbani-native-reminder-ids-v1',
   'rabbani-native-task-ids-v1',
   'rabbani-native-review-ids-v1',
+  'rabbani-native-seasonal-ids-v1',
   'rabbani-quran-offline-audio-v1',
 ]);
 

@@ -1,4 +1,4 @@
-import {useEffect, useRef, useState} from 'react';
+import {useEffect, useMemo, useRef, useState} from 'react';
 import {
   Archive,
   Check,
@@ -6,21 +6,34 @@ import {
   ChevronUp,
   Eye,
   EyeOff,
+  Flame,
   Plus,
   RotateCcw,
   Trash2,
 } from 'lucide-react';
 import {uid} from '../../id';
 import {useLocale} from '../../i18n/locale';
+import {toLatinDigits} from '../../lib/ui-numbers';
 import BottomSheet from '../../components/BottomSheet';
 import {
   type MuhasabahTrack,
   type TrackDayMark,
   type TrackDuration,
   type TrackKind,
+  TRACK_DEFAULT_DURATION_DAYS,
+  TRACK_MAX_DURATION_DAYS,
+  TRACK_MIN_DURATION_DAYS,
   computeTrackStats,
   formatShortDayAr,
+  getQurbahPresets,
+  getTakhliyahPresets,
 } from './muhasabah-store';
+import {
+  type TrackDashboardFilter,
+  computeTracksDashboardSummary,
+  filterActiveTracks,
+  getTrackCurrentWeekSlots,
+} from './tracks-dashboard-model';
 
 export interface TrackDraft {
   kind: TrackKind;
@@ -38,44 +51,67 @@ type Props = {
   onMarkDay: (trackId: string, dateKey: string, mark: TrackDayMark | null) => void;
   onArchiveTrack: (trackId: string, archived: boolean) => void;
   onDeleteTrack: (trackId: string) => void;
+  onClearAllTracks?: () => void;
 };
 
 const DURATIONS_AR: readonly {days: TrackDuration; label: string; sub: string}[] = [
-  {days: 7, label: '٧ أيام', sub: 'بداية خفيفة'},
-  {days: 21, label: '٢١ يومًا', sub: 'تأسيس عادة'},
-  {days: 40, label: '٤٠ يومًا', sub: 'رسوخ وإخلاص'},
+  {days: 7, label: '7 أيام', sub: 'بداية'},
+  {days: 21, label: '21 يومًا', sub: 'تأسيس'},
+  {days: 40, label: '40 يومًا', sub: 'ثبات'},
 ];
 
 const DURATIONS_EN: readonly {days: TrackDuration; label: string; sub: string}[] = [
-  {days: 7, label: '7 days', sub: 'Gentle start'},
-  {days: 21, label: '21 days', sub: 'Build a habit'},
-  {days: 40, label: '40 days', sub: 'Deep consistency'},
+  {days: 7, label: '7 days', sub: 'Start'},
+  {days: 21, label: '21 days', sub: 'Habit'},
+  {days: 40, label: '40 days', sub: 'Mastery'},
 ];
 
-function ProgressRing({percent, kind, isEn}: {percent: number; kind: TrackKind; isEn: boolean}) {
-  const radius = 22;
+const CUSTOM_DURATION = 'custom' as const;
+type DurationChoice = TrackDuration | typeof CUSTOM_DURATION;
+
+function ProgressRing({
+  percent,
+  kind,
+  size = 48,
+}: {
+  percent: number;
+  kind: TrackKind | 'dashboard';
+  size?: number;
+}) {
+  const strokeWidth = size >= 58 ? 5 : 4.2;
+  const radius = (size - strokeWidth * 2) / 2;
   const circumference = 2 * Math.PI * radius;
   const clamped = Math.max(0, Math.min(100, percent));
   const offset = circumference - (clamped / 100) * circumference;
 
   return (
-    <div className={`refl-ring is-${kind}`} aria-hidden="true">
-      <svg viewBox="0 0 54 54" width="54" height="54">
-        <circle className="refl-ring-track" cx="27" cy="27" r={radius} strokeWidth="4.5" fill="none"/>
+    <div
+      className={`refl-ring is-${kind}${size >= 58 ? ' is-hero' : ' is-compact'}`}
+      aria-hidden="true"
+    >
+      <svg viewBox={`0 0 ${size} ${size}`} width={size} height={size}>
+        <circle
+          className="refl-ring-track"
+          cx={size / 2}
+          cy={size / 2}
+          r={radius}
+          strokeWidth={strokeWidth}
+          fill="none"
+        />
         <circle
           className="refl-ring-fill"
-          cx="27"
-          cy="27"
+          cx={size / 2}
+          cy={size / 2}
           r={radius}
-          strokeWidth="4.5"
+          strokeWidth={strokeWidth}
           fill="none"
           strokeLinecap="round"
           strokeDasharray={circumference}
           strokeDashoffset={offset}
         />
       </svg>
-      <div className="refl-ring-val">
-        {isEn ? `${clamped.toLocaleString('en-US')}%` : `${clamped.toLocaleString('ar')}٪`}
+      <div className="refl-ring-val" dir="ltr">
+        {toLatinDigits(clamped)}%
       </div>
     </div>
   );
@@ -92,24 +128,33 @@ export default function TracksPanel({
   onMarkDay,
   onArchiveTrack,
   onDeleteTrack,
+  onClearAllTracks,
 }: Props) {
   const locale = useLocale();
   const isEn = locale === 'en';
-  const n = (v: number) => v.toLocaleString(isEn ? 'en-US' : 'ar');
-  const pct = (v: number) => (isEn ? `${n(v)}%` : `${n(v)}٪`);
+  const n = (v: number) => toLatinDigits(v);
 
   const [composerOpen, setComposerOpen] = useState(Boolean(initialDraft));
   const [kind, setKind] = useState<TrackKind>(initialDraft?.kind ?? 'qurbah');
   const [title, setTitle] = useState(initialDraft?.title ?? '');
-  const [targetDays, setTargetDays] = useState<TrackDuration>(21);
-  const [intention, setIntention] = useState('');
-  const [fallbackPlan, setFallbackPlan] = useState('');
-  const [showOptional, setShowOptional] = useState(initialDraft?.kind === 'takhliyah');
+  const [durationChoice, setDurationChoice] = useState<DurationChoice>(TRACK_DEFAULT_DURATION_DAYS);
+  const [customDays, setCustomDays] = useState('30');
   const [titleError, setTitleError] = useState(false);
+  const [durationError, setDurationError] = useState(false);
+
+  const [filter, setFilter] = useState<TrackDashboardFilter>('all');
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [confirmClearAll, setConfirmClearAll] = useState(false);
   const [expandedGridIds, setExpandedGridIds] = useState<Record<string, boolean>>({});
   const [showArchived, setShowArchived] = useState(false);
   const titleInputRef = useRef<HTMLInputElement | null>(null);
+  const customDaysInputRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    if (durationChoice === CUSTOM_DURATION) {
+      customDaysInputRef.current?.focus();
+    }
+  }, [durationChoice]);
 
   useEffect(() => {
     if (!initialDraft) return;
@@ -117,31 +162,84 @@ export default function TracksPanel({
     setKind(initialDraft.kind);
     setTitle(initialDraft.title);
     setTitleError(false);
-    setShowOptional(initialDraft.kind === 'takhliyah');
     onDraftConsumed?.();
   }, [initialDraft, onDraftConsumed]);
 
-  const activeTracks = tracks.filter(t => !t.archived);
-  const archivedTracks = tracks.filter(t => t.archived);
-  const hasTakhliyah = tracks.some(t => t.kind === 'takhliyah');
+  useEffect(() => {
+    try {
+      const expandTarget = window.sessionStorage.getItem('rb_reflect_expand_days');
+      if (!expandTarget) return;
+      window.sessionStorage.removeItem('rb_reflect_expand_days');
+      if (expandTarget === 'all') {
+        const next: Record<string, boolean> = {};
+        for (const t of tracks) {
+          if (!t.archived && t.targetDays > 7) next[t.id] = true;
+        }
+        setExpandedGridIds(prev => ({...prev, ...next}));
+      } else {
+        setExpandedGridIds(prev => ({...prev, [expandTarget]: true}));
+      }
+    } catch { /* ignore */ }
+  }, [tracks]);
+
+  const activeTracks = useMemo(() => tracks.filter(t => !t.archived), [tracks]);
+  const archivedTracks = useMemo(() => tracks.filter(t => t.archived), [tracks]);
+  const hasTakhliyah = useMemo(() => tracks.some(t => t.kind === 'takhliyah'), [tracks]);
   const durations = isEn ? DURATIONS_EN : DURATIONS_AR;
 
-  const isGridExpanded = (trackId: string) => {
-    if (trackId in expandedGridIds) return expandedGridIds[trackId];
-    return activeTracks.length <= 2;
-  };
+  const presets = useMemo(
+    () => (kind === 'qurbah' ? getQurbahPresets(locale) : getTakhliyahPresets(locale)),
+    [kind, locale],
+  );
+
+  const dashboard = useMemo(
+    () => computeTracksDashboardSummary(activeTracks, todayKey, locale),
+    [activeTracks, todayKey, locale],
+  );
+
+  const visibleActiveTracks = useMemo(
+    () => filterActiveTracks(activeTracks, filter, todayKey),
+    [activeTracks, filter, todayKey],
+  );
+
+  const hasMixedKinds = dashboard.qurbahCount > 0 && dashboard.takhliyahCount > 0;
+  const showFilterRow =
+    activeTracks.length > 1 &&
+    (hasMixedKinds || (dashboard.todayPendingCount > 0 && dashboard.todayDoneCount > 0));
+
+  useEffect(() => {
+    if (filter === 'qurbah' && dashboard.qurbahCount === 0) setFilter('all');
+    if (filter === 'takhliyah' && dashboard.takhliyahCount === 0) setFilter('all');
+  }, [filter, dashboard.qurbahCount, dashboard.takhliyahCount]);
+
+  const isGridExpanded = (trackId: string) => Boolean(expandedGridIds[trackId]);
 
   const toggleGrid = (trackId: string) => {
-    setExpandedGridIds(prev => ({...prev, [trackId]: !isGridExpanded(trackId)}));
+    setExpandedGridIds(prev => ({...prev, [trackId]: !prev[trackId]}));
   };
 
   const submitTrack = () => {
     const clean = title.trim();
     if (!clean) {
       setTitleError(true);
-      titleInputRef.current?.scrollIntoView({behavior: 'smooth', block: 'center'});
       titleInputRef.current?.focus();
       return;
+    }
+    let targetDays: TrackDuration;
+    if (durationChoice === CUSTOM_DURATION) {
+      const parsed = Number(customDays.trim());
+      if (
+        !Number.isInteger(parsed)
+        || parsed < TRACK_MIN_DURATION_DAYS
+        || parsed > TRACK_MAX_DURATION_DAYS
+      ) {
+        setDurationError(true);
+        customDaysInputRef.current?.focus();
+        return;
+      }
+      targetDays = parsed;
+    } else {
+      targetDays = durationChoice;
     }
     onCreateTrack({
       id: uid(),
@@ -149,16 +247,14 @@ export default function TracksPanel({
       title: clean,
       targetDays,
       startDate: todayKey,
-      intention: intention.trim() || undefined,
-      fallbackPlan: fallbackPlan.trim() || undefined,
       marks: {},
       archived: false,
     });
     setTitle('');
-    setIntention('');
-    setFallbackPlan('');
     setTitleError(false);
+    setDurationError(false);
     setComposerOpen(false);
+    setFilter('all');
   };
 
   const cycleDayCell = (track: MuhasabahTrack, dateKey: string) => {
@@ -173,7 +269,9 @@ export default function TracksPanel({
     const stats = computeTrackStats(track, todayKey);
     const todayMark = track.marks[todayKey];
     const masked = hidePrivateTracks && track.kind === 'takhliyah';
-    const gridOpen = isGridExpanded(track.id);
+    const weekWindow = getTrackCurrentWeekSlots(track, todayKey);
+    const hasFullMap = track.targetDays > 7;
+    const gridOpen = hasFullMap && isGridExpanded(track.id);
 
     return (
       <article
@@ -182,24 +280,26 @@ export default function TracksPanel({
       >
         <div className="refl-track-head">
           <div className="refl-track-identity">
-            <ProgressRing percent={stats.percent} kind={track.kind} isEn={isEn}/>
+            <ProgressRing percent={stats.percent} kind={track.kind} size={48}/>
             <div className="refl-track-title-wrap">
-              <div className={`refl-track-kicker is-${track.kind}`}>
-                {track.kind === 'qurbah'
-                  ? (isEn ? 'Qurbah Track' : 'بناء قُربة')
-                  : (isEn ? 'Takhliyah Track' : 'تخلّي ومجاهدة')}
-                <span aria-hidden="true"> · </span>
-                {isEn
-                  ? `Day ${n(stats.elapsedDay)} of ${n(track.targetDays)}`
-                  : `اليوم ${n(stats.elapsedDay)} من ${n(track.targetDays)}`}
-              </div>
-              <h3>{masked ? (isEn ? 'Private Takhliyah Track •••' : 'مسار تخلّي خاص •••') : track.title}</h3>
-              <div className="refl-track-sub">
-                {isEn ? `Started ${formatShortDayAr(track.startDate, locale)}` : `بدأ ${formatShortDayAr(track.startDate, locale)}`}
+              <h3>{masked ? (isEn ? 'Private Track •••' : 'مسار خاص •••') : track.title}</h3>
+              <div className={`refl-track-meta-line is-${track.kind}`}>
+                <span className="refl-track-kind-text">
+                  {track.kind === 'qurbah'
+                    ? (isEn ? 'Qurbah' : 'قُربة')
+                    : (isEn ? 'Takhliyah' : 'ترك عادة')}
+                </span>
+                <span aria-hidden="true">·</span>
+                <span>
+                  {isEn
+                    ? `Day ${n(stats.elapsedDay)}/${n(track.targetDays)}`
+                    : `اليوم ${n(stats.elapsedDay)} / ${n(track.targetDays)}`}
+                </span>
                 {stats.currentStreak > 0 && (
-                  isEn
-                    ? ` · ${n(stats.currentStreak)}-day streak`
-                    : ` · سلسلة ${n(stats.currentStreak)} متتالية`
+                  <span className="refl-track-streak-inline">
+                    <Flame size={12} aria-hidden="true"/>
+                    {isEn ? `${n(stats.currentStreak)}d` : `سلسلة ${n(stats.currentStreak)}`}
+                  </span>
                 )}
               </div>
             </div>
@@ -226,43 +326,6 @@ export default function TracksPanel({
           </div>
         </div>
 
-        <div className="refl-track-metrics" aria-label={isEn ? 'Commitment statistics for this track' : 'إحصاءات الالتزام في هذا المسار'}>
-          <div className="refl-metric-item">
-            <strong>{n(stats.doneCount)} / {n(track.targetDays)}</strong>
-            <span>{isEn ? 'Days kept' : 'أيام الالتزام'}</span>
-          </div>
-          <div className="refl-metric-item">
-            <strong>{n(stats.remainingDays)}</strong>
-            <span>{isEn ? 'Days left' : 'متبقٍ للهدف'}</span>
-          </div>
-          <div className="refl-metric-item">
-            <strong>{n(stats.longestStreak)}</strong>
-            <span>{isEn ? 'Best streak' : 'أطول سلسلة'}</span>
-          </div>
-        </div>
-
-        <div
-          className={`refl-pillar-bar is-${track.kind}`}
-          role="progressbar"
-          aria-valuenow={stats.percent}
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-label={
-            isEn
-              ? `Completion percentage for ${masked ? 'private track' : track.title}`
-              : `نسبة إتمام ${masked ? 'المسار الخاص' : track.title}`
-          }
-        >
-          <span style={{width: `${stats.percent}%`}}/>
-        </div>
-
-        {!masked && (track.intention || track.fallbackPlan) && (
-          <div className="refl-track-notes">
-            {track.intention && <p><strong>{isEn ? 'Intention:' : 'النية:'}</strong> {track.intention}</p>}
-            {track.fallbackPlan && <p><strong>{isEn ? 'In moments of weakness:' : 'عند لحظة الضعف:'}</strong> {track.fallbackPlan}</p>}
-          </div>
-        )}
-
         {!track.archived && (
           <div className="refl-track-today-actions" role="group" aria-label={isEn ? 'Log today’s status' : 'تسجيل حالة اليوم'}>
             <button
@@ -271,10 +334,8 @@ export default function TracksPanel({
               aria-pressed={todayMark === 'done'}
               onClick={() => onMarkDay(track.id, todayKey, todayMark === 'done' ? null : 'done')}
             >
-              <Check size={16} aria-hidden="true"/>{' '}
-              {todayMark === 'done'
-                ? (isEn ? 'Done Today, Alhamdulillah' : 'تم بحمد الله')
-                : (isEn ? 'Done, Alhamdulillah' : 'تم بحمد الله')}
+              <Check size={16} aria-hidden="true"/>
+              <span>{isEn ? 'Committed Today' : 'التزمت اليوم'}</span>
             </button>
             <button
               type="button"
@@ -282,75 +343,97 @@ export default function TracksPanel({
               aria-pressed={todayMark === 'repented'}
               onClick={() => onMarkDay(track.id, todayKey, todayMark === 'repented' ? null : 'repented')}
             >
-              <RotateCcw size={15} aria-hidden="true"/> {isEn ? 'Slipped & Renewing' : 'تعثرت وأستعين بالله'}
+              <RotateCcw size={15} aria-hidden="true"/>
+              <span>{isEn ? 'Renewed' : 'تُبت وجدّدت'}</span>
             </button>
           </div>
-        )}
-
-        {todayMark === 'done' && !stats.isCompleted && (
-          <p className="refl-done-note">
-            {isEn
-              ? `May Allah accept it from you! You’ve kept ${n(stats.doneCount)} days (${pct(stats.percent)} of your goal).`
-              : `تقبّل الله منك! التزمت ${n(stats.doneCount)} يومًا بنسبة ${pct(stats.percent)} من هدفك.`}
-          </p>
-        )}
-
-        {todayMark === 'repented' && (
-          <p className="refl-mercy-note">
-            {isEn
-              ? '“Every son of Adam makes mistakes, and the best of those who err are those who repent.” — Your repentance is logged, and your past consistency is never lost.'
-              : '«كل ابن آدم خطّاء، وخير الخطّائين التوّابون» — توبتك مسجّلة، ولم يضِع ما سبق من التزامك.'}
-          </p>
         )}
 
         {stats.isCompleted && (
           <div className="refl-completed-banner">
             {isEn
-              ? `Mubarak! You completed your ${n(track.targetDays)}-day track by Allah’s grace.`
-              : `مبارك! أتممت هدف ${n(track.targetDays)} يومًا بفضل الله وثبتّ عليها.`}
+              ? `Completed ${n(track.targetDays)} days — Alhamdulillah.`
+              : `أتممت ${n(track.targetDays)} يومًا بحمد الله.`}
           </div>
         )}
 
-        <div className="refl-track-grid-wrap">
-          <button
-            type="button"
-            className="refl-grid-toggle"
-            aria-expanded={gridOpen}
-            onClick={() => toggleGrid(track.id)}
-          >
-            <span>{isEn ? `Journey Map (${n(track.targetDays)} days)` : `خريطة الرحلة (${n(track.targetDays)} يومًا)`}</span>
-            <span className="refl-grid-toggle-meta">
-              {stats.repentedCount > 0
-                ? (isEn ? `${n(stats.repentedCount)} renewed · ` : `${n(stats.repentedCount)} توبة · `)
-                : ''}
-              {gridOpen ? (isEn ? 'Hide' : 'إخفاء') : (isEn ? 'View days' : 'عرض الأيام')}
-              {gridOpen ? <ChevronUp size={15} aria-hidden="true"/> : <ChevronDown size={15} aria-hidden="true"/>}
+        {/* Interactive current 7-day strip always visible for instant follow-up */}
+        <div className="refl-track-week-wrap">
+          <div className="refl-track-week-head">
+            <span className="refl-track-week-label">
+              {hasFullMap
+                ? (isEn
+                  ? `Week ${n(weekWindow.weekNumber)} of ${n(weekWindow.totalWeeks)}`
+                  : `الأسبوع ${n(weekWindow.weekNumber)} من ${n(weekWindow.totalWeeks)}`)
+                : (isEn ? '7-Day Progress' : 'متابعة الأيام (7)')}
             </span>
-          </button>
+            {hasFullMap && (
+              <button
+                type="button"
+                className="refl-map-expand-btn"
+                aria-expanded={gridOpen}
+                onClick={() => toggleGrid(track.id)}
+              >
+                <span>
+                  {gridOpen
+                    ? (isEn ? 'Hide full map' : 'إخفاء الكل')
+                    : (isEn ? `All ${n(track.targetDays)} days` : `كل الأيام (${n(track.targetDays)})`)}
+                </span>
+                {gridOpen ? <ChevronUp size={14} aria-hidden="true"/> : <ChevronDown size={14} aria-hidden="true"/>}
+              </button>
+            )}
+          </div>
 
-          {gridOpen && (
-            <>
+          {!gridOpen ? (
+            <div className="refl-track-week-strip" role="group" aria-label={isEn ? 'Current week days' : 'أيام الأسبوع الحالي'}>
+              {weekWindow.slots.map(slot => {
+                const mark = track.marks[slot.dateKey];
+                const shortDate = toLatinDigits(formatShortDayAr(slot.dateKey, locale));
+                const statusLabel = mark === 'done'
+                  ? (isEn ? 'Committed' : 'ملتزم')
+                  : mark === 'repented'
+                    ? (isEn ? 'Renewed' : 'مجدّد')
+                    : slot.isFuture
+                      ? (isEn ? 'Upcoming' : 'قادم')
+                      : (isEn ? 'Unrecorded' : 'غير مسجل');
+                return (
+                  <button
+                    key={slot.dateKey}
+                    type="button"
+                    disabled={slot.isFuture}
+                    className={`refl-track-cell is-week-slot${mark ? ` is-${mark} on` : ''}${slot.isToday ? ' is-today' : ''}${slot.isFuture ? ' is-future' : ''}`}
+                    title={isEn ? `Day ${slot.dayIndex} (${shortDate}) — ${statusLabel}` : `اليوم ${n(slot.dayIndex)} (${shortDate}) — ${statusLabel}`}
+                    aria-label={isEn ? `Day ${slot.dayIndex}, ${shortDate}, ${statusLabel}` : `اليوم ${n(slot.dayIndex)}، ${shortDate}، ${statusLabel}`}
+                    onClick={() => cycleDayCell(track, slot.dateKey)}
+                  >
+                    {mark === 'done' ? <Check size={13}/> : mark === 'repented' ? <RotateCcw size={12}/> : n(slot.dayIndex)}
+                  </button>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="refl-track-grid-expanded">
               <div className={`refl-track-grid days-${track.targetDays}`}>
                 {stats.dayRange.map((dateKey, idx) => {
                   const mark = track.marks[dateKey];
                   const isFuture = dateKey > todayKey;
                   const isToday = dateKey === todayKey;
+                  const shortDate = toLatinDigits(formatShortDayAr(dateKey, locale));
                   const statusLabel = mark === 'done'
-                    ? (isEn ? 'Kept' : 'التزام')
+                    ? (isEn ? 'Committed' : 'ملتزم')
                     : mark === 'repented'
-                      ? (isEn ? 'Repented & renewed' : 'توبة وتجديد')
+                      ? (isEn ? 'Renewed' : 'مجدّد')
                       : isFuture
-                        ? (isEn ? 'Upcoming day' : 'يوم قادم')
-                        : (isEn ? 'Not logged' : 'غير مسجل');
-                  const shortDate = formatShortDayAr(dateKey, locale);
+                        ? (isEn ? 'Upcoming' : 'قادم')
+                        : (isEn ? 'Unrecorded' : 'غير مسجل');
                   return (
                     <button
                       key={dateKey}
                       type="button"
                       disabled={isFuture}
                       className={`refl-track-cell${mark ? ` is-${mark} on` : ''}${isToday ? ' is-today' : ''}${isFuture ? ' is-future' : ''}`}
-                      title={isEn ? `Day ${idx + 1} (${shortDate}) — ${statusLabel}` : `اليوم ${idx + 1} (${shortDate}) — ${statusLabel}`}
-                      aria-label={isEn ? `Day ${idx + 1}, ${shortDate}, ${statusLabel}` : `اليوم ${idx + 1}، ${shortDate}، ${statusLabel}`}
+                      title={isEn ? `Day ${idx + 1} (${shortDate}) — ${statusLabel}` : `اليوم ${n(idx + 1)} (${shortDate}) — ${statusLabel}`}
+                      aria-label={isEn ? `Day ${idx + 1}, ${shortDate}, ${statusLabel}` : `اليوم ${n(idx + 1)}، ${shortDate}، ${statusLabel}`}
                       onClick={() => cycleDayCell(track, dateKey)}
                     >
                       {mark === 'done' ? <Check size={12}/> : mark === 'repented' ? <RotateCcw size={11}/> : n(idx + 1)}
@@ -369,18 +452,28 @@ export default function TracksPanel({
                   <span className="refl-dot-swatch is-empty"/> {isEn ? 'Unrecorded' : 'غير مسجل'}
                 </span>
               </div>
-              <small className="muted refl-grid-hint">
-                {isEn
-                  ? 'Tap any past day to cycle between Committed / Renewed / Unrecorded.'
-                  : 'اضغط على أي يوم سابق للتبديل بين ملتزم / مجدّد / غير مسجل.'}
-              </small>
-            </>
+            </div>
           )}
+        </div>
+
+        <div className="refl-track-metrics is-three" aria-label={isEn ? 'Track metrics' : 'إحصاءات المسار'}>
+          <div className="refl-metric-item">
+            <strong dir="ltr">{n(stats.doneCount)} / {n(track.targetDays)}</strong>
+            <span>{isEn ? 'Kept' : 'أيام الالتزام'}</span>
+          </div>
+          <div className="refl-metric-item">
+            <strong>{n(stats.remainingDays)}</strong>
+            <span>{isEn ? 'Remaining' : 'المتبقي'}</span>
+          </div>
+          <div className="refl-metric-item">
+            <strong>{n(stats.longestStreak)}</strong>
+            <span>{isEn ? 'Best streak' : 'أطول سلسلة'}</span>
+          </div>
         </div>
 
         {confirmDeleteId === track.id && (
           <div className="refl-confirm-delete" role="alert">
-            <span>{isEn ? 'Permanently delete this track and its history?' : 'هل تريد حذف هذا المسار وسجله نهائيًا؟'}</span>
+            <span>{isEn ? 'Delete this track permanently?' : 'حذف هذا المسار نهائيًا؟'}</span>
             <div className="refl-confirm-btns">
               <button type="button" className="soft-btn" onClick={() => setConfirmDeleteId(null)}>{isEn ? 'Cancel' : 'إلغاء'}</button>
               <button
@@ -388,7 +481,7 @@ export default function TracksPanel({
                 className="selected refl-danger-btn"
                 onClick={() => { onDeleteTrack(track.id); setConfirmDeleteId(null); }}
               >
-                {isEn ? 'Confirm Delete' : 'تأكيد الحذف'}
+                {isEn ? 'Delete' : 'حذف'}
               </button>
             </div>
           </div>
@@ -399,57 +492,215 @@ export default function TracksPanel({
 
   return (
     <div className="refl-tracks-view">
-      <section className="panel">
-        <div className="refl-list-head">
-          <div>
-            <h3>{isEn ? 'Qurbah & Takhliyah Tracks' : 'مسارات التخلية والتحلية'}</h3>
+      {/* Tracking Dashboard Overview Panel */}
+      <section className="panel refl-tracks-dashboard" aria-label={isEn ? 'Tracks follow-up dashboard' : 'لوحة متابعة المسارات'}>
+        <div className="refl-dash-top">
+          <div className="refl-dash-title-group">
+            <h3>{isEn ? 'Tracks' : 'لوحة المسارات'}</h3>
+            {activeTracks.length > 0 && (
+              <span className="refl-dash-subtitle">
+                {dashboard.todayPendingCount === 0
+                  ? (isEn ? 'All logged today' : 'تم تسجيل اليوم')
+                  : (isEn
+                    ? `${n(dashboard.todayPendingCount)} left today`
+                    : `متبقي ${n(dashboard.todayPendingCount)} اليوم`)}
+              </span>
+            )}
           </div>
+
           <div className="refl-tracks-toolbar">
             {hasTakhliyah && (
               <button
                 type="button"
-                className="soft-btn refl-privacy-btn"
+                className="icon-btn refl-dash-icon-btn"
                 aria-pressed={hidePrivateTracks}
+                aria-label={hidePrivateTracks ? (isEn ? 'Show private tracks' : 'إظهار مسارات التخلّي') : (isEn ? 'Hide private tracks' : 'إخفاء مسارات التخلّي')}
+                title={hidePrivateTracks ? (isEn ? 'Show private tracks' : 'إظهار التخلّي') : (isEn ? 'Hide private tracks' : 'إخفاء التخلّي')}
                 onClick={onTogglePrivacy}
               >
-                {hidePrivateTracks
-                  ? <><Eye size={15}/> {isEn ? 'Show Takhliyah' : 'إظهار التخلّي'}</>
-                  : <><EyeOff size={15}/> {isEn ? 'Hide Takhliyah' : 'إخفاء التخلّي'}</>}
+                {hidePrivateTracks ? <Eye size={16}/> : <EyeOff size={16}/>}
+              </button>
+            )}
+            {tracks.length > 0 && onClearAllTracks && (
+              <button
+                type="button"
+                className="icon-btn danger refl-dash-icon-btn"
+                aria-expanded={confirmClearAll}
+                aria-label={isEn ? 'Clear all tracks' : 'مسح جميع المسارات'}
+                title={isEn ? 'Clear all tracks' : 'مسح المسارات'}
+                onClick={() => setConfirmClearAll(v => !v)}
+              >
+                <Trash2 size={16} aria-hidden="true"/>
               </button>
             )}
             <button
               type="button"
               className="primary refl-add-track-btn"
-              onClick={() => setComposerOpen(true)}
+              onClick={() => {
+                setConfirmClearAll(false);
+                setTitleError(false);
+                setComposerOpen(true);
+              }}
             >
-              <Plus size={16}/> {isEn ? 'New Track' : 'مسار جديد'}
+              <Plus size={16} aria-hidden="true"/> {isEn ? 'New Track' : 'مسار جديد'}
             </button>
           </div>
         </div>
 
-        {activeTracks.length >= 3 && (
-          <p className="refl-focus-tip">
-            {isEn
-              ? `Pacing tip: You have ${n(activeTracks.length)} active tracks — focusing on 2 or 3 improves long-term consistency.`
-              : `نصيحة التدرّج: لديك ${n(activeTracks.length)} مسارات نشطة — التركيز على مسارين أو ثلاثة يرفع نسبة الثبات والنجاح.`}
-          </p>
+        {confirmClearAll && tracks.length > 0 && onClearAllTracks && (
+          <div className="refl-confirm-delete" role="alert">
+            <span>{isEn ? 'Clear all tracks and start fresh?' : 'مسح جميع المسارات والبدء من جديد؟'}</span>
+            <div className="refl-confirm-btns">
+              <button type="button" className="soft-btn" onClick={() => setConfirmClearAll(false)}>
+                {isEn ? 'Cancel' : 'إلغاء'}
+              </button>
+              <button
+                type="button"
+                className="selected refl-danger-btn"
+                onClick={() => {
+                  onClearAllTracks();
+                  setConfirmClearAll(false);
+                  setConfirmDeleteId(null);
+                  setShowArchived(false);
+                }}
+              >
+                {isEn ? 'Confirm' : 'تأكيد المسح'}
+              </button>
+            </div>
+          </div>
         )}
 
+        {activeTracks.length > 0 && (
+          <>
+            <div className="refl-dash-hero">
+              <ProgressRing percent={dashboard.todayPercent} kind="dashboard" size={62}/>
+              <div className="refl-dash-kpis">
+                <div className="refl-dash-kpi">
+                  <strong dir="ltr">{n(dashboard.todayDoneCount)} / {n(dashboard.totalActive)}</strong>
+                  <span>{isEn ? 'Today' : 'إنجاز اليوم'}</span>
+                </div>
+                <div className="refl-dash-kpi">
+                  <strong dir="ltr">{n(dashboard.overallCommitmentPercent)}%</strong>
+                  <span>{isEn ? 'Commitment' : 'الالتزام العام'}</span>
+                </div>
+                <div className="refl-dash-kpi">
+                  <strong>{n(dashboard.bestStreak)}</strong>
+                  <span>{isEn ? 'Best streak' : 'أطول سلسلة'}</span>
+                </div>
+              </div>
+            </div>
+
+            <div className="refl-dash-week" aria-label={isEn ? 'Last 7 days consistency' : 'الالتزام خلال آخر 7 أيام'}>
+              <div className="refl-dash-week-head">
+                <span>{isEn ? 'Last 7 Days' : 'آخر 7 أيام'}</span>
+                <span className="refl-dash-week-meta">
+                  {isEn
+                    ? `${n(dashboard.totalActive)} active`
+                    : `${n(dashboard.totalActive)} ${dashboard.totalActive === 1 ? 'مسار نشط' : dashboard.totalActive === 2 ? 'مساران نشطان' : 'مسارات نشطة'}`}
+                </span>
+              </div>
+              <div className="refl-dash-week-grid">
+                {dashboard.last7Days.map(day => (
+                  <div
+                    key={day.dateKey}
+                    className={`refl-dash-day lvl-${day.level}${day.isToday ? ' is-today' : ''}`}
+                    title={
+                      day.eligibleCount > 0
+                        ? (isEn
+                          ? `${day.label} ${day.dayNum}: ${day.doneCount}/${day.eligibleCount} kept`
+                          : `${day.label} ${n(day.dayNum)}: ${n(day.doneCount)} من ${n(day.eligibleCount)}`)
+                        : `${day.label} ${n(day.dayNum)}`
+                    }
+                  >
+                    <span className="refl-dash-day-dot" aria-hidden="true">
+                      {day.level === 3 ? (
+                        <Check size={12}/>
+                      ) : day.doneCount > 0 ? (
+                        n(day.doneCount)
+                      ) : (
+                        n(day.dayNum)
+                      )}
+                    </span>
+                    <small>{day.label}</small>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {showFilterRow && (
+              <div className="refl-dash-filters" role="tablist" aria-label={isEn ? 'Filter tracks' : 'تصفية المسارات'}>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={filter === 'all'}
+                  className={`refl-dash-filter-btn${filter === 'all' ? ' is-active' : ''}`}
+                  onClick={() => setFilter('all')}
+                >
+                  {isEn ? `All (${n(dashboard.totalActive)})` : `الكل (${n(dashboard.totalActive)})`}
+                </button>
+                {dashboard.todayPendingCount > 0 && dashboard.todayDoneCount > 0 && (
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={filter === 'pending'}
+                    className={`refl-dash-filter-btn${filter === 'pending' ? ' is-active' : ''}`}
+                    onClick={() => setFilter('pending')}
+                  >
+                    {isEn ? `Pending (${n(dashboard.todayPendingCount)})` : `متبقي اليوم (${n(dashboard.todayPendingCount)})`}
+                  </button>
+                )}
+                {hasMixedKinds && (
+                  <>
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={filter === 'qurbah'}
+                      className={`refl-dash-filter-btn${filter === 'qurbah' ? ' is-active' : ''}`}
+                      onClick={() => setFilter('qurbah')}
+                    >
+                      {isEn ? `Qurbah (${n(dashboard.qurbahCount)})` : `قُربة (${n(dashboard.qurbahCount)})`}
+                    </button>
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={filter === 'takhliyah'}
+                      className={`refl-dash-filter-btn${filter === 'takhliyah' ? ' is-active' : ''}`}
+                      onClick={() => setFilter('takhliyah')}
+                    >
+                      {isEn ? `Takhliyah (${n(dashboard.takhliyahCount)})` : `ترك عادة (${n(dashboard.takhliyahCount)})`}
+                    </button>
+                  </>
+                )}
+              </div>
+            )}
+          </>
+        )}
+
+        {/* Streamlined Zero-Fluff Track Composer */}
         <BottomSheet
           open={composerOpen}
-          title={isEn ? 'New Growth Track' : 'مسار جديد'}
+          title={isEn ? 'New Track' : 'مسار جديد'}
           onClose={() => setComposerOpen(false)}
         >
-          <div className="refl-track-composer">
+          <form
+            className="refl-track-composer"
+            onSubmit={e => {
+              e.preventDefault();
+              submitTrack();
+            }}
+          >
             <div className="refl-mode-switch" role="tablist" aria-label={isEn ? 'Track type' : 'نوع المسار'}>
               <button
                 type="button"
                 role="tab"
                 aria-selected={kind === 'qurbah'}
                 className={kind === 'qurbah' ? 'is-active' : ''}
-                onClick={() => setKind('qurbah')}
+                onClick={() => {
+                  setKind('qurbah');
+                  setTitleError(false);
+                }}
               >
-                {isEn ? 'Build a Deed (Qurbah)' : 'بناء قُربة (تحلية)'}
+                {isEn ? 'Build Qurbah' : 'بناء قُربة'}
               </button>
               <button
                 type="button"
@@ -458,10 +709,10 @@ export default function TracksPanel({
                 className={kind === 'takhliyah' ? 'is-active' : ''}
                 onClick={() => {
                   setKind('takhliyah');
-                  setShowOptional(true);
+                  setTitleError(false);
                 }}
               >
-                {isEn ? 'Leave a Habit (Takhliyah)' : 'تخلّي عن عادة/معصية (تخلية)'}
+                {isEn ? 'Leave a Habit' : 'ترك عادة'}
               </button>
             </div>
 
@@ -469,110 +720,125 @@ export default function TracksPanel({
               <label className={`refl-field${titleError ? ' has-error' : ''}`}>
                 <span>
                   {kind === 'qurbah'
-                    ? (isEn ? 'Good deed title' : 'عنوان القُربة')
-                    : (isEn ? 'Habit or sin you want to leave' : 'العادة أو المعصية التي تريد تركها')}{' '}
-                  <em className="refl-required-tag">{isEn ? '(Required)' : '(مطلوب)'}</em>
+                    ? (isEn ? 'Deed Name' : 'اسم القُربة')
+                    : (isEn ? 'Habit to Leave' : 'العادة التي تتركها')}
                 </span>
                 <input
                   ref={titleInputRef}
                   value={title}
                   aria-invalid={titleError}
+                  autoFocus
                   onChange={e => {
                     setTitle(e.target.value);
                     if (titleError && e.target.value.trim()) setTitleError(false);
                   }}
                   placeholder={
                     kind === 'qurbah'
-                      ? (isEn ? 'Write your good deed title…' : 'اكتب عنوان القُربة…')
-                      : (isEn ? 'Write the habit you want to leave…' : 'اكتب العادة أو المعصية…')
+                      ? (isEn ? 'e.g. Duha prayer daily' : 'مثال: صلاة الضحى يوميًا')
+                      : (isEn ? 'e.g. Avoid staying up late' : 'مثال: تقليل السهر')
                   }
                 />
                 {titleError && (
                   <small className="refl-field-error" role="alert">
-                    {isEn
-                      ? 'Please enter a track title.'
-                      : 'يرجى كتابة عنوان المسار.'}
+                    {isEn ? 'Please enter a track name.' : 'اكتب اسم المسار أولًا.'}
                   </small>
                 )}
               </label>
 
               <div className="refl-field">
-                <span>{isEn ? 'Target Duration' : 'المدة المستهدفة'}</span>
+                <span className="refl-presets-label">{isEn ? 'Quick picks' : 'اقتراحات سريعة'}</span>
+                <div className="refl-preset-chips" role="group" aria-label={isEn ? 'Suggested tracks' : 'اقتراحات سريعة للمسار'}>
+                  {presets.map(preset => {
+                    const selected = title.trim() === preset;
+                    return (
+                      <button
+                        key={preset}
+                        type="button"
+                        className={`refl-preset-chip${selected ? ' is-active' : ''}`}
+                        aria-pressed={selected}
+                        onClick={() => {
+                          setTitle(preset);
+                          setTitleError(false);
+                        }}
+                      >
+                        {preset}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="refl-field">
+                <span>{isEn ? 'Duration' : 'المدة'}</span>
                 <div className="refl-duration-grid" role="group" aria-label={isEn ? 'Choose track duration' : 'اختيار مدة المسار'}>
                   {durations.map(opt => (
                     <button
                       key={opt.days}
                       type="button"
-                      className={`refl-duration-btn${targetDays === opt.days ? ' is-active' : ''}`}
-                      aria-pressed={targetDays === opt.days}
-                      onClick={() => setTargetDays(opt.days)}
+                      className={`refl-duration-btn${durationChoice === opt.days ? ' is-active' : ''}`}
+                      aria-pressed={durationChoice === opt.days}
+                      onClick={() => {
+                        setDurationChoice(opt.days);
+                        setDurationError(false);
+                      }}
                     >
                       <strong>{opt.label}</strong>
                       <small>{opt.sub}</small>
                     </button>
                   ))}
+                  <button
+                    type="button"
+                    className={`refl-duration-btn${durationChoice === CUSTOM_DURATION ? ' is-active' : ''}`}
+                    aria-pressed={durationChoice === CUSTOM_DURATION}
+                    onClick={() => {
+                      setDurationChoice(CUSTOM_DURATION);
+                      setDurationError(false);
+                    }}
+                  >
+                    <strong>{isEn ? 'Custom' : 'مخصص'}</strong>
+                    <small>{isEn ? 'Your choice' : 'مدتك'}</small>
+                  </button>
                 </div>
-              </div>
-
-              <button
-                type="button"
-                className="refl-optional-toggle"
-                aria-expanded={showOptional}
-                onClick={() => setShowOptional(v => !v)}
-              >
-                <span>
-                  {showOptional
-                    ? (isEn ? 'Hide intention & fallback plan' : 'إخفاء النية وخطة لحظة الضعف')
-                    : (isEn ? '+ Add intention & fallback plan (optional)' : '+ إضافة النية وخطة لحظة الضعف (اختياري)')}
-                </span>
-                {showOptional ? <ChevronUp size={15} aria-hidden="true"/> : <ChevronDown size={15} aria-hidden="true"/>}
-              </button>
-
-              {showOptional && (
-                <div className="refl-optional-fields">
-                  <label className="refl-field">
-                    <span>{isEn ? 'My intention — why do I want this change?' : 'نيّتي ولماذا أريد هذا التغيير؟'}</span>
-                    <input
-                      value={intention}
-                      onChange={e => setIntention(e.target.value)}
-                      placeholder={isEn ? 'Write your intention…' : 'اكتب نيتك…'}
-                    />
-                  </label>
-
-                  <label className="refl-field">
+                {durationChoice === CUSTOM_DURATION && (
+                  <label className={`refl-field refl-custom-duration${durationError ? ' has-error' : ''}`}>
                     <span>
-                      {kind === 'takhliyah'
-                        ? (isEn ? 'My practical plan in moments of weakness' : 'خطتي العملية عند لحظة الضعف')
-                        : (isEn ? 'Time or cue that makes it easy to keep' : 'الوقت أو التذكير الذي يسهل الالتزام')}
+                      {isEn
+                        ? `Number of days (${TRACK_MIN_DURATION_DAYS}–${TRACK_MAX_DURATION_DAYS})`
+                        : `عدد الأيام (${TRACK_MIN_DURATION_DAYS}–${TRACK_MAX_DURATION_DAYS})`}
                     </span>
                     <input
-                      value={fallbackPlan}
-                      onChange={e => setFallbackPlan(e.target.value)}
-                      placeholder={
-                        kind === 'takhliyah'
-                          ? (isEn ? 'Write your plan…' : 'اكتب خطتك…')
-                          : (isEn ? 'Write your preferred time or cue…' : 'اكتب الوقت أو التذكير المناسب…')
-                      }
+                      ref={customDaysInputRef}
+                      type="number"
+                      inputMode="numeric"
+                      min={TRACK_MIN_DURATION_DAYS}
+                      max={TRACK_MAX_DURATION_DAYS}
+                      step={1}
+                      value={customDays}
+                      aria-invalid={durationError}
+                      placeholder={isEn ? 'e.g. 30' : 'مثال: 30'}
+                      onChange={e => {
+                        setCustomDays(e.target.value);
+                        setDurationError(false);
+                      }}
                     />
+                    {durationError && (
+                      <small className="refl-field-error" role="alert">
+                        {isEn
+                          ? `Enter a whole number from ${TRACK_MIN_DURATION_DAYS} to ${TRACK_MAX_DURATION_DAYS}.`
+                          : `أدخل عددًا صحيحًا من ${TRACK_MIN_DURATION_DAYS} إلى ${TRACK_MAX_DURATION_DAYS} يومًا.`}
+                      </small>
+                    )}
                   </label>
-                </div>
-              )}
+                )}
+              </div>
             </div>
 
-            {titleError && (
-              <p className="refl-field-error" role="alert">
-                {isEn
-                  ? 'Enter a track title above, then tap “Start Track Today”.'
-                  : 'اكتب عنوان المسار في الحقل بالأعلى ثم اضغط «ابدأ المسار اليوم».'}
-              </p>
-            )}
-
-            <div className="panel-actions">
-              <button type="button" className="primary refl-submit-wide" onClick={submitTrack}>
-                <Check size={16} aria-hidden="true"/> {isEn ? 'Start Track Today' : 'ابدأ المسار اليوم'}
+            <div className="refl-composer-submit">
+              <button type="submit" className="primary refl-submit-wide">
+                <Check size={16} aria-hidden="true"/> {isEn ? 'Start Track' : 'ابدأ المسار'}
               </button>
             </div>
-          </div>
+          </form>
         </BottomSheet>
       </section>
 
@@ -581,8 +847,8 @@ export default function TracksPanel({
           <strong>{isEn ? 'No active tracks yet' : 'لا توجد مسارات نشطة بعد'}</strong>
           <p className="muted">
             {isEn
-              ? 'Start your first 7-, 21-, or 40-day accountability journey.'
-              : 'ابدأ أول رحلة محاسبة لمدة ٧ أو ٢١ أو ٤٠ يومًا.'}
+              ? 'Pick a good deed to build or a habit to leave for 7, 21, 40, or a custom number of days.'
+              : 'اختر قُربة تداوم عليها أو عادة تتركها لمدة 7 أو 21 أو 40 يومًا أو مدة تختارها بنفسك.'}
           </p>
           <button type="button" className="primary refl-empty-cta" onClick={() => setComposerOpen(true)}>
             <Plus size={16} aria-hidden="true"/> {isEn ? 'New Track' : 'إضافة مسار جديد'}
@@ -590,16 +856,29 @@ export default function TracksPanel({
         </section>
       )}
 
+      {activeTracks.length > 0 && visibleActiveTracks.length === 0 && (
+        <section className="panel refl-filter-done-card">
+          <p>
+            {filter === 'pending'
+              ? (isEn ? 'You logged all your tracks for today.' : 'أتممت تسجيل جميع مساراتك لليوم بحمد الله.')
+              : (isEn ? 'No tracks in this category.' : 'لا توجد مسارات في هذا التصنيف.')}
+          </p>
+          <button type="button" className="soft-btn" onClick={() => setFilter('all')}>
+            {isEn ? 'Show all tracks' : 'عرض جميع المسارات'}
+          </button>
+        </section>
+      )}
+
       <div className="refl-tracks-list">
-        {activeTracks.map(renderTrackCard)}
+        {visibleActiveTracks.map(renderTrackCard)}
       </div>
 
       {archivedTracks.length > 0 && (
         <section className="panel">
           <div className="refl-list-head">
-            <h3>{isEn ? `Archived Tracks (${n(archivedTracks.length)})` : `مسارات مؤرشفة (${n(archivedTracks.length)})`}</h3>
+            <h3>{isEn ? `Archived (${n(archivedTracks.length)})` : `المسارات المؤرشفة (${n(archivedTracks.length)})`}</h3>
             <button type="button" className="soft-btn" onClick={() => setShowArchived(v => !v)}>
-              {showArchived ? (isEn ? 'Hide' : 'إخفاء') : (isEn ? 'Show Archived' : 'عرض المؤرشفة')}
+              {showArchived ? (isEn ? 'Hide' : 'إخفاء') : (isEn ? 'Show' : 'عرض')}
             </button>
           </div>
           {showArchived && <div className="refl-archived-list">{archivedTracks.map(renderTrackCard)}</div>}

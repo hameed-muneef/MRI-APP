@@ -12,6 +12,7 @@
 //    ولا تكرار الـ14 و15، والشهر الهجري يُحسب بتقويم أم القرى عبر hijriParts.
 
 import {localDateKey} from '../day-tracking';
+import {deferPastQuietHours} from '../notifications/quiet-hours-defer';
 import type {NotificationPreference} from '../notifications/types';
 import {detectSeasonalPrompts} from './motivator';
 import {
@@ -50,6 +51,20 @@ function shiftPastCoachQuietHours(at: Date, prefs: Required<CoachPreferences>): 
   const [endHour, endMinute] = prefs.quietEnd.split(':').map(Number);
   const end = atHourOn(at, {hour: endHour, minute: endMinute});
   return end.getTime() > at.getTime() ? end : at;
+}
+
+/**
+ * ساعات سكوت المدرّب نافذة مستقلة عن ساعات هدوء التطبيق، ونهايتها غير محسوبة داخلها
+ * (isWithinQuietHours: current < end)، فالتأجيل يقع على النهاية نفسها. start === end
+ * تعني «بلا سكوت».
+ */
+export function deferPastCoachQuietHours(at: Date, prefs: Required<CoachPreferences>): Date {
+  if (!prefs.quietHoursEnabled || prefs.quietStart === prefs.quietEnd) return at;
+  if (!isWithinQuietHours(at, prefs.quietStart, prefs.quietEnd)) return at;
+  const [endHour, endMinute] = prefs.quietEnd.split(':').map(Number);
+  const end = atHourOn(at, {hour: endHour, minute: endMinute});
+  if (end.getTime() > at.getTime()) return end;
+  return atHourOn(new Date(at.getTime() + 24 * 60 * 60 * 1000), {hour: endHour, minute: endMinute});
 }
 
 /** يوم الأبيض في معرّف الموسم `season:white-days:<month>:<day>`، أو null إن لم يكن. */
@@ -130,9 +145,13 @@ export function dueFastingNotifications(input: FastingNotifyInput): DueFastingNo
   const {now, coachSettings, prefs} = input;
   const dateKey = localDateKey(now);
   const sentToday = (input.sentKeys ?? []).filter(key => key.includes(`:${dateKey}:`));
+  const coachPrefs = resolveCoachPreferences(coachSettings);
   const due: DueFastingNotification[] = [];
   for (const slot of fastingSlotsForDay(now, coachSettings)) {
-    const late = now.getTime() - slot.at.getTime();
+    // ساعات السكوت تؤجل التنبيه إلى ما بعد النافذة ولا تحذفه: سكوت المدرّب أولًا
+    // ثم ساعات هدوء التطبيق. الموعد المؤجل هو ما يظهر في التنبيه القادم.
+    const at = deferPastQuietHours(prefs, deferPastCoachQuietHours(slot.at, coachPrefs));
+    const late = now.getTime() - at.getTime();
     if (late < -EARLY_TOLERANCE_MS || late > FASTING_SLOT_GRACE_MS) continue;
     const decision = evaluateCoachNotification(slot.candidate, {
       now,
@@ -147,11 +166,13 @@ export function dueFastingNotifications(input: FastingNotifyInput): DueFastingNo
             end: prefs.quiet_hours.end,
           }
         : undefined,
+      // الموعد صار خارج ساعات السكوت أعلاه، فلا تمنعه السياسة مرة ثانية.
+      quietHoursDeferred: true,
       sentTodayCount: sentToday.length,
       sentKeysToday: sentToday,
     });
     if (decision.allowed) {
-      due.push({key: decision.idempotencyKey, candidate: slot.candidate, at: slot.at});
+      due.push({key: decision.idempotencyKey, candidate: slot.candidate, at});
     }
   }
   return due;

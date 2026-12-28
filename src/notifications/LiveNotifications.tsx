@@ -13,7 +13,8 @@ import {listAudioResources} from './service';
 import {playAudio, stopAudio, type PlayAudioOptions} from './audio';
 import {beginAlertInterruption, scheduleEndAlertInterruption} from './audio-interrupt';
 import {playBuiltInTone} from './builtin-sounds';
-import {deliverReminder, getBrowserPermission, isBrowserNotificationSupported, recordNotification, showBrowserNotification} from './delivery';
+import {deliverReminder, isBrowserNotificationSupported, recordNotification, showBrowserNotification} from './delivery';
+import {isInAppNotificationsEnabled} from './in-app-switch';
 import {checkPermissions, isNativePlatform, scheduleNativePersonalReminders, NOTIFICATIONS_CHANGED_EVENT} from './native-prayer-scheduler';
 import {soundPlanForPrayer, soundPlanForReminder, soundPlanForTask, type SoundPlan} from './sound-selection';
 import {resolvePrayerAdhan} from '../sounds/adhan-catalog';
@@ -117,6 +118,7 @@ export default function LiveNotifications({prayers, prayerLocation, passages, ta
 
   useEffect(() => { state.current.passages = passages ?? []; }, [passages]);
   useEffect(() => { state.current.taskContext = taskContext; }, [tasks, goals, taskSchedules, dayPlan, prayers, located.prayers]);
+  useEffect(() => { state.current.coachSettings = coachSettings; }, [coachSettings]);
 
   useEffect(() => {
     let active = true;
@@ -168,15 +170,17 @@ export default function LiveNotifications({prayers, prayerLocation, passages, ta
       prefs: state.current.prefs,
       passages: state.current.passages,
       taskContext: state.current.taskContext,
-      coachSettings: state.current.coachSettings,
-      // الإذن ممنوح فقط لو ظهر فعلًا: النظام الأصلي أو متصفح مفعّل؛ ما لا يدعم
-      // الإشعارات أصلًا يُترك undefined كي يصل التنبيه داخل التطبيق على الأقل.
-      coachPermissionGranted: state.current.nativeSystemActive
-        || (isBrowserNotificationSupported() ? getBrowserPermission() === 'granted' : undefined),
+      seasonalContext: {
+        coachSettings: state.current.coachSettings,
+        locale: currentLocale() === 'en' ? 'en' : 'ar',
+        systemPermissionGranted: state.current.nativeSystemActive
+          || (typeof Notification !== 'undefined' && Notification.permission === 'granted'),
+      },
     } : null,
     (item: DueItem) => {
       const {prefs, library, nativeSystemActive} = state.current;
       const unifiedChannel = prefs.reminder_settings?.default_channel === 'system' ? 'system' : 'both';
+      const inApp = isInAppNotificationsEnabled();
       if (item.kind === 'reminder') {
         const isEn = currentLocale() === 'en';
         const channel = unifiedChannel;
@@ -184,10 +188,13 @@ export default function LiveNotifications({prayers, prayerLocation, passages, ta
         if (!handledNatively) {
           play(soundPlanForReminder(item.reminder.sound_id, prefs, library));
           void deliverReminder(item.reminder, channel);
-        } else if (channel === 'both') {
-          void recordNotification('reminder', item.reminder.title, item.reminder.description || (isEn ? 'Personal reminder' : 'تذكير مخصص'), 'settings');
         }
-        if (channel === 'both') onToast(item.reminder.title);
+        if (channel === 'both' && inApp) {
+          if (handledNatively) {
+            void recordNotification('reminder', item.reminder.title, item.reminder.description || (isEn ? 'Personal reminder' : 'تذكير مخصص'), 'settings');
+          }
+          onToast(item.reminder.title);
+        }
         return;
       }
       if (item.kind === 'task') {
@@ -208,7 +215,7 @@ export default function LiveNotifications({prayers, prayerLocation, passages, ta
             });
           }
         }
-        if (channel === 'both') {
+        if (channel === 'both' && inApp) {
           onToast(item.event.title);
           void recordNotification('task', item.event.title, item.event.body, 'tasks');
         }
@@ -240,33 +247,57 @@ export default function LiveNotifications({prayers, prayerLocation, passages, ta
             });
           }
         }
-        if (channel === 'both') {
+        if (channel === 'both' && inApp) {
           onToast(title);
           void recordNotification('reminder', title, body, 'settings');
         }
         return;
       }
-      if (item.kind === 'coach') {
-        const isEn = currentLocale() === 'en';
-        const {candidate} = item;
-        const title = isEn ? candidate.titleEn : candidate.titleAr;
-        const body = isEn ? candidate.bodyEn : candidate.bodyAr;
+      if (item.kind === 'seasonal') {
+        if (!claimAudio(item.key)) return;
         const channel = unifiedChannel;
-        if (!nativeSystemActive) {
-          const soundId = prefs.reminder_settings?.default_sound_id;
+        const handledNatively = nativeSystemActive;
+        const soundId = prefs.reminder_settings?.default_sound_id;
+        if (!handledNatively) {
+          play(soundPlanForReminder(soundId, prefs, library));
+          if (isBrowserNotificationSupported()) {
+            showBrowserNotification(item.event.title, {
+              body: item.event.body,
+              tag: item.key,
+              requireInteraction: false,
+              silent: soundId === 'builtin:silent',
+            });
+          }
+        }
+        if (channel === 'both' && inApp) {
+          onToast(item.event.title);
+          void recordNotification('worship', item.event.title, item.event.body, 'home');
+        }
+        return;
+      }
+      if (item.kind === 'coach') {
+        if (!claimAudio(item.key)) return;
+        const isEn = currentLocale() === 'en';
+        const title = isEn ? item.candidate.titleEn : item.candidate.titleAr;
+        const body = isEn ? item.candidate.bodyEn : item.candidate.bodyAr;
+        const channel = unifiedChannel;
+        const handledNatively = nativeSystemActive;
+        const soundId = prefs.reminder_settings?.default_sound_id;
+        if (!handledNatively) {
           play(soundPlanForReminder(soundId, prefs, library));
           if (isBrowserNotificationSupported()) {
             showBrowserNotification(title, {
               body,
               tag: item.key,
+              requireInteraction: false,
               link: 'coach',
               silent: soundId === 'builtin:silent',
             });
           }
         }
-        if (channel === 'both') {
+        if (channel === 'both' && inApp) {
           onToast(title);
-          void recordNotification('reminder', title, body, 'coach');
+          void recordNotification('worship', title, body, 'coach');
         }
         return;
       }
@@ -299,7 +330,7 @@ export default function LiveNotifications({prayers, prayerLocation, passages, ta
           });
         }
       }
-      if (channel === 'both') {
+      if (channel === 'both' && inApp) {
         onToast(event.title);
         void recordNotification('prayer', event.title, event.body, 'settings');
       }

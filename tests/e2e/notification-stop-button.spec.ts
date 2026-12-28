@@ -9,7 +9,9 @@ const ADHAN_SOUND_ID = 'adhan:almulla';
 async function openQuietTab(page: Page) {
   await page.goto('/');
   await expect(page.locator('.home-dashboard')).toBeVisible();
-  await page.locator('.home-next-card-reminders').click();
+  // The «التذكيرات القادمة» card only renders while a reminder is upcoming, so reach the same
+  // settings tabs from the header button instead of depending on reminder state.
+  await page.locator('button.topbar-settings').click();
   await expect(page.locator('.settings-tabs')).toBeVisible();
   await page.locator('.settings-tabs button[role="tab"]', {hasText: 'الهدوء'}).click();
   await expect(page.locator('.notif-general-panel')).toBeVisible();

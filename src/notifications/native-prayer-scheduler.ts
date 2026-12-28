@@ -46,9 +46,12 @@ import { rebalanceNativeReminderQueue, setNativeReminderQueue, setNativeReminder
 import { buildNativeRecurrenceRules } from './native-recurrence-rules';
 import { isImportedSoundId, syncNativeCustomSounds } from './native-custom-sounds';
 import { dailyTaskEvents, type TaskScheduleContext } from './task-planner';
+import { dailySeasonalEvents } from './seasonal-planner';
+import { deferPastQuietHours } from './quiet-hours-defer';
+import { deferPastCoachQuietHours, fastingSlotsForDay } from '../coach/fasting-notify';
+import { resolveCoachPreferences, type CoachSettings } from '../coach/types';
 import {
   getTaskNotificationSettings,
-  isQuietHoursActive,
   type NotificationPreference,
   type PrayerName,
   type Reminder,
@@ -77,6 +80,11 @@ const PRAYER_IDS_STORAGE_KEY = 'rabbani-native-prayer-ids-v1';
 const REMINDER_IDS_STORAGE_KEY = 'rabbani-native-reminder-ids-v1';
 const TASK_IDS_STORAGE_KEY = 'rabbani-native-task-ids-v1';
 const REVIEW_IDS_STORAGE_KEY = 'rabbani-native-review-ids-v1';
+const SEASONAL_IDS_STORAGE_KEY = 'rabbani-native-seasonal-ids-v1';
+const COACH_FASTING_IDS_STORAGE_KEY = 'rabbani-native-coach-fasting-ids-v1';
+const SEASONAL_HORIZON_DAYS = 14;
+export const COACH_FASTING_HORIZON_DAYS = 14;
+const MAX_SEASONAL_ALARMS = 16;
 /** أفق جدولة الأذان بالأيام. يُحدَّث عند كل فتح للتطبيق (يوميًا)، فيبقى الأفق ≥ 29 يومًا بعد أي فتح. */
 export const MAX_SCHEDULE_DAYS = 30;
 export const DEFAULT_SCHEDULE_DAYS = 30;
@@ -377,7 +385,7 @@ export function buildNativeAdhanAlarmInputs(opts: {
     if (!setting?.enabled) continue;
     const adhanType = setting.adhan_type ?? 'full';
 
-    if (item.at.getTime() > nowMs + 1000 && !isQuietHoursActive(prefs, item.at)) {
+    if (item.at.getTime() > nowMs + 1000) {
       const adhan = resolvePrayerAdhan(setting.sound_id, fallbackAdhanId);
       // اسم الأذان في كتالوج الأصوات له label إنجليزي جاهز (nameEn)؛ بنستخدمه في واجهة إنجليزي
       // عشان الإشعار ما يبقاش فيه نص عربي، وبيرجع للاسم العربي لو مفيش label إنجليزي.
@@ -457,8 +465,8 @@ export function buildNativeBeforeAfterPayloads(opts: {
 
     const before = setting.remind_before_minutes ?? 0;
     if (before > 0) {
-      const beforeAt = new Date(item.at.getTime() - before * 60000);
-      if (beforeAt.getTime() > nowMs + 1000 && !isQuietHoursActive(prefs, beforeAt)) {
+      const beforeAt = deferPastQuietHours(prefs, new Date(item.at.getTime() - before * 60000));
+      if (beforeAt.getTime() > nowMs + 1000) {
         notifications.push({
           id: prayerId(item.date, `${item.prayer}-before`),
           title: beforeTitle(locale, item.prayer, before),
@@ -474,8 +482,8 @@ export function buildNativeBeforeAfterPayloads(opts: {
 
     const after = setting.remind_after_minutes ?? 0;
     if (after > 0) {
-      const afterAt = new Date(item.at.getTime() + after * 60000);
-      if (afterAt.getTime() > nowMs + 1000 && !isQuietHoursActive(prefs, afterAt)) {
+      const afterAt = deferPastQuietHours(prefs, new Date(item.at.getTime() + after * 60000));
+      if (afterAt.getTime() > nowMs + 1000) {
         notifications.push({
           id: prayerId(item.date, `${item.prayer}-after`),
           title: afterTitle(locale, item.prayer, after),
@@ -573,10 +581,11 @@ export function buildNativeReminderPayloads(
     );
 
     const reminderSoundExtra = soundExtra(reminder.sound_id ?? prefs.reminder_settings?.default_sound_id, reminder.alarm_mode === true);
-    const snoozeAt = reminder.snooze_until ? new Date(reminder.snooze_until) : null;
-    if (snoozeAt && !Number.isNaN(snoozeAt.getTime()) && snoozeAt.getTime() > nowMs + 1000 && !isQuietHoursActive(prefs, snoozeAt)) {
+    const snoozeRaw = reminder.snooze_until ? new Date(reminder.snooze_until) : null;
+    const snoozeAt = snoozeRaw && !Number.isNaN(snoozeRaw.getTime()) ? deferPastQuietHours(prefs, snoozeRaw) : null;
+    if (snoozeAt && snoozeAt.getTime() > nowMs + 1000) {
       payloads.push({
-        id: prayerId('rem-snooze', `${reminder.id}:${snoozeAt.toISOString()}`),
+        id: prayerId('rem-snooze', `${reminder.id}:${snoozeRaw!.toISOString()}`),
         title: reminder.title,
         body: reminder.description || 'تذكير مؤجل',
         schedule: { at: snoozeAt, allowWhileIdle: true },
@@ -588,12 +597,12 @@ export function buildNativeReminderPayloads(
     }
 
     const occurrences = upcomingOccurrences(reminder, now, ext ? FAR_QUEUE_OCCURRENCES : 5);
-    for (const at of occurrences) {
+    for (const rawAt of occurrences) {
+      const at = deferPastQuietHours(prefs, rawAt);
       if (at.getTime() <= nowMs + 1000) continue;
-      if (snoozeAt && at <= snoozeAt && snoozeAt.getTime()-at.getTime()<=60*60*1000) continue;
-      if (isQuietHoursActive(prefs, at)) continue;
+      if (snoozeRaw && rawAt <= snoozeRaw && snoozeRaw.getTime()-rawAt.getTime()<=60*60*1000) continue;
       payloads.push({
-        id: prayerId('rem', `${reminder.id}:${at.toISOString()}`),
+        id: prayerId('rem', `${reminder.id}:${rawAt.toISOString()}`),
         title: reminder.title,
         body: reminder.description || 'تذكير مخصص',
         schedule: { at, allowWhileIdle: true },
@@ -634,13 +643,13 @@ export function buildNativeTaskPayloads(
     const effectiveSoundId = event.soundId ?? fallbackTaskSoundId;
     const taskChannelId = resolveNativeReminderChannel(effectiveSoundId, generalChannelId);
     const taskSoundExtra = soundExtra(effectiveSoundId, event.alarmMode === true);
-    if (event.at.getTime() <= nowMs + 1000) continue;
-    if (isQuietHoursActive(prefs, event.at)) continue;
+    const effectiveAt = deferPastQuietHours(prefs, event.at);
+    if (effectiveAt.getTime() <= nowMs + 1000) continue;
     payloads.push({
       id: prayerId('task', event.key),
       title: event.title,
       body: event.body,
-      schedule: { at: event.at, allowWhileIdle: true },
+      schedule: { at: effectiveAt, allowWhileIdle: true },
       channelId: taskChannelId,
       foreground: true,
       isExactNotification: exactAlarm,
@@ -698,8 +707,9 @@ export function buildNativeReviewPayloads(
       at.setHours(REVIEW_HOUR, 0, 0, 0);
       if (at.getTime() <= nowMs + 1000) at.setDate(at.getDate() + 1);
     }
+    at = deferPastQuietHours(prefs, at);
+    if (at.getTime() <= nowMs + 1000) continue;
     if (at.getTime() - nowMs > horizonMs) continue;
-    if (isQuietHoursActive(prefs, at)) continue;
 
     const surahName = passage.surah ? `سورة ${passage.surah}` : 'مقطع';
     const ayahRange = passage.ayahStart && passage.ayahEnd ? ` (آية ${passage.ayahStart}–${passage.ayahEnd})` : '';
@@ -717,6 +727,123 @@ export function buildNativeReviewPayloads(
 
   payloads.sort((a, b) => a.schedule.at.getTime() - b.schedule.at.getTime());
   return payloads.slice(0, ext ? FAR_QUEUE_MAX_ITEMS : MAX_REVIEW_ALARMS);
+}
+
+/**
+ * Pure builder for Sunnah fasting (Mon/Thu, White Days, Arafah, Ashura, Shawwal)
+ * and Islamic religious seasons (Ramadan, Last 10 Nights, Dhul-Hijjah, Friday)
+ * push notifications on Android/iOS.
+ */
+export function buildNativeSeasonalPayloads(
+  prefs: NotificationPreference,
+  coachSettings?: CoachSettings,
+  now = new Date(),
+  generalChannelId = GENERAL_CHANNEL_ID,
+  exactAlarm = true,
+  locale: NotificationLocale = notificationLocale(),
+  days = SEASONAL_HORIZON_DAYS,
+): NativeNotificationPayload[] {
+  if (!prefs.global_enabled || prefs.dnd_enabled) {
+    return [];
+  }
+  const nowMs = now.getTime();
+  const events = dailySeasonalEvents(prefs, coachSettings, now, days, locale);
+  const seasonalChannelId = resolveNativeReminderChannel(
+    prefs.reminder_settings?.default_sound_id,
+    generalChannelId,
+  );
+  const payloads: NativeNotificationPayload[] = [];
+
+  for (const event of events) {
+    const effectiveAt = deferPastQuietHours(prefs, event.at);
+    if (effectiveAt.getTime() <= nowMs + 1000) continue;
+    payloads.push({
+      id: prayerId('season', event.key),
+      title: event.title,
+      body: event.body,
+      schedule: { at: effectiveAt, allowWhileIdle: true },
+      channelId: seasonalChannelId,
+      foreground: true,
+      isExactNotification: exactAlarm,
+      extra: {
+        rabbaniKind: 'seasonal',
+        seasonId: event.promptId,
+        date: event.date,
+        category: event.category,
+      },
+    });
+  }
+
+  payloads.sort((a, b) => a.schedule.at.getTime() - b.schedule.at.getTime());
+  return payloads.slice(0, MAX_SEASONAL_ALARMS);
+}
+
+/**
+ * Pure builder for Smart Coach Sunnah fasting reminders on Android/iOS.
+ * Mirrors fastingSlotsForDay over a 14-day window with coach & app quiet-hours deferral.
+ */
+export function buildNativeCoachFastingPayloads(opts: {
+  prefs: NotificationPreference;
+  coachSettings?: CoachSettings;
+  now?: Date;
+  generalChannelId?: string;
+  exactAlarm?: boolean;
+  locale?: NotificationLocale;
+  days?: number;
+}): NativeNotificationPayload[] {
+  const { prefs, coachSettings } = opts;
+  if (!prefs.global_enabled || prefs.dnd_enabled) {
+    return [];
+  }
+  if (coachSettings?.globalEnabled === false || coachSettings?.suggestionsMuted === true) {
+    return [];
+  }
+  const coachPrefs = resolveCoachPreferences(coachSettings);
+  if (!coachPrefs.sunnahFasting) {
+    return [];
+  }
+
+  const now = opts.now ?? new Date();
+  const nowMs = now.getTime();
+  const days = Math.max(1, opts.days ?? COACH_FASTING_HORIZON_DAYS);
+  const horizonEndMs = nowMs + days * 24 * 60 * 60 * 1000;
+  const generalChannelId = opts.generalChannelId ?? GENERAL_CHANNEL_ID;
+  const isExact = opts.exactAlarm !== false;
+  const locale = opts.locale ?? notificationLocale();
+  const payloads: NativeNotificationPayload[] = [];
+  const seenKeys = new Set<string>();
+
+  for (let offset = 0; offset < days; offset += 1) {
+    const day = new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset, 12, 0, 0, 0);
+    for (const slot of fastingSlotsForDay(day, coachSettings)) {
+      if (slot.candidate.alreadyCompleted) continue;
+      const at = deferPastQuietHours(prefs, deferPastCoachQuietHours(slot.at, coachPrefs));
+      if (at.getTime() <= nowMs + 1000) continue;
+      if (at.getTime() >= horizonEndMs) continue;
+      const coachKey = `coach:${slot.candidate.category}:${slot.candidate.dateKey}:${slot.candidate.targetId}`;
+      if (seenKeys.has(coachKey)) continue;
+      seenKeys.add(coachKey);
+      payloads.push({
+        id: prayerId('coach', coachKey),
+        title: locale === 'en' ? slot.candidate.titleEn : slot.candidate.titleAr,
+        body: locale === 'en' ? slot.candidate.bodyEn : slot.candidate.bodyAr,
+        schedule: { at, allowWhileIdle: true },
+        channelId: generalChannelId,
+        foreground: true,
+        isExactNotification: isExact,
+        extra: {
+          rabbaniKind: 'coach',
+          coachCategory: slot.candidate.category,
+          coachKey,
+          coachTargetId: slot.candidate.targetId,
+          link: 'coach',
+        },
+      });
+    }
+  }
+
+  payloads.sort((a, b) => a.schedule.at.getTime() - b.schedule.at.getTime());
+  return payloads;
 }
 
 export async function ensureChannels(): Promise<ActiveChannelInfo> {
@@ -824,7 +951,7 @@ export async function requestPermissions(): Promise<{ display: string; exact: st
 
 async function cancelScopedNotifications(
   LN: NonNullable<Awaited<ReturnType<typeof loadPlugin>>>,
-  kind: 'prayer' | 'reminder' | 'task' | 'review',
+  kind: 'prayer' | 'reminder' | 'task' | 'review' | 'seasonal' | 'coach',
   storageKey: string,
 ): Promise<number> {
   const tracked = new Set(loadTrackedIds(storageKey));
@@ -1113,6 +1240,81 @@ export async function scheduleNativeReviewNotifications(
   });
 }
 
+export async function scheduleNativeSeasonalNotifications(
+  prefs: NotificationPreference,
+  coachSettings?: CoachSettings,
+  now = new Date(),
+): Promise<number> {
+  return enqueueSync(async () => {
+    if (!isNative()) return 0;
+    const LN = await loadPlugin();
+    if (!LN) return 0;
+
+    const perms = await checkPermissions();
+    await ensureChannels();
+    await ensureChannelsForSounds([prefs.reminder_settings?.default_sound_id]);
+    await cancelScopedNotifications(LN, 'seasonal', SEASONAL_IDS_STORAGE_KEY);
+    if (perms.display !== 'granted') return 0;
+
+    const exactGranted = perms.exact === 'granted' || perms.exact === 'unsupported';
+    const payloads = buildNativeSeasonalPayloads(
+      prefs,
+      coachSettings,
+      now,
+      GENERAL_CHANNEL_ID,
+      exactGranted,
+      notificationLocale(),
+      SEASONAL_HORIZON_DAYS,
+    );
+    if (payloads.length === 0) return 0;
+
+    try {
+      const res = await LN.schedule({ notifications: payloads as never });
+      saveTrackedIds(SEASONAL_IDS_STORAGE_KEY, payloads.map((p) => p.id));
+      return res.notifications?.length ?? payloads.length;
+    } catch {
+      return 0;
+    }
+  });
+}
+
+export async function scheduleNativeCoachFastingNotifications(
+  prefs: NotificationPreference,
+  coachSettings?: CoachSettings,
+  now = new Date(),
+): Promise<number> {
+  return enqueueSync(async () => {
+    if (!isNative()) return 0;
+    const LN = await loadPlugin();
+    if (!LN) return 0;
+
+    const perms = await checkPermissions();
+    await ensureChannels();
+    await cancelScopedNotifications(LN, 'coach', COACH_FASTING_IDS_STORAGE_KEY);
+    if (perms.display !== 'granted') return 0;
+
+    const exactGranted = perms.exact === 'granted' || perms.exact === 'unsupported';
+    const payloads = buildNativeCoachFastingPayloads({
+      prefs,
+      coachSettings,
+      now,
+      generalChannelId: GENERAL_CHANNEL_ID,
+      exactAlarm: exactGranted,
+      locale: notificationLocale(),
+      days: COACH_FASTING_HORIZON_DAYS,
+    });
+    if (payloads.length === 0) return 0;
+
+    try {
+      const res = await LN.schedule({ notifications: payloads as never });
+      saveTrackedIds(COACH_FASTING_IDS_STORAGE_KEY, payloads.map((p) => p.id));
+      return res.notifications?.length ?? payloads.length;
+    } catch {
+      return 0;
+    }
+  });
+}
+
 export async function cancelAllPrayerNotifications(): Promise<void> {
   await enqueueSync(async () => {
     if (!isNative()) return;
@@ -1132,6 +1334,7 @@ export async function syncAllNativeNotifications(opts: {
   reminders?: readonly Reminder[];
   taskContext?: TaskScheduleContext;
   passages?: readonly MemorizationPassage[];
+  coachSettings?: CoachSettings;
 }): Promise<NativeScheduleResult | null> {
   if (!isNative()) return null;
   let prayerResult: NativeScheduleResult | null = null;
@@ -1153,6 +1356,8 @@ export async function syncAllNativeNotifications(opts: {
   if (opts.passages) {
     await scheduleNativeReviewNotifications(opts.passages, opts.prefs);
   }
+  await scheduleNativeSeasonalNotifications(opts.prefs, opts.coachSettings);
+  await scheduleNativeCoachFastingNotifications(opts.prefs, opts.coachSettings);
   return prayerResult;
 }
 

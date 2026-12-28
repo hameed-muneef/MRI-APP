@@ -155,29 +155,39 @@ export default function QuranSunnahView({state, onState, tasks, onTasks, taskSch
 
   const current = section ? SECTIONS.find(item => item.id === section) ?? SECTIONS[0] : null;
   const savedPage = state.readingPosition?.page;
+  const isDedicatedAzkar = section === 'azkar';
 
   return <div className="quran-page" data-quran-hub={section === null ? 'true' : undefined}>
-    <section className="quran-hero" aria-label={isEn ? 'Quran & Sunnah' : 'القرآن والسنة'}>
-      <h1>{isEn ? 'Quran & Sunnah' : 'القرآن والسنة'}</h1>
-      <p>{isEn ? 'Choose a section to begin' : 'اختر القسم الذي تريد البدء به'}</p>
-    </section>
+    {!isDedicatedAzkar && <>
+      <section className="quran-hero" aria-label={isEn ? 'Quran & Sunnah' : 'القرآن والسنة'}>
+        <h1>{isEn ? 'Quran & Sunnah' : 'القرآن والسنة'}</h1>
+        <p>{isEn ? 'Choose a section to begin' : 'اختر القسم الذي تريد البدء به'}</p>
+      </section>
 
-    <nav className="quran-section-grid" aria-label={isEn ? 'Quran & Sunnah Sections' : 'أقسام القرآن والسنة'}>
-      {SECTIONS.map(item => {
-        const Icon = item.icon;
-        const baseDesc = isEn ? item.descriptionEn : item.description;
-        const desc = item.id === 'mushaf' && savedPage
-          ? (isEn ? `${baseDesc} · Last read: Page ${savedPage}` : `${baseDesc} · آخر قراءة: صفحة ${toArabicNumber(savedPage)}`)
-          : baseDesc;
-        return <button key={item.id} data-quran-tab={item.id} aria-current={section === item.id ? 'page' : undefined} className={section === item.id ? 'active' : ''} onClick={() => handleSectionChange(item.id)}>
-          <span className={`quran-section-icon ${BADGE_CLASS[item.id]}`}><Icon size={22}/></span>
-          <strong>{isEn ? item.titleEn : item.title}</strong>
-          <small>{desc}</small>
-        </button>;
-      })}
-    </nav>
+      <nav className="quran-section-grid" aria-label={isEn ? 'Quran & Sunnah Sections' : 'أقسام القرآن والسنة'}>
+        {SECTIONS.map(item => {
+          const Icon = item.icon;
+          const baseDesc = isEn ? item.descriptionEn : item.description;
+          const desc = item.id === 'mushaf' && savedPage
+            ? (isEn ? `${baseDesc} · Last read: Page ${savedPage}` : `${baseDesc} · آخر قراءة: صفحة ${toArabicNumber(savedPage)}`)
+            : baseDesc;
+          return <button key={item.id} data-quran-tab={item.id} aria-current={section === item.id ? 'page' : undefined} className={section === item.id ? 'active' : ''} onClick={() => handleSectionChange(item.id)}>
+            <span className={`quran-section-icon ${BADGE_CLASS[item.id]}`}><Icon size={22}/></span>
+            <strong>{isEn ? item.titleEn : item.title}</strong>
+            <small>{desc}</small>
+          </button>;
+        })}
+      </nav>
+    </>}
 
-    {current && <div className="quran-section-header" ref={sectionHeaderRef} hidden={section === 'mushaf'}>
+    {isDedicatedAzkar ? (
+      <div className="quran-section-header-row" ref={sectionHeaderRef}>
+        <button type="button" className="quran-back-hub-btn" onClick={openHub}>
+          {isEn ? <ChevronLeft size={17} aria-hidden="true"/> : <ChevronRight size={17} aria-hidden="true"/>}
+          <span>{isEn ? 'Quran & Sunnah Sections' : 'أقسام القرآن والسنة'}</span>
+        </button>
+      </div>
+    ) : current && <div className="quran-section-header" ref={sectionHeaderRef} hidden={section === 'mushaf'}>
       <div className="quran-section-header-row">
         <button type="button" className="quran-back-hub-btn" onClick={openHub}>
           {isEn ? <ChevronLeft size={17} aria-hidden="true"/> : <ChevronRight size={17} aria-hidden="true"/>}
@@ -188,7 +198,11 @@ export default function QuranSunnahView({state, onState, tasks, onTasks, taskSch
       {(isEn ? current.descriptionEn : current.description) && <p>{isEn ? current.descriptionEn : current.description}</p>}
     </div>}
 
-    {section !== null && (error ? <section className="panel quran-error" role="alert"><h3>{isEn ? 'Unable to open Mushaf' : 'تعذر فتح المصحف'}</h3><p>{error}</p><button className="soft-btn" onClick={() => { setError(''); loadQuran().then(setAsset).catch(() => setError(isEn ? 'Unable to load the Mushaf text again.' : 'تعذر تحميل أصل المصحف المعتمد مرة أخرى.')); }}>{isEn ? 'Retry' : 'إعادة المحاولة'}</button></section>
+    {isDedicatedAzkar ? (
+      <Suspense fallback={<section className="panel"><EmptyNote>{isEn ? 'Loading Adhkar…' : 'جارٍ تحميل الأذكار…'}</EmptyNote></section>}>
+        <AzkarLibrary/>
+      </Suspense>
+    ) : section !== null && (error ? <section className="panel quran-error" role="alert"><h3>{isEn ? 'Unable to open Mushaf' : 'تعذر فتح المصحف'}</h3><p>{error}</p><button className="soft-btn" onClick={() => { setError(''); loadQuran().then(setAsset).catch(() => setError(isEn ? 'Unable to load the Mushaf text again.' : 'تعذر تحميل أصل المصحف المعتمد مرة أخرى.')); }}>{isEn ? 'Retry' : 'إعادة المحاولة'}</button></section>
       : !asset ? <section className="panel"><EmptyNote>{isEn ? 'Loading Uthmani Quran text & metadata…' : 'جارٍ تحميل النص العثماني والبيانات الوصفية…'}</EmptyNote></section>
       : <Suspense fallback={<section className="panel"><EmptyNote>{isEn ? 'Loading section…' : 'جارٍ تحميل القسم…'}</EmptyNote></section>}>
         {section === 'mushaf' && <MushafPages asset={asset} state={state} onState={onState} notify={notify} autoPlayToken={autoPlayToken} onBack={() => { if (!goBackSection()) onBackToPrevious?.(); }}/>}
@@ -207,12 +221,11 @@ export default function QuranSunnahView({state, onState, tasks, onTasks, taskSch
         )}
         {/* صفحة القرآن في الحفظ: المصحف بس. الخطط والسجلات بقت جوّه «خططي» في شاشة المصحف. */}
         {section === 'hifz' && <HifzHome asset={asset} purpose={masteryPurpose} notify={notify} onExit={() => { if (!goBackSection()) onBackToPrevious?.(); }} tasks={tasks} onTasks={onTasks} taskSchedules={taskSchedules ?? {}} onTaskSchedules={onTaskSchedules} state={state} onState={onState} onOpenSection={handleSectionChange}/>}
-        {section === 'legacy' && <><QuranJourney asset={asset} state={state} onOpen={handleSectionChange}/><QuranMemorization asset={asset} state={state} onState={onState} notify={notify}/><QuranRevision asset={asset} state={state} onState={onState} notify={notify}/></>}
+        {section === 'legacy' && <><QuranJourney asset={asset} state={state} onOpen={handleSectionChange}/><QuranMemorization asset={asset} state={state} onState={onState} notify={notify}/><QuranRevision asset={asset} state={state} onState={onState} notify={notify} onCreatePlan={() => handleSectionChange('hifz')}/></>}
         {section === 'bukhari' && <HadithLibrary collectionKey="bukhari" mode="library" state={state} onState={onState} notify={notify}/>}
         {section === 'muslim' && <HadithLibrary collectionKey="muslim" mode="library" state={state} onState={onState} notify={notify}/>}
         {section === 'sunnah' && <HadithLibrary collectionKey="bukhari" mode="memorization" state={state} onState={onState} notify={notify}/>}
         {section === 'routine' && <QuranRoutine asset={asset} state={state} onState={onState} tasks={tasks} onTasks={onTasks} notify={notify} onOpenTasks={onOpenTasks}/>}
-        {section === 'azkar' && <AzkarLibrary/>}
       </Suspense>)}
 
   </div>;

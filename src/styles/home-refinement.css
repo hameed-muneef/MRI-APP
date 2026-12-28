@@ -129,7 +129,7 @@ html:root:root:root:root:root[data-theme] #root .app.app main.main:has(.home-dat
   gap: var(--rb-space-card-gap) !important;
   margin-bottom: var(--rb-space-card-gap) !important;
 }
-html:root:root:root:root:root[data-theme] #root .app.app main.main:has(.home-date-bar) .home-today-entry,
+html:root:root:root:root:root[data-theme] #root .app.app main.main:has(.home-date-bar) .home-today-entry:not(.home-shortcut-card),
 html:root:root:root:root:root[data-theme] #root .app.app main.main:has(.home-date-bar) .home-admin-entry {
   margin-bottom: var(--rb-space-card-gap) !important;
 }
@@ -152,7 +152,7 @@ html:root:root:root:root:root[data-theme] #root .app.app main.main:has(.home-dat
 html:root:root:root:root:root[data-theme] #root .app.app main.main:has(.home-date-bar) :is(
   .home-dashboard .home-next-card,
   .home-achievement-entry:not(.hua-progress-btn),
-  .home-today-list,
+  .home-today-list:not(.home-shortcut-card),
   .home-admin-entry,
   .feature-card[data-view]:not(.home-more-chip),
   .wide-card[data-section]:not(.home-more-chip)
@@ -171,7 +171,7 @@ html:root:root:root:root:root[data-theme] #root .app.app main.main:has(.home-dat
 html:root:root:root:root:root[data-theme] #root .app.app main.main:has(.home-date-bar) :is(
   .home-dashboard .home-next-card,
   .home-achievement-entry:not(.hua-progress-btn),
-  .home-today-list,
+  .home-today-list:not(.home-shortcut-card),
   .home-admin-entry,
   .feature-card[data-view]:not(.home-more-chip):not(.home-pathway-card),
   .wide-card[data-section]:not(.home-more-chip)
@@ -384,7 +384,7 @@ html:root:root:root:root:root[data-theme] #root .app.app main.main:has(.home-dat
 
 /* ---------- 7. Today's Tasks Rows & Semantic Status Colors ---------- */
 /* Keep Light Mode layout identical to Dark Mode (override home-unified-cards.css align-items: flex-start) */
-html:root:root:root:root:root[data-theme] #root .app.app main.main:has(.home-date-bar) .home-today-entry.home-today-list {
+html:root:root:root:root:root[data-theme] #root .app.app main.main:has(.home-date-bar) .home-today-entry.home-today-list:not(.home-shortcut-card) {
   display: block !important;
   width: 100% !important;
   text-align: start !important;

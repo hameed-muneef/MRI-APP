@@ -21,7 +21,13 @@ test('routine tasks change at midnight without reloading the app',async({page})=
 
 test('malformed saved nested state cannot brick startup',async({page})=>{
  const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
- await page.addInitScript(()=>localStorage.setItem('rabbani-v1',JSON.stringify({tasks:[null],quran:{settings:null,routine:{}}})));
+ await page.addInitScript(()=>{
+  // Mark the device as already migrated so the app-level salvage path (not the migration) handles this state.
+  localStorage.setItem('seed_cleanup_v1_done','true');
+  localStorage.setItem('seed_cleanup_tracks_v2_done','true');
+  localStorage.setItem('clean_slate_v3_done','true');
+  localStorage.setItem('rabbani-v1',JSON.stringify({tasks:[null],quran:{settings:null,routine:{}}}));
+ });
  await page.goto('/');await expect(page.locator('.home-dashboard')).toBeVisible();
  await page.reload();await expect(page.locator('.home-dashboard')).toBeVisible();expect(errors).toEqual([]);
 });

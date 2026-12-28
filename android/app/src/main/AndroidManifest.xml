@@ -78,6 +78,8 @@
 
     <!-- Permissions -->
 
+    <!-- Google Play Billing: بدون هذا الإذن يفشل شراء الاشتراك بـDEVELOPER_ERROR في Console. -->
+    <uses-permission android:name="com.android.vending.BILLING" />
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />

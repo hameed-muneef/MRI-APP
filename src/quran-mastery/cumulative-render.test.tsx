@@ -2,8 +2,8 @@ import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 import {renderToStaticMarkup} from 'react-dom/server';
 import type {QuranAsset} from '../quran/types';
 import HifzMushafMode from '../views/quran/HifzMushafMode';
-import MasteryWorkspace from '../views/quran/MasteryWorkspace';
-import {MASTERY_SCHEMA_VERSION, MASTERY_STORAGE_KEY, type MasteryStateRoot} from './types';
+import MasteryWorkspace, {SessionPanel} from '../views/quran/MasteryWorkspace';
+import {MASTERY_SCHEMA_VERSION, type MasteryStateRoot} from './types';
 
 const asset: QuranAsset = {
   version: 'kfgqpc-hafs-v3.0',
@@ -50,13 +50,14 @@ describe('cumulative linking UI rendering', () => {
     expect(html).toContain('مراجعة');
   });
 
-  it('renders MasteryWorkspace connect stage with cumulative scope option and preview', () => {
+  const renderStage = (stage: MasteryStateRoot['sessions'][number]['stage']) => {
     const now = '2026-11-24T12:00:00Z';
-    const seeded: MasteryStateRoot = {
+    const session = {id: 's1', purpose: 'new' as const, passageId: 'p1', range: {surah: 1, ayahStart: 1, ayahEnd: 4}, stage, stages: ['listen', 'understand', 'memorize', 'connect', 'recite', 'assess'] as MasteryStateRoot['sessions'][number]['stages'], startedAt: now, updatedAt: now};
+    const root: MasteryStateRoot = {
       schemaVersion: MASTERY_SCHEMA_VERSION,
       plans: [],
       passages: [{id: 'p1', range: {surah: 1, ayahStart: 1, ayahEnd: 4}, order: 0, schemaVersion: 1, createdAt: now, updatedAt: now}],
-      sessions: [{id: 's1', purpose: 'new', passageId: 'p1', range: {surah: 1, ayahStart: 1, ayahEnd: 4}, stage: 'connect', stages: ['listen', 'understand', 'memorize', 'connect', 'recite', 'assess'], startedAt: now, updatedAt: now}],
+      sessions: [session],
       repetitionEvents: [],
       recallAttempts: [],
       assessments: [],
@@ -65,11 +66,29 @@ describe('cumulative linking UI rendering', () => {
       recordings: [],
       updatedAt: now,
     };
-    store.set(MASTERY_STORAGE_KEY, JSON.stringify(seeded));
+    return renderToStaticMarkup(
+      <SessionPanel asset={asset} session={session} root={root} commit={() => true} notify={() => {}} storageError="" onClose={() => {}} />,
+    );
+  };
 
+  it('renders the landing view with resume action', () => {
     const html = renderToStaticMarkup(<MasteryWorkspace asset={asset} purpose="new" notify={() => {}} />);
     expect(html).toContain('مصحف الحفظ والإتقان');
-    expect(html).toContain('اربط');
-    expect(html).toContain('استئناف');
+    expect(html).toContain('ابدأ حفظك خطوة بخطوة');
+  });
+
+  it('renders connect stage with its dedicated cumulative linking card and no duplicate scope option', () => {
+    const html = renderStage('connect');
+    expect(html).toContain('الربط التراكمي التدريجي');
+    expect(html).toContain('إعدادات القارئ والتكرار');
+    expect(html).not.toContain('value="cumulative"');
+  });
+
+  it('does not offer cumulative linking scope in the listen stage', () => {
+    const html = renderStage('listen');
+    expect(html).toContain('value="verse"');
+    expect(html).not.toContain('value="cumulative"');
+    expect(html).not.toContain('آية ثم ربط تراكمي');
+    expect(html).not.toContain('Ayah + Cumulative Link');
   });
 });

@@ -36,16 +36,16 @@ html:root:root:root:root:root[data-theme] #root .app.app main.main header.topbar
   gap: 0 !important;
   padding: 0 !important;
   border-radius: 999px !important;
-  background: #FFFFFF !important;
-  border: 1px solid #CEE0EE !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.96), 0 2px 6px rgba(15, 76, 92, 0.06) !important;
+  background: linear-gradient(180deg, #FFFFFF 0%, #F4FAFE 100%) !important;
+  border: 1.5px solid #9EC5E3 !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.96), 0 2px 8px rgba(25, 94, 132, 0.11) !important;
   flex: 0 0 auto !important;
 }
 
 html:root:root:root:root:root[data-theme="dark"] #root .app.app main.main header.topbar .top-actions-pill {
-  background: #354A4F !important;
-  border-color: rgba(126, 208, 184, 0.28) !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+  background: linear-gradient(180deg, #1E3340 0%, #182A35 100%) !important;
+  border-color: rgba(132, 194, 248, 0.38) !important;
+  box-shadow: inset 0 1px 0 rgba(186, 224, 255, 0.10), 0 2px 10px rgba(8, 20, 32, 0.28) !important;
 }
 
 /* الأزرار داخل الكبسولة: بلا صندوق ولا حدود، هدف لمس مريح */
@@ -62,25 +62,25 @@ html:root:root:root:root:root[data-theme] #root .app.app main.main header.topbar
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
-  color: #1B4965 !important;
+  color: #164C70 !important;
 }
 
 html:root:root:root:root:root[data-theme="dark"] #root .app.app main.main header.topbar .top-actions-pill :is(.icon-btn, .notif-bell, .topbar-settings, .appearance-toggle, .language-toggle, .language-toggle-code) {
-  color: #E6EDF5 !important;
+  color: #DCEAF7 !important;
 }
 
 html:root:root:root:root:root[data-theme] #root .app.app main.main header.topbar .top-actions-pill :is(.icon-btn, .notif-bell, .topbar-settings, .appearance-toggle, .language-toggle):hover {
-  background: rgba(14, 107, 80, 0.08) !important;
+  background: rgba(25, 94, 132, 0.09) !important;
 }
 
 html:root:root:root:root:root[data-theme="dark"] #root .app.app main.main header.topbar .top-actions-pill :is(.icon-btn, .notif-bell, .topbar-settings, .appearance-toggle, .language-toggle):hover {
-  background: rgba(213, 183, 123, 0.14) !important;
+  background: rgba(132, 194, 248, 0.14) !important;
 }
 
 /* حالة (الإعدادات) المفتوحة: مربّع ناعم صغير داخل الكبسولة، مش دائرة تلمس حافة الكبسولة */
 html:root:root:root:root:root[data-theme] #root .app.app main.main header.topbar .top-actions-pill .topbar-settings.active {
   background: transparent !important;
-  color: #0E6B50 !important;
+  color: #15537C !important;
 }
 
 html:root:root:root:root:root[data-theme] #root .app.app main.main header.topbar .top-actions-pill .topbar-settings.active::after {
@@ -93,18 +93,18 @@ html:root:root:root:root:root[data-theme] #root .app.app main.main header.topbar
   width: 30px !important;
   height: 30px !important;
   border-radius: 10px !important;
-  background: rgba(14, 107, 80, 0.12) !important;
+  background: rgba(25, 94, 132, 0.13) !important;
   border: 0 !important;
   box-shadow: none !important;
   pointer-events: none !important;
 }
 
 html:root:root:root:root:root[data-theme="dark"] #root .app.app main.main header.topbar .top-actions-pill .topbar-settings.active::after {
-  background: rgba(213, 183, 123, 0.20) !important;
+  background: rgba(132, 194, 248, 0.20) !important;
 }
 
 html:root:root:root:root:root[data-theme="dark"] #root .app.app main.main header.topbar .top-actions-pill .topbar-settings.active {
-  color: #F2E7CB !important;
+  color: #9DD0FA !important;
 }
 
 /* فاصل شعري رفيع بين الأزرار */
@@ -120,23 +120,23 @@ html:root:root:root:root:root[data-theme] #root .app.app main.main header.topbar
   transform: translateY(-50%);
   width: 1px;
   height: 18px;
-  background: rgba(208, 159, 53, 0.30);
+  background: rgba(25, 94, 132, 0.18);
   pointer-events: none;
 }
 
 html:root:root:root:root:root[data-theme="dark"] #root .app.app main.main header.topbar .top-actions-pill > * + *::before {
-  background: rgba(213, 183, 123, 0.26);
+  background: rgba(132, 194, 248, 0.22);
 }
 
 /* ---------- 3) خط زمردي-ذهبي-أزرق رفيع أسفل الشريط ---------- */
 html:root:root:root:root:root[data-theme] #root .app.app main.main header.topbar {
   border-bottom: 0 !important;
-  background-image: linear-gradient(90deg, rgba(14, 107, 80, 0) 0%, rgba(14, 107, 80, 0.45) 18%, rgba(212, 162, 54, 0.72) 50%, rgba(27, 90, 138, 0.45) 82%, rgba(27, 90, 138, 0) 100%) !important;
+  background-image: linear-gradient(90deg, rgba(14, 107, 80, 0) 0%, rgba(14, 107, 80, 0.52) 18%, rgba(212, 162, 54, 0.72) 50%, rgba(25, 94, 132, 0.62) 82%, rgba(25, 94, 132, 0) 100%) !important;
   background-repeat: no-repeat !important;
-  background-size: 100% 1.5px !important;
+  background-size: 100% 2px !important;
   background-position: bottom left !important;
 }
 
 html:root:root:root:root:root[data-theme="dark"] #root .app.app main.main header.topbar {
-  background-image: linear-gradient(90deg, rgba(213, 183, 123, 0) 0%, rgba(213, 183, 123, 0.75) 14%, rgba(213, 183, 123, 0.75) 86%, rgba(213, 183, 123, 0) 100%) !important;
+  background-image: linear-gradient(90deg, rgba(60, 163, 125, 0) 0%, rgba(60, 163, 125, 0.56) 18%, rgba(229, 204, 142, 0.68) 50%, rgba(114, 180, 240, 0.64) 82%, rgba(114, 180, 240, 0) 100%) !important;
 }

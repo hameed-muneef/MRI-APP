@@ -35,7 +35,7 @@ html:root:root:root:root:root[data-theme="light"] #root .app.app main.main .home
 }
 
 /* «تنظيم الحياة» وكروت الرئيسية */
-html:root:root:root:root:root[data-theme="light"] #root .app.app main.main :is(.home-achievement-entry:not(.hua-progress-btn), .home-today-list, .feature-card[data-view]:not(.home-more-chip), .home-dashboard .home-next-card) {
+html:root:root:root:root:root[data-theme="light"] #root .app.app main.main :is(.home-achievement-entry:not(.hua-progress-btn), .home-today-list:not(.home-shortcut-card), .feature-card[data-view]:not(.home-more-chip), .home-dashboard .home-next-card) {
   background: #CDE7D6 !important;
   border: 1px solid rgba(30, 111, 92, .22) !important;
 }
@@ -66,7 +66,7 @@ html:root:root:root:root:root[data-theme="light"] #root .app.app main.main .feat
 }
 
 /* ---------- الأيقونة ---------- */
-html:root:root:root:root:root[data-theme="light"] #root .app.app main.main :is(.home-achievement-entry:not(.hua-progress-btn), .home-today-list, .feature-card[data-view]:not(.home-pathway-card):not(.home-more-chip), .wide-card[data-section]:not(.home-more-chip)) :is(.home-today-icon:not(.hua-trophy-chip), .feature-icon, .wide-icon) {
+html:root:root:root:root:root[data-theme="light"] #root .app.app main.main :is(.home-achievement-entry:not(.hua-progress-btn), .home-today-list:not(.home-shortcut-card), .feature-card[data-view]:not(.home-pathway-card):not(.home-more-chip), .wide-card[data-section]:not(.home-more-chip)) :is(.home-today-icon:not(.hua-trophy-chip), .feature-icon, .wide-icon) {
   width: 30px !important;
   height: 30px !important;
   padding: 0 !important;
@@ -78,7 +78,7 @@ html:root:root:root:root:root[data-theme="light"] #root .app.app main.main :is(.
   color: #1E6F5C !important;
   flex: 0 0 auto !important;
 }
-html:root:root:root:root:root[data-theme="light"] #root .app.app main.main :is(.home-achievement-entry:not(.hua-progress-btn), .home-today-list, .feature-card[data-view]:not(.home-pathway-card):not(.home-more-chip), .wide-card[data-section]:not(.home-more-chip)) :is(.home-today-icon:not(.hua-trophy-chip), .feature-icon, .wide-icon) :is(svg, path, circle, polyline, rect, line) {
+html:root:root:root:root:root[data-theme="light"] #root .app.app main.main :is(.home-achievement-entry:not(.hua-progress-btn), .home-today-list:not(.home-shortcut-card), .feature-card[data-view]:not(.home-pathway-card):not(.home-more-chip), .wide-card[data-section]:not(.home-more-chip)) :is(.home-today-icon:not(.hua-trophy-chip), .feature-icon, .wide-icon) :is(svg, path, circle, polyline, rect, line) {
   width: 16px;
   height: 16px;
   stroke: #1E6F5C !important;
@@ -86,14 +86,14 @@ html:root:root:root:root:root[data-theme="light"] #root .app.app main.main :is(.
 }
 
 /* ---------- النصوص ---------- */
-html:root:root:root:root:root[data-theme="light"] #root .app.app main.main :is(.home-achievement-entry, .home-today-list, .feature-card[data-view], .wide-card[data-section]) :is(strong, h3) {
+html:root:root:root:root:root[data-theme="light"] #root .app.app main.main :is(.home-achievement-entry:not(.hua-progress-btn), .home-today-list:not(.home-shortcut-card), .feature-card[data-view], .wide-card[data-section]) :is(strong, h3) {
   color: #14483C !important;
   font-size: 14px !important;
   font-weight: 700 !important;
   line-height: 1.35 !important;
   margin: 0 !important;
 }
-html:root:root:root:root:root[data-theme="light"] #root .app.app main.main :is(.home-achievement-entry, .home-today-list, .feature-card[data-view], .wide-card[data-section]) :is(small, p, .feature-copy > span) {
+html:root:root:root:root:root[data-theme="light"] #root .app.app main.main :is(.home-achievement-entry:not(.hua-progress-btn), .home-today-list:not(.home-shortcut-card), .feature-card[data-view], .wide-card[data-section]) :is(small, p, .feature-copy > span) {
   color: #2F6B58 !important;
   font-size: 12.5px !important;
   font-weight: 600 !important;

@@ -254,6 +254,13 @@ export default function ReflectionView({reflections, onAdd, onEdit, onDelete, na
     }));
   };
 
+  const handleClearAllTracks = () => {
+    updateLocal(prev => ({
+      ...prev,
+      tracks: [],
+    }));
+  };
+
   const toggleHidePrivateTracks = () => {
     updateLocal(prev => ({...prev, hidePrivateTracks: !prev.hidePrivateTracks}));
   };
@@ -594,7 +601,7 @@ export default function ReflectionView({reflections, onAdd, onEdit, onDelete, na
               <div className="refl-tracks-cta-body">
                 <div className="refl-pledge-tag">{isEn ? 'Purification & Growth' : 'تحلية وتخلية'}</div>
                 <h3>{isEn ? 'Want to build a good deed or leave a habit for 21 days?' : 'هل تريد بناء قُربة أو ترك عادة لمدة ٢١ يومًا؟'}</h3>
-                <p className="small muted">{isEn ? 'Set a 7, 21, or 40-day goal and track your commitment and streak day by day.' : 'حدّد هدفًا لـ ٧ أو ٢١ أو ٤٠ يومًا وتابع نسبة التزامك وسلسلة ثباتك يومًا بيوم.'}</p>
+                <p className="small muted">{isEn ? 'Set a 7, 21, or 40-day goal — or a custom number of days — and track your commitment and streak day by day.' : 'حدّد هدفًا لـ ٧ أو ٢١ أو ٤٠ يومًا أو مدة تختارها بنفسك، وتابع نسبة التزامك وسلسلة ثباتك يومًا بيوم.'}</p>
               </div>
               <button type="button" className="primary" onClick={() => setActiveTab('tracks')}>
                 <Plus size={16} aria-hidden="true"/> {isEn ? 'Start Your First Track' : 'ابدأ مسارك الأول'}
@@ -828,6 +835,7 @@ export default function ReflectionView({reflections, onAdd, onEdit, onDelete, na
           onMarkDay={handleMarkTrackDay}
           onArchiveTrack={handleArchiveTrack}
           onDeleteTrack={handleDeleteTrack}
+          onClearAllTracks={handleClearAllTracks}
         />
       ) : (
         <SubscriptionPrompt reason="muhasabah" onClose={() => setActiveTab('today')} />

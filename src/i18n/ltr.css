@@ -51,7 +51,8 @@ html[data-theme='dark'] .language-panel-icon {
 .language-panel-desc {
   margin: 4px 0 0;
   font-size: 0.85rem;
-  opacity: 0.8;
+  /* كانت .8 فتنزل بالنص إلى 3.48:1 على #F6F8FA؛ بالعتامة الكاملة 5.20:1 */
+  opacity: 1;
   line-height: 1.5;
 }
 

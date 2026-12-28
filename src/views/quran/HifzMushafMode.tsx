@@ -9,7 +9,7 @@ import {readGharibHighlight} from '../../storage/quran-prefs';
 import type {QuranAsset} from '../../quran/types';
 import {basmalaText, showsBasmala, surahInfo, toArabicNumber, verseBody, verseMarker} from '../../quran/content';
 import {selectRange, SESSION_RECITERS} from '../../quran-mastery/services';
-import {VERSE_RECITERS, verseReciterById, verseReciterLabel, searchVerseReciters} from '../../quran/verse-reciters';
+import {VERSE_RECITERS, verseReciterLabel} from '../../quran/verse-reciters';
 import {sessionAudio} from '../../quran/audio-adapter';
 import {createBrowserRecorder, type SessionRecorder} from '../../quran-mastery/recorder';
 import {buildPageLines, loadPageLines, type LineStart} from './MasteryWorkspace';
@@ -17,7 +17,7 @@ import UnderstandingSheet from './UnderstandingSheet';
 import {uid} from '../../id';
 import {loadMasteryState, saveMasteryState} from '../../quran-mastery/storage';
 import {useBackHandler} from '../../navigation/useBackHandler';
-import {advanceStage, applyAssessment, buildCumulativeLinkSequence, createRecallAttempt, createSession, formatCumulativePreview, interruptSession} from '../../quran-mastery/engine';
+import {advanceStage, applyAssessment, buildCumulativeLinkSequence, createRecallAttempt, createSession, interruptSession, retreatStage} from '../../quran-mastery/engine';
 import {deleteRecording, readRecording, saveRecording} from '../../quran-mastery/recording-store';
 import {ASSESSMENT_LABELS, MASTERY_SCHEMA_VERSION} from '../../quran-mastery/types';
 import type {MasterySession, MasteryStateRoot, RecallHelpEvent} from '../../quran-mastery/types';
@@ -41,6 +41,7 @@ import {
 import BilQuranPlansBrowser from './BilQuranPlansBrowser';
 import {buildDaySet, spaceDaySetBacklog, type DaySetItem} from '../../quran-mastery/day-set';
 import {PENDING_RANGE_KEY} from './pending-range-key';
+import {reciteAttemptHideMode, reciteRevealHelp, reciteStartsHidden, trackReciteStart} from '../../quran-mastery/recite-guard';
 import type {QuranLearningState} from '../../quran/types';
 import type {JourneySection} from '../../quran/journey';
 
@@ -66,8 +67,7 @@ import {
 // لا تغيّر نص القرآن ولا بيانات الإتقان القديمة؛ الوضع المفصّل ما زال متاحًا.
 
 type Mode = 'new' | 'review';
-type PlayMode = 'standard' | 'cumulative';
-type Settings = {passageRepeat: number; ayahRepeat: number; reciterId: number; speed: number; follow: boolean; playMode: PlayMode};
+type Settings = {passageRepeat: number; ayahRepeat: number; reciterId: number; speed: number; follow: boolean};
 type Ids = {passageId: string; sessionId: string};
 type Seg = {surah: number; from: number; to: number};
 type Saved = {tail?: Seg[]; tailIds?: Ids[]; mode: Mode; ids?: Ids | null; surah: number; from: number; to: number; page: number; started: boolean; settings: Settings; autoStart?: boolean; planStepIndex?: number};
@@ -75,7 +75,7 @@ type Saved = {tail?: Seg[]; tailIds?: Ids[]; mode: Mode; ids?: Ids | null; surah
 const KEY = 'rabbani-hifz-mushaf-v1';
 // المفتاح انتقل لملف مستقل (pending-range-key.ts) عشان اللي بيحتاجه ما يسحبش الموديول كله.
 export {PENDING_RANGE_KEY} from './pending-range-key';
-const DEFAULT_SETTINGS: Settings = {passageRepeat: 1, ayahRepeat: 3, reciterId: SESSION_RECITERS[0].id, speed: 1, follow: true, playMode: 'standard'};
+const DEFAULT_SETTINGS: Settings = {passageRepeat: 1, ayahRepeat: 3, reciterId: SESSION_RECITERS[0].id, speed: 1, follow: true};
 
 // صيغة العدد والمعدود: واحد مفرد، اثنان مثنى، ٣–١٠ جمع، ١١ وأكثر مفرد منصوب.
 const completedStepsLabel = (count: number, isEn: boolean): string => {
@@ -121,12 +121,12 @@ const readSaved = (): Saved | null => {
     if (!raw) return null;
     const v = JSON.parse(raw) as Saved;
     if (!v || typeof v.surah !== 'number') return null;
-    const mergedSettings: Settings = {...DEFAULT_SETTINGS, ...(v.settings ?? {}), playMode: v.settings?.playMode === 'cumulative' ? 'cumulative' : 'standard'};
+    const mergedSettings: Settings = {...DEFAULT_SETTINGS, ...(v.settings ?? {})};
     return {...v, mode: v.mode === 'review' ? 'review' : 'new', settings: mergedSettings};
   } catch { return null; }
 };
 
-const STEP_LABEL: Record<string, string> = {listen: 'الاستماع', understand: 'التفسير', memorize: 'الحفظ والتكرار', connect: 'الربط', recite: 'التسميع', assess: 'التقييم'};
+const STEP_LABEL: Record<string, string> = {listen: 'الاستماع', understand: 'التفسير', memorize: 'اقرأ وكرّر', connect: 'الربط', recite: 'التسميع', assess: 'التقييم'};
 const STEP_LABEL_EN: Record<string, string> = {listen: 'Listen', understand: 'Tafsir', memorize: 'Memorize & Repeat', connect: 'Link Ayahs', recite: 'Recite', assess: 'Assess'};
 /** MM:SS لعدّاد زمن التسجيل. */
 function clockOf(ms: number): string {
@@ -190,6 +190,8 @@ export default function HifzMushafMode({asset, notify, onDetailed, onExit, tasks
   const [root, setRoot] = useState<MasteryStateRoot>(() => loadMasteryState());
   const rootRef = useRef(root);
   const helpRef = useRef<RecallHelpEvent[]>([]);
+  // محاولة التسميع تتحسب «بدون مساعدة» فقط لو النص كان مخفي من أول الخطوة.
+  const reciteStartedHidden = useRef(false);
   const activePlanStepRef = useRef<number | null>(null);
   const [activePlan, setActivePlan] = useState<ActiveBilQuranPlanState | null>(() => loadActiveBilQuranPlan());
   // تبديل الخطة أو الاتجاه أو إيقافها بيصفّر الخطوات المنجزة، فبنطلب تأكيدًا داخل الشاشة قبل التنفيذ.
@@ -253,7 +255,6 @@ export default function HifzMushafMode({asset, notify, onDetailed, onExit, tasks
   const [pageFrom, setPageFrom] = useState(1);
   const [pageTo, setPageTo] = useState(1);
   const [sheet, setSheet] = useState(false);
-  const [rq, setRq] = useState('');
   const [tip, setTip] = useState(true);
   // الشرح يظهر مرة واحدة في الجلسة: بعد ما المستخدم يقفله مش بيرجع مع كل خطوة،
   // عشان ما يبقاش فيه سكرم بياكل أول ضغطة بعد كل تغيير خطوة.
@@ -282,15 +283,16 @@ export default function HifzMushafMode({asset, notify, onDetailed, onExit, tasks
   const steps = session?.stages ?? [];
   useEffect(() => {
     if (!started) return;
-    setHidden(false);
+    // التسميع يبدأ والنص مخفي؛ الإظهار قرار المستخدم وبيتسجل مساعدة.
+    const recite = reciteStartsHidden(stage);
+    reciteStartedHidden.current = trackReciteStart(reciteStartedHidden.current, stage);
+    if (recite) helpRef.current = [];
+    setHidden(recite);
     setTip(!tipSeen.current);
     setAsk(stage === 'recite');
     setSched(false);
     setReps(0);
     setStatus('');
-    if (stage === 'connect') {
-      setSettings(s => (s.playMode === 'cumulative' ? s : {...s, playMode: 'cumulative'}));
-    }
     stopAudio();
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [stage, started]);
@@ -380,7 +382,6 @@ export default function HifzMushafMode({asset, notify, onDetailed, onExit, tasks
     setSummary('');
     setReps(0);
     setStatus('');
-    if (!resume) setSettings(s => ({...s, playMode: 'standard'}));
     helpRef.current = [];
     const liveSession = sessionOf();
     if (!(resume && ids && liveSession && !liveSession.endedAt)) {
@@ -402,7 +403,10 @@ export default function HifzMushafMode({asset, notify, onDetailed, onExit, tasks
       if (!ok) return false;
       setIds(made[0]); setTailIds(made.slice(1));
       setHidden(false);
-    } else setHidden(false);
+    } else {
+      reciteStartedHidden.current = trackReciteStart(false, resume ? stage : 'listen');
+      setHidden(reciteStartsHidden(stage));
+    }
     setTip(!tipSeen.current);
     setPhase('entry');
     setStarted(true);
@@ -443,7 +447,7 @@ export default function HifzMushafMode({asset, notify, onDetailed, onExit, tasks
       for (const [i, id] of allIds().entries()) {
         const ss = cur.sessions.find(x => x.id === id.sessionId);
         if (!ss) continue;
-        const attempt = {...createRecallAttempt({sessionId: ss.id, range: ss.range, hideMode: 'E', newId: uid}), helpEvents: helpRef.current, recordingId: i === 0 ? lastRecordingId.current : undefined, completedAt: new Date().toISOString()};
+        const attempt = {...createRecallAttempt({sessionId: ss.id, range: ss.range, hideMode: reciteAttemptHideMode(reciteStartedHidden.current), newId: uid}), helpEvents: helpRef.current, recordingId: i === 0 ? lastRecordingId.current : undefined, completedAt: new Date().toISOString()};
         const result = applyAssessment({...cur, recallAttempts: [...cur.recallAttempts, attempt]}, {passageId: id.passageId, attemptId: attempt.id, label, newId: uid});
         let closed: MasterySession = ss;
         while (closed.stage !== 'assess' && !closed.endedAt) closed = advanceStage(closed);
@@ -503,7 +507,7 @@ export default function HifzMushafMode({asset, notify, onDetailed, onExit, tasks
     if (!verses.length) return;
     const token = ++generation.current;
     setPlaying(true);
-    const cumulativeSteps = cfg.playMode === 'cumulative' ? buildCumulativeLinkSequence(verses, cfg.ayahRepeat) : null;
+    const cumulativeSteps = stage === 'connect' ? buildCumulativeLinkSequence(verses, cfg.ayahRepeat) : null;
     try {
       for (let p = 0; p < cfg.passageRepeat; p++) {
         if (cumulativeSteps) {
@@ -835,7 +839,7 @@ export default function HifzMushafMode({asset, notify, onDetailed, onExit, tasks
             <summary>{isEn ? 'Previous Plans & Logs (Preserved)' : 'الخطط والسجلات السابقة (محفوظة دون تغيير)'}</summary>
             <QuranJourney asset={asset} state={state} onOpen={onOpenSection ?? (() => {})}/>
             <QuranMemorization asset={asset} state={state} onState={onState} notify={notify}/>
-            <QuranRevision asset={asset} state={state} onState={onState} notify={notify}/>
+            <QuranRevision asset={asset} state={state} onState={onState} notify={notify} onCreatePlan={() => setPhase('plans')}/>
           </details>
         </Suspense>}
       </div> : <div className="hf-entry-body">
@@ -865,7 +869,9 @@ export default function HifzMushafMode({asset, notify, onDetailed, onExit, tasks
   }
 
   const label = segs.map(g => localizedRefLabel(asset, g.surah, g.from, g.to, isEn)).join(' + ');
-  const stepNo = Math.max(0, steps.indexOf(stage)) + 1;
+  const stageIndex = steps.indexOf(stage);
+  const stepNo = Math.max(0, stageIndex) + 1;
+  const canGoPrev = stageIndex > 0;
   const isRepStep = stage === 'listen' || stage === 'memorize' || stage === 'connect';
   const activeStepLabels = isEn ? STEP_LABEL_EN : STEP_LABEL;
   const activeStepTips = isEn ? STEP_TIP_EN : STEP_TIP;
@@ -910,11 +916,19 @@ export default function HifzMushafMode({asset, notify, onDetailed, onExit, tasks
     if (rec.status === 'recording') recorder.current?.stop();
     commit(r => ({...r, sessions: allIds().reduce((list, id) => { const ss = list.find(x => x.id === id.sessionId); return ss && !ss.endedAt && ss.stage === session.stage ? upsert(list, advanceStage(ss)) : list; }, r.sessions)}));
   };
+  const prev = () => {
+    if (!session || session.endedAt || !canGoPrev) return;
+    stopAudio();
+    if (rec.status === 'recording') recorder.current?.stop();
+    commit(r => ({...r, sessions: allIds().reduce((list, id) => { const ss = list.find(x => x.id === id.sessionId); return ss && !ss.endedAt && ss.stage === session.stage ? upsert(list, retreatStage(ss)) : list; }, r.sessions)}));
+  };
   const toggleHidden = () => {
-    if (hidden && stage === 'recite') helpRef.current = [...helpRef.current, {kind: 'reveal_all', surah, at: new Date().toISOString()} as RecallHelpEvent];
+    // كشف النص أثناء التسميع مساعدة مسجّلة، فالمحاولة بعدها مش دليل استرجاع مستقل.
+    const help = reciteRevealHelp(hidden && stage === 'recite', surah, new Date().toISOString());
+    if (help) helpRef.current = [...helpRef.current, help];
     setHidden(h => !h);
   };
-  const openSheet = () => { setRq(''); setDraft({from, to, settings}); setSheet(true); };
+  const openSheet = () => { setDraft({from, to, settings}); setSheet(true); };
   const applySheet = () => {
     const cfg = {...draft.settings, passageRepeat: Math.max(1, draft.settings.passageRepeat), ayahRepeat: Math.max(1, draft.settings.ayahRepeat)};
     setSettings(cfg);
@@ -1008,7 +1022,8 @@ export default function HifzMushafMode({asset, notify, onDetailed, onExit, tasks
         <div><button type="button" onClick={() => void saveLocalRecording()}>{isEn ? 'Save Recording on Device' : 'حفظ التسجيل على الجهاز'}</button><button type="button" onClick={() => recorder.current?.discard('dismissed')}>{isEn ? 'Discard' : 'حذف المؤقت'}</button></div>
       </div>}
       <div className="hf-strip">
-        {stage === 'assess' ? <div className="hf-assess"><strong>{stepTitle}: {isEn ? 'How was your recall?' : 'كيف كان استرجاعك؟'}</strong><div>{ASSESSMENT_LABELS.map(l => <button key={l.value} type="button" onClick={() => finish(l.value)}>{assessmentLabel(l.value, isEn)}</button>)}</div></div> : <>
+        {stage === 'assess' ? <div className="hf-assess"><strong>{stepTitle}: {isEn ? 'How was your recall?' : 'كيف كان استرجاعك؟'}</strong><div>{ASSESSMENT_LABELS.map(l => <button key={l.value} type="button" onClick={() => finish(l.value)}>{assessmentLabel(l.value, isEn)}</button>)}</div><button type="button" className="hf-prev" disabled={!canGoPrev} onClick={prev}>{isEn ? 'Previous' : 'السابق'}</button></div> : <>
+          <button type="button" className="hf-prev" disabled={!canGoPrev} onClick={prev}>{isEn ? 'Previous' : 'السابق'}</button>
           {stage === 'understand'
             ? <button type="button" className="hf-step" onClick={() => setListSheet(true)}><BookOpen size={26}/><span>{isEn ? 'Open Tafsir' : 'الذهاب إلى التفسير'}</span></button>
             : stage === 'recite'
@@ -1057,26 +1072,11 @@ export default function HifzMushafMode({asset, notify, onDetailed, onExit, tasks
           <div className="hf-field"><span>{isEn ? 'To Ayah' : 'إلى الآية'}</span><select aria-label={isEn ? 'To Ayah' : 'إلى الآية'} disabled={tail.length > 0} value={draft.to} onChange={e => setDraft(d => ({...d, to: Number(e.target.value)}))}>{ayahOptions.filter(n => n >= draft.from).map(n => <option key={n} value={n}>{n}</option>)}</select></div>
         </div>
         <div className="hf-pair">{stepper('ayahRepeat', isEn ? 'Ayah Repeats' : 'تكرار الآية')}{stepper('passageRepeat', isEn ? 'Passage Repeats' : 'تكرار المقطع')}</div>
-        <div className="hf-field hf-full">
-          <span>{isEn ? 'Repetition & Linking Mode' : 'طريقة التكرار والربط'}</span>
-          <div className="hf-seg" role="radiogroup" aria-label={isEn ? 'Repetition & Linking Mode' : 'طريقة التكرار والربط'}>
-            <button type="button" role="radio" aria-checked={draft.settings.playMode === 'standard'} className={draft.settings.playMode === 'standard' ? 'on' : ''} onClick={() => setDraft(d => ({...d, settings: {...d.settings, playMode: 'standard'}}))}>{isEn ? 'Ayah by Ayah' : 'كل آية ثم التالية'}</button>
-            <button type="button" role="radio" aria-checked={draft.settings.playMode === 'cumulative'} className={draft.settings.playMode === 'cumulative' ? 'on' : ''} onClick={() => setDraft(d => ({...d, settings: {...d.settings, playMode: 'cumulative'}}))}>{isEn ? 'Ayah + Cumulative Link' : 'آية ثم ربط تراكمي'}</button>
-          </div>
-          {draft.settings.playMode === 'cumulative' && <small className="hf-rnote">
-            {formatCumulativePreview(
-              tail.length > 0 ? verses.map(v => v.a) : Array.from({length: Math.max(0, draft.to - draft.from + 1)}, (_, i) => draft.from + i),
-              draft.settings.ayahRepeat,
-              isEn ? toLatinDigits : toArabicNumber,
-            )}
-          </small>}
-        </div>
+        {stage === 'connect' && <p className="hf-rnote">{isEn ? 'Cumulative linking runs automatically in the Linking stage.' : 'يُطبَّق الربط التراكمي تلقائيًا في مرحلة الربط.'}</p>}
         <div className="hf-field hf-full hf-reciter"><span>{isEn ? `Select Reciter (${toLatinDigits(VERSE_RECITERS.length)} reciters · Hafs 'an 'Asim)` : `اختر المقرئ (${toLatinDigits(VERSE_RECITERS.length)} قارئًا · رواية حفص عن عاصم)`}</span>
-          <input type="search" className="hf-rsearch" aria-label={isEn ? 'Search reciters by name' : 'ابحث عن قارئ بالاسم'} placeholder={isEn ? 'Search reciters by name' : 'ابحث عن قارئ بالاسم'} value={rq} onChange={e => setRq(e.target.value)}/>
           <select aria-label={isEn ? 'Reciter' : 'القارئ'} value={draft.settings.reciterId} onChange={e => setDraft(d => ({...d, settings: {...d.settings, reciterId: Number(e.target.value)}}))}>
-            {(() => { const cur = verseReciterById(draft.settings.reciterId); const list = searchVerseReciters(rq); const shown = cur && !list.includes(cur) ? [cur, ...list] : list; return shown.length ? shown.map(r => <option key={r.id} value={r.id}>{verseReciterLabel(r)}</option>) : <option value="" disabled>{isEn ? 'No matching reciter found' : 'لا يوجد قارئ بهذا الاسم'}</option>; })()}
+            {VERSE_RECITERS.map(r => <option key={r.id} value={r.id}>{verseReciterLabel(r)}</option>)}
           </select>
-          <small className="hf-rnote">{(() => { const cur = verseReciterById(draft.settings.reciterId); return cur ? (isEn ? `Verse-by-verse audio from ${cur.source === 'qurancom' ? 'Quran.com' : 'EveryAyah.com'} · ${cur.riwaya}` : `الصوت آية بآية من ${cur.source === 'qurancom' ? 'Quran.com' : 'EveryAyah.com'} · ${cur.riwaya}`) : ''; })()}{rq ? (searchVerseReciters(rq).length === 0 ? (isEn ? ' · No matching reciter' : ' · لا يوجد قارئ بهذا الاسم') : (isEn ? ` · ${toLatinDigits(searchVerseReciters(rq).length)} results` : ` · ${toLatinDigits(searchVerseReciters(rq).length)} نتيجة`)) : ''}</small>
         </div>
         <div className="hf-field hf-full"><span>{isEn ? 'Playback Speed' : 'سرعة التشغيل'}</span><div className="hf-speeds">{SPEEDS.map(v => <button key={v} type="button" aria-pressed={draft.settings.speed === v} className={draft.settings.speed === v ? 'on' : ''} onClick={() => setDraft(d => ({...d, settings: {...d.settings, speed: v}}))}>{v.toFixed(v === 1 ? 1 : v === 0.75 || v === 1.25 || v === 1.75 ? 2 : 1).replace(/0$/, v === 1 ? '0' : '')}x</button>)}</div></div>
         <label className="hf-follow"><input type="checkbox" checked={draft.settings.follow} onChange={e => setDraft(d => ({...d, settings: {...d.settings, follow: e.target.checked}}))}/> {isEn ? 'Auto-turn Mushaf pages to follow reciter' : 'تتبع القارئ بقلب الصفحات تلقائيًا'}</label>

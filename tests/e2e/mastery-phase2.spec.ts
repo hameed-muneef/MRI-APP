@@ -14,7 +14,7 @@ for(const width of [360,1280]){
   await expect(ui.locator('h2')).toHaveText('استمع');
   await ui.getByRole('button',{name:'التالي: افهم',exact:true}).click();
   await expect(ui).toContainText('اقرأ الآيات وافتح فهم الآية عند الحاجة.');
-  await ui.getByRole('button',{name:'التالي: احفظ',exact:true}).click();
+  await ui.getByRole('button',{name:'التالي: اقرأ وكرّر',exact:true}).click();
   for(const label of ['إخفاء الكل','إخفاء فردي','إخفاء تدريجي','اختبار استرجاع كامل']){
    await ui.getByRole('button',{name:label,exact:true}).click();
    await ui.getByRole('button',{name:'إظهار الكل فورًا',exact:true}).click();

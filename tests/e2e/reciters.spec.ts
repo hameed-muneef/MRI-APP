@@ -80,13 +80,17 @@ test.describe('Quran Reciters Library (244+) & Mobile Offline Download', () => {
     await yCard.getByRole('button', { name: /اعتماد للمصحف/ }).click(); // 'استماع' now plays in place; 'اعتماد للمصحف' selects the reciter and opens the Mushaf
     await expect(page.locator('.mf-toolbar')).toBeVisible({ timeout: 10_000 });
     await page.locator('.mf-tabbar button', { hasText: 'الاستماع' }).click();
-    await expect(page.locator('.mf-offline-pill')).toContainText('السورة متاحة دون إنترنت');
+    // The offline badge lives in the listen player's sub-line, while the fuller pill sits inside the
+    // mushaf's formatting panel (closed by default), so accept whichever one is on screen.
+    await expect(page.locator('.mf-offline-pill, .mf-player-offline-inline').first()).toContainText(/متاحة دون إنترنت/);
 
     // 6. Verify Mushaf bottom-sheet opens cleanly on 320px dark theme (edge-to-edge, compact, above-the-fold)
     await page.setViewportSize({ width: 320, height: 740 });
     await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'dark'));
     await page.locator('.mf-tabbar button', { hasText: 'الاستماع' }).click();
-    await page.locator('.mf-audio-extra button').click();
+    // The reciters sheet opens from the mushaf's «المزيد» menu now, not an inline extra button.
+    await page.locator('button.mf-more').click();
+    await page.getByRole('button', { name: /القراء والتحميل/ }).click();
 
     const sheet = page.locator('.mf-sheet-reciters');
     await expect(sheet).toBeVisible();
@@ -142,6 +146,26 @@ test.describe('Quran Reciters Library (244+) & Mobile Offline Download', () => {
     expect(contrastRatio(uiMetrics.listen!.color, uiMetrics.listen!.bg)).toBeGreaterThanOrEqual(4.5);
     expect(contrastRatio(uiMetrics.dl!.color, uiMetrics.dl!.bg)).toBeGreaterThanOrEqual(4.5);
 
+    // اسم القارئ والسطر الثاني داخل البطاقة الورقية: كانا #f1efe5 على #fffdf8 = 1.13:1،
+    // والسطر الثاني #afc0bb بشفافية .8 = 1.63:1، أي اسم قارئ لا يُقرأ في الوضع الداكن.
+    const cardInk = await sheet.evaluate(el => {
+      const card = el.querySelector('.reciter-card') as HTMLElement | null;
+      const name = el.querySelector('.reciter-toggle strong') as HTMLElement | null;
+      const meta = el.querySelector('.reciter-toggle .reciter-meta-text') as HTMLElement | null;
+      if (!card || !name || !meta) return null;
+      const metaStyle = getComputedStyle(meta);
+      return {
+        cardBg: getComputedStyle(card).backgroundColor,
+        nameColor: getComputedStyle(name).color,
+        metaColor: metaStyle.color,
+        metaOpacity: Number(metaStyle.opacity),
+      };
+    });
+    expect(cardInk).not.toBeNull();
+    expect(contrastRatio(cardInk!.nameColor, cardInk!.cardBg)).toBeGreaterThanOrEqual(4.5);
+    expect(cardInk!.metaOpacity).toBe(1);
+    expect(contrastRatio(cardInk!.metaColor, cardInk!.cardBg)).toBeGreaterThanOrEqual(4.5);
+
     const overflowModal320 = await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
     expect(overflowModal320).toBe(true);
 
@@ -150,7 +174,9 @@ test.describe('Quran Reciters Library (244+) & Mobile Offline Download', () => {
     await expect(sheet).toBeHidden();
     await context.setOffline(true);
     await page.evaluate(() => window.dispatchEvent(new Event('offline')));
-    await expect(page.locator('.mf-offline-pill')).toContainText('السورة متاحة دون إنترنت');
+    // The offline badge lives in the listen player's sub-line, while the fuller pill sits inside the
+    // mushaf's formatting panel (closed by default), so accept whichever one is on screen.
+    await expect(page.locator('.mf-offline-pill, .mf-player-offline-inline').first()).toContainText(/متاحة دون إنترنت/);
     await context.setOffline(false);
   });
 

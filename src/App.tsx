@@ -1,5 +1,6 @@
 import {lazy,Suspense,useEffect,useRef,useState} from 'react';
 import {useEntitlement,useEntitlementRefresh,useVisibleGoals} from './subscription/useEntitlement';
+import {useHijriOffsetSync} from './hijri-offset';
 import {today,type View} from './app-state';
 import {useAppStore} from './store/use-app-store';
 import {useAppEffects} from './store/use-app-effects';
@@ -37,6 +38,7 @@ import {useLocaleDomBridge} from './i18n/dom-bridge';
 
 const AuthScreen=lazy(()=>import('./AuthScreen'));
 const AdminDashboard=lazy(()=>import('./AdminDashboard'));
+const OpeningWisdomPopup=lazy(()=>import('./coach/OpeningWisdomPopup'));
 
 const loadingViewFor=(locale:Locale)=><div className="auth-loading" role="status">{locale==='en'?'Loading page…':'جارٍ تحميل الصفحة…'}</div>;
 const featureByView:Partial<Record<View,string>>={day:'daily_planning',tasks:'daily_planning',week:'weekly_planning',month:'monthly_planning',goals:'goal_tracking',reflect:'self_reflection',wird:'adhkar'};
@@ -155,6 +157,7 @@ function Workspace({user,admin}:{user:User|null;admin:boolean}){
   const {storageKey,state,setState,update}=useAppStore({user,onStorageError:setToast});
   const [currentDate,setCurrentDate]=useState(today);
   useEntitlementRefresh();
+  useHijriOffsetSync(state.coachSettings);
   const entitlement=useEntitlement();
   const visible=useVisibleGoals(state.goals);
   const goals=visible.goals;
@@ -323,5 +326,13 @@ function Workspace({user,admin}:{user:User|null;admin:boolean}){
     {canRenderView&&<ErrorBoundary storageKey={storageKey} key={`${view}:${viewRecovery}`} fallback={<ViewErrorFallback onRetry={()=>setViewRecovery(value=>value+1)}/>}><Suspense fallback={loadingView}>
     <ViewRouter ctx={screen}/>
     </Suspense></ErrorBoundary>}
+    <Suspense fallback={null}>
+      <OpeningWisdomPopup
+        coachSettings={state.coachSettings}
+        onCoachSettings={(coachSettings)=>setState((current)=>({...current,coachSettings}))}
+        currentDate={currentDate}
+        notify={notify}
+      />
+    </Suspense>
 </AppShell>;
 }

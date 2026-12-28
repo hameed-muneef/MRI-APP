@@ -1,4 +1,4 @@
-import { rmSync } from 'node:fs';
+import { readFileSync, rmSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
@@ -11,7 +11,6 @@ import {expandCssSelectors} from './scripts/expand-selectors.mjs';
 import {transformHas} from './scripts/legacy-has.mjs';
 // clamp()/min()/max() غير مدعومة قبل Chrome 79: نضيف قيمة احتياطية ثابتة قبلها.
 import {addValueFallbacks} from './scripts/legacy-values.mjs';
-import {readFileSync} from 'node:fs';
 
 // public/assets/aistudio and public/play-store hold raw upload/store assets nothing references at runtime. Keep them in the repo but out of dist (web build and APK).
 const stripChatUploadsPlugin = {

@@ -28,7 +28,7 @@ export function addDays(key: string, days: number): string {
 export const STAGE_LABELS: Record<SessionStage, string> = {
   listen: 'استمع',
   understand: 'افهم',
-  memorize: 'احفظ',
+  memorize: 'اقرأ وكرّر',
   connect: 'اربط',
   recite: 'سمّع',
   assess: 'قيّم',
@@ -70,6 +70,14 @@ export function advanceStage(session: MasterySession, now = new Date()): Mastery
     return {...session, endedAt: now.toISOString(), updatedAt: now.toISOString(), completionReason: 'completed'};
   }
   return {...session, stage: session.stages[index + 1], updatedAt: now.toISOString()};
+}
+
+/** الرجوع للمرحلة السابقة داخل الجلسة نفسها؛ لا يتجاوز أول مرحلة ولا يعيد فتح جلسة منتهية. */
+export function retreatStage(session: MasterySession, now = new Date()): MasterySession {
+  if (session.endedAt) return session;
+  const index = session.stages.indexOf(session.stage);
+  if (index <= 0) return session;
+  return {...session, stage: session.stages[index - 1], updatedAt: now.toISOString()};
 }
 
 /** مقاطعة (خروج، مكالمة، خلفية): تُغلق الجلسة وتُحفظ المرحلة للاستئناف. */

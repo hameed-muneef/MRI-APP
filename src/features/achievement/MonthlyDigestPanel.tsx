@@ -18,6 +18,7 @@ import {
   TrendingUp,
 } from 'lucide-react';
 import type {State} from '../../app-state';
+import {resolveHijriOffset} from '../../coach/types';
 import type {MasteryStateRoot} from '../../quran-mastery/types';
 import {
   type MuhasabahLocalData,
@@ -54,7 +55,7 @@ export function MonthlyDigestBanner({
   const locale = useLocale();
   const isEn = locale === 'en';
   const DirChevron = isEn ? ChevronRight : ChevronLeft;
-  const hijriOffset = state.coachSettings?.hijriOffsetDays ?? 0;
+  const hijriOffset = resolveHijriOffset(state.coachSettings);
 
   const [muhasabah, setMuhasabah] = useState<MuhasabahLocalData>(() => loadMuhasabahData());
   useEffect(() => {
@@ -138,7 +139,7 @@ export function MonthlyDigestView({
   const canFullDigest = canUseMonthlyDigest(entitlement.premium, entitlement.enforced);
   const [showPlans, setShowPlans] = useState(false);
 
-  const hijriOffset = state.coachSettings?.hijriOffsetDays ?? 0;
+  const hijriOffset = resolveHijriOffset(state.coachSettings);
   const inRamadan = useMemo(() => isRamadanDate(now, hijriOffset), [now, hijriOffset]);
   const [mode, setMode] = useState<DigestMode>(() => initialMode ?? (inRamadan ? 'ramadan' : 'monthly'));
   const [detailTab, setDetailTab] = useState<'worship' | 'growth'>('worship');

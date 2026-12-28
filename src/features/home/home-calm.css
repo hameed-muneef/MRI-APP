@@ -184,7 +184,8 @@ html #root .app main.main .home-prayer-visual .hpv-kicker {
   font-size: 11.5px;
   font-weight: 600;
   line-height: 1.3;
-  opacity: 0.84;
+  /* كانت شفافية .84 على 12.5px فتسقط «الصلاة القادمة:» إلى 4.3:1 في النهاري. */
+  opacity: 1;
 }
 
 html #root .app main.main .home-prayer-visual .hpv-prayer-name {
@@ -355,382 +356,195 @@ html #root .app main.main .home-prayer-visual .hpv-tl-item.is-next .hpv-tl-dot {
   box-shadow: 0 0 0 3px rgba(221, 164, 49, 0.24);
 }
 
-/* 3. SECTION 3 — Unified Today's Progress & Agenda Card */
-html #root .app main.main .home-today-entry.home-today-list.home-unified-agenda {
-  display: flex;
-  flex-direction: column;
-  gap: 11px;
-  cursor: pointer;
+/* 3. SECTION 3 — Clean 2-Card Gateway Row (Today’s Agenda & Growth Tracks) */
+html:root:root:root:root[data-theme] #root .app.app main.main .home-shortcuts-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 12px 0 4px;
+  align-items: stretch;
 }
 
-html #root .app main.main .home-unified-agenda .hua-head {
+html:root:root:root:root[data-theme] #root .app.app main.main .home-shortcuts-row .home-shortcut-card {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 7px;
+  margin: 0;
+  padding: 13px 14px 12px;
+  min-height: 98px;
+  width: 100%;
+  min-width: 0;
+  border-radius: 18px;
+  border: 1px solid var(--rb-border-card, #8CBCE0);
+  background: #FFFFFF;
+  box-shadow: 0 2px 10px rgba(25, 94, 132, 0.05);
+  color: #102A33;
+  text-align: start;
+  cursor: pointer;
+  transition: transform 0.16s ease, border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+}
+
+html:root:root:root:root[data-theme] #root .app.app main.main .home-shortcuts-row .home-shortcut-card:hover {
+  transform: translateY(-1px);
+  border-color: var(--rb-border-card-hover, #5397CE);
+  box-shadow: 0 6px 16px rgba(25, 94, 132, 0.09);
+}
+
+html:root:root:root:root[data-theme] #root .app.app main.main .home-shortcuts-row .home-shortcut-card.is-complete {
+  border-color: var(--rb-border-card, #8CBCE0);
+  background: linear-gradient(180deg, #FFFFFF 0%, #F4FBF8 100%);
+}
+
+html:root:root:root:root[data-theme] #root .app.app main.main .home-shortcuts-row .hsc-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 8px;
   width: 100%;
 }
 
-html #root .app main.main .home-unified-agenda .hua-title-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  flex: 1 1 auto;
-  min-width: 0;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  cursor: pointer;
-  text-align: start;
+html:root:root:root:root[data-theme] #root .app.app main.main .home-shortcuts-row .hsc-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
 }
 
-html #root .app main.main .home-unified-agenda .hua-title-btn strong {
-  font-size: 15.5px;
+html:root:root:root:root[data-theme] #root .app.app main.main .home-shortcuts-row .hsc-icon.is-agenda {
+  background: #EAF4FC;
+  color: #195E84;
+}
+
+html:root:root:root:root[data-theme] #root .app.app main.main .home-shortcuts-row .hsc-icon.is-tracks {
+  background: #E7F6F0;
+  color: #0E6B50;
+}
+
+html:root:root:root:root[data-theme] #root .app.app main.main .home-shortcuts-row .hsc-icon.is-tracks.is-complete {
+  background: #DDF3EA;
+  color: #0B6B4F;
+}
+
+html:root:root:root:root[data-theme] #root .app.app main.main .home-shortcuts-row .hsc-chevron {
+  color: #7D95A6;
+  flex: none;
+}
+
+html:root:root:root:root[data-theme] #root .app.app main.main .home-shortcuts-row .hsc-title-btn {
+  display: block;
+  width: 100%;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  text-align: start;
+  cursor: pointer;
+  min-width: 0;
+}
+
+html:root:root:root:root[data-theme] #root .app.app main.main .home-shortcuts-row .hsc-title-btn strong,
+html:root:root:root:root[data-theme] #root .app.app main.main .home-shortcuts-row .hsc-title {
+  display: block;
+  font-size: 14.5px;
   font-weight: 800;
-  line-height: 1.25;
+  line-height: 1.28;
+  color: #102A33;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-html #root .app main.main .home-unified-agenda button.hua-progress-btn {
+html:root:root:root:root[data-theme] #root .app.app main.main .home-shortcuts-row .hsc-summary {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.35;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-variant-numeric: tabular-nums;
+}
+
+html:root:root:root:root[data-theme] #root .app.app main.main .home-shortcuts-row .hsc-summary.is-muted {
+  color: #5C7280;
+}
+
+html:root:root:root:root[data-theme] #root .app.app main.main .home-shortcuts-row .hsc-summary.is-pending {
+  color: #195E84;
+  font-weight: 700;
+}
+
+html:root:root:root:root[data-theme] #root .app.app main.main .home-shortcuts-row .hsc-summary.is-done {
+  color: #0E6B50;
+  font-weight: 700;
+}
+
+/* Inline unboxed progress row inside Agenda shortcut card */
+html:root:root:root:root[data-theme] #root .app.app main.main .home-shortcuts-row button.home-achievement-entry.hsc-progress-row {
   display: inline-flex;
   align-items: center;
+  justify-content: flex-start;
   gap: 6px;
-  padding: 4px 10px;
+  padding: 0;
   margin: 0;
-  min-height: 32px;
-  border: 1px solid #D5E2EC;
-  border-radius: 999px;
-  background: #F0F6FA;
-  color: #1B4965;
-  font: inherit;
-  cursor: pointer;
-  flex: none;
+  min-height: 22px;
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
   box-shadow: none;
-  transition: background-color 0.16s ease, border-color 0.16s ease;
+  color: #195E84;
+  text-align: start;
+  cursor: pointer;
 }
 
-html #root .app main.main .home-unified-agenda button.hua-progress-btn:hover {
-  background: #E4EFF7;
-  border-color: #A8C6DC;
+html:root:root:root:root[data-theme] #root .app.app main.main .home-shortcuts-row button.home-achievement-entry.hsc-progress-row.is-done {
+  color: #0E6B50;
 }
 
-html #root .app main.main .home-unified-agenda .hua-mini-ring {
-  width: 20px;
-  height: 20px;
+html:root:root:root:root[data-theme] #root .app.app main.main .home-shortcuts-row .hua-mini-ring {
+  width: 18px;
+  height: 18px;
   display: grid;
   place-items: center;
   flex: none;
 }
 
-html #root .app main.main .home-unified-agenda .hua-mini-ring svg {
-  width: 20px;
-  height: 20px;
+html:root:root:root:root[data-theme] #root .app.app main.main .home-shortcuts-row .hua-mini-ring svg {
+  width: 18px;
+  height: 18px;
   transform: rotate(-90deg);
 }
 
-html #root .app main.main .home-unified-agenda .hua-mini-track {
+html:root:root:root:root[data-theme] #root .app.app main.main .home-shortcuts-row .hua-mini-track {
   fill: none;
-  stroke: rgba(27, 73, 101, 0.16);
+  stroke: rgba(25, 94, 132, 0.16);
   stroke-width: 2.6;
 }
 
-html #root .app main.main .home-unified-agenda .hua-mini-arc {
+html:root:root:root:root[data-theme] #root .app.app main.main .home-shortcuts-row .hua-mini-arc {
   fill: none;
   stroke-width: 2.6;
   stroke-linecap: round;
   transition: stroke-dashoffset 0.3s ease;
 }
 
-html #root .app main.main .home-unified-agenda .hua-progress-label {
-  font-size: 11.5px;
-  font-weight: 700;
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-}
-
-html #root .app main.main .home-unified-agenda .hua-progress-chevron {
-  opacity: 0.65;
-  flex: none;
-}
-
-/* Horizontal Compact Task Pills */
-html #root .app.app main.main .home-today-list.home-unified-agenda ul.home-tasks-rows.hua-pill-list {
-  display: flex;
-  flex-direction: row;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-start;
-  gap: 7px;
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  width: 100%;
-}
-
-html #root .app.app main.main .home-today-list.home-unified-agenda li.home-tasks-row.hua-pill {
-  display: inline-flex;
-  flex-direction: row;
-  align-items: center;
-  gap: 6px;
-  padding: 5px 10px;
-  min-height: 34px;
-  width: auto;
-  max-width: 100%;
-  border-radius: 999px;
-  border: 1px solid #C6E3D8;
-  background: #F1FAF6;
-  color: var(--rb-text-primary, #102A33);
-  position: relative;
-}
-
-/* Remove left accent pseudo-bar inside horizontal pill badges */
-html #root .app.app main.main .home-today-list.home-unified-agenda li.hua-pill[data-source-kind] {
-  padding-inline-start: 7px;
-}
-
-html #root .app.app main.main .home-today-list.home-unified-agenda li.hua-pill[data-source-kind]::after {
-  display: none;
-}
-
-html #root .app.app main.main .home-today-list.home-unified-agenda li.hua-pill.home-tasks-row-overdue,
-html #root .app.app main.main .home-today-list.home-unified-agenda li.hua-pill.home-tasks-row-missed {
-  background: var(--rb-warn-bg, #FBF4E2);
-  border-color: var(--rb-warn-border, #DFC37C);
-}
-
-html #root .app.app main.main .home-today-list.home-unified-agenda button.home-task-check.hua-pill-check {
-  position: relative;
-  width: 22px;
-  height: 22px;
-  min-width: 22px;
-  min-height: 22px;
-  padding: 0;
-  border-radius: 999px;
-  border: 1.5px solid rgba(14, 107, 80, 0.42);
-  background: #FFFFFF;
-  color: #0E6B50;
-  display: inline-grid;
-  place-items: center;
-  cursor: pointer;
-  flex: none;
-  transition: background-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
-}
-
-html #root .app.app main.main .home-today-list.home-unified-agenda button.home-task-check.hua-pill-check::before {
-  content: "";
-  position: absolute;
-  inset: -10px;
-}
-
-html #root .app.app main.main .home-today-list.home-unified-agenda button.home-task-check.hua-pill-check:hover {
-  background: #0E6B50;
-  border-color: #0E6B50;
-  color: #FFFFFF;
-}
-
-html #root .app main.main .home-unified-agenda .hua-pill-check-static {
-  display: inline-grid;
-  place-items: center;
-  color: #0E6B50;
-  flex: none;
-}
-
-html #root .app main.main .home-unified-agenda .hua-pill-title {
-  font-size: 12.5px;
+html:root:root:root:root[data-theme] #root .app.app main.main .home-shortcuts-row .hua-progress-label {
+  font-size: 12px;
   font-weight: 700;
   line-height: 1.3;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  max-width: 210px;
-}
-
-html #root .app main.main .home-unified-agenda .hua-pill-meta {
-  font-size: 11px;
-  font-weight: 600;
-  opacity: 0.8;
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-}
-
-html #root .app main.main .home-unified-agenda .hua-pill-more-wrap {
-  list-style: none;
-  display: inline-flex;
-}
-
-html #root .app main.main .home-unified-agenda button.hua-more-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  min-height: 36px;
-  padding: 5px 10px;
-  border-radius: 12px;
-  border: 1px dashed rgba(27, 73, 101, 0.30);
-  background: transparent;
-  color: var(--rb-text-accent, #1B4965);
-  font-size: 12px;
-  font-weight: 700;
-  cursor: pointer;
-  white-space: nowrap;
-}
-
-html #root .app main.main .home-unified-agenda .hua-empty-row {
-  padding: 2px 2px;
-}
-
-html #root .app main.main .home-unified-agenda .hua-empty-state {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 10px 12px;
-  border-radius: 14px;
-  background: #F4F8FC;
-  border: 1px dashed rgba(27, 73, 101, 0.24);
-}
-
-html #root .app main.main .home-unified-agenda .hua-empty-copy {
-  margin: 0;
-  font-size: 12.5px;
-  font-weight: 600;
-  color: #4D6472;
-  line-height: 1.4;
-}
-
-html #root .app main.main .home-unified-agenda button.hua-empty-cta {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  min-height: 34px;
-  padding: 6px 12px;
-  border-radius: 10px;
-  border: 1px solid #1B4965;
-  background: #1B4965;
-  color: #FFFFFF;
-  font-size: 12.2px;
-  font-weight: 700;
-  white-space: nowrap;
-  cursor: pointer;
-  flex: none;
-  transition: background-color 0.15s ease, border-color 0.15s ease;
-}
-
-html #root .app main.main .home-unified-agenda button.hua-empty-cta:hover {
-  background: #14384F;
-  border-color: #14384F;
-  color: #FFFFFF;
-}
-
-/* Embedded Smart Coach / Overdue Strip inside Section 3 */
-html #root .app main.main .home-unified-agenda .sc-embedded-strip {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 8px 11px;
-  border-radius: 13px;
-  background: #EDF3F7;
-  border: 1px solid rgba(27, 73, 101, 0.16);
-  color: #16232B;
-  width: 100%;
-  margin-top: 2px;
-}
-
-html #root .app main.main .home-unified-agenda .sc-embedded-strip.is-urgent {
-  background: #E7F0F6;
-  border-color: rgba(27, 73, 101, 0.24);
-}
-
-html #root .app main.main .home-unified-agenda button.sc-embedded-lead {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  flex: 1 1 0;
   min-width: 0;
-  overflow: hidden;
-  padding: 0;
-  margin: 0;
-  border: 0;
-  background: transparent;
   color: inherit;
-  text-align: start;
-  cursor: pointer;
-  box-shadow: none;
-}
-
-html #root .app main.main .home-unified-agenda .sc-embedded-icon {
-  color: #1B4965;
-  flex: none;
-}
-
-html #root .app main.main .home-unified-agenda .sc-embedded-text {
-  display: block;
-  flex: 1 1 auto;
-  font-size: 11.8px;
-  line-height: 1.35;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  min-width: 0;
-}
-
-html #root .app main.main .home-unified-agenda .sc-embedded-prefix {
-  font-weight: 800;
-  color: #1B4965;
-}
-
-html #root .app main.main .home-unified-agenda .sc-embedded-detail {
-  font-weight: 600;
-  color: #5A6B75;
-}
-
-html #root .app main.main .home-unified-agenda .sc-embedded-actions {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  flex: none;
-}
-
-html #root .app main.main .home-unified-agenda button.sc-embedded-cta {
-  padding: 5px 10px;
-  min-height: 30px;
-  border-radius: 9px;
-  border: 1px solid #1B4965;
-  background: #1B4965;
-  color: #FFFFFF;
-  font-size: 12px;
-  font-weight: 800;
-  white-space: nowrap;
-  cursor: pointer;
-  transition: background-color 0.15s ease, color 0.15s ease;
-}
-
-html #root .app main.main .home-unified-agenda button.sc-embedded-cta:hover:not(:disabled) {
-  background: #14384F;
-  border-color: #14384F;
-  color: #FFFFFF;
-}
-
-html #root .app main.main .home-unified-agenda button.sc-embedded-dismiss {
-  width: 26px;
-  height: 26px;
-  min-width: 26px;
-  min-height: 26px;
-  padding: 0;
-  border: 0;
-  border-radius: 8px;
-  background: transparent;
-  color: #5A6B75;
-  display: inline-grid;
-  place-items: center;
-  cursor: pointer;
-}
-
-html #root .app main.main .home-unified-agenda button.sc-embedded-dismiss:hover {
-  background: rgba(27, 73, 101, 0.10);
+  font-variant-numeric: tabular-nums;
 }
 
 /* 4. SECTION 4 — Quick Access Horizontal Cards (Daily Pathways) */
@@ -885,101 +699,59 @@ html[data-theme="dark"] #root .app main.main .home-prayer-visual .hpv-tl-item.is
   box-shadow: 0 0 0 3px rgba(229, 190, 103, 0.22);
 }
 
-html[data-theme="dark"] #root .app.app main.main .home-today-list.home-unified-agenda button.hua-progress-btn {
-  background: rgba(238, 243, 248, 0.06);
-  border-color: rgba(238, 243, 248, 0.14);
-  color: #D2DCE6;
+html:root:root:root:root[data-theme="dark"] #root .app.app main.main .home-shortcuts-row .home-shortcut-card {
+  background: #142322;
+  border-color: var(--rb-border-card, rgba(114, 184, 246, 0.36));
+  box-shadow: 0 3px 12px rgba(6, 14, 18, 0.26);
+  color: #ECF5F2;
 }
 
-html[data-theme="dark"] #root .app.app main.main .home-today-list.home-unified-agenda .hua-mini-track {
-  stroke: rgba(238, 243, 248, 0.18);
+html:root:root:root:root[data-theme="dark"] #root .app.app main.main .home-shortcuts-row .home-shortcut-card:hover {
+  border-color: var(--rb-border-card-hover, rgba(132, 194, 248, 0.58));
+  background: #182A2A;
 }
 
-html[data-theme="dark"] #root .app.app main.main .home-today-list.home-unified-agenda li.home-tasks-row.hua-pill {
-  background: rgba(126, 208, 184, 0.12);
-  border-color: rgba(126, 208, 184, 0.26);
-  color: #EEF3F8;
+html:root:root:root:root[data-theme="dark"] #root .app.app main.main .home-shortcuts-row .home-shortcut-card.is-complete {
+  border-color: var(--rb-border-card, rgba(114, 184, 246, 0.36));
+  background: linear-gradient(180deg, #142322 0%, #152B26 100%);
 }
 
-html[data-theme="dark"] #root .app.app main.main .home-today-list.home-unified-agenda li.home-tasks-row.hua-pill.home-tasks-row-overdue,
-html[data-theme="dark"] #root .app.app main.main .home-today-list.home-unified-agenda li.home-tasks-row.hua-pill.home-tasks-row-missed {
-  background: rgba(212, 166, 62, 0.16);
-  border-color: rgba(212, 166, 62, 0.38);
-  color: #F4E6C3;
+html:root:root:root:root[data-theme="dark"] #root .app.app main.main .home-shortcuts-row .hsc-icon.is-agenda {
+  background: rgba(132, 194, 248, 0.15);
+  color: #84C2F8;
 }
 
-html[data-theme="dark"] #root .app.app main.main .home-today-list.home-unified-agenda button.home-task-check.hua-pill-check {
-  background: rgba(255, 255, 255, 0.08);
-  border-color: rgba(126, 208, 184, 0.5);
-  color: #84D4BC;
+html:root:root:root:root[data-theme="dark"] #root .app.app main.main .home-shortcuts-row .hsc-icon.is-tracks,
+html:root:root:root:root[data-theme="dark"] #root .app.app main.main .home-shortcuts-row .hsc-icon.is-tracks.is-complete {
+  background: rgba(126, 208, 184, 0.15);
+  color: #7ED0B8;
 }
 
-html[data-theme="dark"] #root .app.app main.main .home-today-list.home-unified-agenda button.home-task-check.hua-pill-check:hover {
-  background: #237A63;
-  border-color: #237A63;
-  color: #FFFFFF;
+html:root:root:root:root[data-theme="dark"] #root .app.app main.main .home-shortcuts-row .hsc-chevron {
+  color: #8BA8AE;
 }
 
-html[data-theme="dark"] #root .app.app main.main .home-today-list.home-unified-agenda .hua-pill-check-static {
-  color: #84D4BC;
+html:root:root:root:root[data-theme="dark"] #root .app.app main.main .home-shortcuts-row .hsc-title-btn strong,
+html:root:root:root:root[data-theme="dark"] #root .app.app main.main .home-shortcuts-row .hsc-title {
+  color: #EEF6F4;
 }
 
-html[data-theme="dark"] #root .app.app main.main .home-today-list.home-unified-agenda button.hua-more-pill {
-  border-color: rgba(126, 208, 184, 0.34);
-  color: #84D4BC;
+html:root:root:root:root[data-theme="dark"] #root .app.app main.main .home-shortcuts-row .hsc-summary.is-muted {
+  color: #9BB4B4;
 }
 
-html[data-theme="dark"] #root .app.app main.main .home-today-list.home-unified-agenda .hua-empty-state {
-  background: #16231F;
-  border-color: rgba(126, 212, 181, 0.24);
+html:root:root:root:root[data-theme="dark"] #root .app.app main.main .home-shortcuts-row .hsc-summary.is-pending,
+html:root:root:root:root[data-theme="dark"] #root .app.app main.main .home-shortcuts-row button.home-achievement-entry.hsc-progress-row {
+  color: #84C2F8;
 }
 
-html[data-theme="dark"] #root .app.app main.main .home-today-list.home-unified-agenda .hua-empty-copy {
-  color: #A2B5B2;
+html:root:root:root:root[data-theme="dark"] #root .app.app main.main .home-shortcuts-row .hsc-summary.is-done,
+html:root:root:root:root[data-theme="dark"] #root .app.app main.main .home-shortcuts-row button.home-achievement-entry.hsc-progress-row.is-done {
+  color: #7ED0B8;
 }
 
-html[data-theme="dark"] #root .app.app main.main .home-today-list.home-unified-agenda button.hua-empty-cta {
-  background: #1F7A5E;
-  border-color: #1F7A5E;
-  color: #FFFFFF;
-}
-
-html[data-theme="dark"] #root .app.app main.main .home-today-list.home-unified-agenda button.hua-empty-cta:hover {
-  background: #269271;
-  border-color: #269271;
-}
-
-html[data-theme="dark"] #root .app.app main.main .home-today-list.home-unified-agenda .sc-embedded-strip {
-  background: rgba(31, 122, 94, 0.16);
-  border-color: rgba(126, 212, 181, 0.28);
-  color: #F2F5F3;
-}
-
-html[data-theme="dark"] #root .app.app main.main .home-today-list.home-unified-agenda .sc-embedded-icon {
-  color: #8BE0C5;
-}
-
-html[data-theme="dark"] #root .app.app main.main .home-today-list.home-unified-agenda .sc-embedded-prefix {
-  color: #FFFFFF;
-}
-
-html[data-theme="dark"] #root .app.app main.main .home-today-list.home-unified-agenda .sc-embedded-detail {
-  color: #CBD7D2;
-}
-
-html[data-theme="dark"] #root .app.app main.main .home-today-list.home-unified-agenda button.sc-embedded-cta {
-  background: #1F7A5E;
-  border-color: #1F7A5E;
-  color: #FFFFFF;
-}
-
-html[data-theme="dark"] #root .app.app main.main .home-today-list.home-unified-agenda button.sc-embedded-cta:hover:not(:disabled) {
-  background: #269271;
-  color: #FFFFFF;
-}
-
-html[data-theme="dark"] #root .app.app main.main .home-today-list.home-unified-agenda button.sc-embedded-dismiss {
-  color: #9FB0A9;
+html:root:root:root:root[data-theme="dark"] #root .app.app main.main .home-shortcuts-row .hua-mini-track {
+  stroke: rgba(132, 194, 248, 0.22);
 }
 
 html[data-theme="dark"] #root .app.app main.main .feature-grid.home-pathways-grid .hp-ico-badge {
@@ -1013,8 +785,10 @@ html[data-theme="dark"] #root .app.app main.main .home-more-strip button.home-mo
     width: 80px;
     height: 80px;
   }
+}
 
-  html #root .app main.main .home-unified-agenda .sc-embedded-strip {
-    flex-wrap: wrap;
+@media (max-width: 300px) {
+  html:root:root:root:root[data-theme] #root .app.app main.main .home-shortcuts-row {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

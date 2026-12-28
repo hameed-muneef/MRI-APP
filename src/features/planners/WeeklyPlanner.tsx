@@ -6,6 +6,7 @@ import {goalIsoWeek,goalPeriodKey,goalWeekKey,goalWeeksInYear} from '../../goal-
 import {localDateKey} from '../../day-tracking';
 import {parseWeek,scheduleTask,weekDays} from '../../weekly-planning';
 import {hijriDate} from '../../hijri';
+import {useHijriOffset} from '../../hijri-offset';
 import {uid} from '../../id';
 import {useEntitlement} from '../../subscription/useEntitlement';
 import {canUseLongTermPlanners} from '../../subscription/gates';
@@ -48,6 +49,7 @@ export default function WeeklyPlanner({tasks,onTasks,taskSchedules,onTaskSchedul
   const isEn=locale==='en';
   const numLocale=isEn?'en-US':'ar-EG-u-nu-latn';
   const entitlement=useEntitlement();
+  const hijriOffset=useHijriOffset();
   const allowed=canUseLongTermPlanners(entitlement.premium,entitlement.enforced);
   const [showPlans,setShowPlans]=useState(false);
   const [weekStart,setWeekStart]=useState(()=>goalPeriodKey('weekly'));
@@ -125,8 +127,8 @@ export default function WeeklyPlanner({tasks,onTasks,taskSchedules,onTaskSchedul
     onTasks(tasks.filter(item=>item.id!==taskId));
     removeTaskAlert(taskId);
   };
-  const hijriStart=hijriDate(days[0],locale);
-  const hijriEnd=hijriDate(days[6],locale);
+  const hijriStart=hijriDate(days[0],locale,hijriOffset);
+  const hijriEnd=hijriDate(days[6],locale,hijriOffset);
   const weekDone=visible.filter(task=>isTaskDone(task)).length;
 
   return <div className="weekly-planner">

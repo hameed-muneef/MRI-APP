@@ -2,6 +2,7 @@ node_modules/
 dist/
 output/
 tmp/
+.aistudio/
 *.tsbuildinfo
 .env.local
 .env.*.local

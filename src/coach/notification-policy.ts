@@ -54,6 +54,11 @@ export interface CoachNotificationPolicyContext {
   dndEnabled?: boolean;
   systemPermissionGranted?: boolean;
   externalQuietHours?: QuietHoursWindow;
+  /**
+   * The caller already moved this candidate past quiet hours (it is being deferred, not dropped).
+   * Then the quiet checks below must not block it a second time.
+   */
+  quietHoursDeferred?: boolean;
   sentTodayCount?: number;
   sentKeysToday?: ReadonlySet<string> | readonly string[];
 }
@@ -137,14 +142,16 @@ export function evaluateCoachNotification(
   const prefs = resolveCoachPreferences(ctx.coachSettings);
 
   // Check both coach quiet hours and app-wide notification quiet hours
-  if (prefs.quietHoursEnabled && isWithinQuietHours(ctx.now, prefs.quietStart, prefs.quietEnd)) {
-    return { allowed: false, reason: 'quiet_hours', idempotencyKey };
-  }
-  if (
-    ctx.externalQuietHours?.enabled &&
-    isWithinQuietHours(ctx.now, ctx.externalQuietHours.start, ctx.externalQuietHours.end)
-  ) {
-    return { allowed: false, reason: 'quiet_hours', idempotencyKey };
+  if (!ctx.quietHoursDeferred) {
+    if (prefs.quietHoursEnabled && isWithinQuietHours(ctx.now, prefs.quietStart, prefs.quietEnd)) {
+      return { allowed: false, reason: 'quiet_hours', idempotencyKey };
+    }
+    if (
+      ctx.externalQuietHours?.enabled &&
+      isWithinQuietHours(ctx.now, ctx.externalQuietHours.start, ctx.externalQuietHours.end)
+    ) {
+      return { allowed: false, reason: 'quiet_hours', idempotencyKey };
+    }
   }
 
   // Daily wisdom push is strictly opt-in (never sent by default)

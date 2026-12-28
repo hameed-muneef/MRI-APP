@@ -15,7 +15,7 @@ import type { Task, TaskSchedule, Wird } from '../app-state';
 import type { DayPlan } from '../DayPlanner';
 import { localDateKey, type DayRecords } from '../day-tracking';
 import { daysToGoal, goalPeriodKey, goalStepCompleted, goalSteps, type Goal } from '../goal-plan';
-import { hijriDate, hijriParts, isProhibitedFastingHijri, type HijriOffsetDays } from '../hijri';
+import { clampHijriOffset, hijriDate, hijriParts, isProhibitedFastingHijri, type HijriOffsetDays } from '../hijri';
 import type { MasteryStateRoot } from '../quran-mastery/types';
 import type { MemorizationPassage } from '../quran/types';
 import { isTaskDone } from '../task-periods';
@@ -764,7 +764,7 @@ export function detectSeasonalPrompts(
 ): SeasonalPrompt[] {
   const dateKey = localDateKey(now);
   const weekday = now.getDay(); // 0=Sun, 1=Mon, 2=Tue, 3=Wed, 4=Thu, 5=Fri, 6=Sat
-  const offsetDays = options.hijriOffsetDays ?? 0;
+  const offsetDays = clampHijriOffset(options.hijriOffsetDays ?? 0);
   const allowSunnahFasting = options.preferences?.sunnahFasting ?? true;
   const allowMajorSeasons = options.preferences?.majorSeasons ?? true;
   const allowFriday = (options.preferences?.majorSeasons ?? true) || (options.preferences?.worshipReminders ?? true);
@@ -985,7 +985,16 @@ export function detectSeasonalPrompts(
     }
   }
 
-  return rawPrompts.slice(0, 2);
+  // بطاقتان هما ميزانية قسم المواسم، لكن صيام الإثنين والخميس (وتهيئته مساء اليوم
+  // السابق) هو المواسم الوحيد الذي يُرسل منه إشعار، فلا يجوز أن يكون هو المُسقَط
+  // حين يملأ موسم كبير والأيام البيض البطاقتين (مثل 22 مارس 2027: الإثنين 14 شوال).
+  const SEASONAL_PROMPT_BUDGET = 2;
+  const kept = rawPrompts.slice(0, SEASONAL_PROMPT_BUDGET);
+  const NOTIFIED_SEASONAL_IDS = ['season:monday', 'season:thursday', 'season:prep-monday', 'season:prep-thursday'];
+  for (const prompt of rawPrompts.slice(SEASONAL_PROMPT_BUDGET)) {
+    if (NOTIFIED_SEASONAL_IDS.includes(prompt.id)) kept.push(prompt);
+  }
+  return kept;
 }
 
 /** Build the complete, offline, no-lightening Smart Motivational Coach snapshot. */

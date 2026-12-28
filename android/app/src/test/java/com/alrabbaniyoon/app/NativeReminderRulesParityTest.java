@@ -21,6 +21,11 @@ import java.util.TimeZone;
  * (buildNativeReminderPayloads, buildNativeRecurrenceRules, upcomingOccurrences/nextDueDate) by
  * scripts/gen-recurrence-parity.cjs: 7 time zones, DST gaps and overlaps, start/end dates, quiet hours and snooze.
  * Plain JVM test (no Android runtime, no device).
+ *
+ * The plan comparison uses "rawPlan", not "payloads": the app plans reminder times already deferred past quiet
+ * hours, while the device receives quietOn=false and expands the raw occurrences itself. Comparing the deferred
+ * plan against this scheduler would compare two different things. "rawPlan" is the same builder with quiet hours
+ * switched off, so it is exactly what the device is asked to expand. Do not "fix" it back to payloads.
  */
 public class NativeReminderRulesParityTest {
     private final TimeZone original = TimeZone.getDefault();
@@ -55,7 +60,8 @@ public class NativeReminderRulesParityTest {
                 TimeZone.setDefault(TimeZone.getTimeZone(c.getString("tz")));
                 TimeZone tz = TimeZone.getDefault();
                 long now = c.getLong("nowMs");
-                JSONArray payloads = c.getJSONArray("payloads");
+                // rawPlan: the occurrences the device itself expands (quiet hours off). See the class comment.
+                JSONArray payloads = c.getJSONArray("rawPlan");
 
                 // 1) rule with no planned occurrences: the first 40 raw occurrences equal the app's own far-window plan
                 List<NativeReminderRules.Rule> r0 = NativeReminderRules.parse(c.getJSONArray("rulesNoFrontier").toString());

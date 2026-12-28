@@ -26,6 +26,8 @@ export type Draft = {
   soundId: string | undefined;
   linkedGoalId: string | undefined;
   alarmMode: boolean;
+  /** الحالة المحفوظة للمنبه. المسودة الجديدة تبدأ مفعّلة، وتعديل منبه موقوف يبقيه موقوفًا. */
+  enabled: boolean;
 };
 
 export const CATEGORY_LABELS: Record<string, string> = {
@@ -117,6 +119,7 @@ export function emptyDraft(): Draft {
     soundId: undefined,
     linkedGoalId: undefined,
     alarmMode: false,
+    enabled: true,
   };
 }
 
@@ -176,6 +179,7 @@ export function draftFromReminder(reminder: Reminder): Draft {
     soundId: reminder.sound_id,
     linkedGoalId: reminder.linked_goal_id,
     alarmMode: reminder.alarm_mode === true,
+    enabled: reminder.enabled !== false,
   };
 }
 
@@ -206,7 +210,8 @@ export function buildReminder(draft: Draft, isEn = false): Omit<Reminder, 'id' |
     linked_goal_id: draft.linkedGoalId,
     alarm_mode: draft.alarmMode ? true : undefined,
     snooze_until: undefined,
-    enabled: true,
+    // تُحفظ الحالة كما هي: تعديل منبه موقوف لا يعيد تشغيله.
+    enabled: draft.enabled !== false,
   };
 }
 

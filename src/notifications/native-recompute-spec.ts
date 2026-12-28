@@ -70,7 +70,9 @@ export function buildNativeRecomputeSpec(opts: {
     highLat: HIGH_LAT_CODE[location.highLatitude ?? 'auto'],
     adjust,
     quiet: {
-      enabled: !!prefs.quiet_hours?.enabled,
+      // الأذان ومنبّه الصلاة مستثنيان من ساعات الهدوء، فلا يُطلب من المخطّط الأصلي كتمها.
+      // الحقول تبقى في المخطط لأن الجانب الأصلي يتحقق منها؛ القيمة false تعني: لا كتم.
+      enabled: false,
       start: prefs.quiet_hours?.start ?? '22:00',
       end: prefs.quiet_hours?.end ?? '06:00',
     },

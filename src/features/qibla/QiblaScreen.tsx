@@ -353,6 +353,15 @@ export default function QiblaScreen({ notify }: Props) {
       )}
 
       {(geo.status !== 'ready' || geo.error) && !manualCity && (() => {
+        if (central.servicesDisabled) {
+          return (
+            <div className="qibla-banner warn" role="alert">
+              {isEn
+                ? 'Location (GPS) is turned off on your device. Turn it on to detect your exact Qibla bearing, or choose your city manually.'
+                : 'خدمة الموقع (GPS) متوقفة على جهازك. فعّلها لتحديد اتجاه القبلة من موقعك بدقة، أو اختر مدينتك يدويًا.'}
+            </div>
+          );
+        }
         const baseStatus = statusText(geo.status);
         const localizedErr = geo.error ? localizeLocationMessage(geo.error, isEn) : '';
         const showExtraErr = Boolean(
@@ -368,7 +377,12 @@ export default function QiblaScreen({ notify }: Props) {
       })()}
 
       <div className="qibla-actions">
-        {geo.status === 'denied' && Capacitor.isNativePlatform() && (
+        {central.servicesDisabled && Capacitor.isNativePlatform() && (
+          <button className="soft-btn" onClick={() => void central.openLocationSourceSettings()}>
+            <Settings2 size={16} /> {isEn ? 'Open Location (GPS) Settings' : 'فتح إعدادات الموقع (GPS)'}
+          </button>
+        )}
+        {!central.servicesDisabled && geo.status === 'denied' && Capacitor.isNativePlatform() && (
           <button className="soft-btn" onClick={() => void geo.openSettings()}>
             <Settings2 size={16} /> {isEn ? 'Open App Settings' : 'فتح إعدادات التطبيق'}
           </button>
@@ -384,11 +398,15 @@ export default function QiblaScreen({ notify }: Props) {
         </button>
       </div>
 
-      {geo.status === 'denied' || geo.status === 'unsupported' || geo.status === 'error' ? (
+      {(geo.status === 'denied' || geo.status === 'unsupported' || geo.status === 'error') && !manualCity ? (
         <p className="muted small qibla-hint">
-          {isEn
-            ? 'On Android: enable Location permission from Settings → Apps → Al-Rabbaniyyun → Permissions → Location.'
-            : 'على أندرويد: تأكد من تفعيل صلاحيات الموقع من إعدادات الهاتف ← التطبيقات ← الربانيون ← الأذونات ← الموقع.'}
+          {central.servicesDisabled
+            ? (isEn
+              ? 'On Android: turn on Location (GPS) from Quick Settings or Phone Settings → Location.'
+              : 'على أندرويد: فعّل خدمة الموقع (GPS) من الإعدادات السريعة أو إعدادات الهاتف ← الموقع.')
+            : (isEn
+              ? 'On Android: enable Location permission from Settings → Apps → Al-Rabbaniyyun → Permissions → Location.'
+              : 'على أندرويد: تأكد من تفعيل صلاحيات الموقع من إعدادات الهاتف ← التطبيقات ← الربانيون ← الأذونات ← الموقع.')}
         </p>
       ) : null}
 

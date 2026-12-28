@@ -3,6 +3,7 @@ import {CalendarDays,Clock,Moon} from 'lucide-react';
 import {timeLabel} from './day-timing';
 import {setPrayerStatus,setTrackedStatus,prayerNames,prayerStatusLabels,type DayRecords,type PrayerStatus} from './day-tracking';
 import {hijriDate} from './hijri';
+import {useHijriOffset} from './hijri-offset';
 import DayReview from './DayReview';
 import {useLocale} from './i18n/locale';
 
@@ -25,6 +26,7 @@ type Props={records:DayRecords;date:string;today:string;onDate:(date:string)=>vo
 export default function DayTracker({records,date,today,onDate,onRecords,onPlan,onStartTracking,canStartTracking=true}:Props) {
   const locale=useLocale();
   const isEn=locale==='en';
+  const hijriOffset=useHijriOffset();
   const numLoc=isEn?'en-US':'ar-EG-u-nu-latn';
   const [hideDone,setHideDone]=useState(false);
   const record=records[date];
@@ -51,7 +53,7 @@ export default function DayTracker({records,date,today,onDate,onRecords,onPlan,o
       <div>
         <span className="eyebrow">{date===today?(isEn?'Today’s Tracking':'متابعة اليوم'):(isEn?'Past Day Log':'سجل يوم سابق')}</span>
         <h2><CalendarDays size={22}/>{formattedDate}</h2>
-        <span className="hijri-date">{hijriDate(date,locale)}</span>
+        <span className="hijri-date">{hijriDate(date,locale,hijriOffset)}</span>
         <p>{isEn?'Pick any earlier day to review what was logged.':'اختر أي يوم سابق لمراجعة ما سُجّل فيه.'}</p>
       </div>
       <label>{isEn?'Tracking Date':'تاريخ المتابعة'}<input type="date" aria-label={isEn?'Tracking Date':'تاريخ المتابعة'} max={today} value={date} onChange={e=>{if(/^\d{4}-\d{2}-\d{2}$/.test(e.target.value)&&e.target.value<=today)onDate(e.target.value)}}/></label>

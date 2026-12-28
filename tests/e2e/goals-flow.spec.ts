@@ -17,7 +17,7 @@ test.describe('الأهداف', () => {
     await page.waitForTimeout(900);
     await openGoals(page);
 
-    await page.getByRole('button', {name: 'هدف جديد'}).click();
+    await page.getByRole('button', {name: /^(هدف جديد|إضافة هدف)$/}).first().click();
     await page.locator('input[placeholder*="قراءة كتاب نافع"]').fill('هدف اختبار آلي');
     await page.locator('textarea[placeholder*="تعلّم ما ينفعني"]').fill('نية اختبار آلي');
     const targetDate = await page.evaluate(() => {

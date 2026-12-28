@@ -11,6 +11,7 @@ import {shouldRequestPermission} from './permission-ask';
 import {noteNotifFailure} from './diagnostics';
 import {ALERT_ACTION_TYPE_ID, registerAlertActions} from './alert-actions';
 import {findNotificationTone} from '../sounds/notification-tones';
+import {isInAppNotificationsEnabled} from './in-app-switch';
 
 let permissionState: NotificationPermission | null = null;
 
@@ -238,8 +239,13 @@ export function showBrowserNotification(
   fallbackWindowNotification();
 }
 
-/** يسجّل إشعارًا ذاتيًا في مركز الإشعارات (محليًا عند عدم وجود حساب سحابي، أو عبر RPC). */
+/**
+ * يسجّل إشعارًا ذاتيًا في مركز الإشعارات (محليًا عند عدم وجود حساب سحابي، أو عبر RPC).
+ * يُحترم مفتاح «تفعيل الإشعارات داخل المنصة»: عند إيقافه لا يُسجَّل شيء ولا يُرسل RPC،
+ * فيتوقف التسليم داخل التطبيق بينما تبقى إشعارات النظام كما هي.
+ */
 export async function recordNotification(kind: string, title: string, body = '', link = ''): Promise<boolean> {
+  if (!isInAppNotificationsEnabled()) return false;
   if (!authClient) {
     addLocalNotification(kind, title, body, link);
     return true;

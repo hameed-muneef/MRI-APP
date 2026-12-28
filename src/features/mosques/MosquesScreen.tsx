@@ -202,8 +202,10 @@ export default function MosquesScreen({ notify, onOpenLicenses }: MosquesScreenP
 
       {stage === 'denied' && !coords && (
         <PermissionDeniedCard
-          message={geoError ? localizeLocationMessage(geoError, isEn) : (isEn ? 'Location access was not granted.' : 'لم يُسمح بالوصول إلى الموقع.')}
+          title={isEn ? 'Location Permission Disabled' : 'إذن الموقع غير مفعّل'}
+          message={geoError ? localizeLocationMessage(geoError, isEn) : (isEn ? 'Location permission was not granted. Enable it in App Settings or select your city manually.' : 'لم يُمنح إذن الموقع للتطبيق. فعّله من إعدادات التطبيق أو اختر مدينتك يدويًا.')}
           canOpenSettings={isNative}
+          settingsLabel={isEn ? 'Open App Settings' : 'فتح إعدادات التطبيق'}
           onOpenSettings={handleOpenSettings}
           onRetry={requestGps}
           onToggleManual={toggleManualPicker}
@@ -212,8 +214,20 @@ export default function MosquesScreen({ notify, onOpenLicenses }: MosquesScreenP
 
       {(stage === 'unsupported' || stage === 'geo-error') && !coords && (
         <PermissionDeniedCard
-          message={geoError ? localizeLocationMessage(geoError, isEn) : (isEn ? 'Unable to detect location.' : 'تعذر تحديد الموقع.')}
+          title={
+            stage === 'geo-error' && central.servicesDisabled
+              ? (isEn ? 'Location Services (GPS) Off' : 'خدمة الموقع (GPS) متوقفة')
+              : (isEn ? 'Unable to Detect Location' : 'تعذر تحديد الموقع')
+          }
+          message={
+            stage === 'geo-error' && central.servicesDisabled
+              ? (isEn
+                ? 'Location (GPS) is turned off on your device. Turn it on to see exact distances to the nearest mosques, or choose your city manually.'
+                : 'خدمة الموقع (GPS) متوقفة على جهازك. فعّلها لعرض المساجد الأقرب لموقعك بدقة، أو اختر مدينتك يدويًا.')
+              : (geoError ? localizeLocationMessage(geoError, isEn) : (isEn ? 'Unable to detect location.' : 'تعذر تحديد الموقع.'))
+          }
           canOpenSettings={stage === 'geo-error' && Boolean(central.servicesDisabled) && isNative}
+          settingsLabel={isEn ? 'Open Location (GPS) Settings' : 'فتح إعدادات الموقع (GPS)'}
           onOpenSettings={handleOpenGpsSettings}
           onRetry={requestGps}
           onToggleManual={toggleManualPicker}
@@ -280,7 +294,7 @@ export default function MosquesScreen({ notify, onOpenLicenses }: MosquesScreenP
                   disabled={loadingData || stage === 'locating'}
                 >
                   {coords.source === 'manual' ? <LocateFixed size={13} aria-hidden="true" /> : <RefreshCw size={13} aria-hidden="true" />}
-                  <span>{isEn ? 'Refresh' : 'تحديث'}</span>
+                  <span>{coords.source === 'manual' ? (isEn ? 'Use GPS' : 'موقعي (GPS)') : (isEn ? 'Refresh' : 'تحديث')}</span>
                 </button>
                 <button
                   type="button"
@@ -374,6 +388,13 @@ export default function MosquesScreen({ notify, onOpenLicenses }: MosquesScreenP
               </div>
             )}
 
+            {coords.source === 'manual' && (
+              <p className="mosques-notice" role="status">
+                {isEn
+                  ? 'Distances are measured from the selected city center (approximate). Tap “Use GPS” for exact distances from your current spot.'
+                  : 'المسافات محسوبة من مركز المدينة المختارة (تقريبية). اضغط «موقعي (GPS)» للترتيب الأقرب بدقة من موقعك الفعلي.'}
+              </p>
+            )}
             {coarseAccuracy && (
               <p className="mosques-notice warn" role="status">
                 {isEn

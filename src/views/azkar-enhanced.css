@@ -1,0 +1,1093 @@
+/* Enhanced Azkar Experience — Light & Night Emerald Dark parity */
+
+.azk-shell {
+  display: grid;
+  gap: 14px;
+}
+
+.azk-loading {
+  text-align: center;
+  padding: 28px 16px;
+}
+
+/* Overview Hero + Daily Essentials */
+.azk-hero,
+.azk-controls-card,
+.azk-reader-head {
+  display: grid;
+  gap: 14px;
+  padding: 16px;
+  border-radius: 18px;
+  background: var(--surface-card, #ffffff);
+  border: 1px solid var(--rb-border-card, #8CBCE0);
+  box-shadow: 0 2px 10px rgba(15, 42, 37, 0.04);
+}
+
+.azk-hero-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.azk-hero-title {
+  display: grid;
+  gap: 4px;
+  flex: 1;
+  min-width: 200px;
+}
+
+.azk-hero-eyebrow {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #0E6B50;
+}
+
+.azk-hero-title h2 {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 800;
+  line-height: 1.3;
+  color: var(--text-primary, #172724);
+}
+
+.azk-hero-sub {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--text-muted, #576a65);
+}
+
+.azk-lang-group {
+  display: inline-flex;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 12px;
+  background: #F2F8FC;
+  border: 1px solid #D8E6F0;
+}
+
+html[data-theme="light"] #root .app main.main .azk-shell .azk-lang-btn,
+.azk-shell .azk-lang-btn {
+  min-height: 32px;
+  padding: 4px 10px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: #466070;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+html[data-theme="light"] #root .app main.main .azk-shell .azk-lang-btn.is-selected,
+.azk-shell .azk-lang-btn.is-selected {
+  background: linear-gradient(135deg, #0E6B50 0%, #195E84 100%);
+  color: #ffffff;
+}
+
+.azk-essentials-block {
+  display: grid;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-subtle, rgba(16, 48, 42, 0.08));
+}
+
+.azk-block-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.azk-block-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--text-primary, #172724);
+}
+
+.azk-block-title svg {
+  color: #0E6B50;
+}
+
+.azk-block-hint {
+  font-size: 12px;
+  font-weight: 600;
+  color: #1B5A8A;
+}
+
+.azk-essentials-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+html[data-theme="light"] #root .app main.main .azk-shell .azk-essential-card,
+.azk-shell .azk-essential-card {
+  display: grid;
+  gap: 8px;
+  min-height: 82px;
+  padding: 12px;
+  border-radius: 14px;
+  border: 1px solid #D8E6F0;
+  background: #F6FAFD;
+  color: #172724;
+  text-align: start;
+  font: inherit;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease, transform 110ms ease;
+}
+
+.azk-shell .azk-essential-card:active {
+  transform: scale(0.98);
+}
+
+html[data-theme="light"] #root .app main.main .azk-shell .azk-essential-card.is-recommended,
+.azk-shell .azk-essential-card.is-recommended {
+  background: linear-gradient(180deg, #EEF8F4 0%, #F7FBFA 100%);
+  border-color: rgba(14, 107, 80, 0.34);
+}
+
+html[data-theme="light"] #root .app main.main .azk-shell .azk-essential-card.is-complete,
+.azk-shell .azk-essential-card.is-complete {
+  background: #EFF9F4;
+  border-color: rgba(14, 107, 80, 0.3);
+}
+
+.azk-essential-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.azk-essential-ico {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.azk-essential-ico.is-sun { background: rgba(217, 155, 38, 0.16); color: #8A5C05; }
+.azk-essential-ico.is-prayer { background: rgba(14, 107, 80, 0.13); color: #0E6B50; }
+.azk-essential-ico.is-moon { background: rgba(27, 90, 138, 0.14); color: #1B5A8A; }
+.azk-essential-ico.is-sunrise { background: rgba(196, 126, 36, 0.14); color: #965710; }
+.azk-essential-card.is-complete .azk-essential-ico { background: rgba(14, 107, 80, 0.16); color: #0E6B50; }
+
+.azk-essential-count {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #576a65;
+  font-variant-numeric: tabular-nums;
+}
+
+.azk-essential-card.is-complete .azk-essential-count {
+  color: #0E6B50;
+}
+
+.azk-essential-card strong {
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: #172724;
+}
+
+.azk-essential-bar {
+  display: block;
+  width: 100%;
+  height: 4px;
+  border-radius: 99px;
+  background: #E1EDF5;
+  overflow: hidden;
+}
+
+.azk-essential-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #0E6B50 0%, #1E6FA8 100%);
+  transition: width 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Secondary quick links row */
+.azk-quick-links {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+html[data-theme="light"] #root .app main.main .azk-shell .azk-quick-link-btn,
+.azk-shell .azk-quick-link-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-height: 40px;
+  padding: 8px 11px;
+  border-radius: 11px;
+  border: 1px solid #DFECF4;
+  background: #FFFFFF;
+  color: #243C4A;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.azk-shell .azk-quick-link-btn:hover {
+  background: #F2F8FC;
+  border-color: #BBD4E6;
+}
+
+.azk-quick-link-num {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #576a65;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Search & Filter controls */
+.azk-search-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 6px 12px;
+  border-radius: 12px;
+  border: 1px solid #D3E3EE;
+  background: #F6FAFD;
+  color: #576a65;
+}
+
+html[data-theme="light"] #root .app main.main .azk-shell .azk-search-box input,
+html[data-theme="dark"] #root .app main.main .azk-shell .azk-search-box input,
+.azk-search-box input {
+  flex: 1 1 0;
+  min-width: 0;
+  width: 0;
+  min-height: 32px;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  box-shadow: none;
+  background: transparent;
+  color: var(--text-primary, #172724);
+  font: inherit;
+  font-size: 14px;
+}
+
+html[data-theme="dark"] #root .app main.main .azk-shell .azk-search-box input {
+  color: #EEF3F8;
+}
+
+.azk-search-box input:focus-visible {
+  outline: 0;
+}
+
+html[data-theme="light"] #root .app main.main .azk-shell .azk-search-clear,
+.azk-shell .azk-search-clear {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #576a65;
+  cursor: pointer;
+}
+
+.azk-filter-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  padding: 4px;
+  border-radius: 12px;
+  background: #F2F8FC;
+  border: 1px solid #DCEAF3;
+}
+
+html[data-theme="light"] #root .app main.main .azk-shell .azk-filter-tab,
+.azk-shell .azk-filter-tab {
+  min-height: 38px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: #425B6B;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+html[data-theme="light"] #root .app main.main .azk-shell .azk-filter-tab.is-active,
+.azk-shell .azk-filter-tab.is-active {
+  background: linear-gradient(135deg, #0E6B50 0%, #195E84 100%);
+  color: #ffffff;
+}
+
+/* Category Directory */
+.azk-cat-list {
+  display: grid;
+  gap: 8px;
+}
+
+.azk-cat-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  border-radius: 14px;
+  background: var(--surface-card, #ffffff);
+  border: 1px solid #DCE8F0;
+  overflow: hidden;
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+.azk-cat-row.is-complete {
+  border-color: rgba(14, 107, 80, 0.3);
+  background: #F4FBF7;
+}
+
+html[data-theme="light"] #root .app main.main .azk-shell .azk-cat-main,
+.azk-shell .azk-cat-main {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  flex: 1;
+  min-width: 0;
+  min-height: 58px;
+  padding: 11px 12px;
+  border: 0;
+  background: transparent;
+  color: #172724;
+  text-align: start;
+  font: inherit;
+  cursor: pointer;
+}
+
+.azk-cat-ico {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  background: #EDF6FB;
+  color: #1B5A8A;
+}
+
+.azk-cat-row.is-complete .azk-cat-ico {
+  background: rgba(14, 107, 80, 0.14);
+  color: #0E6B50;
+}
+
+.azk-cat-copy {
+  display: grid;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+
+.azk-cat-copy strong {
+  font-size: 14.5px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: #172724;
+  overflow-wrap: anywhere;
+}
+
+.azk-cat-meta {
+  font-size: 12px;
+  color: #576a65;
+  font-variant-numeric: tabular-nums;
+}
+
+.azk-cat-row.is-complete .azk-cat-meta {
+  color: #0E6B50;
+  font-weight: 600;
+}
+
+.azk-cat-chevron {
+  color: #8296A4;
+  flex-shrink: 0;
+}
+
+html[data-theme="light"] #root .app main.main .azk-shell .azk-cat-fav,
+.azk-shell .azk-cat-fav {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  min-height: 54px;
+  padding: 0;
+  border: 0;
+  border-inline-start: 1px solid rgba(16, 48, 42, 0.06);
+  background: transparent;
+  color: #9AAAB5;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: color 140ms ease, background-color 140ms ease;
+}
+
+html[data-theme="light"] #root .app main.main .azk-shell .azk-cat-fav.is-active,
+.azk-shell .azk-cat-fav.is-active {
+  color: #C98B14;
+}
+
+.azk-empty-box {
+  padding: 24px 16px;
+  border-radius: 16px;
+  background: var(--surface-card, #ffffff);
+  border: 1px solid #DCE8F0;
+  text-align: center;
+  color: var(--text-muted, #576a65);
+  font-size: 13.5px;
+}
+
+.azk-empty-box p {
+  margin: 0;
+}
+
+/* ============================================================================
+   FOCUSED CATEGORY READER VIEW
+   ============================================================================ */
+.azk-reader-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+html[data-theme="light"] #root .app main.main .azk-shell .azk-back-btn,
+.azk-shell .azk-back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 6px 12px;
+  border-radius: 11px;
+  border: 1px solid #D8E6F0;
+  background: #F2F8FC;
+  color: #1B5A8A;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+html[data-theme="light"] #root .app main.main .azk-shell .azk-fav-btn,
+.azk-shell .azk-fav-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: 11px;
+  border: 1px solid #D8E6F0;
+  background: #F6FAFD;
+  color: #7D919E;
+  cursor: pointer;
+}
+
+html[data-theme="light"] #root .app main.main .azk-shell .azk-fav-btn.is-active,
+.azk-shell .azk-fav-btn.is-active {
+  border-color: rgba(201, 139, 20, 0.4);
+  background: #FFF8E6;
+  color: #C98B14;
+}
+
+.azk-reader-title-block {
+  display: grid;
+  gap: 4px;
+}
+
+.azk-reader-title-block h2 {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1.35;
+  color: var(--text-primary, #172724);
+}
+
+.azk-reader-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--text-muted, #576a65);
+  font-variant-numeric: tabular-nums;
+}
+
+.azk-reader-bar {
+  height: 6px;
+  border-radius: 99px;
+  background: #E1EDF5;
+  overflow: hidden;
+}
+
+.azk-reader-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #0E6B50 0%, #1E6FA8 60%, #DDA431 100%);
+  transition: width 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.azk-reader-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+html[data-theme="light"] #root .app main.main .azk-shell .azk-tool-btn,
+.azk-shell .azk-tool-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 38px;
+  padding: 6px 11px;
+  border-radius: 10px;
+  border: 1px solid #D8E6F0;
+  background: #F6FAFD;
+  color: #243C4A;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+html[data-theme="light"] #root .app main.main .azk-shell .azk-tool-btn.is-active,
+.azk-shell .azk-tool-btn.is-active {
+  background: linear-gradient(135deg, #0E6B50 0%, #195E84 100%);
+  border-color: transparent;
+  color: #ffffff;
+}
+
+html[data-theme="light"] #root .app main.main .azk-shell .azk-tool-btn.is-active svg,
+.azk-shell .azk-tool-btn.is-active svg {
+  color: #ffffff;
+  stroke: #ffffff;
+}
+
+/* Completion Celebration Banner */
+.azk-complete-banner {
+  display: grid;
+  gap: 12px;
+  padding: 15px 16px;
+  border-radius: 16px;
+  background: linear-gradient(180deg, #EFF9F4 0%, #FFFFFF 100%);
+  border: 1px solid rgba(14, 107, 80, 0.28);
+}
+
+.azk-complete-copy {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  color: #0E6B50;
+}
+
+.azk-complete-copy > div {
+  display: grid;
+  gap: 2px;
+}
+
+.azk-complete-copy strong {
+  font-size: 14.5px;
+  font-weight: 800;
+  color: #0E5641;
+}
+
+.azk-complete-copy span {
+  font-size: 12px;
+  color: #46655C;
+}
+
+.azk-complete-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+html[data-theme="light"] #root .app main.main .azk-shell .azk-complete-btn,
+.azk-shell .azk-complete-btn {
+  min-height: 40px;
+  padding: 8px 12px;
+  border-radius: 11px;
+  border: 1px solid #D3E3EE;
+  background: #F2F8FC;
+  color: #1B5A8A;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+html[data-theme="light"] #root .app main.main .azk-shell .azk-complete-btn.is-primary,
+.azk-shell .azk-complete-btn.is-primary {
+  border-color: transparent;
+  background: linear-gradient(135deg, #0E6B50 0%, #195E84 100%);
+  color: #ffffff;
+}
+
+/* Individual Zikr Cards */
+.azk-reader-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+
+.azk-card {
+  display: grid;
+  gap: 12px;
+  padding: 15px 16px;
+  border-radius: 18px;
+  background: var(--surface-card, #ffffff);
+  border: 1px solid var(--rb-border-card, #8CBCE0);
+  box-shadow: 0 2px 10px rgba(15, 42, 37, 0.03);
+  transition: border-color 160ms ease, background-color 160ms ease;
+}
+
+.azk-card.is-done {
+  border-color: rgba(14, 107, 80, 0.3);
+  background: #F4FBF7;
+}
+
+.azk-card.is-playing {
+  border-color: #1B5A8A;
+}
+
+.azk-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.azk-card-index {
+  font-size: 12px;
+  font-weight: 700;
+  color: #576a65;
+  font-variant-numeric: tabular-nums;
+}
+
+.azk-card-mini-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+html[data-theme="light"] #root .app main.main .azk-shell .azk-mini-btn,
+.azk-shell .azk-mini-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: 9px;
+  border: 1px solid #DFECF4;
+  background: #F6FAFD;
+  color: #3C5666;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+
+html[data-theme="light"] #root .app main.main .azk-shell .azk-mini-btn.is-active,
+.azk-shell .azk-mini-btn.is-active {
+  background: rgba(14, 107, 80, 0.14);
+  border-color: rgba(14, 107, 80, 0.34);
+  color: #0E6B50;
+}
+
+.azk-card-text {
+  margin: 0;
+  font-size: 19px;
+  line-height: 2.05;
+  color: var(--text-primary, #172724);
+  white-space: pre-line;
+}
+
+.azk-shell.is-font-md .azk-card-text {
+  font-size: 16.5px;
+  line-height: 1.95;
+}
+
+.azk-shell.is-font-lg .azk-card-text {
+  font-size: 19.5px;
+  line-height: 2.05;
+}
+
+.azk-shell.is-font-xl .azk-card-text {
+  font-size: 22.5px;
+  line-height: 2.15;
+}
+
+.azk-card-translit {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.65;
+  color: var(--text-muted, #576a65);
+  font-style: italic;
+}
+
+/* Large Tactile Tap-to-Count Button */
+html[data-theme="light"] #root .app main.main .azk-shell .azk-tap-counter,
+.azk-shell .azk-tap-counter {
+  position: relative;
+  display: block;
+  width: 100%;
+  min-height: 52px;
+  padding: 0;
+  border-radius: 14px;
+  border: 1px solid rgba(14, 107, 80, 0.24);
+  background: #F0F7F4;
+  color: #0E5641;
+  font: inherit;
+  cursor: pointer;
+  overflow: hidden;
+  transition: transform 90ms ease, border-color 140ms ease, background-color 140ms ease;
+}
+
+.azk-shell .azk-tap-counter:active {
+  transform: scale(0.985);
+}
+
+.azk-tap-fill {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  background: rgba(14, 107, 80, 0.16);
+  transition: width 160ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.azk-tap-content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 50px;
+  padding: 10px 16px;
+}
+
+.azk-tap-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.azk-tap-tally {
+  font-size: 14px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+html[data-theme="light"] #root .app main.main .azk-shell .azk-tap-counter.is-done,
+.azk-shell .azk-tap-counter.is-done {
+  border-color: transparent;
+  background: linear-gradient(135deg, #0E6B50 0%, #195E84 100%);
+  color: #ffffff;
+}
+
+html[data-theme="light"] #root .app main.main .azk-shell .azk-tap-counter.is-done span,
+html[data-theme="light"] #root .app main.main .azk-shell .azk-tap-counter.is-done svg,
+.azk-shell .azk-tap-counter.is-done span,
+.azk-shell .azk-tap-counter.is-done svg {
+  color: #ffffff;
+  stroke: #ffffff;
+}
+
+.azk-shell .azk-tap-counter.is-done .azk-tap-fill {
+  background: transparent;
+}
+
+.azk-empty-note {
+  text-align: center;
+  color: var(--text-muted, #576a65);
+  font-size: 13.5px;
+}
+
+/* ============================================================================
+   NIGHT EMERALD · SAPPHIRE BLUE · MOONLIT GOLD DARK PARITY
+   ============================================================================ */
+html[data-theme="dark"] .azk-hero,
+html[data-theme="dark"] .azk-controls-card,
+html[data-theme="dark"] .azk-reader-head,
+html[data-theme="dark"] .azk-card,
+html[data-theme="dark"] .azk-cat-row,
+html[data-theme="dark"] .azk-empty-box {
+  background: #142322;
+  border-color: var(--rb-border-card, rgba(114, 184, 246, 0.36));
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.24);
+}
+
+html[data-theme="dark"] .azk-hero-eyebrow,
+html[data-theme="dark"] .azk-block-title svg {
+  color: #7ED0B8;
+}
+
+html[data-theme="dark"] .azk-hero-title h2,
+html[data-theme="dark"] .azk-block-title,
+html[data-theme="dark"] .azk-reader-title-block h2,
+html[data-theme="dark"] .azk-card-text,
+html[data-theme="dark"] .azk-cat-copy strong {
+  color: #EEF3F8;
+}
+
+html[data-theme="dark"] .azk-hero-sub,
+html[data-theme="dark"] .azk-reader-meta,
+html[data-theme="dark"] .azk-card-index,
+html[data-theme="dark"] .azk-card-translit,
+html[data-theme="dark"] .azk-cat-meta,
+html[data-theme="dark"] .azk-empty-box,
+html[data-theme="dark"] .azk-quick-link-num {
+  color: #A9B7C6;
+}
+
+html[data-theme="dark"] .azk-block-hint {
+  color: #84C2F8;
+}
+
+html[data-theme="dark"] .azk-essentials-block {
+  border-top-color: rgba(238, 243, 248, 0.08);
+}
+
+html[data-theme="dark"] .azk-lang-group,
+html[data-theme="dark"] .azk-filter-tabs {
+  background: #1A2B2E;
+  border-color: rgba(238, 243, 248, 0.1);
+}
+
+html[data-theme="dark"] #root .app main.main .azk-shell .azk-lang-btn,
+html[data-theme="dark"] #root .app main.main .azk-shell .azk-filter-tab,
+html[data-theme="dark"] .azk-shell .azk-lang-btn,
+html[data-theme="dark"] .azk-shell .azk-filter-tab {
+  color: #B9C7D4;
+  background: transparent;
+}
+
+html[data-theme="dark"] #root .app main.main .azk-shell .azk-lang-btn.is-selected,
+html[data-theme="dark"] #root .app main.main .azk-shell .azk-filter-tab.is-active,
+html[data-theme="dark"] .azk-shell .azk-lang-btn.is-selected,
+html[data-theme="dark"] .azk-shell .azk-filter-tab.is-active {
+  background: linear-gradient(135deg, #1B7A5E 0%, #1F688F 100%);
+  color: #ffffff;
+}
+
+html[data-theme="dark"] #root .app main.main .azk-shell .azk-essential-card,
+html[data-theme="dark"] .azk-shell .azk-essential-card {
+  background: #1A2B2E;
+  border-color: rgba(238, 243, 248, 0.1);
+  color: #EEF3F8;
+}
+
+html[data-theme="dark"] #root .app main.main .azk-shell .azk-essential-card.is-recommended,
+html[data-theme="dark"] .azk-shell .azk-essential-card.is-recommended {
+  background: linear-gradient(180deg, #19332D 0%, #172A2B 100%);
+  border-color: rgba(126, 208, 184, 0.36);
+}
+
+html[data-theme="dark"] #root .app main.main .azk-shell .azk-essential-card.is-complete,
+html[data-theme="dark"] .azk-shell .azk-essential-card.is-complete {
+  background: #172F2A;
+  border-color: rgba(126, 208, 184, 0.32);
+}
+
+html[data-theme="dark"] .azk-essential-card strong {
+  color: #EEF3F8;
+}
+
+html[data-theme="dark"] .azk-essential-count {
+  color: #A9B7C6;
+}
+
+html[data-theme="dark"] .azk-essential-card.is-complete .azk-essential-count,
+html[data-theme="dark"] .azk-cat-row.is-complete .azk-cat-meta {
+  color: #7ED0B8;
+}
+
+html[data-theme="dark"] .azk-essential-ico.is-sun { background: rgba(240, 201, 100, 0.16); color: #F0C964; }
+html[data-theme="dark"] .azk-essential-ico.is-prayer { background: rgba(126, 208, 184, 0.15); color: #7ED0B8; }
+html[data-theme="dark"] .azk-essential-ico.is-moon { background: rgba(132, 194, 248, 0.15); color: #84C2F8; }
+html[data-theme="dark"] .azk-essential-ico.is-sunrise { background: rgba(240, 180, 100, 0.15); color: #F2BA72; }
+html[data-theme="dark"] .azk-essential-card.is-complete .azk-essential-ico { background: rgba(126, 208, 184, 0.2); color: #7ED0B8; }
+
+html[data-theme="dark"] .azk-essential-bar,
+html[data-theme="dark"] .azk-reader-bar {
+  background: #24393B;
+}
+
+html[data-theme="dark"] .azk-essential-bar > span,
+html[data-theme="dark"] .azk-reader-bar > span {
+  background: linear-gradient(90deg, #3CA37D 0%, #4E9CD6 65%, #E5B954 100%);
+}
+
+html[data-theme="dark"] #root .app main.main .azk-shell .azk-quick-link-btn,
+html[data-theme="dark"] .azk-shell .azk-quick-link-btn {
+  background: #1A2B2E;
+  border-color: rgba(238, 243, 248, 0.1);
+  color: #EEF3F8;
+}
+
+html[data-theme="dark"] .azk-shell .azk-quick-link-btn:hover {
+  background: #21363A;
+  border-color: rgba(126, 208, 184, 0.28);
+}
+
+html[data-theme="dark"] .azk-search-box {
+  background: #1A2B2E;
+  border-color: rgba(238, 243, 248, 0.14);
+  color: #A9B7C6;
+}
+
+html[data-theme="dark"] .azk-search-box input {
+  color: #EEF3F8;
+}
+
+html[data-theme="dark"] #root .app main.main .azk-shell .azk-search-clear,
+html[data-theme="dark"] .azk-shell .azk-search-clear {
+  color: #A9B7C6;
+}
+
+html[data-theme="dark"] .azk-cat-row.is-complete,
+html[data-theme="dark"] .azk-card.is-done {
+  background: #162B27;
+  border-color: rgba(126, 208, 184, 0.28);
+}
+
+html[data-theme="dark"] #root .app main.main .azk-shell .azk-cat-main,
+html[data-theme="dark"] .azk-shell .azk-cat-main {
+  background: transparent;
+  color: #EEF3F8;
+}
+
+html[data-theme="dark"] .azk-cat-ico {
+  background: rgba(132, 194, 248, 0.12);
+  color: #84C2F8;
+}
+
+html[data-theme="dark"] .azk-cat-row.is-complete .azk-cat-ico {
+  background: rgba(126, 208, 184, 0.18);
+  color: #7ED0B8;
+}
+
+html[data-theme="dark"] #root .app main.main .azk-shell .azk-cat-fav,
+html[data-theme="dark"] .azk-shell .azk-cat-fav {
+  border-inline-start-color: rgba(238, 243, 248, 0.08);
+  background: transparent;
+  color: #7A8B9A;
+}
+
+html[data-theme="dark"] #root .app main.main .azk-shell .azk-cat-fav.is-active,
+html[data-theme="dark"] .azk-shell .azk-cat-fav.is-active {
+  color: #F0C964;
+}
+
+html[data-theme="dark"] #root .app main.main .azk-shell .azk-back-btn,
+html[data-theme="dark"] #root .app main.main .azk-shell .azk-tool-btn,
+html[data-theme="dark"] #root .app main.main .azk-shell .azk-mini-btn,
+html[data-theme="dark"] #root .app main.main .azk-shell .azk-fav-btn,
+html[data-theme="dark"] #root .app main.main .azk-shell .azk-complete-btn,
+html[data-theme="dark"] .azk-shell .azk-back-btn,
+html[data-theme="dark"] .azk-shell .azk-tool-btn,
+html[data-theme="dark"] .azk-shell .azk-mini-btn,
+html[data-theme="dark"] .azk-shell .azk-fav-btn,
+html[data-theme="dark"] .azk-shell .azk-complete-btn {
+  background: #1A2B2E;
+  border-color: rgba(238, 243, 248, 0.14);
+  color: #EEF3F8;
+}
+
+html[data-theme="dark"] #root .app main.main .azk-shell .azk-fav-btn.is-active,
+html[data-theme="dark"] .azk-shell .azk-fav-btn.is-active {
+  border-color: rgba(240, 201, 100, 0.4);
+  background: rgba(240, 201, 100, 0.14);
+  color: #F0C964;
+}
+
+html[data-theme="dark"] #root .app main.main .azk-shell .azk-tool-btn.is-active,
+html[data-theme="dark"] #root .app main.main .azk-shell .azk-complete-btn.is-primary,
+html[data-theme="dark"] .azk-shell .azk-tool-btn.is-active,
+html[data-theme="dark"] .azk-shell .azk-complete-btn.is-primary {
+  background: linear-gradient(135deg, #1B7A5E 0%, #1F688F 100%);
+  border-color: transparent;
+  color: #ffffff;
+}
+
+html[data-theme="dark"] #root .app main.main .azk-shell .azk-mini-btn.is-active,
+html[data-theme="dark"] .azk-shell .azk-mini-btn.is-active {
+  background: rgba(126, 208, 184, 0.18);
+  border-color: rgba(126, 208, 184, 0.35);
+  color: #7ED0B8;
+}
+
+html[data-theme="dark"] .azk-complete-banner {
+  background: linear-gradient(180deg, #162E29 0%, #142322 100%);
+  border-color: rgba(126, 208, 184, 0.3);
+}
+
+html[data-theme="dark"] .azk-complete-copy,
+html[data-theme="dark"] .azk-complete-copy strong {
+  color: #7ED0B8;
+}
+
+html[data-theme="dark"] .azk-complete-copy span {
+  color: #B4C8C1;
+}
+
+html[data-theme="dark"] #root .app main.main .azk-shell .azk-tap-counter,
+html[data-theme="dark"] .azk-shell .azk-tap-counter {
+  background: #1A2F2C;
+  border-color: rgba(126, 208, 184, 0.28);
+  color: #DDF5EC;
+}
+
+html[data-theme="dark"] .azk-tap-fill {
+  background: rgba(126, 208, 184, 0.2);
+}
+
+html[data-theme="dark"] #root .app main.main .azk-shell .azk-tap-counter.is-done,
+html[data-theme="dark"] .azk-shell .azk-tap-counter.is-done {
+  background: linear-gradient(135deg, #1B7A5E 0%, #1F688F 100%);
+  border-color: rgba(240, 201, 100, 0.35);
+  color: #ffffff;
+}
+
+@media (min-width: 720px) {
+  .azk-essentials-grid,
+  .azk-quick-links {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 340px) {
+  .azk-hero,
+  .azk-controls-card,
+  .azk-reader-head,
+  .azk-card {
+    padding: 13px 12px;
+  }
+}

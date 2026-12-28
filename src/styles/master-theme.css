@@ -26,10 +26,10 @@ html:root:root:root:root:root[data-theme='light'] {
   --mt-dropdown-selected-bg: #EDF3F7;
   --mt-dropdown-selected-text: #1B4965;
   --mt-divider: #E6ECF0;
-  --mt-card-border: rgba(27, 73, 101, 0.07);
+  --mt-card-border: #8CBCE0;
   --mt-card-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
   --mt-nav-bg: rgba(255, 255, 255, 0.92);
-  --mt-nav-border: rgba(27, 73, 101, 0.08);
+  --mt-nav-border: rgba(27, 73, 101, 0.14);
 
   /* Map onto existing semantic tokens */
   --bg-app: #F6F8FA;
@@ -55,9 +55,9 @@ html:root:root:root:root:root[data-theme='light'] {
   --color-gold: #D4A373;
   --color-gold-ink: #8C5E2E;
 
-  --border-subtle: #E6ECF0;
-  --border-default: #DCE4EA;
-  --border-strong: #C2D0DB;
+  --border-subtle: #C2DDF0;
+  --border-default: #8CBCE0;
+  --border-strong: #5E9FD2;
   --shadow-card: 0 4px 16px rgba(15, 23, 42, 0.05);
   --shadow-elevated: 0 10px 25px rgba(15, 23, 42, 0.08);
   --state-hover: rgba(27, 73, 101, 0.06);
@@ -68,12 +68,12 @@ html:root:root:root:root:root[data-theme='light'] {
   --hm-bg: #F6F8FA;
   --hm-surface: #FFFFFF;
   --hm-surface-2: #F0F4F7;
-  --hm-border: #E2E8F0;
+  --hm-border: #8CBCE0;
   --hm-text: #16232B;
   --hm-text-muted: #5A6B75;
   --hm-green: #1B4965;
   --hm-nav-bg: rgba(255, 255, 255, 0.92);
-  --hm-nav-border: rgba(27, 73, 101, 0.08);
+  --hm-nav-border: rgba(27, 73, 101, 0.14);
 
   /* Map onto home-tokens (--rb-*) — Luminous Emerald Green · Royal Blue · Radiant Gold · Pure White */
   --rb-bg-start: #F6FBF9;
@@ -86,7 +86,7 @@ html:root:root:root:root:root[data-theme='light'] {
   --rb-surface-subtle: #F2F8FC;
   --rb-surface-date: #FFFFFF;
   --rb-banner-scrim: linear-gradient(135deg, rgba(10, 74, 58, 0.94) 0%, rgba(14, 92, 76, 0.88) 48%, rgba(21, 74, 118, 0.92) 100%);
-  --rb-hero-border: rgba(235, 194, 96, 0.52);
+  --rb-hero-border: #68A4D6;
   --rb-hero-sub: #DFF4EE;
   --rb-gold-on-hero: #F7D97E;
   --rb-hero-btn-bg: linear-gradient(135deg, #F4CE6A 0%, #DCA32E 100%);
@@ -111,10 +111,10 @@ html:root:root:root:root:root[data-theme='light'] {
   --rb-text-accent: #0E6B50;
   --rb-text-accent-hover: #0A523D;
   --rb-chevron: #587282;
-  --rb-border-card: #D3E3EE;
-  --rb-border-card-hover: #8DC0B2;
-  --rb-border-divider: #E3EEF5;
-  --rb-border-nav: rgba(27, 90, 138, 0.12);
+  --rb-border-card: #8CBCE0;
+  --rb-border-card-hover: #5397CE;
+  --rb-border-divider: #D6E7F4;
+  --rb-border-nav: rgba(27, 90, 138, 0.16);
   --rb-shadow-card: 0 5px 18px rgba(16, 62, 86, 0.06);
   --rb-shadow-card-hover: 0 10px 24px rgba(14, 78, 86, 0.11);
   --rb-shadow-card-pressed: 0 6px 18px rgba(14, 78, 86, 0.14);
@@ -144,11 +144,11 @@ html:root:root:root:root:root[data-theme='dark'] {
   --mt-dropdown-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
   --mt-dropdown-selected-bg: rgba(31, 122, 94, 0.25);
   --mt-dropdown-selected-text: #DFB868;
-  --mt-divider: rgba(255, 255, 255, 0.08);
-  --mt-card-border: rgba(223, 184, 104, 0.09);
+  --mt-divider: rgba(132, 194, 248, 0.14);
+  --mt-card-border: rgba(114, 184, 246, 0.36);
   --mt-card-shadow: 0 6px 20px rgba(0, 0, 0, 0.28);
   --mt-nav-bg: rgba(14, 23, 20, 0.92);
-  --mt-nav-border: rgba(255, 255, 255, 0.08);
+  --mt-nav-border: rgba(114, 184, 246, 0.22);
 
   /* Map onto existing semantic tokens */
   --bg-app: #0E1714;
@@ -174,9 +174,9 @@ html:root:root:root:root:root[data-theme='dark'] {
   --color-gold: #DFB868;
   --color-gold-ink: #DFB868;
 
-  --border-subtle: rgba(255, 255, 255, 0.07);
-  --border-default: rgba(255, 255, 255, 0.1);
-  --border-strong: rgba(223, 184, 104, 0.28);
+  --border-subtle: rgba(114, 184, 246, 0.20);
+  --border-default: rgba(114, 184, 246, 0.34);
+  --border-strong: rgba(132, 194, 248, 0.52);
   --shadow-card: 0 6px 20px rgba(0, 0, 0, 0.28);
   --shadow-elevated: 0 14px 32px rgba(0, 0, 0, 0.45);
   --state-hover: rgba(31, 122, 94, 0.18);
@@ -187,12 +187,12 @@ html:root:root:root:root:root[data-theme='dark'] {
   --hm-bg: #0E1714;
   --hm-surface: #16231F;
   --hm-surface-2: #1C2B26;
-  --hm-border: rgba(223, 184, 104, 0.09);
+  --hm-border: rgba(114, 184, 246, 0.36);
   --hm-text: #F2F5F3;
   --hm-text-muted: #9FB0A9;
   --hm-green: #1F7A5E;
   --hm-nav-bg: rgba(14, 23, 20, 0.92);
-  --hm-nav-border: rgba(255, 255, 255, 0.08);
+  --hm-nav-border: rgba(114, 184, 246, 0.22);
 
   /* Map onto home-tokens (--rb-*) — Night Emerald · Sapphire Blue · Moonlit Gold */
   --rb-bg-start: #0D1816;
@@ -204,6 +204,7 @@ html:root:root:root:root:root[data-theme='dark'] {
   --rb-surface-subtle: #1A2B2E;
   --rb-surface-date: rgba(20, 35, 34, 0.95);
   --rb-banner-scrim: linear-gradient(135deg, rgba(12, 68, 56, 0.92) 0%, rgba(16, 78, 74, 0.86) 50%, rgba(22, 62, 98, 0.90) 100%);
+  --rb-hero-border: rgba(122, 188, 246, 0.46);
   --rb-hero-btn-bg: linear-gradient(135deg, #F0C964 0%, #D9A130 100%);
   --rb-hero-btn-border: #F5DA84;
   --rb-hero-btn-fg: #0E2B22;
@@ -218,10 +219,10 @@ html:root:root:root:root:root[data-theme='dark'] {
   --rb-text-secondary: #A2B5B2;
   --rb-text-accent: #DFB868;
   --rb-text-accent-hover: #EAC980;
-  --rb-border-card: rgba(223, 184, 104, 0.14);
-  --rb-border-card-hover: rgba(223, 184, 104, 0.34);
-  --rb-border-divider: rgba(255, 255, 255, 0.08);
-  --rb-border-nav: rgba(255, 255, 255, 0.09);
+  --rb-border-card: rgba(114, 184, 246, 0.36);
+  --rb-border-card-hover: rgba(132, 194, 248, 0.58);
+  --rb-border-divider: rgba(114, 184, 246, 0.16);
+  --rb-border-nav: rgba(114, 184, 246, 0.20);
   --rb-nav-bg: rgba(13, 24, 23, 0.94);
   --rb-nav-active-bg: linear-gradient(135deg, #1B7A5E 0%, #1F688F 100%);
   --rb-nav-active-fg: #FFFFFF;
@@ -275,7 +276,7 @@ html:root:root:root:root:root[data-theme] #root .app nav.mobile-nav button.activ
 }
 
 /* ── Cards & Panels (strictly excludes Mushaf & Hifz reading paper) ── */
-html:root:root:root:root:root[data-theme] #root .app main.main :is(.panel, .feature-card, .wide-card, .goal-plan-card, .wird-card, .home-next-card, .home-today-entry):not(.mf-page):not(.mf-paper):not(.qm-mushaf-card):not(.hifz-page) {
+html:root:root:root:root:root[data-theme] #root .app main.main :is(.panel, .feature-card, .wide-card, .goal-plan-card, .wird-card, .home-next-card, .home-today-entry, .home-azkar-card, .qibla-card, .qm-card, .today-task-card, .goal-card):not(.mf-page):not(.mf-paper):not(.qm-mushaf-card):not(.hifz-page):not(.home-shortcut-card) {
   background: var(--mt-surface);
   color: var(--mt-text);
   border: 1px solid var(--mt-card-border);
@@ -666,7 +667,7 @@ html:root:root:root:root:root[data-theme='dark'] #root .app.app main.main:is([da
 
 html:root:root:root:root:root[data-theme='light'] #root .app.app main.main:is([data-section='accountability'], [data-section='tazkiya']) .panel {
   background: #FFFFFF;
-  border: 1px solid #D3E3EE;
+  border: 1px solid var(--rb-border-card);
   border-radius: 20px;
   box-shadow: 0 5px 18px rgba(16, 62, 86, 0.06);
   color: #102A33;
@@ -674,7 +675,7 @@ html:root:root:root:root:root[data-theme='light'] #root .app.app main.main:is([d
 
 html:root:root:root:root:root[data-theme='dark'] #root .app.app main.main:is([data-section='accountability'], [data-section='tazkiya']) .panel {
   background: #142322;
-  border: 1px solid rgba(223, 184, 104, 0.16);
+  border: 1px solid var(--rb-border-card);
   border-radius: 20px;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.30);
   color: #F2F5F3;
@@ -683,7 +684,7 @@ html:root:root:root:root:root[data-theme='dark'] #root .app.app main.main:is([da
 /* Top Switcher (محاسبة النفس / زكّ نفسك): Crisp White Track + Royal Blue Active Pill + Radiant Gold Icon */
 html:root:root:root:root:root[data-theme='light'] #root .app.app main.main:is([data-section='accountability'], [data-section='tazkiya']) .switch-row {
   background: #FFFFFF;
-  border: 1px solid #CBE0EE;
+  border: 1px solid var(--rb-border-card);
   border-radius: 16px;
   padding: 4px;
   box-shadow: 0 4px 14px rgba(16, 62, 86, 0.06);
@@ -709,7 +710,7 @@ html:root:root:root:root:root[data-theme='light'] #root .app.app main.main:is([d
 
 html:root:root:root:root:root[data-theme='dark'] #root .app.app main.main:is([data-section='accountability'], [data-section='tazkiya']) .switch-row {
   background: #142322;
-  border: 1px solid rgba(223, 184, 104, 0.18);
+  border: 1px solid var(--rb-border-card);
   border-radius: 16px;
   padding: 4px;
 }
@@ -771,7 +772,7 @@ html:root:root:root:root:root[data-theme='dark'] #root .app.app main.main:is([da
 /* Inner Tabs, Mode Switch, Period Pills, Active Chips — Jewel Emerald-to-Blue Gradient */
 html:root:root:root:root:root[data-theme='light'] #root .app.app main.main:is([data-section='accountability'], [data-section='tazkiya']) :is(.refl-inner-tabs, .refl-mode-switch, .refl-period-pills) {
   background: #FFFFFF;
-  border: 1px solid #D3E3EE;
+  border: 1px solid var(--rb-border-card);
   box-shadow: 0 2px 10px rgba(16, 62, 86, 0.04);
 }
 
@@ -781,7 +782,7 @@ html:root:root:root:root:root[data-theme='light'] #root .app.app main.main:is([d
 
 html:root:root:root:root:root[data-theme='dark'] #root .app.app main.main:is([data-section='accountability'], [data-section='tazkiya']) :is(.refl-inner-tabs, .refl-mode-switch, .refl-period-pills) {
   background: #142322;
-  border: 1px solid rgba(223, 184, 104, 0.16);
+  border: 1px solid var(--rb-border-card);
 }
 
 html:root:root:root:root:root[data-theme='light'] #root .app.app main.main:is([data-section='accountability'], [data-section='tazkiya']) :is(.refl-inner-tabs button.is-active, .refl-mode-switch button.is-active, .refl-period-pills button.is-active, .refl-duration-btn.is-active, .refl-mood-chip.is-active, .refl-prompt-chip.is-active),
@@ -938,37 +939,238 @@ html:root:root:root:root:root[data-theme='dark'] #root .app.app main.main .agend
   color: #E5EFEA;
 }
 
-/* Azure top & bottom bars in dark mode — same deep blue as the Quran & Sunnah hero. */
-html:root:root:root:root:root[data-theme="dark"]:root {
-  --rb-nav-bg: rgba(27, 73, 101, 0.94) !important;
-  --rb-nav-active-bg: #2E6C94 !important;
-  --rb-nav-active-fg: #FFFFFF !important;
-  --rb-nav-inactive-label: #D6E4EC !important;
-  --rb-border-nav: rgba(255, 255, 255, 0.10) !important;
-}
-html[data-theme="dark"]:root:root:root:root:root #root .app.app main.main header.topbar {
-  background: #1B4965 !important;
-  border-bottom-color: #3E80A6 !important;
-  color: #FFFFFF !important;
-}
-html[data-theme="dark"]:root:root:root:root:root #root .app.app main.main header.topbar :is(.crumb-home, .topbar-brand-name, .topbar-brand-sub, .icon-btn, .notif-bell, .user-chip) {
-  color: #FFFFFF !important;
-}
-html[data-theme="dark"]:root:root:root:root:root #root .app.app nav.mobile-nav {
-  background: rgba(27, 73, 101, 0.94) !important;
-  border-color: rgba(255, 255, 255, 0.10) !important;
-  color: #FFFFFF !important;
-}
-html[data-theme="dark"]:root:root:root:root:root #root .app.app nav.mobile-nav button {
-  color: rgba(214, 228, 236, 0.80) !important;
-}
-html[data-theme="dark"]:root:root:root:root:root #root .app.app nav.mobile-nav button.active {
-  background: #2E6C94 !important;
-  box-shadow: 0 5px 14px rgba(9, 30, 44, 0.35) !important;
-}
-html[data-theme="dark"]:root:root:root:root:root #root .app.app nav.mobile-nav button.active,
-html[data-theme="dark"]:root:root:root:root:root #root .app.app nav.mobile-nav button.active svg,
-html[data-theme="dark"]:root:root:root:root:root #root .app.app nav.mobile-nav button.active span {
-  color: #FFFFFF !important;
+/* ── Hayati Unified Color System (يومي · أسبوعي · شهري · المؤمن القوي) ──
+ * Matches «يومي مع الله» across both Light Mode (Pure White · Emerald · Azure · Subtle Gold)
+ * and Dark Mode (Night Serenity Emerald-Slate · Sapphire Gradient · Moonlit Gold),
+ * synchronous via [data-section] with zero !important rules.
+ */
+html:root:root:root:root:root[data-theme] #root .app.app main.main:is([data-section='daily'], [data-section='planning'], [data-section='strong']) {
+  background-color: var(--rb-bg-start);
+  background-image: var(--rb-bg-pattern), var(--rb-bg-gradient);
+  background-repeat: repeat, no-repeat;
+  background-size: 64px 64px, 100% 100%;
+  color: var(--rb-text-secondary);
 }
 
+/* Shared Section Sub-Navigation (الأجندة · يومي · أسبوعي · شهري · المؤمن القوي) */
+html:root:root:root:root:root[data-theme] #root .app.app main.main:is([data-section='daily'], [data-section='planning'], [data-section='strong']) .section-subnav {
+  background: var(--rb-surface-card);
+  border: 1px solid var(--rb-border-card);
+  border-radius: 16px;
+  box-shadow: var(--rb-shadow-card);
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main:is([data-section='daily'], [data-section='planning'], [data-section='strong']) .section-subnav button {
+  background: transparent;
+  border-color: transparent;
+  color: var(--rb-text-secondary);
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main:is([data-section='daily'], [data-section='planning'], [data-section='strong']) .section-subnav button:not(.active):hover {
+  background: var(--rb-surface-subtle);
+  color: var(--rb-text-primary);
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main:is([data-section='daily'], [data-section='planning'], [data-section='strong']) .section-subnav button.active,
+html:root:root:root:root:root[data-theme] #root .app.app main.main:is([data-section='daily'], [data-section='planning'], [data-section='strong']) .section-subnav button[aria-current='page'] {
+  background: var(--rb-nav-active-bg);
+  border-color: transparent;
+  color: #FFFFFF;
+  box-shadow: var(--rb-nav-active-shadow);
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main:is([data-section='daily'], [data-section='planning'], [data-section='strong']) .section-subnav button.active :is(span, svg),
+html:root:root:root:root:root[data-theme] #root .app.app main.main:is([data-section='daily'], [data-section='planning'], [data-section='strong']) .section-subnav button[aria-current='page'] :is(span, svg) {
+  color: #FFFFFF;
+  stroke: #FFFFFF;
+}
+
+/* Page Intro & Section Headings */
+html:root:root:root:root:root[data-theme] #root .app.app main.main:is([data-section='daily'], [data-section='planning'], [data-section='strong']) .page-intro .eyebrow,
+html:root:root:root:root:root[data-theme] #root .app.app main.main:is([data-section='planning'], [data-section='strong']) :is(.goal-plan-identity .eyebrow, .goal-period-heading .eyebrow) {
+  color: var(--rb-text-accent);
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main:is([data-section='daily'], [data-section='planning'], [data-section='strong']) .page-intro h1,
+html:root:root:root:root:root[data-theme] #root .app.app main.main:is([data-section='planning'], [data-section='strong']) :is(.panel-head h2, .goal-section-heading h2, .goal-period-heading h2, .goal-history-heading h2, .goal-plan-head h3, .goal-plan-body h4, .goal-period-card-head h3, .goal-period-item strong, .goal-history-list strong, .weekly-task > .task span, .weekly-unscheduled-title, .task-composer-title) {
+  color: var(--rb-text-primary);
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main:is([data-section='planning'], [data-section='strong']) .panel-head svg {
+  color: var(--rb-text-accent);
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main:is([data-section='planning'], [data-section='strong']) :is(.page-intro p, .muted, .week-picker label, .weekly-add label, .week-task-schedule label, .task-composer-field > span, .task-composer-chips-label, .goal-section-heading p, .goal-period-heading p, .goal-history-heading p, .goal-plan-head p, .goal-meta span, .goal-period-badge, .goal-step-history, .goal-period-card-head small, .goal-period-empty, .goal-period-item small, .goal-history-note, .goal-history-list small, .goal-search span) {
+  color: var(--rb-text-secondary);
+}
+
+/* Primary Outer Cards & Panels (Same Crisp White / Night Serenity Elevation as Daily) */
+html:root:root:root:root:root[data-theme] #root .app.app main.main:is([data-section='planning'], [data-section='strong']) :is(.panel, .weekly-due, .goal-plan-card, .goal-period-card, .goal-history, .goal-search, .goal-create) {
+  background: var(--rb-surface-card);
+  border: 1px solid var(--rb-border-card);
+  border-radius: var(--rb-radius-card);
+  box-shadow: var(--rb-shadow-card);
+  color: var(--rb-text-primary);
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main:is([data-section='planning'], [data-section='strong']) .goal-plan-card.is-expanded {
+  border-color: var(--rb-border-card-hover);
+  box-shadow: var(--rb-shadow-card-hover);
+}
+
+/* Dashed Empty State Card (Strong Goals) */
+html:root:root:root:root:root[data-theme] #root .app.app main.main[data-section='strong'] .goal-empty {
+  background: var(--rb-surface-card);
+  border: 1px dashed var(--rb-border-card-hover);
+  border-radius: var(--rb-radius-card);
+  box-shadow: var(--rb-shadow-card);
+}
+
+html:root:root:root:root:root[data-theme='light'] #root .app.app main.main[data-section='strong'] .goal-empty > svg {
+  color: #0E6B50;
+}
+
+html:root:root:root:root:root[data-theme='dark'] #root .app.app main.main[data-section='strong'] .goal-empty > svg {
+  color: #7ED0B8;
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main[data-section='strong'] .goal-empty strong {
+  color: var(--rb-text-primary);
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main[data-section='strong'] .goal-empty p {
+  color: var(--rb-text-secondary);
+}
+
+/* Inner & Inset Surfaces (Week Range Box, Task Cards, Composer, Goal Details, History Items) */
+html:root:root:root:root:root[data-theme] #root .app.app main.main:is([data-section='daily'], [data-section='planning'], [data-section='strong']) :is(.week-range-box, .weekly-task, .weekly-unscheduled-card, .task-composer-card, .task-alert-composer, .task-alert-inline-panel, .goal-plan-body, .goal-edit-form, .goal-step-edit, .goal-history-period-picker, .goal-history-list li, .goal-history-empty, .goal-period-empty-summary, .coach-suggestion-line, .goal-coach-card, .sc-inline-motivation, .sc-inline-upgrade, .goal-next-hint) {
+  background: var(--rb-surface-subtle);
+  border: 1px solid var(--rb-border-card);
+  box-shadow: none;
+  color: var(--rb-text-primary);
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main[data-section='planning'] .week-range {
+  color: var(--rb-text-primary);
+}
+
+html:root:root:root:root:root[data-theme='light'] #root .app.app main.main[data-section='planning'] .week-hijri {
+  color: #195E84;
+}
+
+html:root:root:root:root:root[data-theme='dark'] #root .app.app main.main[data-section='planning'] .week-hijri {
+  color: #DFB868;
+}
+
+/* Hairline Dividers Inside Cards */
+html:root:root:root:root:root[data-theme] #root .app.app main.main:is([data-section='planning'], [data-section='strong']) :is(.week-task-schedule, .goal-details, .goal-meta, .goal-step-wrap, .goal-period-card-head, .goal-period-item, .task-alert-composer-body) {
+  border-color: var(--rb-border-divider);
+}
+
+/* Primary CTA Buttons & Progress Hero Card (Exact Daily Emerald → Azure Gradient) */
+html:root:root:root:root:root[data-theme] #root .app.app main.main:is([data-section='daily'], [data-section='planning'], [data-section='strong']) :is(button.primary, button.goal-empty-cta, button.task-composer-submit, .ux-progress-summary, .goal-history-filters button.active, .goal-period-tab.active),
+html:root:root:root:root:root[data-theme] .ux-sheet .goal-create-form button.primary {
+  background: var(--rb-nav-active-bg);
+  border: 1px solid transparent;
+  color: #FFFFFF;
+  box-shadow: var(--rb-nav-active-shadow);
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main:is([data-section='daily'], [data-section='planning'], [data-section='strong']) :is(button.primary, button.goal-empty-cta, button.task-composer-submit, .goal-history-filters button.active, .goal-period-tab.active) :is(span, svg, strong, small),
+html:root:root:root:root:root[data-theme] .ux-sheet .goal-create-form button.primary :is(span, svg) {
+  color: #FFFFFF;
+  stroke: #FFFFFF;
+}
+
+html:root:root:root:root:root[data-theme='light'] #root .app.app main.main:is([data-section='daily'], [data-section='planning'], [data-section='strong']) :is(button.primary, button.goal-empty-cta, button.task-composer-submit):hover:not(:disabled),
+html:root:root:root:root:root[data-theme='light'] .ux-sheet .goal-create-form button.primary:hover:not(:disabled) {
+  background: linear-gradient(135deg, #0A5640 0%, #134B6B 100%);
+  border-color: transparent;
+}
+
+html:root:root:root:root:root[data-theme='dark'] #root .app.app main.main:is([data-section='daily'], [data-section='planning'], [data-section='strong']) :is(button.primary, button.goal-empty-cta, button.task-composer-submit):hover:not(:disabled),
+html:root:root:root:root:root[data-theme='dark'] .ux-sheet .goal-create-form button.primary:hover:not(:disabled) {
+  background: linear-gradient(135deg, #218C6D 0%, #2478A3 100%);
+  border-color: rgba(143, 224, 196, 0.3);
+}
+
+/* Secondary / Soft Buttons & Unselected Filter Chips (Exact Daily Secondary Button Surface) */
+html:root:root:root:root:root[data-theme] #root .app.app main.main:is([data-section='daily'], [data-section='planning'], [data-section='strong']) :is(button.soft-btn, .goal-history-filters button:not(.active), .goal-period-tab:not(.active), button.task-composer-chip:not(.is-selected), button.task-alert-toggle-btn:not(.is-active), button.task-alert-chip-btn:not(.is-active)) {
+  background: var(--rb-surface-subtle);
+  border: 1px solid var(--rb-border-card);
+  color: var(--rb-text-primary);
+  box-shadow: none;
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main:is([data-section='daily'], [data-section='planning'], [data-section='strong']) :is(button.soft-btn, .goal-history-filters button:not(.active), .goal-period-tab:not(.active), button.task-composer-chip:not(.is-selected), button.task-alert-toggle-btn:not(.is-active), button.task-alert-chip-btn:not(.is-active)):hover:not(:disabled) {
+  background: var(--rb-chip-emerald-bg);
+  border-color: var(--rb-border-card-hover);
+  color: var(--rb-text-accent);
+}
+
+/* Form Inputs, Selects & Textareas Inside Weekly, Monthly, Goals & Goal Sheet */
+html:root:root:root:root:root[data-theme='light'] #root .app.app main.main:is([data-section='planning'], [data-section='strong']) :is(input:not([type='checkbox']):not([type='radio']), select, textarea),
+html:root:root:root:root:root[data-theme='light'] .ux-sheet .goal-create-form :is(input, select, textarea) {
+  background-color: #FFFFFF;
+  border: 1px solid #C6D9E7;
+  color: #102A33;
+  caret-color: #0E6B50;
+}
+
+html:root:root:root:root:root[data-theme='dark'] #root .app.app main.main:is([data-section='planning'], [data-section='strong']) :is(input:not([type='checkbox']):not([type='radio']), select, textarea),
+html:root:root:root:root:root[data-theme='dark'] .ux-sheet .goal-create-form :is(input, select, textarea) {
+  background-color: #101D1E;
+  border: 1px solid rgba(223, 184, 104, 0.18);
+  color: #F2F6F5;
+  caret-color: #7ED0B8;
+  color-scheme: dark;
+}
+
+html:root:root:root:root:root[data-theme='light'] #root .app.app main.main:is([data-section='planning'], [data-section='strong']) input[type='checkbox'] {
+  accent-color: #0E6B50;
+  color-scheme: light;
+}
+
+html:root:root:root:root:root[data-theme='dark'] #root .app.app main.main:is([data-section='planning'], [data-section='strong']) input[type='checkbox'] {
+  accent-color: #42C19A;
+  color-scheme: dark;
+}
+
+/* Strong Goals Accents, Progress Bars, Period Icon Tiles & Step Numbers */
+html:root:root:root:root:root[data-theme] #root .app.app main.main[data-section='strong'] :is(.goal-plan-head p strong, .goal-summary-count, .goal-progress-pct, .goal-meta span:last-child, .goal-history-total, .goal-history-selected, .goal-history-list li > span, .goal-period-count) {
+  color: var(--rb-text-accent);
+}
+
+html:root:root:root:root:root[data-theme='dark'] #root .app.app main.main[data-section='strong'] :is(.goal-summary-count, .goal-progress-pct, .goal-meta span:last-child, .goal-history-total, .goal-history-selected, .goal-history-list li > span, .goal-period-count) {
+  color: #7ED0B8;
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main[data-section='strong'] .goal-progress-track {
+  background: var(--rb-border-divider);
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main[data-section='strong'] .goal-progress-fill {
+  background: var(--rb-nav-active-bg);
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main[data-section='strong'] :is(.goal-step-number, .goal-history-icon, .goal-period-card-daily .goal-period-icon) {
+  background: var(--rb-chip-emerald-bg);
+  border: 1px solid var(--rb-border-card);
+  color: var(--rb-chip-emerald-fg);
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main[data-section='strong'] :is(.goal-period-card-weekly .goal-period-icon, .goal-period-card-yearly .goal-period-icon, .goal-period-card-custom .goal-period-icon) {
+  background: var(--rb-chip-teal-bg);
+  border: 1px solid var(--rb-border-card);
+  color: var(--rb-chip-teal-fg);
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main[data-section='strong'] .goal-period-card-monthly .goal-period-icon {
+  background: var(--rb-chip-gold-bg);
+  border: 1px solid var(--rb-border-card);
+  color: var(--rb-chip-gold-fg);
+}
+
+html:root:root:root:root:root[data-theme] #root .app.app main.main[data-section='strong'] .goal-step-top label {
+  color: var(--rb-text-primary);
+}

@@ -1,0 +1,320 @@
+/* Home screen Daily Adhkar quick-access card — Light & Night Emerald Dark parity */
+
+.home-azkar-card {
+  display: grid;
+  gap: 12px;
+  margin-top: 10px;
+  margin-bottom: 12px;
+  padding: 15px 16px;
+  border-radius: 18px;
+  background: var(--surface-card, #ffffff);
+  border: 1px solid var(--rb-border-card, #8CBCE0);
+  box-shadow: 0 2px 10px rgba(15, 42, 37, 0.04);
+}
+
+.home-azkar-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.home-azkar-title-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.home-azkar-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  background: rgba(14, 107, 80, 0.1);
+  color: #0E6B50;
+}
+
+.home-azkar-heading {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+
+.home-azkar-heading strong {
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--text-primary, #172724);
+}
+
+.home-azkar-sub {
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--text-muted, #576a65);
+  font-variant-numeric: tabular-nums;
+}
+
+html[data-theme="light"] #root .app main.main .home-azkar-card .home-azkar-all-btn,
+.home-azkar-card .home-azkar-all-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 36px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: #1B5A8A;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 140ms ease;
+}
+
+.home-azkar-card .home-azkar-all-btn:hover {
+  background: rgba(27, 90, 138, 0.08);
+}
+
+.home-azkar-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+html[data-theme="light"] #root .app main.main .home-azkar-card .home-azkar-tile,
+.home-azkar-card .home-azkar-tile {
+  display: grid;
+  gap: 7px;
+  min-height: 76px;
+  padding: 11px 12px 10px;
+  border-radius: 14px;
+  border: 1px solid #D8E6F0;
+  background: #F6FAFD;
+  color: #172724;
+  text-align: start;
+  font: inherit;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease, transform 110ms ease;
+}
+
+.home-azkar-card .home-azkar-tile:hover {
+  background: #EDF5FB;
+  border-color: #BBD4E6;
+}
+
+.home-azkar-card .home-azkar-tile:active {
+  transform: scale(0.98);
+}
+
+html[data-theme="light"] #root .app main.main .home-azkar-card .home-azkar-tile.is-recommended,
+.home-azkar-card .home-azkar-tile.is-recommended {
+  background: linear-gradient(180deg, #EEF8F4 0%, #F7FBFA 100%);
+  border-color: rgba(14, 107, 80, 0.34);
+}
+
+html[data-theme="light"] #root .app main.main .home-azkar-card .home-azkar-tile.is-complete,
+.home-azkar-card .home-azkar-tile.is-complete {
+  background: #F1F9F5;
+  border-color: rgba(14, 107, 80, 0.28);
+}
+
+.home-azkar-tile-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.home-azkar-tile-ico {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.home-azkar-tile-ico.is-sun {
+  background: rgba(217, 155, 38, 0.16);
+  color: #8A5C05;
+}
+
+.home-azkar-tile-ico.is-prayer {
+  background: rgba(14, 107, 80, 0.13);
+  color: #0E6B50;
+}
+
+.home-azkar-tile-ico.is-moon {
+  background: rgba(27, 90, 138, 0.14);
+  color: #1B5A8A;
+}
+
+.home-azkar-tile-ico.is-sunrise {
+  background: rgba(196, 126, 36, 0.14);
+  color: #965710;
+}
+
+.home-azkar-tile.is-complete .home-azkar-tile-ico {
+  background: rgba(14, 107, 80, 0.16);
+  color: #0E6B50;
+}
+
+.home-azkar-tile-count {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #576a65;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.home-azkar-tile.is-complete .home-azkar-tile-count {
+  color: #0E6B50;
+}
+
+.home-azkar-tile-label {
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: #172724;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.home-azkar-tile-bar {
+  display: block;
+  width: 100%;
+  height: 4px;
+  border-radius: 99px;
+  background: #E1EDF5;
+  overflow: hidden;
+}
+
+.home-azkar-tile-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #0E6B50 0%, #1E6FA8 100%);
+  transition: width 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Night Emerald · Sapphire Blue · Moonlit Gold Dark parity */
+html[data-theme="dark"] .home-azkar-card {
+  background: #142322;
+  border-color: var(--rb-border-card, rgba(114, 184, 246, 0.36));
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.26);
+}
+
+html[data-theme="dark"] .home-azkar-icon {
+  background: rgba(126, 208, 184, 0.14);
+  color: #7ED0B8;
+}
+
+html[data-theme="dark"] .home-azkar-heading strong {
+  color: #EEF3F8;
+}
+
+html[data-theme="dark"] .home-azkar-sub {
+  color: #A9B7C6;
+}
+
+html[data-theme="dark"] #root .app main.main .home-azkar-card .home-azkar-all-btn,
+html[data-theme="dark"] .home-azkar-card .home-azkar-all-btn {
+  color: #7ED0B8;
+  background: transparent;
+}
+
+html[data-theme="dark"] .home-azkar-card .home-azkar-all-btn:hover {
+  background: rgba(126, 208, 184, 0.12);
+}
+
+html[data-theme="dark"] #root .app main.main .home-azkar-card .home-azkar-tile,
+html[data-theme="dark"] .home-azkar-card .home-azkar-tile {
+  background: #1A2B2E;
+  border-color: rgba(238, 243, 248, 0.1);
+  color: #EEF3F8;
+}
+
+html[data-theme="dark"] .home-azkar-card .home-azkar-tile:hover {
+  background: #203438;
+  border-color: rgba(126, 208, 184, 0.28);
+}
+
+html[data-theme="dark"] #root .app main.main .home-azkar-card .home-azkar-tile.is-recommended,
+html[data-theme="dark"] .home-azkar-card .home-azkar-tile.is-recommended {
+  background: linear-gradient(180deg, #19332D 0%, #172A2B 100%);
+  border-color: rgba(126, 208, 184, 0.36);
+}
+
+html[data-theme="dark"] #root .app main.main .home-azkar-card .home-azkar-tile.is-complete,
+html[data-theme="dark"] .home-azkar-card .home-azkar-tile.is-complete {
+  background: #172F2A;
+  border-color: rgba(126, 208, 184, 0.3);
+}
+
+html[data-theme="dark"] .home-azkar-tile-ico.is-sun {
+  background: rgba(240, 201, 100, 0.16);
+  color: #F0C964;
+}
+
+html[data-theme="dark"] .home-azkar-tile-ico.is-prayer {
+  background: rgba(126, 208, 184, 0.15);
+  color: #7ED0B8;
+}
+
+html[data-theme="dark"] .home-azkar-tile-ico.is-moon {
+  background: rgba(132, 194, 248, 0.15);
+  color: #84C2F8;
+}
+
+html[data-theme="dark"] .home-azkar-tile-ico.is-sunrise {
+  background: rgba(240, 180, 100, 0.15);
+  color: #F2BA72;
+}
+
+html[data-theme="dark"] .home-azkar-tile.is-complete .home-azkar-tile-ico {
+  background: rgba(126, 208, 184, 0.2);
+  color: #7ED0B8;
+}
+
+html[data-theme="dark"] .home-azkar-tile-count {
+  color: #A9B7C6;
+}
+
+html[data-theme="dark"] .home-azkar-tile.is-complete .home-azkar-tile-count {
+  color: #7ED0B8;
+}
+
+html[data-theme="dark"] .home-azkar-tile-label {
+  color: #EEF3F8;
+}
+
+html[data-theme="dark"] .home-azkar-tile-bar {
+  background: #24393B;
+}
+
+html[data-theme="dark"] .home-azkar-tile-bar > span {
+  background: linear-gradient(90deg, #3CA37D 0%, #4E9CD6 100%);
+}
+
+@media (min-width: 720px) {
+  .home-azkar-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 340px) {
+  .home-azkar-card {
+    padding: 13px 12px;
+  }
+
+  .home-azkar-card .home-azkar-tile {
+    padding: 10px 9px 9px;
+  }
+}

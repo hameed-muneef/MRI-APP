@@ -1,4 +1,4 @@
-import {hijriDate} from '../../hijri';
+import {hijriDateWithOffset} from '../../hijri-offset';
 
 export type HeartMoodId = 'serene' | 'grateful' | 'striving' | 'tired' | 'repentant';
 
@@ -57,7 +57,23 @@ export function getDailyPillars(locale: 'ar' | 'en' = 'ar'): readonly MuhasabahP
 
 export type TrackKind = 'qurbah' | 'takhliyah';
 export type TrackDayMark = 'done' | 'repented';
-export type TrackDuration = 7 | 21 | 40;
+export const TRACK_MIN_DURATION_DAYS = 1;
+export const TRACK_MAX_DURATION_DAYS = 365;
+export const TRACK_DEFAULT_DURATION_DAYS = 21;
+export const TRACK_PRESET_DURATIONS = [7, 21, 40] as const;
+/** المدة بالأيام: إما إحدى المدد الجاهزة (7/21/40) أو مدة مخصّصة يختارها المستخدم ضمن 1..365. */
+export type TrackDuration = number;
+
+export function isValidTrackDuration(value: unknown): value is TrackDuration {
+  return typeof value === 'number'
+    && Number.isInteger(value)
+    && value >= TRACK_MIN_DURATION_DAYS
+    && value <= TRACK_MAX_DURATION_DAYS;
+}
+
+export function normalizeTrackDuration(value: unknown): TrackDuration {
+  return isValidTrackDuration(value) ? value : TRACK_DEFAULT_DURATION_DAYS;
+}
 
 export interface MuhasabahTrack {
   id: string;
@@ -157,7 +173,7 @@ function sanitizeTracks(raw: unknown): MuhasabahTrack[] {
     const rec = item as Record<string, unknown>;
     if (typeof rec.id !== 'string' || typeof rec.title !== 'string' || typeof rec.startDate !== 'string') continue;
     const kind: TrackKind = rec.kind === 'takhliyah' ? 'takhliyah' : 'qurbah';
-    const targetDays: TrackDuration = rec.targetDays === 7 || rec.targetDays === 40 ? rec.targetDays : 21;
+    const targetDays = normalizeTrackDuration(rec.targetDays);
     const rawMarks = rec.marks && typeof rec.marks === 'object' ? (rec.marks as Record<string, unknown>) : {};
     const marks: Record<string, TrackDayMark> = {};
     for (const [k, v] of Object.entries(rawMarks)) {
@@ -316,7 +332,7 @@ export function formatReflectionDateAr(dateStr: string, locale?: 'ar' | 'en'): s
   try {
     const intlLocale = loc === 'en' ? 'en-US' : 'ar-EG-u-nu-latn';
     const weekday = new Intl.DateTimeFormat(intlLocale, {weekday: 'long'}).format(d);
-    const hijri = hijriDate(d, loc);
+    const hijri = hijriDateWithOffset(d, loc);
     const gregorian = new Intl.DateTimeFormat(intlLocale, {day: 'numeric', month: 'short'}).format(d);
     return hijri ? `${weekday} · ${hijri} (${gregorian})` : `${weekday} · ${gregorian}`;
   } catch {

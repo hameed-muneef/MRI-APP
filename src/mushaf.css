@@ -754,3 +754,64 @@ html[data-theme="dark"] .mf-page-text .mf-gharib:active{background:rgba(124,203,
 .mf-audio-offline-actions { display: flex; gap: 8px; justify-content: flex-end; }
 .mf-audio-offline-actions .primary, .mf-audio-offline-actions .soft-btn { min-height: 36px; padding: 6px 14px; font-size: 13px; border-radius: 10px; }
 html[data-theme="dark"]:root:root #root .mf-audio-offline-note { background: #132d46 !important; color: #dcebe4 !important; border-color: #31516b !important; box-shadow: 0 10px 28px rgba(0,0,0,.5) !important; }
+
+/* ============ Mushaf Bookmarks UX (always-visible meta button, page ribbon, latest card) ============ */
+.mf-meta-end{display:inline-flex;align-items:center;gap:6px;flex-shrink:0}
+html:root:root #root .app .mf-shell .mf-meta-bm{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:36px;height:36px;padding:0 10px;border-radius:999px;border:1px solid var(--mf-line);background:var(--mf-card);color:var(--mf-ink);font:inherit;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;flex-shrink:0;transition:background-color .15s ease,color .15s ease,border-color .15s ease,transform .12s ease}
+html:root:root #root .app .mf-shell .mf-meta-bm:hover{background:var(--mf-green-soft);border-color:rgba(30,107,82,.35)}
+html:root:root #root .app .mf-shell .mf-meta-bm:active{transform:scale(.97)}
+html:root:root #root .app .mf-shell .mf-meta-bm:focus-visible{outline:3px solid var(--mf-green);outline-offset:2px}
+html:root:root #root .app .mf-shell .mf-meta-bm.is-saved{background:rgba(200,160,74,.16);color:#7A5A12;border-color:rgba(200,160,74,.45)}
+html:root:root #root .app .mf-shell .mf-meta-bm.is-latest{background:#1E6B52;color:#FFFFFF;border-color:#1E6B52}
+html[data-theme="dark"]:root:root #root .app .mf-shell .mf-meta-bm{background:#16241F;color:#E9F1EE;border-color:rgba(255,255,255,.16)}
+html[data-theme="dark"]:root:root #root .app .mf-shell .mf-meta-bm.is-saved{background:rgba(232,207,138,.18);color:#F3DC9B;border-color:rgba(232,207,138,.42)}
+html[data-theme="dark"]:root:root #root .app .mf-shell .mf-meta-bm.is-latest{background:#236B53;color:#F3FAF6;border-color:rgba(127,210,174,.55)}
+
+.mf-page-head-end{display:inline-flex;align-items:center;gap:6px;flex-shrink:0}
+html:not([data-theme="dark"]):root:root #root .app .mf-page .mf-page-ribbon{display:inline-flex;align-items:center;gap:4px;min-height:24px;height:24px;padding:0 8px;border-radius:7px;border:1px solid rgba(154,116,36,.4);background:rgba(200,160,74,.14);color:#6B4A1F;font:inherit;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap;transition:background-color .15s ease,border-color .15s ease}
+html:not([data-theme="dark"]):root:root #root .app .mf-page .mf-page-ribbon.is-latest{border-color:rgba(30,107,82,.45);background:rgba(30,107,82,.12);color:#14523D}
+html[data-theme="dark"]:root:root #root .app .mf-page .mf-page-ribbon{display:inline-flex;align-items:center;gap:4px;min-height:24px;height:24px;padding:0 8px;border-radius:7px;border:1px solid rgba(232,207,138,.4);background:rgba(232,207,138,.15);color:#F3DC9B;font:inherit;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap;transition:background-color .15s ease,border-color .15s ease}
+html[data-theme="dark"]:root:root #root .app .mf-page .mf-page-ribbon.is-latest{border-color:rgba(127,210,174,.5);background:rgba(30,107,82,.42);color:#C4F5DF}
+
+.mf-ayah.bookmarked{background:rgba(200,160,74,.11)}
+.mf-ayah.bookmarked-latest{background:rgba(30,107,82,.12)}
+html[data-theme="dark"] .mf-ayah.bookmarked{background:rgba(232,207,138,.12)}
+html[data-theme="dark"] .mf-ayah.bookmarked-latest{background:rgba(127,210,174,.16)}
+.mf-ayah.bm-focus{background:rgba(30,107,82,.24);box-shadow:inset 0 -2px 0 rgba(30,107,82,.55)}
+html[data-theme="dark"] .mf-ayah.bm-focus{background:rgba(127,210,174,.28);box-shadow:inset 0 -2px 0 rgba(127,210,174,.7)}
+html:not([data-theme="dark"]):root:root #root .app .mf-page-text .mf-ayah-bm{display:inline-flex;align-items:center;vertical-align:middle;margin-inline-start:3px;color:#B48324;line-height:1}
+html:not([data-theme="dark"]):root:root #root .app .mf-page-text .mf-ayah-bm.is-latest{color:#1E6B52}
+html[data-theme="dark"]:root:root #root .app .mf-page-text .mf-ayah-bm{display:inline-flex;align-items:center;vertical-align:middle;margin-inline-start:3px;color:#E8CF8A;line-height:1}
+html[data-theme="dark"]:root:root #root .app .mf-page-text .mf-ayah-bm.is-latest{color:#7FD2AE}
+
+html:root:root #root .app .mf-sheet.mf-bm-sheet{display:grid;gap:12px;max-height:84dvh;overflow:auto;width:min(540px,calc(100vw - 24px));padding:12px 16px calc(18px + env(safe-area-inset-bottom,0px));box-sizing:border-box}
+.mf-bm-quick-bar{display:grid}
+html:root:root #root .app .mf-sheet.mf-bm-sheet .mf-bm-quick-save{width:100%;min-height:44px;height:auto;padding:8px 14px;white-space:normal;line-height:1.45;font-size:13.5px}
+.mf-bm-current-saved{margin:0;display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:#175440}
+html[data-theme="dark"]:root:root #root .app .mf-sheet.mf-bm-sheet .mf-bm-current-saved{color:#7FD2AE}
+.mf-bm-empty{margin:4px 0;line-height:1.8;font-size:14px}
+.mf-bm-body{display:grid;gap:14px;min-width:0}
+html:root:root #root .app .mf-sheet.mf-bm-sheet .mf-bm-latest-card{display:grid;gap:10px;padding:12px;border-radius:14px;border:1px solid rgba(30,107,82,.3);background:rgba(30,107,82,.06)}
+html[data-theme="dark"]:root:root #root .app .mf-sheet.mf-bm-sheet .mf-bm-latest-card{border-color:rgba(127,210,174,.38);background:rgba(127,210,174,.1)}
+html:root:root #root .app .mf-sheet.mf-bm-sheet .mf-bm-latest-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.mf-bm-latest-kicker{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:700;color:#16523E}
+html[data-theme="dark"]:root:root #root .app .mf-sheet.mf-bm-sheet .mf-bm-latest-kicker{color:#7FD2AE}
+.mf-bm-time{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.mf-bm-meta{font-size:12.5px;line-height:1.5;font-variant-numeric:tabular-nums}
+html:root:root #root .app .mf-sheet.mf-bm-sheet .mf-bm-latest-actions{display:flex;flex-direction:row;align-items:center;gap:8px;flex-wrap:nowrap}
+html:root:root #root .app .mf-sheet.mf-bm-sheet .mf-bm-go-latest{flex:1 1 auto;min-width:0;min-height:44px;background:#163d34;border-color:#163d34;color:#FFFFFF}
+html:root:root #root .app .mf-sheet.mf-bm-sheet .mf-bm-del-btn{flex:0 0 auto;width:44px;height:44px}
+html[data-theme="dark"]:root:root #root .app .mf-sheet.mf-bm-sheet .mf-bm-go-latest{background:#7FD2AE;border-color:#7FD2AE;color:#0F2822}
+html[data-theme="dark"]:root:root #root .app .mf-sheet.mf-bm-sheet .mf-bm-quick-save{background:rgba(127,210,174,.16);color:#A8ECD0;border-color:rgba(127,210,174,.3)}
+html[data-theme="dark"]:root:root #root .app .mf-sheet.mf-bm-sheet .mf-bm-actions .soft-btn{background:rgba(127,210,174,.14);color:#E9F1EE;border-color:rgba(127,210,174,.28)}
+html[data-theme="dark"]:root:root #root .app .mf-sheet.mf-bm-sheet .icon-btn{color:#E9F1EE}
+.mf-bm-prev-wrap{display:grid;gap:8px;min-width:0}
+.mf-bm-section-label{margin:0;font-size:12.5px;font-weight:700;color:var(--muted)}
+#root .app .mf-sheet-actions .mf-btn{min-height:44px}
+@media (prefers-reduced-motion:reduce){
+  html:root:root #root .app .mf-shell .mf-meta-bm,
+  html:not([data-theme="dark"]):root:root #root .app .mf-page .mf-page-ribbon,
+  html[data-theme="dark"]:root:root #root .app .mf-page .mf-page-ribbon{transition:none}
+}
+
+

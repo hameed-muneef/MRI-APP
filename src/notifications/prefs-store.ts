@@ -9,6 +9,7 @@ import {migrateKey, setSchemaVersion} from '../storage/versioned';
 import {authClient} from '../auth';
 import {
   DEFAULT_NOTIFICATION_PREFERENCE,
+  DEFAULT_SEASONAL_NOTIFICATION_SETTINGS,
   DEFAULT_TASK_NOTIFICATION_SETTINGS,
   type NotificationPreference,
   type Reminder,
@@ -49,6 +50,11 @@ function mergePrefs(stored: unknown, fallback: NotificationPreference): Notifica
         ...DEFAULT_TASK_NOTIFICATION_SETTINGS,
         ...(fallback.reminder_settings?.task_notifications ?? {}),
         ...(value.reminder_settings?.task_notifications ?? {}),
+      },
+      seasonal_notifications: {
+        ...DEFAULT_SEASONAL_NOTIFICATION_SETTINGS,
+        ...(fallback.reminder_settings?.seasonal_notifications ?? {}),
+        ...(value.reminder_settings?.seasonal_notifications ?? {}),
       },
     },
     quiet_hours: {...fallback.quiet_hours, ...(value.quiet_hours ?? {})},

@@ -14,7 +14,7 @@ import SleepTimerSheet, {
   formatMinutesLabel, formatSleepTriggerLabel, readSleepFadePreference, writeSleepFadePreference
 } from './SleepTimerSheet';
 import ListenSettingsSheet from './ListenSettingsSheet';
-import type {QuranAsset, QuranLearningState, QuranVerse} from '../../quran/types';
+import type {QuranAsset, QuranBookmark, QuranLearningState, QuranVerse} from '../../quran/types';
 import {
   arabicSurahType, surahInfo, toArabicNumber, verseBody,
   searchVerses, basmalaText
@@ -27,6 +27,7 @@ import {
 import {
   DEFAULT_MP3QURAN_RECITER_ID, resolveSingleAyahUrl
 } from '../../quran/ayah-audio';
+import {clearOpenSurah, readOpenSurah} from './open-surah';
 import {
   downloadReciterAudioPack, getSelectedReciterPref, isSurahOfflineDownloaded, offlineTrackId, saveSelectedReciterPref
 } from '../../quran/offline-audio';
@@ -45,6 +46,13 @@ import {toLatinDigits} from '../../lib/ui-numbers';
 import {resolveQuickJumps} from '../../quran/quick-jump';
 import {AUTO_SCROLL_SPEEDS, autoScrollPxPerSec, autoScrollSpeedLabel, noteTextAfterDelete, stepAutoScrollSpeed} from './mushaf-helpers';
 import {MushafPageList, type GharibSelection, type PageBlock} from './MushafPageList';
+import {
+  formatBookmarkTime,
+  removeBookmarksOnPage,
+  resolveBookmarkPage,
+  sortBookmarksNewestFirst,
+  upsertBookmarkAsLatest,
+} from './mushaf-bookmarks';
 import {readAutoScrollSpeed, readGharibHighlight, readKhatmahMaxPage, readKhatmahPace, readPlayScope, writeAutoScrollSpeed, writeGharibHighlight, writeKhatmahMaxPage, writeKhatmahPace, writePlayScope} from '../../storage/quran-prefs';
 import {useLocale} from '../../i18n/locale';
 // إعادة تصدير للاختبارات القائمة التي تستوردها من هنا.
@@ -145,9 +153,15 @@ export default function MushafPages({asset, state, onState, notify, autoPlayToke
   const sajdaKeys = useMemo(() => new Set(asset.sajdas ?? []), [asset]);
   const basmala = useMemo(() => basmalaText(asset), [asset]);
 
+  // طلب «افتح المصحف على سورة» (زر الكهف من المدرب): يُقرأ مرة واحدة عند الفتح ويُستهلك هنا،
+  // فما يفضلش معلّقًا لأي شاشة تانية.
+  const [pendingOpenSurah] = useState<number | null>(() => readOpenSurah());
   const savedPage = state.readingPosition?.page;
-  const [page, setPage] = useState<number>(() =>
-    savedPage && savedPage >= 1 && savedPage <= pages.length ? savedPage : 1);
+  const [page, setPage] = useState<number>(() => {
+    const requested = pendingOpenSurah != null ? surahFirstPage.get(pendingOpenSurah) : undefined;
+    if (requested) return requested;
+    return savedPage && savedPage >= 1 && savedPage <= pages.length ? savedPage : 1;
+  });
   const pageRef = useRef(page);
   useEffect(() => { pageRef.current = page; }, [page]);
   const wrapRef = useRef<HTMLDivElement | null>(null);
@@ -445,9 +459,16 @@ export default function MushafPages({asset, state, onState, notify, autoPlayToke
 
   // استعادة موضع القراءة المحفوظ بعد أول رسم: تثبيت حتى يستقر التخطيط والخط،
   // فيصحّح أي انزياح سببته الخطوط المتأخرة قبل تحرير التتبع.
+  // لو في طلب فتح سورة، هو اللي بيحدد المكان (أول السورة نفسها) والطلب بيتشال بعد التطبيق.
   useEffect(() => {
-    const target = savedPage && savedPage >= 1 && savedPage <= pages.length ? savedPage : 1;
+    const requested = pendingOpenSurah != null ? surahFirstPage.get(pendingOpenSurah) : undefined;
+    if (pendingOpenSurah != null) {
+      clearOpenSurah();
+      if (requested) setPreferredSurah(pendingOpenSurah);
+    }
+    const target = requested ?? (savedPage && savedPage >= 1 && savedPage <= pages.length ? savedPage : 1);
     if (target <= 1) return;
+    if (requested && pendingOpenSurah != null) surahTargetRef.current = {page: requested, surah: pendingOpenSurah};
     const timer = window.setTimeout(() => armAnchor(target), 0);
     return () => { window.clearTimeout(timer); releaseAnchor(); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -554,8 +575,55 @@ export default function MushafPages({asset, state, onState, notify, autoPlayToke
     patch({settings: {...(stateRef.current.settings ?? {fontSize, theme: 'light'}), fontSize}});
   }, [fontSize, patch, armAnchor]);
 
-  const bookmarks = state.bookmarks ?? [];
-  const isBookmarked = (verse: QuranVerse) => bookmarks.some(item => item.surah === verse.s && item.ayah === verse.a);
+  const bookmarks = useMemo(() => sortBookmarksNewestFirst(state.bookmarks ?? []), [state.bookmarks]);
+  const latestBookmark = bookmarks[0] ?? null;
+  const previousBookmarks = useMemo(() => bookmarks.slice(1), [bookmarks]);
+  const latestBookmarkPage = useMemo(
+    () => (latestBookmark ? resolveBookmarkPage(latestBookmark, asset) : null),
+    [latestBookmark, asset],
+  );
+  const latestBookmarkAyahKey = latestBookmark ? `${latestBookmark.surah}:${latestBookmark.ayah}` : null;
+  const bookmarkedPages = useMemo(() => {
+    const set = new Set<number>();
+    for (const bm of bookmarks) set.add(resolveBookmarkPage(bm, asset));
+    return set;
+  }, [bookmarks, asset]);
+  const bookmarkedAyahKeys = useMemo(() => {
+    const set = new Set<string>();
+    for (const bm of bookmarks) set.add(`${bm.surah}:${bm.ayah}`);
+    return set;
+  }, [bookmarks]);
+  const isCurrentPageBookmarked = bookmarkedPages.has(page);
+  const isCurrentPageLatest = latestBookmarkPage === page;
+
+  const [focusedAyahKey, setFocusedAyahKey] = useState<string | null>(null);
+  const focusTimerRef = useRef<number | null>(null);
+  useEffect(() => () => {
+    if (focusTimerRef.current !== null) window.clearTimeout(focusTimerRef.current);
+  }, []);
+
+  useEffect(() => {
+    if (!focusedAyahKey) return;
+    let tries = 0;
+    let rafId = 0;
+    const scrollToAyah = () => {
+      const ayahEl = document.querySelector(`[data-ayah="${focusedAyahKey}"]`) as HTMLElement | null;
+      if (ayahEl) {
+        const rect = ayahEl.getBoundingClientRect();
+        const target = window.scrollY + rect.top - window.innerHeight / 3;
+        window.scrollTo({top: Math.max(0, target), behavior: 'smooth'});
+        return;
+      }
+      if (tries < 8) {
+        tries += 1;
+        rafId = window.requestAnimationFrame(scrollToAyah);
+      }
+    };
+    rafId = window.requestAnimationFrame(scrollToAyah);
+    return () => window.cancelAnimationFrame(rafId);
+  }, [focusedAyahKey]);
+
+  const isBookmarked = (verse: QuranVerse) => bookmarkedAyahKeys.has(`${verse.s}:${verse.a}`);
 
   const toggleBookmark = (verse: QuranVerse) => {
     const list = stateRef.current.bookmarks ?? [];
@@ -565,8 +633,67 @@ export default function MushafPages({asset, state, onState, notify, autoPlayToke
       return;
     }
     const name = surahTitle(verse.s);
-    patch({bookmarks: [{id: `bm-${verse.s}-${verse.a}`, surah: verse.s, ayah: verse.a, label: `${name}: ${num(verse.a)}`, name: `${name} · ${num(verse.a)}`, page: verse.p, createdAt: new Date().toISOString()}, ...list]});
-    notify(isEn ? 'Ayah bookmark saved on this device.' : 'حُفظت علامة الآية على هذا الجهاز.');
+    const next = upsertBookmarkAsLatest(list, {
+      surah: verse.s,
+      ayah: verse.a,
+      label: `${name}: ${num(verse.a)}`,
+      name: `${name} · ${num(verse.a)}`,
+      page: verse.p,
+    });
+    patch({bookmarks: next});
+    notify(
+      isEn
+        ? `Saved as latest bookmark · ${name} (${verse.a})`
+        : `حُفظت كآخر علامة · ${name} (${toArabicNumber(verse.a)})`,
+    );
+  };
+
+  const savePageAsLatestBookmark = (targetPage: number) => {
+    const block = pages[targetPage - 1];
+    const firstVerse = block?.verses[0];
+    if (!firstVerse) return;
+    const list = stateRef.current.bookmarks ?? [];
+    const name = surahTitle(firstVerse.s);
+    const next = upsertBookmarkAsLatest(list, {
+      surah: firstVerse.s,
+      ayah: firstVerse.a,
+      label: `${name}: ${num(firstVerse.a)}`,
+      name: isEn ? `Page ${targetPage} · ${name}` : `صفحة ${toArabicNumber(targetPage)} · ${name}`,
+      page: targetPage,
+    });
+    patch({bookmarks: next});
+    notify(
+      isEn
+        ? `Saved as latest bookmark · Page ${targetPage}`
+        : `حُفظت كآخر علامة · صفحة ${toArabicNumber(targetPage)}`,
+    );
+  };
+
+  const toggleCurrentPageBookmark = () => {
+    const list = stateRef.current.bookmarks ?? [];
+    if (isCurrentPageBookmarked) {
+      patch({bookmarks: removeBookmarksOnPage(list, page, asset)});
+      notify(
+        isEn
+          ? `Bookmark removed from Page ${page}.`
+          : `أُزيلت علامة صفحة ${toArabicNumber(page)}.`,
+      );
+      return;
+    }
+    savePageAsLatestBookmark(page);
+  };
+
+  const jumpToBookmark = (bm: QuranBookmark) => {
+    const targetPage = resolveBookmarkPage(bm, asset);
+    setBookmarksOpen(false);
+    setActive(null);
+    goToPage(targetPage, bm.surah);
+    const key = `${bm.surah}:${bm.ayah}`;
+    setFocusedAyahKey(key);
+    if (focusTimerRef.current !== null) window.clearTimeout(focusTimerRef.current);
+    focusTimerRef.current = window.setTimeout(() => {
+      setFocusedAyahKey(curr => (curr === key ? null : curr));
+    }, 2800);
   };
 
   // ملاحظات الآية المفتوحة حاليًا (ملاحظة واحدة لكل سورة/آية).
@@ -1220,10 +1347,39 @@ export default function MushafPages({asset, state, onState, notify, autoPlayToke
             </span>
           </span>
         </div>
-        <button type="button" className="mf-khatma-chip" onClick={() => setKhatmahOpen(true)}>
-          <span className="mf-ring" aria-hidden="true" style={{['--mf-pct' as string]: `${khatmaPct}%`}}/>
-          {isEn ? `Khatmah ${khatmaPct}%` : `الختمة ${toLatinDigits(khatmaPct)}%`}
-        </button>
+        <div className="mf-meta-end">
+          <button
+            type="button"
+            className={`mf-meta-bm${isCurrentPageBookmarked ? ' is-saved' : ''}${isCurrentPageLatest ? ' is-latest' : ''}`}
+            onClick={toggleCurrentPageBookmark}
+            aria-pressed={isCurrentPageBookmarked}
+            aria-label={
+              isCurrentPageBookmarked
+                ? (isEn ? `Remove bookmark from Page ${page}` : `إزالة علامة صفحة ${toArabicNumber(page)}`)
+                : (isEn ? `Bookmark Page ${page}` : `وضع علامة على صفحة ${toArabicNumber(page)}`)
+            }
+            title={
+              isCurrentPageLatest
+                ? (isEn ? 'Latest bookmark on this page (tap to remove)' : 'آخر علامة في هذه الصفحة (اضغط للإزالة)')
+                : isCurrentPageBookmarked
+                  ? (isEn ? 'Bookmarked page (tap to remove)' : 'صفحة محفوظة بعلامة (اضغط للإزالة)')
+                  : (isEn ? 'Bookmark this page' : 'وضع علامة على هذه الصفحة')
+            }
+          >
+            {isCurrentPageBookmarked ? <BookmarkCheck size={16} aria-hidden="true"/> : <Bookmark size={16} aria-hidden="true"/>}
+            <span className="mf-meta-bm-label">
+              {isCurrentPageLatest
+                ? (isEn ? 'Latest' : 'آخر علامة')
+                : isCurrentPageBookmarked
+                  ? (isEn ? 'Saved' : 'محفوظة')
+                  : (isEn ? 'Mark' : 'علامة')}
+            </span>
+          </button>
+          <button type="button" className="mf-khatma-chip" onClick={() => setKhatmahOpen(true)}>
+            <span className="mf-ring" aria-hidden="true" style={{['--mf-pct' as string]: `${khatmaPct}%`}}/>
+            {isEn ? `Khatmah ${khatmaPct}%` : `الختمة ${toLatinDigits(khatmaPct)}%`}
+          </button>
+        </div>
       </div>
     )}
 
@@ -1238,6 +1394,12 @@ export default function MushafPages({asset, state, onState, notify, autoPlayToke
           fontSize={fontSize}
           activeKey={active ? `${active.s}:${active.a}` : ''}
           playingKey={playingKey}
+          bookmarkedPages={bookmarkedPages}
+          latestBookmarkPage={latestBookmarkPage}
+          bookmarkedAyahKeys={bookmarkedAyahKeys}
+          latestBookmarkAyahKey={latestBookmarkAyahKey}
+          focusedAyahKey={focusedAyahKey}
+          onBookmarkRibbonClick={() => setBookmarksOpen(true)}
           onSelect={selectVerse}
           gharibIndex={gharibEnabled ? gharibIndex : null}
           onSelectGharib={sel => setGharibSelected(sel)}
@@ -1653,6 +1815,14 @@ export default function MushafPages({asset, state, onState, notify, autoPlayToke
           <button type="button" className={playingKey === `${active.s}:${active.a}` ? 'mf-btn selected' : 'mf-btn soft'} onClick={() => void playAyah(active)}>
             {audioLoading ? <Loader2 size={18} className="spin"/> : playingKey === `${active.s}:${active.a}` ? <Square size={18}/> : <Play size={18}/>} {isEn ? (playingKey === `${active.s}:${active.a}` ? 'Stop' : 'Play') : 'تشغيل'}
           </button>
+          <button
+            type="button"
+            className={isBookmarked(active) ? 'mf-btn selected' : 'mf-btn soft'}
+            aria-pressed={isBookmarked(active)}
+            onClick={() => toggleBookmark(active)}
+          >
+            {isBookmarked(active) ? <BookmarkCheck size={18}/> : <Bookmark size={18}/>} {isBookmarked(active) ? (isEn ? 'Bookmarked' : 'محفوظة') : (isEn ? 'Bookmark' : 'علامة')}
+          </button>
           <button type="button" className={sheetMoreOpen ? 'mf-btn selected' : 'mf-btn soft'} onClick={() => setSheetMoreOpen(true)} aria-haspopup="dialog" aria-label={isEn ? 'More actions for this Ayah' : 'أفعال أخرى لهذه الآية'}>
             <MoreHorizontal size={18}/> {isEn ? 'More' : 'المزيد'}
           </button>
@@ -1709,42 +1879,143 @@ export default function MushafPages({asset, state, onState, notify, autoPlayToke
         <button type="button" className="mf-link-row" onClick={async () => { setSheetMoreOpen(false); const result = await shareText(`${verseBody(active.t)} (${surahTitle(active.s)}: ${num(active.a)})`); notify(result === 'shared' ? (isEn ? 'Share opened.' : 'فُتحت المشاركة.') : (isEn ? 'Ayah copied for sharing.' : 'نُسخت الآية للمشاركة.')); }}>
           <span><Share2 size={16}/> {isEn ? 'Share Ayah' : 'مشاركة الآية'}</span><ForwardChev size={17} aria-hidden="true"/>
         </button>
-        <button type="button" className="mf-link-row" onClick={() => { toggleBookmark(active); setSheetMoreOpen(false); }}>
-          <span>{isBookmarked(active) ? <BookmarkCheck size={16}/> : <Bookmark size={16}/>} {isBookmarked(active) ? (isEn ? 'Remove bookmark' : 'إزالة العلامة') : (isEn ? 'Bookmark' : 'علامة')}</span><ForwardChev size={17} aria-hidden="true"/>
-        </button>
       </div>
     </div>}
 
     {bookmarksOpen && <div className="mf-sheet-backdrop" onClick={() => setBookmarksOpen(false)}>
-      <div className="mf-sheet" role="dialog" aria-modal="true" aria-label={isEn ? 'My Bookmarks' : 'علاماتي'} onClick={event => event.stopPropagation()}>
+      <div className="mf-sheet mf-bm-sheet" role="dialog" aria-modal="true" aria-label={isEn ? 'My Bookmarks' : 'علاماتي'} onClick={event => event.stopPropagation()}>
+        <div className="mf-drag-handle" aria-hidden="true"/>
         <div className="mf-sheet-head">
           <div>
             <strong>{isEn ? 'My Bookmarks' : 'علاماتي'}</strong>
-            <small className="muted"> {isEn ? `${bookmarks.length} bookmarks — saved on this device` : `${toLatinDigits(bookmarks.length)} علامة — محفوظة على هذا الجهاز`}</small>
+            <small className="muted"> {isEn ? `${bookmarks.length} bookmarks · newest first` : `${toLatinDigits(bookmarks.length)} علامة · الأحدث أولًا`}</small>
           </div>
           <button type="button" className="icon-btn" onClick={() => setBookmarksOpen(false)} aria-label={isEn ? 'Close' : 'إغلاق'}><X size={18}/></button>
         </div>
-        {bookmarks.length === 0 ? <p className="muted">{isEn ? 'No bookmarks yet. Tap an Ayah and press "Bookmark".' : 'لا توجد علامات بعد. افتح آية ثم اضغط «علامة».'}</p> : <ul className="mf-bookmark-list">
-          {bookmarks.map(bm => (
-            <li key={bm.id}>
+
+        <div className="mf-bm-quick-bar">
+          {isCurrentPageLatest ? (
+            <p className="mf-bm-current-saved">
+              <BookmarkCheck size={16} aria-hidden="true"/>
+              <span>
+                {isEn
+                  ? `Page ${page} is saved as your latest bookmark`
+                  : `صفحة ${toArabicNumber(page)} محفوظة كآخر علامة`}
+              </span>
+            </p>
+          ) : (
+            <button
+              type="button"
+              className="mf-btn soft mf-bm-quick-save"
+              onClick={() => savePageAsLatestBookmark(page)}
+            >
+              <Bookmark size={16} aria-hidden="true"/>
+              <span>
+                {isEn
+                  ? `Save current page (${page}) as latest`
+                  : `حفظ الصفحة الحالية (${toArabicNumber(page)}) كآخر علامة`}
+              </span>
+            </button>
+          )}
+        </div>
+
+        {!latestBookmark ? (
+          <p className="muted mf-bm-empty">
+            {isEn
+              ? 'No bookmarks yet. Tap the bookmark icon at the top of the page or tap any Ayah and press "Bookmark".'
+              : 'لا توجد علامات بعد. اضغط أيقونة العلامة أعلى الصفحة لحفظ موضعك فورًا، أو المس أي آية واضغط «علامة».'}
+          </p>
+        ) : (
+          <div className="mf-bm-body">
+            <div className="mf-bm-latest-card" role="region" aria-label={isEn ? 'Latest bookmark' : 'آخر علامة'}>
+              <div className="mf-bm-latest-head">
+                <span className="mf-bm-latest-kicker">
+                  <BookmarkCheck size={15} aria-hidden="true"/>
+                  <span>{isEn ? 'Latest Bookmark' : 'آخر علامة'}</span>
+                </span>
+                {formatBookmarkTime(latestBookmark.createdAt, isEn) && (
+                  <span className="mf-bm-time">{formatBookmarkTime(latestBookmark.createdAt, isEn)}</span>
+                )}
+              </div>
               <div className="mf-bm-row">
-                <input className="mf-bm-name" value={bm.name ?? bm.label} onChange={event => {
-                  const value = event.target.value;
-                  patch({bookmarks: (stateRef.current.bookmarks ?? []).map(item => item.id === bm.id ? {...item, name: value} : item)});
-                }} aria-label={isEn ? 'Bookmark label' : 'اسم العلامة'}/>
-                <small className="muted">
+                <input
+                  className="mf-bm-name"
+                  value={latestBookmark.name ?? latestBookmark.label}
+                  onChange={event => {
+                    const value = event.target.value;
+                    patch({bookmarks: (stateRef.current.bookmarks ?? []).map(item => item.id === latestBookmark.id ? {...item, name: value} : item)});
+                  }}
+                  aria-label={isEn ? 'Latest bookmark label' : 'اسم آخر علامة'}
+                />
+                <small className="mf-bm-meta muted">
                   {isEn
-                    ? `${surahTitle(bm.surah)} · Ayah ${bm.ayah} · Page ${bm.page ?? (asset.verses.find(v => v.s === bm.surah && v.a === bm.ayah)?.p ?? 1)}`
-                    : `${surahInfo(asset, bm.surah)?.name ?? `سورة ${bm.surah}`} · آية ${toArabicNumber(bm.ayah)} · صفحة ${toArabicNumber(bm.page ?? (asset.verses.find(v => v.s === bm.surah && v.a === bm.ayah)?.p ?? 1))}`}
+                    ? `${surahTitle(latestBookmark.surah)} · Ayah ${latestBookmark.ayah} · Page ${resolveBookmarkPage(latestBookmark, asset)}`
+                    : `${surahInfo(asset, latestBookmark.surah)?.name ?? `سورة ${latestBookmark.surah}`} · آية ${toArabicNumber(latestBookmark.ayah)} · صفحة ${toArabicNumber(resolveBookmarkPage(latestBookmark, asset))}`}
                 </small>
               </div>
-              <div className="mf-bm-actions">
-                <button type="button" className="soft-btn" onClick={() => { const target = bm.page ?? (asset.verses.find(v => v.s === bm.surah && v.a === bm.ayah)?.p ?? 1); setBookmarksOpen(false); goToPage(target); const v = asset.verses.find(x => x.s === bm.surah && x.a === bm.ayah); if (v) { setActive(v); setSheetTab('actions'); } }}>{isEn ? 'Go' : 'انتقال'}</button>
-                <button type="button" className="icon-btn" aria-label={isEn ? 'Delete bookmark' : 'حذف العلامة'} onClick={() => { patch({bookmarks: (stateRef.current.bookmarks ?? []).filter(item => item.id !== bm.id)}); notify(isEn ? 'Bookmark removed.' : 'أُزيلت العلامة.'); }}><Trash2 size={15}/></button>
+              <div className="mf-bm-latest-actions">
+                <button
+                  type="button"
+                  className="mf-btn primary mf-bm-go-latest"
+                  onClick={() => jumpToBookmark(latestBookmark)}
+                >
+                  {isEn ? 'Go to Latest Bookmark' : 'الذهاب لآخر علامة'}
+                </button>
+                <button
+                  type="button"
+                  className="icon-btn mf-bm-del-btn"
+                  aria-label={isEn ? 'Delete latest bookmark' : 'حذف آخر علامة'}
+                  onClick={() => {
+                    patch({bookmarks: (stateRef.current.bookmarks ?? []).filter(item => item.id !== latestBookmark.id)});
+                    notify(isEn ? 'Bookmark removed.' : 'أُزيلت العلامة.');
+                  }}
+                >
+                  <Trash2 size={15}/>
+                </button>
               </div>
-            </li>
-          ))}
-        </ul>}
+            </div>
+
+            {previousBookmarks.length > 0 && (
+              <div className="mf-bm-prev-wrap">
+                <p className="mf-bm-section-label">
+                  {isEn
+                    ? `Previous bookmarks · ${previousBookmarks.length}`
+                    : `العلامات السابقة · ${toLatinDigits(previousBookmarks.length)}`}
+                </p>
+                <ul className="mf-bookmark-list">
+                  {previousBookmarks.map(bm => {
+                    const bmPage = resolveBookmarkPage(bm, asset);
+                    const bmTime = formatBookmarkTime(bm.createdAt, isEn);
+                    return (
+                      <li key={bm.id}>
+                        <div className="mf-bm-row">
+                          <input
+                            className="mf-bm-name"
+                            value={bm.name ?? bm.label}
+                            onChange={event => {
+                              const value = event.target.value;
+                              patch({bookmarks: (stateRef.current.bookmarks ?? []).map(item => item.id === bm.id ? {...item, name: value} : item)});
+                            }}
+                            aria-label={isEn ? 'Bookmark label' : 'اسم العلامة'}
+                          />
+                          <small className="mf-bm-meta muted">
+                            {isEn
+                              ? `${surahTitle(bm.surah)} · Ayah ${bm.ayah} · Page ${bmPage}${bmTime ? ` · ${bmTime}` : ''}`
+                              : `${surahInfo(asset, bm.surah)?.name ?? `سورة ${bm.surah}`} · آية ${toArabicNumber(bm.ayah)} · صفحة ${toArabicNumber(bmPage)}${bmTime ? ` · ${bmTime}` : ''}`}
+                          </small>
+                        </div>
+                        <div className="mf-bm-actions">
+                          <button type="button" className="soft-btn" onClick={() => jumpToBookmark(bm)}>{isEn ? 'Go' : 'انتقال'}</button>
+                          <button type="button" className="icon-btn" aria-label={isEn ? 'Delete bookmark' : 'حذف العلامة'} onClick={() => { patch({bookmarks: (stateRef.current.bookmarks ?? []).filter(item => item.id !== bm.id)}); notify(isEn ? 'Bookmark removed.' : 'أُزيلت العلامة.'); }}><Trash2 size={15}/></button>
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            )}
+          </div>
+        )}
         <div className="mf-notes-section">
           <div className="mf-sheet-head"><div><strong>{isEn ? 'My Notes' : 'ملاحظاتي'}</strong><small className="muted"> {isEn ? `${notes.length} notes — saved on this device` : `${toLatinDigits(notes.length)} ملاحظة — محفوظة على هذا الجهاز`}</small></div></div>
           {notes.length === 0 ? <p className="muted">{isEn ? 'No notes yet. Tap an Ayah to write a personal note.' : 'لا توجد ملاحظات بعد. افتح آية واكتب ملاحظتك في تبويب التفسير.'}</p> : <ul className="mf-note-list">

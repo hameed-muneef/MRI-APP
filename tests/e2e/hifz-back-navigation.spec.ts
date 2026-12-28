@@ -75,8 +75,8 @@ test.describe('hifz hardware back navigation', () => {
     await page.reload();
     await page.locator('.mobile-nav button', {hasText: 'الرئيسية'}).click();
     await page.waitForTimeout(700);
-    await page.locator('button', {hasText: 'الأجندة'}).first().click();
-    await expect(page.getByText('الأجندة').first()).toBeVisible();
+    await page.getByRole('button', {name: 'أجندة اليوم'}).first().click();
+    await expect(page.locator('h1.agenda-header-line')).toBeVisible();
     await page.locator('.today-task-card').filter({hasText: 'تسميع الإخلاص'}).locator('.today-task-menu-btn').first().click();
     await page.locator('button', {hasText: 'ابدأ التسميع'}).first().click();
     await expect(page.locator('.hf-screen').first()).toBeVisible({timeout: 15_000});
@@ -92,7 +92,7 @@ test.describe('hifz hardware back navigation', () => {
     await expect(page.getByText('الأجندة')).toHaveCount(0);
     await back(page);
     await expect(page.locator('.hf-screen')).toHaveCount(0);
-    await expect(page.getByText('الأجندة').first()).toBeVisible();
+    await expect(page.locator('h1.agenda-header-line')).toBeVisible();
     await expect(page.locator('.quran-section-grid')).toHaveCount(0);
   });
 });

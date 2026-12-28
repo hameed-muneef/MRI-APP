@@ -3,6 +3,10 @@ import { test, expect } from '@playwright/test';
 test.use({ viewport: { width: 390, height: 844 }, timezoneId: 'Africa/Cairo' });
 
 const seed = () => {
+  // Mark the device as already migrated so the one-time seed-cleanup sweep does not wipe the fixture.
+  localStorage.setItem('seed_cleanup_v1_done', 'true');
+  localStorage.setItem('seed_cleanup_tracks_v2_done', 'true');
+  localStorage.setItem('clean_slate_v3_done', 'true');
   const d = '2026-11-27';
   const mk = (id: string, title: string, t: string) => ({ task: { id, title, period: 'daily', done: false, optional: false }, sch: { title, sourceLabel: 'يومي مع الله', initialDate: d, initialTime: t, confirmedDate: d, confirmedTime: t, notifyEnabled: true } });
   const rows = [mk('a', 'مهمة أ', '19:30'), mk('b', 'مهمة ب', '20:00'), mk('c', 'مهمة ج', '21:00'), mk('d', 'مهمة د', '22:00'), mk('e', 'مهمة بلا وقت', '')];
@@ -19,7 +23,9 @@ for (const theme of ['light', 'dark'] as const) {
     // Seed before the app boots: seeding after load and reloading raced with the app's own state flush.
     await page.addInitScript(seed);
     await page.goto('/');
-    await page.locator('.home-today-list').click();
+    // The agenda card opens the tasks screen from its title button; a click on the card body lands
+    // on a task row's complete button, which stops propagation and never navigates.
+    await page.getByRole('button', {name: 'أجندة اليوم'}).first().click();
     const cards = page.locator('.today-task-card');
     await expect(cards.first()).toBeVisible();
     await expect(page.locator('.today-task-heading').first()).toHaveText('الأقرب الآن');
@@ -48,25 +54,23 @@ for (const theme of ['light', 'dark'] as const) {
 }
 
 for (const theme of ['light', 'dark'] as const) {
-  test(`home: live nearest-now rows, order and completion (${theme})`, async ({ page }) => {
+  test(`home: agenda shortcut summary reflects tasks and opens the live list (${theme})`, async ({ page }) => {
     await page.clock.install({ time: new Date('2026-11-27T19:00:00+02:00') });
     await page.addInitScript(t => localStorage.setItem('rabbani-theme-v1', t), theme);
     // Seed before the app boots: seeding after load and reloading raced with the app's own state flush.
     await page.addInitScript(seed);
     await page.goto('/');
     const card = page.locator('.home-today-list');
-    await expect(card.locator('.home-tasks-row')).toHaveCount(4);
-    await expect(card.locator('.home-tasks-row').nth(0)).toContainText('مهمة أ');
-    await expect(card.locator('.home-tasks-row').nth(0)).toContainText('بعد 30 د');
-    await expect(card.locator('.home-tasks-row').nth(2)).toContainText('مهمة ج');
-    await expect(card.locator('.home-tasks-row').nth(3)).toContainText('مهمة د');
+    await expect(card).toBeVisible();
+    await expect(card.locator('.hua-progress-label')).toContainText('تم 0 من 5');
     await card.scrollIntoViewIfNeeded();
     await page.screenshot({ path: `/tmp/shots/home-nextup-${theme}.png` });
-    await page.clock.fastForward(35 * 60_000);
-    await expect(card.locator('.home-tasks-row').filter({hasText: 'مهمة أ'})).toHaveCount(0);
-    await expect(card.locator('.home-tasks-row').nth(0)).toContainText('مهمة ب');
-    await expect(card.locator('.home-tasks-row').nth(3)).toContainText('مهمة بلا وقت');
-    await card.click();
-    await expect(page.locator('.today-task-card').first()).toBeVisible();
+    await page.getByRole('button', {name: 'أجندة اليوم'}).first().click();
+    const cards = page.locator('.today-task-card');
+    await expect(cards).toHaveCount(5);
+    await expect(cards.nth(0)).toContainText('مهمة أ');
+    await cards.filter({hasText: 'مهمة أ'}).getByRole('button', {name: 'إنجاز'}).first().click();
+    await page.locator('.mobile-nav button', {hasText: 'الرئيسية'}).click();
+    await expect(page.locator('.home-today-list .hua-progress-label')).toContainText('تم 1 من 5');
   });
 }

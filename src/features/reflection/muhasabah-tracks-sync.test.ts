@@ -8,8 +8,10 @@ import {
   computeTrackStats,
   getActiveTracksForDate,
   getTrackDisplayTitle,
+  isValidTrackDuration,
   loadMuhasabahData,
   markMuhasabahTrackDay,
+  normalizeTrackDuration,
   saveMuhasabahData,
   shiftDateKey,
   subscribeMuhasabahData,
@@ -180,6 +182,41 @@ describe('Muhasabah Growth Tracks sync & multi-level scenarios', () => {
 
     unsubAgenda();
     unsubReflect();
+  });
+
+  it('Level 2b: supports a custom user-chosen duration (1..365 days), preserves it in storage, and falls back safely for invalid values', () => {
+    expect(isValidTrackDuration(1)).toBe(true);
+    expect(isValidTrackDuration(30)).toBe(true);
+    expect(isValidTrackDuration(365)).toBe(true);
+    expect(isValidTrackDuration(0)).toBe(false);
+    expect(isValidTrackDuration(366)).toBe(false);
+    expect(isValidTrackDuration(7.5)).toBe(false);
+    expect(isValidTrackDuration('30')).toBe(false);
+    expect(normalizeTrackDuration(30)).toBe(30);
+    expect(normalizeTrackDuration(0)).toBe(21);
+    expect(normalizeTrackDuration(366)).toBe(21);
+    expect(normalizeTrackDuration('abc')).toBe(21);
+
+    const start = '2026-04-01';
+    const track = makeTrack({id: 'custom-30', targetDays: 30, startDate: start});
+    const stats = computeTrackStats(track, '2026-04-30');
+    expect(stats.dayRange).toHaveLength(30);
+    expect(stats.elapsedDay).toBe(30);
+    expect(stats.remainingDays).toBe(30);
+    expect(stats.percent).toBe(0);
+
+    saveMuhasabahData(makeData({tracks: [track]}));
+    expect(loadMuhasabahData().tracks[0].targetDays).toBe(30);
+
+    // Invalid stored targetDays falls back to 21 instead of breaking the track.
+    storage.setItem(MUHASABAH_STORAGE_KEY, JSON.stringify(makeData({
+      tracks: [{...track, targetDays: 999}],
+    })));
+    expect(loadMuhasabahData().tracks[0].targetDays).toBe(21);
+    storage.setItem(MUHASABAH_STORAGE_KEY, JSON.stringify(makeData({
+      tracks: [{...track, targetDays: 0}],
+    })));
+    expect(loadMuhasabahData().tracks[0].targetDays).toBe(21);
   });
 
   it('Level 4: handles non-existent track IDs, corrupt storage, and multi-track rapid toggles safely', () => {

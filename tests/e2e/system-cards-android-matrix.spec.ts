@@ -97,6 +97,25 @@ async function applyAndroidEnvironment(page: Page, profile: AndroidProfile) {
       {t: top, b: bottom},
     );
   }
+  // The default state no longer seeds wirds, and the accountability tab this walkthrough visits
+  // renders its grid only when a wird exists. Guarded so a reload keeps what the spec wrote.
+  await page.addInitScript(() => {
+    try {
+      // Mark the device as already migrated so the one-time seed-cleanup sweep does not wipe the fixture.
+      localStorage.setItem('seed_cleanup_v1_done', 'true');
+      localStorage.setItem('seed_cleanup_tracks_v2_done', 'true');
+      localStorage.setItem('clean_slate_v3_done', 'true');
+      const raw = localStorage.getItem('rabbani-v1');
+      const st = raw ? JSON.parse(raw) : {};
+      if (Array.isArray(st.wirds) && st.wirds.length > 0) return;
+      const now = new Date();
+      const key = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+      st.wirds = [{id: 'wird-test', title: 'ورد اختباري', target: 100, count: 0, period: 'daily', periodKey: key}];
+      localStorage.setItem('rabbani-v1', JSON.stringify(st));
+    } catch {
+      // ignore
+    }
+  });
 }
 
 for (const profile of ANDROID_PROFILES) {
@@ -150,18 +169,24 @@ for (const profile of ANDROID_PROFILES) {
       await assertNoOverflow(page, `${profile.id}:settings-adhan`);
 
       await page.locator('.mobile-nav button', {hasText: 'الرئيسية'}).click();
-      await page.locator('.home-next-card-reminders').click();
+      // The «التذكيرات القادمة» card only renders while a reminder is upcoming, so open the same
+      // tab from the header settings button.
+      await page.locator('button.topbar-settings').click();
+      await page.locator('.settings-tabs button[role="tab"]', {hasText: 'المنبهات'}).click();
       await expect(page.locator('.settings-tabs button[role="tab"][aria-selected="true"]')).toContainText('المنبهات');
 
-      // 2. Settings tabs (عام + الصوتيات + الهدوء) and SoundPanel categories + custom audio import
+      // 2. Settings tabs (عام + الهدوء + الصوت) and SoundPanel categories + custom audio import
       await page.locator('.settings-tabs button[role="tab"]', {hasText: 'الهدوء'}).click();
       await expect(page.locator('.notif-general-panel')).toBeVisible();
       await assertNoOverflow(page, `${profile.id}:settings-quiet`);
 
       await page.locator('.settings-tabs button[role="tab"]', {hasText: 'عام'}).click();
-      await expect(page.locator('.notif-sound-filters')).toBeVisible();
       await expect(page.locator('.settings-version-bar')).toContainText('1.0.11');
       await assertNoOverflow(page, `${profile.id}:settings-general`);
+
+      await page.locator('.settings-tabs button[role="tab"]', {hasText: 'الصوت'}).click();
+      await expect(page.locator('.notif-sound-filters')).toBeVisible();
+      await assertNoOverflow(page, `${profile.id}:settings-sound`);
 
       // Test SoundPanel category filters & custom audio import
       await page.locator('.notif-sound-filters button', {hasText: 'أذان'}).click();
@@ -200,13 +225,20 @@ for (const profile of ANDROID_PROFILES) {
         await assertNoOverflow(page, `${profile.id}:quran-${tab}`);
       }
 
-      // Exercise Azkar counter & language buttons
-      await page.locator('.azkar-lang button', {hasText: 'English'}).click();
-      await page.locator('.azkar-lang button', {hasText: 'العربية'}).click();
-      await page.locator('.azkar-category-head').first().click();
-      const firstBump = page.locator('.azkar-items button', {hasText: '+1'}).first();
+      // Exercise Azkar counter & language buttons (dedicated Adhkar library view)
+      await expect(page.locator('.azkar-page')).toBeVisible({timeout: 10_000});
+      await page.locator('.azk-lang-group button', {hasText: 'EN'}).click();
+      await page.locator('.azk-lang-group button', {hasText: 'العربية'}).click();
+      await page.locator('.azk-cat-main').first().click();
+      const firstBump = page.locator('.azk-tap-counter').first();
       await expect(firstBump).toBeVisible();
+      const tally = firstBump.locator('.azk-tap-tally');
+      const tallyBefore = await tally.innerText();
       await firstBump.click();
+      await expect.poll(() => tally.innerText()).not.toBe(tallyBefore);
+      // Return to the Quran & Sunnah hub before opening the next section.
+      await page.locator('.quran-back-hub-btn').click();
+      await expect(page.locator('.quran-section-grid')).toBeVisible();
 
       // Exercise Reciters accordion & filter
       await page.locator('.quran-section-grid button[data-quran-tab="reciters"]').click();

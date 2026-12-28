@@ -1,8 +1,12 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import {createPortal} from 'react-dom';
 import { X } from 'lucide-react';
-import { fetchTafsir, fetchTranslation, fetchWordMeanings, WORD_MEANINGS_ATTRIBUTION, WORD_MEANINGS_PROVIDER, TAFSIRS, TRANSLATIONS, type WordMeaning } from '../../quran/content-api';
+import { fetchTafsir, fetchTranslation, fetchWordMeanings, getAsbabNuzul, ASBAB_ATTRIBUTION, ASBAB_PROVIDER, WORD_MEANINGS_ATTRIBUTION, WORD_MEANINGS_PROVIDER, TAFSIRS, TRANSLATIONS, type WordMeaning } from '../../quran/content-api';
 import { getVerseNote, saveVerseNote, deleteVerseNote } from '../../quran/verse-notes';
+import { loadTafsirFontStep, saveTafsirFontStep, TAFSIR_FONT_PERCENTS } from '../../quran/tafsir-prefs';
+
+/** التفسير الميسر هو الخلاصة المختصرة المعتمدة في اللوحة. */
+const MUYASSAR_TAFSIR_ID = TAFSIRS[0].id;
 import { toArabicNumber, verseBody, verseMarker } from '../../quran/content';
 import { useScrollLock } from '../../navigation/useScrollLock';
 import {toLatinDigits} from '../../lib/ui-numbers';
@@ -45,7 +49,7 @@ export default function UnderstandingSheet({ surah, surahName, ayahStart, ayahEn
   useScrollLock(true);
   const [topic,setTopic]=useState<'tafsir'|'translation'|'words'>(initialTopic ?? 'tafsir');
   const [ayah, setAyah] = useState(ayahStart);
-  const [tafsirId, setTafsirId] = useState(initialTafsirId ?? TAFSIRS[0].id);
+  const [tafsirId, setTafsirId] = useState(initialTafsirId ?? MUYASSAR_TAFSIR_ID);
   const [translationId, setTranslationId] = useState(initialTranslationId ?? TRANSLATIONS[0].id);
   const [tafsir, setTafsir] = useState<string | null>(null);
   const [translation, setTranslation] = useState<string | null>(null);
@@ -53,6 +57,10 @@ export default function UnderstandingSheet({ surah, surahName, ayahStart, ayahEn
   const [contentError, setContentError] = useState(false);
   const [wordsError, setWordsError] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [fontStep, setFontStep] = useState(loadTafsirFontStep);
+  const [summary, setSummary] = useState<string | null>(null);
+  const [summaryError, setSummaryError] = useState(false);
+  const [summaryLoading, setSummaryLoading] = useState(false);
   const [note, setNote] = useState('');
   const [noteSavedAt, setNoteSavedAt] = useState<string | null>(null);
   const seq = useRef(0);
@@ -114,7 +122,37 @@ export default function UnderstandingSheet({ surah, surahName, ayahStart, ayahEn
     return()=>{controller.abort();seq.current++;};
   }, [surah, ayah, tafsirId, translationId,retry,topic]);
 
+  // خلاصة الميسر تظهر أعلى التفاسير المطوّلة، وتُجلب منفصلة حتى لا تتعطل قراءة المصدر المختار.
+  useEffect(() => {
+    if (topic !== 'tafsir' || tafsirId === MUYASSAR_TAFSIR_ID) {
+      setSummary(null); setSummaryError(false); setSummaryLoading(false);
+      return;
+    }
+    let cancelled = false;
+    const controller = new AbortController();
+    setSummary(null); setSummaryError(false); setSummaryLoading(true);
+    void fetchTafsir(`${surah}:${ayah}`, MUYASSAR_TAFSIR_ID, controller.signal).then(value => {
+      if (cancelled) return;
+      setSummary(value); setSummaryLoading(false);
+    }).catch(() => {
+      if (cancelled || controller.signal.aborted) return;
+      setSummaryError(true); setSummaryLoading(false);
+    });
+    return () => { cancelled = true; controller.abort(); };
+  }, [surah, ayah, tafsirId, retry, topic]);
+
+  const changeFontStep = (delta: number) => {
+    const next = Math.min(TAFSIR_FONT_PERCENTS.length - 1, Math.max(0, fontStep + delta));
+    if (next === fontStep) return;
+    setFontStep(next);
+    saveTafsirFontStep(next);
+  };
+
   const text = verseText(surah, ayah);
+  const asbab = getAsbabNuzul(`${surah}:${ayah}`);
+  const tafsirFontSize = `${TAFSIR_FONT_PERCENTS[fontStep]}%`;
+  const ayahCount = ayahEnd - ayahStart + 1;
+  const ayahPosition = ayah - ayahStart + 1;
   const displaySurahEn = surahName && !/[\u0600-\u06FF]/.test(surahName)
     ? surahName
     : (surahNameEn(surah) ?? String(surah));
@@ -133,11 +171,18 @@ export default function UnderstandingSheet({ surah, surahName, ayahStart, ayahEn
         </div>
       )}
       {ayahEnd > ayahStart && (
-        <div className="qm-chips" role="group" aria-label={isEn ? 'Select Ayah from session range' : 'اختيار آية من نطاق الجلسة'}>
-          {Array.from({ length: ayahEnd - ayahStart + 1 }, (_, i) => ayahStart + i).map((a) => (
-            <button type="button" key={a} aria-pressed={a === ayah} onClick={() => selectAyah(a)}>{isEn ? a : toArabicNumber(a)}</button>
-          ))}
-        </div>
+        <>
+          <div className="qm-ayah-nav" role="group" aria-label={isEn ? 'Move between Ayahs in the passage' : 'التنقل بين آيات المقطع'}>
+            <button type="button" onClick={() => selectAyah(ayah - 1)} disabled={ayah <= ayahStart} aria-label={isEn ? 'Previous Ayah' : 'الآية السابقة'}>{isEn ? 'Previous' : 'السابقة'}</button>
+            <span className="qm-ayah-progress" aria-live="polite">{isEn ? `Ayah ${ayahPosition} of ${ayahCount}` : `الآية ${toArabicNumber(ayahPosition)} من ${toArabicNumber(ayahCount)}`}</span>
+            <button type="button" onClick={() => selectAyah(ayah + 1)} disabled={ayah >= ayahEnd} aria-label={isEn ? 'Next Ayah' : 'الآية التالية'}>{isEn ? 'Next' : 'التالية'}</button>
+          </div>
+          <div className="qm-chips" role="group" aria-label={isEn ? 'Select Ayah from session range' : 'اختيار آية من نطاق الجلسة'}>
+            {Array.from({ length: ayahCount }, (_, i) => ayahStart + i).map((a) => (
+              <button type="button" key={a} aria-pressed={a === ayah} onClick={() => selectAyah(a)}>{isEn ? a : toArabicNumber(a)}</button>
+            ))}
+          </div>
+        </>
       )}
       {text && <p className="qm-sheet-verse" dir="rtl" lang="ar">{verseBody(text)}<span className="quran-verse-marker" aria-label={isEn ? `Ayah ${ayah}` : `رقم الآية ${ayah}`}>{verseMarker(text) || `۝${toArabicNumber(ayah)}`}</span></p>}
       <nav className="qm-chips" aria-label={isEn ? 'Study type' : 'نوع الفهم'}>
@@ -145,11 +190,41 @@ export default function UnderstandingSheet({ surah, surahName, ayahStart, ayahEn
         <button aria-pressed={topic==='translation'} onClick={()=>setTopic('translation')}>{isEn ? 'Translation' : 'ترجمة'}</button>
         <button aria-pressed={topic==='words'} onClick={()=>setTopic('words')}>{isEn ? 'Word Meanings' : 'معاني الكلمات'}</button>
       </nav>
-      {topic==='tafsir'&&<><label className="qm-field">{isEn ? 'Tafsir' : 'التفسير'}
-        <select aria-label={isEn ? 'Tafsir' : 'التفسير'} value={tafsirId} onChange={e=>setTafsirId(Number(e.target.value))}>{TAFSIRS.map(t=><option key={t.id} value={t.id}>{t.name}</option>)}</select>
-      </label>
-      {loading?<p role="status">{isEn ? 'Loading…' : 'جارٍ التحميل…'}</p>:contentError?<p className="qm-sheet-body">{isEn ? 'Unable to load Tafsir. Check your connection.' : 'تعذر جلب التفسير. تحقق من الاتصال.'}</p>:<p className="qm-sheet-body">{tafsir??(isEn ? 'No Tafsir available for this Ayah in this source.' : 'لا يوجد تفسير لهذه الآية في هذا المصدر.')}</p>}
-      {!loading&&!contentError&&<AttributionDetails label={isEn ? 'Source' : 'المصدر'}><p className="qm-muted qm-attribution">{attributionLabel(TAFSIRS.find(t=>t.id===tafsirId)?.name??(isEn ? 'Tafsir' : 'التفسير'), undefined, isEn)}</p></AttributionDetails>}</>}
+      {topic==='tafsir'&&<>
+      <div className="qm-study-tools">
+        <label className="qm-field">{isEn ? 'Tafsir' : 'التفسير'}
+          <select aria-label={isEn ? 'Tafsir' : 'التفسير'} value={tafsirId} onChange={e=>setTafsirId(Number(e.target.value))}>{TAFSIRS.map(t=><option key={t.id} value={t.id}>{t.name}</option>)}</select>
+        </label>
+        <div className="qm-font-ctl" role="group" aria-label={isEn ? 'Tafsir text size' : 'حجم خط التفسير'}>
+          <span className="qm-font-ctl-label">{isEn ? 'Text size' : 'حجم الخط'}</span>
+          <div className="qm-font-ctl-row">
+            <button type="button" onClick={() => changeFontStep(-1)} disabled={fontStep <= 0} aria-label={isEn ? 'Decrease Tafsir text size' : 'تصغير خط التفسير'}>أ−</button>
+            <span className="qm-font-ctl-val" aria-live="polite">{toLatinDigits(TAFSIR_FONT_PERCENTS[fontStep])}%</span>
+            <button type="button" onClick={() => changeFontStep(1)} disabled={fontStep >= TAFSIR_FONT_PERCENTS.length - 1} aria-label={isEn ? 'Increase Tafsir text size' : 'تكبير خط التفسير'}>أ+</button>
+          </div>
+        </div>
+      </div>
+      {tafsirId !== MUYASSAR_TAFSIR_ID && (summaryLoading || summary || summaryError) && (
+        <section className="qm-tafsir-summary" aria-label={isEn ? 'Brief summary from Al-Muyassar' : 'خلاصة مختصرة من التفسير الميسر'}>
+          <h4>{isEn ? 'Brief Summary — Al-Muyassar' : 'خلاصة مختصرة — التفسير الميسر'}</h4>
+          {summaryLoading ? <p role="status">{isEn ? 'Loading summary…' : 'جارٍ تحميل الخلاصة…'}</p>
+            : summaryError ? <p className="qm-muted">{isEn ? 'Unable to load the summary.' : 'تعذر تحميل الخلاصة.'} <button type="button" onClick={() => setRetry(v => v + 1)}>{isEn ? 'Retry' : 'إعادة المحاولة'}</button></p>
+            : <p className="qm-sheet-body" dir="auto" style={{fontSize: tafsirFontSize}}>{summary}</p>}
+        </section>
+      )}
+      {loading?<p role="status">{isEn ? 'Loading…' : 'جارٍ التحميل…'}</p>:contentError?<p className="qm-sheet-body">{isEn ? 'Unable to load Tafsir. Check your connection.' : 'تعذر جلب التفسير. تحقق من الاتصال.'}</p>:<p className="qm-sheet-body" dir="auto" style={{fontSize: tafsirFontSize}}>{tafsir??(isEn ? 'No Tafsir available for this Ayah in this source.' : 'لا يوجد تفسير لهذه الآية في هذا المصدر.')}</p>}
+      {!loading&&!contentError&&<AttributionDetails label={isEn ? 'Source' : 'المصدر'}><p className="qm-muted qm-attribution">{attributionLabel(TAFSIRS.find(t=>t.id===tafsirId)?.name??(isEn ? 'Tafsir' : 'التفسير'), undefined, isEn)}</p></AttributionDetails>}
+      {asbab && (
+        <section className="qm-asbab" aria-label={isEn ? 'Reasons of Revelation' : 'أسباب النزول'}>
+          <h4>{isEn ? 'Reasons of Revelation' : 'أسباب النزول'}</h4>
+          <p className="qm-sheet-body" dir="rtl" lang="ar" style={{fontSize: tafsirFontSize}}>{asbab}</p>
+          <AttributionDetails label={isEn ? 'Source' : 'المصدر'}>
+            <p className="qm-muted qm-attribution">{isEn ? 'Reasons of Revelation — Tafsir Center for Quranic Studies (tafsir.net), embedded on device, CC BY 4.0 License, formatting adapted.' : `${ASBAB_ATTRIBUTION}، ${ASBAB_PROVIDER}`}</p>
+            <p className="qm-muted qm-attribution"><a href="https://tafsir.net" target="_blank" rel="noopener noreferrer">tafsir.net</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">{isEn ? 'CC BY 4.0 License' : 'رخصة CC BY 4.0'}</a></p>
+          </AttributionDetails>
+        </section>
+      )}
+      </>}
       {topic==='translation'&&<><label className="qm-field">{isEn ? 'Translation' : 'الترجمة'}
         <select aria-label={isEn ? 'Translation' : 'الترجمة'} value={translationId} onChange={e=>setTranslationId(Number(e.target.value))}>{TRANSLATIONS.map(t=><option key={t.id} value={t.id}>{t.name}</option>)}</select>
       </label>

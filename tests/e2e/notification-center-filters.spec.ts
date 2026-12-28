@@ -10,7 +10,13 @@ const rows=[
 
 test.describe('notification center: category and unread filters', () => {
   test.beforeEach(async ({page}) => {
-    await page.addInitScript(([k,v]) => { if(!localStorage.getItem(k)) localStorage.setItem(k,v); },[KEY,JSON.stringify(rows)] as const);
+    await page.addInitScript(([k,v]) => {
+      // Mark the device as already migrated so the one-time clean-slate sweep keeps the fixture.
+      localStorage.setItem('seed_cleanup_v1_done','true');
+      localStorage.setItem('seed_cleanup_tracks_v2_done','true');
+      localStorage.setItem('clean_slate_v3_done','true');
+      if(!localStorage.getItem(k)) localStorage.setItem(k,v);
+    },[KEY,JSON.stringify(rows)] as const);
     await page.goto('/');
     await page.locator('button[aria-label*="الإشعارات"],button[aria-label*="إشعار"]').first().click();
   });

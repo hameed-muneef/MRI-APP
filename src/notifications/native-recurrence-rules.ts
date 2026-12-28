@@ -24,6 +24,12 @@ export interface NativeRecurrenceRule {
   /** YYYY-MM-DD or null. */
   start: string | null;
   end: string | null;
+  /**
+   * Always false: quiet hours must never delete an occurrence. The app itself plans every occurrence inside
+   * its window already deferred past the window (buildNativeReminderPayloads), and the device-generated tail
+   * past that window is planned at its nominal time rather than dropped. NativeReminderRules.java still
+   * understands the quiet fields; we just stop asking it to suppress.
+   */
   quietOn: boolean;
   quietStart: string;
   quietEnd: string;
@@ -61,7 +67,7 @@ export function buildNativeRecurrenceRules(
     if (r.id === 'quran-mastery-daily-review') continue;
     if (!r.enabled) continue;
     if (r.recurrence !== 'daily' && r.recurrence !== 'weekly') continue;
-    if (!isReminderAllowed(r, { ...prefs, quiet_hours: { ...prefs.quiet_hours, enabled: false } }, now)) continue;
+    if (!isReminderAllowed(r, prefs, now)) continue;
     const baseMs = new Date(r.scheduled_at).getTime();
     if (Number.isNaN(baseMs)) continue;
     const cfg = r.recurrence_config ?? {};
@@ -84,7 +90,7 @@ export function buildNativeRecurrenceRules(
       baseMs,
       start,
       end,
-      quietOn: Boolean(prefs.quiet_hours?.enabled),
+      quietOn: false,
       quietStart: prefs.quiet_hours?.start ?? '',
       quietEnd: prefs.quiet_hours?.end ?? '',
       snoozeMs: Number.isNaN(snooze) ? 0 : snooze,

@@ -345,6 +345,361 @@ html[data-theme="dark"] .tracks-bridge-more-btn:hover {
   background: rgba(126, 208, 184, 0.18);
 }
 
+/* Completed-all-tracks calm summary state */
+.tracks-bridge-card.is-all-logged {
+  gap: 10px;
+  background: linear-gradient(180deg, #F5FBF8 0%, #FFFFFF 100%);
+  border-color: rgba(14, 107, 80, 0.22);
+}
+
+.tracks-bridge-icon.is-complete {
+  background: rgba(14, 107, 80, 0.14);
+  color: #0E6B50;
+}
+
+.tracks-bridge-done-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.tracks-bridge-card .tracks-bridge-done-link,
+.tracks-bridge-card .tracks-bridge-done-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 42px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, transform 110ms ease;
+}
+
+.tracks-bridge-card .tracks-bridge-done-link:active,
+.tracks-bridge-card .tracks-bridge-done-toggle:active {
+  transform: scale(0.98);
+}
+
+html[data-theme="light"] #root .app main.main .tracks-bridge-card .tracks-bridge-done-link,
+.tracks-bridge-card .tracks-bridge-done-link {
+  border: 1px solid rgba(14, 107, 80, 0.24);
+  background: rgba(14, 107, 80, 0.08);
+  color: #0E6B50;
+}
+
+html[data-theme="light"] #root .app main.main .tracks-bridge-card .tracks-bridge-done-link:hover,
+.tracks-bridge-card .tracks-bridge-done-link:hover {
+  background: rgba(14, 107, 80, 0.14);
+}
+
+html[data-theme="light"] #root .app main.main .tracks-bridge-card .tracks-bridge-done-toggle,
+.tracks-bridge-card .tracks-bridge-done-toggle {
+  border: 1px solid rgba(27, 90, 138, 0.18);
+  background: #F2F8FC;
+  color: #1B5A8A;
+}
+
+html[data-theme="light"] #root .app main.main .tracks-bridge-card .tracks-bridge-done-toggle:hover,
+.tracks-bridge-card .tracks-bridge-done-toggle:hover {
+  background: #E5F1FA;
+}
+
+/* Collapsible logged-today section (partial completion) */
+.tracks-bridge-logged-section {
+  display: grid;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border-subtle, rgba(16, 48, 42, 0.08));
+}
+
+html[data-theme="light"] #root .app main.main .tracks-bridge-card .tracks-bridge-logged-toggle,
+.tracks-bridge-card .tracks-bridge-logged-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  min-height: 42px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(14, 107, 80, 0.16);
+  background: #F4FAF7;
+  color: #0E6B50;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+html[data-theme="light"] #root .app main.main .tracks-bridge-card .tracks-bridge-logged-toggle:hover,
+.tracks-bridge-card .tracks-bridge-logged-toggle:hover {
+  background: #E8F5EE;
+}
+
+.tracks-bridge-logged-toggle-lead,
+.tracks-bridge-logged-toggle-tail {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.tracks-bridge-logged-toggle-tail {
+  font-size: 12px;
+  font-weight: 600;
+  color: #1B5A8A;
+}
+
+/* Logged tracks compact drawer list */
+.tracks-bridge-logged-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0;
+  border-top: 1px solid var(--border-subtle, rgba(16, 48, 42, 0.08));
+}
+
+.tracks-bridge-logged-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border-subtle, rgba(16, 48, 42, 0.07));
+}
+
+.tracks-bridge-logged-item:last-child {
+  border-bottom: 0;
+  padding-bottom: 2px;
+}
+
+.tracks-bridge-logged-main {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  flex: 1;
+}
+
+.tracks-bridge-logged-mark {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.tracks-bridge-logged-mark.is-done {
+  background: rgba(14, 107, 80, 0.14);
+  color: #0E6B50;
+}
+
+.tracks-bridge-logged-mark.is-repented {
+  background: rgba(221, 164, 49, 0.18);
+  color: #8A5C05;
+}
+
+.tracks-bridge-logged-text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.tracks-bridge-logged-title {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--text-primary, #172724);
+  overflow-wrap: anywhere;
+}
+
+.tracks-bridge-logged-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  color: var(--text-muted, #576a65);
+  font-variant-numeric: tabular-nums;
+}
+
+.tracks-bridge-logged-status.is-done {
+  color: #0E6B50;
+  font-weight: 700;
+}
+
+.tracks-bridge-logged-status.is-repented {
+  color: #8A5C05;
+  font-weight: 700;
+}
+
+.tracks-bridge-logged-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+html[data-theme="light"] #root .app main.main .tracks-bridge-card .tracks-bridge-days-btn,
+html[data-theme="light"] #root .app main.main .tracks-bridge-card .tracks-bridge-undo-btn,
+.tracks-bridge-card .tracks-bridge-days-btn,
+.tracks-bridge-card .tracks-bridge-undo-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 36px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(27, 90, 138, 0.18);
+  background: #F2F8FC;
+  color: #1B5A8A;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+html[data-theme="light"] #root .app main.main .tracks-bridge-card .tracks-bridge-undo-btn,
+.tracks-bridge-card .tracks-bridge-undo-btn {
+  border-color: rgba(16, 48, 42, 0.16);
+  background: transparent;
+  color: var(--text-primary, #172724);
+}
+
+html[data-theme="light"] #root .app main.main .tracks-bridge-card .tracks-bridge-days-btn:hover,
+.tracks-bridge-card .tracks-bridge-days-btn:hover {
+  background: #E3F0FA;
+}
+
+html[data-theme="light"] #root .app main.main .tracks-bridge-card .tracks-bridge-undo-btn:hover,
+.tracks-bridge-card .tracks-bridge-undo-btn:hover {
+  background: rgba(16, 48, 42, 0.06);
+}
+
+/* Dark theme parity for completed & logged-today drawer */
+html[data-theme="dark"] .tracks-bridge-card.is-all-logged {
+  background: linear-gradient(180deg, #162B27 0%, #142322 100%);
+  border-color: rgba(126, 208, 184, 0.26);
+}
+
+html[data-theme="dark"] .tracks-bridge-icon.is-complete {
+  background: rgba(126, 208, 184, 0.18);
+  color: #7ED0B8;
+}
+
+html[data-theme="dark"] #root .app main.main .tracks-bridge-card .tracks-bridge-done-link,
+html[data-theme="dark"] .tracks-bridge-card .tracks-bridge-done-link {
+  border-color: rgba(126, 208, 184, 0.28);
+  background: rgba(126, 208, 184, 0.12);
+  color: #7ED0B8;
+}
+
+html[data-theme="dark"] #root .app main.main .tracks-bridge-card .tracks-bridge-done-link:hover,
+html[data-theme="dark"] .tracks-bridge-card .tracks-bridge-done-link:hover {
+  background: rgba(126, 208, 184, 0.2);
+}
+
+html[data-theme="dark"] #root .app main.main .tracks-bridge-card .tracks-bridge-done-toggle,
+html[data-theme="dark"] .tracks-bridge-card .tracks-bridge-done-toggle {
+  border-color: rgba(238, 243, 248, 0.16);
+  background: #1A2B2E;
+  color: #EEF3F8;
+}
+
+html[data-theme="dark"] #root .app main.main .tracks-bridge-card .tracks-bridge-done-toggle:hover,
+html[data-theme="dark"] .tracks-bridge-card .tracks-bridge-done-toggle:hover {
+  background: #22383C;
+}
+
+html[data-theme="dark"] .tracks-bridge-logged-section,
+html[data-theme="dark"] .tracks-bridge-logged-list {
+  border-top-color: rgba(238, 243, 248, 0.08);
+}
+
+html[data-theme="dark"] #root .app main.main .tracks-bridge-card .tracks-bridge-logged-toggle,
+html[data-theme="dark"] .tracks-bridge-card .tracks-bridge-logged-toggle {
+  border-color: rgba(126, 208, 184, 0.22);
+  background: rgba(126, 208, 184, 0.09);
+  color: #7ED0B8;
+}
+
+html[data-theme="dark"] #root .app main.main .tracks-bridge-card .tracks-bridge-logged-toggle:hover,
+html[data-theme="dark"] .tracks-bridge-card .tracks-bridge-logged-toggle:hover {
+  background: rgba(126, 208, 184, 0.16);
+}
+
+html[data-theme="dark"] .tracks-bridge-logged-toggle-tail {
+  color: #A9D4F5;
+}
+
+html[data-theme="dark"] .tracks-bridge-logged-item {
+  border-bottom-color: rgba(238, 243, 248, 0.08);
+}
+
+html[data-theme="dark"] .tracks-bridge-logged-mark.is-done {
+  background: rgba(126, 208, 184, 0.16);
+  color: #7ED0B8;
+}
+
+html[data-theme="dark"] .tracks-bridge-logged-mark.is-repented {
+  background: rgba(240, 201, 100, 0.16);
+  color: #F0C964;
+}
+
+html[data-theme="dark"] .tracks-bridge-logged-title {
+  color: #EEF3F8;
+}
+
+html[data-theme="dark"] .tracks-bridge-logged-meta {
+  color: #A9B7C6;
+}
+
+html[data-theme="dark"] .tracks-bridge-logged-status.is-done {
+  color: #7ED0B8;
+}
+
+html[data-theme="dark"] .tracks-bridge-logged-status.is-repented {
+  color: #F0C964;
+}
+
+html[data-theme="dark"] #root .app main.main .tracks-bridge-card .tracks-bridge-days-btn,
+html[data-theme="dark"] .tracks-bridge-card .tracks-bridge-days-btn {
+  border-color: rgba(132, 194, 248, 0.24);
+  background: rgba(132, 194, 248, 0.1);
+  color: #84C2F8;
+}
+
+html[data-theme="dark"] #root .app main.main .tracks-bridge-card .tracks-bridge-undo-btn,
+html[data-theme="dark"] .tracks-bridge-card .tracks-bridge-undo-btn {
+  border-color: rgba(238, 243, 248, 0.16);
+  background: #1A2B2E;
+  color: #EEF3F8;
+}
+
+html[data-theme="dark"] #root .app main.main .tracks-bridge-card .tracks-bridge-days-btn:hover,
+html[data-theme="dark"] .tracks-bridge-card .tracks-bridge-days-btn:hover {
+  background: rgba(132, 194, 248, 0.18);
+}
+
+html[data-theme="dark"] #root .app main.main .tracks-bridge-card .tracks-bridge-undo-btn:hover,
+html[data-theme="dark"] .tracks-bridge-card .tracks-bridge-undo-btn:hover {
+  background: #243A3E;
+}
+
 @media (max-width: 340px) {
   .tracks-bridge-card {
     padding: 13px 12px;
@@ -357,5 +712,14 @@ html[data-theme="dark"] .tracks-bridge-more-btn:hover {
   .tracks-bridge-card .tracks-bridge-btn {
     padding: 8px 8px;
     font-size: 12.5px;
+  }
+
+  .tracks-bridge-logged-item {
+    flex-wrap: wrap;
+  }
+
+  .tracks-bridge-logged-actions {
+    width: 100%;
+    justify-content: flex-end;
   }
 }
