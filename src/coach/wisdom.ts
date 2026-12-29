@@ -5,6 +5,7 @@ import { EXTRA_WISDOM_ENTRIES } from './wisdom-extra';
 import { WISDOM_PACK_1 } from './wisdom-pack-1';
 import { WISDOM_PACK_2 } from './wisdom-pack-2';
 import { WISDOM_PACK_3 } from './wisdom-pack-3';
+import { WISDOM_PACK_4 } from './wisdom-pack-4';
 
 export type WisdomCategory =
   | 'slacking'
@@ -2083,6 +2084,7 @@ export const WISDOM_LIBRARY: readonly WisdomEntry[] = [
   ...WISDOM_PACK_1,
   ...WISDOM_PACK_2,
   ...WISDOM_PACK_3,
+  ...WISDOM_PACK_4,
 ];
 
 const LAUNCH_COUNTER_KEY = 'rb.coach.launchCount.v1';
@@ -2135,7 +2137,7 @@ function stableHash(seed: string): number {
 
 /**
  * Intelligent context-aware wisdom selection:
- * 1. Filters to the active coach category (112 verified entries per category, 1,008 total).
+ * 1. Filters to the active coach category (132 verified entries per category, 1,188 total).
  * 2. Excludes recently displayed IDs (`excludeIds` / `wisdomHistory`) so quotes never repeat back-to-back.
  * 3. Scores remaining entries by contextual tag relevance (time of day, prayer phase, overdue/comeback,
  *    specific Islamic season like Friday/Ramadan/Fasting/Dhul-Hijjah, Muhasabah, intention, etc.).

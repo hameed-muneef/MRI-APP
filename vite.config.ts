@@ -103,6 +103,7 @@ export default defineConfig({
           if (id.includes('/src/coach/wisdom-pack-1')) return 'smart-coach-wisdom-1';
           if (id.includes('/src/coach/wisdom-pack-2')) return 'smart-coach-wisdom-2';
           if (id.includes('/src/coach/wisdom-pack-3')) return 'smart-coach-wisdom-3';
+          if (id.includes('/src/coach/wisdom-pack-4')) return 'smart-coach-wisdom-4';
           if (id.includes('/src/coach/')) return 'smart-coach';
           if (!id.includes('node_modules')) return;
           if (id.includes('react-dom') || id.includes('/react/')) return 'vendor-react';

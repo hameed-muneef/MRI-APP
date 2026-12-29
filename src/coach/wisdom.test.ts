@@ -21,8 +21,8 @@ const ALL_CATEGORIES: WisdomCategory[] = [
 ];
 
 describe('WISDOM_LIBRARY & contextual Smart Coach selection', () => {
-  it('contains 1,008 authenticated bilingual entries evenly balanced across all 9 categories', () => {
-    expect(WISDOM_LIBRARY.length).toBe(1008);
+  it('contains 1,188 authenticated bilingual entries evenly balanced across all 9 categories', () => {
+    expect(WISDOM_LIBRARY.length).toBe(1188);
 
     const seenIds = new Set<string>();
     const seenArTexts = new Set<string>();
@@ -54,7 +54,7 @@ describe('WISDOM_LIBRARY & contextual Smart Coach selection', () => {
 
     for (const cat of ALL_CATEGORIES) {
       const count = WISDOM_LIBRARY.filter((e) => e.category === cat).length;
-      expect(count).toBe(112);
+      expect(count).toBe(132);
     }
   });
 
