@@ -824,3 +824,18 @@
   - توحيد متغيرات إطارات الكروت (`--mt-card-border`, `--rb-border-card`, `--hm-border`, `--border-default`) على أزرق ياقوتي متناغم مع الهيدر (`#8CBCE0` في النهاري و`rgba(114, 184, 246, 0.36)` في الليلي) عبر `master-theme.css`, `palette-cool.css`, `home-calm.css`, `home-azkar.css`, و`azkar-enhanced.css` مع صفر قواعد `!important` جديدة.
 - **التحقق**: `npm run check:css` (`3199` بدون أي زيادة)، `npm run build && npm run check:bundle`، وفحص Playwright البصري على `390×844` في الوضعين النهاري والليلي للرئيسية والمسارات والأذكار.
 
+### WISDOM-PROPHETIC-AUDIT-FIX — تدقيق وتصحيح نصوص وأسانيد الأحاديث النبوية في نافذة «حكمة اليوم» (2026-12-29)
+- **التحديث**:
+  - تدقيق جميع المدخلات النبوية الـ54 الظاهرة في نافذة الافتتاح (`planning`, `peak`, `reflection`, `season`) وتصحيح 30 مدخلًا في `src/coach/wisdom.ts` (8) و`src/coach/wisdom-extra.ts` (22):
+    - **إعادة النص إلى لفظه الثابت**: إزالة الإضافات التفسيرية من داخل الاقتباس وضبط النصوص وفق المصادر (`peak-x-1` مسلم 657، `peak-x-6` مسلم 1163، `season-x-1` مسلم 854، `season-x-2` مسلم 408، `season-x-5` الترمذي 3513/ابن ماجه 3850، `season-x-8` البخاري 1896/مسلم 1152، `season-x-9` أحمد 5446، `season-x-10` الترمذي 3585، `season-x-13` مسلم 1163، `season-x-15` أبو داود 345/الترمذي 496، `planning-x-1` الترمذي 2317، `planning-x-2` ابن ماجه 925، `reflection-x-4` مسلم 2723، `reflection-x-10` البخاري 6306، `reflection-x-14` البخاري 7488/مسلم 2710، `reflection-x-18` البخاري 6318/مسلم 2727، `season-hadith-friday` أبو داود 1531/ابن ماجه 1085، `season-hadith-fasting-shield` البخاري 1894/مسلم 1151، `planning-hadith-istikhara-tawakkul` ابن ماجه 4106).
+    - **استبدال الروايات الضعيفة أو غير الثابتة بنصوص أثبت تناسب التصنيف**: `reflection-x-8` → ابن ماجه 4216 «كل مخموم القلب صدوق اللسان…» (صحيح)، `reflection-hadith-kayyis` → مسلم 2564b «إن الله لا ينظر إلى أجسادكم…»، `season-x-7` → أبو داود 2357 دعاء الإفطار (حسن)، `reflection-x-20` → مسلم 2759 «إن الله يبسط يده بالليل…» (مع منع تكراره مع `weekly-hadith-taqwa`).
+    - **توثيق درجة الحديث عند الاختلاف**: إضافة بيان الحكم في `bookAr`/`bookEn` للمدخلات المتفق على حسنها أو المختلف فيها (`peak-x-2`, `peak-x-13`, `season-hadith-kahf`, `season-x-10`, `peak-hadith-bukur`, `planning-hadith-tie-camel`, `planning-hadith-istikhara-tawakkul`) وإبقاء `reflection-hadith-clean-heart` من قصة الصحابي المبشّر بالجنة بلفظ أحمد 12697 الصحيح الإسناد.
+    - **ضبط الصياغة الإنجليزية**: إزالة علامات الاستفهام من `textEn` في `reflection-x-18` لموافقة حارس الجودة، مع الحفاظ على 1008 مدخلًا و112 لكل تصنيف وتفرّد النصوص العربية بعد التطبيع.
+- **الملفات**: `src/coach/wisdom.ts`, `src/coach/wisdom-extra.ts`.
+- **التحقق**:
+  - `npm run lint` (`tsc --noEmit`): ناجح.
+  - `npm run test:unit`: 179 ملف اختبار، 1156 اختبارًا ناجحًا (بما فيها حارس `wisdom.test.ts` للعدد والتفرّد ومنع علامات الاستفهام، و`motivator.test.ts`، و`opening-wisdom-popup.test.tsx`).
+  - `npm test`: 231/231 ناجحة.
+  - `npm run build`، `npm run check:css` (`3199` ضمن خط الأساس `3405`)، و`npm run check:bundle` (جميع ملفات JS ضمن `420 kB`): ناجحة بالكامل.
+- **ملاحظات**: لم تُجرَ تغييرات على الشيفرة الأصلية أو أصول Android، لذا لم يُعَد بناء APK في هذه الدفعة. لم تُدقَّق بعد المدخلات غير النبوية الـ56 في نافذة الافتتاح ويمكن مراجعتها في دفعة تالية.
+
