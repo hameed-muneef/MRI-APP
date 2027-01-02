@@ -67,21 +67,11 @@ export default function usePrayerTimes(enabled: boolean, saved?: PrayerLocation)
     return ()=>{clearInterval(timer);window.removeEventListener('focus',check);document.removeEventListener('visibilitychange',onVis)};
   },[]);
   const savedKey=saved?prayerLocationKey(saved):'';
+  const savedLabelKey=saved?`${saved.name}|${saved.country}`:'';
   const centralKey=centralCoords?`coords:${centralCoords.latitude.toFixed(3)},${centralCoords.longitude.toFixed(3)},${context.zone}`:'';
   useEffect(()=>{
     if(!enabled) return;
     let active=true;
-    const cacheZone=saved?savedKey:(centralKey||context.zone);
-    if(!attempt){
-      const cached=loadPrayerTimesCache({date:context.date,zone:cacheZone});
-      if(cached){
-        setPrayers(cached.times);
-        setStatus(saved?`مواقيت ${saved.name} محفوظة محليًا · ${context.date}`:`مواقيت اليوم محفوظة محليًا · ${context.date} · توقيت الجهاز: ${context.zone}`);
-        setLoading(false);
-        return ()=>{active=false};
-      }
-    }
-    setLoading(true);
     const fail=(message:string)=>{if(active){setStatus(message);setLoading(false)}};
     const store=(times:Record<string,string>,targetCacheZone:string,label:string)=>{
       if(!active)return;
@@ -109,23 +99,37 @@ export default function usePrayerTimes(enabled: boolean, saved?: PrayerLocation)
       }catch{/* fall through to the message below */}
       return false;
     };
-    if(saved){
-      const label=`مواقيت ${saved.name}${saved.country?`، ${saved.country}`:''} · ${context.date} · محسوبة على جهازك`;
-      void computeLocally(saved,savedKey,label).then(ok=>{
+    void (async()=>{
+      const {resolveOfflinePlace}=await import('./lib/place-resolution');
+      if(!active) return;
+      const resolvedCentral=centralCoords?resolveOfflinePlace(centralCoords.latitude,centralCoords.longitude):undefined;
+      const centralZone=resolvedCentral?.timezone??context.zone;
+      const centralCacheZone=centralCoords?`coords:${centralCoords.latitude.toFixed(3)},${centralCoords.longitude.toFixed(3)},${centralZone}`:'';
+      const cacheZone=saved?savedKey:(centralCacheZone||context.zone);
+      if(!attempt){
+        const cached=loadPrayerTimesCache({date:context.date,zone:cacheZone});
+        if(cached){
+          setPrayers(cached.times);
+          setStatus(saved?`مواقيت ${saved.name} محفوظة محليًا · ${context.date}`:`مواقيت اليوم محفوظة محليًا · ${context.date} · التوقيت: ${centralZone}`);
+          setLoading(false);
+          return;
+        }
+      }
+      setLoading(true);
+      if(saved){
+        const label=`مواقيت ${saved.name}${saved.country?`، ${saved.country}`:''} · ${context.date} · محسوبة على جهازك`;
+        const ok=await computeLocally(saved,savedKey,label);
         if(!ok) fail('تعذر حساب المواقيت لهذا الموقع. اختر مدينة أخرى أو أدخل المواقيت يدويًا.');
-      });
-    } else if(centralCoords && !attempt){
-      // نملك إحداثيات صالحة بالفعل من المخزن المركزي: نحسب المواقيت فورًا على الجهاز
-      // دون انتظار مستشعر GPS الذي قد يتأخر داخل المباني.
-      const loc:PrayerLocation={name:'موقعي',country:'',latitude:centralCoords.latitude,longitude:centralCoords.longitude,timezone:context.zone};
-      const label=`مواقيت اليوم حسب موقعك · ${context.date} · توقيت الجهاز: ${context.zone} · محسوبة على جهازك`;
-      void computeLocally(loc,centralKey||context.zone,label).then(ok=>{
+      } else if(centralCoords && !attempt){
+        // نملك إحداثيات صالحة بالفعل من المخزن المركزي: نحسب المواقيت فورًا على الجهاز
+        // دون انتظار مستشعر GPS الذي قد يتأخر داخل المباني، وبالمنطقة الزمنية المحلولة محليًا.
+        const loc=resolvedCentral??{name:'موقعي',country:'',latitude:centralCoords.latitude,longitude:centralCoords.longitude,timezone:context.zone};
+        const label=`مواقيت اليوم حسب موقعك · ${context.date} · التوقيت: ${loc.timezone} · محسوبة على جهازك`;
+        const ok=await computeLocally(loc,centralCacheZone||context.zone,label);
         if(!ok&&active) fail('تعذر حساب المواقيت. ابحث عن مدينتك أدناه أو أدخل المواقيت يدويًا.');
-      });
-    } else {
-      setStatus('جارٍ تحديد موقعك من الجهاز…');
-      const advice='ابحث عن مدينتك أدناه أو أدخل المواقيت يدويًا.';
-      void (async () => {
+      } else {
+        setStatus('جارٍ تحديد موقعك من الجهاز…');
+        const advice='ابحث عن مدينتك أدناه أو أدخل المواقيت يدويًا.';
         // المخزن المركزي: طلب واحد مشترك مع القبلة والمساجد وبقية الأجزاء،
         // ويستخدم الموقع اليدوي المشترك إن اختاره المستخدم.
         const {ensureCentralLocation,getCentralLocationState}=await import('./lib/location-store');
@@ -133,13 +137,14 @@ export default function usePrayerTimes(enabled: boolean, saved?: PrayerLocation)
         if(!active) return;
         const coords=res.ok?res.coords:getCentralLocationState().coords;
         if(!coords){ fail(`${res.ok?'':res.message} ${advice}`.trim()); return; }
-        const loc:PrayerLocation={name:'موقعي',country:'',latitude:coords.latitude,longitude:coords.longitude,timezone:context.zone};
-        const targetZone=`coords:${coords.latitude.toFixed(3)},${coords.longitude.toFixed(3)},${context.zone}`;
-        const label=`مواقيت اليوم حسب موقعك · ${context.date} · توقيت الجهاز: ${context.zone} · محسوبة على جهازك`;
-        void computeLocally(loc,targetZone,label).then(ok=>{ if(!ok&&active) fail(`تعذر حساب المواقيت. ${advice}`); });
-      })();
-    }
+        const loc=resolveOfflinePlace(coords.latitude,coords.longitude)??{name:'موقعي',country:'',latitude:coords.latitude,longitude:coords.longitude,timezone:context.zone};
+        const targetZone=`coords:${coords.latitude.toFixed(3)},${coords.longitude.toFixed(3)},${loc.timezone}`;
+        const label=`مواقيت اليوم حسب موقعك · ${context.date} · التوقيت: ${loc.timezone} · محسوبة على جهازك`;
+        const ok=await computeLocally(loc,targetZone,label);
+        if(!ok&&active) fail(`تعذر حساب المواقيت. ${advice}`);
+      }
+    })().catch(()=>{if(active)fail('تعذر حساب المواقيت. ابحث عن مدينتك أدناه أو أدخل المواقيت يدويًا.')});
     return ()=>{active=false};
-  },[enabled,context,attempt,savedKey,centralKey]);
+  },[enabled,context,attempt,savedKey,savedLabelKey,centralKey]);
   return {prayers,status,loading,refresh:()=>setAttempt(value=>value+1)};
 }

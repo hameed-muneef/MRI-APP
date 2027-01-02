@@ -59,6 +59,7 @@ import {stopNativeAdhan} from '../../lib/settings-opener';
 import {clearManualLocation, refreshDeviceLocation, setManualLocation} from '../../lib/location-store';
 import {openDeviceLocationSourceSettings, openLocationSettings} from '../../lib/device-location';
 import {resolveApproximateWebLocation, shouldAutoFallbackOnWeb} from '../../lib/approx-location';
+import {resolveOfflinePlace} from '../../lib/place-resolution';
 import {useLocale} from '../../i18n/locale';
 import {adhanLabel} from '../../i18n/display-names';
 import {localizeLocationMessage} from '../../i18n/location-messages';
@@ -430,15 +431,14 @@ export default function PrayerNotifications({
         );
         return;
       }
-      const next = sanitizePrayerLocation({
-        name: isEn ? 'Current Location' : 'موقعي الحالي',
-        country: '',
-        latitude: res.coords.latitude,
-        longitude: res.coords.longitude,
-        timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-        method: prayerLocation?.method,
-        school: prayerLocation?.school,
-        highLatitude: prayerLocation?.highLatitude,
+      const next = resolveOfflinePlace(res.coords.latitude, res.coords.longitude, {
+        isEn,
+        origin: 'device',
+        prefs: {
+          method: prayerLocation?.method,
+          school: prayerLocation?.school,
+          highLatitude: prayerLocation?.highLatitude,
+        },
       });
       if (next) {
         onPrayerLocation(next);

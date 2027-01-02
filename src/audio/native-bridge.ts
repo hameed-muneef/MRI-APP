@@ -1,6 +1,8 @@
 import { Capacitor, registerPlugin, type PluginListenerHandle } from '@capacitor/core';
 import type { AudioCategory, AudioStatus, AudioTrack } from './types';
 
+export type NativeSleepTimerMode = 'off' | 'timed' | 'end-of-track';
+
 export interface NativeAudioStateSnapshot {
   completedTrackId?: string;
   status: AudioStatus;
@@ -44,7 +46,11 @@ export interface BackgroundAudioPluginInterface {
   previous(): Promise<void>;
   seekTo(options: { positionSec: number }): Promise<void>;
   getState(): Promise<NativeAudioStateSnapshot>;
-  setSleepTimer(options: { minutes: number }): Promise<{ minutes: number }>;
+  setSleepTimer(options: {
+    minutes: number;
+    mode?: NativeSleepTimerMode;
+    fadeOut?: boolean;
+  }): Promise<{ minutes: number }>;
   /** شاشة التشخيص — حالة المشغل (volume, status, error). */
   diagnosticInfo(): Promise<NativeAudioStateSnapshot & {volumeL?: number; volumeR?: number; hasFocus?: boolean; prepared?: boolean; audioVolumeMusic?: number; audioVolumeMaxMusic?: number; audioVolumeWeb?: number; error?: string | null; currentTrack: NativeAudioStateSnapshot['currentTrack']}>;
   /** إرسال إشعار تجريبي للأذان (مع دعم اختيار المؤذن والتشغيل الفوري/الكامل). */

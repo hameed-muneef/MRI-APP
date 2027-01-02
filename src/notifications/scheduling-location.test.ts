@@ -16,6 +16,11 @@ describe('scheduling location for native adhan', () => {
     const alarms = buildNativeAdhanAlarmInputs({location: loc!, prefs: DEFAULT_NOTIFICATION_PREFERENCE, now: new Date('2026-11-25T08:00:00Z')});
     expect(alarms.length).toBeGreaterThan(30);
   });
+  it('derives the timezone from resolved coordinates when no zone override is passed', () => {
+    setManualLocation(13.58, 44.02, 'تعز');
+    const loc = resolveSchedulingLocation(undefined);
+    expect(loc).toMatchObject({timezone: 'Asia/Aden', latitude: 13.58, longitude: 44.02});
+  });
   it('prefers a saved city', () => {
     setManualLocation(1, 1, 'x');
     const saved = {name: 'القاهرة', country: 'EG', latitude: 30, longitude: 31, timezone: 'Africa/Cairo'};

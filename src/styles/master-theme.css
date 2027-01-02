@@ -375,6 +375,18 @@ html:root:root:root:root:root[data-theme] #root .app main.main :is(select, input
   outline-offset: 1px;
 }
 
+/* Search containers provide the only focus frame. Never draw a second frame on
+   the nested input itself. */
+html:root:root:root:root:root[data-theme] #root .app main.main
+  :is(.azk-search-box, .quran-search label, .quran-hadith-search label, .hdl-search-main,
+      .hdl-chapter-search, .goal-search, .reciters-search-box, .country-selector-search,
+      .country-selector-control, .admin-users-search > div)
+  :is(input, textarea):focus-visible {
+  outline: none !important;
+  outline-offset: 0 !important;
+  box-shadow: none !important;
+}
+
 html:root:root:root:root:root[data-theme] #root .app main.main textarea {
   resize: none;
 }

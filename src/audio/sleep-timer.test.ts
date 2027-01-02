@@ -126,6 +126,154 @@ describe('BackgroundAudioEngine sleep timer', () => {
     expect(backgroundAudio.getState().sleepTimer?.mode).toBe('off');
     expect(backgroundAudio.getState().sleepTimer?.remainingSec).toBe(0);
   });
+
+  it('arms a timer chosen before playback and starts its countdown when playback begins', async () => {
+    await backgroundAudio.setSleepTimer(1, {fadeOut: true});
+    expect(backgroundAudio.getState().sleepTimer).toMatchObject({
+      mode: 'timed',
+      endsAt: null,
+      remainingSec: 60,
+      presetMinutes: 1,
+    });
+
+    // الانتظار قبل التشغيل لا يستهلك المؤقّت ولا يلغيه.
+    await vi.advanceTimersByTimeAsync(120_000);
+    expect(backgroundAudio.getState().sleepTimer).toMatchObject({
+      mode: 'timed',
+      endsAt: null,
+      remainingSec: 60,
+    });
+
+    await backgroundAudio.playQueue(TRACKS, 0, 'quran');
+    expect(backgroundAudio.getState().sleepTimer?.endsAt).not.toBeNull();
+    expect(backgroundAudio.getState().sleepTimer?.remainingSec).toBe(60);
+
+    await vi.advanceTimersByTimeAsync(55_000);
+    const audioEl = (backgroundAudio as unknown as {audioEl: {volume: number}}).audioEl;
+    expect(backgroundAudio.getState().sleepTimer?.remainingSec).toBe(5);
+    expect(audioEl.volume).toBeLessThan(0.8);
+
+    await vi.advanceTimersByTimeAsync(5_500);
+    expect(backgroundAudio.getState().status).toBe('paused');
+    expect(backgroundAudio.getState().sleepTimer?.mode).toBe('off');
+    expect(audioEl.volume).toBe(1);
+  });
+
+  it('remembers end-of-surah chosen before playback and stops after the first Surah ends', async () => {
+    await backgroundAudio.setSleepTimerEndOfTrack();
+    expect(backgroundAudio.getState().sleepTimer?.mode).toBe('end-of-track');
+
+    await backgroundAudio.playQueue(TRACKS, 0, 'quran');
+    const audioEl = (backgroundAudio as unknown as {audioEl: {dispatchEvent: (e: string) => void}}).audioEl;
+    audioEl.dispatchEvent('ended');
+    await Promise.resolve();
+
+    expect(backgroundAudio.getState().status).toBe('idle');
+    expect(backgroundAudio.getState().currentTrack).toBeNull();
+    expect(backgroundAudio.getState().sleepTimer?.mode).toBe('off');
+  });
+
+  it('extends an armed timer without starting its countdown', async () => {
+    await backgroundAudio.setSleepTimer(10);
+    const result = await backgroundAudio.extendSleepTimer(5);
+    expect(result.minutes).toBe(15);
+    expect(backgroundAudio.getState().sleepTimer).toMatchObject({
+      mode: 'timed',
+      endsAt: null,
+      remainingSec: 900,
+    });
+  });
+
+  it('keeps an armed timer when lazy playback starts', async () => {
+    await backgroundAudio.setSleepTimer(1);
+    const resolve = vi.fn(async (index: number) => ({...TRACKS[0], id: `lazy-${index}`}));
+    await backgroundAudio.playLazy(2, resolve, vi.fn());
+    const timer = backgroundAudio.getState().sleepTimer;
+    expect(timer?.mode).toBe('timed');
+    expect(timer?.endsAt).not.toBeNull();
+    expect(timer?.remainingSec).toBe(60);
+  });
+
+  it('freezes remaining time on pause, restores volume, and resumes the remaining time on play', async () => {
+    await backgroundAudio.playQueue(TRACKS, 0, 'quran');
+    await backgroundAudio.setSleepTimer(1, {fadeOut: true});
+
+    await vi.advanceTimersByTimeAsync(56_000);
+    const audioEl = (backgroundAudio as unknown as {audioEl: {volume: number}}).audioEl;
+    expect(audioEl.volume).toBeLessThan(0.7);
+    expect(backgroundAudio.getState().sleepTimer?.remainingSec).toBe(4);
+
+    await backgroundAudio.pause();
+    const frozen = backgroundAudio.getState().sleepTimer;
+    expect(frozen).toMatchObject({mode: 'timed', endsAt: null, paused: true});
+    expect(frozen?.remainingSec).toBeGreaterThanOrEqual(3);
+    expect(frozen?.remainingSec).toBeLessThanOrEqual(4);
+    expect(audioEl.volume).toBe(1);
+
+    // Time passing while paused must not consume or expire the frozen timer.
+    await vi.advanceTimersByTimeAsync(120_000);
+    expect(backgroundAudio.getState().status).toBe('paused');
+    expect(backgroundAudio.getState().sleepTimer).toMatchObject({
+      mode: 'timed',
+      endsAt: null,
+      paused: true,
+      remainingSec: frozen?.remainingSec,
+    });
+
+    await backgroundAudio.resume();
+    const resumed = backgroundAudio.getState().sleepTimer;
+    expect(resumed?.mode).toBe('timed');
+    expect(resumed?.endsAt).not.toBeNull();
+    expect(resumed?.paused).toBe(false);
+    expect(resumed?.remainingSec).toBe(frozen?.remainingSec);
+
+    await vi.advanceTimersByTimeAsync(10_000);
+    expect(backgroundAudio.getState().status).toBe('paused');
+    expect(backgroundAudio.getState().sleepTimer?.mode).toBe('off');
+    expect(audioEl.volume).toBe(1);
+  });
+
+  it('keeps a newly selected timer frozen while paused and resumes only on play', async () => {
+    await backgroundAudio.playQueue(TRACKS, 0, 'quran');
+    await backgroundAudio.setSleepTimer(1);
+    await vi.advanceTimersByTimeAsync(10_000);
+    await backgroundAudio.pause();
+
+    await backgroundAudio.setSleepTimer(5, {fadeOut: true});
+    expect(backgroundAudio.getState().sleepTimer).toMatchObject({
+      mode: 'timed',
+      endsAt: null,
+      remainingSec: 300,
+      paused: true,
+    });
+
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(backgroundAudio.getState().status).toBe('paused');
+    expect(backgroundAudio.getState().sleepTimer).toMatchObject({
+      mode: 'timed',
+      endsAt: null,
+      remainingSec: 300,
+      paused: true,
+    });
+  });
+
+  it('extends a paused timer without resuming its countdown', async () => {
+    await backgroundAudio.playQueue(TRACKS, 0, 'quran');
+    await backgroundAudio.setSleepTimer(1);
+    await vi.advanceTimersByTimeAsync(10_000);
+    await backgroundAudio.pause();
+    const frozenRemaining = backgroundAudio.getState().sleepTimer?.remainingSec ?? 0;
+
+    const result = await backgroundAudio.extendSleepTimer(5);
+    expect(result.minutes).toBeGreaterThanOrEqual(6);
+    const extended = backgroundAudio.getState().sleepTimer;
+    expect(extended).toMatchObject({mode: 'timed', endsAt: null, paused: true});
+    expect(extended?.remainingSec).toBe(frozenRemaining + 300);
+
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(backgroundAudio.getState().sleepTimer?.remainingSec).toBe(frozenRemaining + 300);
+    expect(backgroundAudio.getState().status).toBe('paused');
+  });
 });
 
 describe('Sleep timer UI formatters', () => {
@@ -140,6 +288,14 @@ describe('Sleep timer UI formatters', () => {
     expect(formatSleepTriggerLabel(undefined, false)).toBe('مؤقّت النوم');
     expect(formatSleepTriggerLabel({mode: 'timed', endsAt: 1, remainingSec: 905, presetMinutes: 15, fadeOut: true}, false))
       .toBe('يتوقف بعد 15:05');
+    expect(formatSleepTriggerLabel({mode: 'timed', endsAt: null, remainingSec: 900, presetMinutes: 15, fadeOut: true}, false))
+      .toBe('يبدأ عند التشغيل · 15:00');
+    expect(formatSleepTriggerLabel({mode: 'timed', endsAt: null, remainingSec: 900, presetMinutes: 15, fadeOut: true}, true))
+      .toBe('Starts on play · 15:00');
+    expect(formatSleepTriggerLabel({mode: 'timed', endsAt: null, remainingSec: 90, presetMinutes: 5, fadeOut: true, paused: true}, false))
+      .toBe('متوقف مؤقتًا · 01:30');
+    expect(formatSleepTriggerLabel({mode: 'timed', endsAt: null, remainingSec: 90, presetMinutes: 5, fadeOut: true, paused: true}, true))
+      .toBe('Paused · 01:30');
     expect(formatSleepTriggerLabel({mode: 'end-of-track', endsAt: null, remainingSec: 0, presetMinutes: null, fadeOut: true}, false))
       .toBe('يتوقف بنهاية السورة');
     expect(formatSleepTriggerLabel({mode: 'end-of-track', endsAt: null, remainingSec: 0, presetMinutes: null, fadeOut: true}, true))

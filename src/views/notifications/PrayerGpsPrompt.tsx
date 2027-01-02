@@ -30,6 +30,7 @@ import {
 } from '../../lib/location-store';
 import {addAppResumeListener} from '../../lib/settings-opener';
 import {QIBLA_CITIES, searchCities} from '../../lib/qibla-cities';
+import {resolveOfflinePlace} from '../../lib/place-resolution';
 import {
   parseGeocodingResults,
   sanitizePrayerLocation,
@@ -189,15 +190,14 @@ export default function PrayerGpsPrompt({
         }
         return;
       }
-      const next = sanitizePrayerLocation({
-        name: isEn ? 'Current Location' : 'موقعي الحالي',
-        country: '',
-        latitude: res.coords.latitude,
-        longitude: res.coords.longitude,
-        timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-        method: currentLocation?.method,
-        school: currentLocation?.school,
-        highLatitude: currentLocation?.highLatitude,
+      const next = resolveOfflinePlace(res.coords.latitude, res.coords.longitude, {
+        isEn,
+        origin: 'device',
+        prefs: {
+          method: currentLocation?.method,
+          school: currentLocation?.school,
+          highLatitude: currentLocation?.highLatitude,
+        },
       });
       if (next) {
         setStatusMsg('');
@@ -270,6 +270,7 @@ export default function PrayerGpsPrompt({
       method: currentLocation?.method,
       school: currentLocation?.school,
       highLatitude: currentLocation?.highLatitude,
+      origin: 'manual',
     });
     if (!next) return;
     const label = next.country

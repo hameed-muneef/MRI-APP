@@ -39,9 +39,7 @@
 .hdl-bar-title small { color: var(--color-muted, #5b6b66); font-size: 11px; }
 .hdl-bar-steps { display: flex; gap: 6px; }
 
-.quran-hadith-list .quran-hadith-text.hdl-clamped { display: -webkit-box; -webkit-line-clamp: 7; -webkit-box-orient: vertical; overflow: hidden; }
 .quran-hadith-list .quran-hadith-text { font-size: 19.5px; line-height: 2.05; }
-.hdl-more { justify-self: start; border: 0; background: transparent; color: var(--color-primary, #1e6b52); font: inherit; font-size: 13px; font-weight: 700; padding: 4px 0; min-height: 36px; cursor: pointer; }
 .hdl-actions { display: flex; gap: 6px; padding-top: 6px; border-top: 1px solid var(--color-border, rgba(0,0,0,.1)); }
 .hdl-actions .hdl-icon { display: inline-grid; place-items: center; width: 44px; min-height: 44px; padding: 0; border-radius: 12px; }
 .hdl-actions .hdl-icon[aria-pressed="true"] { background: var(--color-selected, rgba(30,107,82,.14)); color: var(--color-primary, #1e6b52); }
@@ -52,7 +50,7 @@ html[data-theme="dark"] .hdl-chapter { border-bottom-color: rgba(255,255,255,.12
 html[data-theme="dark"] .hdl-chapter strong { background: rgba(127,210,174,.16); color: #7fd2ae; }
 html[data-theme="dark"] .hdl-chapter small, html[data-theme="dark"] .hdl-bar-title small, html[data-theme="dark"] .hdl-chip small, html[data-theme="dark"] .hdl-chip-group h4, html[data-theme="dark"] .hdl-advanced summary, html[data-theme="dark"] .hdl-empty { color: #b7c6c1; }
 html[data-theme="dark"] .hdl-continue { border-color: #7fd2ae; background: rgba(127,210,174,.12); }
-html[data-theme="dark"] .hdl-continue strong, html[data-theme="dark"] .hdl-more { color: #7fd2ae; }
+html[data-theme="dark"] .hdl-continue strong { color: #7fd2ae; }
 html[data-theme="dark"] .hdl-actions { border-top-color: rgba(255,255,255,.12); }
 html[data-theme="dark"] .hdl-actions .hdl-icon[aria-pressed="true"] { background: rgba(127,210,174,.18); color: #7fd2ae; }
 .quran-hadith-list li[data-hadith] { scroll-margin-top: 140px; }
@@ -76,3 +74,371 @@ html[data-theme="dark"] .hdl-mem-stats strong, html[data-theme="dark"] .hdl-mem-
 html[data-theme="dark"] .hdl-mem-stats span, html[data-theme="dark"] .hdl-mem-masked { color: #b7c6c1; }
 html[data-theme="dark"] .hdl-mem-badge[data-state="needs_revision"] { background: rgba(245, 158, 11, .2); color: #fcd34d; }
 
+/* Refined Hadith Library layout */
+.quran-hadith {
+  max-width: 900px;
+  margin-inline: auto;
+}
+
+.quran-hadith .quran-section-head {
+  margin-bottom: 14px;
+  padding: 4px 2px 0;
+}
+
+.quran-hadith-summary {
+  gap: 7px;
+  margin-top: 12px;
+}
+
+.quran-hadith-summary span {
+  min-height: 34px;
+  padding: 7px 10px;
+  border-radius: 10px;
+  background: rgba(23, 107, 82, 0.07);
+  border: 1px solid rgba(23, 107, 82, 0.10);
+}
+
+.quran-hadith .hdl-search {
+  margin-bottom: 12px;
+  border: 1px solid var(--color-border, rgba(0,0,0,.10));
+  background: var(--surface-raised, #ffffff);
+  box-shadow: 0 8px 22px rgba(27, 62, 78, 0.06);
+  padding: 12px;
+  border-radius: 16px;
+}
+
+.hdl-search-row {
+  direction: rtl;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+}
+
+.hdl-search-main,
+.hdl-chapter-search {
+  min-height: 48px;
+  border: 1.5px solid #AFCBD9 !important;
+  border-radius: 12px;
+  background: var(--surface-raised, #fff);
+  box-shadow: none !important;
+}
+
+.hdl-search-main:focus-within,
+.hdl-chapter-search:focus-within {
+  border-color: var(--color-primary, #1e6b52) !important;
+  box-shadow: 0 0 0 3px rgba(30, 107, 82, 0.10) !important;
+}
+
+.hdl-search-main input,
+.hdl-chapter-search input {
+  outline: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+}
+
+.hdl-search-main input::-webkit-search-cancel-button,
+.hdl-chapter-search input::-webkit-search-cancel-button,
+.hdl-search-main input::-webkit-search-decoration,
+.hdl-chapter-search input::-webkit-search-decoration {
+  appearance: none;
+  display: none;
+}
+
+.hdl-search-row .primary {
+  min-height: 48px;
+  border-radius: 12px;
+  padding-inline: 18px;
+}
+
+.hdl-advanced {
+  padding: 0;
+  border: 0;
+}
+
+.hdl-advanced summary {
+  min-height: 36px;
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 2px;
+  list-style: none;
+}
+
+.hdl-advanced summary::-webkit-details-marker {
+  display: none;
+}
+
+.hdl-advanced-fields {
+  gap: 8px;
+  padding: 8px 0 2px;
+}
+
+.hdl-advanced-fields input {
+  width: 100%;
+  border-radius: 10px;
+  border: 1px solid var(--color-border, rgba(0,0,0,.12));
+  background: var(--surface-raised, #fff);
+  padding: 9px 10px;
+  outline: none;
+}
+
+.quran-hadith .hdl-quick,
+.quran-hadith .hdl-chapters,
+.quran-hadith .quran-hadith-results,
+.quran-hadith .hdl-mem-bar,
+.quran-hadith .hdl-mem-list,
+.quran-hadith .hdl-mem-picker {
+  border-radius: 16px;
+}
+
+.quran-hadith .hdl-quick,
+.quran-hadith .hdl-chapters,
+.quran-hadith .quran-hadith-results,
+.quran-hadith .hdl-mem-bar,
+.quran-hadith .hdl-mem-list,
+.quran-hadith .hdl-mem-picker {
+  border: 1px solid var(--color-border, rgba(0,0,0,.10));
+  background: var(--surface-raised, #ffffff);
+  box-shadow: 0 6px 18px rgba(27, 62, 78, 0.05);
+}
+
+.hdl-chapter-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+}
+
+.hdl-chapter-list li {
+  min-width: 0;
+}
+
+.hdl-chapter {
+  min-height: 58px;
+  height: 100%;
+  padding: 10px 11px;
+  border: 1px solid var(--color-border, rgba(0,0,0,.10));
+  border-radius: 14px;
+  background: var(--surface-raised, #fff);
+  grid-template-columns: 34px minmax(0, 1fr) auto;
+  transition: border-color 150ms ease, background-color 150ms ease, transform 150ms ease;
+}
+
+.hdl-chapter:hover {
+  border-color: var(--color-primary, #1e6b52);
+  background: var(--color-selected, rgba(30,107,82,.05));
+  transform: translateY(-1px);
+}
+
+.hdl-chapter span {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  line-height: 1.45;
+}
+
+.hdl-chapter small {
+  direction: ltr;
+  text-align: end;
+}
+
+.quran-hadith-results-head {
+  min-height: 42px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--color-border, rgba(0,0,0,.08));
+}
+
+.quran-hadith-list {
+  gap: 12px;
+}
+
+.quran-hadith-list li {
+  border-radius: 16px;
+  border-width: 1px;
+  border-inline-start-width: 4px;
+  padding: 16px 18px;
+  box-shadow: 0 8px 20px rgba(24, 54, 48, 0.055);
+}
+
+.quran-hadith-list header {
+  gap: 6px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--color-border, rgba(0,0,0,.07));
+}
+
+.quran-hadith-number {
+  min-height: 30px;
+  padding: 5px 11px;
+  border-radius: 10px;
+  font-size: 12.5px;
+}
+
+.quran-hadith-book-name {
+  min-height: 30px;
+  padding: 5px 11px;
+  border-radius: 10px;
+  font-size: 12px;
+}
+
+.quran-hadith-list .quran-hadith-text {
+  padding: 2px 2px 0;
+}
+
+.hdl-actions {
+  justify-content: flex-start;
+  padding-top: 9px;
+}
+
+.hdl-actions .hdl-icon {
+  width: 42px;
+  min-height: 42px;
+  border-radius: 12px;
+  border: 1px solid var(--color-border, rgba(0,0,0,.10));
+  background: var(--surface-raised, #fff);
+}
+
+.hdl-mem-stats {
+  gap: 8px;
+}
+
+.hdl-mem-stats > div {
+  border-radius: 12px;
+  padding: 10px 8px;
+  background: var(--surface-raised, #fff);
+}
+
+.hdl-mem-card {
+  padding: 14px;
+}
+
+.hdl-mem-controls,
+.hdl-mem-review {
+  gap: 7px;
+}
+
+.hdl-mem-review button {
+  min-height: 42px;
+}
+
+html[data-theme="dark"] .quran-hadith-summary span {
+  background: rgba(127, 210, 174, 0.08);
+  border-color: rgba(127, 210, 174, 0.14);
+}
+
+html[data-theme="dark"] .hdl-search-main,
+html[data-theme="dark"] .hdl-chapter-search,
+html[data-theme="dark"] .hdl-advanced-fields input,
+html[data-theme="dark"] .hdl-chapter {
+  background: #1A2B2E;
+  border-color: rgba(238, 243, 248, 0.20) !important;
+  box-shadow: none;
+}
+
+html[data-theme="dark"] .hdl-search-main:focus-within,
+html[data-theme="dark"] .hdl-chapter-search:focus-within {
+  border-color: #7FAFC1 !important;
+  box-shadow: 0 0 0 3px rgba(127, 175, 193, 0.16) !important;
+}
+
+@media (max-width: 560px) {
+  .quran-hadith {
+    padding-inline: 0;
+  }
+
+  .quran-hadith-summary span {
+    flex: 1 1 calc(50% - 4px);
+  }
+
+  .hdl-search-row {
+    grid-template-columns: minmax(0, 1fr) 72px;
+  }
+
+  .hdl-search-row .primary {
+    padding-inline: 10px;
+  }
+
+  .hdl-advanced-fields {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .hdl-chapter-list {
+    grid-template-columns: 1fr;
+  }
+
+  .hdl-chapter {
+    min-height: 54px;
+  }
+
+  .hdl-chip {
+    max-width: 100%;
+  }
+
+  .hdl-mem-stats strong {
+    font-size: 17px;
+  }
+}
+
+/* Keep a visible outer search frame and prevent global input hardening from
+   flattening it or drawing a second nested border. */
+html:root:root:root #root .app main .quran-hadith .hdl-search-main,
+html:root:root:root #root .app main .quran-hadith .hdl-chapter-search {
+  border: 1.5px solid #AFCBD9 !important;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(27, 62, 78, 0.055) !important;
+  background: var(--surface-raised, #ffffff);
+}
+
+html:root:root:root #root .app main .quran-hadith .hdl-search-main:focus-within,
+html:root:root:root #root .app main .quran-hadith .hdl-chapter-search:focus-within {
+  border-color: var(--color-primary, #1e6b52) !important;
+  box-shadow: 0 0 0 3px rgba(30, 107, 82, 0.10) !important;
+}
+
+html[data-theme="dark"]:root:root:root #root .app main .quran-hadith .hdl-search-main,
+html[data-theme="dark"]:root:root:root #root .app main .quran-hadith .hdl-chapter-search {
+  border-color: rgba(238, 243, 248, 0.22) !important;
+  background: #1A2B2E;
+  box-shadow: none !important;
+}
+
+html[data-theme="dark"]:root:root:root #root .app main .quran-hadith .hdl-search-main:focus-within,
+html[data-theme="dark"]:root:root:root #root .app main .quran-hadith .hdl-chapter-search:focus-within {
+  border-color: #7FAFC1 !important;
+  box-shadow: 0 0 0 3px rgba(127, 175, 193, 0.16) !important;
+}
+
+
+.hdl-disclosure {
+  margin-top: 12px;
+  border-inline-start: 4px solid #C58B2A;
+  background: var(--surface-raised, #fffaf0);
+}
+
+.hdl-disclosure h3 {
+  margin: 0 0 6px;
+  font-size: 15px;
+}
+
+.hdl-disclosure p,
+.hdl-disclosure li {
+  font-size: 13px;
+  line-height: 1.75;
+}
+
+.hdl-disclosure p {
+  margin: 0 0 6px;
+}
+
+.hdl-disclosure ul {
+  margin: 0;
+  padding-inline-start: 20px;
+}
+
+.hdl-source-link {
+  margin: 4px 0 0;
+}
+
+.hdl-source-link a {
+  color: var(--color-primary, #1e6b52);
+  text-decoration: underline;
+}

@@ -678,7 +678,7 @@
 [data-theme="dark"] #root .app .goal-plan-card,
 [data-theme="dark"] #root .app .goal-period-card,
 [data-theme="dark"] #root .app .goal-history,
-[data-theme="dark"] #root .app .goal-search{background:var(--rb-surface-card,#142322);border-color:var(--rb-border-card,rgba(223,184,104,.14));color:var(--rb-text-primary,#F2F6F5)}
+[data-theme="dark"] #root .app .goal-search{--border:var(--rb-border-card,rgba(114,184,246,.36));--primary:#84C2F8;background:var(--rb-surface-card,#142322);border-color:var(--rb-border-card,rgba(223,184,104,.14));color:var(--rb-text-primary,#F2F6F5)}
 [data-theme="dark"] #root .app .goal-plan-card.is-expanded{border-color:var(--rb-border-card-hover,rgba(223,184,104,.34))}
 [data-theme="dark"] #root .app .goal-plan-head p strong,
 [data-theme="dark"] #root .app .goal-summary-count,
@@ -720,6 +720,10 @@
 [data-theme="dark"] #root .app .goal-period-count span{color:var(--rb-text-secondary,#A2B5B2)}
 [data-theme="dark"] #root .app .goal-history-filters button{background:var(--rb-surface-subtle,#1A2B2E);border-color:var(--rb-border-card,rgba(223,184,104,.16));color:var(--rb-text-secondary,#A2B5B2)}
 [data-theme="dark"] #root .app .goal-history-filters button.active{background:var(--rb-nav-active-bg);border-color:transparent;color:#FFFFFF}
+[data-theme="dark"] #root .app .goal-period-empty-summary{background:var(--rb-surface-subtle,#1A2B2E);border-color:var(--rb-border-card,rgba(114,184,246,.36))}
+[data-theme="dark"] #root .app .goal-period-empty-summary svg{color:#7ED0B8}
+[data-theme="dark"] #root .app .goal-period-empty-summary strong{color:var(--rb-text-primary,#F2F6F5)}
+[data-theme="dark"] #root .app .goal-period-empty-summary p{color:var(--rb-text-secondary,#A2B5B2)}
 
 /* ===== مركز المهام ===== */
 [data-theme="dark"] #root .app main[data-section] .today-tasks-view .soft-btn{background:#332C25;border-color:#3A332B;color:#E6EFF5}

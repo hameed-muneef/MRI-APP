@@ -180,6 +180,7 @@ async function fetchIpApproxLocation(
       method: basePrefs?.method,
       school: basePrefs?.school,
       highLatitude: basePrefs?.highLatitude,
+      origin: 'approximate',
     });
     if (!sanitized) return null;
 
@@ -231,6 +232,7 @@ export async function resolveApproximateWebLocation(
     method: basePrefs?.method,
     school: basePrefs?.school,
     highLatitude: basePrefs?.highLatitude,
+    origin: 'approximate',
   });
   if (!sanitized) return null;
 

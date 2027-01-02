@@ -2,7 +2,7 @@ import type {State, Task, Wird} from '../app-state';
 import type {QuranLearningState} from '../quran/types';
 import type {MasteryStateRoot, MasteryPlan} from '../quran-mastery/types';
 import type {ActiveBilQuranPlanState} from '../quran-mastery/bilquran-plans';
-import {goalSteps, type Goal} from '../goal-plan';
+import {goalSteps, type Goal, type GoalStep} from '../goal-plan';
 import {localDay} from '../quran-mastery/planning';
 import {planProgress} from '../quran/learning';
 import {isTaskDone} from '../task-periods';
@@ -16,6 +16,26 @@ function toDayKey(raw: string): string {
   const parsed = new Date(raw);
   if (Number.isNaN(parsed.getTime())) return raw.slice(0, 10);
   return dayKey(parsed);
+}
+
+/** يحوّل مفتاح إنجاز خطوة الهدف إلى يوم فعلي؛ الشهري/السنوي يُنسب لنهاية الفترة أو لليوم إن كانت جارية. */
+function goalStepDoneDate(step: Pick<GoalStep, 'period'>, key: string, today: string): string | null {
+  if (/^\d{4}-\d{2}-\d{2}$/.test(key)) return key;
+  if (step.period === 'monthly' && /^\d{4}-\d{2}$/.test(key)) {
+    const [year, month] = key.split('-').map(Number);
+    if (!Number.isFinite(year) || month < 1 || month > 12) return null;
+    const current = today.slice(0, 7);
+    if (key > current) return null;
+    if (key === current) return today;
+    const lastDay = new Date(year, month, 0).getDate();
+    return `${key}-${String(lastDay).padStart(2, '0')}`;
+  }
+  if (step.period === 'yearly' && /^\d{4}$/.test(key)) {
+    const current = today.slice(0, 4);
+    if (key > current) return null;
+    return key === current ? today : `${key}-12-31`;
+  }
+  return null;
 }
 
 /** هل المهمة تخص هذا اليوم فعلًا (يومية أو مجدولة لتاريخ اليوم)؟ */
@@ -422,8 +442,9 @@ export function domainActiveDays(
     for (const step of goalSteps(goal)) {
       for (const [k, v] of Object.entries(step.done)) {
         if (!v) continue;
-        if (/^\d{4}-\d{2}-\d{2}$/.test(k)) goalDays.add(k);
-        else if (step.period === 'custom' && step.customDate) goalDays.add(step.customDate);
+        const date = goalStepDoneDate(step, k, today);
+        if (date) goalDays.add(date);
+        else if (step.period === 'custom' && step.customDate && /^\d{4}-\d{2}-\d{2}$/.test(step.customDate)) goalDays.add(step.customDate);
       }
     }
   }
@@ -665,16 +686,16 @@ export function buildActivityFeed(
     for (const step of goalSteps(goal)) {
       for (const [k, done] of Object.entries(step.done)) {
         if (!done) continue;
-        if (/^\d{4}-\d{2}-\d{2}$/.test(k) && inRange(k, range)) {
-          push({
-            id: `goalstep:${goal.id}:${step.id}:${k}`,
-            date: k,
-            sortKey: `${k}T16:00:00Z`,
-            domain: 'goals',
-            title: `أنجزت خطوة: ${step.title}`,
-            meta: goal.title,
-          });
-        }
+        const date = goalStepDoneDate(step, k, todayStr);
+        if (!date || !inRange(date, range)) continue;
+        push({
+          id: `goalstep:${goal.id}:${step.id}:${k}`,
+          date,
+          sortKey: `${date}T16:00:00Z`,
+          domain: 'goals',
+          title: `أنجزت خطوة: ${step.title}`,
+          meta: goal.title,
+        });
       }
     }
   }

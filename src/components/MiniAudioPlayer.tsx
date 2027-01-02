@@ -21,6 +21,7 @@ export default function MiniAudioPlayer({ onOpenCategory }: MiniAudioPlayerProps
   const { status, category, queue, currentIndex, currentTrack, currentTime, duration, error, sleepTimer } = useBackgroundAudio();
   const visible = status !== 'idle' && Boolean(currentTrack);
   const sleepActive = Boolean(sleepTimer && sleepTimer.mode !== 'off');
+  const sleepPaused = sleepTimer?.mode === 'timed' && sleepTimer.paused === true;
 
   useEffect(() => {
     document.body.classList.toggle('has-mini-player', visible);
@@ -70,11 +71,15 @@ export default function MiniAudioPlayer({ onOpenCategory }: MiniAudioPlayerProps
           </span>
           {sleepActive && sleepTimer && (
             <span
-              className="mini-audio-sleep"
-              title={isEn ? 'Sleep timer active' : 'مؤقّت النوم مفعّل'}
-              aria-label={sleepTimer.mode === 'timed'
-                ? (isEn ? `Sleep timer: ${formatAudioClock(sleepTimer.remainingSec)} remaining` : `مؤقّت النوم: متبقي ${formatAudioClock(sleepTimer.remainingSec)}`)
-                : (isEn ? 'Stops after current Surah' : 'يتوقف عند نهاية السورة')}
+              className={`mini-audio-sleep${sleepPaused ? ' is-paused' : ''}`}
+              title={sleepPaused
+                ? (isEn ? 'Sleep timer paused' : 'مؤقّت النوم متوقف مؤقتًا')
+                : (isEn ? 'Sleep timer active' : 'مؤقّت النوم مفعّل')}
+              aria-label={sleepPaused
+                ? (isEn ? `Sleep timer paused: ${formatAudioClock(sleepTimer.remainingSec)} remaining` : `مؤقّت النوم متوقف مؤقتًا: متبقي ${formatAudioClock(sleepTimer.remainingSec)}`)
+                : sleepTimer.mode === 'timed'
+                  ? (isEn ? `Sleep timer: ${formatAudioClock(sleepTimer.remainingSec)} remaining` : `مؤقّت النوم: متبقي ${formatAudioClock(sleepTimer.remainingSec)}`)
+                  : (isEn ? 'Stops after current Surah' : 'يتوقف عند نهاية السورة')}
             >
               <Moon size={12} aria-hidden="true" />
               <span dir="ltr">

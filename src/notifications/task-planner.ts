@@ -5,7 +5,7 @@
 import type {Task, TaskSchedule} from '../app-state';
 import type {DayPlan} from '../DayPlanner';
 import {activitySchedule, slotClockTime} from '../day-timing';
-import {goalStepCompletionKey, goalSteps, type Goal} from '../goal-plan';
+import {goalStepCompletedOn, goalSteps, type Goal} from '../goal-plan';
 import {isTaskDone} from '../task-periods';
 import {
   getTaskNotificationSettings,
@@ -93,8 +93,7 @@ function isScheduledItemDone(
     for (const goal of goals) {
       for (const step of goalSteps(goal)) {
         if (`goal:${goal.id}:${step.id}` === id) {
-          if (step.period === 'daily' && scheduleDate !== todayYmd) return false;
-          return Boolean(step.done?.[goalStepCompletionKey(step, now)]);
+          return goalStepCompletedOn(step, scheduleDate);
         }
       }
     }

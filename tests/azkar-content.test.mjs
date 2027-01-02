@@ -34,6 +34,26 @@ for (const lang of ['ar', 'en', 'tr']) {
   });
 }
 
+test('Azkar translations contain no leaked provider warnings or residual Arabic in English', () => {
+  for (const lang of ['ar', 'en', 'tr']) {
+    const data = JSON.parse(readFileSync(new URL(`../public/azkar/${lang}.json`, import.meta.url), 'utf8'));
+    for (const cat of data) {
+      assert.doesNotMatch(cat.category, /MYMEMORY WARNING|YOU USED ALL AVAILABLE FREE/i, `${lang}:category:${cat.id}`);
+      for (const item of cat.array) {
+        assert.doesNotMatch(item.text, /MYMEMORY WARNING|YOU USED ALL AVAILABLE FREE/i, `${lang}:item:${cat.id}:${item.id}`);
+      }
+    }
+  }
+
+  const en = JSON.parse(readFileSync(new URL('../public/azkar/en.json', import.meta.url), 'utf8'));
+  for (const cat of en) {
+    assert.doesNotMatch(cat.category, /[\u0600-\u06FF]/, `English category ${cat.id}`);
+    for (const item of cat.array) {
+      assert.doesNotMatch(item.text, /[\u0600-\u06FF]/, `English item ${cat.id}:${item.id}`);
+    }
+  }
+});
+
 test('Azkar manifest records MIT license and attribution', () => {
   const manifest = JSON.parse(readFileSync(new URL('../public/azkar/manifest.json', import.meta.url), 'utf8'));
   assert.equal(manifest.license, 'MIT');

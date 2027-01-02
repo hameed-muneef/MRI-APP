@@ -26,6 +26,9 @@ interface HeartRemedy {
   labelEn: string;
   titleAr: string;
   titleEn: string;
+  contentType: 'quran' | 'hadith' | 'dua';
+  referenceAr: string;
+  referenceEn: string;
   hadithAr: string;
   hadithEn: string;
   stepsAr: string[];
@@ -39,8 +42,11 @@ const HEART_REMEDIES: HeartRemedy[] = [
     labelEn: 'Anger',
     titleAr: 'علاج الغضب بالهدي النبوي',
     titleEn: 'Calming Anger',
+    contentType: 'hadith',
+    referenceAr: 'سنن أبي داود 4782 — صحيح (الألباني)',
+    referenceEn: 'Sunan Abi Dawud 4782 — Sahih (Al-Albani)',
     hadithAr: '«إذا غضب أحدكم وهو قائم فليجلس، فإن ذهب عنه الغضب وإلا فليضطجع».',
-    hadithEn: '“If one of you becomes angry while standing, let him sit down.”',
+    hadithEn: '“If one of you becomes angry while standing, let him sit down; if the anger leaves him, well and good; otherwise let him lie down.”',
     stepsAr: ['استعذ بالله من الشيطان الرجيم', 'غيّر وضعيتك أو توضأ بماء بارد', 'أمسك لسانك لدقيقة قبل أي رد'],
     stepsEn: ['Seek refuge in Allah from Shaytan', 'Change posture or make wudu', 'Pause silently for one minute before replying'],
   },
@@ -50,8 +56,11 @@ const HEART_REMEDIES: HeartRemedy[] = [
     labelEn: 'Lassitude',
     titleAr: 'علاج الفتور وتجديد الهمة',
     titleEn: 'Renewing Motivation',
-    hadithAr: '«أحب الأعمال إلى الله أدومها وإن قلّ».',
-    hadithEn: '“The most beloved deeds to Allah are those done consistently, even if small.”',
+    contentType: 'hadith',
+    referenceAr: 'صحيح البخاري 6465',
+    referenceEn: 'Sahih al-Bukhari 6465',
+    hadithAr: '«سئل النبي ﷺ: أي الأعمال أحب إلى الله؟ قال: أدومها وإن قل».',
+    hadithEn: '“The Prophet ﷺ was asked: Which deeds are most beloved to Allah? He said: The most consistent of them, even if few.”',
     stepsAr: ['اخفض هدف اليوم لأقل قدر تحافظ عليه', 'اقرأ صفحة واحدة من القرآن بتدبر', 'ادعُ: يا مقلب القلوب ثبّت قلبي على دينك'],
     stepsEn: ['Scale today’s goal down to a tiny consistent step', 'Read one calm page of Quran', 'Make dua for steadfastness'],
   },
@@ -61,6 +70,9 @@ const HEART_REMEDIES: HeartRemedy[] = [
     labelEn: 'Anxiety',
     titleAr: 'طمأنينة القلب عند القلق',
     titleEn: 'Peace for an Anxious Heart',
+    contentType: 'quran',
+    referenceAr: 'سورة الرعد 13:28',
+    referenceEn: 'Surah Ar-Ra’d 13:28',
     hadithAr: '﴿أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ﴾.',
     hadithEn: '“Verily, in the remembrance of Allah do hearts find rest.”',
     stepsAr: ['ردّد: حسبنا الله ونعم الوكيل', 'صلِّ ركعتين بخشوع وسلم الأمر لله', 'اكتب خطوة واحدة فقط بيدك واترك الباقي'],
@@ -72,8 +84,11 @@ const HEART_REMEDIES: HeartRemedy[] = [
     labelEn: 'Distraction',
     titleAr: 'جمع القلب من التشتت',
     titleEn: 'Restoring Focus',
-    hadithAr: '«اللهم إني أسألك قلبًا سليمًا».',
-    hadithEn: '“O Allah, I ask You for a sound, focused heart.”',
+    contentType: 'hadith',
+    referenceAr: 'سنن النسائي 1304؛ سنن الترمذي 3407 — صححه الألباني',
+    referenceEn: 'Sunan al-Nasa’i 1304; Jami‘ al-Tirmidhi 3407 — Sahih per al-Albani',
+    hadithAr: '«اللهم إني أسألك الثبات في الأمر، والعزيمة على الرشد، وأسألك شكر نعمتك وحسن عبادتك، وأسألك قلبًا سليمًا ولسانًا صادقًا، وأسألك من خير ما تعلم، وأعوذ بك من شر ما تعلم، وأستغفرك لما تعلم».',
+    hadithEn: '“O Allah, I ask You for steadfastness in all matters and resolve upon right guidance; I ask You for gratitude for Your favours and excellence in worshipping You; I ask You for a sound heart and a truthful tongue; I ask You for the good You know, seek refuge in You from the evil You know, and ask Your forgiveness for what You know.”',
     stepsAr: ['ضع الهاتف بعيدًا لعشر دقائق', 'ابدأ بذكر «سبحان الله» لتهيئة القلب', 'ركّز على عمل واحد صالح الآن'],
     stepsEn: ['Put the phone away for 10 minutes', 'Center yourself with brief dhikr', 'Do one meaningful deed at a time'],
   },
@@ -83,8 +98,11 @@ const HEART_REMEDIES: HeartRemedy[] = [
     labelEn: 'Procrastination',
     titleAr: 'التغلب على التسويف',
     titleEn: 'Overcoming Delay',
-    hadithAr: '«بادروا بالأعمال».',
-    hadithEn: '“Hasten to do good deeds.”',
+    contentType: 'hadith',
+    referenceAr: 'صحيح مسلم 118',
+    referenceEn: 'Sahih Muslim 118',
+    hadithAr: '«بادروا بالأعمال فتناً كقطع الليل المظلم».',
+    hadithEn: '“Hasten to do good deeds before trials come like patches of dark night.”',
     stepsAr: ['استعن بالله وابدأ بدقيقتين فقط', 'أغلق ما يلهيك قبل البدء', 'اجعل النية خالصة ولا تنتظر الكمال'],
     stepsEn: ['Begin with just two minutes', 'Remove one distraction right now', 'Aim for sincerity, not perfection'],
   },
@@ -375,6 +393,11 @@ export default function WirdsView({wirds,coachSettings,onWirds,onCountChange,not
     >
       {activeRemedy&&(
         <>
+          <p className="small muted" style={{margin:'0 0 -0.25rem'}}>
+            {isEn
+              ? `${activeRemedy.contentType === 'quran' ? 'Quran' : activeRemedy.contentType === 'hadith' ? 'Hadith' : 'Du’a'} · ${activeRemedy.referenceEn}`
+              : `${activeRemedy.contentType === 'quran' ? 'القرآن الكريم' : activeRemedy.contentType === 'hadith' ? 'حديث' : 'دعاء'} · ${activeRemedy.referenceAr}`}
+          </p>
           <p className="muted" style={{margin:0,fontWeight:600}}>
             {isEn?activeRemedy.hadithEn:activeRemedy.hadithAr}
           </p>

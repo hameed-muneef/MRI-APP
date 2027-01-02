@@ -30,7 +30,6 @@ import type {AzkarAsset, AzkarCategory} from '../azkar/types';
 import {emitAchievement, makeEntry} from '../achievement/log';
 import {dayKey} from '../achievement/dates';
 import {loadAzkar, azkarAudioUrl, azkarAudioFallbackUrls, resetAzkarCache} from '../azkar/content';
-import {azkarSummaryText, azkarTotals} from '../azkar/summary';
 import {
   ESSENTIAL_AZKAR,
   SECONDARY_AZKAR,
@@ -95,7 +94,7 @@ export default function AzkarLibrary() {
   const [asset, setAsset] = useState<AzkarAsset | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [lang, setLang] = useState<AzkarLang>(() => (locale === 'en' ? 'en' : 'ar'));
+  const lang: AzkarLang = locale === 'en' ? 'en' : 'ar';
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<FilterMode>('all');
   const [activeCategoryId, setActiveCategoryId] = useState<number | null>(() =>
@@ -107,10 +106,6 @@ export default function AzkarLibrary() {
   const [hideCompleted, setHideCompleted] = useState(false);
   const [copiedItemKey, setCopiedItemKey] = useState<string | null>(null);
   const audioState = useBackgroundAudio();
-
-  useEffect(() => {
-    setLang(locale === 'en' ? 'en' : 'ar');
-  }, [locale]);
 
   useEffect(() => {
     setDailyState(loadDailyAzkarState(today));
@@ -157,7 +152,6 @@ export default function AzkarLibrary() {
   }, [isEn]);
 
   const categories: AzkarCategory[] = useMemo(() => (asset ? asset[lang] : []), [asset, lang]);
-  const totals = useMemo(() => azkarTotals(categories), [categories]);
   const recommendation = useMemo(() => recommendedAzkarForHour(new Date().getHours()), []);
 
   const categoryMap = useMemo(() => {
@@ -607,25 +601,7 @@ export default function AzkarLibrary() {
       <section className="azk-hero">
         <div className="azk-hero-head">
           <div className="azk-hero-title">
-            <span className="azk-hero-eyebrow">
-              {isEn ? "Hisn al-Muslim — Sheikh Sa'eed Al-Qahtani" : 'حصن المسلم — الشيخ سعيد القحطاني'}
-            </span>
-            <h2>{isEn ? 'Adhkar & Supplications' : 'الأذكار والأدعية'}</h2>
-            <p className="azk-hero-sub">{azkarSummaryText(totals, isEn)}</p>
-          </div>
-          <div className="azk-lang-group" role="group" aria-label={isEn ? 'Adhkar text language' : 'لغة نص الأذكار'}>
-            {(['ar', 'en', 'tr'] as AzkarLang[]).map(code => (
-              <button
-                key={code}
-                type="button"
-                className={`azk-lang-btn${lang === code ? ' is-selected' : ''}`}
-                aria-pressed={lang === code}
-                onClick={() => setLang(code)}
-                data-no-translate="true"
-              >
-                {code === 'ar' ? 'العربية' : code === 'en' ? 'EN' : 'TR'}
-              </button>
-            ))}
+            <h2>{lang === 'en' ? 'Adhkar & Supplications' : 'الأذكار والأدعية'}</h2>
           </div>
         </div>
 
@@ -697,6 +673,7 @@ export default function AzkarLibrary() {
         <label className="azk-search-box">
           <Search size={16} aria-hidden="true" />
           <input
+            type="search"
             value={query}
             onChange={e => setQuery(e.target.value)}
             placeholder={isEn ? 'Search Adhkar or category…' : 'ابحث في الأذكار أو اسم الباب…'}
@@ -809,13 +786,6 @@ export default function AzkarLibrary() {
         )}
       </div>
 
-      <footer className="azkar-footnote">
-        <p>
-          {isEn
-            ? "Source: Hisn al-Muslim — Sheikh Sa'eed Al-Qahtani. MIT License (Yousef Asalya). Adhkar are authentic supplications and remembrances, not legal rulings (fatwa), and do not replace reciting the Quran or performing Salah."
-            : 'المصدر: حصن المسلم — Sheikh Sa\'eed Al-Qahtani. الترخيص MIT (Yousef Asalya). الأذكار نصوص دعاء/ذكر، وليست فتوى. لا تُستبدل بقراءة القرآن أو صلاة.'}
-        </p>
-      </footer>
     </div>
   );
 }

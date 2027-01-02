@@ -126,6 +126,34 @@ describe('reading, goals and prayers', () => {
     const goals = [{id: 'g', title: 't', benefit: '', createdAt: '2026-11-24', steps: [{id: 's', title: 'x', period: 'daily', done: {'2026-11-24': true}}]}] as never;
     expect(goalStats(goals, 'week', NOW)).toEqual({planned: 2, done: 1});
   });
+  it('monthly and yearly goal completions appear on the current day or at period end in activity and feed', () => {
+    const goals = [{
+      id: 'g', title: 'هدف متابعة', benefit: '', createdAt: '2026-01-01',
+      steps: [
+        {id: 'm', title: 'خطوة شهرية', period: 'monthly', done: {'2026-11': true, '2026-10': true, '2026-12': true}},
+        {id: 'y', title: 'خطوة سنوية', period: 'yearly', done: {'2026': true}},
+        {id: 'd', title: 'خطوة يومية', period: 'daily', done: {'2026-11-24': true}},
+      ],
+    }] as never;
+    const mockState = {
+      tasks: [], goals, wirds: [], reflections: [], lessonStep: 0, prayers: {}, dayRecords: {}, achievementLog: [],
+      quran: {passages: [], plans: [], history: [], revisionEvents: [], activityLog: [], bookmarks: [], notes: [], reflections: [], routine: [], hadithBookmarks: []},
+    } as never;
+    const active = domainActiveDays(mockState, null, NOW).goals;
+    expect(active.has('2026-11-25')).toBe(true); // current month/year completion counts for today
+    expect(active.has('2026-10-31')).toBe(true); // past month lands on its last day
+    expect(active.has('2026-11-24')).toBe(true);
+    expect([...active].some(d => d.startsWith('2026-12'))).toBe(false); // future period not counted yet
+    const feed = buildActivityFeed(mockState, null, periodRange('year', NOW), NOW);
+    const monthly = feed.filter(i => i.id.endsWith(':m:2026-11'));
+    const pastMonthly = feed.filter(i => i.id.endsWith(':m:2026-10'));
+    const yearly = feed.filter(i => i.id.endsWith(':y:2026'));
+    expect(monthly.map(i => i.date)).toEqual(['2026-11-25']);
+    expect(pastMonthly.map(i => i.date)).toEqual(['2026-10-31']);
+    expect(yearly.map(i => i.date)).toEqual(['2026-11-25']);
+    expect(feed.some(i => i.id.endsWith(':m:2026-12'))).toBe(false);
+    expect(feed.filter(i => i.domain === 'goals').every(i => i.title.startsWith('أنجزت خطوة:'))).toBe(true);
+  });
   it('unrecorded prayers are unknown, not missed', () => {
     const p = prayerStats({'2026-11-25': {date: '2026-11-25', savedAt: '', items: [], prayers: {الفجر: 'ontime', الظهر: 'late'}}}, 'week', NOW);
     expect(p).toMatchObject({ontime: 1, late: 1, missed: 0, recorded: 2, expected: 25, unknown: 23});

@@ -47,6 +47,7 @@ describe('approx-location web fallback', () => {
     expect(res?.source).toBe('network');
     expect(res?.location.name).toBe('صنعاء');
     expect(res?.location.country).toBe('اليمن');
+    expect(res?.location.origin).toBe('approximate');
     expect(res?.label).toBe('صنعاء، اليمن');
   });
 
@@ -55,6 +56,7 @@ describe('approx-location web fallback', () => {
     const resolved = await resolveApproximateWebLocation(true);
     expect(resolved).not.toBeNull();
     expect(resolved?.source).toBe('timezone');
+    expect(resolved?.location.origin).toBe('approximate');
     expect(resolved?.location.latitude).toBeTypeOf('number');
     expect(resolved?.location.longitude).toBeTypeOf('number');
   });

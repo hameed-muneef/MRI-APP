@@ -12,7 +12,6 @@
 
 /* Overview Hero + Daily Essentials */
 .azk-hero,
-.azk-controls-card,
 .azk-reader-head {
   display: grid;
   gap: 14px;
@@ -21,6 +20,16 @@
   background: var(--surface-card, #ffffff);
   border: 1px solid var(--rb-border-card, #8CBCE0);
   box-shadow: 0 2px 10px rgba(15, 42, 37, 0.04);
+}
+
+.azk-controls-card {
+  display: grid;
+  gap: 10px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
 }
 
 .azk-hero-head {
@@ -262,12 +271,20 @@ html[data-theme="light"] #root .app main.main .azk-shell .azk-quick-link-btn,
   display: flex;
   align-items: center;
   gap: 8px;
-  min-height: 44px;
-  padding: 6px 12px;
-  border-radius: 12px;
-  border: 1px solid #D3E3EE;
-  background: #F6FAFD;
-  color: #576a65;
+  min-height: 48px;
+  padding: 7px 12px;
+  border-radius: 14px;
+  border: 0;
+  background: #FFFFFF;
+  color: #60756F;
+  box-shadow: 0 1px 2px rgba(27, 62, 78, 0.04);
+  transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
+}
+
+.azk-search-box:focus-within {
+  border: 0;
+  box-shadow: none;
+  background: #F8FBFD;
 }
 
 html[data-theme="light"] #root .app main.main .azk-shell .azk-search-box input,
@@ -277,11 +294,11 @@ html[data-theme="dark"] #root .app main.main .azk-shell .azk-search-box input,
   min-width: 0;
   width: 0;
   min-height: 32px;
-  border: 0;
+  border: 0 !important;
   border-radius: 0;
   padding: 0;
-  box-shadow: none;
-  background: transparent;
+  box-shadow: none !important;
+  background: transparent !important;
   color: var(--text-primary, #172724);
   font: inherit;
   font-size: 14px;
@@ -292,7 +309,13 @@ html[data-theme="dark"] #root .app main.main .azk-shell .azk-search-box input {
 }
 
 .azk-search-box input:focus-visible {
-  outline: 0;
+  outline: none;
+}
+
+.azk-search-box input::-webkit-search-cancel-button,
+.azk-search-box input::-webkit-search-decoration {
+  appearance: none;
+  display: none;
 }
 
 html[data-theme="light"] #root .app main.main .azk-shell .azk-search-clear,
@@ -844,6 +867,13 @@ html[data-theme="dark"] .azk-empty-box {
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.24);
 }
 
+html[data-theme="dark"] .azk-controls-card {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  padding: 0;
+}
+
 html[data-theme="dark"] .azk-hero-eyebrow,
 html[data-theme="dark"] .azk-block-title svg {
   color: #7ED0B8;
@@ -959,8 +989,15 @@ html[data-theme="dark"] .azk-shell .azk-quick-link-btn:hover {
 
 html[data-theme="dark"] .azk-search-box {
   background: #1A2B2E;
-  border-color: rgba(238, 243, 248, 0.14);
+  border: 0;
   color: #A9B7C6;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.16);
+}
+
+html[data-theme="dark"] .azk-search-box:focus-within {
+  border: 0;
+  box-shadow: none;
+  background: #21363A;
 }
 
 html[data-theme="dark"] .azk-search-box input {

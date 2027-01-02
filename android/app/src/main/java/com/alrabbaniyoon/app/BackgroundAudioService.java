@@ -31,6 +31,7 @@ import android.os.Handler;
 import android.os.IBinder;
 import android.os.Looper;
 import android.os.PowerManager;
+import android.os.SystemClock;
 
 import androidx.core.app.ServiceCompat;
 import androidx.core.content.ContextCompat;
@@ -81,6 +82,9 @@ public class BackgroundAudioService extends Service {
     public static final String ACTION_SEEK = "com.alrabbaniyoon.app.action.BG_SEEK";
     public static final String ACTION_SLEEP_TIMER = "com.alrabbaniyoon.app.action.BG_SLEEP_TIMER";
     public static final String EXTRA_SLEEP_MS = "sleep_ms";
+    public static final String EXTRA_SLEEP_MINUTES = "sleep_minutes";
+    public static final String EXTRA_SLEEP_MODE = "sleep_mode";
+    public static final String EXTRA_SLEEP_FADE_OUT = "sleep_fade_out";
     public static final String ACTION_STOP = "com.alrabbaniyoon.app.action.BG_STOP";
 
     public static final String EXTRA_QUEUE_JSON = "queue_json";
@@ -237,7 +241,41 @@ public class BackgroundAudioService extends Service {
     private static final int MAX_RETRIES = 2;
     private Runnable pendingRetryRunnable = null;
 
-    private final Runnable sleepTimerRunnable = () -> stopAllAndSelf();
+    private static final long SLEEP_FADE_WINDOW_MS = SleepTimerPolicy.FADE_WINDOW_MS;
+    private static final long SLEEP_TICK_MS = 1000L;
+    private static final long SLEEP_FADE_TICK_MS = 100L;
+    private String sleepMode = SleepTimerPolicy.MODE_OFF;
+    private boolean sleepFadeOut = true;
+    private long sleepEndsAtElapsedMs = 0L;
+    private long sleepRemainingMs = 0L;
+
+    private final Runnable sleepTimerRunnable = new Runnable() {
+        @Override
+        public void run() {
+            if (!SleepTimerPolicy.MODE_TIMED.equals(sleepMode)) return;
+            if (sleepEndsAtElapsedMs <= 0L) return;
+            long remainingMs = SleepTimerPolicy.computeRemainingMs(sleepEndsAtElapsedMs, SystemClock.elapsedRealtime());
+            if (remainingMs <= 0L) {
+                sleepMode = SleepTimerPolicy.MODE_OFF;
+                sleepEndsAtElapsedMs = 0L;
+                sleepRemainingMs = 0L;
+                restorePlayerVolume();
+                stopAllAndSelf();
+                return;
+            }
+            sleepRemainingMs = remainingMs;
+            if (sleepFadeOut) {
+                applySleepVolume(remainingMs);
+            }
+            long delay;
+            if (sleepFadeOut && remainingMs <= SLEEP_FADE_WINDOW_MS) {
+                delay = Math.min(remainingMs, SLEEP_FADE_TICK_MS);
+            } else {
+                delay = Math.min(remainingMs, SLEEP_TICK_MS);
+            }
+            handler.postDelayed(this, Math.max(20L, delay));
+        }
+    };
     private SharedPreferences prefs;
 
     private MediaPlayer mediaPlayer;
@@ -495,10 +533,13 @@ public class BackgroundAudioService extends Service {
             seekToMs((int) Math.max(0L, seekMs));
         } else if (ACTION_SLEEP_TIMER.equals(action)) {
             long sleepMs = intent.getLongExtra(EXTRA_SLEEP_MS, 0L);
-            handler.removeCallbacks(sleepTimerRunnable);
-            if (sleepMs > 0) {
-                handler.postDelayed(sleepTimerRunnable, sleepMs);
+            double sleepMinutes = intent.getDoubleExtra(EXTRA_SLEEP_MINUTES, Double.NaN);
+            if (!Double.isNaN(sleepMinutes) && !Double.isInfinite(sleepMinutes)) {
+                sleepMs = sleepMinutes > 0.0 ? Math.round(sleepMinutes * 60_000.0) : 0L;
             }
+            String sleepModeExtra = intent.getStringExtra(EXTRA_SLEEP_MODE);
+            boolean fadeOut = intent.getBooleanExtra(EXTRA_SLEEP_FADE_OUT, true);
+            setSleepTimerState(sleepModeExtra, sleepMs, fadeOut);
         } else {
             if (queue.isEmpty()) {
                 stopAllAndSelf();
@@ -1065,6 +1106,7 @@ public class BackgroundAudioService extends Service {
                     status = "playing";
                     retryCount = 0;
                     restoreResumePosition();
+                    resumeSleepTimerIfNeeded();
                     updateMediaSessionAndNotification();
                     startProgressTicker();
                     emitState();
@@ -1074,6 +1116,11 @@ public class BackgroundAudioService extends Service {
             });
             mp.setOnCompletionListener(player -> {
                 if (gen != prepareGeneration || mediaPlayer != player) return;
+                if (SleepTimerPolicy.MODE_END_OF_TRACK.equals(sleepMode)) {
+                    resetSleepTimerState();
+                    stopAllAndSelf(track.id);
+                    return;
+                }
                 if (track.isLive) {
                     // Re-buffer live stream if stream chunk ended cleanly
                     startTrackAt(currentIndex);
@@ -1102,6 +1149,7 @@ public class BackgroundAudioService extends Service {
                     emitState();
                 } else if (what == MediaPlayer.MEDIA_INFO_BUFFERING_END && player.isPlaying()) {
                     status = "playing";
+                    resumeSleepTimerIfNeeded();
                     updateMediaSessionAndNotification();
                     emitState();
                 }
@@ -1146,6 +1194,107 @@ public class BackgroundAudioService extends Service {
         emitState();
     }
 
+    private void setSleepTimerState(String rawMode, long durationMs, boolean fadeOut) {
+        handler.removeCallbacks(sleepTimerRunnable);
+        sleepFadeOut = fadeOut;
+        String mode = SleepTimerPolicy.normalizeMode(rawMode, durationMs);
+        if (SleepTimerPolicy.MODE_OFF.equals(mode)) {
+            sleepMode = SleepTimerPolicy.MODE_OFF;
+            sleepEndsAtElapsedMs = 0L;
+            sleepRemainingMs = 0L;
+            restorePlayerVolume();
+            return;
+        }
+        if (SleepTimerPolicy.MODE_END_OF_TRACK.equals(mode)) {
+            sleepMode = SleepTimerPolicy.MODE_END_OF_TRACK;
+            sleepEndsAtElapsedMs = 0L;
+            sleepRemainingMs = 0L;
+            restorePlayerVolume();
+            return;
+        }
+        sleepMode = SleepTimerPolicy.MODE_TIMED;
+        sleepRemainingMs = Math.max(1L, durationMs);
+        if ("playing".equals(status)) {
+            sleepEndsAtElapsedMs = SleepTimerPolicy.computeEndsAtOnResume(sleepRemainingMs, SystemClock.elapsedRealtime());
+            applySleepVolume();
+            scheduleNextSleepTimerTick();
+        } else {
+            sleepEndsAtElapsedMs = 0L;
+            restorePlayerVolume();
+        }
+    }
+
+    private void scheduleNextSleepTimerTick() {
+        if (!SleepTimerPolicy.MODE_TIMED.equals(sleepMode) || sleepEndsAtElapsedMs <= 0L) return;
+        handler.removeCallbacks(sleepTimerRunnable);
+        long remainingMs = SleepTimerPolicy.computeRemainingMs(sleepEndsAtElapsedMs, SystemClock.elapsedRealtime());
+        if (remainingMs <= 0L) {
+            handler.post(sleepTimerRunnable);
+            return;
+        }
+        long interval = (sleepFadeOut && remainingMs <= SLEEP_FADE_WINDOW_MS)
+            ? SLEEP_FADE_TICK_MS
+            : SLEEP_TICK_MS;
+        handler.postDelayed(sleepTimerRunnable, Math.max(20L, Math.min(remainingMs, interval)));
+    }
+
+    private void resumeSleepTimerIfNeeded() {
+        if (!SleepTimerPolicy.MODE_TIMED.equals(sleepMode)) return;
+        if (sleepEndsAtElapsedMs > 0L) {
+            if (sleepFadeOut) applySleepVolume();
+            return;
+        }
+        if (sleepRemainingMs <= 0L) return;
+        sleepEndsAtElapsedMs = SleepTimerPolicy.computeEndsAtOnResume(sleepRemainingMs, SystemClock.elapsedRealtime());
+        applySleepVolume();
+        scheduleNextSleepTimerTick();
+    }
+
+    private void freezeSleepTimerForPause() {
+        if (SleepTimerPolicy.MODE_TIMED.equals(sleepMode)) {
+            handler.removeCallbacks(sleepTimerRunnable);
+            if (sleepEndsAtElapsedMs > 0L) {
+                long remainingMs = SleepTimerPolicy.computeRemainingMs(sleepEndsAtElapsedMs, SystemClock.elapsedRealtime());
+                sleepRemainingMs = Math.max(1L, remainingMs);
+                sleepEndsAtElapsedMs = 0L;
+            }
+        }
+        restorePlayerVolume();
+    }
+
+    private void resetSleepTimerState() {
+        handler.removeCallbacks(sleepTimerRunnable);
+        sleepMode = SleepTimerPolicy.MODE_OFF;
+        sleepEndsAtElapsedMs = 0L;
+        sleepRemainingMs = 0L;
+        sleepFadeOut = true;
+        restorePlayerVolume();
+    }
+
+    private void applySleepVolume() {
+        if (!SleepTimerPolicy.MODE_TIMED.equals(sleepMode) || sleepEndsAtElapsedMs <= 0L) return;
+        long remainingMs = SleepTimerPolicy.computeRemainingMs(sleepEndsAtElapsedMs, SystemClock.elapsedRealtime());
+        applySleepVolume(remainingMs);
+    }
+
+    private void applySleepVolume(long remainingMs) {
+        if (mediaPlayer == null) return;
+        float volume = 1f;
+        if (sleepFadeOut && remainingMs <= SLEEP_FADE_WINDOW_MS) {
+            volume = SleepTimerPolicy.fadeVolume(remainingMs);
+        }
+        try {
+            mediaPlayer.setVolume(volume, volume);
+        } catch (Exception ignored) {}
+    }
+
+    private void restorePlayerVolume() {
+        if (mediaPlayer == null) return;
+        try {
+            mediaPlayer.setVolume(1f, 1f);
+        } catch (Exception ignored) {}
+    }
+
     private void pausePlayback() {
         cancelPendingRetry();
         stopProgressTicker();
@@ -1157,6 +1306,7 @@ public class BackgroundAudioService extends Service {
                 }
             } catch (Exception ignored) {}
         }
+        freezeSleepTimerForPause();
         if ("playing".equals(status) || "loading".equals(status)) {
             status = "paused";
         }
@@ -1231,6 +1381,7 @@ public class BackgroundAudioService extends Service {
             applyPlaybackRate();
             status = "playing";
             lastError = null;
+            resumeSleepTimerIfNeeded();
             updateMediaSessionAndNotification();
             startProgressTicker();
             emitState();
@@ -1278,7 +1429,7 @@ public class BackgroundAudioService extends Service {
     private void stopAllAndSelf(String endedTrackId) {
         completedTrackId = endedTrackId;
         cancelPendingRetry();
-        handler.removeCallbacks(sleepTimerRunnable);
+        resetSleepTimerState();
         stopProgressTicker();
         saveResumePosition();
         prepareGeneration++;
@@ -1672,7 +1823,7 @@ public class BackgroundAudioService extends Service {
         pausedForInterruption = false;
         resumeOnFocusGain = false;
         cancelPendingRetry();
-        handler.removeCallbacks(sleepTimerRunnable);
+        resetSleepTimerState();
         stopProgressTicker();
         prepareGeneration++;
         releasePlayerOnly();

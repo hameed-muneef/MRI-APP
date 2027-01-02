@@ -377,9 +377,9 @@ html:root:root:root:root[data-theme] #root .app.app main.main .home-shortcuts-ro
   width: 100%;
   min-width: 0;
   border-radius: 18px;
-  border: 1px solid var(--rb-border-card, #8CBCE0);
+  border: 1px solid #D9E3EC;
   background: #FFFFFF;
-  box-shadow: 0 2px 10px rgba(25, 94, 132, 0.05);
+  box-shadow: 0 2px 10px rgba(25, 94, 132, 0.04);
   color: #102A33;
   text-align: start;
   cursor: pointer;
@@ -388,12 +388,17 @@ html:root:root:root:root[data-theme] #root .app.app main.main .home-shortcuts-ro
 
 html:root:root:root:root[data-theme] #root .app.app main.main .home-shortcuts-row .home-shortcut-card:hover {
   transform: translateY(-1px);
-  border-color: var(--rb-border-card-hover, #5397CE);
+  border-color: #6FA7D2;
   box-shadow: 0 6px 16px rgba(25, 94, 132, 0.09);
 }
 
+html:root:root:root:root[data-theme] #root .app.app main.main .home-shortcuts-row .home-shortcut-card:focus-visible {
+  outline: 2px solid #1F6F9A;
+  outline-offset: 2px;
+}
+
 html:root:root:root:root[data-theme] #root .app.app main.main .home-shortcuts-row .home-shortcut-card.is-complete {
-  border-color: var(--rb-border-card, #8CBCE0);
+  border-color: #CFE3D9;
   background: linear-gradient(180deg, #FFFFFF 0%, #F4FBF8 100%);
 }
 
@@ -576,6 +581,21 @@ html #root .app.app main.main .feature-grid.home-pathways-grid .feature-card.hom
   padding: 11px 5px 10px;
   text-align: center;
   border-radius: 16px;
+  border: 1px solid #D9E3EC;
+  background: #FFFFFF;
+  box-shadow: 0 2px 8px rgba(27, 73, 101, 0.04);
+  transition: transform .15s ease, border-color .18s ease, box-shadow .18s ease, background-color .18s ease;
+}
+
+html #root .app.app main.main .feature-grid.home-pathways-grid .feature-card.home-pathway-card:hover {
+  transform: translateY(-1px);
+  border-color: #6FA7D2;
+  box-shadow: 0 6px 14px rgba(27, 73, 101, 0.08);
+}
+
+html #root .app.app main.main .feature-grid.home-pathways-grid .feature-card.home-pathway-card:focus-visible {
+  outline: 2px solid #1F6F9A;
+  outline-offset: 2px;
 }
 
 html #root .app.app main.main .feature-grid.home-pathways-grid .home-pathway-icon {
@@ -613,6 +633,42 @@ html #root .app.app main.main .feature-grid.home-pathways-grid .home-pathway-cop
   overflow-wrap: normal;
 }
 
+
+/* Prominent Quran & Sunnah shortcut */
+html #root .app.app main.main button.home-quran-shortcut{
+  width:100%;
+  display:flex;
+  align-items:center;
+  gap:12px;
+  margin:2px 0 10px;
+  padding:14px 14px;
+  border-radius:18px;
+  border:1px solid #D7E5F0;
+  background:linear-gradient(180deg,#F8FBFE 0%,#FFFFFF 100%);
+  color:#17384D;
+  text-align:start;
+  cursor:pointer;
+  box-shadow:0 4px 14px rgba(27,73,101,.06);
+  transition:transform .15s ease,border-color .15s ease,box-shadow .15s ease,background-color .15s ease;
+}
+html #root .app.app main.main button.home-quran-shortcut:hover{
+  border-color:#AFCBE0;
+  box-shadow:0 8px 18px rgba(27,73,101,.09);
+  transform:translateY(-1px);
+}
+html #root .app.app main.main button.home-quran-shortcut:focus-visible{
+  outline:2px solid #1F6F9A;
+  outline-offset:2px;
+}
+html #root .app.app main.main .home-quran-shortcut-icon{
+  width:42px;height:42px;border-radius:14px;flex:none;
+  display:inline-flex;align-items:center;justify-content:center;
+  background:#EAF4FB;color:#1F6F9A;border:1px solid #D3E6F3;
+}
+html #root .app.app main.main .home-quran-shortcut-copy{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+html #root .app.app main.main .home-quran-shortcut-copy strong{font-size:14px;line-height:1.35;color:#17384D;font-weight:800}
+html #root .app.app main.main .home-quran-shortcut-copy small{font-size:12px;line-height:1.5;color:#5F7485}
+html #root .app.app main.main .home-quran-shortcut-chev{color:#6A8CA3;flex:none}
 /* Whisper-quiet secondary quick links strip */
 html #root .app.app main.main .home-more-strip {
   display: flex;
@@ -701,18 +757,23 @@ html[data-theme="dark"] #root .app main.main .home-prayer-visual .hpv-tl-item.is
 
 html:root:root:root:root[data-theme="dark"] #root .app.app main.main .home-shortcuts-row .home-shortcut-card {
   background: #142322;
-  border-color: var(--rb-border-card, rgba(114, 184, 246, 0.36));
+  border-color: #2D4248;
   box-shadow: 0 3px 12px rgba(6, 14, 18, 0.26);
   color: #ECF5F2;
 }
 
 html:root:root:root:root[data-theme="dark"] #root .app.app main.main .home-shortcuts-row .home-shortcut-card:hover {
-  border-color: var(--rb-border-card-hover, rgba(132, 194, 248, 0.58));
+  border-color: #6FAFD8;
   background: #182A2A;
 }
 
+html:root:root:root:root[data-theme="dark"] #root .app.app main.main .home-shortcuts-row .home-shortcut-card:focus-visible {
+  outline: 2px solid #7DC8EE;
+  outline-offset: 2px;
+}
+
 html:root:root:root:root[data-theme="dark"] #root .app.app main.main .home-shortcuts-row .home-shortcut-card.is-complete {
-  border-color: var(--rb-border-card, rgba(114, 184, 246, 0.36));
+  border-color: #33524A;
   background: linear-gradient(180deg, #142322 0%, #152B26 100%);
 }
 
@@ -801,6 +862,16 @@ html[data-theme="dark"] #root .app.app main.main .home-today-list.home-unified-a
 html[data-theme="dark"] #root .app.app main.main .feature-grid.home-pathways-grid .hp-ico-badge {
   background: #252E3A;
 }
+
+html[data-theme="dark"] #root .app.app main.main .feature-grid.home-pathways-grid .feature-card.home-pathway-card{background:#162330;border-color:#2D4248;box-shadow:0 3px 10px rgba(0,0,0,.2);}
+html[data-theme="dark"] #root .app.app main.main .feature-grid.home-pathways-grid .feature-card.home-pathway-card:hover{border-color:#6FAFD8;background:#182A2A;}
+
+html[data-theme="dark"] #root .app.app main.main button.home-quran-shortcut{background:linear-gradient(180deg,#182733 0%,#162330 100%);border-color:#2A455A;color:#EAF2F8;box-shadow:0 6px 16px rgba(0,0,0,.2);}
+html[data-theme="dark"] #root .app.app main.main button.home-quran-shortcut:hover{border-color:#4E7FA0;box-shadow:0 10px 20px rgba(0,0,0,.26);}
+html[data-theme="dark"] #root .app.app main.main .home-quran-shortcut-icon{background:rgba(125,200,238,.12);color:#8FD3F4;border-color:#355D78;}
+html[data-theme="dark"] #root .app.app main.main .home-quran-shortcut-copy strong{color:#EAF2F8;}
+html[data-theme="dark"] #root .app.app main.main .home-quran-shortcut-copy small{color:#9FB4C6;}
+html[data-theme="dark"] #root .app.app main.main .home-quran-shortcut-chev{color:#8EAEC2;}
 
 html[data-theme="dark"] #root .app.app main.main .home-more-strip button.home-more-chip {
   background: rgba(255, 255, 255, 0.05);

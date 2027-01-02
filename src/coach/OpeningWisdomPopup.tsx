@@ -11,6 +11,7 @@ import {
   type CoachSettings,
 } from './types';
 import {
+  formatWisdomSource,
   getAppLaunchSeed,
   selectWisdom,
   type WisdomCategory,
@@ -259,7 +260,7 @@ export default function OpeningWisdomPopup({
   const remainingSec = Math.ceil(remainingMs / 1000);
   const quoteText = isEn ? wisdom.textEn : wisdom.textAr;
   const authorText = isEn ? wisdom.authorEn : wisdom.authorAr;
-  const bookText = isEn ? wisdom.bookEn : wisdom.bookAr;
+  const bookText = formatWisdomSource(wisdom, isEn);
 
   return (
     <div

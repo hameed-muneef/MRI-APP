@@ -36,6 +36,18 @@ import type {DayPlan} from '../../DayPlanner';
 import {localDateKey, type DayRecords} from '../../day-tracking';
 import {type SectionId} from '../../section-theme';
 import {isTaskDone} from '../../task-periods';
+import {periodKey} from '../../wird-periods';
+import {
+  dateAfterKey,
+  doneDayPlanForAgenda,
+  doneGoalStepsForAgenda,
+  effectiveTaskScheduleDate,
+  effectiveWirdScheduleDate,
+  filterDayPlanForAgenda,
+  filterGoalTasksForAgenda,
+  filterTasksForAgenda,
+  filterWirdsForAgenda,
+} from '../tasks/agenda-logic';
 import {dailyAyah} from './daily-ayah';
 import {useLocale} from '../../i18n/locale';
 import {surahNameEn} from '../../i18n/surah-names-en';
@@ -84,6 +96,9 @@ export default function HomeView({
   onPrayerLocation,
   currentDate,
   tasks = [],
+  goals = [],
+  wirds = [],
+  taskSchedules = {},
   dayPlan,
   dayRecords,
   coachSettings,
@@ -190,20 +205,33 @@ export default function HomeView({
 
   const now = new Date(clock);
   const todayKey = localDateKey(now);
-  const doneStepIds = new Set(
-    (dayRecords?.[todayKey]?.items ?? []).filter(item => item.status === 'done').map(item => item.id),
-  );
-  const todayTasks = tasks.filter(t => t.period === 'daily' && (!t.scheduledDate || t.scheduledDate === todayKey));
-  const todayTasksCount = todayTasks.length;
-  const todayDoneTasksCount = todayTasks.filter(t => isTaskDone(t, now)).length;
-  const dayPlanActs = Object.values(dayPlan?.activities ?? {})
-    .flat()
-    .filter(act => !act.id.startsWith('confirmed:'));
-  const dayPlanDoneCount = dayPlanActs.filter(
-    act => dayPlan?.completed?.[act.id] === todayKey || doneStepIds.has(act.id),
-  ).length;
-  const todayTotalCount = todayTasksCount + dayPlanActs.length;
-  const todayDoneTotalCount = todayDoneTasksCount + dayPlanDoneCount;
+  const tomorrowKey = dateAfterKey(todayKey, 1);
+  const todayTaskCount = filterTasksForAgenda(tasks, taskSchedules, 'daily', 'today', todayKey, tomorrowKey, now).length;
+  const todayGoalCount = filterGoalTasksForAgenda(goals, taskSchedules, 'daily', 'today', todayKey, tomorrowKey).length;
+  const todayDayPlanCount = filterDayPlanForAgenda(dayPlan, dayRecords, prayers, taskSchedules, 'daily', 'today', todayKey, tomorrowKey).length;
+  const todayWirdCount = filterWirdsForAgenda(wirds, tasks, taskSchedules, 'daily', 'today', todayKey, tomorrowKey, now).length;
+  const doneTasksCount = tasks.filter(task => {
+    if (!isTaskDone(task, now)) return false;
+    const effDate = effectiveTaskScheduleDate(task, taskSchedules[task.id], todayKey);
+    if (task.period === 'daily') return effDate ? effDate === todayKey : true;
+    return task.scheduledDate === todayKey || effDate === todayKey;
+  }).length;
+  const doneGoalsCount = doneGoalStepsForAgenda(goals, 'daily', todayKey).length;
+  const doneDayPlanCount = doneDayPlanForAgenda(dayPlan, dayRecords, todayKey).length;
+  const linkedTaskIds = new Set(tasks.map(task => task.id));
+  const dailyWirdKey = periodKey('daily', now);
+  const doneWirdsCount = wirds.filter(wird => {
+    if (wird.period !== 'daily' || wird.target < 1) return false;
+    if (linkedTaskIds.has(`wird-task-${wird.id}`)) return false;
+    const effDate = effectiveWirdScheduleDate(wird, taskSchedules[`wird-task-${wird.id}`], todayKey);
+    if (effDate && effDate !== todayKey) return false;
+    const count = wird.periodKey === dailyWirdKey ? wird.count : 0;
+    return count >= wird.target;
+  }).length;
+  const todayTotalCount =
+    todayTaskCount + todayGoalCount + todayDayPlanCount + todayWirdCount +
+    doneTasksCount + doneGoalsCount + doneDayPlanCount + doneWirdsCount;
+  const todayDoneTotalCount = doneTasksCount + doneGoalsCount + doneDayPlanCount + doneWirdsCount;
   const hasTodayItems = todayTotalCount > 0;
   const allTodayDone = hasTodayItems && todayDoneTotalCount >= todayTotalCount;
   const progressRatio = hasTodayItems ? Math.min(1, Math.max(0, todayDoneTotalCount / todayTotalCount)) : 0;
@@ -396,9 +424,6 @@ export default function HomeView({
     )}
 
     {/* SECTION 4 — Quick Access Horizontal Cards (Daily Pathways) & Daily Adhkar */}
-    <div className="section-title home-section-compact">
-      <h2>{isEn ? 'Daily Pathways' : 'مساراتك اليومية'}</h2>
-    </div>
     <HomeAzkarCard
       todayKey={todayKey}
       now={now}
@@ -410,6 +435,10 @@ export default function HomeView({
         }
       }}
     />
+
+    <div className="section-title home-section-compact">
+      <h2>{isEn ? 'Daily Pathways' : 'مساراتك اليومية'}</h2>
+    </div>
     <div className="feature-grid home-pathways-grid">
       {pathways.map(p => (
         <button
@@ -434,7 +463,16 @@ export default function HomeView({
       ))}
     </div>
 
-    {/* Whisper-quiet secondary quick links (Monthly, Reflection, Quran & Sunnah, Haramain) */}
+    <button type="button" data-section="quran" className="home-quran-shortcut" onClick={() => navigate('quran')}>
+      <span className="home-quran-shortcut-icon" aria-hidden="true"><BookMarked size={20}/></span>
+      <span className="home-quran-shortcut-copy">
+        <strong>{isEn ? 'Quran & Sunnah' : 'القرآن والسنة'}</strong>
+        <small>{isEn ? 'Mushaf, recitation, memorization, and hadith' : 'المصحف والتلاوة والحفظ والحديث'}</small>
+      </span>
+      <DirChevron size={18} className="home-quran-shortcut-chev" aria-hidden="true"/>
+    </button>
+
+    {/* Whisper-quiet secondary quick links (Monthly, Reflection, Haramain) */}
     <div className="home-more-strip" aria-label={isEn ? 'More sections' : 'أقسام إضافية'}>
       <button type="button" data-section="planning" data-view="month" className="feature-card home-more-chip" onClick={() => navigate('month')}>
         <CalendarRange size={14} aria-hidden="true"/>
@@ -443,10 +481,6 @@ export default function HomeView({
       <button type="button" data-section="accountability" className="wide-card home-more-chip" onClick={() => navigate('reflect')}>
         <Heart size={14} aria-hidden="true"/>
         <span>{isEn ? 'Reflect' : 'حاسب نفسك'}</span>
-      </button>
-      <button type="button" data-section="quran" className="wide-card home-more-chip" onClick={() => navigate('quran')}>
-        <BookMarked size={14} aria-hidden="true"/>
-        <span>{isEn ? 'Quran & Sunnah' : 'القرآن والسنة'}</span>
       </button>
       <button type="button" data-section="haramain" className="wide-card home-more-chip" onClick={() => navigate('haramain')}>
         <MonitorPlay size={14} aria-hidden="true"/>

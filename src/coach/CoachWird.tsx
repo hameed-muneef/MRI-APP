@@ -4,7 +4,7 @@ import {applyHabitTarget,dismissHabit,habitOn,habitSuggestions,setHabitCoach,typ
 import {COACH_MESSAGES as M} from './messages';
 import {coachEntitled} from './engine';
 import type {CoachSettings} from './types';
-import {selectWisdom} from './wisdom';
+import {formatWisdomSource, selectWisdom} from './wisdom';
 import {currentLocale,useLocale} from '../i18n/locale';
 
 type Props={wird:WirdWithCoach;coachSettings?:CoachSettings;onChange:(wird:WirdWithCoach)=>void};
@@ -60,7 +60,7 @@ export default function CoachWird({wird,coachSettings,onChange}:Props){
         <div className="goal-coach-card" role="group" aria-label={isEn?'Smart motivation':'توجيه ذكي'} key={s.id}>
           <p>{text(wird,s,isEn)}</p>
           <p className="small muted">
-            {isEn?`“${wisdom.textEn}” — ${wisdom.authorEn} (${wisdom.bookEn})`:`«${wisdom.textAr}» — ${wisdom.authorAr} (${wisdom.bookAr})`}
+            {isEn?`“${wisdom.textEn}” — ${wisdom.authorEn} (${formatWisdomSource(wisdom, true)})`:`«${wisdom.textAr}» — ${wisdom.authorAr} (${formatWisdomSource(wisdom, false)})`}
           </p>
           <div className="goal-coach-actions">
             {isRaise&&(

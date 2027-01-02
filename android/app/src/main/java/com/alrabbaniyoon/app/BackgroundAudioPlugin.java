@@ -212,11 +212,21 @@ public class BackgroundAudioPlugin extends Plugin {
 
     @PluginMethod
     public void setSleepTimer(PluginCall call) {
-        int minutes = call.getInt("minutes", 0);
+        double minutes = call.getDouble("minutes", 0.0);
+        if (Double.isNaN(minutes) || Double.isInfinite(minutes) || minutes < 0.0) {
+            minutes = 0.0;
+        }
+        String mode = call.getString("mode", "");
+        boolean fadeOut = Boolean.TRUE.equals(call.getBoolean("fadeOut", true));
+        long sleepMs = minutes > 0.0 ? Math.round(minutes * 60_000.0) : 0L;
+        String resolvedMode = SleepTimerPolicy.normalizeMode(mode, sleepMs);
         Context context = getContext();
         Intent intent = new Intent(context, BackgroundAudioService.class);
         intent.setAction(BackgroundAudioService.ACTION_SLEEP_TIMER);
-        intent.putExtra(BackgroundAudioService.EXTRA_SLEEP_MS, minutes > 0 ? (long) minutes * 60 * 1000L : 0L);
+        intent.putExtra(BackgroundAudioService.EXTRA_SLEEP_MODE, resolvedMode);
+        intent.putExtra(BackgroundAudioService.EXTRA_SLEEP_FADE_OUT, fadeOut);
+        intent.putExtra(BackgroundAudioService.EXTRA_SLEEP_MS, sleepMs);
+        intent.putExtra(BackgroundAudioService.EXTRA_SLEEP_MINUTES, minutes);
         try { context.startService(intent); } catch (Exception ignored) {}
         call.resolve(new JSObject().put("minutes", minutes));
     }

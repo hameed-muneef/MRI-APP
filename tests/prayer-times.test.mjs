@@ -38,6 +38,10 @@ test('a saved city is validated before it is used for requests',()=>{
   // قاعدة خطوط العرض العالية تُقبل فقط من القيم الثلاث، ولا تُضاف إن لم تُختر.
   assert.equal(sanitizePrayerLocation({...saved,highLatitude:'angle'}).highLatitude,'angle');
   assert.equal(sanitizePrayerLocation({...saved,highLatitude:'nonsense'}).highLatitude,undefined);
+  // أصل الموقع (جهاز/تقريبي/يدوي) يُقبل فقط من قيمه المعروفة ولا يُضاف إن لم يوجد.
+  assert.equal(sanitizePrayerLocation({...saved,origin:'manual'}).origin,'manual');
+  assert.equal(sanitizePrayerLocation({...saved,origin:'nonsense'}).origin,undefined);
+  assert.equal('origin' in sanitizePrayerLocation(saved),false);
 });
 test('timings request carries the city zone, and method only when chosen',()=>{
   const saved={latitude:15.35,longitude:44.2};

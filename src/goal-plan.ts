@@ -20,7 +20,9 @@ export function goalPeriodKey(period:GoalPeriod,now=new Date(),customDate?:strin
 }
 export function goalPeriodLabel(period:GoalPeriod,key:string){
   if(period==='custom')return formatGoalDate(key);
-  if(period==='yearly')return `سنة ${Number(key).toLocaleString('ar-EG-u-nu-latn',{useGrouping:false})}`;
+  if(period==='yearly')return /^\d{4}$/.test(key)?`سنة ${Number(key).toLocaleString('ar-EG-u-nu-latn',{useGrouping:false})}`:key;
+  if(period==='monthly'&&!/^\d{4}-\d{2}$/.test(key))return key;
+  if((period==='daily'||period==='weekly')&&!/^\d{4}-\d{2}-\d{2}$/.test(key))return key;
   const date=new Date(`${period==='monthly'?`${key}-01`:key}T12:00:00`);
   if(Number.isNaN(date.getTime()))return key;
   if(period==='monthly')return new Intl.DateTimeFormat('ar-EG-u-nu-latn',{calendar:'gregory',month:'long',year:'numeric'}).format(date);
@@ -31,6 +33,30 @@ export function goalPeriodLabel(period:GoalPeriod,key:string){
   firstTuesday.setDate(firstTuesday.getDate()+3-((firstTuesday.getDay()+1)%7));
   const week=Math.round((tuesday.getTime()-firstTuesday.getTime())/604800000)+1;
   return `الأسبوع ${week.toLocaleString('ar-EG-u-nu-latn')} من ${tuesday.getFullYear().toLocaleString('ar-EG-u-nu-latn',{useGrouping:false})} · يبدأ ${new Intl.DateTimeFormat('ar-EG-u-nu-latn',{calendar:'gregory',day:'numeric',month:'long'}).format(date)}`;
+}
+/** تنسيق آمن لمفاتيح الفترات (يوم/أسبوع/شهر/سنة/مخصص) مع إبقاء المفتاح الخام عند أي قيمة قديمة غير صالحة. */
+export function formatGoalPeriodKey(period:GoalPeriod,key:string,isEn=false){
+  if(!isEn)return goalPeriodLabel(period,key);
+  if(period==='daily'||period==='custom')return formatGoalDateShort(key,true);
+  if(period==='weekly'){
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(key))return key;
+    const week=goalIsoWeek(key);
+    return week.year?`Week ${week.week}, ${week.year}`:key;
+  }
+  if(period==='monthly'){
+    if(!/^\d{4}-\d{2}$/.test(key))return key;
+    const date=new Date(`${key}-01T12:00:00`);
+    if(Number.isNaN(date.getTime()))return key;
+    return new Intl.DateTimeFormat('en-US',{calendar:'gregory',month:'long',year:'numeric'}).format(date);
+  }
+  if(period==='yearly')return /^\d{4}$/.test(key)?`Year ${key}`:key;
+  return key;
+}
+export function formatGoalDateShort(key:string,isEn=false){
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(key))return key;
+  const date=new Date(`${key}T12:00:00`);
+  if(Number.isNaN(date.getTime()))return key;
+  return new Intl.DateTimeFormat(isEn?'en-US':'ar-EG-u-nu-latn',{calendar:'gregory',day:'numeric',month:'long',year:'numeric'}).format(date);
 }
 export function formatGoalDate(key:string){
   if(!/^\d{4}-\d{2}-\d{2}$/.test(key))return key;
@@ -55,16 +81,58 @@ export function isGoalDateInRange(goal:Goal,date:string){
   if(parsed.getFullYear()!==year||parsed.getMonth()!==month-1||parsed.getDate()!==day)return false;
   return (!goal.createdAt||date>=goal.createdAt)&&(!goal.targetDate||date<=goal.targetDate);
 }
+/**
+ * هل أُنجزت الخطوة في يوم/فترة محددة؟
+ * - المخصصة: لمرة واحدة، يكفي وجود أي إنجاز محفوظ.
+ * - اليومية: بمفتاح يوم محدد فقط (لا ينتقل الإنجاز ليوم آخر).
+ * - الأسبوعية/الشهرية/السنوية: بمفتاح الفترة التي يقع فيها التاريخ.
+ */
+export function goalStepCompletedOn(step:GoalStep,dateKey:string){
+  if(step.period==='custom')return Object.values(step.done).some(Boolean);
+  if(step.period==='daily')return Boolean(step.done[dateKey]);
+  const date=new Date(`${dateKey}T12:00:00`);
+  if(Number.isNaN(date.getTime()))return false;
+  return Boolean(step.done[goalPeriodKey(step.period,date)]);
+}
+/** إنجاز الخطوة في الفترة الجارية فقط (اليوم الحالي/الفترة الحالية). */
+export function goalStepCompleted(step:GoalStep,now=new Date()){
+  return goalStepCompletedOn(step,localGoalDate(now));
+}
+/** تعليم الخطوة كمنجزة أو إلغاء إنجازها في الفترة الحالية مع الحفاظ على بقية السجل. */
+export function setGoalStepDone(step:GoalStep,checked:boolean,at=new Date()):GoalStep{
+  if(step.period==='custom'){
+    if(!checked)return {...step,done:{}};
+    return {...step,done:{...step.done,[localGoalDate(at)]:true}};
+  }
+  const key=goalStepCompletionKey(step,at);
+  const next={...step.done};
+  if(checked)next[key]=true;
+  else delete next[key];
+  return {...step,done:next};
+}
+/**
+ * تغيير وتيرة الخطوة مع إبقاء سجلها التاريخي.
+ * عند تغيير الوتيرة نحذف المفتاح الذي قد يُقرأ خطأً كإنجاز للفترة الجارية بالوتيرة الجديدة،
+ * وعند التحويل إلى «تاريخ مخصص» نبدأ بسجل فارغ لأنها لمرة واحدة.
+ */
+export function changeGoalStepPeriod(step:GoalStep,period:GoalPeriod,customDate?:string,now=new Date()):GoalStep{
+  if(period===step.period){
+    return {...step,customDate:period==='custom'?(customDate??step.customDate):undefined};
+  }
+  if(period==='custom')return {...step,period,customDate:customDate??step.customDate,done:{}};
+  const done={...step.done};
+  delete done[goalPeriodKey(period,now)];
+  return {...step,period,customDate:undefined,done};
+}
 export function goalStepOccurrence(goal:Goal,step:GoalStep,date:string){
   if(!isGoalDateInRange(goal,date))return false;
-  if(step.period==='custom')return step.customDate===date&&!goalStepCompleted(step);
-  if(step.period==='daily')return !goalStepCompleted(step);
+  if(step.period==='custom')return step.customDate===date&&!goalStepCompletedOn(step,date);
+  if(step.period==='daily')return !goalStepCompletedOn(step,date);
   const current=new Date(`${date}T12:00:00`);
   const periodKey=goalPeriodKey(step.period,current);
   const scheduled=goalStepDueDate(step,current);
   return scheduled===date&&!step.done[periodKey];
 }
-export function goalStepCompleted(step:GoalStep){return (step.period==='daily'||step.period==='custom')&&Object.values(step.done).some(Boolean)}
 export function goalStepCompletionKey(step:GoalStep,completedOn=new Date()){
   return step.period==='daily'||step.period==='custom'?localGoalDate(completedOn):goalPeriodKey(step.period,completedOn);
 }

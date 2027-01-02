@@ -1,6 +1,6 @@
 import {useState} from 'react';
 import {CheckCircle2,History} from 'lucide-react';
-import {goalIsoWeek,goalPeriodKey,goalPeriodLabel,goalPeriods,goalSteps,goalWeekKey,goalWeeksInYear,localGoalDate,type Goal,type GoalPeriod} from './goal-plan';
+import {formatGoalPeriodKey,goalIsoWeek,goalPeriodKey,goalPeriodLabel,goalPeriods,goalSteps,goalWeekKey,goalWeeksInYear,localGoalDate,type Goal,type GoalPeriod} from './goal-plan';
 import {useLocale} from './i18n/locale';
 
 type Props={goals:Goal[]};
@@ -23,13 +23,7 @@ export default function GoalHistory({goals}:Props){
   const filtered=entries.filter(entry=>period==='all'||entry.period===period&&(period==='custom'||entry.key===keys[period])).sort((a,b)=>b.key.localeCompare(a.key));
   const maxWeek=selectedWeek.year===currentWeek.year?currentWeek.week:goalWeeksInYear(selectedWeek.year);
   const selectWeek=(year:number,week:number)=>changeKey('weekly',goalWeekKey(year,Math.min(week,year===currentWeek.year?currentWeek.week:goalWeeksInYear(year))));
-  const formatPeriod=(p:GoalPeriod,k:string)=>{
-    if(!isEn)return goalPeriodLabel(p,k);
-    if(p==='daily'||p==='custom')return new Intl.DateTimeFormat('en-US',{day:'numeric',month:'long',year:'numeric'}).format(new Date(`${k}T12:00:00`));
-    if(p==='weekly'){const w=goalIsoWeek(k);return `Week ${w.week}, ${w.year}`;}
-    if(p==='monthly')return new Intl.DateTimeFormat('en-US',{month:'long',year:'numeric'}).format(new Date(`${k}-01T12:00:00`));
-    return k;
-  };
+  const formatPeriod=(p:GoalPeriod,k:string)=>formatGoalPeriodKey(p,k,isEn);
   return <section className="goal-history" aria-labelledby="goal-history-title">
     <div className="goal-history-heading">
       <span className="goal-history-icon"><History size={22}/></span>

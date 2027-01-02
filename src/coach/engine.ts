@@ -1,4 +1,4 @@
-import {goalPeriodKey,goalSteps,localGoalDate,type Goal,type GoalPeriod,type GoalStep} from '../goal-plan';
+import {changeGoalStepPeriod,goalPeriodKey,goalSteps,localGoalDate,type Goal,type GoalPeriod,type GoalStep} from '../goal-plan';
 import {resolveCoachFlag,type CoachMode,type CoachSettings} from './types';
 
 /** Paid features sit behind this one gate. Billing is not wired yet, so it stays open for review. */
@@ -81,9 +81,9 @@ export function suggestionsFor(goal:Goal,now=new Date(),settings?:CoachSettings)
   return out.filter(s=>!dismissedHas(goal,s.id));
 }
 
-/** Pure: the same goal with one step moved to a new period. Its log is kept. */
-export function applyStepPeriod(goal:Goal,stepId:string,to:CoachablePeriod):Goal{
-  return {...goal,steps:goalSteps(goal).map(step=>step.id===stepId?{...step,period:to,customDate:undefined}:step)};
+/** Pure: the same goal with one step moved to a new period. Its log is kept unless a key would satisfy the new current period. */
+export function applyStepPeriod(goal:Goal,stepId:string,to:CoachablePeriod,now=new Date()):Goal{
+  return {...goal,steps:goalSteps(goal).map(step=>step.id===stepId?changeGoalStepPeriod(step,to,undefined,now):step)};
 }
 export function dismissSuggestion(goal:Goal,id:string):Goal{
   const dismissed=[...(goal.coach?.dismissed??[]).filter(x=>x!==id),id].slice(-DISMISS_CAP);
@@ -102,7 +102,7 @@ export function setCoach(goal:Goal,enabled:boolean,now=new Date(),mode?:CoachMod
 /** أرقام الوتيرة في نافذة واحدة: كم فترة انتهت وكم أُنجز منها. */
 export type PaceBand={done:number;expected:number;rate:number|null};
 /** وتيرة الهدف: الفترات الأخيرة مقابل ما قبلها. أرقام فقط، ولا تغيّر أي خطة. */
-export type GoalPace={recent:PaceBand;previous:PaceBand;trend:'up'|'down'|'flat'|null;behind:boolean;enough:boolean;steps:number};
+export type GoalPace={recent:PaceBand;previous:PaceBand;trend:'up'|'down'|'flat'|null;behind:boolean;enough:boolean;steps:number;totalSteps:number};
 
 /** الوتيرة تُقاس على فترات منتهية فقط؛ الفترة الجارية ليست متأخرة بعد. */
 const PACE_MIN_PERIODS=3;
@@ -110,7 +110,8 @@ const TREND_STEP=0.05;
 
 export function goalPace(goal:Goal,now=new Date(),settings?:CoachSettings):GoalPace{
   let recentDone=0,recentExpected=0,previousDone=0,previousExpected=0,steps=0;
-  for(const step of goalSteps(goal)){
+  const allSteps=goalSteps(goal);
+  for(const step of allSteps){
     if(!isCoachable(step.period))continue;
     const period=step.period;
     const keys=finishedKeys(period,now,windowSize[period]).filter(key=>inScope(goal,period,key,settings));
@@ -138,6 +139,7 @@ export function goalPace(goal:Goal,now=new Date(),settings?:CoachSettings):GoalP
     behind:trend==='down',
     enough,
     steps,
+    totalSteps:allSteps.length,
   };
 }
 

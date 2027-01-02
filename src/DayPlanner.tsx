@@ -14,6 +14,7 @@ import {isTaskDone} from './task-periods';
 import usePrayerTimes from './usePrayerTimes';
 import PrayerLocationPicker from './PrayerLocationPicker';
 import {sanitizePrayerLocation,type PrayerLocation} from './prayer-location';
+import {resolveOfflinePlace} from './lib/place-resolution';
 import {offsetTime,timeLabel,activitySchedule,type ActivityTiming,slotClockTime} from './day-timing';
 export {offsetTime} from './day-timing';
 import {TaskTimeSelect} from './TaskTimeSelect';
@@ -135,15 +136,14 @@ export default function DayPlanner({scheduledTasks,confirmedTasks=[],onWeek,onMo
       centralLocation.clearManual();
       const res=await centralLocation.refresh({timeout:12000});
       if(res.ok){
-        const next=sanitizePrayerLocation({
-          name:isEn?'Current Location':'موقعي الحالي',
-          country:'',
-          latitude:res.coords.latitude,
-          longitude:res.coords.longitude,
-          timezone:Intl.DateTimeFormat().resolvedOptions().timeZone,
-          method:savedLocation?.method,
-          school:savedLocation?.school,
-          highLatitude:savedLocation?.highLatitude,
+        const next=resolveOfflinePlace(res.coords.latitude,res.coords.longitude,{
+          isEn,
+          origin:'device',
+          prefs:{
+            method:savedLocation?.method,
+            school:savedLocation?.school,
+            highLatitude:savedLocation?.highLatitude,
+          },
         });
         if(next) onPrayerLocation(next);
         setManualCityOpen(false);

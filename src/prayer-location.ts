@@ -4,7 +4,8 @@ import type { HighLatitudeChoice } from './lib/prayer-schedule';
 export type { HighLatitudeChoice };
 export const highLatitudeChoices:HighLatitudeChoice[]=['auto','seventh','middle','angle'];
 
-export type PrayerLocation={name:string;country:string;latitude:number;longitude:number;timezone:string;method?:number;school?:0|1;highLatitude?:HighLatitudeChoice};
+export type PrayerLocationOrigin='device'|'approximate'|'manual';
+export type PrayerLocation={name:string;country:string;latitude:number;longitude:number;timezone:string;method?:number;school?:0|1;highLatitude?:HighLatitudeChoice;origin?:PrayerLocationOrigin};
 
 // أرقام طرق الحساب في AlAdhan. غياب القيمة يعني «تلقائي حسب الموقع»، ويُحدَّد محليًا
 // عبر defaultMethodForCoordinates دون أي طلب شبكي.
@@ -45,6 +46,7 @@ export function sanitizePrayerLocation(value:unknown):PrayerLocation|undefined{
     latitude:item.latitude,longitude:item.longitude,timezone:item.timezone,method,school:item.school===1?1:item.school===0?0:undefined};
   // لا نضيف المفتاح إلا عند اختيار صريح، حتى تبقى المدن المحفوظة كما هي تمامًا.
   if(highLatitudeChoices.includes(item.highLatitude as HighLatitudeChoice))clean.highLatitude=item.highLatitude as HighLatitudeChoice;
+  if(item.origin==='device'||item.origin==='approximate'||item.origin==='manual')clean.origin=item.origin;
   return clean;
 }
 

@@ -35,3 +35,13 @@ test('prayers are configured independently and disabled prayers produce no event
   assert.equal(hm(events.find(event => event.prayer === 'المغرب' && event.kind === 'at').at), '17:48');
   assert.equal(hm(events.find(event => event.prayer === 'الظهر' && event.kind === 'at').at), '12:00');
 });
+
+test('prayer-time notification body quotes Surah al-Ankabut 45 with correct attribution', () => {
+  const events = dailyPrayerEvents(times, withSettings({}), base);
+  const atEvents = events.filter(event => event.kind === 'at');
+  assert.ok(atEvents.length > 0);
+  for (const event of atEvents) {
+    assert.equal(event.body, 'حان وقت العبادة. ﴿إِنَّ الصَّلَاةَ تَنْهَىٰ عَنِ الْفَحْشَاءِ وَالْمُنْكَرِ﴾ — العنكبوت 45');
+    assert.doesNotMatch(event.body, /بنوته|الرسول|حديث/i);
+  }
+});

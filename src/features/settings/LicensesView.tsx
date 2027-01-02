@@ -146,7 +146,7 @@ export default function LicensesView() {
         items={isEn ? [
           {
             title: 'Hadith Collections',
-            body: 'Sahih al-Bukhari and Sahih Muslim texts from fawazahmed0/hadith-api (Unlicense / Public Domain) and HuggingFace dataset (CC0 1.0). The classical matn of Bukhari and Muslim is in the public domain.',
+            body: 'Sahih al-Bukhari and Sahih Muslim texts are bundled from fawazahmed0/hadith-api (repository license: Unlicense), with a related HuggingFace dataset (CC0 1.0). The classical matn of Bukhari and Muslim is public domain, but the rights to the digital edition and its chain of transmission are unverified: the repository author states the Arabic text came from sunnah.com, and no permission from that site was obtained. The repository license may not cover everything in this digital edition. The Arabic source files also omit narrator chains and grading verdicts.',
             links: [
               {label: 'hadith-api repo (Unlicense)', url: 'https://github.com/fawazahmed0/hadith-api'},
               {label: 'HuggingFace dataset (CC0)', url: 'https://huggingface.co/datasets/fawazahmed0/hadith-data'},

@@ -1,8 +1,10 @@
+import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { buildSmartMotivation, detectSeasonalPrompts } from './motivator';
 import { recordWisdomHistory } from './types';
 import {
   WISDOM_LIBRARY,
+  formatWisdomSource,
   getWisdomById,
   selectWisdom,
   type WisdomCategory,
@@ -21,6 +23,91 @@ const ALL_CATEGORIES: WisdomCategory[] = [
 ];
 
 describe('WISDOM_LIBRARY & contextual Smart Coach selection', () => {
+  it('does not mix human commentary into selected Prophetic quotations or unstable references', () => {
+    const entryById = (id: string) => getWisdomById(id);
+    expect(entryById('deadline-x-1')?.textAr).toBe('إنما الأعمال بالخواتيم.');
+    expect(entryById('weekly-x-2')?.textAr).toBe('القصدَ القصدَ تبلغوا.');
+    expect(entryById('season-hadith-friday')?.bookAr).toContain('(1047)');
+    expect(entryById('season-hadith-one-day-fast')?.textEn).toContain('seventy years');
+    expect(entryById('deadline-hadith-badiro')?.textAr).toContain('فتناً كقطع الليل المظلم');
+    expect(entryById('reflection-hadith-mulk')?.textAr).toContain('لرجل');
+    expect(entryById('reflection-hadith-mulk')?.bookAr).toContain('(2891)');
+    expect(entryById('reflection-hadith-mulk')?.bookAr).toContain('(1400)');
+    expect(entryById('planning-hadith-istikhara-tawakkul')?.textAr).toContain(
+      'مَن جَعَلَ الهُمومَ هَمًّا واحِدًا',
+    );
+    expect(entryById('planning-hadith-istikhara-tawakkul')?.textAr).not.toMatch(
+      /معنى الحديث/,
+    );
+    expect(entryById('planning-hadith-istikhara-tawakkul')?.textEn).not.toMatch(
+      /In meaning/,
+    );
+    expect(entryById('reflection-x-8')?.textAr).toContain('أَيُّ النَّاسِ أَفْضَلُ؟');
+    expect(entryById('reflection-x-8')?.textAr).toContain('كُلُّ مَخْمُومِ الْقَلْبِ');
+    expect(entryById('reflection-x-8')?.bookAr).toBe('سنن ابن ماجه (4216)');
+    expect(entryById('streak-x-19')?.textAr).toContain('ثنتي عشرةَ ركعةً');
+    expect(entryById('upgrade-x-17')?.textAr).toContain('أثقلُ في ميزانِ المؤمنِ');
+    expect(entryById('weekly-x-14')?.textAr).toContain('ولا يُنزَعُ من شيءٍ إلا شانَه');
+    expect(entryById('weekly-x-6')?.textAr).toContain('نعمة الله عليكم');
+    expect(entryById('upgrade-x-1')?.textEn).not.toContain('beneficial');
+    expect(entryById('season-hadith-mon-thu')?.bookAr).toBe('سنن الترمذي (747)');
+    expect(entryById('streak-x-2')?.bookAr).toBe('سنن الترمذي (3375)');
+    expect(entryById('upgrade-hadith-quran-rank')?.bookAr).toContain('(2914)');
+    expect(entryById('upgrade-hadith-quran-rank')?.bookAr).toContain('(1464)');
+    expect(entryById('season-x-14')?.bookAr).toBe('صحيح مسلم (1174)');
+    expect(entryById('season-x-14')?.textAr).toContain('وجدَّ وشدَّ المئزر');
+    expect(entryById('deadline-x-16')?.bookAr).toBe('مسند الإمام أحمد (2803)');
+    expect(entryById('deadline-x-16')?.textAr).toContain('واعلم أن في الصبر');
+  });
+
+  it('tags every Prophetic quotation with verifiable sourcing, grading, and a stable reference URL', () => {
+    const prophetic = WISDOM_LIBRARY.filter(
+      (entry) => entry.authorAr === 'حديث نبوي شريف',
+    );
+    expect(prophetic).toHaveLength(91);
+
+    for (const entry of prophetic) {
+      expect(entry.sourceType).toBe('hadith');
+      expect(entry.bookAr.trim().length).toBeGreaterThan(3);
+      expect(entry.bookEn.trim().length).toBeGreaterThan(3);
+      expect(entry.gradeAr?.trim().length ?? 0).toBeGreaterThan(2);
+      expect(entry.gradeEn?.trim().length ?? 0).toBeGreaterThan(2);
+      expect(entry.bookAr).not.toContain('—');
+      expect(entry.bookEn).not.toContain('—');
+      expect(entry.sourceUrl).toMatch(
+        /^https:\/\/(?:sunnah\.com\/(?:bukhari|muslim|abudawud|tirmidhi|ibnmajah|nasai):[0-9]+[a-z]?|dorar\.net\/hadith\/search\?q=.+)$/,
+      );
+      expect(entry.textAr).not.toMatch(/معنى الحديث|قال الراوي/);
+      expect(entry.textEn).not.toMatch(/In meaning:|commentary:/i);
+      expect(formatWisdomSource(entry, false)).toContain(entry.bookAr);
+      expect(formatWisdomSource(entry, false)).toContain(entry.gradeAr);
+      expect(formatWisdomSource(entry, true)).toContain(entry.gradeEn);
+    }
+
+    const quran = getWisdomById('upgrade-x-13');
+    expect(quran?.sourceType).toBe('quran');
+    expect(quran?.sourceUrl).toBe('https://quran.com/20/114');
+    expect(quran?.gradeAr).toBeUndefined();
+    expect(formatWisdomSource(quran!, false)).toBe('سورة طه 20:114');
+  });
+
+  it('matches the reviewed Prophetic wisdom integrity snapshot', () => {
+    const rows = WISDOM_LIBRARY.filter((entry) => entry.sourceType === 'hadith').map(
+      (entry) => [
+        entry.id,
+        entry.textAr,
+        entry.textEn,
+        entry.bookAr,
+        entry.bookEn,
+        entry.gradeAr,
+        entry.gradeEn,
+        entry.sourceType,
+        entry.sourceUrl,
+      ],
+    );
+    const digest = createHash('sha256').update(JSON.stringify(rows)).digest('hex');
+    expect(digest).toBe('61d0e185c01797eee833ef12987ee1dbc57b017f4c5f20d2f5bcedf198f1bf27');
+  });
   it('contains 1,188 authenticated bilingual entries evenly balanced across all 9 categories', () => {
     expect(WISDOM_LIBRARY.length).toBe(1188);
 
@@ -36,8 +123,10 @@ describe('WISDOM_LIBRARY & contextual Smart Coach selection', () => {
       expect(entry.textEn.trim().length).toBeGreaterThan(8);
       expect(entry.authorEn.trim().length).toBeGreaterThan(2);
       expect(entry.bookEn.trim().length).toBeGreaterThan(2);
-      expect(entry.textAr).not.toMatch(/[?؟]/);
-      expect(entry.textEn).not.toMatch(/[?؟]/);
+      if (entry.sourceType !== 'hadith') {
+        expect(entry.textAr).not.toMatch(/[?؟]/);
+        expect(entry.textEn).not.toMatch(/[?؟]/);
+      }
       expect(entry.tags.length).toBeGreaterThan(0);
 
       // No duplicate Arabic quotes (even ignoring diacritics/punctuation)

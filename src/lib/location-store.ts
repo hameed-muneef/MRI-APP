@@ -228,9 +228,13 @@ function applyResult(res: LocationResult): LocationResult {
     return res;
   }
   const denied = res.reason === 'denied' || res.reason === 'permanently-denied';
+  const s = current();
+  // إذا كانت لدينا إحداثيات محفوظة (جهاز سابق أو مدينة يدوية) يبقى الموقع جاهزًا
+  // ونعمل بلا إنترنت/بدون GPS؛ الفشل الجديد لا يمسح الموقع المحفوظ.
+  const hasSaved = Boolean(s.deviceCoords || s.manual);
   patch({
-    status: res.reason === 'unsupported' ? 'unsupported' : denied ? 'denied' : 'error',
-    permission: denied ? 'denied' : res.reason === 'unsupported' ? 'unsupported' : current().permission,
+    status: hasSaved ? 'ready' : res.reason === 'unsupported' ? 'unsupported' : denied ? 'denied' : 'error',
+    permission: denied ? 'denied' : res.reason === 'unsupported' ? 'unsupported' : s.permission,
     error: res.message,
     permanentlyDenied: res.reason === 'permanently-denied' || (res.reason === 'denied' && hasAskedLocation()),
     servicesDisabled: Boolean(res.servicesDisabled),

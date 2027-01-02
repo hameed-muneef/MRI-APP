@@ -52,7 +52,7 @@ import {
   type CoachSettings,
   type SeasonalResponseStatus,
 } from './types';
-import {getAppLaunchSeed, getWisdomById, type WisdomEntry} from './wisdom';
+import {formatWisdomSource, getAppLaunchSeed, getWisdomById, type WisdomEntry} from './wisdom';
 import './coach-hub.css';
 
 type HubTab = 'today' | 'weekly' | 'seasons';
@@ -118,7 +118,7 @@ function WisdomBlock({
       </blockquote>
       <figcaption className="sc-wisdom-foot">
         <span className="sc-wisdom-cite">
-          — {isEn ? `${wisdom.authorEn} · ${wisdom.bookEn}` : `${wisdom.authorAr} · ${wisdom.bookAr}`}
+          — {isEn ? `${wisdom.authorEn} · ${formatWisdomSource(wisdom, true)}` : `${wisdom.authorAr} · ${formatWisdomSource(wisdom, false)}`}
         </span>
         {(onNextWisdom || onToggleSave) && (
           <div className="sc-wisdom-actions">

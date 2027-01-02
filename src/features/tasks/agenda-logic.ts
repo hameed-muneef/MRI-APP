@@ -1,7 +1,7 @@
 import type {Period, Task, TaskSchedule, Wird} from '../../app-state';
 import {isTaskDone} from '../../task-periods';
-import type {Goal} from '../../goal-plan';
-import {goalStepCompletionKey, goalStepDueDate, goalStepOccurrence, goalSteps, isGoalDateInRange} from '../../goal-plan';
+import type {Goal, GoalPeriod, GoalStep} from '../../goal-plan';
+import {goalStepCompletedOn, goalStepDueDate, goalStepOccurrence, goalSteps, isGoalDateInRange} from '../../goal-plan';
 import type {DayPlan} from '../../DayPlanner';
 import type {DayRecords} from '../../day-tracking';
 import {activitySchedule, slotClockTime} from '../../day-timing';
@@ -19,6 +19,16 @@ export type AgendaGoalItem = {
   sourceLabel: string;
   goalId: string;
   stepId: string;
+  stepPeriod?: GoalPeriod;
+};
+
+export type AgendaDoneGoalItem = {
+  id: string;
+  title: string;
+  sourceLabel: string;
+  goalId: string;
+  stepId: string;
+  stepPeriod: GoalPeriod;
 };
 
 export type AgendaDayPlanItem = {
@@ -110,6 +120,48 @@ export function filterTasksForAgenda(
     }));
 }
 
+function localKey(date: Date): string {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+}
+
+/** الموعد السابق لدورة أسبوعية/شهرية/سنوية، محسوبًا من موعد الدورة الحالية. */
+function previousGoalDueDate(step: GoalStep, currentDue: string): string {
+  const date = new Date(`${currentDue}T12:00:00`);
+  if (step.period === 'weekly') date.setDate(date.getDate() - 7);
+  else if (step.period === 'monthly') date.setDate(0);
+  else date.setFullYear(date.getFullYear() - 1);
+  return localKey(date);
+}
+
+/** الموعد التالي لدورة أسبوعية/شهرية/سنوية، محسوبًا من موعد الدورة الحالية. */
+function nextGoalDueDate(step: GoalStep, currentDue: string): string {
+  const date = new Date(`${currentDue}T12:00:00`);
+  if (step.period === 'weekly') {
+    date.setDate(date.getDate() + 7);
+    return localKey(date);
+  }
+  if (step.period === 'monthly') {
+    date.setDate(1);
+    date.setMonth(date.getMonth() + 2, 0);
+    return localKey(date);
+  }
+  date.setFullYear(date.getFullYear() + 1, 11, 31);
+  return localKey(date);
+}
+
+function makeGoalAgendaItem(goal: Goal, step: GoalStep, dueDate: string, overdue = false): AgendaGoalItem {
+  return {
+    id: `goal:${goal.id}:${step.id}`,
+    title: step.title,
+    period: 'goal',
+    scheduledDate: dueDate,
+    sourceLabel: `المؤمن القوي · ${goal.title}${overdue ? ' · متأخرة' : ''}`,
+    goalId: goal.id,
+    stepId: step.id,
+    stepPeriod: step.period,
+  };
+}
+
 export function filterGoalTasksForAgenda(
   goals: Goal[],
   taskSchedules: Record<string, TaskSchedule>,
@@ -118,76 +170,95 @@ export function filterGoalTasksForAgenda(
   todayKey: string,
   tomorrowKey: string,
 ): AgendaGoalItem[] {
+  const todayDate = new Date(`${todayKey}T12:00:00`);
   return goals.flatMap(goal =>
     goalSteps(goal).flatMap(step => {
       if (tab === 'weekly' || tab === 'monthly') {
         if (step.period !== tab) return [];
         if (!isGoalDateInRange(goal, todayKey)) return [];
-        const key = goalStepCompletionKey(step, new Date(`${todayKey}T12:00:00`));
-        if (step.done[key]) return [];
-        const dueDate = goalStepDueDate(step, new Date(`${todayKey}T12:00:00`));
-        return [
-          {
-            id: `goal:${goal.id}:${step.id}`,
-            title: step.title,
-            period: 'goal' as const,
-            scheduledDate: dueDate,
-            sourceLabel: `المؤمن القوي · ${goal.title}`,
-            goalId: goal.id,
-            stepId: step.id,
-          },
-        ];
+        if (goalStepCompletedOn(step, todayKey)) return [];
+        const dueDate = goalStepDueDate(step, todayDate);
+        return [makeGoalAgendaItem(goal, step, dueDate)];
       }
 
       const id = `goal:${goal.id}:${step.id}`;
-      const savedDate = taskSchedules[id]?.confirmedDate ?? taskSchedules[id]?.initialDate;
 
-      let dueDate = sub === 'today' ? todayKey : tomorrowKey;
-      if (sub === 'upcoming') {
-        if (step.period === 'custom' && step.customDate && step.customDate > tomorrowKey) {
-          dueDate = step.customDate;
-        } else if (savedDate && savedDate > tomorrowKey) {
-          dueDate = savedDate;
-        } else {
-          return [];
+      if (step.period === 'custom') {
+        const dueDate = step.customDate;
+        if (!dueDate) return [];
+        if (goalStepCompletedOn(step, dueDate)) return [];
+        if (!isGoalDateInRange(goal, dueDate)) return [];
+        if (!matchesDailySubFilter(dueDate, sub, todayKey, tomorrowKey)) return [];
+        return [makeGoalAgendaItem(goal, step, dueDate, dueDate < todayKey)];
+      }
+
+      if (step.period === 'daily') {
+        const savedDate = taskSchedules[id]?.confirmedDate ?? taskSchedules[id]?.initialDate;
+        let dueDate: string | undefined;
+        if (savedDate) {
+          dueDate = savedDate < todayKey ? todayKey : savedDate;
+        } else if (sub === 'today') {
+          dueDate = todayKey;
         }
+        if (!dueDate) return [];
+        if (!matchesDailySubFilter(dueDate, sub, todayKey, tomorrowKey)) return [];
+        if (!isGoalDateInRange(goal, dueDate)) return [];
+        if (goalStepCompletedOn(step, dueDate)) return [];
+        return [makeGoalAgendaItem(goal, step, dueDate, dueDate < todayKey)];
+      }
+
+      // weekly / monthly / yearly within the daily tabs are routed by their due dates.
+      let dueDate: string | undefined;
+      if (sub === 'today' || sub === 'tomorrow') {
+        const candidate = sub === 'today' ? todayKey : tomorrowKey;
+        if (goalStepOccurrence(goal, step, candidate)) dueDate = candidate;
       } else if (sub === 'overdue') {
-        if (!isGoalDateInRange(goal, todayKey)) return [];
-        if (step.period === 'daily') {
-          if (!goal.createdAt || goal.createdAt >= todayKey) return [];
-          dueDate = goal.createdAt;
-        } else if (step.period === 'custom') {
-          if (!step.customDate || step.customDate >= todayKey) return [];
-          dueDate = step.customDate;
-        } else {
-          const upcoming = goalStepDueDate(step, new Date(`${todayKey}T12:00:00`));
-          const previous = new Date(`${upcoming}T12:00:00`);
-          if (step.period === 'weekly') previous.setDate(previous.getDate() - 7);
-          else if (step.period === 'monthly') previous.setDate(0);
-          else previous.setFullYear(previous.getFullYear() - 1);
-          dueDate = new Intl.DateTimeFormat('en-CA').format(previous);
-          if (dueDate >= todayKey) return [];
+        const currentDue = goalStepDueDate(step, todayDate);
+        const previousDue = previousGoalDueDate(step, currentDue);
+        if (previousDue < todayKey && goalStepOccurrence(goal, step, previousDue)) dueDate = previousDue;
+      } else {
+        let candidate = goalStepDueDate(step, todayDate);
+        for (let guard = 0; guard < 4 && candidate <= tomorrowKey; guard += 1) {
+          candidate = nextGoalDueDate(step, candidate);
         }
+        if (candidate > tomorrowKey && goalStepOccurrence(goal, step, candidate)) dueDate = candidate;
       }
-
-      if (!dueDate || !goalStepOccurrence(goal, step, dueDate)) return [];
-      if (step.period !== 'custom' && step.period !== 'daily') {
-        if (savedDate && savedDate !== dueDate) return [];
-      }
-
-      return [
-        {
-          id,
-          title: step.title,
-          period: 'goal' as const,
-          scheduledDate: dueDate,
-          sourceLabel: `المؤمن القوي · ${goal.title}${sub === 'overdue' ? ' · متأخرة' : ''}`,
-          goalId: goal.id,
-          stepId: step.id,
-        },
-      ];
+      if (!dueDate) return [];
+      return [makeGoalAgendaItem(goal, step, dueDate, dueDate < todayKey)];
     }),
   );
+}
+
+/** خطوات الأهداف المنجزة في الفترة الحالية لعرضها في قسم «المنجزة» مع إمكانية التراجع. */
+export function doneGoalStepsForAgenda(
+  goals: Goal[],
+  tab: AgendaTab,
+  todayKey: string,
+): AgendaDoneGoalItem[] {
+  const out: AgendaDoneGoalItem[] = [];
+  for (const goal of goals) {
+    for (const step of goalSteps(goal)) {
+      let done = false;
+      if (tab === 'daily') {
+        if (step.period === 'daily') done = Boolean(step.done[todayKey]);
+        else if (step.period === 'custom') {
+          done = goalStepCompletedOn(step, todayKey) && (Boolean(step.done[todayKey]) || step.customDate === todayKey);
+        }
+      } else {
+        done = step.period === tab && goalStepCompletedOn(step, todayKey);
+      }
+      if (!done) continue;
+      out.push({
+        id: `goal:${goal.id}:${step.id}`,
+        title: step.title,
+        sourceLabel: `المؤمن القوي · ${goal.title}`,
+        goalId: goal.id,
+        stepId: step.id,
+        stepPeriod: step.period,
+      });
+    }
+  }
+  return out;
 }
 
 export function filterWirdsForAgenda(

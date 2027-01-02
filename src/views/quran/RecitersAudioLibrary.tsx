@@ -431,15 +431,18 @@ export default function RecitersAudioLibrary({
       )}
 
       {loadingList ? (
-        <p className="muted">{isEn ? 'Loading reciters list…' : 'جارٍ تجهيز قائمة القراء…'}</p>
+        <p className="muted reciters-empty-state">{isEn ? 'Loading reciters list…' : 'جارٍ تجهيز قائمة القراء…'}</p>
       ) : tab === null && !query.trim() ? (
-        <p className="muted small">
-          {isEn
-            ? 'Tap "Popular" or "All" to browse reciters, or search by name. Tap any reciter to view options.'
-            : 'اضغط «الأشهر» أو «الكل» لعرض القراء، أو ابحث بالاسم. الضغط على اسم القارئ يفتح خياراته.'}
-        </p>
+        <div className="reciters-empty-state reciters-empty-hint">
+          <p className="reciters-empty-title">{isEn ? 'Choose how to browse' : 'اختر طريقة العرض'}</p>
+          <p className="muted small">
+            {isEn
+              ? 'Tap "Popular" or "All" to browse reciters, or search by name. Tap any reciter to view options.'
+              : 'اضغط «الأشهر» أو «الكل» لعرض القراء، أو ابحث بالاسم. اضغط على اسم القارئ لفتح خياراته.'}
+          </p>
+        </div>
       ) : displayedReciters.length === 0 ? (
-        <p className="muted">
+        <p className="muted reciters-empty-state">
           {tab === 'downloaded'
             ? (isEn ? 'No downloaded recitations yet. Choose a download scope and tap "Download" when online.' : 'لا توجد تلاوات منزّلة بعد. اختر نطاق التحميل واضغط «تحميل» عند توفر الإنترنت.')
             : (isEn ? 'No matching reciters found.' : 'لا توجد نتائج مطابقة للبحث.')}

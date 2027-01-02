@@ -2,27 +2,34 @@
   "source": "fawazahmed0/hadith-api",
   "sourceCommit": "df57907be35291c91ad6a6691180e22ca9920784",
   "sourceUrl": "https://github.com/fawazahmed0/hadith-api/tree/df57907be35291c91ad6a6691180e22ca9920784",
-  "license": "Unverified text/edition rights; upstream repository uses Unlicense",
+  "license": "Unverified; upstream Unlicense covers software, not explicitly the Hadith text or database",
   "rightsStatus": "unverified",
   "attribution": "النص العربي من fawazahmed0/hadith-api؛ حقوق النصوص الأصلية والطبعة غير موثقة بشكل مستقل.",
-  "generatedAt": "2026-11-02T02:04:42.608Z",
+  "limitations": [
+    "ملف المصدر العربي لا يتضمن أسانيد الرواة ولا أحكام التخريج؛ الحقلان فارغان ولا يُستنتجان.",
+    "بعض أرقام الأبواب كانت صفرًا في المصدر فاستُكملت من السياق المجاور ومن الترقيم المنشور، ويُراجع رابط sunnah.com للتحقق.",
+    "حقوق النصوص والطبعة غير موثقة بشكل مستقل؛ راجع إشعار الحقوق قبل إعادة الاستخدام."
+  ],
+  "generatedAt": "2026-12-29T19:14:44.934Z",
   "files": {
     "bukhari": {
       "path": "hadith/bukhari.json",
-      "bytes": 10148167,
-      "sha256": "693dd55147382dc07b9d502915e4eac63f336f4e31c1f76ba49df8cd97d05f10",
+      "bytes": 10164351,
+      "sha256": "7e5d9ea1f1bf3dfdfa4156508fe6f2933c4c161ab1b3d9c871274baecaf77d08",
       "hadiths": 7580,
       "sourceHadiths": 7589,
       "omittedEmptyText": 9,
+      "correctedBooks": 306,
       "books": 97
     },
     "muslim": {
       "path": "hadith/muslim.json",
-      "bytes": 9018186,
-      "sha256": "4a4db61623c35c201a137f266baf7ed0a54ac196bc90370ccbafcd34d4029d3e",
+      "bytes": 9022082,
+      "sha256": "a8feed1dc106f5c69496b16ed7c6ff16951b578c455958d789f2901b186504df",
       "hadiths": 7360,
       "sourceHadiths": 7563,
       "omittedEmptyText": 203,
+      "correctedBooks": 145,
       "books": 56
     }
   }

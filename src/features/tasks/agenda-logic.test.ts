@@ -1,10 +1,11 @@
 import {describe, expect, it} from 'vitest';
 import type {Task, TaskSchedule, Wird} from '../../app-state';
-import type {Goal} from '../../goal-plan';
-import {goalStepCompletionKey} from '../../goal-plan';
+import type {Goal, GoalStep} from '../../goal-plan';
+import {goalStepCompletionKey, goalStepDueDate, setGoalStepDone} from '../../goal-plan';
 import {periodKey} from '../../wird-periods';
 import {
   doneDayPlanForAgenda,
+  doneGoalStepsForAgenda,
   effectiveTaskScheduleDate,
   effectiveWirdScheduleDate,
   filterDayPlanForAgenda,
@@ -190,5 +191,161 @@ describe('agenda-logic', () => {
     expect(todayItems.map(i => i.dayPlanItemId)).toEqual(['dp-past-rolled']);
     expect(tomorrowItems.map(i => ({id: i.dayPlanItemId, time: i.scheduledTime}))).toEqual([{id: 'dp-tomorrow', time: '09:30'}]);
     expect(doneItems.map(i => i.dayPlanItemId)).toEqual(['dp-done']);
+  });
+});
+
+describe('goal step routing in agenda', () => {
+  const UPCOMING = '2026-12-10';
+  const goalWith = (steps: GoalStep[], over: Partial<Goal> = {}): Goal => ({
+    id: 'g',
+    title: 'هدف',
+    benefit: 'نية',
+    createdAt: '2026-11-01',
+    targetDate: '2027-12-31',
+    steps,
+    ...over,
+  });
+  const ids = (items: Array<{id: string}>) => items.map(item => item.id);
+
+  it('routes daily steps by effective schedule date, hides completed today and never carries completion to another day', () => {
+    const goal = goalWith([
+      {id: 'dUnscheduled', title: 'بلا جدولة', period: 'daily', done: {}},
+      {id: 'dYesterday', title: 'أمس', period: 'daily', done: {}},
+      {id: 'dTomorrow', title: 'غدًا', period: 'daily', done: {}},
+      {id: 'dUpcoming', title: 'قريبًا', period: 'daily', done: {}},
+      {id: 'dDoneToday', title: 'منجزة اليوم', period: 'daily', done: {[TODAY]: true}},
+      {id: 'dDoneYesterday', title: 'منجزة أمس', period: 'daily', done: {'2026-12-02': true}},
+    ]);
+    const schedules: Record<string, TaskSchedule> = {
+      'goal:g:dYesterday': {title: 'أمس', sourceLabel: 'المؤمن القوي', confirmedDate: '2026-12-02', confirmedTime: '09:00'},
+      'goal:g:dTomorrow': {title: 'غدًا', sourceLabel: 'المؤمن القوي', confirmedDate: TOMORROW, confirmedTime: '09:00'},
+      'goal:g:dUpcoming': {title: 'قريبًا', sourceLabel: 'المؤمن القوي', confirmedDate: UPCOMING, confirmedTime: '09:00'},
+    };
+    const today = filterGoalTasksForAgenda([goal], schedules, 'daily', 'today', TODAY, TOMORROW);
+    const tomorrow = filterGoalTasksForAgenda([goal], schedules, 'daily', 'tomorrow', TODAY, TOMORROW);
+    const upcoming = filterGoalTasksForAgenda([goal], schedules, 'daily', 'upcoming', TODAY, TOMORROW);
+    const overdue = filterGoalTasksForAgenda([goal], schedules, 'daily', 'overdue', TODAY, TOMORROW);
+
+    expect(ids(today)).toEqual(['goal:g:dUnscheduled', 'goal:g:dYesterday', 'goal:g:dDoneYesterday']);
+    expect(today.find(i => i.stepId === 'dYesterday')?.scheduledDate).toBe(TODAY);
+    expect(today.find(i => i.stepId === 'dYesterday')?.stepPeriod).toBe('daily');
+    expect(ids(tomorrow)).toEqual(['goal:g:dTomorrow']);
+    expect(tomorrow[0].scheduledDate).toBe(TOMORROW);
+    expect(ids(upcoming)).toEqual(['goal:g:dUpcoming']);
+    expect(upcoming[0].scheduledDate).toBe(UPCOMING);
+    expect(overdue).toEqual([]);
+  });
+
+  it('routes custom steps strictly by their own date, once only, and within the goal range', () => {
+    const goal = goalWith(
+      [
+        {id: 'cToday', title: 'اليوم', period: 'custom', customDate: TODAY, done: {}},
+        {id: 'cTomorrow', title: 'غدًا', period: 'custom', customDate: TOMORROW, done: {}},
+        {id: 'cUpcoming', title: 'قريبًا', period: 'custom', customDate: UPCOMING, done: {}},
+        {id: 'cOverdue', title: 'متأخرة', period: 'custom', customDate: '2026-12-01', done: {}},
+        {id: 'cDone', title: 'منجزة سابقًا', period: 'custom', customDate: TODAY, done: {'2026-12-02': true}},
+        {id: 'cOutOfRange', title: 'خارج المدة', period: 'custom', customDate: '2026-10-15', done: {}},
+      ],
+      {createdAt: '2026-11-01', targetDate: '2026-12-31'},
+    );
+    // The saved alert date must not move a custom step away from its own date.
+    const schedules: Record<string, TaskSchedule> = {
+      'goal:g:cToday': {title: 'اليوم', sourceLabel: 'المؤمن القوي', confirmedDate: TOMORROW, confirmedTime: '09:00'},
+    };
+    expect(ids(filterGoalTasksForAgenda([goal], schedules, 'daily', 'today', TODAY, TOMORROW))).toEqual(['goal:g:cToday']);
+    expect(filterGoalTasksForAgenda([goal], schedules, 'daily', 'today', TODAY, TOMORROW)[0].scheduledDate).toBe(TODAY);
+    expect(ids(filterGoalTasksForAgenda([goal], schedules, 'daily', 'tomorrow', TODAY, TOMORROW))).toEqual(['goal:g:cTomorrow']);
+    expect(ids(filterGoalTasksForAgenda([goal], schedules, 'daily', 'upcoming', TODAY, TOMORROW))).toEqual(['goal:g:cUpcoming']);
+    const overdue = filterGoalTasksForAgenda([goal], schedules, 'daily', 'overdue', TODAY, TOMORROW);
+    expect(ids(overdue)).toEqual(['goal:g:cOverdue']);
+    expect(overdue[0].scheduledDate).toBe('2026-12-01');
+    expect(overdue[0].sourceLabel).toContain('متأخرة');
+  });
+
+  it('routes weekly, monthly and yearly steps by their due dates across today, tomorrow, upcoming and overdue', () => {
+    const goal = goalWith([
+      {id: 'w', title: 'أسبوعي', period: 'weekly', done: {}},
+      {id: 'm', title: 'شهري', period: 'monthly', done: {}},
+      {id: 'y', title: 'سنوي', period: 'yearly', done: {}},
+    ]);
+    expect(filterGoalTasksForAgenda([goal], {}, 'daily', 'today', TODAY, TOMORROW)).toEqual([]);
+    const tomorrow = filterGoalTasksForAgenda([goal], {}, 'daily', 'tomorrow', TODAY, TOMORROW);
+    expect(ids(tomorrow)).toEqual(['goal:g:w']);
+    expect(tomorrow[0].scheduledDate).toBe(TOMORROW); // Friday end of the Saturday–Friday week
+
+    const upcoming = filterGoalTasksForAgenda([goal], {}, 'daily', 'upcoming', TODAY, TOMORROW);
+    expect(upcoming.map(i => [i.stepId, i.scheduledDate])).toEqual([
+      ['w', '2026-12-11'],
+      ['m', '2026-12-31'],
+      ['y', '2026-12-31'],
+    ]);
+
+    const overdue = filterGoalTasksForAgenda([goal], {}, 'daily', 'overdue', TODAY, TOMORROW);
+    expect(overdue.map(i => [i.stepId, i.scheduledDate])).toEqual([
+      ['w', '2026-11-27'],
+      ['m', '2026-11-30'],
+    ]);
+  });
+
+  it('suppresses a periodic step only when its own period is done, not when an earlier period was done', () => {
+    const prevWeekDone = goalWith([{id: 'w', title: 'أسبوعي', period: 'weekly', done: {'2026-11-21': true}}]);
+    // 2026-12-02 belongs to the week starting 2026-11-28, so last week's completion must not hide it.
+    const schedules: Record<string, TaskSchedule> = {
+      'goal:g:w': {title: 'أسبوعي', sourceLabel: 'المؤمن القوي', confirmedDate: '2026-12-02', confirmedTime: '10:00'},
+    };
+    expect(ids(filterGoalTasksForAgenda([prevWeekDone], schedules, 'daily', 'upcoming', TODAY, TOMORROW))).toEqual(['goal:g:w']);
+
+    const currentWeekDone = goalWith([{id: 'w', title: 'أسبوعي', period: 'weekly', done: {'2026-11-28': true}}]);
+    const currentSchedules: Record<string, TaskSchedule> = {
+      'goal:g:w': {title: 'أسبوعي', sourceLabel: 'المؤمن القوي', confirmedDate: TOMORROW, confirmedTime: '10:00'},
+    };
+    expect(filterGoalTasksForAgenda([currentWeekDone], currentSchedules, 'daily', 'tomorrow', TODAY, TOMORROW)).toEqual([]);
+  });
+
+  it('shows matching weekly and monthly steps in their period tabs with the current due date and hides completed or out-of-range goals', () => {
+    const goal = goalWith([
+      {id: 'd', title: 'يومي', period: 'daily', done: {}},
+      {id: 'w', title: 'أسبوعي', period: 'weekly', done: {}},
+      {id: 'm', title: 'شهري', period: 'monthly', done: {}},
+    ]);
+    const weekly = filterGoalTasksForAgenda([goal], {}, 'weekly', 'today', TODAY, TOMORROW);
+    const monthly = filterGoalTasksForAgenda([goal], {}, 'monthly', 'today', TODAY, TOMORROW);
+    expect(weekly.map(i => [i.stepId, i.scheduledDate])).toEqual([['w', goalStepDueDate(goal.steps![1], new Date(`${TODAY}T12:00:00`))]]);
+    expect(monthly.map(i => [i.stepId, i.scheduledDate])).toEqual([['m', '2026-12-31']]);
+
+    const doneWeekly = goalWith([{id: 'w', title: 'أسبوعي', period: 'weekly', done: {'2026-11-28': true}}]);
+    expect(filterGoalTasksForAgenda([doneWeekly], {}, 'weekly', 'today', TODAY, TOMORROW)).toEqual([]);
+    const expired = goalWith([{id: 'w', title: 'أسبوعي', period: 'weekly', done: {}}], {targetDate: '2026-12-02'});
+    expect(filterGoalTasksForAgenda([expired], {}, 'weekly', 'today', TODAY, TOMORROW)).toEqual([]);
+  });
+
+  it('lists only current-period completed goal steps in the done section and removes them on undo', () => {
+    const steps: GoalStep[] = [
+      {id: 'dDone', title: 'يومي منجز', period: 'daily', done: {[TODAY]: true}},
+      {id: 'dOld', title: 'يومي قديم', period: 'daily', done: {'2026-12-02': true}},
+      {id: 'cDoneToday', title: 'مخصص منجز اليوم', period: 'custom', customDate: TODAY, done: {[TODAY]: true}},
+      {id: 'cDueTodayDone', title: 'مخصص مستحق اليوم', period: 'custom', customDate: TODAY, done: {'2026-12-02': true}},
+      {id: 'cDoneOtherDay', title: 'مخصص منجز اليوم لموعد آخر', period: 'custom', customDate: TOMORROW, done: {[TODAY]: true}},
+      {id: 'cDoneEarlier', title: 'مخصص منجز سابقًا', period: 'custom', customDate: TOMORROW, done: {'2026-12-02': true}},
+      {id: 'wDone', title: 'أسبوعي منجز', period: 'weekly', done: {'2026-11-28': true}},
+      {id: 'wOld', title: 'أسبوعي سابق', period: 'weekly', done: {'2026-11-21': true}},
+      {id: 'mDone', title: 'شهري منجز', period: 'monthly', done: {'2026-12': true}},
+      {id: 'mOld', title: 'شهري سابق', period: 'monthly', done: {'2026-11': true}},
+    ];
+    const goals = [goalWith(steps)];
+    expect(ids(doneGoalStepsForAgenda(goals, 'daily', TODAY))).toEqual([
+      'goal:g:dDone',
+      'goal:g:cDoneToday',
+      'goal:g:cDueTodayDone',
+      'goal:g:cDoneOtherDay',
+    ]);
+    expect(ids(doneGoalStepsForAgenda(goals, 'weekly', TODAY))).toEqual(['goal:g:wDone']);
+    expect(ids(doneGoalStepsForAgenda(goals, 'monthly', TODAY))).toEqual(['goal:g:mDone']);
+
+    const afterUndo = [{...goals[0], steps: steps.map(step => (step.id === 'dDone' || step.id === 'cDueTodayDone' ? setGoalStepDone(step, false, NOW) : step))}];
+    expect(ids(doneGoalStepsForAgenda(afterUndo, 'daily', TODAY))).toEqual([
+      'goal:g:cDoneToday',
+      'goal:g:cDoneOtherDay',
+    ]);
   });
 });

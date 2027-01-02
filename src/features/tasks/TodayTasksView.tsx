@@ -2,7 +2,7 @@ import {Fragment, useEffect, useMemo, useRef, useState, type KeyboardEvent as Re
 import {Bell, BellOff, CalendarClock, CheckCircle2, Clock3, MoreHorizontal, Plus, RotateCcw} from 'lucide-react';
 import type {Period, Task, TaskSchedule, Wird} from '../../app-state';
 import type {Goal} from '../../goal-plan';
-import {goalStepCompletionKey, goalSteps} from '../../goal-plan';
+import {goalSteps, setGoalStepDone} from '../../goal-plan';
 import {TaskTimeSelect} from '../../TaskTimeSelect';
 import {TaskToneSelectField, taskToneLabel} from '../../components/TaskAlertControls';
 import {dateLabel, timeLabel} from '../../day-timing';
@@ -27,6 +27,7 @@ import {
   type DailySubFilter,
   dateAfterKey,
   doneDayPlanForAgenda,
+  doneGoalStepsForAgenda,
   effectiveTaskScheduleDate,
   filterDayPlanForAgenda,
   filterGoalTasksForAgenda,
@@ -388,9 +389,7 @@ export default function TodayTasksView({
           ? {
               ...goal,
               steps: goalSteps(goal).map(step =>
-                step.id === stepId
-                  ? {...step, done: {...step.done, [goalStepCompletionKey(step, completionDate)]: true}}
-                  : step,
+                step.id === stepId ? setGoalStepDone(step, true, completionDate) : step,
               ),
             }
           : goal,
@@ -638,6 +637,11 @@ export default function TodayTasksView({
     [agendaTab, dayPlan, dayRecords, now],
   );
 
+  const doneGoalInActivePeriod = useMemo(
+    () => doneGoalStepsForAgenda(goals, agendaTab, now),
+    [goals, agendaTab, now],
+  );
+
 
   const selectAgendaTab = (next: AgendaTab) => {
     setAgendaTab(next);
@@ -861,7 +865,7 @@ export default function TodayTasksView({
 
         {allItems.length === 0 ? (
           activeWirds.length === 0 && (() => {
-            const hasCompleted = doneInActivePeriod.length > 0 || doneDayPlanInActivePeriod.length > 0;
+            const hasCompleted = doneInActivePeriod.length > 0 || doneDayPlanInActivePeriod.length > 0 || doneGoalInActivePeriod.length > 0;
             const isFreshToday = agendaTab === 'daily' && dailyFilter === 'today' && !hasCompleted;
             const isFreshWeekly = agendaTab === 'weekly' && !hasCompleted;
             const isFreshMonthly = agendaTab === 'monthly' && !hasCompleted;
@@ -940,9 +944,12 @@ export default function TodayTasksView({
               const itemSoundId = item.id in soundDraftByTask ? soundDraftByTask[item.id] : schedule?.soundId;
               const itemToneText = itemNotifyEnabled && itemSoundId ? taskToneLabel(itemSoundId, isEn) : '';
               const effectiveLead = itemLeadMinutes ?? taskSettings.remind_before_minutes;
-              const scheduledDate = isGoal || isDayPlan
-                ? (schedule?.confirmedDate ?? schedule?.initialDate ?? item.scheduledDate)
-                : (effectiveTaskScheduleDate(item as Task, schedule, now) ?? (item as Task).scheduledDate);
+              const goalSavedDate = schedule?.confirmedDate ?? schedule?.initialDate;
+              const scheduledDate = isGoal
+                ? (goalSavedDate && !(item.stepPeriod === 'daily' && goalSavedDate < now) ? goalSavedDate : item.scheduledDate)
+                : isDayPlan
+                  ? (schedule?.confirmedDate ?? schedule?.initialDate ?? item.scheduledDate)
+                  : (effectiveTaskScheduleDate(item as Task, schedule, now) ?? (item as Task).scheduledDate);
               const scheduledTime = schedule?.confirmedTime ?? schedule?.initialTime ?? (isDayPlan ? item.scheduledTime : undefined);
               const hasSchedule = Boolean(schedule?.confirmedDate ?? schedule?.initialDate ?? item.scheduledDate);
               const isOpen = openScheduleId === item.id;
@@ -1216,14 +1223,14 @@ export default function TodayTasksView({
           />
         )}
 
-        {(doneInActivePeriod.length > 0 || doneDayPlanInActivePeriod.length > 0) && (
+        {(doneInActivePeriod.length > 0 || doneDayPlanInActivePeriod.length > 0 || doneGoalInActivePeriod.length > 0) && (
           <details className="today-tasks-done">
             <summary>
               <CheckCircle2 size={16} aria-hidden="true"/>
               <span>
                 {isEn
-                  ? `Completed (${doneInActivePeriod.length + doneDayPlanInActivePeriod.length})`
-                  : `المنجزة (${toAr(doneInActivePeriod.length + doneDayPlanInActivePeriod.length)})`}
+                  ? `Completed (${doneInActivePeriod.length + doneDayPlanInActivePeriod.length + doneGoalInActivePeriod.length})`
+                  : `المنجزة (${toAr(doneInActivePeriod.length + doneDayPlanInActivePeriod.length + doneGoalInActivePeriod.length)})`}
               </span>
             </summary>
             <ul>
@@ -1259,6 +1266,33 @@ export default function TodayTasksView({
                       {isEn ? 'Undo' : 'إلغاء الإنجاز'}
                     </button>
                   )}
+                </li>
+              ))}
+              {doneGoalInActivePeriod.map(step => (
+                <li key={step.id}>
+                  <span className="agenda-done-title" data-no-translate="true">{step.title}</span>
+                  <button
+                    type="button"
+                    className="soft-btn agenda-undo-item-btn"
+                    aria-label={isEn ? `Undo completion for ${step.title}` : `إلغاء إنجاز ${step.title}`}
+                    onClick={() => {
+                      onGoals(
+                        goals.map(goal =>
+                          goal.id === step.goalId
+                            ? {
+                                ...goal,
+                                steps: goalSteps(goal).map(item =>
+                                  item.id === step.stepId ? setGoalStepDone(item, false, nowDate) : item,
+                                ),
+                              }
+                            : goal,
+                        ),
+                      );
+                      notifyNativePrefsChanged();
+                    }}
+                  >
+                    {isEn ? 'Undo' : 'إلغاء الإنجاز'}
+                  </button>
                 </li>
               ))}
             </ul>

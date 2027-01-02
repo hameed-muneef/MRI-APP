@@ -26,6 +26,7 @@ import {
 } from '../lib/location-store';
 import { addAppResumeListener } from '../lib/settings-opener';
 import { searchCities } from '../lib/qibla-cities';
+import { resolveOfflinePlace } from '../lib/place-resolution';
 import {
   parseGeocodingResults,
   sanitizePrayerLocation,
@@ -151,15 +152,14 @@ export default function LocationQuickModal({
         setIssue(locationResultToIssue(res));
         return;
       }
-      const next = sanitizePrayerLocation({
-        name: isEn ? 'Current Location' : 'موقعي الحالي',
-        country: '',
-        latitude: res.coords.latitude,
-        longitude: res.coords.longitude,
-        timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-        method: currentPrayerLocation?.method,
-        school: currentPrayerLocation?.school,
-        highLatitude: currentPrayerLocation?.highLatitude,
+      const next = resolveOfflinePlace(res.coords.latitude, res.coords.longitude, {
+        isEn,
+        origin: 'device',
+        prefs: {
+          method: currentPrayerLocation?.method,
+          school: currentPrayerLocation?.school,
+          highLatitude: currentPrayerLocation?.highLatitude,
+        },
       });
       if (next && onPrayerLocation) {
         onPrayerLocation(next);
@@ -293,6 +293,7 @@ export default function LocationQuickModal({
       method: currentPrayerLocation?.method,
       school: currentPrayerLocation?.school,
       highLatitude: currentPrayerLocation?.highLatitude,
+      origin: 'manual',
     });
     if (!next) return;
     const label = next.country

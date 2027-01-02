@@ -174,6 +174,18 @@ describe('central location store', () => {
     expect(getCentralLocationState().status).toBe('denied');
   });
 
+  it('keeps saved device coordinates ready when a later GPS refresh fails', async () => {
+    requestDeviceLocation.mockResolvedValueOnce(OK);
+    await ensureCentralLocation();
+    requestDeviceLocation.mockResolvedValueOnce(DENIED);
+    const res = await refreshDeviceLocation();
+    expect(res.ok).toBe(false);
+    const s = getCentralLocationState();
+    expect(s.status).toBe('ready');
+    expect(s.coords?.latitude).toBe(30.04);
+    expect(s.error).toBe('مرفوض');
+  });
+
   it('tracks servicesDisabled when GPS is off and clears it on success', async () => {
     requestDeviceLocation.mockResolvedValueOnce({
       ok: false,

@@ -5,6 +5,7 @@ import {parseGeocodingResults,prayerMethods,sanitizePrayerLocation,type HighLati
 import {openAppSettings} from './lib/settings-opener';
 import {setManualLocation,clearManualLocation} from './lib/location-store';
 import {searchCities} from './lib/qibla-cities';
+import {resolveOfflinePlace} from './lib/place-resolution';
 import {useLocale} from './i18n/locale';
 import {localizedPlaceName} from './i18n/display-names';
 import {localizeLocationMessage} from './i18n/location-messages';
@@ -82,7 +83,7 @@ export default function PrayerLocationPicker({location,onChange}:Props){
     }
   };
   const choose=(item:PrayerLocation)=>{
-    const next=sanitizePrayerLocation({...item,method:location?.method,school:location?.school});
+    const next=sanitizePrayerLocation({...item,method:location?.method,school:location?.school,highLatitude:location?.highLatitude,origin:'manual'});
     if(next){onChange(next);setQuery('');
       // المدينة المختارة تُشارك مركزيًا: القبلة والمساجد تتبعها وتبقى بعد إعادة الفتح.
       setManualLocation(next.latitude,next.longitude,next.country?`${next.name}${isEn?', ':'، '}${next.country}`:next.name)}
@@ -115,8 +116,8 @@ export default function PrayerLocationPicker({location,onChange}:Props){
       return;
     }
     setBusy(false);
-    const next=sanitizePrayerLocation({name:isEn?'Current Location':'موقعي الحالي',country:'',latitude:res.coords.latitude,longitude:res.coords.longitude,
-      timezone:Intl.DateTimeFormat().resolvedOptions().timeZone,method:location?.method,school:location?.school,highLatitude:location?.highLatitude});
+    const next=resolveOfflinePlace(res.coords.latitude,res.coords.longitude,{isEn,origin:'device',
+      prefs:{method:location?.method,school:location?.school,highLatitude:location?.highLatitude}});
     if(next){setMessage('');onChange(next)}else setMessage(isEn?'Unable to detect your location. Please search for your city.':'تعذر تحديد موقعك. ابحث عن مدينتك.');
   };
   const handleOpenSettings=async()=>{

@@ -254,3 +254,7 @@ html[data-theme="dark"] .mini-audio-sleep {
   color: #DFC48A;
 }
 
+.mini-audio-sleep.is-paused {
+  opacity: 0.72;
+}
+

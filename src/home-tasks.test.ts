@@ -61,7 +61,7 @@ describe('nearestTasks', () => {
 });
 
 import {goalStepsForHome, planStepsToday, wirdsForHome} from './home-tasks';
-import type {Goal} from './goal-plan';
+import {goalPeriodKey, goalStepDueDate, type Goal} from './goal-plan';
 import type {Wird} from './app-state';
 import {periodKey} from './wird-periods';
 
@@ -147,5 +147,73 @@ describe('unified nearest-time across all sources', () => {
       `wird-task-dup@${todayStr}`,
       `m1@2026-11-28`,
     ]);
+  });
+});
+
+describe('goalStepsForHome semantics', () => {
+  const goalWith = (steps: Goal['steps'], extra: Partial<Goal> = {}): Goal => ({
+    id: 'g',
+    title: 'هدف',
+    benefit: 'نية',
+    createdAt: day(-5),
+    targetDate: day(30),
+    steps,
+    ...extra,
+  });
+  const todayStr = day(0);
+  const keyOf = (items: ReturnType<typeof goalStepsForHome>) => items.map(i => `${i.id}@${i.date}${i.time ? ` ${i.time}` : ''}`);
+
+  it('hides a daily step completed today but shows it again tomorrow, and rolls stale schedules forward', () => {
+    const goals = [
+      goalWith([
+        {id: 'doneToday', title: 'منجزة اليوم', period: 'daily', done: {[todayStr]: true}},
+        {id: 'doneYesterday', title: 'منجزة أمس', period: 'daily', done: {[day(-1)]: true}},
+        {id: 'stale', title: 'جدولة قديمة', period: 'daily', done: {}},
+        {id: 'tomorrow', title: 'غدًا', period: 'daily', done: {}},
+      ]),
+    ];
+    const schedules: Record<string, TaskSchedule> = {
+      'goal:g:stale': {title: 'جدولة قديمة', sourceLabel: 'المؤمن القوي', confirmedDate: day(-1), confirmedTime: '09:00'},
+      'goal:g:tomorrow': {title: 'غدًا', sourceLabel: 'المؤمن القوي', confirmedDate: day(1), confirmedTime: '09:00'},
+    };
+    expect(keyOf(goalStepsForHome(goals, schedules, {}, now))).toEqual([
+      `goal:g:doneYesterday@${todayStr}`,
+      `goal:g:stale@${todayStr} 09:00`,
+      `goal:g:tomorrow@${day(1)} 09:00`,
+    ]);
+  });
+
+  it('routes custom steps strictly by customDate, hides them once done, and respects the goal range', () => {
+    const goals = [
+      goalWith([
+        {id: 'open', title: 'مفتوحة', period: 'custom', customDate: todayStr, done: {}},
+        {id: 'done', title: 'منجزة', period: 'custom', customDate: todayStr, done: {[day(-1)]: true}},
+        {id: 'tomorrow', title: 'غدًا', period: 'custom', customDate: day(1), done: {}},
+        {id: 'outside', title: 'خارج المدة', period: 'custom', customDate: day(40), done: {}},
+      ]),
+    ];
+    // A saved schedule date must not override a custom step's own date.
+    const schedules: Record<string, TaskSchedule> = {
+      'goal:g:tomorrow': {title: 'غدًا', sourceLabel: 'المؤمن القوي', confirmedDate: todayStr, confirmedTime: '08:00'},
+    };
+    expect(keyOf(goalStepsForHome(goals, schedules, {}, now))).toEqual([
+      `goal:g:open@${todayStr}`,
+      `goal:g:tomorrow@${day(1)} 08:00`,
+    ]);
+  });
+
+  it('shows periodic steps only when the current period is incomplete, using their due dates', () => {
+    const weekly: Goal['steps'] = [{id: 'w', title: 'أسبوعي', period: 'weekly', done: {}}];
+    const monthly: Goal['steps'] = [{id: 'm', title: 'شهري', period: 'monthly', done: {}}];
+    const goals = [
+      goalWith([...weekly, ...monthly, {id: 'wDone', title: 'أسبوعي منجز', period: 'weekly', done: {[goalPeriodKey('weekly', now)]: true}}]),
+    ];
+    const out = goalStepsForHome(goals, {}, {}, now);
+    expect(keyOf(out)).toEqual([
+      `goal:g:w@${goalStepDueDate(weekly[0], now)}`,
+      `goal:g:m@${goalStepDueDate(monthly[0], now)}`,
+    ]);
+    const futureGoal = [goalWith([{id: 'd', title: 'مستقبلي', period: 'daily', done: {}}], {createdAt: day(2)})];
+    expect(goalStepsForHome(futureGoal, {}, {}, now)).toEqual([]);
   });
 });

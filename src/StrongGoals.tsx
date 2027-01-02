@@ -1,7 +1,7 @@
 import {useEffect,useState} from 'react';
 import {CalendarDays,ChevronDown,Pencil,Plus,Search,Target,Trash2} from 'lucide-react';
 import type {TaskSchedule} from './app-state';
-import {daysToGoal,goalPeriodKey,goalStepCompleted,goalStepCompletionKey,goalSteps,isGoalDateInRange,localGoalDate,type Goal,type GoalPeriod} from './goal-plan';
+import {changeGoalStepPeriod,daysToGoal,formatGoalDateShort,formatGoalPeriodKey,goalStepCompleted,goalStepCompletedOn,goalSteps,isGoalDateInRange,localGoalDate,setGoalStepDone,type Goal,type GoalPeriod} from './goal-plan';
 import GoalPeriodCards from './GoalPeriodCards';
 import GoalHistory from './GoalHistory';
 import {goalPaceText} from './coach/CoachPanel';
@@ -45,7 +45,7 @@ export default function StrongGoals({goals,coachSettings,onGoals,canCreate=true,
   const isEn=useLocale()==='en';
   const numLoc=isEn?'en-US':'ar-EG-u-nu-latn';
   const periodLabel=isEn?periodLabelEn:periodLabelAr;
-  const formatDate=(iso:string)=>new Intl.DateTimeFormat(numLoc,{calendar:'gregory',day:'numeric',month:'long',year:'numeric'}).format(new Date(`${iso}T12:00:00`));
+  const formatDate=(iso:string)=>formatGoalDateShort(iso,isEn);
 
   const [showPlans,setShowPlans]=useState(false);
   const [title,setTitle]=useState('');const [intention,setIntention]=useState('');const [targetDate,setTargetDate]=useState('');
@@ -83,8 +83,8 @@ export default function StrongGoals({goals,coachSettings,onGoals,canCreate=true,
       ...prev,
       title:stepName,
       sourceLabel:'المؤمن القوي',
-      initialDate:prev?.initialDate??date,
-      initialTime:prev?.initialTime??time,
+      initialDate:date,
+      initialTime:time,
       confirmedDate:date,
       confirmedTime:time,
       notifyEnabled,
@@ -95,17 +95,20 @@ export default function StrongGoals({goals,coachSettings,onGoals,canCreate=true,
     onTaskSchedules({...(taskSchedules??{}),[key]:nextEntry});
     notifyNativePrefsChanged();
   };
-  const syncStepAlertMeta=(goalId:string,stepId:string,nextTitle:string,nextDate?:string)=>{
+  const syncStepAlertMeta=(goalId:string,stepId:string,nextTitle:string,nextPeriod:GoalPeriod,nextDate?:string,prevPeriod?:GoalPeriod)=>{
     if(!onTaskSchedules||!taskSchedules)return;
     const key=goalStepAlertKey(goalId,stepId);
     if(!(key in taskSchedules))return;
     const prev=taskSchedules[key];
+    let movedDate: string | undefined;
+    if(nextPeriod==='custom') movedDate=nextDate||undefined;
+    else if(prevPeriod!==nextPeriod) movedDate=today;
     onTaskSchedules({
       ...taskSchedules,
       [key]:{
         ...prev,
         title:nextTitle,
-        ...(nextDate?{initialDate:nextDate,confirmedDate:nextDate}:{}),
+        ...(movedDate?{initialDate:movedDate,confirmedDate:movedDate}:{}),
       },
     });
     notifyNativePrefsChanged();
@@ -119,10 +122,10 @@ export default function StrongGoals({goals,coachSettings,onGoals,canCreate=true,
     onTaskSchedules(next);
     notifyNativePrefsChanged();
   };
-  const create=(event:React.FormEvent)=>{event.preventDefault();if(!canCreate){setShowPlans(true);return}if(!title.trim()||!intention.trim()||!targetDate||targetDate<today)return;const id=crypto.randomUUID();onGoals([...goals,{id,title:title.trim(),benefit:intention.trim(),targetDate,createdAt:today,steps:[]}]);setExpandedGoalId(id);setGoalError('');setGoalQuery('');setTitle('');setIntention('');setTargetDate('');setCreateOpen(false)};
+  const create=(event:React.FormEvent)=>{event.preventDefault();if(!canCreate){setShowPlans(true);return}const cleanTitle=title.trim();const cleanIntention=intention.trim();if(!cleanTitle||!cleanIntention){setGoalError(isEn?'Please enter the goal and its intention.':'يرجى إدخال الهدف والنية.');return}if(!targetDate||targetDate<today){setGoalError(isEn?'Target date cannot be before today.':'لا يمكن أن يكون موعد الوصول قبل اليوم.');return}const id=crypto.randomUUID();onGoals([...goals,{id,title:cleanTitle,benefit:cleanIntention,targetDate,createdAt:today,steps:[]}]);setExpandedGoalId(id);setGoalError('');setGoalQuery('');setTitle('');setIntention('');setTargetDate('');setCreateOpen(false)};
   const visibleGoals=goals.filter(goal=>`${goal.title} ${goal.benefit}`.toLocaleLowerCase(isEn?'en':'ar').includes(goalQuery.trim().toLocaleLowerCase(isEn?'en':'ar')));
   const allStepsCount=goals.reduce((sum,g)=>sum+goalSteps(g).length,0);
-  const doneStepsCount=goals.reduce((sum,g)=>sum+goalSteps(g).filter(s=>goalStepCompleted(s)||s.done[goalPeriodKey(s.period,new Date(),s.customDate)]).length,0);
+  const doneStepsCount=goals.reduce((sum,g)=>sum+goalSteps(g).filter(s=>goalStepCompleted(s,new Date())).length,0);
 
   return <div className="strong-goals">
     <div className="page-intro">
@@ -134,11 +137,11 @@ export default function StrongGoals({goals,coachSettings,onGoals,canCreate=true,
       subtitle={isEn?`${goals.length} active goals`:`${goals.length.toLocaleString(numLoc)} أهداف نشطة`}
       done={doneStepsCount}
       total={allStepsCount}
-      metaLeft={allStepsCount===0?(isEn?'Add steps inside any goal':'أضف خطوات عملية داخل كل هدف'):(isEn?`${doneStepsCount} steps done this period`:`أنجزت ${doneStepsCount.toLocaleString(numLoc)} خطوة هذه الفترة`)}
+      metaLeft={allStepsCount===0?(isEn?'Add steps inside any goal':'أضف خطوات عملية داخل كل هدف'):(isEn?`${doneStepsCount} steps completed now`:`${doneStepsCount.toLocaleString(numLoc)} خطوة مكتملة الآن`)}
     />}
     <div className="strong-goals-layout">
     <div className="strong-goals-main">
-    <div className="goal-section-heading goal-list-heading" style={{justifyContent:'space-between',alignItems:'center'}}>
+    <div className="goal-section-heading goal-list-heading">
       <div><h2>{isEn?'Your Goals & Action Plans':'أهدافك وخططها'}</h2></div>
       {goals.length>0&&<button type="button" className="primary" onClick={()=>setCreateOpen(true)}><Plus size={16}/> {isEn?'New Goal':'هدف جديد'}</button>}
     </div>
@@ -157,12 +160,12 @@ export default function StrongGoals({goals,coachSettings,onGoals,canCreate=true,
     {showPlans&&!canCreate&&<SubscriptionPrompt reason="goals" onClose={()=>setShowPlans(false)}/>}
     {hiddenCount>0&&<p className="muted small" role="status">{isEn?`${hiddenCount} of your goals are hidden until your subscription is renewed. Nothing has been deleted.`:`${hiddenCount.toLocaleString(numLoc)} من أهدافك مخفية حتى يتجدد الاشتراك. لم يُحذف شيء.`}</p>}
     {goalError&&<p className="notif-error" role="alert">{goalError}</p>}
-    {goals.length>0&&<label className="goal-search"><Search size={17}/><input type="search" value={goalQuery} onChange={event=>setGoalQuery(event.target.value)} placeholder={isEn?'Search goals':'ابحث عن هدف'} aria-label={isEn?'Search goals':'ابحث عن هدف'}/><span>{isEn?`${visibleGoals.length} of ${goals.length}`:`${visibleGoals.length.toLocaleString(numLoc)} من ${goals.length.toLocaleString(numLoc)}`}</span></label>}
+    {goals.length>0&&<label className="goal-search"><Search size={17} aria-hidden="true"/><input type="search" value={goalQuery} onChange={event=>setGoalQuery(event.target.value)} placeholder={isEn?'Search goals':'ابحث عن هدف'} aria-label={isEn?'Search goals':'ابحث عن هدف'}/>{goalQuery.trim()&&<span role="status" aria-live="polite">{isEn?`${visibleGoals.length} of ${goals.length}`:`${visibleGoals.length.toLocaleString(numLoc)} من ${goals.length.toLocaleString(numLoc)}`}</span>}</label>}
     {goals.length===0&&<div className="goal-empty"><Target size={28}/><strong>{isEn?'No goals yet':'لا توجد أهداف بعد'}</strong><p>{isEn?'Start by defining your first goal and intention.':'ابدأ بتحديد أول هدف ونيّة صالحة.'}</p><button type="button" className="primary goal-empty-cta" onClick={()=>setCreateOpen(true)}><Plus size={16} aria-hidden="true"/> {isEn?'Add Goal':'إضافة هدف'}</button></div>}
     {goals.length>0&&visibleGoals.length===0&&<div className="goal-empty"><Search size={26}/><strong>{isEn?'No matching goals':'لا توجد أهداف مطابقة'}</strong><p>{isEn?'Try a different word from the goal title or intention.':'جرّب كلمة أخرى من اسم الهدف أو النية.'}</p></div>}
     <div className="goal-cards">{visibleGoals.map(goal=>{
       const steps=goalSteps(goal);
-      const completed=steps.filter(step=>goalStepCompleted(step)||step.done[goalPeriodKey(step.period,new Date(),step.customDate)]).length;
+      const completed=steps.filter(step=>goalStepCompleted(step)).length;
       const remaining=goal.targetDate?daysToGoal(goal.targetDate):null;
       const expanded=expandedGoalId===goal.id;
       const nowDate=new Date();
@@ -177,7 +180,7 @@ export default function StrongGoals({goals,coachSettings,onGoals,canCreate=true,
             <span className="eyebrow">{isEn?'Goal':'هدف'}</span>
             <h3 data-no-translate="true">{goal.title}</h3>
             <p><strong>{isEn?'Intention:':'النية:'}</strong> {goal.benefit?<span data-no-translate="true">{goal.benefit}</span>:(isEn?'Add your intention and hoped-for benefit.':'أضف نيتك والمنفعة التي ترجوها.')}</p>
-            <span className="goal-summary-count">{isEn?`${completed} of ${steps.length} steps this period`:`${completed.toLocaleString(numLoc)} من ${steps.length.toLocaleString(numLoc)} خطوات هذه الفترة`}</span>
+            <span className="goal-summary-count">{isEn?`${completed} of ${steps.length} steps completed now`:`${completed.toLocaleString(numLoc)} من ${steps.length.toLocaleString(numLoc)} خطوات مكتملة الآن`}</span>
           </div>
           <div className="goal-head-actions">
             <button className="soft-btn goal-expand-btn" aria-expanded={expanded} aria-controls={`goal-details-${goal.id}`} onClick={()=>{setExpandedGoalId(expanded?null:goal.id);setConfirmDeleteGoalId(null);setGoalError('')}}>{expanded?(isEn?'Hide Plan':'طي الخطة'):(isEn?'View Plan':'عرض الخطة')}<ChevronDown size={16}/></button>
@@ -227,21 +230,20 @@ export default function StrongGoals({goals,coachSettings,onGoals,canCreate=true,
           <div className="goal-meta">
             <span><CalendarDays size={15}/>{goal.targetDate?formatDate(goal.targetDate):(isEn?'No target date set':'لم يحدد موعد بعد')}</span>
             {remaining!==null&&<span>{remaining>0?(isEn?`${remaining} days left`:`باقي ${remaining.toLocaleString(numLoc)} يوم`):remaining===0?(isEn?'Goal due today':'موعد الهدف اليوم'):(isEn?`${Math.abs(remaining)} days past target`:`مرّ الموعد منذ ${Math.abs(remaining).toLocaleString(numLoc)} يوم`)}</span>}
-            <span>{isEn?`${completed} of ${steps.length} steps this period`:`${completed.toLocaleString(numLoc)} من ${steps.length.toLocaleString(numLoc)} خطوات هذه الفترة`}</span>
+            <span>{isEn?`${completed} of ${steps.length} steps completed now`:`${completed.toLocaleString(numLoc)} من ${steps.length.toLocaleString(numLoc)} خطوات مكتملة الآن`}</span>
           </div>
           <div className="goal-plan-body">
             <h4>{isEn?'Action Plan':'خطة المتابعة'}</h4>
             {steps.length===0&&<p className="muted small">{isEn?'Add your first actionable step for this goal.':'أضف أول خطوة تجعل الهدف قابلًا للتنفيذ.'}</p>}
             {steps.map(step=>{
-              const key=goalPeriodKey(step.period,new Date(),step.customDate);
-              const checked=goalStepCompleted(step)||!!step.done[key];
+              const checked=goalStepCompletedOn(step,today);
               const scheduleKey=goalStepAlertKey(goal.id,step.id);
               const existingSchedule=taskSchedules?.[scheduleKey];
               const stepDefaultDate=step.period==='custom'&&step.customDate?step.customDate:today;
               return <div className="goal-step-wrap" key={step.id}>
                 <div className="goal-action-row">
                   <div className="goal-step-top">
-                    <label><input type="checkbox" aria-label={isEn?`Complete ${step.title}`:`إنجاز ${step.title}`} checked={checked} disabled={(step.period==='daily'||step.period==='custom')&&checked} onChange={e=>update(goal.id,item=>({...item,steps:goalSteps(item).map(s=>s.id===step.id?{...s,done:{...s.done,[goalStepCompletionKey(s)]:e.target.checked}}:s)}))}/><span className={checked?'completed':''}>{step.title}</span></label>
+                    <label><input type="checkbox" aria-label={isEn?`Complete ${step.title}`:`إنجاز ${step.title}`} checked={checked} onChange={e=>{const nextChecked=e.target.checked;update(goal.id,item=>({...item,steps:goalSteps(item).map(s=>s.id===step.id?setGoalStepDone(s,nextChecked,new Date()):s)}))}}/><span className={checked?'completed':''}>{step.title}</span></label>
                     <div className="goal-step-actions">
                       <button type="button" className="icon-btn" aria-label={isEn?`Edit step ${step.title}`:`تعديل خطوة ${step.title}`} title={isEn?'Edit Step':'تعديل الخطوة'} onClick={()=>{setEditingStep(step.id);setStepTitle(step.title);setStepPeriod(step.period);setStepDate(step.customDate??'');setGoalError('')}}><Pencil size={15}/></button>
                       <button type="button" className="icon-btn danger" aria-label={isEn?`Delete step ${step.title}`:`حذف خطوة ${step.title}`} title={isEn?'Delete Step':'حذف الخطوة'} onClick={()=>{removeStepAlerts([scheduleKey]);update(goal.id,item=>({...item,steps:goalSteps(item).filter(s=>s.id!==step.id)}))}}><Trash2 size={15}/></button>
@@ -274,8 +276,8 @@ export default function StrongGoals({goals,coachSettings,onGoals,canCreate=true,
                     </div>
                   )}
                 </div>
-                {Object.values(step.done).some(Boolean)&&<details className="goal-step-history"><summary>{isEn?`Completion History (${Object.values(step.done).filter(Boolean).length})`:`سجل الإنجاز (${Object.values(step.done).filter(Boolean).length.toLocaleString(numLoc)})`}</summary><ul>{Object.entries(step.done).filter(([,done])=>done).sort(([a],[b])=>b.localeCompare(a)).map(([k])=><li key={k}>{step.period==='monthly'?(isEn?`Month ${k}`:`شهر ${k}`):step.period==='weekly'?(isEn?`Week starting ${k}`:`أسبوع يبدأ ${k}`):step.period==='custom'?formatDate(k):k}</li>)}</ul></details>}
-                {editingStep===step.id&&<form className="goal-step-edit" onSubmit={e=>{e.preventDefault();if(!stepTitle.trim())return;if(stepPeriod==='custom'&&!isGoalDateInRange(goal,stepDate)){setGoalError(!goal.createdAt||stepDate>=goal.createdAt?(isEn?'Step date must be within the goal timeframe.':'يجب أن يكون موعد تنفيذ الخطوة ضمن المدة المحددة للهدف.'):(isEn?'Step date cannot be before the goal start date.':'لا يمكن تحديد موعد قبل تاريخ بدء الهدف'));return}setGoalError('');const nextTitle=stepTitle.trim();update(goal.id,item=>({...item,steps:goalSteps(item).map(s=>s.id===step.id?{...s,title:nextTitle,period:stepPeriod,...(stepPeriod==='custom'?{customDate:stepDate}:{customDate:undefined})}:s)}));syncStepAlertMeta(goal.id,step.id,nextTitle,stepPeriod==='custom'?stepDate:undefined);setEditingStep(null)}}><input aria-label={isEn?'Step name':'اسم الخطوة'} required value={stepTitle} onChange={e=>setStepTitle(e.target.value)}/><select aria-label={isEn?'Step frequency':'تكرار الخطوة'} value={stepPeriod} onChange={e=>setStepPeriod(e.target.value as GoalPeriod)}><option value="daily">{isEn?'Daily':'يومي'}</option><option value="weekly">{isEn?'Weekly':'أسبوعي'}</option><option value="monthly">{isEn?'Monthly':'شهري'}</option><option value="yearly">{isEn?'Yearly':'سنوي'}</option><option value="custom">{isEn?'Custom Date':'تاريخ مخصص'}</option></select>{stepPeriod==='custom'&&<label>{isEn?'Choose Date':'اختر التاريخ'}<input required type="date" aria-label={isEn?'Due date':'موعد التنفيذ'} min={goal.createdAt} max={goal.targetDate} value={stepDate} onChange={e=>setStepDate(e.target.value)}/></label>}<div className="goal-step-edit-actions"><button className="soft-btn">{isEn?'Save':'حفظ'}</button><button type="button" className="soft-btn" onClick={()=>{setEditingStep(null);setGoalError('')}}>{isEn?'Cancel':'إلغاء'}</button></div></form>}
+                {Object.values(step.done).some(Boolean)&&<details className="goal-step-history"><summary>{isEn?`Completion History (${Object.values(step.done).filter(Boolean).length})`:`سجل الإنجاز (${Object.values(step.done).filter(Boolean).length.toLocaleString(numLoc)})`}</summary><ul>{Object.entries(step.done).filter(([,done])=>done).sort(([a],[b])=>b.localeCompare(a)).map(([k])=><li key={k}>{formatGoalPeriodKey(step.period,k,isEn)}</li>)}</ul></details>}
+                {editingStep===step.id&&<form className="goal-step-edit" onSubmit={e=>{e.preventDefault();if(!stepTitle.trim())return;if(stepPeriod==='custom'&&(!stepDate||!isGoalDateInRange(goal,stepDate))){setGoalError(!goal.createdAt||stepDate>=goal.createdAt?(isEn?'Step date must be within the goal timeframe.':'يجب أن يكون موعد تنفيذ الخطوة ضمن المدة المحددة للهدف.'):(isEn?'Step date cannot be before the goal start date.':'لا يمكن تحديد موعد قبل تاريخ بدء الهدف'));return}setGoalError('');const nextTitle=stepTitle.trim();const prevPeriod=step.period;update(goal.id,item=>({...item,steps:goalSteps(item).map(s=>s.id===step.id?{...changeGoalStepPeriod(s,stepPeriod,stepPeriod==='custom'?stepDate:undefined,new Date()),title:nextTitle}:s)}));syncStepAlertMeta(goal.id,step.id,nextTitle,stepPeriod,stepPeriod==='custom'?stepDate:undefined,prevPeriod);setEditingStep(null)}}><input aria-label={isEn?'Step name':'اسم الخطوة'} required value={stepTitle} onChange={e=>setStepTitle(e.target.value)}/><select aria-label={isEn?'Step frequency':'تكرار الخطوة'} value={stepPeriod} onChange={e=>setStepPeriod(e.target.value as GoalPeriod)}><option value="daily">{isEn?'Daily':'يومي'}</option><option value="weekly">{isEn?'Weekly':'أسبوعي'}</option><option value="monthly">{isEn?'Monthly':'شهري'}</option><option value="yearly">{isEn?'Yearly':'سنوي'}</option><option value="custom">{isEn?'Custom Date':'تاريخ مخصص'}</option></select>{stepPeriod==='custom'&&<label>{isEn?'Choose Date':'اختر التاريخ'}<input required type="date" aria-label={isEn?'Due date':'موعد التنفيذ'} min={goal.createdAt} max={goal.targetDate} value={stepDate} onChange={e=>setStepDate(e.target.value)}/></label>}<div className="goal-step-edit-actions"><button className="soft-btn">{isEn?'Save':'حفظ'}</button><button type="button" className="soft-btn" onClick={()=>{setEditingStep(null);setGoalError('')}}>{isEn?'Cancel':'إلغاء'}</button></div></form>}
               </div>;
             })}
             {(()=>{

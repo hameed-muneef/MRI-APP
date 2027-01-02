@@ -26,7 +26,7 @@ const mockPlugin: BackgroundAudioPluginInterface = {
     error: null,
     queueLength: 0,
   })),
-  setSleepTimer: vi.fn(async ({ minutes }: { minutes: number }) => ({ minutes })),
+  setSleepTimer: vi.fn(async ({ minutes }: { minutes: number; mode?: string; fadeOut?: boolean }) => ({ minutes })),
   diagnosticInfo: vi.fn(async () => ({
     status: 'idle' as const,
     category: null,
@@ -228,6 +228,137 @@ describe('native audio fallback to WebView HTMLAudioElement', () => {
     expect(attempt).toBe(2);
     expect(backgroundAudio.getState().status).toBe('playing');
     expect(backgroundAudio.getState().error).toBeNull();
+  });
+});
+
+describe('native sleep timer chosen before playback', () => {
+  it('does not start the native timer while idle and schedules it once playback is active', async () => {
+    vi.resetModules();
+    const { backgroundAudio } = await import('./background-player');
+    const track: AudioTrack = {
+      id: 'quran:1:1',
+      title: 'الفاتحة',
+      url: 'https://raw.githubusercontent.com/YousefAsalya/Islamic-Pro-azkar-API/main/audio/75.mp3',
+      category: 'quran',
+    };
+
+    await backgroundAudio.setSleepTimer(5);
+    expect(backgroundAudio.getState().sleepTimer).toMatchObject({
+      mode: 'timed',
+      endsAt: null,
+      remainingSec: 300,
+    });
+    expect(mockPlugin.setSleepTimer).not.toHaveBeenCalled();
+
+    await backgroundAudio.playQueue([track], 0, 'quran');
+    expect(mockPlugin.playQueue).toHaveBeenCalledTimes(1);
+
+    listenerCb!({
+      status: 'playing',
+      category: 'quran',
+      currentIndex: 0,
+      currentTrack: track,
+      currentTime: 0,
+      duration: 60,
+      error: null,
+      queueLength: 1,
+    });
+
+    expect(backgroundAudio.getState().sleepTimer?.endsAt).toEqual(expect.any(Number));
+    expect(mockPlugin.setSleepTimer).toHaveBeenCalledWith({minutes: 5, mode: 'timed', fadeOut: true});
+    await backgroundAudio.stop();
+  });
+
+  it('freezes the timer on a native paused snapshot and resyncs the remaining time on resume', async () => {
+    vi.resetModules();
+    const { backgroundAudio } = await import('./background-player');
+    const track: AudioTrack = {
+      id: 'quran:1:1',
+      title: 'الفاتحة',
+      url: 'https://raw.githubusercontent.com/YousefAsalya/Islamic-Pro-azkar-API/main/audio/75.mp3',
+      category: 'quran',
+    };
+    const snapshot = (status: 'playing' | 'paused'): NativeAudioStateSnapshot => ({
+      status,
+      category: 'quran',
+      currentIndex: 0,
+      currentTrack: track,
+      currentTime: 0,
+      duration: 60,
+      error: null,
+      queueLength: 1,
+    });
+
+    await backgroundAudio.playQueue([track], 0, 'quran');
+    listenerCb!(snapshot('playing'));
+    await backgroundAudio.setSleepTimer(5);
+    expect(mockPlugin.setSleepTimer).toHaveBeenLastCalledWith({minutes: 5, mode: 'timed', fadeOut: true});
+
+    listenerCb!(snapshot('paused'));
+    expect(backgroundAudio.getState().sleepTimer).toMatchObject({
+      mode: 'timed',
+      endsAt: null,
+      paused: true,
+      remainingSec: 300,
+    });
+
+    await backgroundAudio.setSleepTimer(10, {fadeOut: false});
+    expect(backgroundAudio.getState().sleepTimer).toMatchObject({
+      mode: 'timed',
+      endsAt: null,
+      paused: true,
+      remainingSec: 600,
+    });
+    expect(mockPlugin.setSleepTimer).toHaveBeenLastCalledWith({minutes: 10, mode: 'timed', fadeOut: false});
+
+    listenerCb!(snapshot('playing'));
+    expect(backgroundAudio.getState().sleepTimer).toMatchObject({
+      mode: 'timed',
+      paused: false,
+      remainingSec: 600,
+    });
+    expect(backgroundAudio.getState().sleepTimer?.endsAt).toEqual(expect.any(Number));
+    expect(mockPlugin.setSleepTimer).toHaveBeenLastCalledWith({minutes: 10, mode: 'timed', fadeOut: false});
+    await backgroundAudio.stop();
+  });
+
+  it('syncs end-of-Surah timer once on the native playing transition and when fade is toggled', async () => {
+    vi.resetModules();
+    const { backgroundAudio } = await import('./background-player');
+    const track: AudioTrack = {
+      id: 'quran:1:1',
+      title: 'الفاتحة',
+      url: 'https://raw.githubusercontent.com/YousefAsalya/Islamic-Pro-azkar-API/main/audio/75.mp3',
+      category: 'quran',
+    };
+    const playingSnapshot: NativeAudioStateSnapshot = {
+      status: 'playing',
+      category: 'quran',
+      currentIndex: 0,
+      currentTrack: track,
+      currentTime: 0,
+      duration: 60,
+      error: null,
+      queueLength: 1,
+    };
+
+    await backgroundAudio.setSleepTimerEndOfTrack();
+    expect(mockPlugin.setSleepTimer).not.toHaveBeenCalled();
+
+    await backgroundAudio.playQueue([track], 0, 'quran');
+    listenerCb!(playingSnapshot);
+    expect(mockPlugin.setSleepTimer).toHaveBeenCalledTimes(1);
+    expect(mockPlugin.setSleepTimer).toHaveBeenLastCalledWith({minutes: 0, mode: 'end-of-track', fadeOut: true});
+
+    // Repeated 1-second playing snapshots must not reschedule the native timer.
+    listenerCb!(playingSnapshot);
+    listenerCb!(playingSnapshot);
+    expect(mockPlugin.setSleepTimer).toHaveBeenCalledTimes(1);
+
+    backgroundAudio.setSleepTimerFadeOut(false);
+    expect(mockPlugin.setSleepTimer).toHaveBeenCalledTimes(2);
+    expect(mockPlugin.setSleepTimer).toHaveBeenLastCalledWith({minutes: 0, mode: 'end-of-track', fadeOut: false});
+    await backgroundAudio.stop();
   });
 });
 

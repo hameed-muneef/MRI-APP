@@ -5,12 +5,31 @@
   "licenseUrl": "https://github.com/YousefAsalya/Islamic-Pro-azkar-API/blob/main/LICENSE",
   "attribution": "Hisn Al-Muslim (Fortress of the Muslim) — Sheikh Sa'eed Al-Qahtani; audio by Hamad Al-Durayhim; dataset by Yousef I. M. Asalya (MIT).",
   "originContent": "hisnmuslim.com",
-  "counts": {"categories": 132, "adhkar": 185},
-  "languages": ["ar", "en", "tr"],
+  "counts": {
+    "categories": 132,
+    "adhkar": 185
+  },
+  "languages": [
+    "ar",
+    "en",
+    "tr"
+  ],
   "files": {
-    "ar": {"path": "azkar/ar.json", "bytes": 166558, "sha256": "83018470fa18785c7eb58735856a94b443375bf81f0af084207dae9b41b3b9cb"},
-    "en": {"path": "azkar/en.json", "bytes": 145287, "sha256": "49d155762b9eac1011127a3afabd4a4094206138b7c161f587b29a473f59f3f1"},
-    "tr": {"path": "azkar/tr.json", "bytes": 144559, "sha256": "48f2252b1fdb2848ff38da957926629e0409e921bfe59218f9ad941177073457"}
+    "ar": {
+      "path": "azkar/ar.json",
+      "bytes": 166558,
+      "sha256": "83018470fa18785c7eb58735856a94b443375bf81f0af084207dae9b41b3b9cb"
+    },
+    "en": {
+      "path": "azkar/en.json",
+      "bytes": 145094,
+      "sha256": "e5203bb7347bc39d03192c691226f9b8ea53c4c3b3489c452fa9a6bc9a0726f6"
+    },
+    "tr": {
+      "path": "azkar/tr.json",
+      "bytes": 139660,
+      "sha256": "87b3e77fdeaec674b0a8186d6aeb040dbc53098dbb801cf0080564c21979152c"
+    }
   },
   "audio": {
     "baseUrl": "https://raw.githubusercontent.com/YousefAsalya/Islamic-Pro-azkar-API/main/audio/",

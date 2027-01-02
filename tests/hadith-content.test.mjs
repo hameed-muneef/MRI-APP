@@ -30,11 +30,27 @@ for (const key of ['bukhari', 'muslim']) {
       assert.ok(typeof h.text_arabic === 'string' && h.text_arabic.length > 5);
       assert.ok(typeof h.id === 'string' && h.id.length > 0);
       assert.ok(Number.isFinite(h.number_in_collection) && h.number_in_collection > 0);
+      if (key === 'muslim') {
+        assert.ok(h.arabicnumber == null || typeof h.arabicnumber === 'number' || typeof h.arabicnumber === 'string');
+      }
     }
     const books = new Set(data.hadiths.map(h => h.book).filter(b => b != null));
     assert.ok(books.size >= 50, `${key} books ${books.size}`);
   });
 }
+
+test('Bukhari sub-numbered narrations use sunnah.com letter references', () => {
+  const data = JSON.parse(readFileSync(new URL('../public/hadith/bukhari.json', import.meta.url), 'utf8'));
+  const byNumber = new Map(data.hadiths.map(h => [h.number_in_collection, h]));
+  assert.equal(byNumber.get(402.2)?.reference_url, 'https://sunnah.com/bukhari:402b');
+  assert.equal(byNumber.get(1390.3)?.reference_url, 'https://sunnah.com/bukhari:1390c');
+  for (const hadith of data.hadiths) {
+    const expected = Number.isInteger(hadith.number_in_collection)
+      ? `https://sunnah.com/bukhari:${hadith.number_in_collection}`
+      : `https://sunnah.com/bukhari:${String(hadith.number_in_collection).replace(/\.(\d+)$/, (_, n) => String.fromCharCode(96 + Number(n)))}`;
+    assert.equal(hadith.reference_url, expected, `bukhari:${hadith.number_in_collection}`);
+  }
+});
 
 test('Hadith manifest records a pinned source and does not overstate text rights', () => {
   const manifest = JSON.parse(readFileSync(new URL('../public/hadith/manifest.json', import.meta.url), 'utf8'));

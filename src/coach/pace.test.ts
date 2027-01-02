@@ -1,6 +1,7 @@
 import {describe,expect,it} from 'vitest';
 import type {Goal} from '../goal-plan';
 import {goalPace} from './engine';
+import {goalPaceText} from './CoachPanel';
 import {periodElapsedShare,wirdPace,type WirdWithCoach} from './habit';
 
 const now=new Date('2026-11-27T12:00:00');
@@ -51,6 +52,18 @@ describe('goal pace: recent periods against the ones before',()=>{
   it('is deterministic',()=>{
     const g=goal({},days(['2026-11-26']));
     expect(goalPace(g,now)).toEqual(goalPace(g,now));
+  });
+  it('says no steps only when the goal truly has none',()=>{
+    const empty=goal({steps:[]});
+    expect(goalPace(empty,now).totalSteps).toBe(0);
+    expect(goalPaceText(goalPace(empty,now))).toBe('لا توجد خطوات لهذا الهدف بعد.');
+  });
+  it('does not claim a new goal with steps has no steps just because no period finished yet',()=>{
+    const fresh=goal({createdAt:'2026-11-27'});
+    const pace=goalPace(fresh,now);
+    expect(pace.totalSteps).toBe(1);
+    expect(pace.steps).toBe(0);
+    expect(goalPaceText(pace)).toBe('لم تتجمع فترات منتهية كافية لحساب الوتيرة بعد.');
   });
 });
 

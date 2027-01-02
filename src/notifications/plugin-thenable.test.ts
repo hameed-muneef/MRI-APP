@@ -50,5 +50,5 @@ describe('loadPlugin with the real Capacitor plugin proxy (android)', () => {
     const { checkPermissions } = await import('./native-prayer-scheduler');
     await expect(checkPermissions()).resolves.toEqual({ display: 'granted', exact: 'granted' });
     expect(calls).toEqual(['checkPermissions', 'checkExactNotificationSetting']);
-  });
+  }, 20_000);
 });

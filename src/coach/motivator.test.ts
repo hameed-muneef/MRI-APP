@@ -35,7 +35,7 @@ function makeEntry(date: string, hour = 6, idx = 1): AchievementEntry {
 }
 
 describe('classical Islamic wisdom library', () => {
-  it('covers every coach category with verified bilingual entries and zero questions', () => {
+  it('covers every coach category with verified bilingual entries and no rhetorical questions', () => {
     for (const cat of ALL_CATEGORIES) {
       const items = WISDOM_LIBRARY.filter((entry) => entry.category === cat);
       expect(items.length, `category ${cat}`).toBeGreaterThanOrEqual(2);
@@ -47,8 +47,10 @@ describe('classical Islamic wisdom library', () => {
       expect(entry.textEn.trim().length).toBeGreaterThan(10);
       expect(entry.authorEn.trim().length).toBeGreaterThan(3);
       expect(entry.bookEn.trim().length).toBeGreaterThan(3);
-      expect(entry.textAr).not.toMatch(/[?؟]/);
-      expect(entry.textEn).not.toMatch(/[?؟]/);
+      if (entry.sourceType !== 'hadith') {
+        expect(entry.textAr).not.toMatch(/[?؟]/);
+        expect(entry.textEn).not.toMatch(/[?؟]/);
+      }
     }
   });
 

@@ -42,22 +42,78 @@ img, video { height: auto; }
   outline: none;
 }
 
-:is(.country-selector-control, .country-selector-search, .quran-search label, .quran-hadith-search label, .azkar-search, .goal-search, .admin-users-search > div) {
-  border: 1.5px solid var(--border, var(--color-border));
-  border-radius: var(--radius-control, 10px);
+:is(.country-selector-control, .country-selector-search, .quran-search label, .quran-hadith-search label, .azkar-search, .goal-search, .admin-users-search > div,
+    .azk-search-box, .hdl-search-main, .hdl-chapter-search, .reciters-search-box) {
+  border: 1.5px solid var(--border, var(--color-border)) !important;
+  border-radius: var(--radius-control, 12px);
   background: var(--surface-raised, var(--color-surface));
   color: var(--text-muted, var(--color-muted));
   transition: border-color .16s ease, box-shadow .16s ease, background-color .16s ease;
 }
 :is(.country-selector-control, .country-selector-search, .quran-search label, .quran-hadith-search label, .azkar-search, .goal-search, .reciters-search-box, .admin-users-search > div):focus-within {
-  border-color: var(--primary, var(--color-primary));
+  border-color: var(--primary, var(--color-primary)) !important;
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary, var(--color-primary)) 18%, transparent);
 }
+
+:is(.azk-search-box, .quran-search label, .quran-hadith-search label, .hdl-search-main,
+    .hdl-chapter-search, .goal-search, .reciters-search-box, .country-selector-search,
+    .country-selector-control, .admin-users-search > div) {
+  border: 1.5px solid var(--border, var(--color-border)) !important;
+  box-shadow: 0 1px 3px color-mix(in srgb, var(--text, var(--color-ink)) 5%, transparent) !important;
+  outline: none !important;
+}
 :is(.quran-search, .quran-hadith-search, .azkar-search, .goal-search, .reciters-search-box, .admin-users-search) :is(input, textarea) {
-  border: 0 !important; background: transparent !important; box-shadow: none !important;
+  border: 0 !important; background: transparent !important; box-shadow: none !important; outline: none !important;
   color: var(--text, var(--color-ink)); min-width: 0; min-height: 0; padding: 0; border-radius: 0;
 }
+:is(.azk-search-box, .quran-search label, .quran-hadith-search label, .hdl-search-main,
+    .hdl-chapter-search, .goal-search, .reciters-search-box, .country-selector-search,
+    .country-selector-control, .admin-users-search > div) :is(input, textarea):is(:focus, :focus-visible) {
+  outline: none !important;
+  outline-offset: 0 !important;
+  box-shadow: none !important;
+  border: 0 !important;
+}
+:is(.azk-search-box, .quran-search label, .quran-hadith-search label, .hdl-search-main,
+    .hdl-chapter-search, .goal-search, .reciters-search-box, .country-selector-search,
+    .country-selector-control, .admin-users-search > div) :is(input, textarea) {
+  border: 0 !important;
+  outline: none !important;
+  outline-offset: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  border-radius: 0 !important;
+}
+:is(.azk-search-box, .quran-search label, .quran-hadith-search label, .hdl-search-main,
+    .hdl-chapter-search, .goal-search, .reciters-search-box, .country-selector-search,
+    .country-selector-control, .admin-users-search > div) :is(input, textarea):is(:hover, :active) {
+  outline: none !important;
+  outline-offset: 0 !important;
+  box-shadow: none !important;
+  border: 0 !important;
+}
 :is(.quran-search, .quran-hadith-search, .azkar-search, .goal-search, .reciters-search-box, .admin-users-search) input::placeholder { color: var(--text-muted, var(--color-muted)); opacity: 1; }
+
+/* Application-wide search frame: every direct search input is contained by one
+   visible outer frame, while the nested input keeps no border or shadow. */
+#root .app :is(label, div):has(> input[type="search"]) ,
+#root .app :is(.azk-search-box, .hdl-search-main, .hdl-chapter-search,
+  .goal-search, .reciters-search-box, .country-selector-search,
+  .country-selector-control, .admin-users-search > div, .quran-search label) {
+  border: 1.5px solid var(--border, var(--color-border)) !important;
+  border-radius: var(--radius-control, 12px) !important;
+  background: var(--surface-raised, var(--color-surface)) !important;
+  box-shadow: 0 1px 3px color-mix(in srgb, var(--text, var(--color-ink)) 5%, transparent) !important;
+  outline: none !important;
+}
+
+#root .app :is(label, div):has(> input[type="search"]):focus-within,
+#root .app :is(.azk-search-box, .hdl-search-main, .hdl-chapter-search,
+  .goal-search, .reciters-search-box, .country-selector-search,
+  .country-selector-control, .admin-users-search > div, .quran-search label):focus-within {
+  border-color: var(--primary, var(--color-primary)) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary, var(--color-primary)) 18%, transparent) !important;
+}
 
 #root .app :is(.panel, .feature-card, .wide-card, .wird-card, .goal-plan-card, .goal-period-card, .journey-library-card, .home-next-card, .home-today-entry) { min-width: 0; }
 #root .app :is(.feature-grid, .large-grid, .home-dashboard, .goal-period-grid, .goal-cards, .quran-section-grid) > * { min-width: 0; }
@@ -2425,60 +2481,54 @@ html[data-theme="dark"]:root:root:root #root .app main[data-section="quran"] .ol
 
 /* Standalone Reciters Cards in Dark Mode (Modal inside .mf-sheet keeps its light-paper tokens) */
 html[data-theme="dark"]:root:root:root #root .app main[data-section="quran"] .reciters-library:not(.mf-sheet .reciters-library) .reciter-card {
-  background: #2B251F !important;
-  border-color: #3A332B !important;
+  background: #182733 !important;
+  border-color: #29465a !important;
 }
 html[data-theme="dark"]:root:root:root #root .app main[data-section="quran"] .reciters-library:not(.mf-sheet .reciters-library) .reciter-card.reciter-selected {
-  background: #1A3A35 !important;
-  border-color: #7FD2AE !important;
+  background: #16354a !important;
+  border-color: #7dc8ee !important;
 }
 html[data-theme="dark"]:root:root:root #root .app main[data-section="quran"] .reciters-library:not(.mf-sheet .reciters-library) .reciters-search-box,
 html[data-theme="dark"]:root:root:root #root .app main[data-section="quran"] .reciters-library:not(.mf-sheet .reciters-library) .reciter-inline-moshaf,
 html[data-theme="dark"]:root:root:root #root .app main[data-section="quran"] .reciters-library:not(.mf-sheet .reciters-library) .reciters-single-surah select {
-  background: #2B251F !important;
-  border-color: #3A332B !important;
-  color: #F1F5F8 !important;
+  background: #162733 !important;
+  border-color: #2a465a !important;
+  color: #eaf2f8 !important;
 }
 html[data-theme="dark"]:root:root:root #root .app main[data-section="quran"] .reciters-library:not(.mf-sheet .reciters-library) .reciters-tabs button:not(.active),
 html[data-theme="dark"]:root:root:root #root .app main[data-section="quran"] .reciters-library:not(.mf-sheet .reciters-library) .reciters-scope-chip:not(.active),
 html[data-theme="dark"]:root:root:root #root .app main[data-section="quran"] .reciters-library:not(.mf-sheet .reciters-library) .reciter-btn-dl {
-  background: #2B251F !important;
-  border-color: #3A332B !important;
-  color: #E9F1EE !important;
+  background: #162733 !important;
+  border-color: #2a465a !important;
+  color: #e6f1f8 !important;
 }
 html[data-theme="dark"]:root:root:root #root .app main[data-section="quran"] .reciters-library:not(.mf-sheet .reciters-library) .reciters-mini-refresh {
-  background: #2B251F !important;
-  border-color: #3A332B !important;
-  color: #E9F1EE !important;
+  background: #162733 !important;
+  border-color: #2a465a !important;
+  color: #e6f1f8 !important;
 }
 html[data-theme="dark"]:root:root:root #root .app .mf-sheet-reciters .soft-btn {
-  /* الشيت فحمي في الداكن، وكانت القاعدة تفرض حبر الورق الفاتح (#163d34) على خلفية شبه شفافة،
-     فصارت «عرض المزيد» و«تأكيد الحذف» غير مقروءة (1.04:1). */
-  background: #2B251F !important;
-  color: #f1efe5 !important;
-  border: 1px solid #5A5044 !important;
+  background: #1a2f3f !important;
+  color: #eaf2f8 !important;
+  border: 1px solid #345a74 !important;
 }
 html[data-theme="dark"]:root:root:root #root .app .mf-sheet-reciters .soft-btn.selected {
-  background: #163d34 !important;
+  background: #1f6f9a !important;
   color: #ffffff !important;
 }
 html[data-theme="dark"]:root:root:root #root .app .mf-sheet-reciters .reciter-card {
-  background: #fffdf8 !important;
-  border-color: rgba(22, 61, 52, .18) !important;
-  color: #1a2a24 !important;
-  /* البطاقة ورق فاتح داخل شيت فحمي. كانت القاعدة العامة (سطر 785) تفرض على strong/li حبرًا
-     فاتحًا #f1efe5، وسطر الرواية يقرأ --muted الذي صار #afc0bb داخل الشيت، فصار اسم القارئ
-     أبيض على أبيض (1.13:1). نُعيد هنا رموز الورق الفاتح لبنات البطاقة. */
-  --text: #1a2a24; --text-primary: #1a2a24; --text-secondary: #304b50; --muted: #5b6b66;
-  --surface: #fbf8f1; --surface-2: #f3ecdc; --border: rgba(22, 61, 52, .16);
-  --primary: #163d34; --primary-soft: rgba(22, 61, 52, .08);
+  background: #ffffff !important;
+  border-color: #d7e5f0 !important;
+  color: #17384d !important;
+  --text: #17384d; --text-primary: #17384d; --text-secondary: #3f5f75; --muted: #5f7485;
+  --surface: #fbfdff; --surface-2: #f3f8fc; --border: #d7e5f0;
+  --primary: #1f6f9a; --primary-soft: #eaf4fb;
 }
-/* الرموز وحدها لا تكفي: سطرا 785-786 يكتبان لونًا حرفيًا بـ!important على strong/small. */
-html[data-theme="dark"]:root:root:root #root .app .mf-sheet-reciters .reciter-card :is(strong,em,p,label,li,.reciter-toggle) { color: #1a2a24 !important; }
-html[data-theme="dark"]:root:root:root #root .app .mf-sheet-reciters .reciter-card :is(small,.muted,.reciter-meta-text) { color: #5b6b66 !important; opacity: 1 !important; }
+html[data-theme="dark"]:root:root:root #root .app .mf-sheet-reciters .reciter-card :is(strong,em,p,label,li,.reciter-toggle) { color: #17384d !important; }
+html[data-theme="dark"]:root:root:root #root .app .mf-sheet-reciters .reciter-card :is(small,.muted,.reciter-meta-text) { color: #5f7485 !important; opacity: 1 !important; }
 html[data-theme="dark"]:root:root:root #root .app .mf-sheet-reciters .reciter-card.reciter-selected {
-  background: #EAF5EE !important;
-  border-color: #163d34 !important;
+  background: #f2f8fd !important;
+  border-color: #7fb4d8 !important;
 }
 
 /* Quran Journey & Mini Stats */

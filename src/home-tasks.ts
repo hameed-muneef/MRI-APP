@@ -6,8 +6,7 @@ import {isTaskDone} from './task-periods';
 import {slotClockTime, activitySchedule, type ActivityTiming} from './day-timing';
 import {localDateKey} from './day-tracking';
 import {
-  goalStepCompleted,
-  goalStepCompletionKey,
+  goalStepCompletedOn,
   goalStepDueDate,
   goalSteps,
   isGoalDateInRange,
@@ -116,24 +115,22 @@ export function goalStepsForHome(
   const out: HomeTask[] = [];
   for (const goal of goals) {
     for (const step of goalSteps(goal)) {
-      if (goalStepCompleted(step)) continue;
       const id = `goal:${goal.id}:${step.id}`;
       const sch = schedules[id];
       const savedDate = sch?.confirmedDate ?? sch?.initialDate;
       let date: string | undefined;
-      if (savedDate) {
-        date = step.period === 'daily' && savedDate < todayKey ? todayKey : savedDate;
-      } else if (step.period === 'custom') {
+      if (step.period === 'custom') {
         if (step.customDate && isGoalDateInRange(goal, step.customDate)) {
           date = step.customDate;
         }
+      } else if (savedDate) {
+        date = step.period === 'daily' && savedDate < todayKey ? todayKey : savedDate;
       } else if (isGoalDateInRange(goal, todayKey)) {
         date = step.period === 'daily' ? todayKey : goalStepDueDate(step, now);
       }
       if (!date) continue;
-      if (step.period !== 'custom' && !isGoalDateInRange(goal, date)) continue;
-      const completionKey = goalStepCompletionKey(step, new Date(`${date}T12:00:00`));
-      if (step.done[completionKey]) continue;
+      if (!isGoalDateInRange(goal, date)) continue;
+      if (goalStepCompletedOn(step, date)) continue;
       const time =
         sch?.confirmedTime ??
         sch?.initialTime ??

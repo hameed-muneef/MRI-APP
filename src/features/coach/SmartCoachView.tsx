@@ -37,7 +37,7 @@ import {
 } from '../../coach/wisdom';
 import type {DayPlan} from '../../DayPlanner';
 import {localDateKey, type DayRecords} from '../../day-tracking';
-import {goalStepCompletionKey, goalSteps, localGoalDate, type Goal} from '../../goal-plan';
+import {goalSteps, localGoalDate, setGoalStepDone, type Goal} from '../../goal-plan';
 import {useLocale} from '../../i18n/locale';
 import {notifyNativePrefsChanged} from '../../notifications/native-prayer-scheduler';
 import type {MemorizationPassage} from '../../quran/types';
@@ -251,7 +251,7 @@ export default function SmartCoachView({
               ? {
                   ...g,
                   steps: goalSteps(g).map((s) =>
-                    s.id === focus.stepId ? {...s, done: {...s.done, [goalStepCompletionKey(s, nowDate)]: true}} : s,
+                    s.id === focus.stepId ? setGoalStepDone(s, true, nowDate) : s,
                   ),
                 }
               : g,

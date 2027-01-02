@@ -14,7 +14,7 @@ import type { AchievementEntry } from '../achievement/log';
 import type { Task, TaskSchedule, Wird } from '../app-state';
 import type { DayPlan } from '../DayPlanner';
 import { localDateKey, type DayRecords } from '../day-tracking';
-import { daysToGoal, goalPeriodKey, goalStepCompleted, goalSteps, type Goal } from '../goal-plan';
+import { daysToGoal, goalStepCompleted, goalSteps, type Goal } from '../goal-plan';
 import { clampHijriOffset, hijriDate, hijriParts, isProhibitedFastingHijri, type HijriOffsetDays } from '../hijri';
 import type { MasteryStateRoot } from '../quran-mastery/types';
 import type { MemorizationPassage } from '../quran/types';
@@ -572,11 +572,7 @@ export function detectNeglectedGoals(
   for (const goal of goals) {
     const steps = goalSteps(goal);
     if (steps.length === 0) continue;
-    const nextStep = steps.find((s) =>
-      s.period === 'custom'
-        ? !goalStepCompleted(s)
-        : !s.done[goalPeriodKey(s.period, now, s.customDate)],
-    );
+    const nextStep = steps.find((s) => !goalStepCompleted(s, now));
     if (!nextStep) continue; // Goal already completed for current period
 
     let latestDate: string | null = null;
@@ -1241,9 +1237,7 @@ export function buildSmartMotivation(input: SmartMotivationInput): SmartMotivati
     const steps = goalSteps(goal);
     if (steps.length === 0) continue;
     const isStepDoneThisPeriod = (s: Goal['steps'] extends Array<infer T> | undefined ? T : never) =>
-      s.period === 'custom'
-        ? goalStepCompleted(s)
-        : Boolean(s.done[goalPeriodKey(s.period, now, s.customDate)]);
+      goalStepCompleted(s, now);
     const doneNow = steps.filter(isStepDoneThisPeriod).length;
     const pct = Math.round((doneNow / steps.length) * 100);
     if (pct >= 100 && daysLeft > 3) continue;

@@ -1,7 +1,8 @@
 import {describe, expect, it} from 'vitest';
 import {pickDueItems} from './engine';
 import {buildNativeTaskPayloads, GENERAL_CHANNEL_ID, SILENT_REMINDER_CHANNEL_ID} from './native-prayer-scheduler';
-import {dailyTaskEvents, upcomingTaskAlerts} from './task-planner';
+import {collectScheduledTasks, dailyTaskEvents, upcomingTaskAlerts} from './task-planner';
+import type {Goal} from '../goal-plan';
 import {DEFAULT_NOTIFICATION_PREFERENCE, type NotificationPreference} from './types';
 import type {Task, TaskSchedule} from '../app-state';
 import {parseStoredState} from '../state-schema';
@@ -326,5 +327,51 @@ describe('task-planner and engine integration', () => {
     const parsed = parseStoredState(JSON.stringify({taskSchedules: tonedSchedules}));
     expect(parsed?.taskSchedules?.t1?.soundId).toBe('tone:hijaz-dawn');
     expect(parsed?.taskSchedules?.t3?.soundId).toBe('builtin:silent');
+  });
+
+  it('suppresses goal step notifications only for the day/period they were completed in', () => {
+    const now = new Date(2026, 10, 26, 8, 0, 0); // 2026-11-26
+    const goals: Goal[] = [
+      {
+        id: 'g1',
+        title: 'هدف',
+        benefit: 'نية',
+        createdAt: '2026-11-01',
+        steps: [
+          {id: 'sToday', title: 'اليوم', period: 'daily', done: {}},
+          {id: 'sDoneToday', title: 'منجزة اليوم', period: 'daily', done: {'2026-11-26': true}},
+          {id: 'sCarry', title: 'منجزة اليوم ومجدولة غدًا', period: 'daily', done: {'2026-11-26': true}},
+          {id: 'sCustom', title: 'مخصصة', period: 'custom', customDate: '2026-11-27', done: {}},
+          {id: 'sCustomDone', title: 'مخصصة منجزة', period: 'custom', customDate: '2026-11-27', done: {'2026-11-20': true}},
+          {id: 'sWeeklyNext', title: 'أسبوعي منجز سابقًا', period: 'weekly', done: {'2026-11-21': true}},
+          {id: 'sWeeklyThisDone', title: 'أسبوعي منجز حاليًا', period: 'weekly', done: {'2026-11-21': true}},
+        ],
+      },
+    ];
+    const sch = (title: string, date: string, time: string): TaskSchedule => ({
+      title,
+      sourceLabel: 'المؤمن القوي',
+      confirmedDate: date,
+      confirmedTime: time,
+      notifyEnabled: true,
+    });
+    const goalSchedules: Record<string, TaskSchedule> = {
+      'goal:g1:sToday': sch('اليوم', '2026-11-26', '09:00'),
+      'goal:g1:sDoneToday': sch('منجزة اليوم', '2026-11-26', '09:00'),
+      'goal:g1:sCarry': sch('منجزة اليوم ومجدولة غدًا', '2026-11-27', '09:00'),
+      'goal:g1:sCustom': sch('مخصصة', '2026-11-27', '10:00'),
+      'goal:g1:sCustomDone': sch('مخصصة منجزة', '2026-11-27', '10:00'),
+      // 2026-12-02 is in the week starting 2026-11-28, so last week's done key must not mute it.
+      'goal:g1:sWeeklyNext': sch('أسبوعي منجز سابقًا', '2026-12-02', '09:00'),
+      // 2026-11-27 falls in the week starting 2026-11-21, which is marked done.
+      'goal:g1:sWeeklyThisDone': sch('أسبوعي منجز حاليًا', '2026-11-27', '09:00'),
+    };
+    const entries = collectScheduledTasks({tasks: [], goals, taskSchedules: goalSchedules}, makePrefs(), now, 7);
+    expect(entries.map(e => `${e.id}@${e.date}`)).toEqual([
+      'goal:g1:sToday@2026-11-26',
+      'goal:g1:sCarry@2026-11-27',
+      'goal:g1:sCustom@2026-11-27',
+      'goal:g1:sWeeklyNext@2026-12-02',
+    ]);
   });
 });

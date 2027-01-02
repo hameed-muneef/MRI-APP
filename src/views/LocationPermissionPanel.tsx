@@ -6,6 +6,7 @@ import { Capacitor } from '@capacitor/core';
 import { CheckCircle2, MapPin, RotateCcw, Search, Settings2 } from 'lucide-react';
 import { useCentralLocation } from '../hooks/useCentralLocation';
 import { searchCities } from '../lib/qibla-cities';
+import { resolveOfflinePlace, isGenericPlaceName } from '../lib/place-resolution';
 import { shouldShowLocationError } from '../lib/location-status';
 import { cityLabel, countryLabel, localizedPlaceName } from '../i18n/display-names';
 import { useLocale } from '../i18n/locale';
@@ -62,15 +63,14 @@ export default function LocationPermissionPanel({
         return;
       }
       if (onPrayerLocation) {
-        const next = sanitizePrayerLocation({
-          name: isEn ? 'Current Location' : 'موقعي الحالي',
-          country: '',
-          latitude: res.coords.latitude,
-          longitude: res.coords.longitude,
-          timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-          method: prayerLocation?.method,
-          school: prayerLocation?.school,
-          highLatitude: prayerLocation?.highLatitude,
+        const next = resolveOfflinePlace(res.coords.latitude, res.coords.longitude, {
+          isEn,
+          origin: 'device',
+          prefs: {
+            method: prayerLocation?.method,
+            school: prayerLocation?.school,
+            highLatitude: prayerLocation?.highLatitude,
+          },
         });
         if (next) onPrayerLocation(next);
       }
@@ -96,6 +96,11 @@ export default function LocationPermissionPanel({
             {STATUS_TEXT[central.status]}
             {central.source === 'manual' && central.manual ? (isEn ? ` Selected city: ${localizedPlaceName(central.manual.label, isEn)}.` : ` المدينة المختارة: ${localizedPlaceName(central.manual.label, isEn)}.`) : ''}
             {central.source === 'device' && central.coords ? ` (${central.coords.latitude.toFixed(3)}°, ${central.coords.longitude.toFixed(3)}°)` : ''}
+            {central.source === 'device' && prayerLocation && !isGenericPlaceName(prayerLocation.name)
+              ? (isEn
+                  ? ` · Saved city: ${localizedPlaceName(prayerLocation.country ? `${prayerLocation.name}, ${prayerLocation.country}` : prayerLocation.name, isEn)} (${prayerLocation.timezone})`
+                  : ` · المدينة المحفوظة: ${localizedPlaceName(prayerLocation.country ? `${prayerLocation.name}، ${prayerLocation.country}` : prayerLocation.name, isEn)} (${prayerLocation.timezone})`)
+              : ''}
           </span>
           {shouldShowLocationError(central.status, central.error) && <span className="muted small"> {central.error}</span>}
         </div>
@@ -145,6 +150,7 @@ export default function LocationPermissionPanel({
                         method: prayerLocation?.method,
                         school: prayerLocation?.school,
                         highLatitude: prayerLocation?.highLatitude,
+                        origin: 'manual',
                       });
                       if (next) onPrayerLocation(next);
                     }

@@ -21,6 +21,8 @@ export interface SleepTimerState {
   remainingSec: number;
   presetMinutes: number | null;
   fadeOut: boolean;
+  /** True when a running timer was frozen by pausing playback. */
+  paused?: boolean;
 }
 
 export interface AudioPlayerState {

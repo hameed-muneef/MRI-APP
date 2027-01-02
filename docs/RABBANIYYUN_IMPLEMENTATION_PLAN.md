@@ -1,6 +1,159 @@
 
 > سجل تاريخي؛ كل اختبار/بناء/فحص خارجي أو حيّ يخص التاريخ والـ commit والبيئة المذكورة في مدخله فقط، ولا يثبت الحالة الحالية دون إعادة تحقق. لا يُعد هذا السجل موافقة نشر.
 
+### DOUBLE-CHECK-VERIFICATION — إعادة الفحص الشامل بعد آخر التعديلات (2027-01-01)
+- **الحالة**: مكتمل ومُتحقق منه.
+- **النتائج**:
+  - `npm run lint` ✅
+  - `npm run test:unit` ✅ (180 ملفًا، 1181 اختبارًا)
+  - `npm test` ✅ (202/202)
+  - `npm run build` ✅
+  - `npm run quran:check` ✅
+  - `npm run prayer:check` ✅
+  - `npm run check:css` ✅ (`!important` 3259/3405)
+  - `npm run check:bundle` ✅ (أكبر ملف JS 365.6 kB ضمن 420 kB)
+- **إصلاح صغير**: `src/notifications/plugin-thenable.test.ts` — إضافة مهلة صريحة (20 ثانية) للاختبار الذي يعتمد على تحميل ديناميكي ثقيل لتفادي فشل التوقيت العابر تحت ضغط المعالج؛ لم تتغير أي تحققات. أُعيد تشغيل المجموعة كاملة ونجحت 1181/1181.
+
+### HOME-PAGE-ORDER-AND-QURAN-SHORTCUT — ترتيب الرئيسية وإبراز القرآن والسنة (2026-12-30)
+- **الحالة**: مكتمل ومُتحقق منه محليًا (lint).
+- **التغييرات**:
+  - `src/features/home/HomeView.tsx`: نقل كارت «أذكار اليوم» ليكون قسمًا مستقلًا قبل عنوان «مساراتك اليومية»، بحيث أصبح العنوان فوق كروت المسارات الأربعة مباشرة.
+  - `src/features/home/HomeView.tsx`: إبراز «القرآن والسنة» كاختصار واضح على الرئيسية (كارت مختصر بعنوان ووصف) وإزالته من شريط الروابط الثانوية الصغير.
+  - `src/features/home/home-calm.css`: إضافة تنسيق الكارت الجديد للوضعين الفاتح/الداكن بما يتناسق مع نمط التطبيق الأزرق/الأبيض.
+- **التحقق**: `npm run lint` ✅.
+
+### LISTENING-PAGE-BLUE-REFRESH — تحسين صفحة الاستماع (2026-12-29)
+- **الحالة**: مكتمل ومُتحقق منه محليًا (lint/build/checks).
+- **التغييرات**:
+  - `src/mushaf.css`: إعادة تلوين مكتبة القراء/صفحة الاستماع إلى لوحة أزرق/أبيض (`--rl-*`) بدل الأخضر الدافئ، تحديث التبويبات والبحث ونطاق التحميل والبطاقات والأزرار وحالات «منزّل/مكتمل»، واستبدال وسم الرواية الرملي بتصميم أزرق هادئ، وتحديث حاوية شيت صفحة الاستماع لتكون بيضاء/زرقاء.
+  - `src/views/quran/mushaf-sleep-timer.css`: تحديث شيت إعدادات التلاوة (الخلفية والحقول والمقسّم وزر مكتبة القراء ومفتاح الإعدادات) إلى نفس نمط الأزرق/الأبيض للوضعين الفاتح والداكن.
+  - `src/ui-hardening.css`: مواءمة تجاوزات الوضع الداكن/الشيت لمكتبة القراء مع اللوحة الزرقاء الجديدة (بدل الخلفيات البنية/الخضراء الدافئة) مع الحفاظ على قابلية القراءة.
+  - `src/views/quran/RecitersAudioLibrary.tsx`: تحسين حالة الفراغ/الإرشاد بصريًا بنص توجيهي أوضح داخل بطاقة حالة.
+- **التحقق**: `npm run lint` ✅، `npm run build` ✅، `npm run check:css` ✅ (3259/3405)، `npm run check:bundle` ✅ (أكبر ملف JS 365.6 kB).
+
+### FULL-CHECKUP-UI-CONTENT-AUDIT — الفحص الشامل والإصلاحات المتبقية (2026-12-29)
+- **الحالة**: مكتمل ومُتحقق منه للطبقة الويب والمكتبة الدينية والتوافق الأصلي المتاح.
+- **الفحص**:
+  - مراجعة diff غير المُلتزم لكشف العيوب الوظيفية، مع علة `:has(...)` متبقية تم تحديدها وإصلاحها.
+  - تجديد `src/lib/legacy-has-markers.ts` تلقائيًا من CSS عبر `node scripts/generate-has-markers.mjs`.
+  - تشغيل الفحوص الدينية والبحث والمحتوى والتخطيط والأنواع والبناء.
+- **النتائج**:
+  - `npm run lint` ✅
+  - `npm run test:unit` ✅ (180 ملفًا، 1179 اختبارًا)
+  - `npm test` ✅ (232/232)
+  - `npm run build` ✅
+  - `npm run check:css` ✅
+  - `npm run check:bundle` ✅
+  - `npm run quran:check` ✅
+  - `npm run hadith:check` ✅
+  - `npm run azkar:check` ✅
+  - اختبارات Android `testDebugUnitTest` بعد ضبط SDK المحلي ✅
+  - فحص حي للأذكار ومكتبة البخاري ✅ بلا تمرير أفقي وكامل النصوص دون زرّ اقرأ المزيد أو رابط مصدر مرئي.
+
+### HADITH-LIBRARY-LAYOUT-REDESIGN — تحسين صفحات مكتبة الحديث والحفظ (2026-12-29)
+- **الحالة**: مكتمل ومُتحقق منه برمجيًا وبفحص بصري للحاسوب والجوال.
+- **التغييرات**:
+  - `src/hadith-library.css`: تحسين الصفحة بالحد الأقصى للمحتوى، بطاقات ملخص، بحث صفّي أوضح، بحث متقدم مدمج، شبكة أبواب ببطاقات مرتبة، بطاقات أحاديث أوضح، وإجراءات وحفظ ومراجعة متناسقة.
+  - `src/views/quran/HadithLibrary.tsx`: تحويل حقول البحث إلى حقول `search` وإزالة إزالة المتصفح الافتراضية، مع الحفاظ على منطق البحث والحفظ والمراجعة.
+- **التحقق**:
+  - `npm run lint` ✅
+  - `npm run hadith:check` ✅
+  - فحص بصري حي لمكتبة البخاري ✅
+  - `npm run build` ✅
+
+### AZKAR-TRANSLATION-CLEANUP — إزالة رسائل مزود الترجمة وإفصاح التخريج (2026-12-29)
+- **الحالة**: مكتمل ومُتحقق منه برمجيًا وبالاختبارات؛ يتطلب النسخ التركي مراجعة متحدث بشرية، كما يحتاج تخريج كل ذكر درجةً ومصدرًا مؤهلين قبل ادعاء درجة تفصيلية.
+- **التغييرات**:
+  - `public/azkar/tr.json`: استبدال رسائل `MYMEMORY WARNING` التسعة عشر تصنيفًا والعشرات من عناصر النصوص بقيم متوافقة مع الإنجليزية كحل احتياطي مؤقت، وأزيلت رسائل المزود من التصنيفات والنصوص.
+  - `public/azkar/en.json`: تصحيح Residual Arabic في العناصر الثلاثة المحددة، تصحيح صياغة الله تعالى، وتنقية اسم فئة الشكوك.
+  - `public/azkar/manifest.json`: تحديث بصمات وأحجام إنجليزية وتركية بعد التطبيع.
+  - `src/views/AzkarLibrary.tsx`: إضافة إفصاح بارز أن التخريج والدرجة ونسبة المترجم غير مضمنة لكل عنصر ولا تُدّعى درجة خاصة ضمن هذه البيانات.
+  - `src/views/AzkarLibrary.tsx`: إزالة وصف الأعداد ومعلومات تشغيل الصوت من مقدمة صفحة الأذكار بناءً على طلب واجهة النشر.
+  - `src/views/AzkarLibrary.tsx`: إزالة سطر مصدر حصن المسلم المكرر تحت عنوان المقدمة، وجعل عنوان الصفحة يتبع لغة المحتوى المختارة: العربية، الإنجليزية، التركية.
+  - `src/views/AzkarLibrary.tsx`: إزالة مبدّل اللغات الداخلي بالكامل، وجعل محتوى الأذكار يتبع لغة التطبيق في الهيدر: العربية أو الإنجليزية فقط.
+  - `src/views/azkar-enhanced.css` و`src/ui-hardening.css`: توحيد حقول البحث بصريًا، وإزالة الحدود الداخلية المزدوجة عند التركيز، واستخدام تركيز خارجي واحد هادئ وارتفاع متسق.
+  - `src/styles/master-theme.css` و`src/ui-hardening.css`: منع رسم outline أو box-shadow على حقل البحث الداخلي نفسه، مع إبقاء الإطار الوحيد على حاوية البحث المشتركة لكل حقول البحث المشابهة.
+  - `src/views/azkar-enhanced.css`: إزالة إطار البطاقة الخارجية لمرسوم البحث في الأذكار؛ بقاء حقل البحث نفسه الإطار المرئي الوحيد، مع توحيد حقول البحث المشابهة عبر قواعد CSS العامة.
+  - `src/views/azkar-enhanced.css` و`src/ui-hardening.css`: إزالة الحواف والظلال من حقل البحث والحاوية في جميع حالات الفأرة والتركيز، مع إبقاء بحث الأذكار والحقول المشابهة بلا إطار داخلي أو خارجي مرئي.
+  - `scripts/check-azkar-content.mjs` و`package.json`: إضافة `npm run azkar:check` للتحقق من البصمات والأعداد والتوافق وتسرب رسائل المزود.
+  - `tests/azkar-content.test.mjs`: إضافة اختبار يمنع تسرب رسائل المزود أو العربية المتبقية في ملفات الإنجليزية.
+- **التحقق**:
+  - `npm run azkar:check` ✅
+  - `node --test --test-concurrency=1 tests/azkar-content.test.mjs` ✅ (8/8)
+  - `npx vitest run src/azkar` ✅ (8/8)
+  - `npm run lint` ✅
+  - `npm run build` ✅
+- **المتبقي**: مراجعة تركية بشخص متحدث ومراجعة شرعية بشرية للتخريج والدرجات، واستبدال الإفصاح العام بتخريج مرجع لكل ذكر عند توفر مصدر موثوق.
+
+### P0-RELIGIOUS-CONTENT-AUDIT — إصلاحات نسبة النصوص الدينية ومكتبة الحديث (2026-12-29)
+- **الحالة**: مكتمل ومُتحقق منه للملفات والنطاق المنفذ؛ النطاق الشرعي الموسع وحقوق المصدر يحتاج مراجعة بشرية مؤهلة قبل النشر.
+- **التغييرات**:
+  - `src/features/wirds/WirdsView.tsx`: فصل الرادع القرآني عن موضع الحديث، وإضافة تصنيف المحتوى والإحالة للقرآن والحديث والدعاء، وعرض مرجع واضح مع الدرجة في شيت العلاج، وتصحيح نصوص علاجات القلب: الغضب (أبو داود 4782 — صحيح للألباني)، الفتور (البخاري 6465 بلفظه)، التشتت (دعاء النسائي 1304 والترمذي 3407 — صححه الألباني)، القلق (قرآن الرعد 13:28)، التسويف (مسلم 118).
+  - `src/notifications/prayer-planner.ts`: إزالة النص المشوه، واعتماد نص الآية ﴿إِنَّ الصَّلَاةَ تَنْهَىٰ عَنِ الْفَحْشَاءِ وَالْمُنكَرِ﴾ مع نسبة صحيحة إلى العنكبوت 45، وتصحيح نص التذكير قبل الصلاة؛ وأُضيف اختبار في `tests/prayer-notifications.test.mjs` يثبّت النص والنسبة.
+  - `src/coach/wisdom.ts` و`src/coach/wisdom-extra.ts`: إضافة حقول `sourceType` و`gradeAr` و`gradeEn` و`sourceUrl`، وفصل الدرجة عن اسم الكتاب، وتصحيح متون وإحالات وترجمات الحكمة النبوية (91 مدخلًا نبويًا)، وتمييز مدخل قرآني واحد (`upgrade-x-13`) بنوع `quran` ورابط quran.com دون درجة حديثية. أُضيف `formatWisdomSource` وعُرضت الإحالة والدرجة في `CoachPanel.tsx` و`CoachWird.tsx` و`OpeningWisdomPopup.tsx` و`SmartCoachCard.tsx`.
+  - `src/coach/wisdom.test.ts` و`src/coach/motivator.test.ts`: اختبارات تثبيت النصوص المصححة، وتحقّق من نوع المصدر والدرجة والرابط لكل مدخل نبوي، وبصمة SHA-256 حتمية لمخزون الحكمة النبوية (`61d0e185c01797eee833ef12987ee1dbc57b017f4c5f20d2f5bcedf198f1bf27`)، مع إبقاء فحص علامات الاستفهام للاقتباسات البشرية وتجويزه لأسئلة الحديث الصحيحة.
+  - `scripts/generate-hadith-asset.mjs` و`scripts/hadith-book-titles.json`: استكمال أرقام الأبواب الصفرية من السياق وحدود محددة، وإضافة عناوين عربية لكل الأبواب، وفصل مقدمة مسلم (`book=0`)، وتخزين `arabicnumber` نصًا أو `null`، وتحويل الروايات الفرعية العشرية (مثل `402.2`) إلى مراجع sunnah.com الحرفية (`402b`)، وتوثيق الحقوق غير المتحققة والقيود في الأصل والبيان.
+  - `src/hadith/content.ts` و`src/hadith/types.ts` و`src/views/quran/HadithLibrary.tsx`: تطبيع `arabicnumber` والراوي والدرجة والرابط عند التحميل، وإظهار رقم الطبعة العربية عند اختلافه، وإظهار المقدمة والباب الصحيح، وإظهار «غير متوفر في المصدر» للراوي/الدرجة الغائبين، وضمّ الإحالة والدرجة والرابط وإفصاح المصدر والحقوق في النسخ والمشاركة، وإضافة لوحة إفصاح بارزة داخل المكتبة، ودعم البحث والعرض بصيغة `402b` مع الحفاظ على الرقم الداخلي.
+  - `scripts/check-hadith-content.mjs` و`package.json` و`tests/hadith-content.test.mjs`: إضافة `npm run hadith:check` للتحقق من البصمات والأعداد والأبواب والعناوين والترتيب والروابط والحقول والإفصاح، وإضافة اختبار للروايات الفرعية ومراجعها.
+  - `src/features/settings/LicensesView.tsx`: تحديث صياغة الحقوق لتصرّح بأنها غير متحققة ولا تُدّعى رخصة تغطي النص والطبعة الرقمية.
+- **التحقق** (بعد آخر التعديلات):
+  - `npm run lint` ✅
+  - `npm run hadith:check` ✅ (البخاري 7580 متنًا/97 بابًا/306 أبواب مصححة؛ مسلم 7360/56/145؛ الحقوق `unverified`)
+  - `npm run azkar:check` ✅ (132 فئة/267 ذكرًا)
+  - `npm run quran:check` ✅ (114 سورة/6236 آية)
+  - `npm run prayer:check` ✅
+  - `npx vitest run src/coach/wisdom.test.ts src/coach/motivator.test.ts src/notifications/prayer-copy.test.ts --testTimeout=15000` ✅ (26/26)
+  - `node --test --test-concurrency=1 tests/hadith-content.test.mjs tests/prayer-notifications.test.mjs` ✅ (10/10)
+  - `npm run test:unit` ✅ (180 ملفًا، 1181 اختبارًا)
+  - `npm test` ✅ (234/234)
+  - `npm run build` ✅
+  - `npm run check:bundle` ✅ (كل ملفات JS تحت 420 kB)
+  - `npm run check:css` ✅ (3251 مقابل خط أساس 3405)
+- **المتبقي**: مراجعة بشرية شرعية موسعة لكل مخزون الحكمة والأذكار (P1)، وحل حقوق مكتبة الحديث والأذكار من مصدر مرخّص موثق أو إبقاء الإفصاح البارز؛ الحقوق لم تُعتبر محلولة.
+
+### SLEEP-TIMER-NATIVE-FADE-PAUSE — مؤقّت نهاية السورة وتلاشي الصوت أصلًا على Android وعدّاد يتوقّف مع الإيقاف المؤقّت (2026-12-29)
+- **الحالة**: مكتمل ومُتحقق منه محليًا بالاختبارات والبناء واختبارات Android الوحدوية؛ التغييرات غير مُلتزمة بعد.
+- **التغييرات**:
+  - `src/audio/types.ts`: إضافة `paused?: boolean` إلى `SleepTimerState` لتمييز العدّاد المثبّت عند الإيقاف المؤقّت عن المجهّز قبل التشغيل.
+  - `src/audio/background-player.ts`:
+    - عند الإيقاف المؤقّت (`pause` أو حدث `pause` في الويب أو حالة `paused` من الخدمة الأصلية): يُثبّت الوقت المتبقي في `remainingSec` مع `endsAt: null` و`paused: true`، ويُلغى الفيد ويُعاد الصوت إلى 1.0، فلا ينقضي المؤقّت أثناء الانتظار.
+    - عند التشغيل (`resume` أو حدث `playing` أو حالة `playing` الأصلية): يستأنف المؤقّت من المتبقي المحفوظ، ويعيد جدولة الويب أو الخدمة الأصلية، مع دعم `setSleepTimer` أثناء التوقف المؤقّت/التحميل (تثبيت المدة كاملة دون بدء العدّاد)، و`extendSleepTimer` للمؤقّت المثبّت دون استئنافه، و`setSleepTimerEndOfTrack`، وإعادة مزامنة الخدمة الأصلية عند تغيير خيار الفيد أو نهاية السورة أو الإلغاء.
+  - `src/audio/native-bridge.ts`: توسيع عقد `setSleepTimer` ليقبل `{minutes, mode?: 'off'|'timed'|'end-of-track', fadeOut?: boolean}` مع دقائق كسرية للحفاظ على الثواني المتبقية.
+  - `android/.../BackgroundAudioPlugin.java`: قراءة `minutes` كـ double و`mode` و`fadeOut` وتمرير `EXTRA_SLEEP_MODE` و`EXTRA_SLEEP_FADE_OUT` و`EXTRA_SLEEP_MS` و`EXTRA_SLEEP_MINUTES` إلى الخدمة.
+  - `android/.../BackgroundAudioService.java`: إدارة مؤقّت أصلية بوضع `off`/`timed`/`end-of-track`، فيد تدريجي ناعم خلال آخر 8 ثوانٍ (نبضات 100ms) مع حدّ أدنى 0.04 مطابق لحساب الويب، إيقاف الخدمة عند نهاية المقطع في وضع `end-of-track` مع `completedTrackId`، تثبيت المؤقّت عند `pausePlayback` واستئنافه عند `resumePlayback`/`onPreparedListener`/عودة التخزين المؤقت، وتصفيره عند `stopAllAndSelf`/`onDestroy`.
+  - `android/.../SleepTimerPolicy.java` و`SleepTimerPolicyTest.java` (جديدان): حساب الفيد والمهل والوضع النقي مع اختبارات JUnit.
+  - `src/views/quran/SleepTimerSheet.tsx`: تمييز المؤقّت المثبّت بعبارة «متوقف مؤقتًا — يكمل عند التشغيل» / «Paused — resumes on play» و«متوقف مؤقتًا · HH:MM» / «Paused · HH:MM» عن المؤقّت المجهّز قبل التشغيل.
+  - `src/components/MiniAudioPlayer.tsx` و`src/audio.css`: وسم مؤقّت النوم المثبّت في المشغّل المصغّر بنص وصول مناسب وتنسيق `.is-paused`.
+  - `src/views/quran/MushafPages.tsx`: تحديث إشعارات اختيار المؤقّت لتمييز الاختيار أثناء التوقف المؤقّت والتشغيل/التحميل.
+  - اختبارات جديدة/موسّعة في `src/audio/sleep-timer.test.ts` (تجميد العدّاد وإعادة الصوت عند الإيقاف واستئناف المتبقي، اختيار مؤقّت أثناء التوقف المؤقّت، تمديد الموقوف، صيغ العرض) وفي `src/audio/native-fallback.test.ts` (خيارات الخدمة الأصلية الجديدة، تجميد حالة الجمع والإيقاف/الاستئناف وإعادة المزامنة، مزامنة نهاية السورة مرة واحدة عند انتقال التشغيل وتغيير الفيد).
+- **التحقق** (بعد آخر التعديلات): `npx vitest run src/audio/sleep-timer.test.ts src/audio/native-fallback.test.ts src/audio/background-player.test.ts` ✅ (43/43)، `npm run lint` ✅، `npm run test:unit` ✅ (1178/1178 في 180 ملفًا)، `npm test` ✅ (231/231)، `npm run build` ✅، `npm run check:bundle` ✅ (أكبر ملف JS 365.6 kB)، `npm run check:css` ✅ (3199/3405)، و`.\gradlew.bat testDebugUnitTest --no-daemon` من `android/` مع تعيين `ANDROID_HOME`/`ANDROID_SDK_ROOT` إلى `%LOCALAPPDATA%\Android\Sdk` ✅ (BUILD SUCCESSFUL).
+- **الخطوة التالية**: الالتزام/الدفع عند الطلب.
+
+### SLEEP-TIMER-PREPLAY-ARM — جدولة مؤقّت النوم قبل بدء الاستماع (2026-12-29)
+- **الحالة**: مكتمل ومُتحقق منه محليًا بالاختبارات والبناء؛ التغييرات غير مُلتزمة بعد.
+- **المشكلة**: اختيار مؤقّت النوم قبل التشغيل كان يُرسل مباشرة إلى الخدمة الأصلية على Android، فيوقفها `ACTION_SLEEP_TIMER` ذاتيًا عندما تكون القائمة فارغة، كما كان العدّاد يبدأ فور الاختيار بدل بدء التشغيل.
+- **التغييرات**:
+  - `src/audio/background-player.ts`: عند عدم وجود جلسة تشغيل يصبح المؤقّت «مجهّزًا» (`mode: 'timed'` و`endsAt: null` و`remainingSec` كامل المدة) دون بدء العدّاد أو استدعاء الخدمة الأصلية؛ ويُفعَّل تلقائيًا عند أول حالة `playing` (ويب أو أصلي) فيبدأ العدّاد وتُجدَّل الخدمة الأصلية، مع إبقاء المؤقّت المجهّز عبر `stop(..., {preserveSleepTimer: true})` في `playLazy` وعبر إشعارات `idle` الأصلية العابرة، ودعم تمديد المؤقّت المجهّز دون بدء عدّاده.
+  - `src/views/quran/SleepTimerSheet.tsx`: عرض المؤقّت المجهّز بعبارة «جاهز — يبدأ مع التشغيل» و«يبدأ عند التشغيل · HH:MM» / «Starts on play · HH:MM»، وعرضه ضمن المؤقّت النشط.
+  - `src/views/quran/MushafPages.tsx`: إضافة «— سيبدأ مع التشغيل» / «— starts when playback begins» إلى إشعار اختيار المؤقّت وهو متوقف.
+  - اختبارات جديدة في `src/audio/sleep-timer.test.ts` (تجهيز المؤقّت قبل التشغيل دون استهلاكه، بدء العدّاد والفيد عند أول تشغيل، نهاية السورة قبل التشغيل، تمديد المجهّز، والحفاظ عليه مع التشغيل الكسول) وفي `src/audio/native-fallback.test.ts` (عدم استدعاء الخدمة الأصلية أثناء الخمول وجدولتها عند حالة `playing`).
+- **التحقق** (بعد آخر التعديلات): `npm run lint` ✅، `npx vitest run src/audio/sleep-timer.test.ts src/audio/native-fallback.test.ts src/audio/background-player.test.ts` ✅ (38/38)، `npm run test:unit` ✅ (1173/1173 في 180 ملفًا)، `npm test` ✅ (231/231)، `npm run build` ✅، `npm run check:bundle` ✅ (أكبر ملف JS 365.6 kB)، `npm run check:css` ✅ (3199/3405).
+- **ملاحظة**: إيقاف الخدمة الأصلية عند نهاية السورة ما زال غير مدعوم أصلًا على Android ضمن هذا النطاق؛ مؤقّت نهاية السورة المختار قبل التشغيل يُحفظ ويُطبَّق على مسار الويب.
+- **الخطوة التالية**: الالتزام/الدفع عند الطلب.
+
+### LOCATION-OFFLINE-SELF-CORRECTION — الموقع والمواقيت: التقاط المدينة/الدولة/المنطقة الزمنية، العمل دون إنترنت أو GPS، والتصحيح الذاتي عند عودة الإنترنت (2026-12-29)
+- **الحالة**: مكتمل ومُتحقق منه محليًا بالاختبارات والبناء؛ التغييرات غير مُلتزمة بعد.
+- **التغييرات**:
+  - `src/lib/place-resolution.ts`: وحدة جديدة لتحويل إحداثيات الجهاز إلى مدينة/دولة/منطقة زمنية محليًا من `QIBLA_CITIES` (اسم المدينة ضمن 80 كم، والمنطقة الزمنية ضمن 300 كم، ثم منطقة الجهاز احتياطيًا)، مع تصحيح تلقائي عبر الإنترنت باستخدام BigDataCloud `reverse-geocode-client` وOpen-Meteo كاحتياطي للمنطقة الزمنية، وتقييد كل إحداثيات مقرّبة لمدة 6 ساعات، وفشل صامت لا يمسح الموقع المحفوظ، وحدّ الانتقال التلقائي `TRAVEL_RELOCATE_THRESHOLD_M` = 25 كم.
+  - `src/prayer-location.ts` و`src/state-schema.ts`: إضافة `origin?: 'device' | 'approximate' | 'manual'` مع الحفاظ على السلوك السابق لحفظ الكائنات القديمة، وحفظ `highLatitude` ضمن مخطط الحالة.
+  - `src/components/LocationQuickModal.tsx` و`src/PrayerLocationPicker.tsx` و`src/views/notifications/PrayerGpsPrompt.tsx` و`src/views/LocationPermissionPanel.tsx` و`src/views/notifications/PrayerNotifications.tsx` و`src/DayPlanner.tsx` و`src/lib/approx-location.ts`: استخدام الحل المحلي عند التقاط موقع الجهاز، ووسم الاختيار اليدوي بـ `manual` والموقع التقريبي بـ `approximate`، مع الحفاظ على تفضيلات الحساب.
+  - `src/features/app-shell/use-prayer-location-refinement.ts` و`src/App.tsx`: تصحيح اسم المدينة والدولة والمنطقة الزمنية تلقائيًا عند توفّر الإنترنت ولو مرة عند الإقلاع/عودة الاتصال/استئناف التطبيق دون تغيير الإحداثيات، وحماية المدينة اليدوية من أي استبدال؛ ومزامنة `state.prayerLocation` مع إحداثيات الجهاز المركزية تلقائيًا عند عدم وجود اختيار يدوي وعند الانتقال ≥ 25 كم.
+  - `src/usePrayerTimes.ts` و`src/notifications/scheduling-location.ts` و`src/features/app-shell/use-native-notification-sync.ts` و`src/lib/location-store.ts`: حساب المواقيت محليًا بالمنطقة الزمنية المحلولة دون إنترنت، وتحديث وسم المدينة المحفوظة عند تغيّر الاسم/الدولة، واشتقاق منطقة الجدولة من الإحداثيات المحلولة وتضمين المنطقة/base `highLatitude` في توقيع مزامنة الإشعارات، والإبقاء على `status: 'ready'` عند فشل تحديث لاحق ما دامت هناك إحداثيات محفوظة.
+  - `src/features/settings/SettingsView.tsx` و`public/privacy.html`: تحديث نص الخصوصية لإفصاح إرسال الإحداثيات المحفوظة بشكل مجهول لتصحيح المدينة/الدولة/المنطقة الزمنية عند توفّر الإنترنت (مع تأكيد عدم استبدال المدينة اليدوية)، وتحديث التاريخ إلى 2026-12-29.
+  - اختبارات جديدة/موسّعة: `src/lib/place-resolution.test.ts`، وإضافات في `location-store.test.ts` و`scheduling-location.test.ts` و`approx-location.test.ts` و`tests/prayer-times.test.mjs`.
+- **التحقق** (بعد آخر التعديلات): `npm run lint` ✅، `npm run test:unit` ✅ (1168/1168 في 180 ملفًا)، `npm test` ✅ (231/231)، `npm run build` ✅ (تحذيرات استيراد ديناميكي/ثابت قديمة وغير معطّلة فقط)، `npm run check:bundle` ✅ (أكبر ملف JS 365.6 kB وكلها تحت 420 kB)، `npm run check:css` ✅ (3199/3405)، و`npx playwright test tests/e2e/central-location.spec.ts --project=desktop-light --workers=1 --timeout=120000` ✅ (2/2).
+- **الخطوة التالية**: الالتزام/الدفع عند الطلب.
+
 ### GITHUB-ACTIONS-READINESS — التحقق من جاهزية البناء في GitHub Actions (2026-12-28)
 - **الحالة**: مكتمل ومُتحقق منه محليًا؛ لا توجد عوائق برمجية معروفة أمام `android-build.yml` أو `ci.yml`.
 - **مطابقة سير العمل** (فُحصت ملفات `.github/workflows/android-build.yml` و`ci.yml` و`android-debug-apk.yml` و`e2e-nightly-check.yml`):
@@ -330,7 +483,7 @@
 - **التحديث**:
   - توحيد صفحة «المؤمن القوي» في الوضع النهاري (`data-theme="light"`) مع الهوية البيضاء والزرقاء وإطار `1.5px` الأزرق (`#528AC7`) على شريط الملخص ونموذج الإنشاء وبطاقات الأهداف وبطاقات الفترات وأرشيف الأهداف، **مع إبقاء الوضع الليلي كما هو**.
   - تحويل أعلى الصفحة إلى شريط ملخص مدمج مع طي نموذج إضافة الهدف خلف زر «إضافة الهدف» عند وجود أهداف سابقة، وإضافة شريط تقدم بصري ونسبة مئوية ومعلومات المدة المتبقية على كل بطاقة هدف.
-  - إزالة عنوان «ما الذي تعمل عليه الآن؟» واستبدال تكديس البطاقات الخمس بتبويبات فترات واضحة (`خطوات يومية` · `أسبوعية` · `شهرية` · `سنوية` · `خطوات محددة`) فوق بطاقة واحدة منظمة في `GoalPeriodCards`، وإزالة قسم «أرشيف خطوات الأهداف» (`GoalHistory`) من شاشة «المؤمن القوي» لتقليل الازدحام والاكتفاء بسجل كل خطوة داخل بطاقة الهدف وصفحة الإنجاز.
+  - إزالة عنوان «ما الذي تعمل عليه الآن؟» واستبدال تكديس البطاقات الخمس بتبويبات فترات واضحة (`خطوات يومية` · `أسبوعية` · `شهرية` · `سنوية` · `خطوات محددة`) فوق بطاقة واحدة منظمة في `GoalPeriodCards`، مع **الإبقاء على قسم «سجل الإنجاز» (`GoalHistory`) ظاهرًا** أسفل بطاقات الفترات لأنه مستخدم ومغطى باختبار `tests/e2e/goals-flow.spec.ts` (تصحيح للملاحظة السابقة التي ذكرت إزالته).
 - **الملفات**: `src/StrongGoals.tsx`, `src/GoalPeriodCards.tsx`, `src/views/AchievementView.tsx`, `src/strong-goals.css`, `src/accent-cards.css`, `tests/e2e/goals-flow.spec.ts`, `docs/RABBANIYYUN_IMPLEMENTATION_PLAN.md`.
 - **التحقق**: اجتياز `tsc --noEmit` (`lint_applet`), `vite build` (`compile_applet`), `npm run test:unit`, و`npm test`.
 
@@ -853,3 +1006,58 @@
   - `npm run build`، `npm run check:css` (`3199` ضمن خط الأساس `3405`)، و`npm run check:bundle` (أكبر ملف JS `365.6 kB` ضمن `420 kB`): ناجحة بالكامل.
 - **ملاحظات**: الحكم الجديدة نصوص مأثورة/محرّرة بالمعنى منسوبة لأصحابها مع وسم `(بمعناه)` أسوةً بحزم الحكم السابقة، ولم تُضف أي أحاديث نبوية جديدة في هذه الحزمة. لم تُجرَ تغييرات على أصول Android.
 
+### FULL-LEGACY-CLEANUP — حذف الرموز والسجلات القديمة (2026-12-29)
+
+- **الحالة**: مكتمل
+- **التغييرات**:
+  - حذف `src/auth.ts` و`src/admin-access.ts` و`src/AdminDashboard.tsx` و`src/admin.css` و`src/auth.css`
+  - حذف `src/views/{AdminUsersPanel,AdhanAdminPanel,QuranContentAdminPanel,PaymentsAdminPanel,HaramainAdminPanel}.tsx` وحذف `src/notifications/adhan-admin.ts` ومجلد `src/features/account/` بالكامل
+  - حذف جميع مراجع `supabase` و`VITE_SUPABASE_URL/KEY` من `src/App.tsx`
+  - تحديث `package.json` بحذف `@supabase/supabase-js` و`deploy:check` و`@electric-sql/pglite` و`pg`
+  - تحديث `vite.config.ts` بحذف بند `vendor-supabase`
+  - تحديث `public/robots.txt` بحذف `Disallow: /admin`, `Disallow: /invite/`, `Disallow: /reset-password`
+  - حذف `public/delete-account.html`
+- **التحقق**:
+  - جميع ملفات `src/notifications/` Updated to guard RPC calls with `!authClient`
+  - `npm run lint` OK
+  - `npm run build` OK (باستثناء تحذيرات غير حاسمية)
+
+### STRONG-GOALS-SEMANTICS-INTEGRATION — إصلاح دلالات فترات خطوات الأهداف وتكاملها مع الأجندة والرئيسية والمدرّب والإنجاز (2027-01-01)
+- **التحديث**:
+  - **توحيد دلالات إنجاز الخطوات في `src/goal-plan.ts`**: أصبحت الخطوة اليومية متكررة لكل يوم بمفتاح `YYYY-MM-DD` ولا تُورَّث من يوم لآخر، والأسبوعية/الشهرية/السنوية مرتبطة بمفتاح الفترة الحالية (بداية أسبوع السبت `YYYY-MM-DD`، `YYYY-MM`، `YYYY`) وقابلة للتبديل، والمخصصة لمرة واحدة مع احترام `customDate`، ودالة `changeGoalStepPeriod` تحافظ على الإنجاز عند تغيير الوتيرة مع حذف المفتاح الذي قد يحقق الفترة الجديدة خطأً.
+  - **تكامل الأجندة والرئيسية والتذكيرات والمدرّب**: تحديث توجيه خطوات الأهداف في `agenda-logic.ts` و`TodayTasksView.tsx` (اليوم/غدًا/القادم/المتأخر، وتبويبات الفترة، وقائمة «المنجزة» القابلة للتراجع) وحساب تقدم الرئيسية في `HomeView.tsx` و`home-tasks.ts` وتخطيط التنبيهات في `notifications/task-planner.ts` ومحرّك المدرّب في `coach/engine.ts` و`coach/motivator.ts` و`SmartCoachView.tsx` وفق الدلالات نفسها.
+  - **تنسيق آمن لمفاتيح الفترات**: إضافة `formatGoalPeriodKey` و`formatGoalDateShort` مع حماية `goalPeriodLabel` من المفاتيح القديمة/غير الصالحة، واستخدامها في `GoalHistory.tsx` و`GoalPeriodCards.tsx` و`StrongGoals.tsx` لإظهار تسميات عربية/إنجليزية صحيحة بدل المفاتيح الخام.
+  - **تكامل الإنجاز**: إضافة `goalStepDoneDate` في `achievement/selectors.ts` لنسب إنجاز الخطوات الشهرية/السنوية إلى يوم اليوم الحالي (للفترة الجارية) أو آخر يوم في الفترة المنتهية، واستبعاد الفترات المستقبلية، وربطها بـ `domainActiveDays` وسجل `buildActivityFeed` لظهور إنجازات الخطوات في أيام النشاط والتغذية.
+  - **الهوية البصرية والاستجابة**: تحديث لوحة `strong-goals.css` النهارية إلى الأبيض/الأزرق مع الحفاظ على البنية وأسماء الفئات وتجاوزات الوضع الليلي، وضبط متغيرات `.goal-search` (`--border`/`--primary`) في الوضعين دون إضافة `!important` جديدة؛ والتحقق من عرض `320px` وغياب التمرير الأفقي.
+  - **اختبارات**: توسيع `tests/goal-plan.test.mjs` (13 اختبارًا) و`src/achievement/achievement.test.ts` (23 اختبارًا) واختبارات `agenda-logic`/`home-tasks`/`task-planner`/`coach`، وإضافة `tests/e2e/strong-goals-integration.spec.ts` لتغطية دورة حياة كاملة (إنشاء هدف وخطوات بكل الوتيرات، تنبيهات، تعديل/حذف، إعادة تحميل، الرئيسية، الأجندة، المدرّب، الإنجاز).
+- **الملفات**: `src/goal-plan.ts`, `src/StrongGoals.tsx`, `src/GoalPeriodCards.tsx`, `src/GoalHistory.tsx`, `src/strong-goals.css`, `src/dark-auto-sweep.css`, `src/achievement/selectors.ts`, `src/features/tasks/agenda-logic.ts`, `src/features/tasks/TodayTasksView.tsx`, `src/features/home/HomeView.tsx`, `src/home-tasks.ts`, `src/notifications/task-planner.ts`, `src/coach/engine.ts`, `src/coach/motivator.ts`, `src/features/coach/SmartCoachView.tsx`, `tests/goal-plan.test.mjs`, `src/achievement/achievement.test.ts`, `tests/e2e/strong-goals-integration.spec.ts`.
+- **التحقق**:
+  - `npm run lint` (`tsc --noEmit`): ناجح.
+  - `npm run test:unit`: 180 ملف اختبار، 1192 اختبارًا ناجحًا.
+  - `npm test`: 206/206 ناجحة.
+  - `npm run build` و`npm run check:css` (`3259` ضمن خط الأساس `3405`) و`npm run check:bundle` (جميع ملفات JS ضمن `420 kB`): ناجحة.
+  - Playwright: `strong-goals-integration.spec.ts` و`goals-flow.spec.ts` ناجحان على `mobile-light` و`desktop-light`؛ وفحص حالة الظلام والنهار وعرض `320px` عبر Playwright أظهر صفر تمرير أفقي وصفر أخطاء `pageerror` مع إطار تركيز مرئي في الوضعين.
+  - مجموعة E2E مستهدفة (`embedded-coach`, `theme-rollout`, `regression-fixes`, `localization`, `accessible-names`, `schedule-boundaries`, `dark-primary-ink`, `home-achievement-card`): 82 ناجحًا و12 متخطى مع فشلين عابرين في `theme-rollout` أثناء التزامن؛ إعادة تشغيل `theme-rollout.spec.ts` منفردًا نجحت 36/36.
+- **ملاحظات**: فشل `tests/e2e/full-system-audit.spec.ts:306` (شفافية `.topbar .crumb-current` في شاشة المساجد) يتكرر بشكل مستقل عن تغييرات هذه الدفعة ويتعلق بشريط علوي/شاشة مساجد لم تُلمس هنا. لم تُجرَ تغييرات على أصول Android.
+
+### STRONG-GOALS-UX-POLISH — تحسين التصميم وال{UX} للمؤمن القوي (2027-01-02)
+- **التحديث**: مجموعة من تحسينات التصميم والتنسيق (UI polish) لصفحة "المؤمن القوي" لجعلها أكثر احترافية ونظافة للمستخدم، مع الحفاظ على جميع الوظائف القائمة وعدم إضافة أي `!important` جديدة.
+- **التغييرات المطبقة**:
+  - `src/GoalPeriodCards.tsx`: إعادة كتابة واجهة عرض خطوات الأهداف حسب الفترة إلى واجهات تبويبية (Tabs) ثابتة (`.goal-period-tabs` / `.goal-period-tab`)، مع بطاقة خلاصة خلو `.goal-period-empty-summary` عند عدم وجود خطوات، واختيار أول فترة فيها خطوات تلقائياً، وحفظ تسميات الفئات وأسماء الخطوات وأ `data-period` كما هي.
+  - `src/StrongGoals.tsx`: تنظيف النصوص ( cambi من "خطوات هذه الفترة" إلى "مكتملة الآن" / `completed now`)، إخفاء تعداد البحث إلا عند وجود نصSearch، إزالة تخطيط الأساليب الإنلينة من Heading، وتحسينlayout للأزرار في `strong-goals.css`.
+  - `src/strong-goals.css`: إضافة أنماط العتبات (tabs) والحاويات (`.goal-period-tabs`/`.goal-period-tab`/`.goal-period-tab-label`/`.goal-period-tab-count`/`.goal-period-empty-summary`)، وتعديل `goal-list-heading` إلى `flex` مع تحديد الهوامش، وإلغاء كتلة `.goal-period-grid` القديمة غير المستخدمة.
+  - `src/coach/engine.ts`: إضافة خاصية `totalSteps` لنوع `GoalPace` تُحسب من طول `goalSteps(goal)`.
+  - `src/coach/CoachPanel.tsx`: تحديث `goalPaceText` للتحقق من `!pace.totalSteps` قبل `!pace.steps||!pace.enough`، بحيث تُظهر "لا توجد خطوات" فقط عند غياب steps فعلية، و"لا توجد فترات منتهية كافية" للهدف الجديد بخطوات لم تنتهي فترته بعد.
+  - `src/coach/pace.test.ts`: إضافة اختبارات وحدية جديدة (2 اختبار) لحالة الهدف فارغ الخطوات وحالة الهدف الجديد بخطوات لم تنتهي فترته بعد، تم اجتيازها 15/15.
+  - `src/dark-auto-sweep.css`: إضافة تظليل داكن لبطاقة الخلاصة الخلو `.goal-period-empty-summary` (لون خلفية، إطار، وألوان النصوص والأيقونة).
+- **التحقق**:
+  - `npm run lint` ✅ (tsc --noEmit ناجح).
+  - `npm run test:unit` ✅ 180 ملف / 1195 اختبار.
+  - `npm test` ✅ 206/206.
+  - `npm run build` ✅.
+  - `npm run check:css` ✅ 3259 ضمن خط baseline 3405 (لا جديد `!important`).
+  - `npm run check:bundle` ✅ جميع ملفات JS ضمن 420 kB.
+  - Playwright: `tests/e2e/strong-goals-integration.spec.ts` و`tests/e2e/goals-flow.spec.ts` ✅ 4 passed (light + mobile).
+  - فحص التصميم البصري (Playwright) على عروض `320px` و `390px` للأوضاع الفاتحة والداكنة: تم التحقق من عدم وجود تمرير أفقي، وتبويبات period موجودة ومعظمة، وبطاقة الخلاصة الخلو `.goal-period-empty-summary` ظاهرة في الحالة الصحيحة، وتغيير التبويبات يت switch الواجهة بنجاح، وخط coach pace مُصلح ليعكس الدلالة الجديدة.
+- **النتيجة**: التصميم أصبح أكثر احترافية ونظافة - العتبات (tabs) ثابتة ومرتبة، بطاقات الفترة تعرض عدد المنجز/الإجمالي، الخلاصة تظهر بحالة خالية عند عدم وجود خطوات، التسميات ثنائية اللغة (عربية/إنجليزية)، ولا توجد instructons `!important` جديدة. جميع الاختباراتunit/build/bundle/combined تمر.
+- **ملاحظة**: الفشل `tests/e2e/full-system-audit.spec.ts:306` (`.topbar .crumb-current` opacity) لا علاقة له بهذه التغييرات ويتكرر بشكل مستقل.

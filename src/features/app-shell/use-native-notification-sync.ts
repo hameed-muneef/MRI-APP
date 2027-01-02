@@ -44,13 +44,13 @@ export function useNativeNotificationSync({user, state, goals, locatedPrayers, m
     let cleanupResume: (() => void) | undefined;
 
     const currentSignature = () => {
-      const tz = Intl.DateTimeFormat().resolvedOptions().timeZone ?? '';
       const d = new Date();
       const dayKey = `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
       const loc = resolveSchedulingLocation(latestPrayerLocationRef.current);
+      const tz = loc?.timezone ?? Intl.DateTimeFormat().resolvedOptions().timeZone ?? '';
       const cs = latestCoachSettingsRef.current;
       const seasonSig = `${cs?.hijriOffsetDays ?? 0},${cs?.preferences?.sunnahFasting ?? true},${cs?.preferences?.majorSeasons ?? true}`;
-      return `${dayKey}|${tz}|${seasonSig}|${loc ? `${loc.latitude.toFixed(3)},${loc.longitude.toFixed(3)},${loc.method},${loc.school}` : 'none'}`;
+      return `${dayKey}|${tz}|${seasonSig}|${loc ? `${loc.latitude.toFixed(3)},${loc.longitude.toFixed(3)},${loc.method},${loc.school},${loc.highLatitude ?? 'auto'}` : 'none'}`;
     };
 
     const runNativeSync = async (always = false) => {

@@ -1,5 +1,5 @@
 import { getNativeBackgroundAudioPlugin, type NativeAudioStateSnapshot } from './native-bridge';
-import type { AudioCategory, AudioPlayerState, AudioTrack, SleepTimerState } from './types';
+import type { AudioCategory, AudioPlayerState, AudioStatus, AudioTrack, SleepTimerState } from './types';
 import {
   expandAudioFallbackUrls,
   isBundledWebAssetUrl,
@@ -27,6 +27,7 @@ export const INITIAL_SLEEP_TIMER: SleepTimerState = {
   remainingSec: 0,
   presetMinutes: null,
   fadeOut: true,
+  paused: false,
 };
 
 export function computeFadeVolume(remainingMs: number, fadeWindowMs = SLEEP_TIMER_FADE_WINDOW_MS): number {
@@ -79,6 +80,7 @@ class BackgroundAudioEngine {
   private nativeInitDone = false;
   private usingWebFallback = false;
   private nativeFallbackAttemptKey: string | null = null;
+  private lastNativeStatus: AudioStatus | null = null;
   private activeWebBlobRevoke: (() => void) | null = null;
 
   constructor() {
@@ -117,12 +119,23 @@ class BackgroundAudioEngine {
       return;
     }
 
+    const previousNativeStatus = this.lastNativeStatus;
+    this.lastNativeStatus = snap.status;
+
     if (snap.status === 'idle') {
+      // مؤقّت النوم المختار قبل بدء الاستماع يبقى «مجهّزًا» ولا يظهر كأنه انتهى
+      // بسبب إشعار idle عابر من الخدمة الأصلية قبل التشغيل.
+      const keepArmedTimer = this.sleepTimer.mode === 'timed'
+        && this.sleepTimer.endsAt === null
+        && this.sleepTimer.paused !== true;
+      const keepPendingEndOfTrack = this.sleepTimer.mode === 'end-of-track' && !this.state.currentTrack;
       if (!snap.completedTrackId) {
         this.lazy = null;
         this.lazyGeneration++;
-        this.clearSleepTimerTimers();
-        this.sleepTimer = { ...INITIAL_SLEEP_TIMER, fadeOut: this.sleepTimer.fadeOut };
+        if (!keepArmedTimer && !keepPendingEndOfTrack) {
+          this.clearSleepTimerTimers();
+          this.sleepTimer = { ...INITIAL_SLEEP_TIMER, fadeOut: this.sleepTimer.fadeOut };
+        }
       } else if (this.sleepTimer.mode === 'end-of-track') {
         this.clearSleepTimerTimers();
         this.sleepTimer = { ...INITIAL_SLEEP_TIMER, fadeOut: this.sleepTimer.fadeOut };
@@ -181,6 +194,15 @@ class BackgroundAudioEngine {
       duration: Number.isFinite(snap.duration) ? snap.duration : 0,
       error: snap.error ?? null,
     });
+    if (snap.status === 'playing') {
+      if (this.sleepTimer.mode === 'timed' && this.sleepTimer.endsAt === null) {
+        this.resumePendingSleepTimer();
+      } else if (this.sleepTimer.mode === 'end-of-track' && previousNativeStatus !== 'playing') {
+        this.syncNativeSleepTimer();
+      }
+    } else if (snap.status === 'paused') {
+      this.freezeActiveSleepTimer();
+    }
   }
 
   private setState(next: AudioPlayerState) {
@@ -215,7 +237,7 @@ class BackgroundAudioEngine {
   }
 
   async playLazy(size:number,resolve:(index:number)=>Promise<AudioTrack|null>,onMissing:(index:number)=>void):Promise<void>{
-    await this.stop();
+    await this.stop(undefined, {preserveSleepTimer: true});
     const lazy={size,index:0,resolve,onMissing,generation:++this.lazyGeneration};this.lazy=lazy;
     if(size>0)await this.loadLazy(0,lazy);
   }
@@ -245,6 +267,7 @@ class BackgroundAudioEngine {
 
     this.usingWebFallback = false;
     this.nativeFallbackAttemptKey = null;
+    this.lastNativeStatus = null;
 
     const hasWebOnlyTrack = sanitizedTracks.some((t) => isWebOnlyAudioUrl(t.url) || !resolveAudioUrlForNative(t.url));
     const native = !hasWebOnlyTrack ? getNativeBackgroundAudioPlugin() : null;
@@ -310,6 +333,7 @@ class BackgroundAudioEngine {
     const native = getNativeBackgroundAudioPlugin();
     if (native && !this.usingWebFallback && !this.audioEl) {
       await native.pause();
+      this.freezeActiveSleepTimer();
       return;
     }
     if (this.audioEl && !this.audioEl.paused) {
@@ -319,6 +343,7 @@ class BackgroundAudioEngine {
       this.setState({ ...this.state, status: 'paused' });
       this.updateWebMediaSessionPlaybackState();
     }
+    this.freezeActiveSleepTimer();
   }
 
   async resume(): Promise<void> {
@@ -337,6 +362,7 @@ class BackgroundAudioEngine {
       await this.audioEl.play();
       this.setState({ ...this.state, status: 'playing', error: null });
       this.updateWebMediaSessionPlaybackState();
+      this.resumePendingSleepTimer();
     } catch {
       this.setState({ ...this.state, status: 'error', error: 'تعذر استئناف التشغيل الصوتي.' });
     }
@@ -394,15 +420,16 @@ class BackgroundAudioEngine {
     }
   }
 
-  async stop(completedTrackId?: string): Promise<void> {
+  async stop(completedTrackId?: string, options?: {preserveSleepTimer?: boolean}): Promise<void> {
     if(!completedTrackId){this.lazy=null;this.lazyGeneration++;}
     this.usingWebFallback = false;
     this.nativeFallbackAttemptKey = null;
+    this.lastNativeStatus = null;
     const native = getNativeBackgroundAudioPlugin();
     if (native) {
       await native.stop().catch(() => {});
     }
-    if (!completedTrackId || this.sleepTimer.mode === 'end-of-track') {
+    if (!options?.preserveSleepTimer && (!completedTrackId || this.sleepTimer.mode === 'end-of-track')) {
       this.clearSleepTimerTimers();
       this.sleepTimer = { ...INITIAL_SLEEP_TIMER, fadeOut: this.sleepTimer.fadeOut };
     }
@@ -410,6 +437,10 @@ class BackgroundAudioEngine {
     this.destroyWebAudio();
     this.clearWebMediaSession();
     this.setState({ ...INITIAL_STATE, completedTrackId, sleepTimer: { ...this.sleepTimer } });
+  }
+
+  private hasPlaybackSession(): boolean {
+    return this.state.status === 'playing' || this.state.status === 'loading' || Boolean(this.state.currentTrack);
   }
 
   /** Sleep timer: pause playback gently after `minutes`. 0 = cancel. */
@@ -425,13 +456,50 @@ class BackgroundAudioEngine {
     if (cleanMinutes <= 0) {
       this.sleepTimer = { ...INITIAL_SLEEP_TIMER, fadeOut };
       this.setState({ ...this.state, sleepTimer: { ...this.sleepTimer } });
-      if (useNative && native) {
-        return native.setSleepTimer({ minutes: 0 });
+      if (useNative && native && this.hasPlaybackSession()) {
+        const res = await native.setSleepTimer({ minutes: 0, mode: 'off', fadeOut })
+          .catch(() => ({ minutes: 0 }));
+        return { minutes: res?.minutes ?? 0 };
       }
       return { minutes: 0 };
     }
 
     const durationMs = cleanMinutes * 60 * 1000;
+    if (!this.hasPlaybackSession()) {
+      // اختيار المؤقّت قبل تشغيل الاستماع: نجهّزه بالكامل ونؤجّل العدّاد والجدولة
+      // الأصلية حتى يبدأ التشغيل فعلًا، فلا ينتهي المؤقّت أثناء الانتظار.
+      this.sleepTimer = {
+        mode: 'timed',
+        endsAt: null,
+        remainingSec: cleanMinutes * 60,
+        presetMinutes: cleanMinutes,
+        fadeOut,
+        paused: false,
+      };
+      this.setState({ ...this.state, sleepTimer: { ...this.sleepTimer } });
+      return { minutes: cleanMinutes };
+    }
+
+    if (this.state.status !== 'playing') {
+      // أثناء التوقف المؤقت أو التحميل: نثبّت المدة كاملة دون بدء العدّاد،
+      // ويبدأ/يكمل العدّاد تلقائيًا عند دخول حالة التشغيل.
+      const paused = this.state.status === 'paused';
+      this.sleepTimer = {
+        mode: 'timed',
+        endsAt: null,
+        remainingSec: cleanMinutes * 60,
+        presetMinutes: cleanMinutes,
+        fadeOut,
+        paused,
+      };
+      this.setState({ ...this.state, sleepTimer: { ...this.sleepTimer } });
+      if (useNative && native) {
+        const res = await this.syncNativeSleepTimer();
+        return { minutes: res?.minutes ?? cleanMinutes };
+      }
+      return { minutes: cleanMinutes };
+    }
+
     const endsAt = Date.now() + durationMs;
     this.sleepTimer = {
       mode: 'timed',
@@ -439,12 +507,15 @@ class BackgroundAudioEngine {
       remainingSec: cleanMinutes * 60,
       presetMinutes: cleanMinutes,
       fadeOut,
+      paused: false,
     };
     this.setState({ ...this.state, sleepTimer: { ...this.sleepTimer } });
 
     if (useNative && native) {
       this.startSleepCountdownTicker(false);
-      return native.setSleepTimer({ minutes: cleanMinutes });
+      const res = await native.setSleepTimer({ minutes: cleanMinutes, mode: 'timed', fadeOut })
+        .catch(() => ({ minutes: cleanMinutes }));
+      return { minutes: res?.minutes ?? cleanMinutes };
     }
 
     this.scheduleWebSleepExpiry(durationMs);
@@ -456,26 +527,40 @@ class BackgroundAudioEngine {
   async setSleepTimerEndOfTrack(): Promise<{ mode: 'end-of-track' }> {
     this.clearSleepTimerTimers();
     this.restoreAudioVolume();
-    const native = getNativeBackgroundAudioPlugin();
-    if (native && !this.usingWebFallback && !this.audioEl) {
-      await native.setSleepTimer({ minutes: 0 }).catch(() => {});
-    }
     this.sleepTimer = {
       mode: 'end-of-track',
       endsAt: null,
       remainingSec: 0,
       presetMinutes: null,
       fadeOut: this.sleepTimer.fadeOut,
+      paused: false,
     };
     this.setState({ ...this.state, sleepTimer: { ...this.sleepTimer } });
+    await this.syncNativeSleepTimer();
     return { mode: 'end-of-track' };
   }
 
   /** Extend active timed sleep timer by `extraMinutes`, or start a new timer if inactive. */
   async extendSleepTimer(extraMinutes: number): Promise<{ minutes: number }> {
     const extra = Number.isFinite(extraMinutes) ? Math.max(1, Math.round(extraMinutes)) : 5;
-    if (this.sleepTimer.mode !== 'timed' || !this.sleepTimer.endsAt) {
+    if (this.sleepTimer.mode !== 'timed') {
       return this.setSleepTimer(extra, { fadeOut: this.sleepTimer.fadeOut });
+    }
+    if (!this.sleepTimer.endsAt) {
+      // المؤقّت مجهّز قبل التشغيل أو موقوف مؤقتًا: نزيد المدة المحفوظة دون بدء العدّاد.
+      const remainingSec = Math.max(1, this.sleepTimer.remainingSec || (this.sleepTimer.presetMinutes ?? 0) * 60)
+        + extra * 60;
+      this.sleepTimer = {
+        ...this.sleepTimer,
+        mode: 'timed',
+        endsAt: null,
+        remainingSec,
+        presetMinutes: null,
+        paused: this.sleepTimer.paused === true,
+      };
+      this.setState({ ...this.state, sleepTimer: { ...this.sleepTimer } });
+      await this.syncNativeSleepTimer();
+      return { minutes: Math.max(1, Math.ceil(remainingSec / 60)) };
     }
     const remainingMs = Math.max(0, this.sleepTimer.endsAt - Date.now()) + extra * 60 * 1000;
     const totalMinutes = Math.max(1, Math.ceil(remainingMs / 60000));
@@ -489,13 +574,18 @@ class BackgroundAudioEngine {
       endsAt,
       remainingSec: Math.max(1, Math.ceil(remainingMs / 1000)),
       presetMinutes: null,
+      paused: false,
     };
     this.setState({ ...this.state, sleepTimer: { ...this.sleepTimer } });
 
     const native = getNativeBackgroundAudioPlugin();
-    if (native && !this.usingWebFallback && !this.audioEl) {
+    if (native && !this.usingWebFallback && !this.audioEl && this.hasPlaybackSession()) {
       this.startSleepCountdownTicker(false);
-      await native.setSleepTimer({ minutes: totalMinutes }).catch(() => {});
+      await native.setSleepTimer({
+        minutes: this.sleepTimer.remainingSec / 60,
+        mode: 'timed',
+        fadeOut: this.sleepTimer.fadeOut,
+      }).catch(() => {});
       return { minutes: totalMinutes };
     }
 
@@ -504,12 +594,94 @@ class BackgroundAudioEngine {
     return { minutes: totalMinutes };
   }
 
+  /** Starts or resumes a timed timer (armed pre-play or frozen by pause) once playback runs. */
+  private resumePendingSleepTimer(): void {
+    if (this.sleepTimer.mode !== 'timed' || this.sleepTimer.endsAt !== null) return;
+    if (this.state.status !== 'playing') return;
+    const remainingSec = Math.max(
+      1,
+      Math.round(this.sleepTimer.remainingSec || (this.sleepTimer.presetMinutes ?? 0) * 60),
+    );
+    const remainingMs = remainingSec * 1000;
+    this.clearSleepTimerTimers();
+    this.restoreAudioVolume();
+    this.sleepTimer = {
+      ...this.sleepTimer,
+      mode: 'timed',
+      endsAt: Date.now() + remainingMs,
+      remainingSec,
+      paused: false,
+    };
+    this.setState({ ...this.state, sleepTimer: { ...this.sleepTimer } });
+
+    const native = getNativeBackgroundAudioPlugin();
+    if (native && !this.usingWebFallback && !this.audioEl) {
+      this.startSleepCountdownTicker(false);
+      void native.setSleepTimer({
+        minutes: remainingSec / 60,
+        mode: 'timed',
+        fadeOut: this.sleepTimer.fadeOut,
+      }).catch(() => {});
+      return;
+    }
+
+    this.scheduleWebSleepExpiry(remainingMs);
+    this.startSleepCountdownTicker(true);
+  }
+
+  /** Freezes an active timed countdown on pause and restores full volume. */
+  private freezeActiveSleepTimer(): void {
+    if (this.sleepTimer.mode !== 'timed') return;
+    if (this.sleepTimer.endsAt === null) {
+      if (this.sleepTimer.paused || !this.hasPlaybackSession()) return;
+      this.sleepTimer = { ...this.sleepTimer, paused: true };
+      this.setState({ ...this.state, sleepTimer: { ...this.sleepTimer } });
+      return;
+    }
+    const remainingMs = Math.max(0, this.sleepTimer.endsAt - Date.now());
+    const remainingSec = Math.max(1, Math.ceil(remainingMs / 1000));
+    this.clearSleepTimerTimers();
+    this.restoreAudioVolume();
+    this.sleepTimer = {
+      ...this.sleepTimer,
+      endsAt: null,
+      remainingSec,
+      paused: true,
+    };
+    this.setState({ ...this.state, sleepTimer: { ...this.sleepTimer } });
+  }
+
+  /** Pushes the current JS sleep timer state to the native service when it owns playback. */
+  private syncNativeSleepTimer(): Promise<{ minutes: number }> | undefined {
+    const native = getNativeBackgroundAudioPlugin();
+    if (!native || this.usingWebFallback || this.audioEl || !this.hasPlaybackSession()) return undefined;
+    const timer = this.sleepTimer;
+    if (timer.mode === 'off') {
+      return native.setSleepTimer({ minutes: 0, mode: 'off', fadeOut: timer.fadeOut })
+        .catch(() => ({ minutes: 0 }));
+    }
+    if (timer.mode === 'end-of-track') {
+      return native.setSleepTimer({ minutes: 0, mode: 'end-of-track', fadeOut: timer.fadeOut })
+        .catch(() => ({ minutes: 0 }));
+    }
+    const remainingMs = timer.endsAt !== null
+      ? Math.max(0, timer.endsAt - Date.now())
+      : Math.max(0, timer.remainingSec * 1000);
+    const remainingSec = Math.max(1, Math.ceil(remainingMs / 1000));
+    const minutes = remainingSec / 60;
+    return native.setSleepTimer({ minutes, mode: 'timed', fadeOut: timer.fadeOut })
+      .catch(() => ({ minutes }));
+  }
+
   setSleepTimerFadeOut(fadeOut: boolean): void {
     this.sleepTimer = { ...this.sleepTimer, fadeOut };
     if (!fadeOut) {
       this.restoreAudioVolume();
     }
     this.setState({ ...this.state, sleepTimer: { ...this.sleepTimer } });
+    if (this.hasPlaybackSession()) {
+      void this.syncNativeSleepTimer();
+    }
   }
 
   private restoreAudioVolume() {
@@ -723,6 +895,7 @@ class BackgroundAudioEngine {
         error: null,
       });
       this.updateWebMediaSessionPlaybackState();
+      this.resumePendingSleepTimer();
     });
 
     audio.addEventListener('pause', () => {
@@ -730,6 +903,7 @@ class BackgroundAudioEngine {
       if (!audio.ended && this.state.status === 'playing') {
         this.setState({ ...this.state, status: 'paused' });
         this.updateWebMediaSessionPlaybackState();
+        this.freezeActiveSleepTimer();
       }
     });
 

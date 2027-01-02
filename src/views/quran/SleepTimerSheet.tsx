@@ -37,6 +37,12 @@ export function formatSleepTriggerLabel(timer: SleepTimerState | undefined, isEn
     return isEn ? 'Stops after Surah' : 'يتوقف بنهاية السورة';
   }
   const clock = formatAudioClock(timer.remainingSec);
+  if (timer.paused) {
+    return isEn ? `Paused · ${clock}` : `متوقف مؤقتًا · ${clock}`;
+  }
+  if (timer.endsAt === null) {
+    return isEn ? `Starts on play · ${clock}` : `يبدأ عند التشغيل · ${clock}`;
+  }
   return isEn ? `Stops in ${clock}` : `يتوقف بعد ${clock}`;
 }
 
@@ -81,6 +87,8 @@ export default function SleepTimerSheet({
 
   const isActive = timer.mode !== 'off';
   const isTimed = timer.mode === 'timed';
+  const isPaused = isTimed && timer.paused === true;
+  const isArmed = isTimed && timer.endsAt === null && !isPaused;
   const isEndOfSurah = timer.mode === 'end-of-track';
 
   return (
@@ -122,7 +130,11 @@ export default function SleepTimerSheet({
           <div className="mf-sleep-active-card" role="status" aria-live="polite">
             <div className="mf-sleep-active-info">
               <span className="mf-sleep-active-kicker">
-                {isEn ? 'Active timer' : 'المؤقّت قيد العمل'}
+                {isPaused
+                  ? (isEn ? 'Paused — resumes on play' : 'متوقف مؤقتًا — يكمل عند التشغيل')
+                  : isArmed
+                    ? (isEn ? 'Ready — starts with playback' : 'جاهز — يبدأ مع التشغيل')
+                    : (isEn ? 'Active timer' : 'المؤقّت قيد العمل')}
               </span>
               {isTimed ? (
                 <strong className="mf-sleep-active-clock" dir="ltr">

@@ -1106,9 +1106,12 @@ export default function MushafPages({asset, state, onState, notify, autoPlayToke
   const handleSelectSleepMinutes = useCallback((minutes: number) => {
     void backgroundAudio.setSleepTimer(minutes, {fadeOut: sleepTimer.fadeOut});
     setSleepTimerOpen(false);
+    const currentStatus = backgroundAudio.getState().status;
+    const pausedSelection = currentStatus === 'paused';
+    const startsOnPlay = currentStatus === 'idle' || currentStatus === 'loading';
     notify(isEn
-      ? `Sleep timer set for ${formatMinutesLabel(minutes, true)}`
-      : `تم ضبط مؤقّت النوم على ${formatMinutesLabel(minutes, false)}`);
+      ? `Sleep timer set for ${formatMinutesLabel(minutes, true)}${pausedSelection ? ' — paused until playback resumes' : startsOnPlay ? ' — starts when playback begins' : ''}`
+      : `تم ضبط مؤقّت النوم على ${formatMinutesLabel(minutes, false)}${pausedSelection ? ' — متوقف مؤقتًا حتى استئناف التشغيل' : startsOnPlay ? ' — سيبدأ مع التشغيل' : ''}`);
   }, [isEn, notify, sleepTimer.fadeOut]);
 
   const handleSelectSleepEndOfSurah = useCallback(() => {
