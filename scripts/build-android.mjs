@@ -19,7 +19,7 @@ if (SUBSCRIPTION_PHASE === 'enforced' && !process.env.PLAY_LICENSE_PUBLIC_KEY) {
 }
 
 run(process.execPath, ['scripts/generate-capacitor-assets.mjs']);
-run('npm', ['run', 'build'], {...process.env, VITE_LOCAL_ONLY: 'true', VITE_SUBSCRIPTIONS_PHASE: SUBSCRIPTION_PHASE});
+run('npm', ['run', 'build'], {...process.env, VITE_LOCAL_ONLY: 'true', VITE_EXCLUDE_ARCHIFY: 'true', VITE_SUBSCRIPTIONS_PHASE: SUBSCRIPTION_PHASE});
 run('npx', ['cap', 'sync', 'android']);
 stripDuplicatedAdhanAssets();
 console.log('Android assets and Capacitor sync ready (chat uploads excluded).');

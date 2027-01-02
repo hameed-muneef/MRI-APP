@@ -1,16 +1,20 @@
 import {useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent} from 'react';
 import {useEntitlement, useVisibleGoals} from '../../subscription/useEntitlement';
 import SubscriptionPrompt from '../../subscription/SubscriptionPrompt';
+import {Capacitor} from '@capacitor/core';
 import {
   AlarmClock,
   Clock3,
   Crown,
   Globe,
   HardDrive,
+  Layers,
   Lock,
   MapPin,
   MoonStar,
+  Network,
   Palette,
+  Radar,
   RotateCcw,
   UserRound,
   Volume2,
@@ -384,6 +388,33 @@ export default function SettingsView({state, onReplace, notify, onOpenProfile, o
           </section>
 
           <InstallGuidePanel/>
+
+          {!Capacitor.isNativePlatform() && (
+            <section className="panel" aria-label={isEn ? 'Project Architecture (Archify)' : 'معمارية المشروع (Archify)'}>
+              <h3><Network size={18}/> {isEn ? 'Project Architecture (Archify)' : 'معمارية المشروع (Archify)'}</h3>
+              <p className="muted">
+                {isEn
+                  ? 'Explore the interactive system diagram, 3D dependency Atlas, and static code analysis for all 324 TypeScript modules.'
+                  : 'استعرض مخطط البنية التفاعلي وأطلس الاعتماديات ثلاثي الأبعاد وتحليل الكود الكامل لـ 324 وحدة برمجية.'}
+              </p>
+              <div className="settings-backup-actions">
+                <button
+                  type="button"
+                  className="soft-btn"
+                  onClick={() => window.dispatchEvent(new CustomEvent('rb:open-archify', {detail: 'analysis'}))}
+                >
+                  <Radar size={16} aria-hidden="true"/> {isEn ? 'Code Analysis & 3D Atlas' : 'أطلس الكود والتحليل (3D)'}
+                </button>
+                <button
+                  type="button"
+                  className="soft-btn"
+                  onClick={() => window.dispatchEvent(new CustomEvent('rb:open-archify', {detail: 'architecture'}))}
+                >
+                  <Layers size={16} aria-hidden="true"/> {isEn ? 'Architecture Diagram' : 'مخطط البنية التفاعلي'}
+                </button>
+              </div>
+            </section>
+          )}
 
           <details className="panel settings-collapsible">
             <summary><Lock size={18}/> {isEn ? 'Privacy & Content Sources' : 'الخصوصية ومصادر المحتوى'}</summary>

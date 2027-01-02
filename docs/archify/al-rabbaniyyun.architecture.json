@@ -1,0 +1,158 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Al-Rabbaniyyun — Application Architecture",
+    "subtitle": "Offline-first React 19 + Vite PWA & Android Capacitor platform (324 TypeScript source modules)",
+    "locale": "en",
+    "output": "al-rabbaniyyun-architecture.html",
+    "quality_profile": "showcase",
+    "visual_preset": "blueprint"
+  },
+  "layout": {
+    "mode": "auto"
+  },
+  "components": [
+    {
+      "id": "app-shell",
+      "type": "frontend",
+      "label": "App Shell & i18n",
+      "sublabel": "React 19 · RTL/LTR · Router",
+      "tag": "Entry",
+      "explanation": "Top-level workspace shell, TopBar, MobileNav, Android hardware back stack, and Arabic/English locale bridge (src/App.tsx, src/features/app-shell, src/navigation, src/i18n, src/components)."
+    },
+    {
+      "id": "daily-features",
+      "type": "frontend",
+      "label": "Home, Agenda & Tracks",
+      "sublabel": "Daily · Weekly · Muhasabah",
+      "explanation": "Home gateway (Prayer hero, Agenda & Tracks shortcuts, Daily Adhkar), Agenda tasks, Planners, Tazkiya Tracks dashboard, and Settings (src/features/*)."
+    },
+    {
+      "id": "islamic-library",
+      "type": "frontend",
+      "label": "Quran, Hadith & Azkar UI",
+      "sublabel": "Mushaf · Hifz · Adhan UI",
+      "explanation": "Interactive Mushaf reader, Tafsir & Hifz memorization views, Daily Adhkar counter library, Adhan voice picker, and Haramain HLS player (src/views/*)."
+    },
+    {
+      "id": "location-tools",
+      "type": "frontend",
+      "label": "Qibla & Mosques Hooks",
+      "sublabel": "Compass · GPS · Distance",
+      "explanation": "Reactive hooks for true-north Qibla compass heading, coarse geolocation, city fallback, and nearby mosques lookup (src/hooks/*, src/features/qibla, src/features/mosques)."
+    },
+    {
+      "id": "quran-engines",
+      "type": "backend",
+      "label": "Quran & Content Engines",
+      "sublabel": "Mastery SRS · Hadith · Azkar",
+      "explanation": "Core domain logic for Mushaf navigation, Ayah audio sync, Quran Mastery spaced repetition, Azkar catalogs, Hadith loaders, and Haramain streams (src/quran, src/quran-mastery, src/azkar, src/hadith, src/haramain)."
+    },
+    {
+      "id": "coach-engine",
+      "type": "backend",
+      "label": "Smart Coach & Progress",
+      "sublabel": "Opening Wisdom · Streaks",
+      "explanation": "Smart Coach guidance engine, non-repeating Opening Wisdom popup library, and user streaks/achievement computation (src/coach, src/achievement)."
+    },
+    {
+      "id": "notifications-engine",
+      "type": "messagebus",
+      "label": "Notifications & Adhan",
+      "sublabel": "Prayer · Fasting · Seasons",
+      "explanation": "Prayer-time alerts, Sunnah fasting & Islamic seasonal planner, in-app live inbox, and 14-day native Android alarm horizon scheduler (src/notifications/*)."
+    },
+    {
+      "id": "audio-engine",
+      "type": "backend",
+      "label": "Audio & Adhan Engine",
+      "sublabel": "Background · Fallback Mirrors",
+      "explanation": "Unified WebView HTMLAudio & Native Android background player with mirror URL expansion, Blob loading, and 6 distinct Muadhin voices (src/audio, src/sounds)."
+    },
+    {
+      "id": "app-store",
+      "type": "database",
+      "label": "State Store & Storage",
+      "sublabel": "Zod Schema · LocalStorage",
+      "tag": "Local-First",
+      "explanation": "Reactive workspace store with Zod schema validation, local persistence, IndexedDB custom Adhan store, and one-time clean-slate migrations (src/store, src/storage, src/state-schema.ts)."
+    },
+    {
+      "id": "core-lib",
+      "type": "cloud",
+      "label": "Core Lib & Entitlements",
+      "sublabel": "Geo · Compass Math · Access",
+      "explanation": "Shared pure utilities: Qibla & geomagnetic declination math, Haversine distance, central location store, and feature access entitlements (src/lib, src/subscription)."
+    },
+    {
+      "id": "android-capacitor",
+      "type": "external",
+      "label": "Android Capacitor Runtime",
+      "sublabel": "Compass · Audio · Alarms",
+      "tag": "Native APK",
+      "explanation": "Capacitor 8 native Android plugins: CompassPlugin.java (rotation vector + GeomagneticField), BackgroundAudioService.java, LocalNotifications, and Coarse Geolocation."
+    },
+    {
+      "id": "pwa-assets",
+      "type": "cloud",
+      "label": "PWA & Bundled Assets",
+      "sublabel": "Workbox · Mushaf · OGGs",
+      "explanation": "VitePWA Workbox service worker with runtime caching for Mushaf JSON, Hadith collections, Azkar catalogs, Arabic fonts, and Adhan OGG audio (vite.config.ts, public/*)."
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "UI Layer (React 19 · Arabic RTL / English)",
+      "wraps": ["app-shell", "daily-features", "islamic-library", "location-tools"]
+    },
+    {
+      "kind": "region",
+      "label": "Domain Engines & State (TypeScript)",
+      "wraps": ["quran-engines", "coach-engine", "notifications-engine", "audio-engine", "app-store", "core-lib"]
+    }
+  ],
+  "connections": [
+    { "id": "shell-to-features", "from": "app-shell", "to": "daily-features", "label": "Routes & context", "variant": "emphasis" },
+    { "id": "shell-to-views", "from": "app-shell", "to": "islamic-library", "label": "Lazy views" },
+    { "id": "shell-to-store", "from": "app-shell", "to": "app-store", "label": "Read / persist", "variant": "emphasis" },
+    { "id": "features-to-coach", "from": "daily-features", "to": "coach-engine", "label": "Wisdom & streaks" },
+    { "id": "features-to-notif", "from": "daily-features", "to": "notifications-engine", "label": "Schedule reminders" },
+    { "id": "features-to-core", "from": "daily-features", "to": "core-lib", "label": "Location & access" },
+    { "id": "views-to-quran", "from": "islamic-library", "to": "quran-engines", "label": "Mushaf & Hifz", "variant": "emphasis" },
+    { "id": "views-to-audio", "from": "islamic-library", "to": "audio-engine", "label": "Play recitation / Adhan" },
+    { "id": "views-to-notif", "from": "islamic-library", "to": "notifications-engine", "label": "Adhan & alerts" },
+    { "id": "loc-to-core", "from": "location-tools", "to": "core-lib", "label": "Qibla & geo math" },
+    { "id": "notif-to-android", "from": "notifications-engine", "to": "android-capacitor", "label": "14-day native alarms", "variant": "dashed" },
+    { "id": "audio-to-android", "from": "audio-engine", "to": "android-capacitor", "label": "Background service", "variant": "dashed" },
+    { "id": "core-to-android", "from": "core-lib", "to": "android-capacitor", "label": "Compass & GPS bridge", "variant": "dashed" },
+    { "id": "quran-to-assets", "from": "quran-engines", "to": "pwa-assets", "label": "Cached JSON & OGG", "variant": "dashed" }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Local-First Architecture",
+      "items": [
+        "All personal tracks, agenda tasks, prayers, and settings stay privately on device via Zod-validated local storage.",
+        "Workbox runtime caching serves Mushaf, Hadith, Azkar, fonts, and Adhan audio offline."
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Hybrid Web PWA + Android APK",
+      "items": [
+        "Single TypeScript codebase builds both the responsive PWA and Capacitor 8 Android APK.",
+        "Native Java bridges power true-north Qibla compass, background audio, and exact Adhan/fasting alarms."
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Static Analysis Scope",
+      "items": [
+        "324 TypeScript application modules under src/ analyzed with zero parse errors.",
+        "Interactive Archify Atlas maps every module dependency, complexity hotspot, and import cycle."
+      ]
+    }
+  ]
+}

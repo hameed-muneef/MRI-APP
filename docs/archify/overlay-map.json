@@ -1,0 +1,12 @@
+{
+  "app-shell": ["src", "src-components", "src-navigation", "src-i18n"],
+  "daily-features": ["src-features"],
+  "islamic-library": ["src-views"],
+  "location-tools": ["src-hooks"],
+  "quran-engines": ["src-quran", "src-quran-mastery", "src-azkar", "src-hadith", "src-haramain"],
+  "coach-engine": ["src-coach", "src-achievement"],
+  "notifications-engine": ["src-notifications"],
+  "audio-engine": ["src-audio", "src-sounds"],
+  "app-store": ["src-store", "src-storage"],
+  "core-lib": ["src-lib", "src-subscription"]
+}
